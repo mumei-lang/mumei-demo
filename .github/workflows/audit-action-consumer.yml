@@ -26,6 +26,8 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      evidence_verifier_ref: ${{ steps.audit.outputs.evidence_verifier_ref }}
     env:
       # Deliberately fake outer values: the documented step-level empty env must
       # hide them so the audit remains deterministic/no-LLM. These are not secrets.
@@ -45,7 +47,7 @@ jobs:
 
       - name: Run documented deterministic audit action
         id: audit
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@f305c8b3c8823cb352222a60b07a0d7b3dfba74e
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@b86ad0657a57da249fcb745e120cac7dbeb3048c
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -126,7 +128,7 @@ jobs:
 
       - name: Run audit again with adopted baseline
         id: audit-baselined
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@f305c8b3c8823cb352222a60b07a0d7b3dfba74e
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@b86ad0657a57da249fcb745e120cac7dbeb3048c
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -205,11 +207,24 @@ jobs:
             "$PWD"/*) echo "trusted mumei binary must not resolve inside the artifact workspace" >&2; exit 1 ;;
           esac
 
-      - name: Fetch pinned consumer artifact verifier
+      - name: Fetch artifact verifier from the action-reported revision
         shell: bash
+        env:
+          EVIDENCE_VERIFIER_REF: ${{ needs.documented-consumer-path.outputs.evidence_verifier_ref }}
         run: |
-          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/f305c8b3c8823cb352222a60b07a0d7b3dfba74e/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
+          # The verifier script revision is derived from the audit action's own
+          # evidence_verifier_ref output instead of a second manually synced pin,
+          # removing the action/verifier skew failure mode. Fail closed when the
+          # action did not run from an immutable 40-hex commit (for example a
+          # branch or tag pin): consumers must keep the action pinned by SHA.
+          if ! printf '%s' "$EVIDENCE_VERIFIER_REF" | grep -qE '^[0-9a-f]{40}$'; then
+            echo "evidence_verifier_ref is not a full lowercase 40-hex SHA; refusing to fetch an unpinned verifier" >&2
+            exit 1
+          fi
+          echo "fetching artifact verifier from action-reported revision"
+          curl -fsSL "https://raw.githubusercontent.com/mumei-lang/mumei-agent/$EVIDENCE_VERIFIER_REF/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" \
             -o verify_audit_evidence_artifact.py
+          test -s verify_audit_evidence_artifact.py
 
       - name: Verify downloaded golden-path artifact
         shell: bash

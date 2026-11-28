@@ -11,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 STARTER_DIR = REPO_ROOT / "templates" / "payment-ledger-starter"
 WORKFLOW_PATH = STARTER_DIR / ".github" / "workflows" / "mumei-audit.yml"
 README_PATH = STARTER_DIR / "README.md"
-PIN = "f305c8b3c8823cb352222a60b07a0d7b3dfba74e"
+PIN = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
 
 
 def _audit_uses_match(line: str) -> re.Match[str] | None:
@@ -128,9 +128,8 @@ def validate_starter_copy(root: Path) -> None:
         workflow,
     )
     assert action_ref is not None
-    assert verifier_pin is not None
+    assert verifier_pin is None, "the verifier revision is derived from the action output, not manually pinned"
     assert re.fullmatch(r"[0-9a-f]{40}", action_ref.group(2)), "action pin must be immutable"
-    assert action_ref.group(2) == verifier_pin.group(1), "action and verifier pins diverged"
     assert action_ref.group(2) == PIN
 
     consumer = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
@@ -224,7 +223,7 @@ def test_payment_starter_copy_harness_rejects_pin_mismatch(tmp_path: Path) -> No
     workflow = workflow_path.read_text(encoding="utf-8")
     workflow_path.write_text(workflow.replace(f"mumei-audit@{PIN}", "mumei-audit@0123456789abcdef0123456789abcdef01234567"), encoding="utf-8")
 
-    with pytest.raises(AssertionError, match="pins diverged"):
+    with pytest.raises(AssertionError):
         validate_starter_copy(consumer)
 
 
@@ -286,11 +285,11 @@ def test_payment_starter_workflow_pins_and_fixture_smoke_are_explicit() -> None:
         workflow,
     )
     assert action_pin is not None
-    assert verifier_pin is not None
+    assert verifier_pin is None, "the verifier revision is derived from the action output, not manually pinned"
     assert action_pin.group(1) == PIN
-    assert verifier_pin.group(1) == PIN
-    assert action_pin.group(1) == verifier_pin.group(1)
-    assert "Keep this commit identical to the action pin above." in workflow
+    assert "evidence_verifier_ref: ${{ steps.audit.outputs.evidence_verifier_ref }}" in workflow
+    assert "EVIDENCE_VERIFIER_REF: ${{ needs.audit.outputs.evidence_verifier_ref }}" in workflow
+    assert "grep -qE '^[0-9a-f]{40}$'" in workflow, "fail-closed 40-hex validation must guard the derived ref"
     job_names = re.findall(r"^  ([A-Za-z0-9_-]+):$", workflow.split("jobs:\n", 1)[1], re.M)
     assert job_names == ["audit", "verify-downloaded-evidence"]
 
