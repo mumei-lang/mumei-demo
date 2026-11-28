@@ -38,6 +38,36 @@ A maintainer can reach evidence generation and review-handoff confirmation in ab
 
 This is a GitHub Actions CI-first path. The composite action provisions Python, uv, and the mumei toolchain on the runner, so the consumer workstation does not need Rust, Z3, LLVM, or sibling `mumei` repositories. `make setup` in this repository is maintainer setup for developing `mumei-demo`, not a consumer prerequisite, and full local reproduction of composite-action artifact semantics is outside the ten-minute path.
 
+## Verification coverage is not the audit verdict
+
+`verification_status` is a per-file verification outcome, and its file-count distribution is the audit coverage signal. The audit exit code is the finding-policy verdict for the completed audit. They are related inputs to review, but they are not the same axis: an exit `0` means no active findings failed the configured policy, not that every file was verified, and an exit `1` means policy-failing active findings remain, not that coverage is zero.
+
+For a directory audit, inspect the file-count distribution in `audit.json` before interpreting the red/green result. These are audit file counts, not line- or function-coverage measurements:
+
+```bash
+jq '.triage.counts' audit.json
+```
+
+If `triage` is unavailable or you want the raw per-file distribution, derive it directly:
+
+```bash
+jq '[.file_results[].verification_status] | group_by(.) | map({status: .[0], count: length})' audit.json
+```
+
+Record active finding counts separately before baseline review, for example:
+
+```bash
+jq '[.findings[] | select((.baseline // "new") != "suppressed")] | length' audit.json
+```
+
+On real source, many files can be `unverifiable` even when only a small number of active findings exists. Adopting those active findings into `audit-baseline.json` can change the finding-policy verdict to exit `0`, but it does not increase verified coverage and does not turn `unverifiable` files into verified files. The baseline is repository CI policy: it is neither evidence nor coverage.
+
+Per-file display text such as `Audit passed` can coexist with `verification_status: unverifiable`. In that context `Audit passed` means the file did not produce a policy-failing finding under the current audit run; it does not mean the file was proved correct or even successfully verified. Read the adjacent `verification_status` before drawing a coverage conclusion.
+
+Artifact verification is another separate lane. In the starter default lane, a passing downloaded-artifact verifier establishes artifact integrity/consistency only. Optional strict certificate-correspondence or independent generated-`.mm` Z3 reverification can strengthen generated-artifact checking, but neither proves host semantic equivalence and neither assesses contract vacuity.
+
+Before baseline review, record active findings and coverage as separate facts. Then decide whether each active finding is a true source issue, accepted repository policy, or evidence that the audit could not model the host construct. The payment fixture is an intentional detection positive control for exercising this adoption path; it is not a substitute for real-source coverage evaluation.
+
 ## Fresh consumer pilot runbook
 
 Use a dedicated private throwaway repository for the first real consumer pilot. An existing repository branch is not a clean pilot because existing workflows, root files, branch protection, organization secrets, and Actions policy can change the result. Use a sandbox owner controlled by the pilot operator, such as an organization sandbox or personal account. The pilot repository should start empty, have no secrets, and use an owner whose Actions policy allows `actions/checkout`, `actions/download-artifact`, and `mumei-lang/mumei-agent`. The pinned composite action internally references `actions/setup-python@v7`, `astral-sh/setup-uv@v5`, `actions/upload-artifact@v4`, and `github/codeql-action/upload-sarif@v3`; strict allowlist policies may therefore need those entries too. `github/codeql-action/upload-sarif@v3` does not run when `upload-sarif` is false, but do not assume every policy evaluator ignores conditional internal steps. Branch protection is not required for the pilot; if it is enabled later, the relevant job names are `audit` and `verify-downloaded-evidence`.

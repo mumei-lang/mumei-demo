@@ -13,6 +13,8 @@ Use this page when the starter workflow turns red or when artifact verification 
 
 The audit job's red/green state is the audit verdict lane. The verification job's red/green state is artifact integrity/consistency only. Neither is host semantic-equivalence proof.
 
+For real source, also separate finding policy from verification coverage before baseline review. `verification_status` is a per-file verification outcome/coverage signal, while audit exit `0`/`1` is the configured finding-policy verdict. Use the [verification coverage is not the audit verdict](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md#verification-coverage-is-not-the-audit-verdict) section for the exact `audit.json` inspection commands. A majority of `unverifiable` files can coexist with few active findings; baseline adoption does not increase verified coverage.
+
 ## Read findings before changing policy
 
 In `audit.json`, step summary, SARIF, and annotations, distinguish:
