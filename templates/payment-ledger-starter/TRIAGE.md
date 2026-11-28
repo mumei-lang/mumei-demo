@@ -34,7 +34,7 @@ Never print or commit secret values while triaging. The starter path is determin
 
 SARIF/code scanning upload is optional. The template sets `upload-sarif: false`; in that mode use the rendered step summary, workflow annotations when present, and the SARIF file inside the evidence artifact. Enabling code scanning is a separate repository decision requiring the documented permission change.
 
-When comparing SARIF against `audit.json`, note that they use different vocabulary for the same rows: `audit.json` marks a suppressed finding with `baseline: suppressed`, while SARIF uses `baselineState` values `new` (first occurrence) or `unchanged` (previously seen) and never spells out `suppressed`. A SARIF `unchanged` row alone does not say whether the row is suppressed — confirm suppression in `audit.json` and use SARIF for location and message cross-checking.
+When comparing SARIF against `audit.json`, note that they use different vocabulary for the same rows: `audit.json` marks a suppressed finding with `baseline: suppressed`, while SARIF renders that same row as `baselineState: unchanged` (and a `baseline: new` row as `baselineState: new`). The mapping is one-to-one, but the literal word `suppressed` never appears in SARIF, so `unchanged` rows are easy to misread as merely pre-existing rather than suppressed-by-policy. When in doubt, confirm suppression in `audit.json` and use SARIF for location and message cross-checking.
 
 ## Migration and post-adoption lanes
 
