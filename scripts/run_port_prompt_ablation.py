@@ -116,6 +116,8 @@ def slim_variant(result: dict) -> dict:
         "certificate_status": (result.get("certificate") or {}).get("status"),
         "diagnostics": result.get("diagnostics") or [],
         "helper_shim": result.get("helper_shim"),
+        "body_sha256": (hashlib.sha256(result["body"].encode()).hexdigest()
+                        if isinstance(result.get("body"), str) else None),
     }
 
 
@@ -182,7 +184,8 @@ def run_llm_case_screening(case: dict, provider, seed: int, mumei_bin: str, time
             augmented = copy.deepcopy(case)
             augmented["prelude"] = case["prelude"].rstrip() + "\n\n" + HELPER_MIN_MAX_SOURCE
             retry = cb.verify_text(mumei_bin, cb.assemble(augmented, body), timeout)
-            shim.update({"applied": True, "verification": "helper-proven-candidate-reverified"})
+            shim.update({"applied": True, "verification": "helper-proven-candidate-reverified",
+                         "body_unchanged_by_shim": True})
             result = retry
             verification_case = augmented
         if cb.verifier_startup_failure(result):
