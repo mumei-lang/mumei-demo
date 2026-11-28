@@ -24,6 +24,8 @@ In `audit.json`, step summary, SARIF, and annotations, distinguish:
 - baseline state/counts and whether suppression is behaving as expected;
 - migration execution evidence, which is separate review handoff evidence.
 
+For directory audits, top-level `next_steps` is only a triage summary: underspecified-intent rows are count-aggregated there, while the full subject detail remains in `file_results[].next_steps`. Do not write automation that depends on the number of top-level `next_steps` rows.
+
 `generated-baseline.json` is refreshed output for review, not automatically adopted policy. If a human decides the suppressed fingerprints are acceptable repository policy, copy the reviewed content into `audit-baseline.json` through a reviewed change, following the [exact baseline adoption procedure](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md#exact-baseline-adoption-after-a-first-run-exit-1) step by step. The baseline is repository CI policy, not evidence of correctness, and should be protected with CODEOWNERS in production.
 
 Never print or commit secret values while triaging. The starter path is deterministic and does not require an LLM secret. Strict Actions allowlist behavior is environment-dependent; check the consumer organization's policy if provisioning or action resolution fails.
@@ -34,6 +36,6 @@ SARIF/code scanning upload is optional. The template sets `upload-sarif: false`;
 
 ## Migration and post-adoption lanes
 
-Migration execution candidates are human review evidence. Do not treat `blocked` or `ready_for_human_review` as permission to merge or adopt generated code; follow [`MIGRATION_REVIEW.md`](MIGRATION_REVIEW.md).
+Migration execution candidates are human review evidence. Do not treat `blocked` or `ready_for_human_review` as permission to merge or adopt generated code; follow [`MIGRATION_REVIEW.md`](MIGRATION_REVIEW.md). If `evidence_blockers` contains `generated skeleton types do not faithfully represent host types:`, inspect the unrepresentable or unannotated host parameter/return types and manually design the contract/type mapping before any adoption.
 
 `verify-adopted-mm`, when the optional post-adoption workflow is retained, means only fresh `.mm` verification plus host-source hash drift checking. It is not audit triage, host semantic-equivalence proof, broad proof correctness, or a contract-vacuity judgment. Keep migration review, audit finding triage, and post-adoption specification operation as separate responsibilities.

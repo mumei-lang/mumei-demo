@@ -23,6 +23,7 @@ For each candidate, record one of: reject, defer, adopt with edits, or adopt unc
 Check at least:
 
 - candidate `function_name`, `execution_state`, `evidence_blockers`, and `review_required`;
+- whether any blocker begins `generated skeleton types do not faithfully represent host types:`. That blocker means at least one host parameter or return type is unannotated or cannot be represented faithfully in the generated skeleton; inspect the host signature and design the contract/type mapping manually before adoption;
 - generated `.mm` origin and contract provenance;
 - whether healing changed only presentation or changed contract clauses;
 - whether generated `.mm`, proof-certificate, SARIF, heal, or behavioral diagnostic companion evidence exists and what role each artifact plays;
