@@ -11,7 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 STARTER_DIR = REPO_ROOT / "templates" / "payment-ledger-starter"
 WORKFLOW_PATH = STARTER_DIR / ".github" / "workflows" / "mumei-audit.yml"
 README_PATH = STARTER_DIR / "README.md"
-PIN = "c05c7c4b12e405d9cfb3e958ca194ff6da2b1117"
+PIN = "f305c8b3c8823cb352222a60b07a0d7b3dfba74e"
 
 
 def _audit_uses_match(line: str) -> re.Match[str] | None:
