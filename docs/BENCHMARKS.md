@@ -92,6 +92,51 @@ The 11 `source_recheck_refuted` fixed outcomes in this measurement were root-cau
 
 The bench summary therefore now tallies them in the neutral `machine_boundary_refutation` field instead of `false_positive` (which counts only fresh `source_refuted` rejections of a proven fixed port). Outcome and rejection counts are unchanged. Since no coverage extension can accept a variant whose contract is genuinely violated at the machine boundary, the coverage-reachable denominator for this benchmark evidence is 71 − 11 = 60 fixed variants, making the current acceptance ratio **53/60 (88.3%)** — a projection of the current benchmark evidence, not a permanent exclusion of any future contract revision. The unsupported and inconclusive outcomes remain the only coverage-actionable remainder.
 
+### Coverage-actionable remainder
+
+The seven unsupported or inconclusive fixed outcomes decompose as follows
+(root-cause analyses were run out-of-tree against the pinned revision; no
+production change resulted):
+
+- **Array parameters** (`GO01-D04`, `PY01-D08`, `PY02-D04`,
+  `unsupported_signature`): accepting them needs caller-memory modeling in
+  the machine-code translation validator — a high-cost, high-risk extension
+  of the memory model, not a small coverage slice.
+- **`GO02-D01`** (`conditional_call`): the surface diagnostic is the
+  conditional-call shape; behind it sits nonlinear magic-division arithmetic
+  (`n*pct` plus `/100`) making guard/final equivalence solver-hard even if
+  the call shape were admitted.
+- **`PY02-D08`** (machine-TV inconclusive): branch-guard correspondence over
+  wrapping multiplication (`hours*60+minutes <= 0`) requires nonlinear
+  modular reasoning the solver cannot finish. The arithmetic itself verifies
+  when compared as exact equality — the hardness is in the guard.
+- **`RS03-D03`** (machine-TV inconclusive): genuine variable-times-variable
+  multiplication (`a*d - b*c`) combined with dynamic division.
+- **`TS02-D05`** (source/LLVM inconclusive): a two-stage blocker. The first
+  stage is the `result <= clicks` postcondition over the nested division
+  chain in the source/LLVM lane; even past it, the machine-TV lane hits the
+  `/86400` magic-division sequence.
+
+One important inversion is worth recording: dynamic division `x/y` passes
+both lanes because `idiv` is modeled directly, while constant division fails
+machine TV — it lowers to a magic-multiply sequence (`imul` one-operand plus
+shift corrections) whose 128-bit multiply-high reasoning the solver cannot
+finish.
+
+A magic-division inverse/validator design probe showed the canonicalization
+is technically feasible: all seven observed magic tuples inverted uniquely,
+correctness validation can reduce to exact Granlund-Montgomery integer
+inequalities without any SMT call, and a fail-closed rewrite shape exists.
+The implementation is nevertheless **deferred**: no current benchmark case
+has magic division as its *sole* blocker (`GO02-D01` is blocked on the
+conditional-call shape first, `TS02-D05` on the source/LLVM lane first), so
+it would buy zero additional acceptances today. Unvalidated heuristic
+implementations are explicitly disallowed; any future implementation must
+carry the formal validation.
+
+These remain unresolved evidence. Nothing here changes false-acceptance,
+proof-promotion, or verification-status vocabulary boundaries.
+
 ## Reproduce the live runs (A and B)
 
 From the demo root with a built Linux x86-64 Mumei CLI and a C linker:
