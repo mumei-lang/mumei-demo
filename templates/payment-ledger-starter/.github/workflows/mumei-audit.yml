@@ -39,13 +39,20 @@ jobs:
 
   verify-downloaded-evidence:
     needs: audit
+    # Artifact integrity is independent of the audit verdict: the composite
+    # action uploads evidence with if: always() even when the audit exits
+    # nonzero, so this job still verifies it. A missing or partial artifact
+    # fails closed at the download step; only a cancelled audit job skips
+    # verification. Note this job passing means artifact integrity only,
+    # never that the audit itself passed.
+    if: always() && needs.audit.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       actions: read
     steps:
-      - name: Download audit evidence artifact
+      - name: Download audit evidence artifact (fails closed when the artifact is missing)
         uses: actions/download-artifact@v4
         with:
           name: mumei-audit-evidence

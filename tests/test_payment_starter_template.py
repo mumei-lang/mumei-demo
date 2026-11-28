@@ -314,6 +314,18 @@ def test_payment_starter_workflow_pins_and_fixture_smoke_are_explicit() -> None:
     assert "fake-unused-llm-key" not in workflow
 
 
+def test_payment_starter_verify_job_is_fail_closed_on_audit_failure() -> None:
+    workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
+    verify_job = workflow.split("  verify-downloaded-evidence:", 1)[1]
+    assert "if: always() && needs.audit.result != 'cancelled'" in verify_job
+    assert "fails closed when the artifact is missing" in verify_job
+    assert "never that the audit itself passed" in verify_job
+
+    readme = (WORKFLOW_PATH.parents[2] / "README.md").read_text(encoding="utf-8")
+    assert "artifact integrity only" in readme
+    assert "can skip it when the audit job fails" not in readme
+
+
 def test_payment_starter_readme_preserves_review_and_evidence_boundaries() -> None:
     readme = README_PATH.read_text(encoding="utf-8")
 

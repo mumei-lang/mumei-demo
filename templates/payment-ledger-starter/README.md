@@ -30,7 +30,7 @@ Expected fixture-smoke result:
 
 The starter passes `--fail-on high-confidence`. A passing audit means only that no non-suppressed high-confidence code evidence failed the gate; it does not mean that there are no findings, no model limitations, or proof success. Audit exit `1` is finding-policy failure after a completed audit, while exit `2` is operational or extraction failure. See the [baseline and fail-on reference](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md#baseline-and-fail-on-operation) before tuning the gate.
 
-The downloaded-artifact verification job is positive-path fixture smoke. Because it depends on the audit job, GitHub Actions can skip it when the audit job fails; in that case inspect any uploaded `mumei-audit-evidence` artifact manually rather than treating the skipped smoke as artifact validation.
+The downloaded-artifact verification job is positive-path fixture smoke. It runs even when the audit job fails, because artifact integrity is independent of the audit verdict: the action uploads evidence with `if: always()` on audit exit 1/2 as well, a missing or partial artifact fails closed at the download step, and only a cancelled audit job skips verification. A passing verification job means artifact integrity only, never that the audit itself passed; the audit verdict is the audit job's own result.
 
 ## Required inputs and permissions
 

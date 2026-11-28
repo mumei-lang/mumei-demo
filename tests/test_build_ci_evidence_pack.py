@@ -1166,6 +1166,8 @@ def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> No
     download_job = workflow.split("  verify-downloaded-evidence:", 1)[1]
 
     assert "needs: documented-consumer-path" in download_job
+    assert "if: always() && needs.documented-consumer-path.result != 'cancelled'" in download_job
+    assert "fails closed when the artifact is missing" in download_job
     assert "uses: actions/download-artifact@v7" in download_job
     assert "name: mumei-audit-evidence" in download_job
     # The verifier revision is derived from the action's evidence_verifier_ref
@@ -1258,3 +1260,5 @@ def test_ci_reference_documents_minimal_offline_action_verifier_path() -> None:
     assert "not a malicious-tamper trust anchor" in doc
     assert "does not independently re-run proof certificates" in doc
     assert "audit action golden-path consumer workflow" in doc
+    assert "artifact integrity only" in doc
+    assert "instead of treating the skipped smoke as artifact validation" not in doc
