@@ -284,3 +284,9 @@ This is the before/after measurement for
   Demo [#201](https://github.com/mumei-lang/mumei-demo/pull/201) updates the
   expected audit scenario outcomes; it does not change the specimen corpus
   or scoring rules.
+
+### Screening-only min/max helper shim metadata
+
+`scripts/run_port_prompt_ablation.py --helper-shim-min-max` is an explicit opt-in screening aid, not a benchmark default. When the first verifier diagnostic is `Unknown function: min` or `Unknown function: max`, the harness verifies pinned pure helper atoms and re-verifies only that candidate with the helpers appended. This is deterministic asymmetric candidate repair: it is not canonical benchmark input, not a prompt change, not a proof or certificate, and not artifact acceptance evidence.
+
+Shimmed results must record whether the shim was enabled or applied, helper source and atom hashes, harness version, helper verification status, and each applied case/variant/seed. Do not compare shimmed and unshimmed runs as the same benchmark input; keep them as separate screening evidence unless a future canonical migration decision versions the benchmark input itself.

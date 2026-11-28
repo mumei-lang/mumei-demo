@@ -187,3 +187,130 @@ def test_nonpositive_run_or_job_counts_fail_closed(tmp_path):
                      timeout=5, mumei_bin="mumei", model="gpt-4o")
     with pytest.raises(SystemExit, match="runs and jobs must be positive"):
         ablation.run(args, object())
+
+
+def test_helper_shim_disabled_records_per_row_opt_out(tmp_path, monkeypatch):
+    def fake_case(case, provider, arm, seed, mumei_bin, timeout, write_certificates=True):
+        result = {"outcome": "inconclusive", "status": "failed", "usage": None, "diagnostics": []}
+        return {"id": case["id"], "buggy": dict(result), "fixed": dict(result)}
+
+    monkeypatch.setattr(cb, "run_llm_case", fake_case)
+    prompts = prompt_file(tmp_path, [{"label": "baseline", "text": None}, {"label": "candidate", "text": "x"}])
+    args = Namespace(prompts=prompts, output_dir=str(tmp_path / "out"), cases="PY02-D04", runs=1, jobs=1,
+                     timeout=5, mumei_bin="mumei", model="gpt-4o")
+
+    doc = ablation.run(args, object())
+
+    assert doc["helper_shim"]["enabled"] is False
+    assert doc["helper_shim"]["applied_rows"] == []
+    assert doc["helper_shim"]["helper_verification"] is None
+    assert doc["helper_shim"]["asymmetric_candidate_repair"] is True
+    assert doc["helper_shim"]["screening_only"] is True
+    fixed = doc["prompts"][0]["runs"][0]["records"][0]["fixed"]
+    assert fixed["helper_shim"] == {"enabled": False, "applied": False}
+
+
+def test_helper_shim_reverifies_only_unknown_min_max_and_records_metadata(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_verify(mumei_bin, text, timeout):
+        calls.append(text)
+        if text == ablation.HELPER_MIN_MAX_SOURCE:
+            return {"outcome": "proven", "status": "success", "diagnostics": []}
+        if ablation.HELPER_MIN_MAX_SOURCE in text:
+            return {"outcome": "proven", "status": "success", "diagnostics": []}
+        return {"outcome": "inconclusive", "status": "failed", "diagnostics": [
+            {"severity": "error", "message": "Verification Error: Unknown function: min"}]}
+
+    monkeypatch.setattr(cb, "verify_text", fake_verify)
+    monkeypatch.setattr(cb, "apply_port_fidelity_gate", lambda case, body, result, mumei_bin, timeout, variant: result)
+
+    class Provider:
+        model = "gpt-4o"
+
+        def complete(self, prompt, seed):
+            return '{"body": "min(1, 2)"}', {"prompt_tokens": 1, "completion_tokens": 1,
+                                             "cost_usd": None, "seconds": 0, "attempts": 1}
+
+    case = copy.deepcopy(next(c for c in cb.load_cases()[0] if c["id"] == "PY02-D04"))
+    result = ablation.run_llm_case_screening(case, Provider(), 0, "mumei", 5, True, {})
+
+    assert result["fixed"]["outcome"] == "proven"
+    assert result["fixed"]["helper_shim"]["applied"] is True
+    assert result["fixed"]["helper_shim"]["initial_unknown_minmax"] is True
+    assert result["fixed"]["helper_shim"]["verification"] == "helper-proven-candidate-reverified"
+    assert result["fixed"]["helper_shim"]["initial_outcome"] == "inconclusive"
+    assert result["fixed"]["helper_shim"]["initial_status"] == "failed"
+    assert result["helper_shim_helper_verification"] == {"outcome": "proven", "status": "success"}
+    assert calls[0] == ablation.HELPER_MIN_MAX_SOURCE
+    assert ablation.HELPER_MIN_MAX_SOURCE in calls[-1]
+    assert "\n\n" + ablation.HELPER_MIN_MAX_SOURCE in calls[-1]
+
+
+def test_helper_shim_leaves_non_minmax_failure_untouched(monkeypatch):
+    def fake_verify(mumei_bin, text, timeout):
+        if text == ablation.HELPER_MIN_MAX_SOURCE:
+            return {"outcome": "proven", "status": "success", "diagnostics": []}
+        return {"outcome": "refuted", "status": "failed", "diagnostics": [
+            {"severity": "error", "message": "Verification Error: Postcondition is not satisfied"}]}
+
+    monkeypatch.setattr(cb, "verify_text", fake_verify)
+
+    class Provider:
+        model = "gpt-4o"
+
+        def complete(self, prompt, seed):
+            return '{"body": "0"}', {"prompt_tokens": 1, "completion_tokens": 1,
+                                     "cost_usd": None, "seconds": 0, "attempts": 1}
+
+    case = copy.deepcopy(next(c for c in cb.load_cases()[0] if c["id"] == "PY02-D04"))
+    result = ablation.run_llm_case_screening(case, Provider(), 0, "mumei", 5, True, {})
+
+    assert result["fixed"]["outcome"] == "refuted"
+    assert result["fixed"]["helper_shim"]["applied"] is False
+    assert result["fixed"]["helper_shim"]["initial_unknown_minmax"] is False
+
+
+def test_unverified_helper_fails_closed(monkeypatch):
+    monkeypatch.setattr(cb, "verify_text", lambda *a: {"outcome": "inconclusive", "status": "failed", "diagnostics": []})
+    case = copy.deepcopy(next(c for c in cb.load_cases()[0] if c["id"] == "PY02-D04"))
+    with pytest.raises(RuntimeError, match="not verified"):
+        ablation.run_llm_case_screening(case, object(), 0, "mumei", 5, True, {})
+
+
+def test_helper_hashes_and_applied_rows_in_harness_results(tmp_path, monkeypatch):
+    def fake_verify(mumei_bin, text, timeout):
+        if text == ablation.HELPER_MIN_MAX_SOURCE or ablation.HELPER_MIN_MAX_SOURCE in text:
+            return {"outcome": "proven", "status": "success", "diagnostics": []}
+        return {"outcome": "inconclusive", "status": "failed", "diagnostics": [
+            {"severity": "error", "message": "Verification Error: Unknown function: max"}]}
+
+    monkeypatch.setattr(cb, "verify_text", fake_verify)
+    monkeypatch.setattr(cb, "apply_port_fidelity_gate", lambda case, body, result, mumei_bin, timeout, variant: result)
+
+    class Provider:
+        model = "gpt-4o"
+
+        def complete(self, prompt, seed):
+            return '{"body": "max(1, 2)"}', {"prompt_tokens": 1, "completion_tokens": 1,
+                                             "cost_usd": None, "seconds": 0, "attempts": 1}
+
+    prompts = prompt_file(tmp_path, [{"label": "baseline", "text": None}, {"label": "candidate", "text": "x"}])
+    args = Namespace(prompts=prompts, output_dir=str(tmp_path / "out"), cases="PY02-D04", runs=1, jobs=1,
+                     timeout=5, mumei_bin="mumei", model="gpt-4o", helper_shim_min_max=True)
+
+    doc = ablation.run(args, Provider())
+
+    meta = doc["helper_shim"]
+    assert meta["enabled"] is True
+    assert meta["version"] == ablation.HELPER_SHIM_VERSION
+    assert len(meta["helper_source_sha256"]) == 64
+    assert sorted(meta["helper_atom_sha256"]) == ["max", "min"]
+    assert all(len(v) == 64 for v in meta["helper_atom_sha256"].values())
+    assert meta["helper_verification"] == {"outcome": "proven", "status": "success"}
+    assert meta["applied_rows"] == [
+        {"prompt": "baseline", "case": "PY02-D04", "variant": "buggy", "seed": 0},
+        {"prompt": "baseline", "case": "PY02-D04", "variant": "fixed", "seed": 0},
+        {"prompt": "candidate", "case": "PY02-D04", "variant": "buggy", "seed": 0},
+        {"prompt": "candidate", "case": "PY02-D04", "variant": "fixed", "seed": 0},
+    ]
