@@ -45,7 +45,7 @@ jobs:
 
       - name: Run documented deterministic audit action
         id: audit
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@c05c7c4b12e405d9cfb3e958ca194ff6da2b1117
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@f305c8b3c8823cb352222a60b07a0d7b3dfba74e
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -126,7 +126,7 @@ jobs:
 
       - name: Run audit again with adopted baseline
         id: audit-baselined
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@c05c7c4b12e405d9cfb3e958ca194ff6da2b1117
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@f305c8b3c8823cb352222a60b07a0d7b3dfba74e
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -208,7 +208,7 @@ jobs:
       - name: Fetch pinned consumer artifact verifier
         shell: bash
         run: |
-          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/c05c7c4b12e405d9cfb3e958ca194ff6da2b1117/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
+          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/f305c8b3c8823cb352222a60b07a0d7b3dfba74e/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
             -o verify_audit_evidence_artifact.py
 
       - name: Verify downloaded golden-path artifact
@@ -219,10 +219,13 @@ jobs:
             --require-blocked-candidate \
             --require-generated-mm \
             --forbidden-literal fake-unused-llm-key \
-            --mumei-bin "$HOME/.mumei/bin/mumei" | tee verify-golden.log
+            --mumei-bin "$HOME/.mumei/bin/mumei" \
+            --reverify-z3 | tee verify-golden.log
           test "${PIPESTATUS[0]}" -eq 0
           grep -q "proof certificate correspondence verified with mumei verify-cert --strict: 1 candidate pair(s)" verify-golden.log
           grep -q "certificate verification boundary:" verify-golden.log
+          grep -q "generated .mm independent Z3 re-verification verified: 1 candidate artifact(s)" verify-golden.log
+          grep -q "Z3 re-verification boundary:" verify-golden.log
 
       - name: Download baselined evidence artifact
         uses: actions/download-artifact@v7
@@ -238,10 +241,13 @@ jobs:
             --require-blocked-candidate \
             --require-generated-mm \
             --forbidden-literal fake-unused-llm-key \
-            --mumei-bin "$HOME/.mumei/bin/mumei" | tee verify-baselined.log
+            --mumei-bin "$HOME/.mumei/bin/mumei" \
+            --reverify-z3 | tee verify-baselined.log
           test "${PIPESTATUS[0]}" -eq 0
           grep -q "proof certificate correspondence verified with mumei verify-cert --strict: 1 candidate pair(s)" verify-baselined.log
           grep -q "certificate verification boundary:" verify-baselined.log
+          grep -q "generated .mm independent Z3 re-verification verified: 1 candidate artifact(s)" verify-baselined.log
+          grep -q "Z3 re-verification boundary:" verify-baselined.log
 
       - name: Verify baseline suppression round-trip
         shell: bash
