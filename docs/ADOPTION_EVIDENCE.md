@@ -4,7 +4,7 @@ This page records point-in-time deterministic audit measurements for five small,
 
 Measurement pin and conditions:
 
-- mumei-agent commit: `f5a9c865b2b1e7b9c89f912b7feec5859a711020` (`#1413`, divisor nonzero-requires inference)
+- mumei-agent commit: `aefb1f8cc5a09e2112e082c46ec54d5f1db200b2` (`#1414`, string-literal-call ensures extraction fix; includes `#1415` audit-lane contract-provenance separation)
 - execution mode: local deterministic audit, no LLM/API calls; LLM credential environment variables were empty
 - audit output mode for measurement rows: `--fail-on never`, so finding severity alone did not determine the process exit while the JSON/SARIF rows were still emitted; operational or extraction failures could still exit `2`
 - consumer-policy comparison: a second run used `--fail-on high-confidence`
@@ -18,7 +18,7 @@ env LLM_API_KEY= OPENAI_API_KEY= \
   python -m agent audit \
   --code-file /path/to/repo/src/<package> \
   --language python \
-  --format json \
+  --json \
   --output audit.json \
   --sarif-output audit.sarif \
   --fail-on never
@@ -76,8 +76,9 @@ A controlled repeat of the same packaging audit across the relevant mumei-agent 
 | `bf8452229194fca92e44b9ffe60e34f653e64aed` | `#1411` nested-function scan isolation | 4 | no additional packaging row change |
 | `6503b11e8114ec23c3ff2d42b59432b493861909` | `#1412` membership-guarded split-index suppression | 4 | no additional packaging row change |
 | `f5a9c865b2b1e7b9c89f912b7feec5859a711020` | `#1413` divisor nonzero-requires inference | 4 | no additional packaging row change |
+| `aefb1f8cc5a09e2112e082c46ec54d5f1db200b2` | `#1414` string-literal-call ensures extraction fix; includes `#1415` audit-lane contract-provenance separation | 4 | no packaging finding-row change |
 
-The remaining packaging code rows are the EAFP/Mapping `_lookup_environment` row and the count/maxsplit `parse_wheel_filename` row. Thus the precision work removed several structural guard false positives, but it did not solve all host-language semantics. A controlled dateutil comparison at `bf8452229194fca92e44b9ffe60e34f653e64aed` versus `6503b11e8114ec23c3ff2d42b59432b493861909` reduced findings from 10 to 9: the `_handle_BYWEEKDAY` row was suppressed because the positive `'(' in wday` membership guard guarantees that `wday.split('(')` has a second component. That is the intended `#1412` precision improvement. The five-repository measurement set was rerun at `f5a9c865b2b1e7b9c89f912b7feec5859a711020`; its audit JSON rows were byte-identical to the `6503b11e8114ec23c3ff2d42b59432b493861909` measurement set, so the current counts above are the `f5a9c865` measurements rather than extrapolated `#1412` values.
+The remaining packaging code rows are the EAFP/Mapping `_lookup_environment` row and the count/maxsplit `parse_wheel_filename` row. Thus the precision work removed several structural guard false positives, but it did not solve all host-language semantics. A controlled dateutil comparison at `bf8452229194fca92e44b9ffe60e34f653e64aed` versus `6503b11e8114ec23c3ff2d42b59432b493861909` reduced findings from 10 to 9: the `_handle_BYWEEKDAY` row was suppressed because the positive `'(' in wday` membership guard guarantees that `wday.split('(')` has a second component. That is the intended `#1412` precision improvement. The five-repository measurement set was rerun at `aefb1f8cc5a09e2112e082c46ec54d5f1db200b2`. Finding arrays, finding counts, SARIF bytes, verification-status distributions, and measurement/consumer-policy/migration exit codes were unchanged from the `f5a9c865` measurement set; migration execution candidate summaries, blocker lists, and generated skeleton hashes were also unchanged. The audit JSON bytes are not identical because `#1414` intentionally stops emitting incorrectly encoded ensures clauses for calls with string literal arguments; those clauses are instead represented as underspecified-intention detail. The top-level underspecified aggregate counts changed as follows: packaging `645 -> 663`, requests `313 -> 334`, click `561 -> 577`, urllib3 `584 -> 591`, and dateutil `351 -> 358`. That is a reporting reclassification inside specification extraction, not new defect evidence and not a findings increase. The current counts above are the `aefb1f8` measurements.
 
 ## Verification coverage is not the audit verdict
 

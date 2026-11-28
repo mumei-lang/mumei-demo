@@ -1290,6 +1290,12 @@ def test_real_source_adoption_evidence_documents_measurement_boundary() -> None:
         "potential dateutil malformed-input robustness gap",
         "`#1412` membership-guarded split-index suppression",
         "`#1413` divisor nonzero-requires inference",
+        "`#1414` string-literal-call ensures extraction fix",
+        "`#1415` audit-lane contract-provenance separation",
+        "Finding arrays, finding counts, SARIF bytes",
+        "packaging `645 -> 663`",
+        "dateutil `351 -> 358`",
+        "generated skeleton hashes were also unchanged",
         "not blanket baseline adoption",
     ):
         assert fragment in doc
