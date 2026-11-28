@@ -535,7 +535,7 @@ def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None
         "artifact entries and size",
         "generated-baseline entry count",
         "cold or a rerun",
-        "`audit_exit_code=1` with exactly the fixture's intentional high-confidence `split_cents` floor-division finding",
+        "one logical division defect surfaced as two high-confidence finding rows",
         "not skipped and succeeds",
         "candidate `operational_error` count is zero",
         "does not mean there were no findings",
