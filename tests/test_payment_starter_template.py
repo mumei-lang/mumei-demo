@@ -418,6 +418,19 @@ def test_payment_starter_readme_preserves_review_and_evidence_boundaries() -> No
     assert "fresh consumer pilot runbook" in readme
     assert "dedicated private throwaway repository" in readme
     assert "does not run on the initial `main` push alone" in readme
+    assert "require at least the audit-lane jobs `audit` and `verify-downloaded-evidence`" in readme
+    assert "Require `verify-adopted-mm` only when retaining the optional post-adoption lane" in readme
+    assert "successful, skipped, and neutral required status checks as satisfied" in readme
+    assert "skipped verification job could make missing verification look green" in readme
+    assert "renames workflows or jobs, update the required-check names" in readme
+    assert "artifact integrity/consistency only" in readme
+    assert "fresh `.mm` verification plus host-source drift checking only" in readme
+    assert "Neither proves host semantic equivalence" in readme
+    assert "audit-baseline.json @payment-spec-owners" in readme
+    assert ".mumei/migration-adoption.json @payment-spec-owners" in readme
+    assert "mumei/**/*.mm @payment-spec-owners" in readme
+    assert "**/*.proof-cert.json @payment-spec-owners" in readme
+    assert "intentionally not included as an active template file" in readme
 
 
 def test_payment_starter_migration_review_runbook_is_actionable_and_bounded() -> None:
@@ -504,6 +517,13 @@ def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None
         "delete or archive the throwaway repository",
         "templates/payment-ledger-starter/MIGRATION_REVIEW.md",
         "ordered consumer runbook",
+        "require `audit` and `verify-downloaded-evidence` for the audit lane",
+        "successful, skipped, and neutral results as satisfied",
+        "pre-#304 skipped-verification shape",
+        "rename required-check entries whenever workflow or job names change",
+        "artifact integrity only",
+        "fresh `.mm` verification plus host drift only",
+        "contract-vacuity judgment",
         "`MIGRATION_REVIEW.md`, `README.md`, `audit-baseline.json`",
         "host-language semantic equivalence",
         "artifact producer authenticity",
