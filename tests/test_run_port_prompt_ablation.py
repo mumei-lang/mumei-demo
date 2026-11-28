@@ -238,10 +238,13 @@ def test_helper_shim_reverifies_only_unknown_min_max_and_records_metadata(tmp_pa
     assert result["fixed"]["outcome"] == "proven"
     assert result["fixed"]["helper_shim"]["applied"] is True
     assert result["fixed"]["helper_shim"]["initial_unknown_minmax"] is True
-    assert result["fixed"]["helper_shim"]["verification"] == "proven-helper-reverify"
+    assert result["fixed"]["helper_shim"]["verification"] == "helper-proven-candidate-reverified"
+    assert result["fixed"]["helper_shim"]["initial_outcome"] == "inconclusive"
+    assert result["fixed"]["helper_shim"]["initial_status"] == "failed"
     assert result["helper_shim_helper_verification"] == {"outcome": "proven", "status": "success"}
     assert calls[0] == ablation.HELPER_MIN_MAX_SOURCE
     assert ablation.HELPER_MIN_MAX_SOURCE in calls[-1]
+    assert "\n\n" + ablation.HELPER_MIN_MAX_SOURCE in calls[-1]
 
 
 def test_helper_shim_leaves_non_minmax_failure_untouched(monkeypatch):

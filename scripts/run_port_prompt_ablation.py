@@ -176,12 +176,13 @@ def run_llm_case_screening(case: dict, provider, seed: int, mumei_bin: str, time
             continue
         result = cb.verify_text(mumei_bin, cb.assemble(case, body), timeout)
         verification_case = case
-        shim = {"enabled": True, "applied": False, "initial_unknown_minmax": unknown_min_max(result)}
+        shim = {"enabled": True, "applied": False, "initial_unknown_minmax": unknown_min_max(result),
+                "initial_outcome": result.get("outcome"), "initial_status": result.get("status")}
         if shim["initial_unknown_minmax"]:
             augmented = copy.deepcopy(case)
-            augmented["prelude"] = case["prelude"] + HELPER_MIN_MAX_SOURCE
+            augmented["prelude"] = case["prelude"].rstrip() + "\n\n" + HELPER_MIN_MAX_SOURCE
             retry = cb.verify_text(mumei_bin, cb.assemble(augmented, body), timeout)
-            shim.update({"applied": True, "verification": "proven-helper-reverify"})
+            shim.update({"applied": True, "verification": "helper-proven-candidate-reverified"})
             result = retry
             verification_case = augmented
         if cb.verifier_startup_failure(result):
