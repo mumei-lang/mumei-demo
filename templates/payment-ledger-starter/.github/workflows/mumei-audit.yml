@@ -9,12 +9,14 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      evidence_verifier_ref: ${{ steps.audit.outputs.evidence_verifier_ref }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Run deterministic Mumei audit
         id: audit
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@f305c8b3c8823cb352222a60b07a0d7b3dfba74e
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@b86ad0657a57da249fcb745e120cac7dbeb3048c
         env:
           # Keep the deterministic/no-LLM adoption path even when repository
           # or organization secrets exist. Do not pass secret values here.
@@ -49,12 +51,23 @@ jobs:
           name: mumei-audit-evidence
           path: evidence
 
-      - name: Fetch pinned artifact verifier
+      - name: Fetch artifact verifier from the action-reported revision
         shell: bash
+        env:
+          EVIDENCE_VERIFIER_REF: ${{ needs.audit.outputs.evidence_verifier_ref }}
         run: |
-          # Keep this commit identical to the action pin above.
-          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/f305c8b3c8823cb352222a60b07a0d7b3dfba74e/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
+          # The verifier script revision comes from the audit action's own
+          # evidence_verifier_ref output, so only the action `uses:` pin needs
+          # manual updating. This fails closed when the action did not run from
+          # an immutable 40-hex commit (branch or tag pin): keep the action
+          # pinned by full commit SHA.
+          if ! printf '%s' "$EVIDENCE_VERIFIER_REF" | grep -qE '^[0-9a-f]{40}$'; then
+            echo "evidence_verifier_ref is not a full lowercase 40-hex SHA; refusing to fetch an unpinned verifier" >&2
+            exit 1
+          fi
+          curl -fsSL "https://raw.githubusercontent.com/mumei-lang/mumei-agent/$EVIDENCE_VERIFIER_REF/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" \
             -o verify_audit_evidence_artifact.py
+          test -s verify_audit_evidence_artifact.py
 
       - name: Verify downloaded fixture-smoke artifact
         shell: bash
