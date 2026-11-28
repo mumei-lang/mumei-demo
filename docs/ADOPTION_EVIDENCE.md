@@ -4,7 +4,7 @@ This page records point-in-time deterministic audit measurements for five small,
 
 Measurement pin and conditions:
 
-- mumei-agent commit: `6503b11e8114ec23c3ff2d42b59432b493861909` (`#1412`, membership-guarded split-index suppression)
+- mumei-agent commit: `f5a9c865b2b1e7b9c89f912b7feec5859a711020` (`#1413`, divisor nonzero-requires inference)
 - execution mode: local deterministic audit, no LLM/API calls; LLM credential environment variables were empty
 - audit output mode for measurement rows: `--fail-on never`, so finding severity alone did not determine the process exit while the JSON/SARIF rows were still emitted; operational or extraction failures could still exit `2`
 - consumer-policy comparison: a second run used `--fail-on high-confidence`
@@ -75,8 +75,9 @@ A controlled repeat of the same packaging audit across the relevant mumei-agent 
 | `79fe69fd1bde0e693ba72fdceab25dee414d314f` | `#1410` boolop operand dominance | 4 | `_generic_abi` length-guarded split access was suppressed |
 | `bf8452229194fca92e44b9ffe60e34f653e64aed` | `#1411` nested-function scan isolation | 4 | no additional packaging row change |
 | `6503b11e8114ec23c3ff2d42b59432b493861909` | `#1412` membership-guarded split-index suppression | 4 | no additional packaging row change |
+| `f5a9c865b2b1e7b9c89f912b7feec5859a711020` | `#1413` divisor nonzero-requires inference | 4 | no additional packaging row change |
 
-The remaining packaging code rows are the EAFP/Mapping `_lookup_environment` row and the count/maxsplit `parse_wheel_filename` row. Thus the precision work removed several structural guard false positives, but it did not solve all host-language semantics. A controlled dateutil comparison at `bf8452229194fca92e44b9ffe60e34f653e64aed` versus `6503b11e8114ec23c3ff2d42b59432b493861909` reduced findings from 10 to 9: the `_handle_BYWEEKDAY` row was suppressed because the positive `'(' in wday` membership guard guarantees that `wday.split('(')` has a second component. That is the intended `#1412` precision improvement.
+The remaining packaging code rows are the EAFP/Mapping `_lookup_environment` row and the count/maxsplit `parse_wheel_filename` row. Thus the precision work removed several structural guard false positives, but it did not solve all host-language semantics. A controlled dateutil comparison at `bf8452229194fca92e44b9ffe60e34f653e64aed` versus `6503b11e8114ec23c3ff2d42b59432b493861909` reduced findings from 10 to 9: the `_handle_BYWEEKDAY` row was suppressed because the positive `'(' in wday` membership guard guarantees that `wday.split('(')` has a second component. That is the intended `#1412` precision improvement. The five-repository measurement set was rerun at `f5a9c865b2b1e7b9c89f912b7feec5859a711020`; its audit JSON rows were byte-identical to the `6503b11e8114ec23c3ff2d42b59432b493861909` measurement set, so the current counts above are the `f5a9c865` measurements rather than extrapolated `#1412` values.
 
 ## Verification coverage is not the audit verdict
 

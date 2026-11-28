@@ -1289,6 +1289,7 @@ def test_real_source_adoption_evidence_documents_measurement_boundary() -> None:
         "extraction/coverage rows",
         "potential dateutil malformed-input robustness gap",
         "`#1412` membership-guarded split-index suppression",
+        "`#1413` divisor nonzero-requires inference",
         "not blanket baseline adoption",
     ):
         assert fragment in doc
