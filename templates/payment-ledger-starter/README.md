@@ -22,7 +22,7 @@ This is a GitHub Actions CI-first path. The composite action provisions Python, 
 
 Expected fixture-smoke result:
 
-- audit exits without a failing high-confidence finding;
+- the first audit run exits `1`: the fixture's intentional unguarded `split_cents` floor division (`amount_cents // recipient_count`) is one logical division defect, surfaced as two high-confidence finding rows — the violation row and its supporting `recipient_count=0` counterexample row — alongside the pre-existing encoding-gap and spec-precondition rows. That exit 1 is the detection positive control — the audit working correctly — not an action or template defect. The documented baseline-adoption flow below is the management response, and after the reviewed finding is adopted into `audit-baseline.json` the audit exits `0`;
 - one high-priority migration hint names `split_cents`;
 - one migration execution candidate named `split_cents` is in `blocked` state;
 - `review_required` is `true`;
@@ -36,7 +36,7 @@ The downloaded-artifact verification job is positive-path fixture smoke. It runs
 
 ## Required inputs and permissions
 
-The starter pins the composite action to commit `b86ad0657a57da249fcb745e120cac7dbeb3048c`. That is the only manual pin: the artifact verifier script revision is derived at runtime from the action's own `evidence_verifier_ref` output, so accidental skew from independently manual action/verifier pins is removed. This is operational consistency assistance, not a trust anchor: a compromised, misreferenced, or buggy action could report a wrong revision, and the artifact verifier's own fail-closed checks remain the integrity boundary. The derivation fails closed when the action does not run from an immutable 40-hex commit, so keep the `uses:` pin a full commit SHA rather than a branch or tag.
+The starter pins the composite action to commit `ae0418ef125df334be98ff2d65c0181d3cee1240`. That is the only manual pin: the artifact verifier script revision is derived at runtime from the action's own `evidence_verifier_ref` output, so accidental skew from independently manual action/verifier pins is removed. This is operational consistency assistance, not a trust anchor: a compromised, misreferenced, or buggy action could report a wrong revision, and the artifact verifier's own fail-closed checks remain the integrity boundary. The derivation fails closed when the action does not run from an immutable 40-hex commit, so keep the `uses:` pin a full commit SHA rather than a branch or tag.
 
 The audit job uses only `contents: read`. The verification job adds `actions: read` so it can download the artifact. `upload-sarif` is `false` because code scanning is optional. To publish SARIF to code scanning, enable GitHub code scanning, set `upload-sarif: true`, and give the audit job a permissions block that keeps checkout access while adding code-scanning access:
 

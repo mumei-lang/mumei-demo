@@ -475,7 +475,7 @@ def test_ci_reference_quickstart_statically_covers_migration_action_contract() -
 
     uses = re.search(r"mumei-audit@(?<![0-9a-f])([0-9a-f]{40})(?![0-9a-f])", workflow)
     assert uses is not None, "quick start must pin an immutable full action commit"
-    assert uses.group(1) == "b86ad0657a57da249fcb745e120cac7dbeb3048c"
+    assert uses.group(1) == "ae0418ef125df334be98ff2d65c0181d3cee1240"
 
     lines = workflow.splitlines()
     uses_index = next(index for index, line in enumerate(lines) if "mumei-audit@" in line)
@@ -1091,7 +1091,7 @@ def test_payment_golden_path_fixture_arithmetic_is_deterministic() -> None:
 def test_golden_path_consumer_workflow_matches_documented_action_contract() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
+    pin = "ae0418ef125df334be98ff2d65c0181d3cee1240"
 
     assert f"mumei-audit@{pin}" in workflow
     assert f"mumei-audit@{pin}" in doc
@@ -1126,6 +1126,8 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
         "`--auto-migrate` was added automatically",
         "Consumer policy: candidate `operational_error` fails the action",
         'os.environ["AUDIT_EXIT_CODE"] == "0"',
+        'os.environ["AUDIT_EXIT_CODE"] == "1"',
+        "continue-on-error: true",
         'os.environ["MIGRATION_STATUS"] == "emitted_by_audit_cli"',
         'os.environ["OPERATIONAL_ERROR_COUNT"] == "0"',
         "Adopt generated baseline as input policy",
@@ -1134,8 +1136,8 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
         "artifact-name: mumei-audit-evidence-baselined",
         "Validate baselined action outputs",
         "steps.audit-baselined.outputs.audit_exit_code",
-        "Active findings: `2`; suppressed by baseline: `0`",
-        "Active findings: `0`; suppressed by baseline: `2`",
+        "Active findings: `4`; suppressed by baseline: `0`",
+        "Active findings: `0`; suppressed by baseline: `4`",
         "Suppressed by baseline (still reported, not deleted)",
         "do not reflect baseline suppression policy",
         "encoding-gap: fee_cents",
@@ -1144,7 +1146,7 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
         "Verify PR annotation surface",
         "checks: read",
         "check_run_url",
-        "expected exactly 2 fixture annotations",
+        "expected exactly 4 fixture annotations",
         "encoding-gap: fee_cents",
         "spec precondition assumed",
         'note.get("annotation_level") == "notice"',
@@ -1162,7 +1164,7 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
 
 def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
-    pin = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
+    pin = "ae0418ef125df334be98ff2d65c0181d3cee1240"
     download_job = workflow.split("  verify-downloaded-evidence:", 1)[1]
 
     assert "needs: documented-consumer-path" in download_job
@@ -1252,7 +1254,7 @@ def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> No
 
 def test_ci_reference_documents_minimal_offline_action_verifier_path() -> None:
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
+    pin = "ae0418ef125df334be98ff2d65c0181d3cee1240"
 
     assert "## Verifying a downloaded action artifact offline" in doc
     assert f"raw.githubusercontent.com/mumei-lang/mumei-agent/{pin}/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" in doc
