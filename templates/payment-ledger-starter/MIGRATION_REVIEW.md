@@ -89,6 +89,18 @@ After adoption, keep `.github/workflows/mumei-post-adoption.yml` only if the rep
 
 A host hash mismatch is migration-provenance drift, not proof failure. Re-audit the host source, review any regenerated candidate, decide whether the adopted specification still represents intent, and update the manifest deliberately. With multiple candidates, keep one manifest entry per function/candidate and verify the `.mm` file or import-closure module containing it. With zero adopted candidates, an empty manifest entry list is acceptable only as an explicit repository state; it is not proof success or failure.
 
+### Tool-evolution drift on pin upgrades
+
+Host-source drift is not the only drift axis. Upgrading the pinned mumei-agent action can change the generated migration evidence itself — extraction and contract-inference improvements alter the generated `.mm` hash, resolve or add evidence blockers, or add inferred contract clauses (for example a generated `requires` clause that did not exist at the previous pin). When that happens, the manifest's recorded `generated_mm_sha256`, `reviewed_blockers`, and `resolution` text become stale provenance even though the host source never changed.
+
+On every action pin upgrade, treat the migration evidence as needing re-review:
+
+1. Regenerate the evidence at the new pin and compare it against the manifest's recorded provenance: generated `.mm` hash, blocker list, and inferred contract clauses.
+2. If nothing changed, no manifest update is needed; record the review decision in the pin-upgrade change itself.
+3. If the evidence changed, review the new draft as if it were a new candidate — the old review does not transfer automatically. Update the manifest only from the reviewed regenerated evidence, including revised `resolution` text when the reviewer's strengthening rationale no longer matches what the draft already contains.
+
+The responsibility boundary is asymmetric by design. The template in `mumei-demo` follows the pinned action: its example manifest is expected to be current at the template's own pin. A consumer repository's copy is repo-owned and never updates itself when the template changes; the consumer must review and refresh it in their own repository as part of their pin-upgrade review. A consumer manifest that still cites an older pin's generated hash is not necessarily wrong as history, but presenting it as current provenance is a documentation drift that reviewers should correct during the pin-upgrade review rather than leave to accumulate.
+
 Certificates are not committed by default in this template. If a repository deliberately adopts certificate distribution, treat certificate generation, refresh, review, and CODEOWNERS protection as separate policy. `mumei verify-cert --strict` checks certificate/source correspondence; it is not a fresh Z3 re-proof and not host semantic-equivalence proof.
 
 ## 7. Protect the human decision boundary
