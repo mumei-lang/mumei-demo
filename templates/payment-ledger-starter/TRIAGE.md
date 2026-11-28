@@ -22,7 +22,7 @@ In `audit.json`, step summary, SARIF, and annotations, distinguish:
 - baseline state/counts and whether suppression is behaving as expected;
 - migration execution evidence, which is separate review handoff evidence.
 
-`generated-baseline.json` is refreshed output for review, not automatically adopted policy. If a human decides the suppressed fingerprints are acceptable repository policy, copy the reviewed content into `audit-baseline.json` through a reviewed change. The baseline is repository CI policy, not evidence of correctness, and should be protected with CODEOWNERS in production.
+`generated-baseline.json` is refreshed output for review, not automatically adopted policy. If a human decides the suppressed fingerprints are acceptable repository policy, copy the reviewed content into `audit-baseline.json` through a reviewed change, following the [exact baseline adoption procedure](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md#exact-baseline-adoption-after-a-first-run-exit-1) step by step. The baseline is repository CI policy, not evidence of correctness, and should be protected with CODEOWNERS in production.
 
 Never print or commit secret values while triaging. The starter path is deterministic and does not require an LLM secret. Strict Actions allowlist behavior is environment-dependent; check the consumer organization's policy if provisioning or action resolution fails.
 
