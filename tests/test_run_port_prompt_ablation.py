@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import subprocess
 import sys
@@ -208,6 +209,7 @@ def test_helper_shim_disabled_records_per_row_opt_out(tmp_path, monkeypatch):
     assert doc["helper_shim"]["screening_only"] is True
     fixed = doc["prompts"][0]["runs"][0]["records"][0]["fixed"]
     assert fixed["helper_shim"] == {"enabled": False, "applied": False}
+    assert fixed["body_sha256"] is None
 
 
 def test_helper_shim_reverifies_only_unknown_min_max_and_records_metadata(tmp_path, monkeypatch):
@@ -239,6 +241,7 @@ def test_helper_shim_reverifies_only_unknown_min_max_and_records_metadata(tmp_pa
     assert result["fixed"]["helper_shim"]["applied"] is True
     assert result["fixed"]["helper_shim"]["initial_unknown_minmax"] is True
     assert result["fixed"]["helper_shim"]["verification"] == "helper-proven-candidate-reverified"
+    assert result["fixed"]["helper_shim"]["body_unchanged_by_shim"] is True
     assert result["fixed"]["helper_shim"]["initial_outcome"] == "inconclusive"
     assert result["fixed"]["helper_shim"]["initial_status"] == "failed"
     assert result["helper_shim_helper_verification"] == {"outcome": "proven", "status": "success"}
@@ -314,3 +317,8 @@ def test_helper_hashes_and_applied_rows_in_harness_results(tmp_path, monkeypatch
         {"prompt": "candidate", "case": "PY02-D04", "variant": "buggy", "seed": 0},
         {"prompt": "candidate", "case": "PY02-D04", "variant": "fixed", "seed": 0},
     ]
+    expected_hash = hashlib.sha256(b"max(1, 2)").hexdigest()
+    fixed = doc["prompts"][0]["runs"][0]["records"][0]["fixed"]
+    assert fixed["body_sha256"] == expected_hash
+    assert fixed["helper_shim"]["body_unchanged_by_shim"] is True
+    assert "max(1, 2)" not in json.dumps(fixed)
