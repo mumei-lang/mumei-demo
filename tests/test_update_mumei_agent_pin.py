@@ -178,7 +178,10 @@ def test_real_repo_surfaces_cover_every_pin_reference() -> None:
                 if relative not in pinupd.PIN_SURFACES:
                     offenders.append(relative)
     # This test module itself carries historical pins as fixtures and is exempt.
-    offenders = [o for o in offenders if o != "tests/test_update_mumei_agent_pin.py"]
+    # docs/ADOPTION_EVIDENCE.md also intentionally records the exact historical
+    # measurement pin; it must not move automatically with the action pin.
+    exempt = {"tests/test_update_mumei_agent_pin.py", "docs/ADOPTION_EVIDENCE.md"}
+    offenders = [o for o in offenders if o not in exempt]
     assert not offenders, f"pin referenced outside registered surfaces: {offenders}"
 
 
