@@ -475,7 +475,7 @@ def test_ci_reference_quickstart_statically_covers_migration_action_contract() -
 
     uses = re.search(r"mumei-audit@(?<![0-9a-f])([0-9a-f]{40})(?![0-9a-f])", workflow)
     assert uses is not None, "quick start must pin an immutable full action commit"
-    assert uses.group(1) == "bf8452229194fca92e44b9ffe60e34f653e64aed"
+    assert uses.group(1) == "aefb1f8cc5a09e2112e082c46ec54d5f1db200b2"
 
     lines = workflow.splitlines()
     uses_index = next(index for index, line in enumerate(lines) if "mumei-audit@" in line)
@@ -1091,7 +1091,7 @@ def test_payment_golden_path_fixture_arithmetic_is_deterministic() -> None:
 def test_golden_path_consumer_workflow_matches_documented_action_contract() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "bf8452229194fca92e44b9ffe60e34f653e64aed"
+    pin = "aefb1f8cc5a09e2112e082c46ec54d5f1db200b2"
 
     assert f"mumei-audit@{pin}" in workflow
     assert f"mumei-audit@{pin}" in doc
@@ -1136,23 +1136,21 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
         "artifact-name: mumei-audit-evidence-baselined",
         "Validate baselined action outputs",
         "steps.audit-baselined.outputs.audit_exit_code",
-        "Active findings: `3`; suppressed by baseline: `0`",
-        "Active findings: `0`; suppressed by baseline: `3`",
+        "Active findings: `2`; suppressed by baseline: `0`",
+        "Active findings: `0`; suppressed by baseline: `2`",
         "Suppressed by baseline (still reported, not deleted)",
         "do not reflect baseline suppression policy",
-        "encoding-gap: fee_cents",
         "spec precondition assumed",
         "first-run-summary-files.txt",
         "Verify PR annotation surface",
         "checks: read",
         "check_run_url",
-        "expected exactly 3 fixture annotations",
-        "encoding-gap: fee_cents",
-        "spec precondition assumed",
+        "expected exactly 2 fixture annotations",
         'note.get("annotation_level") == "notice"',
         'assert "/home/runner/work" not in blob',
         'assert "/home/runner/work/" not in first_text',
         'assert "/home/runner/work/" not in second_text',
+        'assert candidates[0].get("evidence_blockers") == ["heal completed with errors"]',
     ):
         assert fragment in workflow
 
@@ -1164,7 +1162,7 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
 
 def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
-    pin = "bf8452229194fca92e44b9ffe60e34f653e64aed"
+    pin = "aefb1f8cc5a09e2112e082c46ec54d5f1db200b2"
     download_job = workflow.split("  verify-downloaded-evidence:", 1)[1]
 
     assert "needs: documented-consumer-path" in download_job
@@ -1254,7 +1252,7 @@ def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> No
 
 def test_ci_reference_documents_minimal_offline_action_verifier_path() -> None:
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "bf8452229194fca92e44b9ffe60e34f653e64aed"
+    pin = "aefb1f8cc5a09e2112e082c46ec54d5f1db200b2"
 
     assert "## Verifying a downloaded action artifact offline" in doc
     assert f"raw.githubusercontent.com/mumei-lang/mumei-agent/{pin}/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" in doc

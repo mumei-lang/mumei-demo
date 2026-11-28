@@ -20,7 +20,7 @@ GITIGNORE_PATH = STARTER_DIR / ".gitignore"
 README_PATH = STARTER_DIR / "README.md"
 MIGRATION_REVIEW_PATH = STARTER_DIR / "MIGRATION_REVIEW.md"
 TRIAGE_PATH = STARTER_DIR / "TRIAGE.md"
-PIN = "bf8452229194fca92e44b9ffe60e34f653e64aed"
+PIN = "aefb1f8cc5a09e2112e082c46ec54d5f1db200b2"
 
 
 def _audit_uses_match(line: str) -> re.Match[str] | None:
@@ -684,7 +684,7 @@ def test_payment_starter_post_adoption_files_and_manifest_are_repo_local_example
     assert entry["function_name"] == "split_cents"
     assert entry["host"]["path"] == "src/payment_ledger.py"
     assert entry["host"]["sha256_at_adoption"] == hashlib.sha256((STARTER_DIR / "src" / "payment_ledger.py").read_bytes()).hexdigest()
-    assert entry["migration_evidence"]["generated_mm_sha256"] == "0e74f48dcd2e9b001a517d3b81c64b263613f9327b9377700bd6a1fe56e94356"
+    assert entry["migration_evidence"]["generated_mm_sha256"] == "f629193518a82edd013327de81e5b36bdacbe889aac1f06764c8527a77778f33"
     assert entry["migration_evidence"]["generated_mm_sha256"] != hashlib.sha256(ADOPTED_MM_PATH.read_bytes()).hexdigest()
     assert entry["adopted"]["adopted_mm_sha256_at_adoption"] == hashlib.sha256(ADOPTED_MM_PATH.read_bytes()).hexdigest()
     assert entry["migration_evidence"]["execution_state_at_review"] == "blocked"
