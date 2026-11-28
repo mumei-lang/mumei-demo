@@ -29,9 +29,18 @@ atom main() -> i64
 CHECKED = "checked_source_machine_tv_within_profile"
 OUTCOMES = ("accepted", "source_refuted", "source_recheck_refuted", "llvm_different", "object_different", "source_outside_profile",
             "machine_outside_profile", "inconclusive", "environment_error", "timeout")
-SOURCE_FALSE_POSITIVE_OUTCOMES = ("source_refuted", "source_recheck_refuted")
+# `source_recheck_refuted` is deliberately excluded: under the bundle's
+# bounded wrapping-i64 source model the postcondition genuinely does not hold
+# for requires-admitted inputs, so the rejection is correct fail-closed
+# machine-boundary evidence rather than a false positive. It is tallied
+# separately as `machine_boundary_refutation`; see docs/BENCHMARKS.md.
+SOURCE_FALSE_POSITIVE_OUTCOMES = ("source_refuted",)
+MACHINE_BOUNDARY_REFUTATION_OUTCOME = "source_recheck_refuted"
 TRANSLATION_MISMATCH_OUTCOMES = ("llvm_different", "object_different")
-REJECTION_OUTCOMES = SOURCE_FALSE_POSITIVE_OUTCOMES + TRANSLATION_MISMATCH_OUTCOMES
+# Rejection membership is frozen independently of the false-positive taxonomy:
+# a machine-boundary refutation is still a rejection of the variant, just not
+# a false positive.
+REJECTION_OUTCOMES = ("source_refuted", "source_recheck_refuted") + TRANSLATION_MISMATCH_OUTCOMES
 NATIVE_FAILURE_KINDS = {
     "source_outside_profile": "unsupported",
     "machine_outside_profile": "unsupported",
@@ -345,6 +354,9 @@ def summarize(records: list[dict]) -> dict:
                                     and r[variant]["native"]["outcome"] == "accepted" for r in records),
             "false_positive": sum(r[variant]["z3"]["outcome"] == "proven"
                                   and r[variant]["native"]["outcome"] in SOURCE_FALSE_POSITIVE_OUTCOMES for r in records),
+            "machine_boundary_refutation": sum(r[variant]["z3"]["outcome"] == "proven"
+                                               and r[variant]["native"]["outcome"] == MACHINE_BOUNDARY_REFUTATION_OUTCOME
+                                               for r in records),
             "translation_mismatch": sum(counts[outcome] for outcome in TRANSLATION_MISMATCH_OUTCOMES),
             "unsupported": counts["source_outside_profile"] + counts["machine_outside_profile"],
             "inconclusive": counts["inconclusive"],

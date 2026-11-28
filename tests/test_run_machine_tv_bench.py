@@ -213,7 +213,8 @@ def test_summary_separates_assurance_outcomes_from_time_and_budget():
     assert summary["native"]["buggy"]["false_acceptance"] == 1
     assert summary["native"]["buggy"]["unsupported"] == 1
     assert summary["native"]["buggy"]["budget_exhausted"] == 1
-    assert summary["native"]["fixed"]["false_positive"] == 1
+    assert summary["native"]["fixed"]["false_positive"] == 0
+    assert summary["native"]["fixed"]["machine_boundary_refutation"] == 1
     assert summary["native"]["fixed"]["translation_mismatch"] == 1
     assert summary["native"]["fixed"]["budget_exhausted"] == 1
     assert summary["measurement"]["source_verification"] == {
@@ -224,6 +225,30 @@ def test_summary_separates_assurance_outcomes_from_time_and_budget():
         "seconds": 9.0, "timed_calls": 5, "expected_calls": 6,
         "budget_seconds": 50.0, "budgeted_calls": 5,
     }
+
+
+def test_machine_boundary_refutation_is_tallied_separately_from_false_positive():
+    def record(fixed_native):
+        return {
+            "buggy": {"z3": {"outcome": "refuted", "seconds": 1.0, "budget_seconds": 5},
+                      "native": {"outcome": "source_refuted", "stages": {}}},
+            "fixed": {"z3": {"outcome": "proven", "seconds": 1.0, "budget_seconds": 5},
+                      "native": {"outcome": fixed_native, "stages": {}}},
+            "vacuity": "ok",
+            "vacuity_control": {"seconds": 0.5, "budget_seconds": 5},
+        }
+
+    summary = bench.summarize([record("source_refuted"), record("source_recheck_refuted")])
+    fixed = summary["native"]["fixed"]
+    # only the fresh source rejection is a false positive; the wrapping
+    # machine-boundary refutation is correct fail-closed evidence and is
+    # counted in its own neutral bucket instead
+    assert fixed["false_positive"] == 1
+    assert fixed["machine_boundary_refutation"] == 1
+    # outcome and rejection counts are unchanged by the taxonomy fix
+    assert fixed["outcomes"]["source_recheck_refuted"] == 1
+    assert fixed["outcomes"]["source_refuted"] == 1
+    assert fixed["rejected"] == 2
 
 
 def test_summary_attributes_unresolved_reasons_and_stage_measurements():

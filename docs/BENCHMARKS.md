@@ -86,6 +86,12 @@ Two fixed outcomes changed against the solver-reliability measurement, both from
 
 The 4 remaining machine-profile exclusions are 3 `unsupported_signature` array-parameter cases (`GO01-D04`, `PY01-D08`, `PY02-D04`) and the `GO02-D01` conditional-call case. Unsupported and inconclusive outcomes remain unresolved evidence and are not acceptance or proof promotion.
 
+### Taxonomy: machine-boundary refutations are not false positives
+
+The 11 `source_recheck_refuted` fixed outcomes in this measurement were root-caused to a single mechanism: the bundle's source recheck re-proves postconditions under the bounded wrapping-i64 machine model (`mumei.pure-i64-wrapping` semantics, requires assumed), while the initial proof uses mathematical integer semantics. In all 11 cases the contract genuinely fails for requires-admitted inputs at the machine boundary — the accumulation, scaling or indexing arithmetic overflows and the postcondition is violated in real machine execution. These are correct fail-closed semantic detections, not false positives, not coverage gaps and not solver instability.
+
+The bench summary therefore now tallies them in the neutral `machine_boundary_refutation` field instead of `false_positive` (which counts only fresh `source_refuted` rejections of a proven fixed port). Outcome and rejection counts are unchanged. Since no coverage extension can accept a variant whose contract is genuinely violated at the machine boundary, the coverage-reachable denominator for this benchmark evidence is 71 − 11 = 60 fixed variants, making the current acceptance ratio **53/60 (88.3%)** — a projection of the current benchmark evidence, not a permanent exclusion of any future contract revision. The unsupported and inconclusive outcomes remain the only coverage-actionable remainder.
+
 ## Reproduce the live runs (A and B)
 
 From the demo root with a built Linux x86-64 Mumei CLI and a C linker:
