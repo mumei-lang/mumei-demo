@@ -19,6 +19,7 @@ ADOPTED_MM_PATH = STARTER_DIR / "mumei" / "payment" / "split_cents.mm"
 GITIGNORE_PATH = STARTER_DIR / ".gitignore"
 README_PATH = STARTER_DIR / "README.md"
 MIGRATION_REVIEW_PATH = STARTER_DIR / "MIGRATION_REVIEW.md"
+TRIAGE_PATH = STARTER_DIR / "TRIAGE.md"
 PIN = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
 
 
@@ -124,6 +125,7 @@ def validate_starter_copy(root: Path) -> None:
         ".mumei/migration-adoption.json",
         "MIGRATION_REVIEW.md",
         "README.md",
+        "TRIAGE.md",
         "audit-baseline.json",
         "mumei/payment/split_cents.mm",
         "src/payment_ledger.py",
@@ -275,6 +277,7 @@ def test_payment_starter_has_repo_root_layout() -> None:
     assert (STARTER_DIR / "src" / "payment_ledger.py").is_file()
     assert README_PATH.is_file()
     assert MIGRATION_REVIEW_PATH.is_file()
+    assert TRIAGE_PATH.is_file()
 
     baseline = json.loads((STARTER_DIR / "audit-baseline.json").read_text(encoding="utf-8"))
     assert baseline == {"version": "mumei.audit-baseline/v1", "fingerprints": []}
@@ -290,6 +293,7 @@ def test_payment_starter_has_repo_root_layout() -> None:
         ".mumei/migration-adoption.json",
         "MIGRATION_REVIEW.md",
         "README.md",
+        "TRIAGE.md",
         "audit-baseline.json",
         "mumei/payment/split_cents.mm",
         "src/payment_ledger.py",
@@ -382,6 +386,7 @@ def test_payment_starter_readme_preserves_review_and_evidence_boundaries() -> No
     assert "hidden by default" in readme
     assert "canonical detailed reference" in readme
     assert "[`MIGRATION_REVIEW.md`](MIGRATION_REVIEW.md)" in readme
+    assert "[`TRIAGE.md`](TRIAGE.md)" in readme
     assert "consumer workstation does not need Rust, Z3, LLVM, or sibling `mumei` repositories" in readme
     assert "`make setup` in `mumei-demo` is maintainer setup" in readme
     assert "no non-suppressed high-confidence code evidence failed the gate" in readme
@@ -467,6 +472,32 @@ def test_payment_starter_migration_review_runbook_is_actionable_and_bounded() ->
         assert fragment in runbook
 
 
+def test_payment_starter_triage_runbook_distinguishes_failure_lanes() -> None:
+    triage = TRIAGE_PATH.read_text(encoding="utf-8")
+    for fragment in (
+        "exit `1`",
+        "active findings failed the configured `--fail-on high-confidence` policy",
+        "exit `2`",
+        "Operational or extraction failure",
+        "artifact integrity/consistency only",
+        "audit job's red/green state is the audit verdict lane",
+        "active findings",
+        "suppressed findings",
+        "baseline state/counts",
+        "`generated-baseline.json` is refreshed output for review",
+        "repository CI policy, not evidence",
+        "upload-sarif: false",
+        "SARIF file inside the evidence artifact",
+        "fresh `.mm` verification plus host-source hash drift checking",
+        "not audit triage, host semantic-equivalence proof",
+        "Never print or commit secret values",
+        "does not require an LLM secret",
+        "Strict Actions allowlist behavior is environment-dependent",
+        "MIGRATION_REVIEW.md",
+    ):
+        assert fragment in triage
+
+
 def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None:
     old_fixture = REPO_ROOT / "scenarios" / "ci_evidence_pack" / "reference" / "payment_ledger.py"
     assert not old_fixture.exists()
@@ -516,6 +547,8 @@ def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None
         "omit `--allow-zero-candidates`",
         "delete or archive the throwaway repository",
         "templates/payment-ledger-starter/MIGRATION_REVIEW.md",
+        "templates/payment-ledger-starter/TRIAGE.md",
+        "classify audit exit 1/2",
         "ordered consumer runbook",
         "require `audit` and `verify-downloaded-evidence` for the audit lane",
         "successful, skipped, and neutral results as satisfied",
@@ -524,7 +557,7 @@ def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None
         "artifact integrity only",
         "fresh `.mm` verification plus host drift only",
         "contract-vacuity judgment",
-        "`MIGRATION_REVIEW.md`, `README.md`, `audit-baseline.json`",
+        "`MIGRATION_REVIEW.md`, `README.md`, `TRIAGE.md`, `audit-baseline.json`",
         "host-language semantic equivalence",
         "artifact producer authenticity",
         "proof correctness",

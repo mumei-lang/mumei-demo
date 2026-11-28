@@ -1,0 +1,37 @@
+# Audit failure triage
+
+Use this page when the starter workflow turns red or when artifact verification and the audit verdict appear to disagree. It is an operational triage guide, not proof semantics. Migration candidate review details belong in [`MIGRATION_REVIEW.md`](MIGRATION_REVIEW.md); CI inputs and evidence boundaries belong in the CI reference linked from [`README.md`](README.md).
+
+## First classify the red lane
+
+| Signal | Meaning | First action |
+| --- | --- | --- |
+| `audit` job failed with exit `1` | The audit completed, but active findings failed the configured `--fail-on high-confidence` policy. | Open the audit summary, `audit.json`, SARIF artifact, and step annotations. Review active findings before changing source, baseline, or policy. |
+| `audit` job failed with exit `2` | Operational or extraction failure, not a completed finding verdict. | Inspect action logs, source-path/language configuration, installer/provisioning errors, and workflow permissions. Do not baseline operational failure away. |
+| `verify-downloaded-evidence` failed | The downloaded evidence artifact is missing, corrupt, inconsistent, or outside the verifier contract. | Treat artifact evidence as unusable for the normal handoff until the artifact problem is understood. Artifact verification is integrity/consistency only. |
+| `verify-downloaded-evidence` passed while `audit` failed | Artifact integrity is acceptable, but the audit verdict itself is failing. These lanes answer different questions. | Use the artifact for triage, but do not interpret artifact pass as audit success. |
+
+The audit job's red/green state is the audit verdict lane. The verification job's red/green state is artifact integrity/consistency only. Neither is host semantic-equivalence proof.
+
+## Read findings before changing policy
+
+In `audit.json`, step summary, SARIF, and annotations, distinguish:
+
+- active findings that currently fail policy;
+- suppressed findings already covered by committed baseline policy;
+- baseline state/counts and whether suppression is behaving as expected;
+- migration execution evidence, which is separate review handoff evidence.
+
+`generated-baseline.json` is refreshed output for review, not automatically adopted policy. If a human decides the suppressed fingerprints are acceptable repository policy, copy the reviewed content into `audit-baseline.json` through a reviewed change. The baseline is repository CI policy, not evidence of correctness, and should be protected with CODEOWNERS in production.
+
+Never print or commit secret values while triaging. The starter path is deterministic and does not require an LLM secret. Strict Actions allowlist behavior is environment-dependent; check the consumer organization's policy if provisioning or action resolution fails.
+
+## SARIF and annotations
+
+SARIF/code scanning upload is optional. The template sets `upload-sarif: false`; in that mode use the rendered step summary, workflow annotations when present, and the SARIF file inside the evidence artifact. Enabling code scanning is a separate repository decision requiring the documented permission change.
+
+## Migration and post-adoption lanes
+
+Migration execution candidates are human review evidence. Do not treat `blocked` or `ready_for_human_review` as permission to merge or adopt generated code; follow [`MIGRATION_REVIEW.md`](MIGRATION_REVIEW.md).
+
+`verify-adopted-mm`, when the optional post-adoption workflow is retained, means only fresh `.mm` verification plus host-source hash drift checking. It is not audit triage, host semantic-equivalence proof, broad proof correctness, or a contract-vacuity judgment. Keep migration review, audit finding triage, and post-adoption specification operation as separate responsibilities.
