@@ -54,7 +54,7 @@ jobs:
         # the baseline-adoption half of the journey still runs; the validation
         # step pins the exit code exactly.
         continue-on-error: true
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@ae0418ef125df334be98ff2d65c0181d3cee1240
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@b56405ca08dd34af2c5359f2ad4b50ca771fd7f0
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -117,7 +117,7 @@ jobs:
           first_text = "\n".join(path.read_text(encoding="utf-8", errors="replace") for path in mumei_summaries)
           for fragment in (
               "### findings",
-              "Active findings: `4`; suppressed by baseline: `0`",
+              "Active findings: `3`; suppressed by baseline: `0`",
               "encoding-gap: fee_cents",
               "can divide by",
               "spec precondition assumed",
@@ -140,7 +140,7 @@ jobs:
 
       - name: Run audit again with adopted baseline
         id: audit-baselined
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@ae0418ef125df334be98ff2d65c0181d3cee1240
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@b56405ca08dd34af2c5359f2ad4b50ca771fd7f0
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -185,7 +185,7 @@ jobs:
           second_text = "\n".join(path.read_text(encoding="utf-8", errors="replace") for path in baselined_summaries)
           for fragment in (
               "### findings",
-              "Active findings: `0`; suppressed by baseline: `4`",
+              "Active findings: `0`; suppressed by baseline: `3`",
               "Suppressed by baseline (still reported, not deleted)",
               "encoding-gap: fee_cents",
               "do not reflect baseline suppression policy",
@@ -299,11 +299,11 @@ jobs:
           assert "new" in first_states, "first run must report active findings"
           assert "suppressed" not in first_states, "empty baseline must not suppress anything"
 
-          # Detector-gain evidence: the floor-division violation and its
-          # supporting counterexample row are active in the first run.
+          # Detector-gain evidence: the floor-division violation row, with
+          # its counterexample values embedded inline, is active in the first run.
           first_findings_text = json.dumps(first.get("findings", []))
           assert "can divide by" in first_findings_text, "floor division finding must be active in the first run"
-          assert "recipient_count=0" in first_findings_text, "division counterexample row must be active in the first run"
+          assert "recipient_count=0" in first_findings_text, "division counterexample values must be active in the first run"
 
           # Round-trip evidence: after adopting the generated baseline, the same
           # findings flip to suppressed rows instead of being deleted, and no new
@@ -366,10 +366,10 @@ jobs:
               page += 1
 
           # The consumer job runs the audit twice in one check run: an empty
-          # baseline run with 4 active findings (the floor-division violation,
-          # its counterexample row, the encoding-gap row and the spec
-          # precondition row) and an adopted-baseline run with 0 active
-          # findings. Exactly 4 finding annotations may exist in total; any
+          # baseline run with 3 active finding rows (the floor-division
+          # violation row carrying its counterexample inline, the encoding-gap
+          # row and the spec precondition row) and an adopted-baseline run with
+          # 0 active findings. Exactly 3 finding annotations may exist in total; any
           # additional one would mean the suppressed baselined run leaked an
           # annotation (negative control).
           fixture = [
@@ -377,7 +377,7 @@ jobs:
               for note in annotations
               if note.get("path") == "src/payment_ledger.py"
           ]
-          assert len(fixture) == 4, f"expected exactly 4 fixture annotations, got {len(fixture)}: {fixture!r}"
+          assert len(fixture) == 3, f"expected exactly 3 fixture annotations, got {len(fixture)}: {fixture!r}"
           messages = [note.get("message", "") for note in fixture]
           assert any("encoding-gap: fee_cents" in message for message in messages), messages
           assert any("spec precondition assumed" in message for message in messages), messages
