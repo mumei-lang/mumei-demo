@@ -47,7 +47,7 @@ jobs:
 
       - name: Run documented deterministic audit action
         id: audit
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@b86ad0657a57da249fcb745e120cac7dbeb3048c
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@ae0418ef125df334be98ff2d65c0181d3cee1240
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -128,7 +128,7 @@ jobs:
 
       - name: Run audit again with adopted baseline
         id: audit-baselined
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@b86ad0657a57da249fcb745e120cac7dbeb3048c
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@ae0418ef125df334be98ff2d65c0181d3cee1240
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
