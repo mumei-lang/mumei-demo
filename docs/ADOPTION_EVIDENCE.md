@@ -1,12 +1,12 @@
 # Real-source adoption evidence
 
-This page records point-in-time deterministic audit measurements for three small, pure-Python open-source repositories. The measurements are adoption evidence for consumer triage: they show what a no-LLM audit currently surfaces on real source, how much of that output is actionable defect evidence, and where the evidence boundary remains. They are not a benchmark score, not a proof of correctness for the audited projects, and not a promise that the same numbers will hold at another commit or mumei-agent pin.
+This page records point-in-time deterministic audit measurements for five small, pure-Python open-source repositories. The measurements are adoption evidence for consumer triage: they show what a no-LLM audit currently surfaces on real source, how much of that output is actionable defect evidence, and where the evidence boundary remains. They are not a benchmark score, not a proof of correctness for the audited projects, and not a promise that the same numbers will hold at another commit or mumei-agent pin.
 
 Measurement pin and conditions:
 
-- mumei-agent commit: `79fe69fd1bde0e693ba72fdceab25dee414d314f` (`#1410`, boolop operand dominance)
+- mumei-agent commit: `aefb1f8cc5a09e2112e082c46ec54d5f1db200b2` (`#1414`, string-literal-call ensures extraction fix; includes `#1415` audit-lane contract-provenance separation)
 - execution mode: local deterministic audit, no LLM/API calls; LLM credential environment variables were empty
-- audit output mode for measurement rows: `--fail-on never`, so the process exit remained `0` independently of finding severity while the JSON/SARIF rows were still emitted
+- audit output mode for measurement rows: `--fail-on never`, so finding severity alone did not determine the process exit while the JSON/SARIF rows were still emitted; operational or extraction failures could still exit `2`
 - consumer-policy comparison: a second run used `--fail-on high-confidence`
 - migration execution rows used `--auto-migrate` and a fresh migration execution output path
 - all measurements are time- and implementation-dependent snapshots, not stable product metrics
@@ -18,7 +18,7 @@ env LLM_API_KEY= OPENAI_API_KEY= \
   python -m agent audit \
   --code-file /path/to/repo/src/<package> \
   --language python \
-  --format json \
+  --json \
   --output audit.json \
   --sarif-output audit.sarif \
   --fail-on never
@@ -33,8 +33,10 @@ The consumer-policy comparison replaces `--fail-on never` with `--fail-on high-c
 | `pypa/packaging` | tag `26.4`; commit `19a13d0652ab358ac6be3f069a7fb2f1b304ac73` | `src/packaging` | 22 files / 13,658 lines | 3 `verified`, 1 `refuted`, 18 `unverifiable` | 4 total: 1 high code, 1 medium code, 2 medium spec | exit `1` | 3 candidates, all `blocked` |
 | `psf/requests` | tag `v2.34.2`; commit `6e83187b8feb273ed4c6cdab5efd8d54901dfab3` | `src/requests` | 19 files / 6,385 lines | 6 `verified`, 13 `unverifiable` | 1 total: 1 medium spec | exit `0` | 1 candidate, `blocked` |
 | `pallets/click` | tag `8.5.1`; commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` | `src/click` | 17 files / 12,706 lines | 2 `verified`, 15 `unverifiable` | 1 total: 1 medium spec | exit `0` | 1 candidate, `blocked` |
+| `urllib3/urllib3` | tag `2.8.0`; commit `b1d30ab61fe0db8f11092805e8c5ac43e091064a` | `src/urllib3` | 35 files / 12,275 lines | 8 `verified`, 27 `unverifiable` | 1 total: 1 high extraction/error row; 0 code findings | exit `2` | 0 candidates |
+| `dateutil/dateutil` | tag `4.0.0`; commit `a78cbd81d5d03b5f126eb36edb92bca78972c804` | `src/dateutil` | 20 files / 8,544 lines | 2 `verified`, 2 `refuted`, 16 `unverifiable` | 9 total: 3 high code, 2 medium code, 4 medium spec | exit `1` | 8 candidates, all `blocked` |
 
-The measurement-mode runs themselves exited `0` because `--fail-on never` is measurement configuration, not because the repositories were verified. In particular, packaging still had an active high-confidence code finding, which produced exit `1` under the consumer-style `--fail-on high-confidence` comparison.
+With `--fail-on never`, finding severity alone does not determine the process exit; operational or extraction failures still exit `2`. Thus packaging, requests, click, and dateutil measurement runs exited `0`, while urllib3 exited `2` because one extraction/error row remained: `_base_connection.py` is a `TYPE_CHECKING`-only protocol module with no runtime functions from which atoms could be generated. That exit is an extraction/coverage failure classification, not defect evidence and not a finding-policy failure. In the consumer-style `--fail-on high-confidence` comparison, packaging and dateutil exited `1` because they still had active high-confidence code findings.
 
 ## Manual TP/FP classification
 
@@ -47,8 +49,15 @@ The classifications below are manual source-review classifications at the exact 
 | packaging | `spec precondition assumed` rows for `DependencyGroupResolver._resolve` and `_lookup_environment` | accurate specification-information rows, but review noise if read as defects | the rows correctly say an extracted precondition is assumed rather than enforced. They are useful for specification review, but they are not proof of a host runtime defect. |
 | requests | `spec precondition assumed` for `LookupDict.__getattr__` | accurate specification-information row, not a defect proof | the row indicates a contract/specification gap. No code-level safety finding was produced for this repository in the measurement. |
 | click | `spec precondition assumed` for `ProgressBar.format_progress_line` | accurate specification-information row, not a defect proof | the row indicates a contract/specification gap. No code-level safety finding was produced for this repository in the measurement. |
+| urllib3 | `No Mumei atoms were generated` for `_base_connection.py` | extraction/coverage limitation, not a defect report | the file defines protocol structure inside `TYPE_CHECKING` and contains no runtime functions from which the extractor can generate atoms. It explains why urllib3 exits `2` despite zero code findings. |
+| dateutil | `rrule.__getitem__` can index `self._cache[item]` without a bounds contract | false positive as a defect report | negative list indexes are valid Python sequence behavior, and positive out-of-range access raising `IndexError` is the intended sequence API rather than an unhandled violation. |
+| dateutil | `_find_trans` can index `self._ttinfos[idx]` without a bounds contract | false positive as a defect report | the preceding branches return unless the transition list is non-empty and `lt[0] <= ts <= lt[-1]`; in that arm `bisect_right(lt, ts) - 1` is non-negative. The assertion documents the invariant. |
+| dateutil | `get_abbr` uses a sentinel-returning `find` result as an index | potential true-positive malformed-input robustness gap, not confirmed defect proof | if a malformed TZif abbreviation table lacks the expected NUL terminator, `find` returns `-1` and the value is used as a slice end. Python slicing does not crash, but it can silently produce a truncated or empty abbreviation instead of rejecting the malformed table. This needs human confirmation against the intended malformed-input contract. |
+| dateutil | `_CalendarOffset._ymd2ord` can index `_DAYS_BEFORE_MONTH[month]` without a bounds contract | false positive as a defect report for host use | `_CalendarOffset.__init__` validates `1 <= m <= 12` before the parsed value is used. Direct calls to the private classmethod with invalid months are outside the supported host path. |
+| dateutil | `name_from_string` indexes a split result without a dominating length guard | false positive as a defect report | the access is inside a `try` whose failure is converted to `ValueError("Malformed timezone string.")`; this is residual EAFP noise. |
+| dateutil | `spec precondition assumed` rows for `_resultbase._repr`, `tzrangebase.__repr__`, `_CalendarOffset._ymd2ord`, and `tzwinlocal.__str__` | accurate specification-information rows, but review noise if read as defects | the rows correctly say extracted preconditions are assumed rather than enforced. They are useful for specification review, but they are not proof of host runtime defects. |
 
-In defect-row terms, the current measurements produced zero confirmed true-positive source defects across the three repositories, two likely false-positive packaging defect rows, and four accurate specification-information rows. This does not mean the projects have no defects; it means this deterministic audit configuration did not produce confirmed actionable defect evidence for them at these commits.
+In defect-row terms, the current measurements produced zero confirmed true-positive source defects across the five repositories, six likely false-positive defect rows in packaging/dateutil, one potential dateutil malformed-input robustness gap requiring human confirmation, and eight accurate specification-information rows. urllib3 additionally had one extraction/coverage error row despite zero code findings. This does not mean the projects have no defects; it means this deterministic audit configuration did not produce confirmed actionable defect evidence for them at these commits.
 
 ## Precision improvement history visible in packaging
 
@@ -64,8 +73,12 @@ A controlled repeat of the same packaging audit across the relevant mumei-agent 
 | `8102609e5c803c247ae16f90e25c7c64b02cdc00` | `#1408` string literal masking | 5 | no additional packaging row change |
 | `2bf510b200ec9d039893286d33995227771b417a` | `#1409` boolop `and` positive membership | 5 | no additional packaging row change |
 | `79fe69fd1bde0e693ba72fdceab25dee414d314f` | `#1410` boolop operand dominance | 4 | `_generic_abi` length-guarded split access was suppressed |
+| `bf8452229194fca92e44b9ffe60e34f653e64aed` | `#1411` nested-function scan isolation | 4 | no additional packaging row change |
+| `6503b11e8114ec23c3ff2d42b59432b493861909` | `#1412` membership-guarded split-index suppression | 4 | no additional packaging row change |
+| `f5a9c865b2b1e7b9c89f912b7feec5859a711020` | `#1413` divisor nonzero-requires inference | 4 | no additional packaging row change |
+| `aefb1f8cc5a09e2112e082c46ec54d5f1db200b2` | `#1414` string-literal-call ensures extraction fix; includes `#1415` audit-lane contract-provenance separation | 4 | no packaging finding-row change |
 
-The remaining packaging code rows are the EAFP/Mapping `_lookup_environment` row and the count/maxsplit `parse_wheel_filename` row. Thus the precision work removed several structural guard false positives, but it did not solve all host-language semantics.
+The remaining packaging code rows are the EAFP/Mapping `_lookup_environment` row and the count/maxsplit `parse_wheel_filename` row. Thus the precision work removed several structural guard false positives, but it did not solve all host-language semantics. A controlled dateutil comparison at `bf8452229194fca92e44b9ffe60e34f653e64aed` versus `6503b11e8114ec23c3ff2d42b59432b493861909` reduced findings from 10 to 9: the `_handle_BYWEEKDAY` row was suppressed because the positive `'(' in wday` membership guard guarantees that `wday.split('(')` has a second component. That is the intended `#1412` precision improvement. The five-repository measurement set was rerun at `aefb1f8cc5a09e2112e082c46ec54d5f1db200b2`. Finding arrays, finding counts, SARIF bytes, verification-status distributions, and measurement/consumer-policy/migration exit codes were unchanged from the `f5a9c865` measurement set; migration execution candidate summaries, blocker lists, and generated skeleton hashes were also unchanged. The audit JSON bytes are not identical because `#1414` intentionally stops emitting incorrectly encoded ensures clauses for calls with string literal arguments; those clauses are instead represented as underspecified-intention detail. The top-level underspecified aggregate counts changed as follows: packaging `645 -> 663`, requests `313 -> 334`, click `561 -> 577`, urllib3 `584 -> 591`, and dateutil `351 -> 358`. That is a reporting reclassification inside specification extraction, not new defect evidence and not a findings increase. The current counts above are the `aefb1f8` measurements.
 
 ## Verification coverage is not the audit verdict
 
@@ -89,19 +102,22 @@ The migration measurements were negative adoption evidence, not migration approv
 - packaging: 3 candidates (`DependencyGroupResolver._resolve`, `_lookup_environment`, `parse_wheel_filename`), all `blocked`
 - requests: 1 candidate (`LookupDict.__getattr__`), `blocked`
 - click: 1 candidate (`ProgressBar.format_progress_line`), `blocked`
+- urllib3: 0 candidates
+- dateutil: 8 candidates, all `blocked`
 - no candidate was `ready_for_human_review`; no candidate-level `operational_error` occurred
-- every candidate's generated skeleton still had weak `requires: true` / `ensures: true` contracts
+- every generated candidate's skeleton still had weak `requires: true` / `ensures: true` contracts
 
 A weak `true/true` skeleton can pass generated-artifact certificate correspondence or Z3 re-verification while saying almost nothing about the host function. Such a result is only evidence that the generated contract artifact is internally checkable. It is not host semantic-equivalence proof and does not assess whether the contract is vacuous.
 
-Most candidates also carried a blocker beginning `generated skeleton types do not faithfully represent host types:`. That means at least one host parameter or return annotation could not be represented faithfully in the generated skeleton. In these measurements, examples included `Mapping`/union/structured return types such as the packaging `environment` parameter and tuple-like return types. The blocker is a manual design signal: inspect the host type and write the contract/type mapping deliberately. It is not an operational CI failure, and it must not be hidden merely to make migration evidence look cleaner.
+Most candidates also carried a blocker beginning `generated skeleton types do not faithfully represent host types:`; all eight dateutil candidates carried this blocker because their parameters or return types were unannotated. That means at least one host parameter or return annotation could not be represented faithfully in the generated skeleton. In these measurements, examples included `Mapping`/union/structured return types such as the packaging `environment` parameter and tuple-like return types. The blocker is a manual design signal: inspect the host type and write the contract/type mapping deliberately. It is not an operational CI failure, and it must not be hidden merely to make migration evidence look cleaner.
 
 ## Remaining adoption noise and review guidance
 
-The current residual noise falls into three distinct buckets:
+The current residual noise falls into four distinct buckets:
 
 1. EAFP/Mapping noise: source can handle a lookup failure with `try`/`except KeyError`, while the model reports a sequence-style bounds counterexample that may not type-correctly represent the host key.
 2. count/maxsplit noise: source validates a delimiter count and then uses `split(..., maxsplit)` in a way that guarantees component presence, but the detector does not model that arithmetic relation.
 3. accurate specification-information rows: `spec precondition assumed` rows correctly identify missing or unenforced contracts, but they are not defect proofs and become noise if a consumer treats every row as a bug.
+4. extraction/coverage rows: a `TYPE_CHECKING`-only or otherwise runtime-empty module can produce a no-atoms extraction row and exit `2` even when there are zero code findings. Treat that as an audit coverage limitation to triage, not as a source defect.
 
 The correct response is not blanket baseline adoption. Review whether each active row is a true source issue, accepted repository policy, or a modeling limitation. A generated baseline entry should represent a deliberate policy decision for a specific fingerprint. Broadly suppressing rows because they are high-confidence or because CI should turn green would preserve detector noise as repository policy and could hide similar future true positives.
