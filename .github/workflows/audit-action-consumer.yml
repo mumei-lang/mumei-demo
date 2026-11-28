@@ -45,7 +45,7 @@ jobs:
 
       - name: Run documented deterministic audit action
         id: audit
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@2384e18d257ef089673dcefd26a3ddfa5e490645
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@32a372b0e7f2d9d6daffacd5b8c47cc176ceca61
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -126,7 +126,7 @@ jobs:
 
       - name: Run audit again with adopted baseline
         id: audit-baselined
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@2384e18d257ef089673dcefd26a3ddfa5e490645
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@32a372b0e7f2d9d6daffacd5b8c47cc176ceca61
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -188,6 +188,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      checks: read
     steps:
       - name: Download golden-path evidence artifact
         uses: actions/download-artifact@v7
@@ -198,7 +199,7 @@ jobs:
       - name: Fetch pinned consumer artifact verifier
         shell: bash
         run: |
-          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/2384e18d257ef089673dcefd26a3ddfa5e490645/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
+          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/32a372b0e7f2d9d6daffacd5b8c47cc176ceca61/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
             -o verify_audit_evidence_artifact.py
 
       - name: Verify downloaded golden-path artifact
@@ -262,6 +263,64 @@ jobs:
           encoded = json.dumps(execution)
           assert "fake-unused-llm-key" not in encoded
           assert "127.0.0.1:9" not in encoded
+          PY
+
+      - name: Verify PR annotation surface
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["RUN_ID"]
+
+          def gh_api(path: str):
+              out = subprocess.run(
+                  ["gh", "api", path],
+                  check=True,
+                  capture_output=True,
+                  text=True,
+              )
+              return json.loads(out.stdout)
+
+          jobs = gh_api(f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+          consumer = [job for job in jobs if job["name"] == "documented-consumer-path"]
+          assert len(consumer) == 1, "documented-consumer-path job not found"
+          check_run_id = consumer[0]["check_run_url"].rstrip("/").rsplit("/", 1)[-1]
+
+          annotations = []
+          page = 1
+          while True:
+              batch = gh_api(f"repos/{repo}/check-runs/{check_run_id}/annotations?per_page=100&page={page}")
+              annotations.extend(batch)
+              if len(batch) < 100:
+                  break
+              page += 1
+
+          # The consumer job runs the audit twice in one check run: an empty
+          # baseline run with 2 active findings and an adopted-baseline run with
+          # 0 active findings. Exactly 2 finding annotations may exist in total;
+          # any additional one would mean the suppressed baselined run leaked an
+          # annotation (negative control).
+          fixture = [
+              note
+              for note in annotations
+              if note.get("path") == "src/payment_ledger.py"
+          ]
+          assert len(fixture) == 2, f"expected exactly 2 fixture annotations, got {len(fixture)}: {fixture!r}"
+          messages = [note.get("message", "") for note in fixture]
+          assert any("encoding-gap: fee_cents" in message for message in messages), messages
+          assert any("spec precondition assumed" in message for message in messages), messages
+          for note in fixture:
+              assert note.get("annotation_level") == "notice", note
+          blob = json.dumps(annotations)
+          assert "/home/runner/work" not in blob, "runner absolute path leaked into annotations"
+          print(f"verified {len(fixture)} active-finding annotations; suppressed run emitted none")
           PY
 
       - name: Verify empty env hid outer LLM configuration
