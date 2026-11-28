@@ -1,0 +1,102 @@
+name: Mumei post-adoption verify example
+
+# Optional post-adoption example. It is separate from the audit evidence
+# workflow because the generated migration artifact is review evidence, not an
+# approved specification. Delete or adapt this workflow if this repository has
+# not adopted a reviewed .mm input yet.
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/mumei-post-adoption.yml
+      - .mumei/migration-adoption.json
+      - mumei/**
+      - src/payment_ledger.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-adopted-mm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Mumei toolchain
+        shell: bash
+        run: |
+          curl -fsSL https://mumei-lang.github.io/mumei/install.sh | bash -s -- --version v0.7.1
+          test -x "$HOME/.mumei/bin/mumei"
+          "$HOME/.mumei/bin/mumei" --version
+
+      - name: Freshly verify adopted .mm input
+        shell: bash
+        run: |
+          report_dir=$(mktemp -d)
+          stdout_json="$report_dir/verify.stdout.json"
+          stderr_log="$report_dir/verify.stderr.log"
+          set +e
+          "$HOME/.mumei/bin/mumei" verify mumei/payment/split_cents.mm --json --report-dir "$report_dir" \
+            >"$stdout_json" 2>"$stderr_log"
+          verify_exit=$?
+          set -e
+          if [ "$verify_exit" -ne 0 ]; then
+            echo "fresh mumei verify failed with exit $verify_exit" >&2
+            cat "$stderr_log" >&2
+            exit 1
+          fi
+          python3 - "$stdout_json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          try:
+              report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+              raise SystemExit(f"fresh mumei verify produced malformed JSON: {exc}")
+          if report.get("status") != "success":
+              raise SystemExit(f"fresh mumei verify status is not success: {report.get('status')!r}")
+          PY
+
+      - name: Check host source drift manifest
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          manifest_path = Path(".mumei/migration-adoption.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          if manifest.get("schema") != "example.consumer-migration-adoption/v0":
+              raise SystemExit("migration adoption manifest is not the example/v0 repo-local schema")
+          entries = manifest.get("entries")
+          if not isinstance(entries, list):
+              raise SystemExit("migration adoption manifest entries must be a list")
+          if not entries:
+              print("migration adoption entries: 0; zero candidates is neither proof success nor proof failure")
+              raise SystemExit(0)
+
+          for entry in entries:
+              host = entry.get("host") or {}
+              adopted = entry.get("adopted") or {}
+              host_path = Path(host.get("path") or "")
+              mm_path = Path(adopted.get("mm") or "")
+              if not host_path.is_file():
+                  raise SystemExit(f"host source missing for {entry.get('id')}: {host_path}")
+              if not mm_path.is_file():
+                  raise SystemExit(f"adopted .mm missing for {entry.get('id')}: {mm_path}")
+              current = hashlib.sha256(host_path.read_bytes()).hexdigest()
+              expected = host.get("sha256_at_adoption")
+              if current != expected:
+                  raise SystemExit(
+                      "host source drift detected for "
+                      f"{entry.get('id')}: {host_path} changed since adoption. "
+                      "Re-audit and review the migration relationship, then update the manifest deliberately."
+                  )
+              if adopted.get("policy") != "verified-required":
+                  raise SystemExit(f"adopted .mm is not in the verified-required lane: {entry.get('id')}")
+              print(f"host source unchanged since adoption: {entry.get('id')}")
+          PY

@@ -8,6 +8,8 @@ cp -a templates/payment-ledger-starter/. /path/to/consumer-repo/
 
 The `.github` directory is hidden by default in many file browsers and shell listings; confirm that `.github/workflows/mumei-audit.yml` exists in the consumer repository before opening the pull request. The included workflow audits a small stdlib-only Python payment/ledger fixture, uploads the evidence artifact, downloads that artifact in a separate job, and verifies the downloaded artifact without re-running proof certificates.
 
+The starter also carries a separate optional post-adoption example under `.github/workflows/mumei-post-adoption.yml`, `.mumei/migration-adoption.json`, and `mumei/payment/split_cents.mm`. **This example is not proof that the host Python implementation is semantically equivalent to the `.mm` specification.** It shows how to operate a human-reviewed `.mm` as a trusted repository input after migration review; it does not turn a blocked generated artifact into an approved migration.
+
 This README is the minimal starter runbook. The [GitHub Actions CI reference](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md) is the canonical detailed reference for artifact entries, step outputs, baseline operation, migration states, and evidence boundaries.
 
 For the first real consumer pilot, follow the [fresh consumer pilot runbook](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md#fresh-consumer-pilot-runbook): use a dedicated private throwaway repository, push the starter to `main`, then open a pull request from a pilot branch because the workflow does not run on the initial `main` push alone.
@@ -71,6 +73,25 @@ For the payment fixture, review at least:
 - whether `recipient_count > 0` must become an explicit precondition or runtime validation for payout splitting;
 - the integer-split remainder policy in `payout_summary`;
 - account-existence, negative-amount, and non-negative-balance requirements in `transfer_cents`.
+
+## Optional post-adoption verification example
+
+The audit workflow above stops at migration evidence and review handoff. The separate `mumei-post-adoption.yml` workflow is intentionally not part of that evidence-generation path. It demonstrates the next operational stage: a reviewer has inspected the blocked migration candidate, rewritten or accepted the contract as a repository-owned specification, and adopted `mumei/payment/split_cents.mm` as trusted input.
+
+The example `.mm` is not the blocked generated artifact copied through as a pass. It is a small reviewed input with explicit preconditions and integer-split bounds. The workflow performs two checks:
+
+1. fresh `mumei verify` of the adopted `.mm` with a pinned mumei toolchain;
+2. a host-source drift check comparing `src/payment_ledger.py` with the hash recorded in `.mumei/migration-adoption.json`.
+
+`.mumei/migration-adoption.json` uses the explicitly repo-local schema name `example.consumer-migration-adoption/v0`; it is a template example, not a product schema or stable API. It records the host path/hash, function name, generated `.mm` hash as provenance, review decision, blocker resolution, and adopted `.mm` path/hash. In this example the generated hash intentionally differs from the adopted hash because the reviewer strengthened the weak blocked draft; the hash relationship is provenance, not semantic-equivalence evidence. Treat it as reviewer-owned policy metadata and protect it with CODEOWNERS in production.
+
+Certificates are not committed by default in this template. Fresh verification is the primary correctness lane. If a repository deliberately adopts certificate distribution, generate certificates only after successful verification, review certificate diffs with the same rigor as `.mm` changes, protect them with CODEOWNERS, and use `mumei verify-cert --strict` as a certificate/source drift check. That strict check is certificate correspondence, not a fresh Z3 re-proof.
+
+Manual edits to an adopted `.mm` create a new trusted-input/specification revision. Review contract clauses, re-run fresh verification, and do not reuse the original generated artifact hash as evidence for edited content. Host semantic equivalence is not proved by this workflow. Contract vacuity is also a separate question: `requires: true`, weak `ensures`, and trusted atoms need human or repository-policy review even when verification succeeds.
+
+When the host hash differs, treat it as migration-provenance drift rather than proof failure: re-audit the host source, review any regenerated migration candidate, decide whether the adopted specification still represents intent, and update the manifest only through review. If there are zero candidates, the manifest may have zero entries; zero candidates is neither proof success nor proof failure. With multiple candidates, keep one manifest entry per function/candidate and verify the `.mm` file or import-closure module that contains it.
+
+The template `.gitignore` excludes verifier-generated cache/report files and proof-certificate outputs by default so stale generated artifacts are not committed accidentally. Narrow those ignores only as part of a deliberate artifact policy.
 
 ## Evidence boundaries
 

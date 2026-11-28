@@ -1,0 +1,34 @@
+{
+  "schema": "example.consumer-migration-adoption/v0",
+  "entries": [
+    {
+      "id": "payment_ledger.split_cents",
+      "function_name": "split_cents",
+      "host": {
+        "path": "src/payment_ledger.py",
+        "language": "python",
+        "sha256_at_adoption": "510c0bb2be775197992b163550ec96263b3651c00d8d27802e8c4b759bc2e5fb"
+      },
+      "migration_evidence": {
+        "generated_mm_sha256": "0e74f48dcd2e9b001a517d3b81c64b263613f9327b9377700bd6a1fe56e94356",
+        "execution_state_at_review": "blocked",
+        "reviewed_blockers": [
+          "generated skeleton has weak true/true contracts"
+        ],
+        "resolution": "human reviewer replaced the blocked weak true/true draft with explicit non-negative total, positive recipient count, and integer-split remainder bounds before adoption"
+      },
+      "review_decision": {
+        "decision": "adopted_as_repo_trusted_specification_input",
+        "host_semantic_equivalence_claimed": false,
+        "manual_review_required": true
+      },
+      "adopted": {
+        "mm": "mumei/payment/split_cents.mm",
+        "certificate": null,
+        "certificate_policy": "not_committed_by_default",
+        "policy": "verified-required",
+        "adopted_mm_sha256_at_adoption": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7"
+      }
+    }
+  ]
+}

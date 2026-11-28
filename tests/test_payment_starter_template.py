@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -10,6 +13,10 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 STARTER_DIR = REPO_ROOT / "templates" / "payment-ledger-starter"
 WORKFLOW_PATH = STARTER_DIR / ".github" / "workflows" / "mumei-audit.yml"
+POST_ADOPTION_WORKFLOW_PATH = STARTER_DIR / ".github" / "workflows" / "mumei-post-adoption.yml"
+ADOPTION_MANIFEST_PATH = STARTER_DIR / ".mumei" / "migration-adoption.json"
+ADOPTED_MM_PATH = STARTER_DIR / "mumei" / "payment" / "split_cents.mm"
+GITIGNORE_PATH = STARTER_DIR / ".gitignore"
 README_PATH = STARTER_DIR / "README.md"
 PIN = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
 
@@ -111,8 +118,12 @@ def validate_starter_copy(root: Path) -> None:
     """
     assert _copied_files(root) == [
         ".github/workflows/mumei-audit.yml",
+        ".github/workflows/mumei-post-adoption.yml",
+        ".gitignore",
+        ".mumei/migration-adoption.json",
         "README.md",
         "audit-baseline.json",
+        "mumei/payment/split_cents.mm",
         "src/payment_ledger.py",
     ]
 
@@ -251,6 +262,10 @@ def test_payment_starter_copy_harness_rejects_audit_args_drift(tmp_path: Path) -
 
 def test_payment_starter_has_repo_root_layout() -> None:
     assert WORKFLOW_PATH.is_file()
+    assert POST_ADOPTION_WORKFLOW_PATH.is_file()
+    assert ADOPTION_MANIFEST_PATH.is_file()
+    assert ADOPTED_MM_PATH.is_file()
+    assert GITIGNORE_PATH.is_file()
     assert (STARTER_DIR / "audit-baseline.json").is_file()
     assert (STARTER_DIR / "src" / "payment_ledger.py").is_file()
     assert README_PATH.is_file()
@@ -264,8 +279,12 @@ def test_payment_starter_has_repo_root_layout() -> None:
     actual_files = sorted(str(path.relative_to(STARTER_DIR)) for path in STARTER_DIR.rglob("*") if path.is_file())
     assert actual_files == [
         ".github/workflows/mumei-audit.yml",
+        ".github/workflows/mumei-post-adoption.yml",
+        ".gitignore",
+        ".mumei/migration-adoption.json",
         "README.md",
         "audit-baseline.json",
+        "mumei/payment/split_cents.mm",
         "src/payment_ledger.py",
     ]
 
@@ -470,3 +489,133 @@ def test_payment_starter_copy_harness_rejects_secret_looking_literal(tmp_path: P
 
     with pytest.raises(AssertionError):
         validate_starter_copy(consumer)
+
+
+def _mumei_bin() -> str | None:
+    candidates = []
+    if os.environ.get("MUMEI_BIN"):
+        candidates.append(Path(os.environ["MUMEI_BIN"]))
+    candidates.extend([
+        REPO_ROOT.parent / "mumei" / "target" / "debug" / "mumei",
+        REPO_ROOT.parent / "mumei" / "target" / "release" / "mumei",
+    ])
+    for candidate in candidates:
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate.resolve())
+    return None
+
+
+MUMEI_BIN = _mumei_bin()
+requires_mumei = pytest.mark.skipif(MUMEI_BIN is None, reason="mumei binary is not available")
+
+
+def test_payment_starter_post_adoption_files_and_manifest_are_repo_local_examples() -> None:
+    manifest = json.loads(ADOPTION_MANIFEST_PATH.read_text(encoding="utf-8"))
+    assert manifest["schema"] == "example.consumer-migration-adoption/v0"
+    entries = manifest["entries"]
+    assert len(entries) == 1
+    entry = entries[0]
+    assert entry["function_name"] == "split_cents"
+    assert entry["host"]["path"] == "src/payment_ledger.py"
+    assert entry["host"]["sha256_at_adoption"] == hashlib.sha256((STARTER_DIR / "src" / "payment_ledger.py").read_bytes()).hexdigest()
+    assert entry["migration_evidence"]["generated_mm_sha256"] == "0e74f48dcd2e9b001a517d3b81c64b263613f9327b9377700bd6a1fe56e94356"
+    assert entry["migration_evidence"]["generated_mm_sha256"] != hashlib.sha256(ADOPTED_MM_PATH.read_bytes()).hexdigest()
+    assert entry["adopted"]["adopted_mm_sha256_at_adoption"] == hashlib.sha256(ADOPTED_MM_PATH.read_bytes()).hexdigest()
+    assert entry["migration_evidence"]["execution_state_at_review"] == "blocked"
+    assert entry["migration_evidence"]["resolution"]
+    assert entry["review_decision"]["host_semantic_equivalence_claimed"] is False
+    assert entry["review_decision"]["manual_review_required"] is True
+    assert entry["adopted"]["mm"] == "mumei/payment/split_cents.mm"
+    assert entry["adopted"]["certificate"] is None
+    assert entry["adopted"]["certificate_policy"] == "not_committed_by_default"
+    assert entry["adopted"]["policy"] == "verified-required"
+    root_gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert "!templates/payment-ledger-starter/.mumei/migration-adoption.json" in root_gitignore
+
+    mm_text = ADOPTED_MM_PATH.read_text(encoding="utf-8")
+    assert "recipient_count > 0" in mm_text
+    assert "result * recipient_count <= amount_cents" in mm_text
+    assert "trusted" not in mm_text
+
+
+def test_payment_starter_post_adoption_workflow_fresh_verify_and_drift_check() -> None:
+    workflow = POST_ADOPTION_WORKFLOW_PATH.read_text(encoding="utf-8")
+    assert "Mumei post-adoption verify example" in workflow
+    assert "separate from the audit evidence" in workflow
+    assert "verify-adopted-mm" in workflow
+    assert "--version v0.7.1" in workflow
+    assert '"$HOME/.mumei/bin/mumei" --version' in workflow
+    assert "verify mumei/payment/split_cents.mm --json --report-dir" in workflow
+    assert "malformed JSON" in workflow
+    assert 'report.get("status") != "success"' in workflow
+    assert "Check host source drift manifest" in workflow
+    assert "example.consumer-migration-adoption/v0" in workflow
+    assert "sha256_at_adoption" in workflow
+    assert "host source drift detected" in workflow
+    assert "zero candidates is neither proof success nor proof failure" in workflow
+    assert "mumei verify-cert" not in workflow
+    assert "uses: mumei-lang/mumei-agent/.github/actions/mumei-audit" not in workflow
+
+
+def test_payment_starter_post_adoption_readme_boundaries_and_gitignore() -> None:
+    readme = README_PATH.read_text(encoding="utf-8")
+    for fragment in (
+        "separate optional post-adoption example",
+        "not proof that the host Python implementation is semantically equivalent",
+        "does not turn a blocked generated artifact into an approved migration",
+        "not the blocked generated artifact copied through as a pass",
+        "fresh `mumei verify`",
+        "host-source drift check",
+        "example.consumer-migration-adoption/v0",
+        "not a product schema or stable API",
+        "generated hash intentionally differs from the adopted hash",
+        "Certificates are not committed by default",
+        "not a fresh Z3 re-proof",
+        "new trusted-input/specification revision",
+        "Host semantic equivalence is not proved",
+        "Contract vacuity is also a separate question",
+        "migration-provenance drift rather than proof failure",
+        "zero candidates is neither proof success nor proof failure",
+        "one manifest entry per function/candidate",
+        "protect it with CODEOWNERS",
+    ):
+        assert fragment in readme
+
+    gitignore = GITIGNORE_PATH.read_text(encoding="utf-8")
+    for fragment in (".mumei_cache/", "report.json", "cross_spec.json", "proof_graph.json", "*.proof.json", "*.proof-cert.json"):
+        assert fragment in gitignore
+
+
+@requires_mumei
+def test_payment_starter_post_adoption_example_mm_verifies_with_real_mumei(tmp_path: Path) -> None:
+    copied = tmp_path / "mumei" / "payment" / "split_cents.mm"
+    copied.parent.mkdir(parents=True)
+    shutil.copy2(ADOPTED_MM_PATH, copied)
+    report_dir = tmp_path / "report"
+    report_dir.mkdir()
+    result = subprocess.run(
+        [MUMEI_BIN, "verify", str(copied), "--json", "--report-dir", str(report_dir)],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["status"] == "success"
+
+    mutated = tmp_path / "mumei" / "payment" / "split_cents_mutated.mm"
+    mutated.write_text(copied.read_text(encoding="utf-8").replace("body: amount_cents / recipient_count", "body: 0"), encoding="utf-8")
+    mutation_report_dir = tmp_path / "mutation-report"
+    mutation_report_dir.mkdir()
+    mutation = subprocess.run(
+        [MUMEI_BIN, "verify", str(mutated), "--json", "--report-dir", str(mutation_report_dir)],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert mutation.returncode != 0
+    mutation_report = json.loads(mutation.stdout)
+    assert mutation_report["status"] == "failed"
+    assert any(clause["outcome"] == "fails_on_some_inputs" for clause in mutation_report["ensures_outcomes"])
