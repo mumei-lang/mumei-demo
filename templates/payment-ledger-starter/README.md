@@ -93,6 +93,27 @@ When the host hash differs, treat it as migration-provenance drift rather than p
 
 The template `.gitignore` excludes verifier-generated cache/report files and proof-certificate outputs by default so stale generated artifacts are not committed accidentally. Narrow those ignores only as part of a deliberate artifact policy.
 
+
+## Branch protection and required checks
+
+For production adoption, protect the default branch and require at least the audit-lane jobs `audit` and `verify-downloaded-evidence` as status checks. Require `verify-adopted-mm` only when retaining the optional post-adoption lane; do not require it if that workflow is deleted or disabled.
+
+GitHub treats successful, skipped, and neutral required status checks as satisfied. Before the fail-closed artifact download/verification behavior introduced in this starter line, a skipped verification job could make missing verification look green. The current workflow fails closed when the evidence artifact is missing, but required checks are still repository policy rather than proof. If a consumer renames workflows or jobs, update the required-check names at the same time; otherwise branch protection may wait for a stale check or stop covering the intended lane.
+
+A passing `verify-downloaded-evidence` job means downloaded-artifact integrity/consistency only. A passing `verify-adopted-mm` job means fresh `.mm` verification plus host-source drift checking only. Neither proves host semantic equivalence, proof correctness beyond the stated verifier lane, or absence of contract vacuity.
+
+Use CODEOWNERS or equivalent review rules for policy/specification files. Example, to be adapted to the repository's owners and intentionally not included as an active template file:
+
+```codeowners
+audit-baseline.json @payment-spec-owners
+.mumei/migration-adoption.json @payment-spec-owners
+mumei/**/*.mm @payment-spec-owners
+**/*.proof.json @payment-spec-owners
+**/*.proof-cert.json @payment-spec-owners
+```
+
+Only add the certificate patterns if the repository deliberately adopts certificate distribution; certificates are not committed by default in this template.
+
 ## Evidence boundaries
 
 Migration execution evidence is generated `.mm` acceptance evidence only. It is not proof that the host-language Python implements the same behavior. `contract_erosion`, when present in the pinned artifact, is additive tool-execution provenance rather than proof acceptance; `skipped_no_change` is explicit not-checked evidence, not success evidence.
