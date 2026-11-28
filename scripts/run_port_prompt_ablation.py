@@ -20,6 +20,19 @@ import run_contract_bench as cb  # noqa: E402
 import run_llm_only as llm_only  # noqa: E402
 
 SCHEMA = "mumei-demo.port-prompt-ablation/v1"
+HELPER_SHIM_VERSION = "minmax-helper-shim/v1"
+HELPER_MIN_MAX_SOURCE = """atom min(a: i64, b: i64) -> i64
+    requires: true;
+    ensures: (a <= b => result == a) && (b < a => result == b) && result <= a && result <= b && (result == a || result == b);
+    body: { if a <= b { a } else { b } }
+
+atom max(a: i64, b: i64) -> i64
+    requires: true;
+    ensures: (a >= b => result == a) && (b > a => result == b) && result >= a && result >= b && (result == a || result == b);
+    body: { if a >= b { a } else { b } }
+
+"""
+UNKNOWN_MIN_MAX = re.compile(r"Unknown function:\s*(min|max)(?:\b|$)")
 FOCUSED_CASES = ["GO02-D03", "PY02-D04", "PY03-D05", "RS03-D03", "RS03-D04"]
 LABEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
@@ -102,11 +115,90 @@ def slim_variant(result: dict) -> dict:
         "usage": {k: usage.get(k) for k in ("prompt_tokens", "completion_tokens", "cost_usd", "seconds", "attempts")},
         "certificate_status": (result.get("certificate") or {}).get("status"),
         "diagnostics": result.get("diagnostics") or [],
+        "helper_shim": result.get("helper_shim"),
     }
 
 
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def helper_source_metadata() -> dict:
+    atoms = {}
+    for name in ("min", "max"):
+        match = re.search(rf"atom {name}\(.*?\n\n", HELPER_MIN_MAX_SOURCE, re.DOTALL)
+        atoms[name] = sha256_text(match.group(0)) if match else None
+    return {
+        "version": HELPER_SHIM_VERSION,
+        "helper_source_sha256": sha256_text(HELPER_MIN_MAX_SOURCE),
+        "helper_atom_sha256": atoms,
+        "asymmetric_candidate_repair": True,
+        "screening_only": True,
+    }
+
+
+def unknown_min_max(result: dict) -> bool:
+    return any(UNKNOWN_MIN_MAX.search(str(d.get("message", ""))) for d in result.get("diagnostics") or [])
+
+
+def verified_helper_or_fail(mumei_bin: str, timeout: int, cache: dict) -> dict:
+    if "result" not in cache:
+        cache["result"] = cb.verify_text(mumei_bin, HELPER_MIN_MAX_SOURCE, timeout)
+    result = cache["result"]
+    if result.get("outcome") != "proven":
+        raise RuntimeError("min/max helper shim is not verified; refusing candidate augmentation")
+    return result
+
+
+def run_llm_case_screening(case: dict, provider, seed: int, mumei_bin: str, timeout: int,
+                           helper_shim: bool, helper_cache: dict) -> dict:
+    if not helper_shim:
+        result = cb.run_llm_case(case, provider, "mumei-llm", seed, mumei_bin, timeout,
+                                 write_certificates=False)
+        for variant in cb.VARIANTS:
+            result[variant]["helper_shim"] = {"enabled": False, "applied": False}
+        return result
+    out = {k: case[k] for k in ("id", "language", "specimen", "category", "function", "case_hash", "source_hash")}
+    helper_verify = verified_helper_or_fail(mumei_bin, timeout, helper_cache)
+    for variant in cb.VARIANTS:
+        prompt = cb.port_prompt(case, variant)
+        try:
+            text, usage = provider.complete(prompt, seed)
+        except RuntimeError as e:
+            out[variant] = {"outcome": "inconclusive", "status": str(e), "usage": None,
+                            "helper_shim": {"enabled": True, "applied": False}}
+            continue
+        reply = cb.parse_json_reply(text)
+        body = (reply or {}).get("body")
+        if not isinstance(body, str) or not body.strip() or "atom " in body:
+            out[variant] = {"outcome": "inconclusive", "status": "no-body", "reply": text[:2000], "usage": usage,
+                            "helper_shim": {"enabled": True, "applied": False}}
+            continue
+        result = cb.verify_text(mumei_bin, cb.assemble(case, body), timeout)
+        verification_case = case
+        shim = {"enabled": True, "applied": False, "initial_unknown_minmax": unknown_min_max(result)}
+        if shim["initial_unknown_minmax"]:
+            augmented = copy.deepcopy(case)
+            augmented["prelude"] = case["prelude"] + HELPER_MIN_MAX_SOURCE
+            retry = cb.verify_text(mumei_bin, cb.assemble(augmented, body), timeout)
+            shim.update({"applied": True, "verification": "proven-helper-reverify"})
+            result = retry
+            verification_case = augmented
+        if cb.verifier_startup_failure(result):
+            raise RuntimeError("verifier startup failed; benchmark results and certificates were not updated")
+        if result.get("outcome") == "proven":
+            result = cb.apply_port_fidelity_gate(verification_case, body, result, mumei_bin, timeout, variant)
+        result["helper_shim"] = shim
+        out[variant] = {**result, "body": body, "usage": usage}
+    cb.fail_on_verifier_startup([out[v] for v in cb.VARIANTS])
+    if out["fixed"]["outcome"] == "proven":
+        out["fixed"]["certificate"] = {"status": "not collected / screening only"}
+    out["helper_shim_helper_verification"] = {k: helper_verify.get(k) for k in ("outcome", "status")}
+    return out
+
+
 def run_prompt(label_meta: dict, cases: list[dict], provider, runs: int, jobs: int, timeout: int,
-               mumei_bin: str) -> dict:
+               mumei_bin: str, helper_shim: bool = False, helper_cache: dict | None = None) -> dict:
     old_system = cb.PORT_SYSTEM
     cb.PORT_SYSTEM = label_meta["text"]
     try:
@@ -114,8 +206,8 @@ def run_prompt(label_meta: dict, cases: list[dict], provider, runs: int, jobs: i
         for seed in range(runs):
             with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
                 records = list(pool.map(
-                    lambda c: cb.run_llm_case(c, provider, "mumei-llm", seed, mumei_bin, timeout,
-                                                write_certificates=False), cases))
+                    lambda c: run_llm_case_screening(c, provider, seed, mumei_bin, timeout,
+                                                                     helper_shim, helper_cache), cases))
             records = sorted(records, key=lambda r: r["id"])
             run_rows.append({"seed": seed, "score": cb.score(records), "records": [
                 {"id": r["id"], **{v: slim_variant(r[v]) for v in cb.VARIANTS}} for r in records]})
@@ -151,6 +243,20 @@ def render_report(doc: dict) -> str:
     return "\n".join(lines)
 
 
+
+def helper_applied_rows(prompt_rows: list[dict]) -> list[dict]:
+    rows = []
+    for prompt in prompt_rows:
+        for run in prompt.get("runs") or []:
+            for record in run.get("records") or []:
+                for variant in cb.VARIANTS:
+                    meta = (record.get(variant) or {}).get("helper_shim") or {}
+                    if meta.get("applied"):
+                        rows.append({"prompt": prompt["label"], "case": record["id"], "variant": variant,
+                                     "seed": run["seed"]})
+    return rows
+
+
 def run(args, provider) -> dict:
     prompts = load_prompts(args.prompts)
     outdir = validate_output_dir(args.output_dir)
@@ -164,7 +270,9 @@ def run(args, provider) -> dict:
     sandbox_root = outdir / "case-sandbox"
     try:
         safe_cases = sandbox_cases(cases, outdir)
-        rows = [run_prompt(p, safe_cases, provider, args.runs, args.jobs, args.timeout, args.mumei_bin) for p in prompts]
+        helper_cache = {}
+        rows = [run_prompt(p, safe_cases, provider, args.runs, args.jobs, args.timeout, args.mumei_bin,
+                           getattr(args, "helper_shim_min_max", False), helper_cache) for p in prompts]
     finally:
         shutil.rmtree(sandbox_root, ignore_errors=True)
     doc = {"schema": SCHEMA, "recorded_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
@@ -172,7 +280,11 @@ def run(args, provider) -> dict:
            "certificate_collection": "not collected / screening only",
            "model": args.model, "case_ids": ids, "runs_per_prompt": args.runs,
            "timeout_seconds": args.timeout, "jobs": args.jobs,
-           "mumei_verifier": cb.verifier_identity(args.mumei_bin), "prompts": rows}
+           "mumei_verifier": cb.verifier_identity(args.mumei_bin),
+           "helper_shim": {**helper_source_metadata(), "enabled": bool(getattr(args, "helper_shim_min_max", False)),
+                           "applied_rows": helper_applied_rows(rows),
+                           "helper_verification": ({k: helper_cache.get("result", {}).get(k) for k in ("outcome", "status")}
+                                                   if getattr(args, "helper_shim_min_max", False) else None)}, "prompts": rows}
     (outdir / "results.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     (outdir / "report.md").write_text(render_report(doc))
     return doc
@@ -187,6 +299,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--runs", type=int, default=3, help="seeds/runs per prompt")
     p.add_argument("--jobs", type=int, default=4, help="cases run in parallel")
     p.add_argument("--timeout", type=int, default=120, help="per-verification timeout in seconds")
+    p.add_argument("--helper-shim-min-max", action="store_true",
+                   help="screening-only opt-in candidate-side verified min/max helper shim")
     p.add_argument("--mumei-bin", default=os.environ.get("MUMEI_BIN") or "mumei",
                    help="mumei binary (default: $MUMEI_BIN, then mumei on PATH)")
     return p
