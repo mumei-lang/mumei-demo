@@ -14,7 +14,7 @@ jobs:
 
       - name: Run deterministic Mumei audit
         id: audit
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@32a372b0e7f2d9d6daffacd5b8c47cc176ceca61
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@c05c7c4b12e405d9cfb3e958ca194ff6da2b1117
         env:
           # Keep the deterministic/no-LLM adoption path even when repository
           # or organization secrets exist. Do not pass secret values here.
@@ -53,7 +53,7 @@ jobs:
         shell: bash
         run: |
           # Keep this commit identical to the action pin above.
-          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/32a372b0e7f2d9d6daffacd5b8c47cc176ceca61/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
+          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/c05c7c4b12e405d9cfb3e958ca194ff6da2b1117/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
             -o verify_audit_evidence_artifact.py
 
       - name: Verify downloaded fixture-smoke artifact

@@ -475,7 +475,7 @@ def test_ci_reference_quickstart_statically_covers_migration_action_contract() -
 
     uses = re.search(r"mumei-audit@(?<![0-9a-f])([0-9a-f]{40})(?![0-9a-f])", workflow)
     assert uses is not None, "quick start must pin an immutable full action commit"
-    assert uses.group(1) == "32a372b0e7f2d9d6daffacd5b8c47cc176ceca61"
+    assert uses.group(1) == "c05c7c4b12e405d9cfb3e958ca194ff6da2b1117"
 
     lines = workflow.splitlines()
     uses_index = next(index for index, line in enumerate(lines) if "mumei-audit@" in line)
@@ -1091,7 +1091,7 @@ def test_payment_golden_path_fixture_arithmetic_is_deterministic() -> None:
 def test_golden_path_consumer_workflow_matches_documented_action_contract() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "32a372b0e7f2d9d6daffacd5b8c47cc176ceca61"
+    pin = "c05c7c4b12e405d9cfb3e958ca194ff6da2b1117"
 
     assert f"mumei-audit@{pin}" in workflow
     assert f"mumei-audit@{pin}" in doc
@@ -1162,7 +1162,7 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
 
 def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
-    pin = "32a372b0e7f2d9d6daffacd5b8c47cc176ceca61"
+    pin = "c05c7c4b12e405d9cfb3e958ca194ff6da2b1117"
     download_job = workflow.split("  verify-downloaded-evidence:", 1)[1]
 
     assert "needs: documented-consumer-path" in download_job
@@ -1183,6 +1183,19 @@ def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> No
     assert "name: mumei-audit-evidence-baselined" in download_job
     assert "path: evidence-baselined" in download_job
     assert "verify_audit_evidence_artifact.py evidence-baselined" in download_job
+
+    # Strict proof-certificate verification: the consumer installs the same
+    # pinned mumei toolchain outside the untrusted artifact and passes it via
+    # --mumei-bin for both evidence artifacts. Positive-control output lines
+    # are asserted in CI rather than mutating raw artifacts.
+    assert "Install pinned Mumei toolchain for strict certificate verification" in download_job
+    assert "install.sh | bash -s -- --version v0.7.1" in download_job
+    assert 'test -x "$HOME/.mumei/bin/mumei"' in download_job
+    assert download_job.count('--mumei-bin "$HOME/.mumei/bin/mumei"') == 2
+    assert 'grep -q "proof certificate correspondence verified with mumei verify-cert --strict: 1 candidate pair(s)" verify-golden.log' in download_job
+    assert 'grep -q "proof certificate correspondence verified with mumei verify-cert --strict: 1 candidate pair(s)" verify-baselined.log' in download_job
+    assert download_job.count('grep -q "certificate verification boundary:"') == 2
+    assert "test \"${PIPESTATUS[0]}\" -eq 0" in download_job
     for fragment in (
         "Verify baseline suppression round-trip",
         'assert "new" in first_states',
@@ -1224,7 +1237,7 @@ def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> No
 
 def test_ci_reference_documents_minimal_offline_action_verifier_path() -> None:
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "32a372b0e7f2d9d6daffacd5b8c47cc176ceca61"
+    pin = "c05c7c4b12e405d9cfb3e958ca194ff6da2b1117"
 
     assert "## Verifying a downloaded action artifact offline" in doc
     assert f"raw.githubusercontent.com/mumei-lang/mumei-agent/{pin}/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" in doc

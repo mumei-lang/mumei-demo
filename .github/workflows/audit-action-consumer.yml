@@ -45,7 +45,7 @@ jobs:
 
       - name: Run documented deterministic audit action
         id: audit
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@32a372b0e7f2d9d6daffacd5b8c47cc176ceca61
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@c05c7c4b12e405d9cfb3e958ca194ff6da2b1117
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -126,7 +126,7 @@ jobs:
 
       - name: Run audit again with adopted baseline
         id: audit-baselined
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@32a372b0e7f2d9d6daffacd5b8c47cc176ceca61
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@c05c7c4b12e405d9cfb3e958ca194ff6da2b1117
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -196,10 +196,19 @@ jobs:
           name: mumei-audit-evidence
           path: evidence
 
+      - name: Install pinned Mumei toolchain for strict certificate verification
+        shell: bash
+        run: |
+          curl -fsSL https://mumei-lang.github.io/mumei/install.sh | bash -s -- --version v0.7.1
+          test -x "$HOME/.mumei/bin/mumei"
+          case "$HOME/.mumei/bin/mumei" in
+            "$PWD"/*) echo "trusted mumei binary must not resolve inside the artifact workspace" >&2; exit 1 ;;
+          esac
+
       - name: Fetch pinned consumer artifact verifier
         shell: bash
         run: |
-          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/32a372b0e7f2d9d6daffacd5b8c47cc176ceca61/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
+          curl -fsSL https://raw.githubusercontent.com/mumei-lang/mumei-agent/c05c7c4b12e405d9cfb3e958ca194ff6da2b1117/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \
             -o verify_audit_evidence_artifact.py
 
       - name: Verify downloaded golden-path artifact
@@ -209,7 +218,11 @@ jobs:
             --require-hidden-companion \
             --require-blocked-candidate \
             --require-generated-mm \
-            --forbidden-literal fake-unused-llm-key
+            --forbidden-literal fake-unused-llm-key \
+            --mumei-bin "$HOME/.mumei/bin/mumei" | tee verify-golden.log
+          test "${PIPESTATUS[0]}" -eq 0
+          grep -q "proof certificate correspondence verified with mumei verify-cert --strict: 1 candidate pair(s)" verify-golden.log
+          grep -q "certificate verification boundary:" verify-golden.log
 
       - name: Download baselined evidence artifact
         uses: actions/download-artifact@v7
@@ -224,7 +237,11 @@ jobs:
             --require-hidden-companion \
             --require-blocked-candidate \
             --require-generated-mm \
-            --forbidden-literal fake-unused-llm-key
+            --forbidden-literal fake-unused-llm-key \
+            --mumei-bin "$HOME/.mumei/bin/mumei" | tee verify-baselined.log
+          test "${PIPESTATUS[0]}" -eq 0
+          grep -q "proof certificate correspondence verified with mumei verify-cert --strict: 1 candidate pair(s)" verify-baselined.log
+          grep -q "certificate verification boundary:" verify-baselined.log
 
       - name: Verify baseline suppression round-trip
         shell: bash
