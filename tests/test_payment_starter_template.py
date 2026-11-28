@@ -20,7 +20,7 @@ GITIGNORE_PATH = STARTER_DIR / ".gitignore"
 README_PATH = STARTER_DIR / "README.md"
 MIGRATION_REVIEW_PATH = STARTER_DIR / "MIGRATION_REVIEW.md"
 TRIAGE_PATH = STARTER_DIR / "TRIAGE.md"
-PIN = "ae0418ef125df334be98ff2d65c0181d3cee1240"
+PIN = "b56405ca08dd34af2c5359f2ad4b50ca771fd7f0"
 
 
 def _audit_uses_match(line: str) -> re.Match[str] | None:
@@ -535,7 +535,7 @@ def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None
         "artifact entries and size",
         "generated-baseline entry count",
         "cold or a rerun",
-        "one logical division defect surfaced as two high-confidence finding rows",
+        "one logical division defect surfaced as one high-confidence finding row",
         "not skipped and succeeds",
         "candidate `operational_error` count is zero",
         "does not mean there were no findings",
