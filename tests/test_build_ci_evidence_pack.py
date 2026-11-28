@@ -475,7 +475,7 @@ def test_ci_reference_quickstart_statically_covers_migration_action_contract() -
 
     uses = re.search(r"mumei-audit@(?<![0-9a-f])([0-9a-f]{40})(?![0-9a-f])", workflow)
     assert uses is not None, "quick start must pin an immutable full action commit"
-    assert uses.group(1) == "79fe69fd1bde0e693ba72fdceab25dee414d314f"
+    assert uses.group(1) == "bf8452229194fca92e44b9ffe60e34f653e64aed"
 
     lines = workflow.splitlines()
     uses_index = next(index for index, line in enumerate(lines) if "mumei-audit@" in line)
@@ -1091,7 +1091,7 @@ def test_payment_golden_path_fixture_arithmetic_is_deterministic() -> None:
 def test_golden_path_consumer_workflow_matches_documented_action_contract() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "79fe69fd1bde0e693ba72fdceab25dee414d314f"
+    pin = "bf8452229194fca92e44b9ffe60e34f653e64aed"
 
     assert f"mumei-audit@{pin}" in workflow
     assert f"mumei-audit@{pin}" in doc
@@ -1164,7 +1164,7 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
 
 def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
-    pin = "79fe69fd1bde0e693ba72fdceab25dee414d314f"
+    pin = "bf8452229194fca92e44b9ffe60e34f653e64aed"
     download_job = workflow.split("  verify-downloaded-evidence:", 1)[1]
 
     assert "needs: documented-consumer-path" in download_job
@@ -1254,7 +1254,7 @@ def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> No
 
 def test_ci_reference_documents_minimal_offline_action_verifier_path() -> None:
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "79fe69fd1bde0e693ba72fdceab25dee414d314f"
+    pin = "bf8452229194fca92e44b9ffe60e34f653e64aed"
 
     assert "## Verifying a downloaded action artifact offline" in doc
     assert f"raw.githubusercontent.com/mumei-lang/mumei-agent/{pin}/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" in doc
@@ -1270,8 +1270,8 @@ def test_real_source_adoption_evidence_documents_measurement_boundary() -> None:
     ci_reference = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
 
     assert "[`ADOPTION_EVIDENCE.md`](ADOPTION_EVIDENCE.md)" in ci_reference
+    assert re.search(r"mumei-agent commit: `[0-9a-f]{40}`", doc)
     for fragment in (
-        "79fe69fd1bde0e693ba72fdceab25dee414d314f",
         "19a13d0652ab358ac6be3f069a7fb2f1b304ac73",
         "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
         "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
