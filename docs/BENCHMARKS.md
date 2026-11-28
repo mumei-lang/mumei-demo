@@ -69,6 +69,12 @@ returned different verdicts on repeat, so the first acceptance drop
 is not a stable regression. The runs do not isolate the cause of the
 remaining difference or establish a change in machine-TV semantics.
 
+## Lane B: solver-reliability remeasurement
+
+A full 71-pair run on Core [`755b7d69`](https://github.com/mumei-lang/mumei/commit/755b7d69d7db82fa071798693af7dd57c0ac6700), measured 2026-11-28 with Z3 4.14.1, accepted **52/71** fixed variants while all **71/71** buggy variants remained rejected at source verification. False acceptance stayed **0**. The remaining fixed outcomes were **11** source-recheck refutations, **1** source-profile exclusion, **4** machine-profile exclusions, and **3** inconclusive results; there were no environment failures or timeouts. A second full run with the same inputs and toolchain had no verdict, diagnostic, input, or toolchain-identity changes.
+
+Compared with the pre-fix measurement, three fixed outcomes changed. `GO01-D02` moved from source/LLVM-recheck inconclusive to accepted within the explicit machine-TV profile. `GO02-D01` moved from source/LLVM-recheck inconclusive to machine-profile unsupported (`unsupported_flags`). `RS03-D01` moved from source/LLVM-recheck inconclusive to source-recheck refuted; that is a fresh source rejection under the bundle's wrapping model, not a machine-code mismatch. `TS02-D05` remains source/LLVM-recheck inconclusive. Unsupported and inconclusive outcomes remain unresolved evidence and are not acceptance or proof promotion.
+
 ## Reproduce the live runs (A and B)
 
 From the demo root with a built Linux x86-64 Mumei CLI and a C linker:
