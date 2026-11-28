@@ -22,7 +22,7 @@ This is a GitHub Actions CI-first path. The composite action provisions Python, 
 
 Expected fixture-smoke result:
 
-- audit exits without a failing high-confidence finding;
+- the first audit run exits `1` with exactly one new high-confidence finding: the fixture's intentional unguarded `split_cents` floor division (`amount_cents // recipient_count`). That exit 1 is the detection positive control — the audit working correctly — not an action or template defect. The documented baseline-adoption flow below is the management response, and after the reviewed finding is adopted into `audit-baseline.json` the audit exits `0`;
 - one high-priority migration hint names `split_cents`;
 - one migration execution candidate named `split_cents` is in `blocked` state;
 - `review_required` is `true`;
