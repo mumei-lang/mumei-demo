@@ -1264,3 +1264,26 @@ def test_ci_reference_documents_minimal_offline_action_verifier_path() -> None:
     assert "audit action golden-path consumer workflow" in doc
     assert "artifact integrity only" in doc
     assert "instead of treating the skipped smoke as artifact validation" not in doc
+
+def test_real_source_adoption_evidence_documents_measurement_boundary() -> None:
+    doc = (REPO_ROOT / "docs" / "ADOPTION_EVIDENCE.md").read_text(encoding="utf-8")
+    ci_reference = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
+
+    assert "[`ADOPTION_EVIDENCE.md`](ADOPTION_EVIDENCE.md)" in ci_reference
+    for fragment in (
+        "79fe69fd1bde0e693ba72fdceab25dee414d314f",
+        "19a13d0652ab358ac6be3f069a7fb2f1b304ac73",
+        "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
+        "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "point-in-time deterministic audit measurements",
+        "not stable product metrics",
+        "Verification coverage is not the audit verdict",
+        "baseline is repository CI policy",
+        "not host semantic-equivalence proof",
+        "generated skeleton types do not faithfully represent host types:",
+        "EAFP/Mapping noise",
+        "count/maxsplit noise",
+        "accurate specification-information rows",
+        "not blanket baseline adoption",
+    ):
+        assert fragment in doc
