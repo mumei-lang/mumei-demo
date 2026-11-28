@@ -18,6 +18,7 @@ ADOPTION_MANIFEST_PATH = STARTER_DIR / ".mumei" / "migration-adoption.json"
 ADOPTED_MM_PATH = STARTER_DIR / "mumei" / "payment" / "split_cents.mm"
 GITIGNORE_PATH = STARTER_DIR / ".gitignore"
 README_PATH = STARTER_DIR / "README.md"
+MIGRATION_REVIEW_PATH = STARTER_DIR / "MIGRATION_REVIEW.md"
 PIN = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
 
 
@@ -121,6 +122,7 @@ def validate_starter_copy(root: Path) -> None:
         ".github/workflows/mumei-post-adoption.yml",
         ".gitignore",
         ".mumei/migration-adoption.json",
+        "MIGRATION_REVIEW.md",
         "README.md",
         "audit-baseline.json",
         "mumei/payment/split_cents.mm",
@@ -272,6 +274,7 @@ def test_payment_starter_has_repo_root_layout() -> None:
     assert (STARTER_DIR / "audit-baseline.json").is_file()
     assert (STARTER_DIR / "src" / "payment_ledger.py").is_file()
     assert README_PATH.is_file()
+    assert MIGRATION_REVIEW_PATH.is_file()
 
     baseline = json.loads((STARTER_DIR / "audit-baseline.json").read_text(encoding="utf-8"))
     assert baseline == {"version": "mumei.audit-baseline/v1", "fingerprints": []}
@@ -285,6 +288,7 @@ def test_payment_starter_has_repo_root_layout() -> None:
         ".github/workflows/mumei-post-adoption.yml",
         ".gitignore",
         ".mumei/migration-adoption.json",
+        "MIGRATION_REVIEW.md",
         "README.md",
         "audit-baseline.json",
         "mumei/payment/split_cents.mm",
@@ -377,6 +381,7 @@ def test_payment_starter_readme_preserves_review_and_evidence_boundaries() -> No
     assert ".github/workflows/mumei-audit.yml" in readme
     assert "hidden by default" in readme
     assert "canonical detailed reference" in readme
+    assert "[`MIGRATION_REVIEW.md`](MIGRATION_REVIEW.md)" in readme
     assert "consumer workstation does not need Rust, Z3, LLVM, or sibling `mumei` repositories" in readme
     assert "`make setup` in `mumei-demo` is maintainer setup" in readme
     assert "no non-suppressed high-confidence code evidence failed the gate" in readme
@@ -413,6 +418,40 @@ def test_payment_starter_readme_preserves_review_and_evidence_boundaries() -> No
     assert "fresh consumer pilot runbook" in readme
     assert "dedicated private throwaway repository" in readme
     assert "does not run on the initial `main` push alone" in readme
+
+
+def test_payment_starter_migration_review_runbook_is_actionable_and_bounded() -> None:
+    runbook = MIGRATION_REVIEW_PATH.read_text(encoding="utf-8")
+    for fragment in (
+        "generated migration artifact is review evidence, not adoption permission",
+        "`blocked` and `ready_for_human_review` candidates both require human judgment",
+        "must not be merged or treated as approved generated code automatically",
+        "Neither state proves that the host-language implementation is semantically equivalent",
+        "Contract vacuity is a separate question",
+        "migration-execution/migration_execution.json",
+        "migration-execution/status.json",
+        "migration-execution/generated-artifacts/",
+        "reject, defer, adopt with edits, or adopt unchanged",
+        "intended input domain",
+        "exceptions, division by zero, overflow, integer truncation, rounding",
+        "mutation, I/O, clock/random dependence, global state",
+        "whether the host implementation should change",
+        "Do not copy a weak blocked artifact unchanged",
+        "sha256_at_adoption",
+        "generated `.mm` hash as provenance",
+        "initial snapshot of the repository-owned input",
+        "new trusted-input revisions",
+        "sha256sum \\",
+        "example.consumer-migration-adoption/v0",
+        "not a stable product schema",
+        "Zero candidates is neither proof success nor proof failure",
+        "multiple candidates",
+        "migration-provenance drift, not proof failure",
+        "Re-audit the host source",
+        "CODEOWNERS",
+        "not a fresh Z3 re-proof",
+    ):
+        assert fragment in runbook
 
 
 def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None:
@@ -463,6 +502,9 @@ def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None
         "zero count consistency, companion copy count, hidden companion round trip",
         "omit `--allow-zero-candidates`",
         "delete or archive the throwaway repository",
+        "templates/payment-ledger-starter/MIGRATION_REVIEW.md",
+        "ordered consumer runbook",
+        "`MIGRATION_REVIEW.md`, `README.md`, `audit-baseline.json`",
         "host-language semantic equivalence",
         "artifact producer authenticity",
         "proof correctness",
