@@ -171,7 +171,10 @@ def validate_starter_copy(root: Path) -> None:
         "Fixture smoke only",
         "zero candidates",
         "--allow-zero-candidates",
-        "instead of dropping artifact verification",
+        "BEGIN payment fixture smoke positive control",
+        "END payment fixture smoke positive control",
+        "fails closed on zero candidates by default",
+        "Zero candidates are not implicitly passed",
     ):
         assert fragment in workflow
 
@@ -326,7 +329,27 @@ def test_payment_starter_workflow_pins_and_fixture_smoke_are_explicit() -> None:
     assert "Fixture smoke only" in workflow
     assert "zero candidates" in workflow
     assert "--allow-zero-candidates" in workflow
-    assert "instead of dropping artifact verification" in workflow
+    assert workflow.count("BEGIN payment fixture smoke positive control") == 1
+    assert workflow.count("END payment fixture smoke positive control") == 1
+    begin = workflow.index("# BEGIN payment fixture smoke positive control")
+    end = workflow.index("# END payment fixture smoke positive control", begin) + len("# END payment fixture smoke positive control")
+    fixture_block = workflow[begin:end]
+    outside_fixture_block = workflow[:begin] + workflow[end:]
+    assert "--require-blocked-candidate" in fixture_block
+    assert "--require-generated-mm" in fixture_block
+    assert 'candidates[0].get("function_name") == "split_cents"' in fixture_block
+    assert "--require-blocked-candidate" not in outside_fixture_block
+    assert "--require-generated-mm" not in outside_fixture_block
+    assert 'candidates[0].get("function_name") == "split_cents"' not in outside_fixture_block
+    assert "- name: Verify downloaded artifact integrity" in outside_fixture_block
+    assert "--require-hidden-companion" in outside_fixture_block
+    assert "fails closed on zero candidates by default" in workflow
+    assert "Zero candidates are not implicitly passed" in workflow
+    assert "rather than hidden behind conditional shell variables" in workflow
+    assert "FIXTURE_SMOKE" not in workflow
+    generic_verify_command = "python3 verify_audit_evidence_artifact.py evidence " + chr(92) + "\n            --require-hidden-companion"
+    assert generic_verify_command in outside_fixture_block
+    assert not re.search(r"^\s*[^#\s].*--allow-zero-candidates", outside_fixture_block, re.M), "zero-candidate permission must not be active by default"
     assert 'candidates[0].get("function_name") == "split_cents"' in workflow
     assert 'candidates[0].get("execution_state") == "blocked"' in workflow
     assert 'execution.get("summary", {}).get("review_required") is True' in workflow
@@ -375,8 +398,12 @@ def test_payment_starter_readme_preserves_review_and_evidence_boundaries() -> No
     assert "keeps checkout access while adding code-scanning access" in readme
     assert "CI policy, not evidence" in readme
     assert "add `--allow-zero-candidates`" in readme
+    assert "BEGIN payment fixture smoke positive control" in readme
+    assert "END payment fixture smoke positive control" in readme
+    assert "single removable step contains both the positive candidate-control invocation and the exact `split_cents` handoff assertion" in readme
+    assert "fails closed on zero candidates by default even after the fixture-smoke block is deleted" in readme
     assert "preserves artifact envelope, zero-count, schema, boundary, provenance, companion, hidden-file, and configured forbidden-literal validation" in readme
-    assert "an empty candidate list has no generated `.mm` candidate claims" in readme
+    assert "An empty candidate list has no generated `.mm` candidate claims" in readme
     assert "nonzero candidate claims remain path/hash validated" in readme
     assert "Do not interpret zero candidates as proof failure or proof success" in readme
     assert "recipient_count > 0" in readme
@@ -429,6 +456,9 @@ def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None
         "not skipped and succeeds",
         "candidate `operational_error` count is zero",
         "does not mean there were no findings",
+        "BEGIN payment fixture smoke positive control",
+        "END payment fixture smoke positive control",
+        "Deleting the marked block alone does not implicitly allow zero candidates",
         "passing `--allow-zero-candidates` together with `--require-hidden-companion`",
         "zero count consistency, companion copy count, hidden companion round trip",
         "omit `--allow-zero-candidates`",
