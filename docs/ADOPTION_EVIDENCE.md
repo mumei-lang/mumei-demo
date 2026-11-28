@@ -6,10 +6,25 @@ Measurement pin and conditions:
 
 - mumei-agent commit: `79fe69fd1bde0e693ba72fdceab25dee414d314f` (`#1410`, boolop operand dominance)
 - execution mode: local deterministic audit, no LLM/API calls; LLM credential environment variables were empty
-- audit output mode for measurement rows: `--fail-on never`, so the process exit did not suppress low- or medium-confidence rows
+- audit output mode for measurement rows: `--fail-on never`, so the process exit remained `0` independently of finding severity while the JSON/SARIF rows were still emitted
 - consumer-policy comparison: a second run used `--fail-on high-confidence`
 - migration execution rows used `--auto-migrate` and a fresh migration execution output path
 - all measurements are time- and implementation-dependent snapshots, not stable product metrics
+
+Representative measurement shape, after checking out the exact repository commit and mumei-agent pin:
+
+```bash
+env LLM_API_KEY= OPENAI_API_KEY= \
+  python -m agent audit \
+  --code-file /path/to/repo/src/<package> \
+  --language python \
+  --format json \
+  --output audit.json \
+  --sarif-output audit.sarif \
+  --fail-on never
+```
+
+The consumer-policy comparison replaces `--fail-on never` with `--fail-on high-confidence`. Migration execution measurement adds `--auto-migrate` and a fresh `--migration-execution-output` path.
 
 ## Current measurements
 
