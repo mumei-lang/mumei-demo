@@ -187,12 +187,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: documented-consumer-path
+    # Artifact integrity is independent of the audit verdict: the composite
+    # action uploads evidence with if: always() even when the audit exits
+    # nonzero, so this job still verifies it. A missing or partial artifact
+    # fails closed at the download step; only a cancelled audit job skips
+    # verification (the whole workflow is already stopped red in that case).
+    if: always() && needs.documented-consumer-path.result != 'cancelled'
     permissions:
       contents: read
       actions: read
       checks: read
     steps:
-      - name: Download golden-path evidence artifact
+      - name: Download golden-path evidence artifact (fails closed when the artifact is missing)
         uses: actions/download-artifact@v7
         with:
           name: mumei-audit-evidence
