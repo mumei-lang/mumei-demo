@@ -76,23 +76,31 @@ jobs:
             -o verify_audit_evidence_artifact.py
           test -s verify_audit_evidence_artifact.py
 
-      - name: Verify downloaded fixture-smoke artifact
+      - name: Verify downloaded artifact integrity
         shell: bash
         run: |
-          # Fixture smoke only: these strict flags require the included payment
-          # fixture to produce at least one blocked migration candidate. When
-          # adapting to real source where zero candidates are acceptable,
-          # remove the positive-only candidate flags and use
-          # --allow-zero-candidates instead of dropping artifact verification.
+          # Generic artifact verification stays outside fixture smoke. The
+          # verifier fails closed on zero candidates by default. If real source
+          # explicitly accepts zero candidates, add --allow-zero-candidates
+          # here as repository policy rather than dropping verification.
+          python3 verify_audit_evidence_artifact.py evidence \
+            --require-hidden-companion
+
+      # BEGIN payment fixture smoke positive control: when replacing the
+      # fixture with real source, delete this whole step as one block.
+      - name: Validate payment fixture smoke handoff
+        shell: bash
+        run: |
+          # Fixture smoke only: positive candidate controls stay in this
+          # removable step so the generic artifact verification above remains
+          # intact for real source. The small offline verifier is intentionally
+          # rerun here rather than hidden behind conditional shell variables.
+          # Zero candidates are not implicitly passed.
           python3 verify_audit_evidence_artifact.py evidence \
             --require-hidden-companion \
             --require-blocked-candidate \
             --require-generated-mm
 
-      - name: Validate expected payment fixture handoff
-        shell: bash
-        run: |
-          # Fixture smoke only. Delete this step when auditing real source.
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -104,3 +112,4 @@ jobs:
           assert candidates[0].get("execution_state") == "blocked"
           assert execution.get("summary", {}).get("review_required") is True
           PY
+      # END payment fixture smoke positive control
