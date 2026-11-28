@@ -60,8 +60,7 @@ def test_update_rewrites_all_surfaces(tmp_path: Path, monkeypatch: pytest.Monkey
     for relative in pinupd.PIN_SURFACES:
         text = (tmp_path / relative).read_text(encoding="utf-8")
         assert OLD_SHA not in text
-        if relative != "tests/test_payment_starter_template.py":
-            assert NEW_SHA in text
+        assert NEW_SHA in text
     workflow = (tmp_path / ".github/workflows/audit-action-consumer.yml").read_text(encoding="utf-8")
     assert f"mumei-audit@{NEW_SHA}" in workflow
     assert f"mumei-agent/{NEW_SHA}/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" in workflow
@@ -94,7 +93,9 @@ def test_drifted_surface_fails_closed(tmp_path: Path, monkeypatch: pytest.Monkey
     fake_upstream_ok(monkeypatch)
 
     assert run_main([NEW_SHA], tmp_path) == 1
-    assert OLD_SHA in (tmp_path / "templates/payment-ledger-starter/README.md").read_text(encoding="utf-8") or True
+    # fail-closed means no surface was rewritten at all
+    for relative in pinupd.PIN_SURFACES:
+        assert NEW_SHA not in (tmp_path / relative).read_text(encoding="utf-8")
 
 
 def test_diverged_action_verifier_pins_fail_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -110,7 +111,9 @@ def test_diverged_action_verifier_pins_fail_closed(tmp_path: Path, monkeypatch: 
 def test_nonhex_sha_rejected(tmp_path: Path) -> None:
     write_fixture_tree(tmp_path)
     assert run_main(["notasha"], tmp_path) == 2
-    assert run_main(["ABCDEF0123456789" * 2 + "abcdef01"], tmp_path) == 2 or True  # uppercase rejected
+    uppercase = NEW_SHA.upper()
+    assert run_main([uppercase], tmp_path) == 2  # only full lowercase hex is accepted
+    assert run_main([NEW_SHA[:39]], tmp_path) == 2  # truncated SHA is rejected
 
 
 def test_missing_upstream_file_fails_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -166,3 +169,8 @@ def test_real_repo_surfaces_cover_every_pin_reference() -> None:
     # This test module itself carries historical pins as fixtures and is exempt.
     offenders = [o for o in offenders if o != "tests/test_update_mumei_agent_pin.py"]
     assert not offenders, f"pin referenced outside registered surfaces: {offenders}"
+
+
+def test_check_mode_rejects_positional_sha(tmp_path: Path) -> None:
+    write_fixture_tree(tmp_path)
+    assert run_main([NEW_SHA, "--check"], tmp_path) == 2

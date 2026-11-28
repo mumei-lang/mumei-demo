@@ -67,3 +67,4 @@ def verify_text(mumei_bin: str, text: str, timeout: int) -> dict:
         return {**classify(doc, proc.returncode),
                 "seconds": round(time.monotonic() - started, 3),
                 "budget_seconds": timeout}
+

@@ -154,7 +154,7 @@ def check_consistency(root: Path) -> str:
 
 
 def run(args: argparse.Namespace, root: Path) -> int:
-    new_sha = args.sha.lower() if args.sha else None
+    new_sha = args.sha
     if new_sha is not None and not SHA_RE.fullmatch(new_sha):
         print("error: target must be a full lowercase 40-hex commit SHA", file=sys.stderr)
         return 2
@@ -204,6 +204,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if not args.check and not args.sha:
         print("error: a target SHA is required unless --check is given", file=sys.stderr)
+        return 2
+    if args.check and args.sha:
+        print("error: --check does not take a target SHA", file=sys.stderr)
         return 2
     return run(args, Path(args.repo_root).resolve())
 
