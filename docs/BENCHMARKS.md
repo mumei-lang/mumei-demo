@@ -75,6 +75,17 @@ A full 71-pair run on Core [`755b7d69`](https://github.com/mumei-lang/mumei/comm
 
 Compared with the pre-fix measurement, three fixed outcomes changed. `GO01-D02` moved from source/LLVM-recheck inconclusive to accepted within the explicit machine-TV profile. `GO02-D01` moved from source/LLVM-recheck inconclusive to machine-profile unsupported (`unsupported_flags`). `RS03-D01` moved from source/LLVM-recheck inconclusive to source-recheck refuted; that is a fresh source rejection under the bundle's wrapping model, not a machine-code mismatch. `TS02-D05` remains source/LLVM-recheck inconclusive. Unsupported and inconclusive outcomes remain unresolved evidence and are not acceptance or proof promotion.
 
+## Lane B: coverage-extension remeasurement
+
+A full 71-pair run on Core [`1cc9c346`](https://github.com/mumei-lang/mumei/commit/1cc9c3467658277f83b13ab7dca5af11fdda1534), measured 2026-11-28 with Z3 4.14.1, accepted **53/71 (74.6%)** fixed variants while all **71/71** buggy variants remained rejected at source verification. False acceptance stayed **0**. The remaining fixed outcomes were **11** source-recheck refutations, **4** machine-profile exclusions, and **3** inconclusive results; there were no environment failures or timeouts. A second full run with the same inputs and toolchain had no verdict, diagnostic, input, stage-result, or toolchain-identity changes; the only differences were per-stage timings.
+
+Two fixed outcomes changed against the solver-reliability measurement, both from coverage extensions rather than any acceptance-semantics change:
+
+- `TS01-D01` moved from source-profile exclusion to accepted. Its short-circuit boolean chain now fits the raised LLVM path-expansion budget. The acceptance rests on machine-code translation-validation equivalence within the explicit native profile: the benchmark's synthesized entry `main` does not call `canMove`, so in the HIR lane `main` is the checked atom and `canMove` stays outside the checked leaf subset there. This is not evidence of bool-result HIR coverage, and must not be read as grade or proof promotion.
+- `GO02-D01` moved from machine-profile `unsupported_flags` to machine-profile `conditional_call`. The division-by-constant `dec`+`jns` idiom now lifts under exact inc/dec SF/ZF/OF modeling. `conditional_call` is only the surface diagnostic: the underlying difficulty is the nonlinear `n*pct` multiplication plus `/100` magic-number division arithmetic making guard/final equivalence solver-hard, not a plain conditional-call coverage gap. It remains fail-closed unresolved evidence, not a coverage extension or acceptance.
+
+The 4 remaining machine-profile exclusions are 3 `unsupported_signature` array-parameter cases (`GO01-D04`, `PY01-D08`, `PY02-D04`) and the `GO02-D01` conditional-call case. Unsupported and inconclusive outcomes remain unresolved evidence and are not acceptance or proof promotion.
+
 ## Reproduce the live runs (A and B)
 
 From the demo root with a built Linux x86-64 Mumei CLI and a C linker:
