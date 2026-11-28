@@ -20,7 +20,7 @@ VERIFIER_LINE = (
     f"{OLD_SHA}/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py \\\n"
 )
 
-WORKFLOW_TEXT = "steps:\n" + ACTION_LINE + VERIFIER_LINE
+WORKFLOW_TEXT = "steps:\n" + ACTION_LINE
 
 
 def write_fixture_tree(root: Path, *, drifted: bool = False, missing_surface: bool = False) -> None:
@@ -63,7 +63,6 @@ def test_update_rewrites_all_surfaces(tmp_path: Path, monkeypatch: pytest.Monkey
         assert NEW_SHA in text
     workflow = (tmp_path / ".github/workflows/audit-action-consumer.yml").read_text(encoding="utf-8")
     assert f"mumei-audit@{NEW_SHA}" in workflow
-    assert f"mumei-agent/{NEW_SHA}/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" in workflow
 
 
 def test_update_preserves_unrelated_fixture_sha(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -98,7 +97,19 @@ def test_drifted_surface_fails_closed(tmp_path: Path, monkeypatch: pytest.Monkey
         assert NEW_SHA not in (tmp_path / relative).read_text(encoding="utf-8")
 
 
-def test_diverged_action_verifier_pins_fail_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_manual_verifier_pin_in_workflow_fails_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # A reintroduced manual verifier raw-URL pin is a regression: the verifier
+    # revision is derived from the action evidence_verifier_ref output at runtime.
+    write_fixture_tree(tmp_path)
+    fake_upstream_ok(monkeypatch)
+    path = tmp_path / ".github/workflows/audit-action-consumer.yml"
+    path.write_text(WORKFLOW_TEXT + VERIFIER_LINE, encoding="utf-8")
+
+    assert run_main([NEW_SHA], tmp_path) == 1
+    assert run_main(["--check"], tmp_path) == 1
+
+
+def test_diverged_action_pins_fail_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     write_fixture_tree(tmp_path)
     fake_upstream_ok(monkeypatch)
     other = "e" * 40

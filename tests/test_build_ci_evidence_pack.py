@@ -475,7 +475,7 @@ def test_ci_reference_quickstart_statically_covers_migration_action_contract() -
 
     uses = re.search(r"mumei-audit@(?<![0-9a-f])([0-9a-f]{40})(?![0-9a-f])", workflow)
     assert uses is not None, "quick start must pin an immutable full action commit"
-    assert uses.group(1) == "f305c8b3c8823cb352222a60b07a0d7b3dfba74e"
+    assert uses.group(1) == "b86ad0657a57da249fcb745e120cac7dbeb3048c"
 
     lines = workflow.splitlines()
     uses_index = next(index for index, line in enumerate(lines) if "mumei-audit@" in line)
@@ -1091,7 +1091,7 @@ def test_payment_golden_path_fixture_arithmetic_is_deterministic() -> None:
 def test_golden_path_consumer_workflow_matches_documented_action_contract() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "f305c8b3c8823cb352222a60b07a0d7b3dfba74e"
+    pin = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
 
     assert f"mumei-audit@{pin}" in workflow
     assert f"mumei-audit@{pin}" in doc
@@ -1162,13 +1162,19 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
 
 def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> None:
     workflow = (REPO_ROOT / ".github" / "workflows" / "audit-action-consumer.yml").read_text(encoding="utf-8")
-    pin = "f305c8b3c8823cb352222a60b07a0d7b3dfba74e"
+    pin = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
     download_job = workflow.split("  verify-downloaded-evidence:", 1)[1]
 
     assert "needs: documented-consumer-path" in download_job
     assert "uses: actions/download-artifact@v7" in download_job
     assert "name: mumei-audit-evidence" in download_job
-    assert f"raw.githubusercontent.com/mumei-lang/mumei-agent/{pin}/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" in download_job
+    # The verifier revision is derived from the action's evidence_verifier_ref
+    # output; no manual verifier pin may reappear in the workflow.
+    assert f"raw.githubusercontent.com/mumei-lang/mumei-agent/{pin}/" not in download_job
+    assert "EVIDENCE_VERIFIER_REF: ${{ needs.documented-consumer-path.outputs.evidence_verifier_ref }}" in download_job
+    assert "grep -qE '^[0-9a-f]{40}$'" in download_job
+    assert 'mumei-agent/$EVIDENCE_VERIFIER_REF/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py' in download_job
+    assert "evidence_verifier_ref: ${{ steps.audit.outputs.evidence_verifier_ref }}" in workflow
     for flag in (
         "--require-hidden-companion",
         "--require-blocked-candidate",
@@ -1244,7 +1250,7 @@ def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> No
 
 def test_ci_reference_documents_minimal_offline_action_verifier_path() -> None:
     doc = (REPO_ROOT / "docs" / "CI_REFERENCE.md").read_text(encoding="utf-8")
-    pin = "f305c8b3c8823cb352222a60b07a0d7b3dfba74e"
+    pin = "b86ad0657a57da249fcb745e120cac7dbeb3048c"
 
     assert "## Verifying a downloaded action artifact offline" in doc
     assert f"raw.githubusercontent.com/mumei-lang/mumei-agent/{pin}/.github/actions/mumei-audit/scripts/verify_audit_evidence_artifact.py" in doc

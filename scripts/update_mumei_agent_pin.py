@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Update the pinned mumei-agent action/verifier commit across consumer surfaces.
+"""Update the pinned mumei-agent action commit across consumer surfaces.
 
-Rewrites the immutable action commit pin and the raw verifier URL pin in the
-known pin surfaces after confirming the target commit exists upstream and
-carries the composite action and artifact verifier. A pin update PR still
-needs consumer proof of the new pin's behavior in real CI before merge; this
-script only performs the mechanical propagation.
+Rewrites the immutable action commit pin in the known pin surfaces after
+confirming the target commit exists upstream and carries the composite action
+and artifact verifier. Workflow surfaces pin only the action `uses:` commit:
+the artifact verifier revision is derived at runtime from the action's
+`evidence_verifier_ref` output, so a manually reintroduced raw verifier URL
+pin in a workflow surface is treated as drift and fails closed. A pin update
+PR still needs consumer proof of the new pin's behavior in real CI before
+merge; this script only performs the mechanical propagation.
 """
 from __future__ import annotations
 
@@ -63,22 +66,28 @@ WORKFLOW_SURFACES = (
 def detect_current_pin(root: Path) -> str:
     """The single commit SHA pinned consistently across every surface, or fail closed.
 
-    The canonical pin comes from the structured positions (action `uses:` refs and
-    raw verifier URLs) in the workflow surfaces, which must all agree. Every other
-    surface must carry that same SHA at least once; a surface missing it is drift.
+    The canonical pin comes from the action `uses:` refs in the workflow surfaces,
+    which must all agree. Workflow surfaces must not carry a manually pinned
+    verifier raw URL: the verifier revision is derived from the action's own
+    evidence_verifier_ref output at runtime, so a reintroduced manual verifier pin
+    is a regression rather than a second pin to keep in sync. Every other surface
+    must carry that same SHA at least once; a surface missing it is drift.
     """
     structured = []
     for relative in WORKFLOW_SURFACES:
         text = load_surface(root, relative)
         action_pins = set(ACTION_PIN_RE.findall(text))
         verifier_pins = set(VERIFIER_PIN_RE.findall(text))
-        if len(action_pins) != 1 or len(verifier_pins) != 1:
+        if len(action_pins) != 1:
             raise PinUpdateError(
-                f"{relative} does not pin exactly one action commit and one verifier commit "
-                f"(action: {len(action_pins)}, verifier: {len(verifier_pins)}); refusing a drifted or partial state"
+                f"{relative} does not pin exactly one action commit "
+                f"(action: {len(action_pins)}); refusing a drifted or partial state"
             )
-        if action_pins != verifier_pins:
-            raise PinUpdateError(f"{relative} has diverged action/verifier pins; refusing to update")
+        if verifier_pins:
+            raise PinUpdateError(
+                f"{relative} carries a manual verifier raw-URL pin; the verifier revision is "
+                "derived from the action evidence_verifier_ref output and must not be pinned by hand"
+            )
         structured.append((relative, action_pins.pop()))
     distinct = {sha for _, sha in structured}
     if len(distinct) != 1:
