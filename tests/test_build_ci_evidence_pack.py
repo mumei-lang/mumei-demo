@@ -1275,6 +1275,8 @@ def test_real_source_adoption_evidence_documents_measurement_boundary() -> None:
         "19a13d0652ab358ac6be3f069a7fb2f1b304ac73",
         "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
         "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "b1d30ab61fe0db8f11092805e8c5ac43e091064a",
+        "a78cbd81d5d03b5f126eb36edb92bca78972c804",
         "point-in-time deterministic audit measurements",
         "not stable product metrics",
         "Verification coverage is not the audit verdict",
@@ -1284,6 +1286,9 @@ def test_real_source_adoption_evidence_documents_measurement_boundary() -> None:
         "EAFP/Mapping noise",
         "count/maxsplit noise",
         "accurate specification-information rows",
+        "extraction/coverage rows",
+        "potential dateutil malformed-input robustness gap",
+        "`#1412` membership-guarded split-index suppression",
         "not blanket baseline adoption",
     ):
         assert fragment in doc
