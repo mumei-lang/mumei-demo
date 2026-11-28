@@ -99,9 +99,19 @@ The seven unsupported or inconclusive fixed outcomes decompose as follows
 production change resulted):
 
 - **Array parameters** (`GO01-D04`, `PY01-D08`, `PY02-D04`,
-  `unsupported_signature`): accepting them needs caller-memory modeling in
-  the machine-code translation validator — a high-cost, high-risk extension
-  of the memory model, not a small coverage slice.
+  `unsupported_signature`): the source/LLVM lane already passes all three
+  and the bodies are trivial (one constant-index load or none), so the
+  machine-code TV signature plus caller-memory modeling is the sole blocker
+  — implementing it would likely accept all three. It is nevertheless **not
+  implemented at the current cost/risk**: the input domain would become
+  memory-shaped (the deepest change available to the validator), an
+  aliasing or region-separation mistake produces false acceptance at the
+  verification core layer, unbounded `len` forces array-theory reasoning
+  that raises solver load and risks regressing currently accepted cases to
+  inconclusive, and even the cheapest subset (dead array parameters only)
+  still must prove the parameter is genuinely untouched on the machine
+  side. This is a time-limited cost/benefit judgment, not a permanent
+  abandonment of the coverage direction.
 - **`GO02-D01`** (`conditional_call`): the surface diagnostic is the
   conditional-call shape; behind it sits nonlinear magic-division arithmetic
   (`n*pct` plus `/100`) making guard/final equivalence solver-hard even if
