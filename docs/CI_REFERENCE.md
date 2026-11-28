@@ -2,6 +2,10 @@
 
 Use the upstream composite action for the initial existing-code audit gate. The richer evidence-pack reference in this repository remains the migration/proof-pack example; it does not fabricate SARIF or baseline data.
 
+## Updating the pinned action commit
+
+When a new mumei-agent commit should be adopted, run `python3 scripts/update_mumei_agent_pin.py <full-40-hex-sha>` (`--dry-run` to preview, `--check` for a network-free consistency audit). The script verifies the commit resolves upstream with the composite action and artifact verifier files, rewrites the six registered pin surfaces, and fails closed on any drifted or partial pin state. It does not touch the `mumei-version` toolchain axis. Boundary: the script only performs the mechanical propagation — a pin update PR must additionally prove the new pin's behavior in real consumer CI (as the summary/annotation/strict-verification waves did) before merge.
+
 ## Payment/ledger vertical quick start
 
 The recommended first vertical is a small payment/ledger backend because its review questions map directly to preconditions, arithmetic rounding, balance invariants, and state transitions. The reusable repo-root starter is [`templates/payment-ledger-starter`](../templates/payment-ledger-starter/). It carries the canonical stdlib-only fixture at [`templates/payment-ledger-starter/src/payment_ledger.py`](../templates/payment-ledger-starter/src/payment_ledger.py), an empty `mumei.audit-baseline/v1` baseline, a two-job workflow skeleton, and a payment-specific reviewer runbook. The fixture is intentionally small and is not a production-safe ledger: use it only to exercise the adoption path, then point `code-file` at your own payment module.
