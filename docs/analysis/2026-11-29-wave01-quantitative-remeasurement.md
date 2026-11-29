@@ -8,9 +8,9 @@ Original baselines are the v0.7.1 snapshots recorded in
 `docs/BENCHMARKS.md` and the issue body.
 
 Toolchain for all measurements: mumei Core
-[`9a1ab6b4`](https://github.com/mumei-lang/mumei/commit/9a1ab6b47c809dcf5481c69480524e2b618a7e9b)
+[`9a1ab6b4`](https://github.com/mumei-lang/mumei/commit/9a1ab6b4)
 (`mumei 0.7.1` version string, current develop HEAD), mumei-agent
-[`d659fb1b`](https://github.com/mumei-lang/mumei-agent/commit/d659fb1bb7eb13190a2d0ac16ddfaed78a478a80)
+[`d659fb1b`](https://github.com/mumei-lang/mumei-agent/commit/d659fb1b)
 (content-identical to `8f49d82`; includes clause provenance #1441 and
 diagnostics compression #1442), Z3 4.14.1, Linux x86_64, 2 vCPU.
 
