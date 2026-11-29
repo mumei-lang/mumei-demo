@@ -216,7 +216,7 @@ with `--run-fixed` it is applied to a scratch copy, where `run.sh` must pass and
 
 ![Detection over runs](scoreboard/history.svg)
 
-Latest run — no LLM: mumei-agent `b99d09c` · mumei `024f269` (mumei 0.7.1) · 2026-11-29T18:16:41Z
+Latest run — no LLM: mumei-agent `74cd7b5` · mumei `c8bd12e` (mumei 0.7.1) · 2026-11-29T20:03:44Z
 Findings — no LLM: 45 (defect evidence 37, real 5, false positive 3, unreviewed 0) · precision 93%
 Fixed variants — no LLM: 16 specimens (171 defects fixed) · 0 legacy false alarms in 0 findings on fixed code (0 code-evidence false alarms; 0 non-code findings) · 0 defects still reported
 
@@ -238,6 +238,8 @@ Recent runs:
 
 | Date | LLM | mumei-agent | mumei | Defects | Detected % | Target detected | Flagged % | Precision | False alarms on fixed code | Adjudication |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-11-03 (rescored 2026-11-29) | yes | `e8be527` | `36eb534` | 171 | 7% | 11/83 (13%) | 38% | 10%–87% | 211 / 16 specimens | incomplete (339 unreviewed, 0 stale) |
+| 2026-11-29 (rescored 2026-11-29) | no | `74cd7b5` | `c8bd12e` | 171 | 22% | 36/83 (43%) | 29% | 93% | 0 / 16 specimens | complete |
 | 2026-11-29 | no | `b99d09c` | `024f269` | 171 | 22% | 36/83 (43%) | 29% | 93% | 0 / 16 specimens | complete |
 | 2026-11-29 | no | `e9cae9a` | `6ab07bb` | 171 | 22% | 36/83 (43%) | 29% | 93% | 0 / 16 specimens | complete |
 | 2026-11-29 | no | `e9cae9a` | `253fd9e` | 171 | 22% | 36/83 (43%) | 29% | 93% | 0 / 16 specimens | complete |
@@ -246,8 +248,6 @@ Recent runs:
 | 2026-11-03 (rescored 2026-11-28) | yes | `e8be527` | `36eb534` | 171 | 7% | 11/83 (13%) | 38% | 10%–87% | 211 / 16 specimens | incomplete (339 unreviewed, 0 stale) |
 | 2026-11-28 (rescored 2026-11-28) | no | `fb6aeef` | `b777e8e` | 171 | 21% | 35/83 (42%) | 29% | 92% | 1 / 16 specimens | complete |
 | 2026-11-28 | no | `fb6aeef` | `b777e8e` | 171 | 21% | 35/83 (42%) | 29% | 92% | 1 / 16 specimens | incomplete (0 unreviewed, 1 stale) |
-| 2026-11-03 (rescored 2026-11-28) | yes | `e8be527` | `36eb534` | 171 | 7% | 11/83 (13%) | 38% | 10%–87% | 211 / 16 specimens | incomplete (339 unreviewed, 0 stale) |
-| 2026-11-28 (rescored 2026-11-28) | no | `6024042` | `b777e8e` | 171 | 21% | 35/83 (42%) | 29% | 90% | 1 / 16 specimens | complete |
 
 Target-denominator note: this history mixes target definitions with 71 and 77 and 79 and 83 planted target defects; compare target percentages only within the same denominator. Versioned rows record the sorted `target_categories` and a `target_definition_hash`; rows without them are legacy unversioned entries and are not overwritten when the target definition changes.
 

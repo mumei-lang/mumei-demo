@@ -8,18 +8,18 @@ Verifier: mumei 0.7.1 at `f3f472169412`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all** | 345 | 164 | 164 | 0 | 0 | 0 | 0 | 50% |
+| **all** | 345 | 164 | 157 | 0 | 0 | 0 | 0 | 51% |
 
-17 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
-| python | 91 | 33 | 58 | 0 | 0 | 0 | 0 | 36% |
-| go | 60 | 27 | 20 | 0 | 0 | 0 | 0 | 57% |
-| rust | 64 | 26 | 37 | 0 | 0 | 0 | 0 | 41% |
+24 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
+| python | 91 | 33 | 56 | 0 | 0 | 0 | 0 | 37% |
+| go | 60 | 27 | 18 | 0 | 0 | 0 | 0 | 60% |
+| rust | 64 | 26 | 34 | 0 | 0 | 0 | 0 | 43% |
 | typescript | 75 | 54 | 18 | 0 | 0 | 0 | 0 | 75% |
 | solidity | 55 | 24 | 31 | 0 | 0 | 0 | 0 | 44% |
-| relational mutants | 94 | 38 | 52 | 0 | 0 | 0 | 0 | 42% |
+| relational mutants | 94 | 38 | 47 | 0 | 0 | 0 | 0 | 45% |
 | logical mutants | 25 | 21 | 4 | 0 | 0 | 0 | 0 | 84% |
 | arithmetic mutants | 72 | 37 | 32 | 0 | 0 | 0 | 0 | 54% |
-| constant mutants | 154 | 68 | 76 | 0 | 0 | 0 | 0 | 47% |
+| constant mutants | 154 | 68 | 74 | 0 | 0 | 0 | 0 | 48% |
 
 Baseline fixed ports: 71 proven, 0 false positive, 0 unsupported, 0 inconclusive, 0 environment failure, 0 budget exhausted. A non-proven baseline yields no mutation score for that case, so missing coverage cannot make the control pass.
 
@@ -29,7 +29,7 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 90.9s / 416 of 416 calls | 49920.0s / 416 of 416 calls |
+| Verifier calls | 127.4s / 416 of 416 calls | 49920.0s / 416 of 416 calls |
 
 Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 112, runtime_safety 28, call_precondition 17, loop_invariant 7.
 
@@ -51,19 +51,17 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - relational `<` → `<=` at 113 — `else { if reserved <= qty { Stock { ok: false, stock: stock, reserved: …`
   - arithmetic `+` → `-` at 223 — `else { Stock { ok: true, stock: stock - qty, reserved: reserved - qty } } }`
   - arithmetic `-` → `+` at 249 — `… ok: true, stock: stock + qty, reserved: reserved + qty } } }`
-- `GO01-D07` (go, `reportHandler`): 4 of 5
+- `GO01-D07` (go, `reportHandler`): 3 of 5
   - relational `<` → `<=` at 38 — `if has_limit && limit <= 0 { Parsed { ok: false, value: 0 } }`
   - constant `0` → `1` at 40 — `if has_limit && limit < 1 { Parsed { ok: false, value: 0 } }`
   - constant `0` → `1` at 71 — `… s_limit && limit < 0 { Parsed { ok: false, value: 1 } }`
-  - relational `<` → `<=` at 154 — `… true, value: slice_to(n, if has_limit { if limit <= n { limit } else { n } } else { n }) } }`
 - `GO02-D01` (go, `percentileAt`): 2 of 26
   - arithmetic `+` → `-` at 59 — `… if n == 0 { 0 } else { pick(n, if (n * pct - 99) / 100 - 1 < 0 { 0 } else { if (n * pct + 99) …`
   - arithmetic `-` → `+` at 116 — `… 100 - 1 < 0 { 0 } else { if (n * pct + 99) / 100 + 1 > n - 1 { n - 1 } else { (n * pct + 99) / 100 - …`
-- `GO02-D03` (go, `formatSummary`): 4 of 4
+- `GO02-D03` (go, `formatSummary`): 3 of 4
   - relational `<` → `<=` at 23 — `if top <= 0 { Parsed { ok: false, value: 0 } }`
   - constant `0` → `1` at 25 — `if top < 1 { Parsed { ok: false, value: 0 } }`
   - constant `0` → `1` at 56 — `if top < 0 { Parsed { ok: false, value: 1 } }`
-  - relational `<` → `<=` at 128 — `… arsed { ok: true, value: slice_to(n_paths, if top <= n_paths { top } else { n_paths }) } }`
 - `PY01-D08` (python, `subcategory`): 2 of 7
   - arithmetic `-` → `+` at 98 — `… ubstr(label, index_of(label, ":") + 1, len(label) + index_of(label, ":") - 1) } else { label }`
   - arithmetic `-` → `+` at 121 — `… abel, ":") + 1, len(label) - index_of(label, ":") + 1) } else { label }`
@@ -73,14 +71,13 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - constant `0` → `1` at 54 — `if n < 4 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: row[3] } }`
 - `PY02-D05` (python, `overtime_minutes`): 1 of 9
   - relational `>` → `>=` at 282 — `extra = extra + (if daily[i] >= threshold { daily[i] - threshold } else { 0 });`
-- `PY02-D08` (python, `parse_duration`): 11 of 13
+- `PY02-D08` (python, `parse_duration`): 10 of 13
   - relational `<` → `<=` at 25 — `if hours <= 0 || minutes < 0 { Parsed { ok: false, value: 0 } …`
   - constant `0` → `1` at 27 — `if hours < 1 || minutes < 0 { Parsed { ok: false, value: 0 } } …`
   - logical `||` → `&&` at 29 — `if hours < 0 && minutes < 0 { Parsed { ok: false, value: 0 } } el …`
   - relational `<` → `<=` at 40 — `if hours < 0 || minutes <= 0 { Parsed { ok: false, value: 0 } } else { if ho …`
   - constant `0` → `1` at 42 — `if hours < 0 || minutes < 1 { Parsed { ok: false, value: 0 } } else { if hour …`
   - constant `0` → `1` at 73 — `… s < 0 || minutes < 0 { Parsed { ok: false, value: 1 } } else { if hours * 60 + minutes <= 0 { Parsed …`
-  - constant `60` → `61` at 97 — `… arsed { ok: false, value: 0 } } else { if hours * 61 + minutes <= 0 { Parsed { ok: false, value: 0 } } …`
   - arithmetic `+` → `-` at 100 — `… ed { ok: false, value: 0 } } else { if hours * 60 - minutes <= 0 { Parsed { ok: false, value: 0 } } e …`
   - constant `0` → `1` at 113 — `… e, value: 0 } } else { if hours * 60 + minutes <= 1 { Parsed { ok: false, value: 0 } } else { Parsed …`
   - constant `0` → `1` at 144 — `… * 60 + minutes <= 0 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: hours * 60 + …`
@@ -110,13 +107,12 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - constant `25` → `26` at 396 — `… - amount - 25, dst: dst + amount, house: house + 26 } } } }`
 - `PY03-D03` (python, `close_account`): 1 of 1
   - constant `0` → `1` at 54 — `if closed { Close { ok: false, moved: 1 } } else { Close { ok: true, moved: balance } }`
-- `PY03-D05` (python, `page`): 6 of 7
+- `PY03-D05` (python, `page`): 5 of 7
   - relational `<` → `<=` at 26 — `if offset <= 0 || limit < 0 { Window { ok: false, start: 0 } }`
   - constant `0` → `1` at 28 — `if offset < 1 || limit < 0 { Window { ok: false, start: 0 } }`
   - relational `<` → `<=` at 39 — `if offset < 0 || limit <= 0 { Window { ok: false, start: 0 } }`
   - constant `0` → `1` at 41 — `if offset < 0 || limit < 1 { Window { ok: false, start: 0 } }`
   - constant `0` → `1` at 72 — `… set < 0 || limit < 0 { Window { ok: false, start: 1 } }`
-  - relational `>` → `>=` at 130 — `… else { Window { ok: true, start: (if offset >= n { n } else { offset }) } }`
 - `PY03-D06` (python, `transfer`): 12 of 12
   - relational `<=` → `<` at 26 — `if amount < 0 { Transfer { ok: false, src: src, dst: dst, hou …`
   - constant `0` → `1` at 29 — `if amount <= 1 { Transfer { ok: false, src: src, dst: dst, house …`
@@ -133,12 +129,11 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
 - `PY04-D10` (python, `share_expiry`): 2 of 4
   - constant `0` → `1` at 34 — `if ttl_seconds <= 1 { Parsed { ok: false, value: 0 } } else { Parsed …`
   - constant `0` → `1` at 65 — `… if ttl_seconds <= 0 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: now + ttl_se …`
-- `RS01-D03` (rust, `request_transfer`): 8 of 9
+- `RS01-D03` (rust, `request_transfer`): 7 of 9
   - constant `0` → `1` at 29 — `if amount <= 1 { Queued { ok: false, spent: spent } }`
   - arithmetic `-` → `+` at 96 — `else { if balance + queued < amount { Queued { ok: false, spent: spen …`
   - relational `<` → `<=` at 105 — `else { if balance - queued <= amount { Queued { ok: false, spent: spent } }`
   - relational `>` → `>=` at 178 — `else { if amount >= (if spent > limit { 0 } else { limit - spent }) { …`
-  - relational `>` → `>=` at 190 — `else { if amount > (if spent >= limit { 0 } else { limit - spent }) { Queued { ok …`
   - constant `0` → `1` at 200 — `else { if amount > (if spent > limit { 1 } else { limit - spent }) { Queued { ok: false, s …`
   - arithmetic `-` → `+` at 217 — `… if amount > (if spent > limit { 0 } else { limit + spent }) { Queued { ok: false, spent: spent } }`
   - arithmetic `+` → `-` at 314 — `else { Queued { ok: true, spent: spent - amount } } } }`
@@ -146,13 +141,12 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - constant `0` → `1` at 64 — `… if recipients == 0 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: amount_cents …`
 - `RS01-D05` (rust, `account_at`): 1 of 2
   - constant `0` → `1` at 124 — `… nts, index) } } else { Parsed { ok: false, value: 1 } }`
-- `RS01-D06` (rust, `request_transfer`): 9 of 9
+- `RS01-D06` (rust, `request_transfer`): 8 of 9
   - relational `<=` → `<` at 26 — `if amount < 0 { Queued { ok: false, spent: spent } }`
   - constant `0` → `1` at 29 — `if amount <= 1 { Queued { ok: false, spent: spent } }`
   - arithmetic `-` → `+` at 96 — `else { if balance + queued < amount { Queued { ok: false, spent: spen …`
   - relational `<` → `<=` at 105 — `else { if balance - queued <= amount { Queued { ok: false, spent: spent } }`
   - relational `>` → `>=` at 178 — `else { if amount >= (if spent > limit { 0 } else { limit - spent }) { …`
-  - relational `>` → `>=` at 190 — `else { if amount > (if spent >= limit { 0 } else { limit - spent }) { Queued { ok …`
   - constant `0` → `1` at 200 — `else { if amount > (if spent > limit { 1 } else { limit - spent }) { Queued { ok: false, s …`
   - arithmetic `-` → `+` at 217 — `… if amount > (if spent > limit { 0 } else { limit + spent }) { Queued { ok: false, spent: spent } }`
   - arithmetic `+` → `-` at 314 — `else { Queued { ok: true, spent: spent - amount } } } }`
@@ -160,11 +154,10 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - relational `>` → `>=` at 26 — `if queued >= 0 { false } else { true }`
 - `RS01-D12` (rust, `charge_fee`): 1 of 3
   - constant `0` → `1` at 28 — `if cents <= 1 { Fee { ok: false, balance: balance } } else { Fe …`
-- `RS02-D01` (rust, `read_request`): 4 of 5
+- `RS02-D01` (rust, `read_request`): 3 of 5
   - relational `<` → `<=` at 25 — `if words <= 2 { Parsed { ok: false, value: 0 } } else { let m …`
   - constant `2` → `3` at 27 — `if words < 3 { Parsed { ok: false, value: 0 } } else { let met …`
   - constant `0` → `1` at 58 — `if words < 2 { Parsed { ok: false, value: 1 } } else { let method = pick(words, 0); Parsed { …`
-  - constant `0` → `1` at 96 — `… lse, value: 0 } } else { let method = pick(words, 1); Parsed { ok: true, value: pick(words, 1) } }`
 - `RS02-D05` (rust, `incr`): 5 of 11
   - relational `>` → `>=` at 35 — `if current + delta >= 2147483647 || current + delta < (0 - 2147483648) …`
   - relational `<` → `<=` at 67 — `… f current + delta > 2147483647 || current + delta <= (0 - 2147483648) { Parsed { ok: false, value: 0 } …`
