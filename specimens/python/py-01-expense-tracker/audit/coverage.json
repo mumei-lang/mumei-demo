@@ -3,13 +3,13 @@
   "language": "python",
   "audit_exit_code": 0,
   "audit_markdown_exit_code": 0,
-  "verification_status": "unverifiable",
+  "verification_status": "refuted",
   "files_audited": 4,
   "files_with_issues": 2,
   "counts": {
     "total": 11,
-    "detected": 2,
-    "function_flagged": 2,
+    "detected": 3,
+    "function_flagged": 1,
     "missed": 7
   },
   "defects": [
@@ -40,9 +40,9 @@
       "category": "division-by-zero",
       "class": "bug",
       "in_target_category": true,
-      "status": "function_flagged",
+      "status": "detected",
       "findings": [
-        "spec precondition assumed, not enforced, by `daily_average`"
+        "Python function `daily_average` can divide by `days` without a non-zero contract (Z3 counterexample: days=0)"
       ]
     },
     {
@@ -143,6 +143,12 @@
     {
       "file": "ledger.py",
       "kind": "verification_violations",
+      "text": "Python function `daily_average` can divide by `days` without a non-zero contract (Z3 counterexample: days=0)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "verification_violations",
       "text": "Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard",
       "status": "defect_evidence"
     },
@@ -162,8 +168,8 @@
     }
   ],
   "finding_counts": {
-    "total": 4,
-    "defect_evidence": 2,
+    "total": 5,
+    "defect_evidence": 3,
     "real": 2,
     "false_positive": 0,
     "unreviewed": 0
@@ -185,12 +191,12 @@
   "input_hash": "318a8ca1a5b2623f36a5576f325431241dc4191ff5954b889242551df33d0970",
   "defect_catalog_hash": "6d058a64c1c05bcbc065e13e4459271304bff2a4ef516800856b4517eb1d8505",
   "meta": {
-    "mumei_agent_commit": "fb6aeefd47c169f150256e870e683b314ab06384",
-    "mumei_commit": "b777e8ed36bb92dcde868ca76de66380801989ed",
+    "mumei_agent_commit": "bb901969888b84255d4e260dc558b47fde9d28c4",
+    "mumei_commit": "9a1ab6b47c809dcf5481c69480524e2b618a7e9b",
     "mumei_version": "mumei 0.7.1",
     "llm_configured": false,
     "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
-    "generated_at": "2026-11-28T11:51:20Z"
+    "generated_at": "2026-11-29T12:55:55Z"
   },
   "fixed": {
     "defects": 11,

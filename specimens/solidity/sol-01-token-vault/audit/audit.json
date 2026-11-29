@@ -36,8 +36,42 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: deposit.requires, deposit.ensures, previewDeposit.requires, previewDeposit.ensures, totalAssets.requires, totalAssets.ensures, sharePrice.ensures, sharesOf.requires, sharesOf.ensures, withdraw.requires, withdraw.ensures, distributeRewards.requires, distributeRewards.ensures, claimRewards.requires, claimRewards.ensures, setFeeRecipient.requires, setFeeRecipient.ensures, setWithdrawFeeBps.requires, setWithdrawFeeBps.ensures, pause.requires, pause.ensures, unpause.requires, unpause.ensures, holderCount.requires, holderCount.ensures, sharesFor.requires, sharesFor.ensures, payout.requires, payout.ensures, payFee.requires, payFee.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: deposit.requires, deposit.ensures, previewDeposit.requires, previewDeposit.ensures, totalAssets.requires, totalAssets.ensures, sharePrice.ensures, sharesOf.requires, sharesOf.ensures, withdraw.requires 他21件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "deposit.requires",
+            "deposit.ensures",
+            "previewDeposit.requires",
+            "previewDeposit.ensures",
+            "totalAssets.requires",
+            "totalAssets.ensures",
+            "sharePrice.ensures",
+            "sharesOf.requires",
+            "sharesOf.ensures",
+            "withdraw.requires",
+            "withdraw.ensures",
+            "distributeRewards.requires",
+            "distributeRewards.ensures",
+            "claimRewards.requires",
+            "claimRewards.ensures",
+            "setFeeRecipient.requires",
+            "setFeeRecipient.ensures",
+            "setWithdrawFeeBps.requires",
+            "setWithdrawFeeBps.ensures",
+            "pause.requires",
+            "pause.ensures",
+            "unpause.requires",
+            "unpause.ensures",
+            "holderCount.requires",
+            "holderCount.ensures",
+            "sharesFor.requires",
+            "sharesFor.ensures",
+            "payout.requires",
+            "payout.ensures",
+            "payFee.requires",
+            "payFee.ensures"
+          ],
+          "subject_count": 31
         }
       ],
       "body_ports": [],
@@ -127,9 +161,328 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "deposit": "unverifiable",
+        "previewDeposit": "unverifiable",
+        "totalAssets": "unverifiable",
+        "sharePrice": "unverifiable",
+        "sharesOf": "unverifiable",
+        "withdraw": "unverifiable",
+        "distributeRewards": "unverifiable",
+        "claimRewards": "unverifiable",
+        "setFeeRecipient": "unverifiable",
+        "setWithdrawFeeBps": "unverifiable",
+        "pause": "unverifiable",
+        "unpause": "unverifiable",
+        "holderCount": "unverifiable",
+        "sharesFor": "unverifiable",
+        "payout": "unverifiable",
+        "payFee": "unverifiable"
+      },
+      "spec_provenance": {
+        "deposit": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "previewDeposit": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "totalAssets": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sharePrice": {
+          "requires": [
+            {
+              "clause": "totalShares != 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sharesOf": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "withdraw": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "distributeRewards": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "claimRewards": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "setFeeRecipient": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "setWithdrawFeeBps": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "pause": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "unpause": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "holderCount": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sharesFor": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "payout": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "payFee": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 4,
+        "actionable": 4,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 3,
+          "spec_review": 1
+        }
+      },
       "proof_certificate": {
         "version": "1.0",
-        "timestamp": "2026-11-28T11:52:26.402117Z",
+        "timestamp": "2026-11-29T12:57:11.086684Z",
         "mumei_version": "agent",
         "z3_version": "Z3 version 4.16.0",
         "file": "specimens/solidity/sol-01-token-vault/src/RewardVault.sol",
@@ -137,9 +490,9 @@
           {
             "name": "payout_guard_trace",
             "z3_check_result": "unknown",
-            "content_hash": "d41f77ec24fe55ea6b19fa172657a87a19d3824483e18f9f193604189b87ec89",
+            "content_hash": "ba3283a6b37ef4e4311dd7e298241729a19133a835701f92ae9c64271cbfe642",
             "status": "unknown",
-            "proof_hash": "76178e9e5a6ccf0c3fc43591141f859a1cdf6d3b64eb59ec59ed62b50da6a456",
+            "proof_hash": "fe63d44b41d32960c40f7d05051dc596f8cc91fab217b82559ed845c514dbed6",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -190,9 +543,9 @@
           {
             "name": "payFee_guard_trace",
             "z3_check_result": "unknown",
-            "content_hash": "7edf33bc29dbca865550bdef111b85062bfb9e33a03608aa70b176a0ba576be4",
+            "content_hash": "30a9c83684b7d2909660a001293a986ebe3194bb65105ee5568b0b821d4b8e69",
             "status": "unknown",
-            "proof_hash": "72778bd9db0faa67a54b361d436bc2cd59fd84401fad313317482861587fb7c4",
+            "proof_hash": "869bbc887959153f776b59338c9e563666b52df7f8d0ef93d0b92837b092e0e6",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -243,9 +596,9 @@
           {
             "name": "deposit_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "ec20a29c358908d091f43cc28747a56403ba744f844254b7c75b0887d15e745a",
+            "content_hash": "194ba95bd180b5411a1b6024f7de0ac12d4870f28434e3a215090a0fcbb9a8cf",
             "status": "unknown",
-            "proof_hash": "b773dffad4338148dcddf78ef6df4adb8bc514bcf916d962d506d3a41e1f1edd",
+            "proof_hash": "2f8c464e851093f90b4c5c663e064405652246d8ecfba40d46fa7ef3a8c9646a",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -296,9 +649,9 @@
           {
             "name": "withdraw_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "1a3475e1c69203d41a30ab48c90eb37ca802c7b18eab344ed49dd8754951e715",
+            "content_hash": "258eb8f98d8ceeadef12042de1777bf5802ec4a27a1eebf0bcbd29ca446d04cb",
             "status": "unknown",
-            "proof_hash": "a8893a1567903402b5b1a67697e4318cd48a77490d8954f2cb45697f33ec1287",
+            "proof_hash": "200e7d310aede26a9cdf2e4df10e4d98861c9c7827471be310ee9f7164960af7",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -349,9 +702,9 @@
           {
             "name": "distributeRewards_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "64539a66f0ed8c694b760a1127caa7740c8babcd92f032f2b801b8ef09ed9f78",
+            "content_hash": "8c5e4d84bb318f135432f846beb9eac4ac762f01170054269c2960662a4ff440",
             "status": "unknown",
-            "proof_hash": "f2a27a5b58e2c33fdbd58da6a110bef12a444d29aeed8e29c20a0dc7cd5f0c75",
+            "proof_hash": "4b086fbc972c50bf5e6efd7bdec2330d9bb4ce7df24036378348ca9bd0326292",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -404,9 +757,9 @@
           {
             "name": "claimRewards_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "135fab7f466529338d225b6c14fbaf4fc3e010e4658dbb1903633f9487605cbe",
+            "content_hash": "e3a0ad5f444fb3ad0fff1b5d79306aedf477a6a312d5c4a498e28658e64cf540",
             "status": "unknown",
-            "proof_hash": "9a957c78d98a3992b93a4daa9fa13a643be639d395400e9616d7a96cb5ce69b8",
+            "proof_hash": "fc9caec986a43cc8e11f03d67764c27b2a4235c76352f754fc4b5cd8dc10849c",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -457,9 +810,9 @@
           {
             "name": "setFeeRecipient_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "3dfb49cbc03fff168556333ffb770b9ea35492b121f4b5c510b2bcb6ecfcde74",
+            "content_hash": "2c0987d6b7bfbe0d9b406178a2baf91bc1c0de25aedb1675306e3ecc89dff090",
             "status": "unknown",
-            "proof_hash": "2040e96d2cb0b2e084f4bd271b926ffc3211123c41e7859f03ddfcd518e8d491",
+            "proof_hash": "650210d9cb94b8e99863bad049f4cccd80be4cb401be5c77618713a0eef0303a",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -510,9 +863,9 @@
           {
             "name": "setWithdrawFeeBps_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "5286cf88766b903daaf70d64a148715a860eafaf97f0cba8aefed1775a6173ad",
+            "content_hash": "15fd405be5efd015576e61c14165071d7832293cdd6b28603974256a4677bc80",
             "status": "unknown",
-            "proof_hash": "392ff9a2d7730f6fbc90c651954dbf8b8a8551f9a9897be1c86b54057313bf75",
+            "proof_hash": "8308cc3b9813292a4da838069733f9a41832df28025f06924e8c090f9058f59e",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -563,9 +916,9 @@
           {
             "name": "pause_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "e32190952763257beb90008665c64e5bcbdd0ecdb8a1e73c5184a68de71a38cb",
+            "content_hash": "016c93ec8a0693f71aceb108552dc67282ff01c75427913737713987ae67a66a",
             "status": "unknown",
-            "proof_hash": "76905d0473c6d0cdaa45c9fe7e243efcb514c73f8fa9d82698e15200c6cec50e",
+            "proof_hash": "b967ba028158940c8e5b621b5b2523aef6205a517a398d1239d4fd86b4972d13",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -618,9 +971,9 @@
           {
             "name": "unpause_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "3c36d9d291a95e0101a48dc09055699ce6a8e4dee87bd4737e8c2fd0d180d647",
+            "content_hash": "9717d735722a3a081d0cb99a46fbe1fcde9f5a443d4995d5bf513ee2bd05c178",
             "status": "unknown",
-            "proof_hash": "3c5819a5116cdef7c05748d3e29ceadcf2d8ecb4c1ef9e23c6a10a862e7066b1",
+            "proof_hash": "f419b464340e84d673d8d28e8706e49b866620457d41a63adf68f2d3a64bb2c6",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -673,11 +1026,11 @@
         ],
         "package_name": "RewardVault",
         "package_version": "0",
-        "certificate_hash": "9429f2db04796176f74a588b63933a0e460f1fba7f5991b1ba20b41bb5138fd8",
+        "certificate_hash": "1428aa552b0252b9bf0cd929dd84d55a4a852f9ca28ced97b6bfbcc82433e45a",
         "all_verified": false
       },
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/solidity/sol-01-token-vault/src/RewardVault.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Solidity function `setFeeRecipient` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless', 'Solidity function `setWithdrawFeeBps` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless', 'Solidity function `_payFee` discards the success flag of a low-level value call at line 171']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `sharePrice`']\nfinding_counts: code=3, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: deposit.requires, deposit.ensures, previewDeposit.requires, previewDeposit.ensures, totalAssets.requires, totalAssets.ensures, sharePrice.ensures, sharesOf.requires, sharesOf.ensures, withdraw.requires, withdraw.ensures, distributeRewards.requires, distributeRewards.ensures, claimRewards.requires, claimRewards.ensures, setFeeRecipient.requires, setFeeRecipient.ensures, setWithdrawFeeBps.requires, setWithdrawFeeBps.ensures, pause.requires, pause.ensures, unpause.requires, unpause.ensures, holderCount.requires, holderCount.ensures, sharesFor.requires, sharesFor.ensures, payout.requires, payout.ensures, payFee.requires, payFee.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/solidity/sol-01-token-vault/src/RewardVault.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Solidity function `setFeeRecipient` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless', 'Solidity function `setWithdrawFeeBps` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless', 'Solidity function `_payFee` discards the success flag of a low-level value call at line 171']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `sharePrice`']\nfinding_counts: code=3, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: deposit.requires, deposit.ensures, previewDeposit.requires, previewDeposit.ensures, totalAssets.requires, totalAssets.ensures, sharePrice.ensures, sharesOf.requires, sharesOf.ensures, withdraw.requires 他21件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     },
@@ -706,7 +1059,17 @@
         {
           "priority": "medium",
           "action": "underspecified な意図を明文化（推測で補完しない）: mint.requires, mint.ensures, transfer.requires, approve.requires, transferFrom.requires, move.requires, move.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "mint.requires",
+            "mint.ensures",
+            "transfer.requires",
+            "approve.requires",
+            "transferFrom.requires",
+            "move.requires",
+            "move.ensures"
+          ],
+          "subject_count": 7
         }
       ],
       "body_ports": [],
@@ -760,9 +1123,118 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "mint": "unverifiable",
+        "transfer": "unverifiable",
+        "approve": "unverifiable",
+        "transferFrom": "unverifiable",
+        "move": "unverifiable"
+      },
+      "spec_provenance": {
+        "mint": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transfer": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "approve": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transferFrom": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "move": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 1,
+        "actionable": 1,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1
+        }
+      },
       "proof_certificate": {
         "version": "1.0",
-        "timestamp": "2026-11-28T11:52:26.575552Z",
+        "timestamp": "2026-11-29T12:57:11.325399Z",
         "mumei_version": "agent",
         "z3_version": "Z3 version 4.16.0",
         "file": "specimens/solidity/sol-01-token-vault/src/VaultToken.sol",
@@ -770,9 +1242,9 @@
           {
             "name": "mint_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "40ff957868da2b06f03a46d17b9ffc9e05909fe434514984a4e5c8ef14897326",
+            "content_hash": "9a22ff6c41d9049a0ed12bd7678f94ff983a02bf38af0322be1020e110cffee9",
             "status": "unknown",
-            "proof_hash": "3c1e4a0088af9d921534a11846e1d6bfcb5ea7e59029564b4e3b3d77d0088ba6",
+            "proof_hash": "7b8d318cb71cf42b11904368a49e572186b0066f971b3ee703a6db6183f089a6",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -825,9 +1297,9 @@
           {
             "name": "approve_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "a35d7f865ea0b024e0eb9cd0e77c92254c8f65fd3b9342489310721b57abb96a",
+            "content_hash": "9a4c8e476dbea23e06e02fe652e2fa9fda57b2ddccbb95d97f4feb77d98efe2c",
             "status": "unknown",
-            "proof_hash": "3f31f72f5fc5a3cb7b758ab2120a83d6b03a5b7c2c93674c9e5f3609c6586722",
+            "proof_hash": "cb315f04ea17dec52ad55c20feb2c5ebaaf2065f27e720b4c170476d12cadb9d",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -878,9 +1350,9 @@
           {
             "name": "transferFrom_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "962ed23e7b92ee1444cbb81c43218614ae7c4d13da9d13a63eb897aaf91240ec",
+            "content_hash": "07e5283a73dd9c33d80028a3c68fa770c83ae1417f2c3e4ae89c722f6a69d8d1",
             "status": "unknown",
-            "proof_hash": "3e3f1c95ad0bde5262daea388dc8c7c9165a99b630719dd3b0257f5f6a8353f7",
+            "proof_hash": "776fcf1626d5b16a2d9322a4a56395f4defba189ce6a35137a1e491f174e86e1",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -931,7 +1403,7 @@
         ],
         "package_name": "VaultToken",
         "package_version": "0",
-        "certificate_hash": "57e0fb4d9feeafca308d8e54e566a85dd7168b06358b582032041f2cc2622fe0",
+        "certificate_hash": "d9be1e9da266b75fb874470b443afb5289a0fac2f1f34a2ba216078c0f11d77a",
         "all_verified": false
       },
       "lean_bridge": null,
@@ -962,7 +1434,12 @@
         {
           "priority": "medium",
           "action": "underspecified な意図を明文化（推測で補完しない）: panicCode.requires, panicCode.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "panicCode.requires",
+            "panicCode.ensures"
+          ],
+          "subject_count": 2
         }
       ],
       "body_ports": [],
@@ -1003,16 +1480,47 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "panicCode": "unverifiable"
+      },
+      "spec_provenance": {
+        "panicCode": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": {
         "version": "1.0",
-        "timestamp": "2026-11-28T11:52:26.677567Z",
+        "timestamp": "2026-11-29T12:57:11.429018Z",
         "mumei_version": "agent",
         "z3_version": "Z3 version 4.16.0",
         "file": "specimens/solidity/sol-01-token-vault/test/TestBase.sol",
         "atoms": [],
         "package_name": "TestBase",
         "package_version": "0",
-        "certificate_hash": "7d1cbaa910e3bdefeb823b5c02b63c25f85bdcadd6c8a19fc7635743b50b92de",
+        "certificate_hash": "050172a2c13d48d931561d7de26dca12d415996da3cd037ce3dd5231fc7def64",
         "all_verified": false
       },
       "lean_bridge": null,
@@ -1042,8 +1550,31 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures, roll.requires, roll.ensures, load.requires, load.ensures, sign.requires, sign.ensures, addr.requires, addr.ensures, expectRevert.requires, expectRevert.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures 他10件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "deal.requires",
+            "deal.ensures",
+            "prank.requires",
+            "prank.ensures",
+            "startPrank.requires",
+            "startPrank.ensures",
+            "stopPrank.requires",
+            "stopPrank.ensures",
+            "warp.requires",
+            "warp.ensures",
+            "roll.requires",
+            "roll.ensures",
+            "load.requires",
+            "load.ensures",
+            "sign.requires",
+            "sign.ensures",
+            "addr.requires",
+            "addr.ensures",
+            "expectRevert.requires",
+            "expectRevert.ensures"
+          ],
+          "subject_count": 20
         }
       ],
       "body_ports": [],
@@ -1084,25 +1615,227 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "deal": "verified",
+        "prank": "verified",
+        "startPrank": "verified",
+        "stopPrank": "verified",
+        "warp": "verified",
+        "roll": "verified",
+        "load": "verified",
+        "sign": "verified",
+        "addr": "verified",
+        "expectRevert": "verified"
+      },
+      "spec_provenance": {
+        "deal": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "prank": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "startPrank": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "stopPrank": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "warp": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "roll": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "load": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sign": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "addr": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "expectRevert": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": {
         "version": "1.0",
-        "timestamp": "2026-11-28T11:52:26.730568Z",
+        "timestamp": "2026-11-29T12:57:11.527446Z",
         "mumei_version": "agent",
         "z3_version": "Z3 version 4.16.0",
         "file": "specimens/solidity/sol-01-token-vault/test/Vm.sol",
         "atoms": [],
         "package_name": "Vm",
         "package_version": "0",
-        "certificate_hash": "8df221b75a16f35c17967ca912e0621bdcecbb90947cffaada53da8f62fe9f4e",
+        "certificate_hash": "9cd9891071f942fb52d6f2e710efe51eb5e215cedb1382430cd6294be9434505",
         "all_verified": false
       },
       "lean_bridge": null,
-      "report": "Audit passed: specimens/solidity/sol-01-token-vault/test/Vm.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures, roll.requires, roll.ensures, load.requires, load.ensures, sign.requires, sign.ensures, addr.requires, addr.ensures, expectRevert.requires, expectRevert.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/solidity/sol-01-token-vault/test/Vm.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures 他10件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     }
   ],
-  "summary": "Audit directory: specimens/solidity/sol-01-token-vault\n  src/RewardVault.sol: 3 violations, 1 gap\n  src/VaultToken.sol: 1 violation, 0 gaps\n  test/TestBase.sol: 0 violations, 0 gaps\n  test/Vm.sol: 0 violations, 0 gaps\nSummary: 4 files, 2 files with issues, 1 file with spec diagnostics\nfinding_counts: code=4, confirmed=0, spec=1, model_limitations=0, errors=0\ntriage: refuted=0, verified=4, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: deposit.requires, deposit.ensures, previewDeposit.requires, previewDeposit.ensures, totalAssets.requires, totalAssets.ensures, sharePrice.ensures, sharesOf.requires, sharesOf.ensures, withdraw.requires, withdraw.ensures, distributeRewards.requires, distributeRewards.ensures, claimRewards.requires, claimRewards.ensures, setFeeRecipient.requires, setFeeRecipient.ensures, setWithdrawFeeBps.requires, setWithdrawFeeBps.ensures, pause.requires, pause.ensures, unpause.requires, unpause.ensures, holderCount.requires, holderCount.ensures, sharesFor.requires, sharesFor.ensures, payout.requires, payout.ensures, payFee.requires, payFee.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: mint.requires, mint.ensures, transfer.requires, approve.requires, transferFrom.requires, move.requires, move.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: panicCode.requires, panicCode.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures, roll.requires, roll.ensures, load.requires, load.ensures, sign.requires, sign.ensures, addr.requires, addr.ensures, expectRevert.requires, expectRevert.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/solidity/sol-01-token-vault\n  src/RewardVault.sol: 3 violations, 1 gap\n  src/VaultToken.sol: 1 violation, 0 gaps\n  test/TestBase.sol: 0 violations, 0 gaps\n  test/Vm.sol: 0 violations, 0 gaps\nSummary: 4 files, 2 files with issues, 1 file with spec diagnostics\nfinding_counts: code=4, confirmed=0, spec=1, model_limitations=0, errors=0\ntriage: refuted=0, verified=4, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 60件 / 4ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 4,
   "files_with_issues": 2,
   "files_with_spec_diagnostics": 1,
@@ -1136,22 +1869,7 @@
     },
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: deposit.requires, deposit.ensures, previewDeposit.requires, previewDeposit.ensures, totalAssets.requires, totalAssets.ensures, sharePrice.ensures, sharesOf.requires, sharesOf.ensures, withdraw.requires, withdraw.ensures, distributeRewards.requires, distributeRewards.ensures, claimRewards.requires, claimRewards.ensures, setFeeRecipient.requires, setFeeRecipient.ensures, setWithdrawFeeBps.requires, setWithdrawFeeBps.ensures, pause.requires, pause.ensures, unpause.requires, unpause.ensures, holderCount.requires, holderCount.ensures, sharesFor.requires, sharesFor.ensures, payout.requires, payout.ensures, payFee.requires, payFee.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: mint.requires, mint.ensures, transfer.requires, approve.requires, transferFrom.requires, move.requires, move.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: panicCode.requires, panicCode.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures, roll.requires, roll.ensures, load.requires, load.ensures, sign.requires, sign.ensures, addr.requires, addr.ensures, expectRevert.requires, expectRevert.ensures",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 60件 / 4ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
@@ -1251,6 +1969,59 @@
         "no_function_declarations": 0,
         "other": 0
       }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 5,
+    "actionable": 5,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 4,
+      "spec_review": 1
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "src/RewardVault.sol": {
+      "deposit": "unverifiable",
+      "previewDeposit": "unverifiable",
+      "totalAssets": "unverifiable",
+      "sharePrice": "unverifiable",
+      "sharesOf": "unverifiable",
+      "withdraw": "unverifiable",
+      "distributeRewards": "unverifiable",
+      "claimRewards": "unverifiable",
+      "setFeeRecipient": "unverifiable",
+      "setWithdrawFeeBps": "unverifiable",
+      "pause": "unverifiable",
+      "unpause": "unverifiable",
+      "holderCount": "unverifiable",
+      "sharesFor": "unverifiable",
+      "payout": "unverifiable",
+      "payFee": "unverifiable"
+    },
+    "src/VaultToken.sol": {
+      "mint": "unverifiable",
+      "transfer": "unverifiable",
+      "approve": "unverifiable",
+      "transferFrom": "unverifiable",
+      "move": "unverifiable"
+    },
+    "test/TestBase.sol": {
+      "panicCode": "unverifiable"
+    },
+    "test/Vm.sol": {
+      "deal": "verified",
+      "prank": "verified",
+      "startPrank": "verified",
+      "stopPrank": "verified",
+      "warp": "verified",
+      "roll": "verified",
+      "load": "verified",
+      "sign": "verified",
+      "addr": "verified",
+      "expectRevert": "verified"
     }
   },
   "errors": [],

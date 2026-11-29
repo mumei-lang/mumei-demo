@@ -61,3 +61,13 @@ None applicable. The emission pipeline (extraction → lowering → encoding-gap
 - Reproduction inputs: `specimens/python/py-01-expense-tracker/store.py`, `specimens/python/py-04-doc-vault/vault.py`, `specimens/typescript/ts-02-url-shortener/links.ts` at the pinned specimen revisions.
 - Extraction probes run against mumei-agent develop `d659fb1b` (content of commit `8f49d82`): outputs quoted in section 2.
 - Row counts reconcile with the re-measurement: 4 encoding-gap rows + 1 pre-existing cross-validation row = 5 fixed-specimen alarms.
+
+
+## Post-fix verification (2026-11-29, mumei-agent `bb901969`)
+
+After [mumei-agent#1443](https://github.com/mumei-lang/mumei-agent/pull/1443) merged, specimen audits were refreshed against develop `bb901969` as part of pin alignment. Measured outcome matches the prediction exactly:
+
+- All 4 encoding-gap spec-health rows are gone (`ts-02` fixed audit: 0 spec-health rows, 0 findings; `py-01`/`py-04`: 0 spec-health rows).
+- The sole remaining fixed-specimen alarm is the pre-existing cross-validation row in `go-03` (`spec precondition assumed, not enforced, by passwordMatches`) — the 2026-11-28 baseline of 1 row, as predicted in section 4.
+- Planted-defect detection is unchanged or improved in every specimen: `py-01` improved 2/11 → 3/11 (the previously unlowering noise clause had been failing the whole spec lowering for that function, so verification never ran; with the clause correctly suppressed the remaining clauses verify and a real planted defect is now detected — an improvement exactly in the direction the structural argument allows), `py-04` 2/11 and `ts-02` 3/11 unchanged, all other specimens identical. `ts-02`'s secondary `function-flagged` signal dropped 1 → 0 because that flag was itself attached to the removed noise rows.
+- Payment fixture audit at the new pin: findings semantically identical (same 2 planted-defect rows, 0 spec-health rows before and after) — no consumer-facing impact.

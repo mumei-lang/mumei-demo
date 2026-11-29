@@ -25,8 +25,23 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: parseArgs.requires, parseArgs.ensures, invoiceId.requires, invoiceId.ensures, row.requires, row.ensures, renderInvoice.requires, renderInvoice.ensures, writeInvoice.requires, writeInvoice.ensures, main.requires, main.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: parseArgs.requires, parseArgs.ensures, invoiceId.requires, invoiceId.ensures, row.requires, row.ensures, renderInvoice.requires, renderInvoice.ensures, writeInvoice.requires, writeInvoice.ensures 他2件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "parseArgs.requires",
+            "parseArgs.ensures",
+            "invoiceId.requires",
+            "invoiceId.ensures",
+            "row.requires",
+            "row.ensures",
+            "renderInvoice.requires",
+            "renderInvoice.ensures",
+            "writeInvoice.requires",
+            "writeInvoice.ensures",
+            "main.requires",
+            "main.ensures"
+          ],
+          "subject_count": 12
         }
       ],
       "body_ports": [],
@@ -67,9 +82,136 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "parseArgs": "unverifiable",
+        "value": "unverifiable",
+        "invoiceId": "unverifiable",
+        "row": "unverifiable",
+        "renderInvoice": "unverifiable",
+        "writeInvoice": "unverifiable",
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "parseArgs": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "invoiceId": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "row": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "renderInvoice": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "writeInvoice": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit passed: specimens/typescript/ts-03-invoice-cli/invoice.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parseArgs.requires, parseArgs.ensures, invoiceId.requires, invoiceId.ensures, row.requires, row.ensures, renderInvoice.requires, renderInvoice.ensures, writeInvoice.requires, writeInvoice.ensures, main.requires, main.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/typescript/ts-03-invoice-cli/invoice.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parseArgs.requires, parseArgs.ensures, invoiceId.requires, invoiceId.ensures, row.requires, row.ensures, renderInvoice.requires, renderInvoice.ensures, writeInvoice.requires, writeInvoice.ensures 他2件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     },
@@ -95,8 +237,33 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: parseItem.requires, parseItem.ensures, parseItems.requires, parseItems.ensures, toCents.requires, toCents.ensures, lineTotal.requires, lineTotal.ensures, subtotal.requires, subtotal.ensures, applyDiscount.requires, applyDiscount.ensures, taxAmount.requires, taxAmount.ensures, computeTotals.requires, computeTotals.ensures, effectiveTaxRate.requires, effectiveTaxRate.ensures, pageFooters.requires, pageFooters.ensures, money.requires, money.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: parseItem.requires, parseItem.ensures, parseItems.requires, parseItems.ensures, toCents.requires, toCents.ensures, lineTotal.requires, lineTotal.ensures, subtotal.requires, subtotal.ensures 他12件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "parseItem.requires",
+            "parseItem.ensures",
+            "parseItems.requires",
+            "parseItems.ensures",
+            "toCents.requires",
+            "toCents.ensures",
+            "lineTotal.requires",
+            "lineTotal.ensures",
+            "subtotal.requires",
+            "subtotal.ensures",
+            "applyDiscount.requires",
+            "applyDiscount.ensures",
+            "taxAmount.requires",
+            "taxAmount.ensures",
+            "computeTotals.requires",
+            "computeTotals.ensures",
+            "effectiveTaxRate.requires",
+            "effectiveTaxRate.ensures",
+            "pageFooters.requires",
+            "pageFooters.ensures",
+            "money.requires",
+            "money.ensures"
+          ],
+          "subject_count": 22
         }
       ],
       "body_ports": [],
@@ -137,14 +304,235 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "parseItem": "unverifiable",
+        "parseItems": "unverifiable",
+        "toCents": "unverifiable",
+        "lineTotal": "unverifiable",
+        "subtotal": "unverifiable",
+        "applyDiscount": "unverifiable",
+        "taxAmount": "unverifiable",
+        "computeTotals": "unverifiable",
+        "effectiveTaxRate": "unverifiable",
+        "pageFooters": "unverifiable",
+        "money": "unverifiable"
+      },
+      "spec_provenance": {
+        "parseItem": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parseItems": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toCents": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "lineTotal": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "subtotal": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "applyDiscount": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "taxAmount": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "computeTotals": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "effectiveTaxRate": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "pageFooters": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "money": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit passed: specimens/typescript/ts-03-invoice-cli/pricing.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parseItem.requires, parseItem.ensures, parseItems.requires, parseItems.ensures, toCents.requires, toCents.ensures, lineTotal.requires, lineTotal.ensures, subtotal.requires, subtotal.ensures, applyDiscount.requires, applyDiscount.ensures, taxAmount.requires, taxAmount.ensures, computeTotals.requires, computeTotals.ensures, effectiveTaxRate.requires, effectiveTaxRate.ensures, pageFooters.requires, pageFooters.ensures, money.requires, money.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/typescript/ts-03-invoice-cli/pricing.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parseItem.requires, parseItem.ensures, parseItems.requires, parseItems.ensures, toCents.requires, toCents.ensures, lineTotal.requires, lineTotal.ensures, subtotal.requires, subtotal.ensures 他12件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     }
   ],
-  "summary": "Audit directory: specimens/typescript/ts-03-invoice-cli\n  invoice.ts: 0 violations, 0 gaps\n  pricing.ts: 0 violations, 0 gaps\nSummary: 2 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=2, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parseArgs.requires, parseArgs.ensures, invoiceId.requires, invoiceId.ensures, row.requires, row.ensures, renderInvoice.requires, renderInvoice.ensures, writeInvoice.requires, writeInvoice.ensures, main.requires, main.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parseItem.requires, parseItem.ensures, parseItems.requires, parseItems.ensures, toCents.requires, toCents.ensures, lineTotal.requires, lineTotal.ensures, subtotal.requires, subtotal.ensures, applyDiscount.requires, applyDiscount.ensures, taxAmount.requires, taxAmount.ensures, computeTotals.requires, computeTotals.ensures, effectiveTaxRate.requires, effectiveTaxRate.ensures, pageFooters.requires, pageFooters.ensures, money.requires, money.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/typescript/ts-03-invoice-cli\n  invoice.ts: 0 violations, 0 gaps\n  pricing.ts: 0 violations, 0 gaps\nSummary: 2 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=2, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 34件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 2,
   "files_with_issues": 0,
   "files_with_spec_diagnostics": 0,
@@ -161,12 +549,7 @@
   "next_steps": [
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: parseArgs.requires, parseArgs.ensures, invoiceId.requires, invoiceId.ensures, row.requires, row.ensures, renderInvoice.requires, renderInvoice.ensures, writeInvoice.requires, writeInvoice.ensures, main.requires, main.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: parseItem.requires, parseItem.ensures, parseItems.requires, parseItems.ensures, toCents.requires, toCents.ensures, lineTotal.requires, lineTotal.ensures, subtotal.requires, subtotal.ensures, applyDiscount.requires, applyDiscount.ensures, taxAmount.requires, taxAmount.ensures, computeTotals.requires, computeTotals.ensures, effectiveTaxRate.requires, effectiveTaxRate.ensures, pageFooters.requires, pageFooters.ensures, money.requires, money.ensures",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 34件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
@@ -203,6 +586,38 @@
         "no_function_declarations": 0,
         "other": 0
       }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 0,
+    "actionable": 0,
+    "non_actionable": 0,
+    "by_bucket": {}
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "invoice.ts": {
+      "parseArgs": "unverifiable",
+      "value": "unverifiable",
+      "invoiceId": "unverifiable",
+      "row": "unverifiable",
+      "renderInvoice": "unverifiable",
+      "writeInvoice": "unverifiable",
+      "main": "unverifiable"
+    },
+    "pricing.ts": {
+      "parseItem": "unverifiable",
+      "parseItems": "unverifiable",
+      "toCents": "unverifiable",
+      "lineTotal": "unverifiable",
+      "subtotal": "unverifiable",
+      "applyDiscount": "unverifiable",
+      "taxAmount": "unverifiable",
+      "computeTotals": "unverifiable",
+      "effectiveTaxRate": "unverifiable",
+      "pageFooters": "unverifiable",
+      "money": "unverifiable"
     }
   },
   "errors": [],

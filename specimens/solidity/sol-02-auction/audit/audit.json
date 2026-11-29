@@ -44,8 +44,31 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: init.requires, init.ensures, minNextBid.requires, minNextBid.ensures, bid.requires, bid.ensures, cancelBid.requires, cancelBid.ensures, withdraw.requires, withdraw.ensures, hasEnded.requires, hasEnded.ensures, finalize.requires, finalize.ensures, earlyBirdCount.requires, earlyBirdCount.ensures, fundBonus.requires, fundBonus.ensures, drawEarlyBirdBonus.requires, drawEarlyBirdBonus.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: init.requires, init.ensures, minNextBid.requires, minNextBid.ensures, bid.requires, bid.ensures, cancelBid.requires, cancelBid.ensures, withdraw.requires, withdraw.ensures 他10件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "init.requires",
+            "init.ensures",
+            "minNextBid.requires",
+            "minNextBid.ensures",
+            "bid.requires",
+            "bid.ensures",
+            "cancelBid.requires",
+            "cancelBid.ensures",
+            "withdraw.requires",
+            "withdraw.ensures",
+            "hasEnded.requires",
+            "hasEnded.ensures",
+            "finalize.requires",
+            "finalize.ensures",
+            "earlyBirdCount.requires",
+            "earlyBirdCount.ensures",
+            "fundBonus.requires",
+            "fundBonus.ensures",
+            "drawEarlyBirdBonus.requires",
+            "drawEarlyBirdBonus.ensures"
+          ],
+          "subject_count": 20
         }
       ],
       "body_ports": [],
@@ -171,9 +194,213 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "init": "unverifiable",
+        "minNextBid": "unverifiable",
+        "bid": "refuted",
+        "cancelBid": "unverifiable",
+        "withdraw": "unverifiable",
+        "hasEnded": "unverifiable",
+        "finalize": "unverifiable",
+        "earlyBirdCount": "unverifiable",
+        "fundBonus": "unverifiable",
+        "drawEarlyBirdBonus": "unverifiable"
+      },
+      "spec_provenance": {
+        "init": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "minNextBid": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "bid": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "cancelBid": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "withdraw": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "hasEnded": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "finalize": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "earlyBirdCount": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fundBonus": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "drawEarlyBirdBonus": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 7,
+        "actionable": 7,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 7
+        }
+      },
       "proof_certificate": {
         "version": "1.0",
-        "timestamp": "2026-11-28T11:52:32.867253Z",
+        "timestamp": "2026-11-29T12:57:18.514192Z",
         "mumei_version": "agent",
         "z3_version": "Z3 version 4.16.0",
         "file": "specimens/solidity/sol-02-auction/src/EnglishAuction.sol",
@@ -181,9 +408,9 @@
           {
             "name": "bid_guard_trace",
             "z3_check_result": "unknown",
-            "content_hash": "afe7f1c9648c838868cf02f021649163f4becbf553c2ddefceda0c659ea1ddd3",
+            "content_hash": "138e10417234a26e208c6d9f19ff3f6ce580d1826782c74f6097225331295b33",
             "status": "unknown",
-            "proof_hash": "bf788683e3234344de4e662c48b1e4704651b55fe65b60b877c881fd7cbd6213",
+            "proof_hash": "d510b8b3462f1068a5d7bcf39b07e4ce62034778f29cca206244fb786c4f16a8",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -234,9 +461,9 @@
           {
             "name": "withdraw_guard_trace",
             "z3_check_result": "unknown",
-            "content_hash": "7597bbef75d953c62b5b51642b6d1ee6f7800e6e2f1d306126e2317792e0691a",
+            "content_hash": "5d1e9509cfbdfef39490d4411cc70579d639ef481b51ee81a598a26d57c2a243",
             "status": "unknown",
-            "proof_hash": "45eb9d281eacd3b5ebd94e6198995a26f3d72d98f2723c1ec3d4e0528610d18a",
+            "proof_hash": "678c477d87476d0b6ca3d70f6ca8c4fe6289e5f262c61098a4d6a4473d28c575",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -287,9 +514,9 @@
           {
             "name": "finalize_guard_trace",
             "z3_check_result": "unknown",
-            "content_hash": "c9536edf239666da52fba5461b0309a004b713e133255707f329a00488a6bb30",
+            "content_hash": "71436254bc9bb7f16cf9faa48c5862687adaa33f99a23e27b2d8f7ed17ceb036",
             "status": "unknown",
-            "proof_hash": "349ce18a4cbae941861de25443c693b148e2b8cacbe1435a51e510e9427c101b",
+            "proof_hash": "7ea343237c8bf8566b0423ff80726fd008c8a121c7df3f60dd3222378726793a",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -340,9 +567,9 @@
           {
             "name": "drawEarlyBirdBonus_guard_trace",
             "z3_check_result": "unknown",
-            "content_hash": "1a627ded8f620d3e12353d7a81cc5c52e3ff25be03b0f34490521fac5efa5577",
+            "content_hash": "ebf5489a9977286fe2cd2e730a5afff2eb59a778263a9c345d66d703bb03fbe9",
             "status": "unknown",
-            "proof_hash": "c991da0c36daa4415b39eb3c27c5d20ea492153d2b7104f7c006485ab3ce4b58",
+            "proof_hash": "c58eaa221532d3339877ebea93c319f138c5a672b605c595a19158e3328520a5",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -393,9 +620,9 @@
           {
             "name": "init_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "2aacef28fa4b67eb267928f9098a0d4a3abf83a9b0b942a6e52e41cf91a8e855",
+            "content_hash": "f03381b968fe207a9328e14641858f0abf6ee1d7b4c03fb3ca927d134a29ed41",
             "status": "unknown",
-            "proof_hash": "a611db084dfc583b5561043af88fdeedda6ea26df037ac13f60217deb9128326",
+            "proof_hash": "d888a65d3d4dcc6a1bfd0a28e229d5a14a7d901ad9d959ec38339bca69e45fe9",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -446,9 +673,9 @@
           {
             "name": "bid_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "b0c02542bedaec9be4bcf3aa4363e4ae65bb3f85fddacc9787ed87653d7803e0",
+            "content_hash": "f31dcec53b8de77cd005a0048d972b4ee447a44b0b45109e65dff1b073e08799",
             "status": "unknown",
-            "proof_hash": "0066baffa0d8e18ad59dbed2cb694db9c4a29347a061700f07fff53e475acbf4",
+            "proof_hash": "6c50372c3a27c4f84e9d132067e29153e38edee07bf4f37495fd086c7f918620",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -499,9 +726,9 @@
           {
             "name": "cancelBid_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "188d62f62ee2b06e3ade5b6f4f26346daa4472c29fb4f4b4800a8fff30415a0b",
+            "content_hash": "c3559c20291af3db76069614411884483d596714c453abaf7742f6265b1a6f60",
             "status": "unknown",
-            "proof_hash": "1fdcbbfa274dbe6ed9f6a269aef22c30c704dcaf48c6da9364a48bd9b0c9c38d",
+            "proof_hash": "6c317020b2a435086e0bcd9aa86fbad2fb92f0b368ce3c145db3f1687181c43f",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -552,9 +779,9 @@
           {
             "name": "withdraw_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "6b8335234a0a9211f29406da9e05ac421d7f99f555ac6e33a408550845ae5e48",
+            "content_hash": "351879feb738797c49fb58e2fd69b3e836ec4358acf0cf2436559859b0426049",
             "status": "unknown",
-            "proof_hash": "e584faadd45c744c88354f4cd07de12a267f9cb057c393a17e5bc31d52d1e799",
+            "proof_hash": "a919f12c41304854e5e43fdf45343588f25d7302eec4a2f865844cefff6151e8",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -605,9 +832,9 @@
           {
             "name": "fundBonus_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "f04d59ae768278606e5d9a2689dd36016e721f73a0e88cfdd8f36f7b35d42020",
+            "content_hash": "a1675fcc011a962497baa0ff600c3a1f3ab964d9c298f7d14aef9bc05914dc3a",
             "status": "unknown",
-            "proof_hash": "29f903f5ccfd4224b31fd18d19a9f358767bbdd7fee11e6f8b6e78fdc649ed27",
+            "proof_hash": "1f6123c7a9bb4727d85b839e66f82126beee3d16c76c359ce5b7548c8e6440d3",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -658,9 +885,9 @@
           {
             "name": "drawEarlyBirdBonus_access_control",
             "z3_check_result": "unknown",
-            "content_hash": "bdfcea76458e4c7599467334614633afa876c02133c2c1af79284a49d9739c0a",
+            "content_hash": "46aff59b176ed1454579453603b082f74ea6e05bea5458237ae5bca384ca56b7",
             "status": "unknown",
-            "proof_hash": "3ff1500e487b524b943dd5ea8ed34ccc8b2d1cda193738c98d2adc94f0e09a16",
+            "proof_hash": "c7a78defca84f0c9c4b83ea8026e143eb51fa69f35e629c618454f7265f90b92",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -711,9 +938,9 @@
           {
             "name": "bid_cei",
             "z3_check_result": "unknown",
-            "content_hash": "f93ab98cc6df24bd80fdba312293b5e24e59582b9ad2dce4bed7f9fa4fd1d247",
+            "content_hash": "dd8f41604239bfcdbd8d8bfe41c4687c45a490f9dea6a6602b47f7e3cebf7cfb",
             "status": "unknown",
-            "proof_hash": "e6c6aaa869967a61737088d18f453bd5e806db8b60e672af9958c03ff199037d",
+            "proof_hash": "8057f19b75b4246e76dc92136eaa182d4b5a7c8cfb6d3a3b154de23534bd682f",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -770,9 +997,9 @@
           {
             "name": "withdraw_cei",
             "z3_check_result": "unknown",
-            "content_hash": "d61223619e7b133c8b960b45a7189e79d3ed56d4fa836c01bab90331709bd49d",
+            "content_hash": "2c48e99d5185870de2a700a66004e3c26b4e0af9fb48b3d0868f5ddea787b4e2",
             "status": "unknown",
-            "proof_hash": "d18530edb227ee30c5d761f3914418e343db8bf310e91ff66416a746429137aa",
+            "proof_hash": "eabff095b7e1934b7388f1c5edb52128bf0fcdfaf4b983f71480bdf02faf446c",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -825,9 +1052,9 @@
           {
             "name": "drawEarlyBirdBonus_cei",
             "z3_check_result": "unknown",
-            "content_hash": "7b1d593795a1172cf1c2968cf98d9ce403dc92957cc2b6b1b2d8b57ad31fafdd",
+            "content_hash": "478d4e831cbdd1a779f13636611447ce1f410fa5028cf9c98cf7d181dc88c0bf",
             "status": "unknown",
-            "proof_hash": "d7d1eaf01b76a3a860c93769feefed1150904d5602d75f88d7e30d81ce905ef3",
+            "proof_hash": "1e4ede1e6982f61a4c2581b1d997e9cc1a36e9885d6a50f8fb4a33c8497088c4",
             "requires": "true",
             "ensures": "true",
             "body_expr": "",
@@ -882,11 +1109,11 @@
         ],
         "package_name": "EnglishAuction",
         "package_version": "0",
-        "certificate_hash": "8530abd6903424fbb4df70feaf59c1c903e052d562bb2c972d80228129ee9532",
+        "certificate_hash": "95e9969a81a730227047fc155a502a2d142321264d40cf3319ab23eaeb2a59f0",
         "all_verified": false
       },
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/solidity/sol-02-auction/src/EnglishAuction.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Solidity function `init` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `init` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless', 'Solidity function `bid` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)', 'Solidity function `withdraw` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)', 'Solidity function `drawEarlyBirdBonus` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)', 'Solidity function `drawEarlyBirdBonus` derives random winner selection from predictable block entropy at line 137', 'Z3 Counter-example: reentrancy_trace=[\\'externalCall: (bool refunded, ) = highestBidder.call{value: highestBid}(\"\");\\', \\'stateWrite: highestBidder\\'], guard=absent']\ncounterexample_values: [{'function_name': 'bid', 'counterexample': {'reentrancy_trace': ['externalCall: (bool refunded, ) = highestBidder.call{value: highestBid}(\"\");', 'stateWrite: highestBidder'], 'guard': 'absent'}}]\ncross_validation_gaps: []\nfinding_counts: code=7, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: init.requires, init.ensures, minNextBid.requires, minNextBid.ensures, bid.requires, bid.ensures, cancelBid.requires, cancelBid.ensures, withdraw.requires, withdraw.ensures, hasEnded.requires, hasEnded.ensures, finalize.requires, finalize.ensures, earlyBirdCount.requires, earlyBirdCount.ensures, fundBonus.requires, fundBonus.ensures, drawEarlyBirdBonus.requires, drawEarlyBirdBonus.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/solidity/sol-02-auction/src/EnglishAuction.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Solidity function `init` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `init` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless', 'Solidity function `bid` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)', 'Solidity function `withdraw` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)', 'Solidity function `drawEarlyBirdBonus` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)', 'Solidity function `drawEarlyBirdBonus` derives random winner selection from predictable block entropy at line 137', 'Z3 Counter-example: reentrancy_trace=[\\'externalCall: (bool refunded, ) = highestBidder.call{value: highestBid}(\"\");\\', \\'stateWrite: highestBidder\\'], guard=absent']\ncounterexample_values: [{'function_name': 'bid', 'counterexample': {'reentrancy_trace': ['externalCall: (bool refunded, ) = highestBidder.call{value: highestBid}(\"\");', 'stateWrite: highestBidder'], 'guard': 'absent'}}]\ncross_validation_gaps: []\nfinding_counts: code=7, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: init.requires, init.ensures, minNextBid.requires, minNextBid.ensures, bid.requires, bid.ensures, cancelBid.requires, cancelBid.ensures, withdraw.requires, withdraw.ensures 他10件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     },
@@ -913,7 +1140,12 @@
         {
           "priority": "medium",
           "action": "underspecified な意図を明文化（推測で補完しない）: panicCode.requires, panicCode.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "panicCode.requires",
+            "panicCode.ensures"
+          ],
+          "subject_count": 2
         }
       ],
       "body_ports": [],
@@ -954,16 +1186,47 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "panicCode": "unverifiable"
+      },
+      "spec_provenance": {
+        "panicCode": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": {
         "version": "1.0",
-        "timestamp": "2026-11-28T11:52:33.100772Z",
+        "timestamp": "2026-11-29T12:57:18.698042Z",
         "mumei_version": "agent",
         "z3_version": "Z3 version 4.16.0",
         "file": "specimens/solidity/sol-02-auction/test/TestBase.sol",
         "atoms": [],
         "package_name": "TestBase",
         "package_version": "0",
-        "certificate_hash": "a1f538462fe2d59e69abbc5d5cf38ff5e9da0b4c8384a4eeb4e426310dab9c4f",
+        "certificate_hash": "5b2470086320afc6343945d6bd145e0ebf3e27e528ff6ee35b9cb563b4da486f",
         "all_verified": false
       },
       "lean_bridge": null,
@@ -993,8 +1256,31 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures, roll.requires, roll.ensures, load.requires, load.ensures, sign.requires, sign.ensures, addr.requires, addr.ensures, expectRevert.requires, expectRevert.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures 他10件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "deal.requires",
+            "deal.ensures",
+            "prank.requires",
+            "prank.ensures",
+            "startPrank.requires",
+            "startPrank.ensures",
+            "stopPrank.requires",
+            "stopPrank.ensures",
+            "warp.requires",
+            "warp.ensures",
+            "roll.requires",
+            "roll.ensures",
+            "load.requires",
+            "load.ensures",
+            "sign.requires",
+            "sign.ensures",
+            "addr.requires",
+            "addr.ensures",
+            "expectRevert.requires",
+            "expectRevert.ensures"
+          ],
+          "subject_count": 20
         }
       ],
       "body_ports": [],
@@ -1035,25 +1321,227 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "deal": "verified",
+        "prank": "verified",
+        "startPrank": "verified",
+        "stopPrank": "verified",
+        "warp": "verified",
+        "roll": "verified",
+        "load": "verified",
+        "sign": "verified",
+        "addr": "verified",
+        "expectRevert": "verified"
+      },
+      "spec_provenance": {
+        "deal": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "prank": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "startPrank": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "stopPrank": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "warp": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "roll": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "load": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sign": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "addr": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "expectRevert": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": {
         "version": "1.0",
-        "timestamp": "2026-11-28T11:52:33.157358Z",
+        "timestamp": "2026-11-29T12:57:18.800176Z",
         "mumei_version": "agent",
         "z3_version": "Z3 version 4.16.0",
         "file": "specimens/solidity/sol-02-auction/test/Vm.sol",
         "atoms": [],
         "package_name": "Vm",
         "package_version": "0",
-        "certificate_hash": "5257714805a0423c8fc088c777aca3bb1b65fba3c30de3b6c37a7070b1df65d9",
+        "certificate_hash": "b999b10c8332ddbe1f935b9df829f79d0a02ff314b01b9d33f221a2dfadbcff3",
         "all_verified": false
       },
       "lean_bridge": null,
-      "report": "Audit passed: specimens/solidity/sol-02-auction/test/Vm.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures, roll.requires, roll.ensures, load.requires, load.ensures, sign.requires, sign.ensures, addr.requires, addr.ensures, expectRevert.requires, expectRevert.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/solidity/sol-02-auction/test/Vm.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures 他10件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     }
   ],
-  "summary": "Audit directory: specimens/solidity/sol-02-auction\n  src/EnglishAuction.sol: 7 violations, 0 gaps\n  test/TestBase.sol: 0 violations, 0 gaps\n  test/Vm.sol: 0 violations, 0 gaps\nSummary: 3 files, 1 file with issues, 0 files with spec diagnostics\nfinding_counts: code=7, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=1, verified=2, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: init.requires, init.ensures, minNextBid.requires, minNextBid.ensures, bid.requires, bid.ensures, cancelBid.requires, cancelBid.ensures, withdraw.requires, withdraw.ensures, hasEnded.requires, hasEnded.ensures, finalize.requires, finalize.ensures, earlyBirdCount.requires, earlyBirdCount.ensures, fundBonus.requires, fundBonus.ensures, drawEarlyBirdBonus.requires, drawEarlyBirdBonus.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: panicCode.requires, panicCode.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures, roll.requires, roll.ensures, load.requires, load.ensures, sign.requires, sign.ensures, addr.requires, addr.ensures, expectRevert.requires, expectRevert.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/solidity/sol-02-auction\n  src/EnglishAuction.sol: 7 violations, 0 gaps\n  test/TestBase.sol: 0 violations, 0 gaps\n  test/Vm.sol: 0 violations, 0 gaps\nSummary: 3 files, 1 file with issues, 0 files with spec diagnostics\nfinding_counts: code=7, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=1, verified=2, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 42件 / 3ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 3,
   "files_with_issues": 1,
   "files_with_spec_diagnostics": 0,
@@ -1083,17 +1571,7 @@
     },
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: init.requires, init.ensures, minNextBid.requires, minNextBid.ensures, bid.requires, bid.ensures, cancelBid.requires, cancelBid.ensures, withdraw.requires, withdraw.ensures, hasEnded.requires, hasEnded.ensures, finalize.requires, finalize.ensures, earlyBirdCount.requires, earlyBirdCount.ensures, fundBonus.requires, fundBonus.ensures, drawEarlyBirdBonus.requires, drawEarlyBirdBonus.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: panicCode.requires, panicCode.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: deal.requires, deal.ensures, prank.requires, prank.ensures, startPrank.requires, startPrank.ensures, stopPrank.requires, stopPrank.ensures, warp.requires, warp.ensures, roll.requires, roll.ensures, load.requires, load.ensures, sign.requires, sign.ensures, addr.requires, addr.ensures, expectRevert.requires, expectRevert.ensures",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 42件 / 3ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
@@ -1217,6 +1695,45 @@
         "no_function_declarations": 0,
         "other": 0
       }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 7,
+    "actionable": 7,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 7
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "src/EnglishAuction.sol": {
+      "init": "unverifiable",
+      "minNextBid": "unverifiable",
+      "bid": "refuted",
+      "cancelBid": "unverifiable",
+      "withdraw": "unverifiable",
+      "hasEnded": "unverifiable",
+      "finalize": "unverifiable",
+      "earlyBirdCount": "unverifiable",
+      "fundBonus": "unverifiable",
+      "drawEarlyBirdBonus": "unverifiable"
+    },
+    "test/TestBase.sol": {
+      "panicCode": "unverifiable"
+    },
+    "test/Vm.sol": {
+      "deal": "verified",
+      "prank": "verified",
+      "startPrank": "verified",
+      "stopPrank": "verified",
+      "warp": "verified",
+      "roll": "verified",
+      "load": "verified",
+      "sign": "verified",
+      "addr": "verified",
+      "expectRevert": "verified"
     }
   },
   "errors": [],
