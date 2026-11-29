@@ -43,7 +43,7 @@ atom overtime_minutes(daily: [i64], n: i64, threshold: i64, acc: [i64]) -> i64
 | probe | result |
 |---|---|
 | fixed body above | proven |
-| buggy body (loop starts at `i = 1`, skipping the first day, as in the specimen) | refuted (`postcondition_violated` on `result == acc[n]`) |
+| buggy body: loop starts at `i = 1` (skipping the first day, as in the specimen), with invariant `i >= 1 && i <= n && extra == acc[i] - acc[1]` | refuted (`postcondition_violated` on `result == acc[n]`) |
 | mutant `let extra = 0` → `1` (the PY02-D05 survivor) | refuted, i.e. **killed** |
 | mutant `daily[i] - threshold` → `+ threshold` | refuted (killed) |
 | mutant `daily[i] > threshold` → `>=` | proven, i.e. survives; this is the known true-equivalent mutant |
@@ -81,8 +81,8 @@ atom subcategory(label: Str) -> Str
 
 | probe | result |
 |---|---|
-| fixed body above (native `partition(":")[2]` behaviour; `'p1:p2:p3'` → `'p2:p3'`) | proven |
-| buggy body modelling `label.split(":")[1]`: the segment up to the next `:`, and `""` standing in for the `IndexError` | refuted, counterexample `label = "B"` |
+| fixed body above: the suffix after the first `:` (`'p1:p2:p3'` → `'p2:p3'`), and a label without `:` returned unchanged (`'B'` → `'B'`), matching the fixed specimen and the replay driver's oracle | proven |
+| buggy body modelling `label.split(":")[1]`: the segment up to the next `:`, and `""` standing in for the `IndexError` | refuted, counterexample `label = "B"`; this exercises only the no-colon branch, but a separate variant that returns `label` there is still refuted on multi-colon input (`'p1:p2:p3'`: `'p2'` vs `'p2:p3'`) |
 | mutant `+ 1` → `+ 2` | refuted (killed) |
 | mutant `>= 0` → `> 0` | refuted (killed) |
 | mutant `- 1` → `- 0` in the `substr` count | proven, i.e. survives; equivalent because `substr` clamps the count at the end of the string |
