@@ -159,5 +159,54 @@ has a loop. So Python C should be read as **2 proven + 1 hand-argued**, not 4-6.
 - **The oracle compares a mutant with the fixed port, not with native code.** A `matched` mutant is
   equivalent to the model. If the model itself abstracts native behaviour (as PY01-D08 did for n ≥ 3), the
   mutant could still differ natively.
-- **The classification snapshot is not committed.** It is reproducible from `proofs/mutation.json` and
-  `port_fidelity.output_equivalence`, with no extra inputs.
+- **The per-mutant snapshot is not committed.** It can be regenerated with the script in Appendix A.
+
+## Appendix A — reproducing the oracle step
+
+Each survivor's mutated body is rebuilt from the committed fixed port with `run_mutation_control.apply`, which
+uses the `at`/`from`/`to` recorded in `proofs/mutation.json`. It is then compared with
+`port_fidelity.output_equivalence(..., variant="fixed")` under that function's default policy: a solver output
+compare, with finite-input comparison for loop bodies. Run it from the repository root on `main` at `3d01a50`:
+
+```python
+import json, os, sys
+from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, 'scripts')
+import run_mutation_control as mc
+import port_fidelity as pf
+M = os.environ['MUMEI_BIN']  # trusted absolute path
+d = json.load(open('proofs/mutation.json'))
+cases = {c['id']: c for c in mc.cb.load_cases()[0]}
+jobs = []
+for c in d['cases']:
+    for k, m in enumerate(c['mutants']):
+        if m['outcome'] != 'killed':
+            jobs.append((c['id'], k, m))
+def run(job):
+    cid, k, m = job
+    case = cases[cid]
+    _, body = mc.split_fixed(case)
+    cand = pf.body_inner(mc.apply(body, m))
+    try:
+        r = pf.output_equivalence(case, cand, M, 120, variant='fixed')
+    except Exception as e:
+        r = {'outcome': 'error', 'reason': str(e)[:200]}
+    return {'case': cid, 'idx': k, 'from': m['from'], 'to': m['to'], 'at': m['at'],
+            'context': mc.context(body, m, 40), 'outcome': r.get('outcome'), 'reason': r.get('reason'),
+            'method': r.get('method')}
+with ThreadPoolExecutor(8) as p:
+    rows = list(p.map(run, jobs))
+json.dump(rows, open('equiv_survivors.json', 'w'), indent=1)
+from collections import Counter
+print(Counter((r['case'][:2], r['outcome']) for r in rows))
+```
+
+Counting policy:
+
+- `matched` → C.
+- Every other outcome (`diverged`, `inconclusive`, `error`) was classified by hand into A, A-payload or B, using
+  the rules in §1.
+- A-payload is the mechanical subset of A: `from == "0"`, with an `ok: false, <field>: 1` rejection in the
+  mutated context.
+- The four B cases are the hand judgments listed in §2.1. Every non-`matched` survivor that is not one of
+  those four is A.
