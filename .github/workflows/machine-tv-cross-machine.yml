@@ -1,0 +1,209 @@
+name: Machine-TV Cross-Machine Stability
+
+# Cross-machine reproducibility evidence for the machine-TV exact-tuple pins.
+# The per-PR integration lane verifies pins on one runner (ubuntu-24.04); this
+# workflow proves the outcome tuples are machine-independent rather than a
+# single-runner artifact by running the same harness on a second x86_64
+# environment (ubuntu-22.04: different kernel/glibc/binutils generation).
+#
+# Cost design: this matrix duplicates the mumei build, so it does NOT run on
+# every PR. It runs when the machine-TV harness itself changes, on demand, and
+# weekly (the weekly probe also covers drift in the moving upstream develop
+# branches the pins are measured against).
+#
+# ISA constraint: machine-TV translation validation currently models x86-64
+# machine code only, so the cross-machine axis is OS/toolchain generation on
+# the same ISA. ARM runners would produce AArch64 machine code the validator
+# does not model; extending the axis to another ISA is the independent-ISA
+# semantics work tracked separately.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/machine-tv-cross-machine.yml"
+      - "scripts/check_machine_tv_stability.py"
+      - "scripts/machine_tv_stability_pins.json"
+      - "scripts/run_machine_tv_bench.py"
+      - "scripts/compare_machine_tv_runs.py"
+  schedule:
+    # Weekly Monday 03:00 UTC probe against moving upstream develop branches.
+    - cron: "0 3 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && format('pr-{0}-a{1}', github.event.pull_request.number, github.run_attempt) || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  stability-leg:
+    name: stability (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-22.04]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: mumei-demo
+      - uses: actions/checkout@v7
+        with:
+          repository: mumei-lang/mumei
+          ref: develop
+          path: mumei
+      - name: Set up hash-pinned Z3
+        uses: ./mumei/.github/actions/setup-z3
+      - name: Use pinned Z3 for native linking
+        run: |
+          test -n "$Z3_SYS_Z3_LIB_DIR"
+          echo "LIBRARY_PATH=$Z3_SYS_Z3_LIB_DIR${LIBRARY_PATH:+:$LIBRARY_PATH}" >> "$GITHUB_ENV"
+      - name: Install LLVM 17
+        run: |
+          # The hosted runner's unused Microsoft package feed intermittently returns 403.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libssl-dev libzstd-dev
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key \
+            | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
+          codename=$(lsb_release -cs)
+          echo "deb http://apt.llvm.org/${codename}/ llvm-toolchain-${codename}-17 main" \
+            | sudo tee /etc/apt/sources.list.d/llvm-17.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y llvm-17-dev libclang-17-dev libpolly-17-dev
+          echo "LLVM_SYS_170_PREFIX=/usr/lib/llvm-17" >> "$GITHUB_ENV"
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Resolve mumei dependency versions
+        run: cargo generate-lockfile
+        working-directory: mumei
+      - name: Cache mumei cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mumei
+          shared-key: release-z3-4.14.1
+      - name: Build mumei
+        id: build-mumei
+        run: cargo build --release --locked
+        working-directory: mumei
+      - name: Record machine metadata
+        working-directory: mumei-demo
+        env:
+          RUNNER_OS_NAME: ${{ runner.os }}
+          MATRIX_OS: ${{ matrix.os }}
+        run: |
+          mkdir -p reports/machine-tv-stability
+          {
+            echo "{"
+            echo "  \"runner_os\": \"$RUNNER_OS_NAME\","
+            echo "  \"matrix_os\": \"$MATRIX_OS\","
+            echo "  \"kernel\": \"$(uname -sr)\","
+            echo "  \"machine\": \"$(uname -m)\","
+            echo "  \"glibc\": \"$(ldd --version | head -1 | awk '{print $NF}')\","
+            echo "  \"mumei_rev\": \"$(git -C "$GITHUB_WORKSPACE/mumei" rev-parse HEAD)\""
+            echo "}"
+          } > reports/machine-tv-stability/machine-metadata.json
+          cat reports/machine-tv-stability/machine-metadata.json
+      - name: Check machine-TV repeat stability
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: |
+          if [ ! -x "$MUMEI_BIN" ]; then
+            echo "machine-TV stability environment failure: built mumei binary is missing or not executable" >&2
+            exit 1
+          fi
+          python3 scripts/check_machine_tv_stability.py \
+            --mumei-bin "$MUMEI_BIN" \
+            --output-dir reports/machine-tv-stability
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: machine-tv-stability-${{ matrix.os }}
+          path: mumei-demo/reports/machine-tv-stability/
+          if-no-files-found: ignore
+
+  cross-machine-verdict:
+    name: cross-machine verdict comparison
+    needs: stability-leg
+    if: always() && needs.stability-leg.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download leg artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: machine-tv-stability-*
+          path: legs
+      - name: Compare outcome tuples across machines
+        run: |
+          python3 - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          leg_dirs = sorted(p for p in Path("legs").iterdir() if p.is_dir())
+          if len(leg_dirs) < 2:
+              print(f"cross-machine comparison needs both legs, found {len(leg_dirs)}", file=sys.stderr)
+              sys.exit(1)
+
+          def outcome_tuples(report: dict) -> dict:
+              tuples = {}
+              for case in report.get("cases", []):
+                  if not isinstance(case, dict):
+                      continue
+                  entry = {}
+                  for variant in ("buggy", "fixed"):
+                      slot = case.get(variant, {})
+                      entry[variant] = [slot.get("z3", {}).get("outcome"), slot.get("native", {}).get("outcome")]
+                  tuples[case.get("id")] = entry
+              return tuples
+
+          legs = {}
+          for leg in leg_dirs:
+              base_file = leg / "machine_tv_base.json"
+              if not base_file.is_file():
+                  print(f"{leg.name}: machine_tv_base.json missing from artifact", file=sys.stderr)
+                  sys.exit(1)
+              base_report = json.loads(base_file.read_text(encoding="utf-8"))
+              metadata_file = leg / "machine-metadata.json"
+              metadata = {}
+              if metadata_file.is_file():
+                  metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
+              legs[leg.name] = {
+                  "tuples": outcome_tuples(base_report),
+                  "metadata": metadata,
+              }
+
+          names = sorted(legs)
+          reference = legs[names[0]]["tuples"]
+          disagreements = []
+          for other in names[1:]:
+              tuples = legs[other]["tuples"]
+              for case_id in sorted(set(reference) | set(tuples)):
+                  if reference.get(case_id) != tuples.get(case_id):
+                      disagreements.append(
+                          f"{case_id}: {names[0]}={reference.get(case_id)} vs {other}={tuples.get(case_id)}"
+                      )
+
+          evidence = {
+              "legs": {name: legs[name]["metadata"] for name in names},
+              "cases_compared": len(reference),
+              "cross_machine_disagreements": disagreements,
+          }
+          Path("cross-machine-evidence.json").write_text(
+              json.dumps(evidence, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(evidence, indent=1, ensure_ascii=False))
+          if disagreements:
+              print(f"cross-machine outcome disagreement in {len(disagreements)} cases", file=sys.stderr)
+              sys.exit(1)
+          print(f"cross-machine outcome tuples identical across {len(names)} machines for {len(reference)} cases")
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: machine-tv-cross-machine-evidence
+          path: cross-machine-evidence.json
+          if-no-files-found: ignore
