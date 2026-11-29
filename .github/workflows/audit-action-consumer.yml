@@ -55,7 +55,7 @@ jobs:
         # the baseline-adoption half of the journey still runs; the validation
         # step pins the exit code exactly.
         continue-on-error: true
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@626a8f928e3868d2afab7cb7cdd96bb02d24b749
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@33ae867780901c545a9190bcd80f2aa5d85dbd19
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
@@ -140,7 +140,7 @@ jobs:
 
       - name: Run audit again with adopted baseline
         id: audit-baselined
-        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@626a8f928e3868d2afab7cb7cdd96bb02d24b749
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@33ae867780901c545a9190bcd80f2aa5d85dbd19
         env:
           LLM_API_KEY: ""
           OPENAI_API_KEY: ""
