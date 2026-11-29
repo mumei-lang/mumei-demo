@@ -135,8 +135,12 @@ def verifier_argv(args: argparse.Namespace, bundle: Path, report: Path, build_id
         build_id,
         "--attempt-timeout",
         "120000",
+        # 512 MiB since mumei #1557: the CLI dispatches on a 256 MiB worker
+        # stack whose reservation counts against RLIMIT_AS, so a 256 MiB
+        # bound leaves no headroom for the core working set and the child
+        # fails to spawn (measured: 320 fails, 384 passes).
         "--memory-bound-mb",
-        "256",
+        "512",
         "--require-exact-bundle-layout",
         "--output",
         str(report),
