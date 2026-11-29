@@ -227,6 +227,32 @@ Public selftest measurements on 2026-11-27 were:
 
 These are warm-cache small-fixture measurements, not a universal SLA. A cold cache, large source tree, language-specific extraction, or optional LLM-backed audit can take longer. The action's own summary is the evidence surface adopters should cite for their repository.
 
+## Enabling LLM-backed audit
+
+Heuristic-only extraction is a near-no-op on real-world files (measured: zero findings on a 1526-line urllib3 file where LLM-backed extraction produced 45 — see the spec ambiguity lane guidance in TRIAGE). Meaningful audit value requires an LLM key. Setup:
+
+1. Add your API key as a GitHub Actions secret (for example `LLM_API_KEY`) and pass it to the audit job through job-level or step-level `env` — the composite action does not forward secrets itself, but job-level `env` is inherited by all composite action steps:
+
+```yaml
+audit:
+  runs-on: ubuntu-latest
+  env:
+    LLM_API_KEY: ${{ secrets.LLM_API_KEY }}  # your secret name here
+```
+
+2. **Provider compatibility pitfall**: the audit client expects an OpenAI-compatible API. If your key is an OpenRouter key, a direct OpenAI endpoint returns 401 — you must also set the base URL and an OpenRouter-style model name:
+
+```yaml
+  env:
+    LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+    LLM_BASE_URL: https://openrouter.ai/api/v1
+    LLM_MODEL: openai/gpt-4o
+```
+
+Without `LLM_BASE_URL`, OpenRouter keys fail authentication; without the provider-prefixed model name (`openai/gpt-4o`, not `gpt-4o`), model resolution fails. Direct OpenAI keys need neither override (the default model is `gpt-4o`).
+
+3. Cost expectations, honestly stated: LLM-backed audit time is roughly flat at **~12 seconds per file** regardless of file size (extraction is batched per file). Token usage is **not** surfaced in audit output today — it is only annotated on telemetry spans — so you cannot predict API spend from audit artifacts; estimate from your provider dashboard until that observability gap is closed. Scale implications beyond ~45-50 files per job are in the matrix section below.
+
 ## Scaling to large repositories: the matrix pattern
 
 This section is a practical guide for when a consumer repository outgrows a single audit invocation — most adopters do not need it. The single-file audit lane is sufficient at the scale of this template, the specimens corpus, and the five-repository measurement corpus; do not add matrix complexity before you hit the actual constraint.
