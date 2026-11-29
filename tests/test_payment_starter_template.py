@@ -20,7 +20,7 @@ GITIGNORE_PATH = STARTER_DIR / ".gitignore"
 README_PATH = STARTER_DIR / "README.md"
 MIGRATION_REVIEW_PATH = STARTER_DIR / "MIGRATION_REVIEW.md"
 TRIAGE_PATH = STARTER_DIR / "TRIAGE.md"
-PIN = "04e2c3f40acc564457a941bcb36bb5c055f90a9c"
+PIN = "f1504dbf17ed98b8873b6ec6ba7485ccd7288b78"
 
 
 def _audit_uses_match(line: str) -> re.Match[str] | None:
@@ -534,7 +534,8 @@ def test_payment_fixture_is_canonical_in_starter_and_docs_reference_it() -> None
         "actions/setup-python@v7",
         "astral-sh/setup-uv@v5",
         "actions/upload-artifact@v4",
-        "github/codeql-action/upload-sarif@v3",
+        "github/codeql-action/upload-sarif",
+        "v4 at pins including the v4 migration",
         "strict allowlist policies may therefore need those entries too",
         "does not run when `upload-sarif` is false",
         "no secrets",
