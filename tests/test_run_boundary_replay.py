@@ -162,13 +162,28 @@ def test_recorded_d08_rows_admit_all_boundaries(committed):
 
 
 def test_committed_rows_include_current_boundary_cases(committed):
-    case_ids = ("RS01-D02", "TS01-D07", "GO01-D07", "SOL02-D11", "PY01-D08", "PY02-D05")
+    case_ids = ("RS01-D02", "TS01-D07", "GO01-D07", "SOL02-D11", "PY01-D08", "PY02-D05", "TS03-D09")
     rows = {case: {row["input"]: row["classification"] for row in committed["rows"] if row["case"] == case}
             for case in case_ids}
     assert {case: len(values) for case, values in rows.items()} == {
-        "RS01-D02": 4, "TS01-D07": 5, "GO01-D07": 5, "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3,
+        "RS01-D02": 4, "TS01-D07": 7, "GO01-D07": 5, "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3,
+        "TS03-D09": 6,
     }
     assert all(kind in br.PASS_KINDS for values in rows.values() for kind in values.values())
+
+
+def test_tier_a_typescript_boundary_inputs(cases):
+    ts01 = br.load_boundaries(cases, "TS01-D07")[0]["inputs"]
+    ts01_values = {tuple(item["values"][key] for key in ("missing", "numeric", "value"))
+                   for item in ts01}
+    assert ts01_values == (
+        {(False, True, value) for value in (0, 1, 3, 5, 6)}
+        | {(True, False, 0), (False, False, 3)}
+    )
+
+    ts03 = br.load_boundaries(cases, "TS03-D09")[0]["inputs"]
+    assert {item["values"]["percent"] for item in ts03} == {-1, 0, 1, 50, 100, 101}
+    assert all(item["values"]["amount"] == 1000 for item in ts03)
 
 
 def test_python_driver_on_fixed_tree_reports_native_string_results(d08):

@@ -24,10 +24,18 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `SOL02-D11` | `rebid` | `bid -> bid_of 2, pending 1` | {"bid_of":2,"pending":1} | proven (success) | not needed | **unconstrained** |
 | `SOL02-D11` | `first` | `bid -> bid_of 0, pending 0` | {"bid_of":0,"pending":0} | proven (success) | not needed | **unconstrained** |
 | `TS01-D07` | `missing` | `parsePriority(undefined) -> 3` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
-| `TS01-D07` | `mid` | `parsePriority(3) -> 3` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
 | `TS01-D07` | `low` | `parsePriority(0) -> priority must be between 1 and 5` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `TS01-D07` | `one` | `parsePriority(1) -> 1` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
+| `TS01-D07` | `mid` | `parsePriority(3) -> 3` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
+| `TS01-D07` | `five` | `parsePriority(5) -> 5` | {"ok":true,"value":5} | refuted (failed) | proven (success) | **admits** |
 | `TS01-D07` | `high` | `parsePriority(6) -> priority must be between 1 and 5` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `TS01-D07` | `nan` | `parsePriority("not-a-number") -> priority must be between 1 and 5` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D09` | `minus_one` | `applyDiscount(1000, -1) -> discount must be between 0 and 100` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D09` | `zero` | `applyDiscount(1000, 0) -> 1000` | {"ok":true,"value":1000} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D09` | `one` | `applyDiscount(1000, 1) -> 990` | {"ok":true,"value":990} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D09` | `half` | `applyDiscount(1000, 50) -> 500` | {"ok":true,"value":500} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D09` | `full` | `applyDiscount(1000, 100) -> 0` | {"ok":true,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D09` | `over_hundred` | `applyDiscount(1000, 101) -> discount must be between 0 and 100` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 
 Verifier: `mumei 0.7.1`.
-Boundary inputs: 24.
+Boundary inputs: 32.

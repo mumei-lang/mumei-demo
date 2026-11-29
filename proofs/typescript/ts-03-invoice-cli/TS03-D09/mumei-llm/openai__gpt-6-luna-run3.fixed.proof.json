@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T20:41:10Z",
+  "timestamp": "2026-11-29T21:47:16Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "applyDiscount",
       "z3_check_result": "unsat",
-      "content_hash": "133103dd1f6c386c577f5e88759c70ad0e6129fa46e755e33740d26082a0657c",
+      "content_hash": "f802daa76b7e76676ac24b514b3f68002b5ed6d9a24271abac289b68f3f89325",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "5068a70dcd2a99fe989e1a969e84b1633a6f970bb3575a7b7dfdc94429bf7cec",
+        "traceability_hash": "7fcc4e2dd134e56500805d2a84c6a3135a2aaf824dc7ab1c24f3341858a42553",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "74942002aa273c14e1ac62b03942f78c27e7507a3bc28cbcaedcef39bad63a98",
+      "proof_hash": "f468d17fe8a8a8151d2f7ba94683136c6b61be70e6db50220eac1e22c45e1c8c",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "amount >= 0",
-      "ensures": "result.ok =>(result.value >= 0 && result.value <= amount)",
+      "ensures": "(result.ok =>(result.value >= 0 && result.value <= amount)) &&((percent >= 0 && percent <= 100) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if percent >= 0 && percent <= 100 { let discount = amount * percent / 100; Parsed { ok: true, value: amount - discount } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ if percent >= 0 && percent <= 100 { let discount = amount * percent / 100; Parsed { ok: true, value: amount - discount } } else { Parsed { ok: false, value: 0 } } }",
@@ -74,7 +74,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(amount >= 0) -> (result.ok =>(result.value >= 0 && result.value <= amount))",
+        "theorem_goal": "(amount >= 0) -> ((result.ok =>(result.value >= 0 && result.value <= amount)) &&((percent >= 0 && percent <= 100) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -101,16 +101,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "ece5898c00e77cb737d44b56a31001033c2473c343fb0fb841d246dcedb5b1b7",
+        "cache_key": "c3cb326d2be4f7d05858865871645c83f2c10108839e170baffaa645407431ba",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T20:41:10Z"
+        "process_end_time": "2026-11-29T21:47:16Z"
       }
     }
   ],
-  "certificate_hash": "7dafbf84f1c576a60e14949119b1cfc6201eb33b72c3f41a6957487145a00253",
+  "certificate_hash": "16c8db11177d702bec6dd28788e57ea09ff44386683abceb5e9a01acf37629f7",
   "all_verified": true
 }
