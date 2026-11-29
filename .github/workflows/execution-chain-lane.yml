@@ -1,0 +1,112 @@
+name: execution-chain-lane
+
+# Witnessing-lite continuous lane: repeated mumei verify runs extend a
+# committed execution chain; every run continuity-checks the chain against
+# the consumer-controlled ledger before appending, then publishes the new
+# head.  Cost design: weekly schedule plus manual dispatch only — the mumei
+# build dominates lane cost and is cargo-cached; the chain operations
+# themselves measure in milliseconds.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: mumei-demo
+      - uses: actions/checkout@v7
+        with:
+          repository: mumei-lang/mumei
+          ref: develop
+          path: mumei
+      - name: Set up hash-pinned Z3
+        uses: ./mumei/.github/actions/setup-z3
+      - name: Use pinned Z3 for native linking
+        run: |
+          test -n "$Z3_SYS_Z3_LIB_DIR"
+          echo "LIBRARY_PATH=$Z3_SYS_Z3_LIB_DIR${LIBRARY_PATH:+:$LIBRARY_PATH}" >> "$GITHUB_ENV"
+      - name: Install LLVM 17
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libssl-dev libzstd-dev
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key             | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
+          codename=$(lsb_release -cs)
+          echo "deb http://apt.llvm.org/${codename}/ llvm-toolchain-${codename}-17 main"             | sudo tee /etc/apt/sources.list.d/llvm-17.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y llvm-17-dev libclang-17-dev libpolly-17-dev
+          echo "LLVM_SYS_170_PREFIX=/usr/lib/llvm-17" >> "$GITHUB_ENV"
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Resolve mumei dependency versions
+        run: cargo generate-lockfile
+        working-directory: mumei
+      - name: Cache mumei cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mumei
+          shared-key: release-z3-4.14.1
+      - name: Build mumei
+        run: cargo build --release --locked
+        working-directory: mumei
+      - name: Continuity-check the committed chain before extending
+        working-directory: mumei-demo
+        run: |
+          if [ -s execution-chain-lane/execution-log.jsonl ]; then
+            python3 scripts/check_execution_chain_continuity.py               execution-chain-lane/execution-log.jsonl               execution-chain-lane/ledger.jsonl --lane ci-weekly --json
+          else
+            echo "genesis run: no committed chain yet"
+          fi
+      - name: Extend the chain with verification runs
+        working-directory: mumei-demo
+        run: |
+          mkdir -p /tmp/chain-workspace
+          if [ -s execution-chain-lane/execution-log.jsonl ]; then
+            mkdir -p /tmp/chain-workspace/.mumei
+            cp execution-chain-lane/execution-log.jsonl /tmp/chain-workspace/.mumei/execution-log.jsonl
+          fi
+          printf 'atom lane_probe(x: i64) -> i64\n    requires: x >= 0;\n    ensures: result > x;\n    body: { x + 1 }\n' > /tmp/chain-workspace/lane_probe.mm
+          START=$(date +%s%3N)
+          for i in 1 2 3; do
+            (cd /tmp/chain-workspace && "$GITHUB_WORKSPACE/mumei/target/release/mumei" verify lane_probe.mm --json > /dev/null)
+          done
+          # verify writes entries next to the atom file's workspace .mumei
+          cp /tmp/chain-workspace/.mumei/execution-log.jsonl execution-chain-lane/execution-log.jsonl
+          END=$(date +%s%3N)
+          echo "lane verification wall time: $((END - START)) ms" | tee /tmp/lane-cost.txt
+      - name: Consumer-verify the extended chain and publish the head
+        working-directory: mumei-demo
+        run: |
+          python3 scripts/check_execution_chain.py execution-chain-lane/execution-log.jsonl
+          python3 scripts/check_execution_chain_continuity.py             execution-chain-lane/execution-log.jsonl             execution-chain-lane/ledger.jsonl --lane ci-weekly
+          python3 scripts/publish_execution_chain_head.py             execution-chain-lane/execution-log.jsonl             execution-chain-lane/ledger.jsonl --lane ci-weekly
+      - name: Commit lane state back
+        working-directory: mumei-demo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add execution-chain-lane/execution-log.jsonl execution-chain-lane/ledger.jsonl
+          if git diff --staged --quiet; then
+            echo "lane state unchanged"
+          else
+            git commit -m "execution-chain lane: extend chain and publish head [skip ci]"
+            git push
+          fi
+      - name: Upload lane evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: execution-chain-lane-evidence
+          path: |
+            mumei-demo/execution-chain-lane/execution-log.jsonl
+            mumei-demo/execution-chain-lane/ledger.jsonl
+            /tmp/lane-cost.txt
+          if-no-files-found: warn
