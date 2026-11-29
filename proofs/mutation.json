@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-11-29T20:34:10+00:00",
+  "recorded_at": "2026-11-29T20:47:57+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "6ab07bb4c98e1d6655f5635d1660fa4c5b146ac8",
@@ -1174,7 +1174,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.232,
+        "seconds": 0.081,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1187,7 +1187,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.293,
+          "seconds": 0.131,
           "budget_seconds": 120
         },
         {
@@ -1198,7 +1198,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant fails initially",
-          "seconds": 0.239,
+          "seconds": 0.065,
           "budget_seconds": 120,
           "kill_mechanism": "loop_invariant"
         },
@@ -1210,7 +1210,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential Out-of-Bounds on 'daily' (index may be < 0 or >= len_daily)",
-          "seconds": 0.266,
+          "seconds": 0.065,
           "budget_seconds": 120,
           "kill_mechanism": "runtime_safety"
         },
@@ -1222,7 +1222,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant not preserved",
-          "seconds": 0.276,
+          "seconds": 0.074,
           "budget_seconds": 120,
           "kill_mechanism": "loop_invariant"
         },
@@ -1234,7 +1234,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.188,
+          "seconds": 0.09,
           "budget_seconds": 120
         },
         {
@@ -1245,7 +1245,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant not preserved",
-          "seconds": 0.151,
+          "seconds": 0.076,
           "budget_seconds": 120,
           "kill_mechanism": "loop_invariant"
         },
@@ -1257,7 +1257,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.258,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         {
@@ -1268,7 +1268,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant not preserved",
-          "seconds": 0.24,
+          "seconds": 0.048,
           "budget_seconds": 120,
           "kill_mechanism": "loop_invariant"
         },
@@ -1280,7 +1280,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant not preserved",
-          "seconds": 0.322,
+          "seconds": 0.042,
           "budget_seconds": 120,
           "kill_mechanism": "loop_invariant"
         }
@@ -3053,7 +3053,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.197,
+        "seconds": 0.095,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3066,7 +3066,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.198,
+          "seconds": 0.095,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         }
@@ -3429,7 +3429,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.141,
+        "seconds": 0.096,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3442,7 +3442,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.143,
+          "seconds": 0.119,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         }
@@ -3901,7 +3901,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.183,
+        "seconds": 0.089,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3914,7 +3914,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.193,
+          "seconds": 0.074,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         }
@@ -4534,7 +4534,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.195,
+        "seconds": 0.113,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4547,7 +4547,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.184,
+          "seconds": 0.119,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         },
@@ -4559,7 +4559,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.17,
+          "seconds": 0.076,
           "budget_seconds": 120
         },
         {
@@ -4570,7 +4570,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.179,
+          "seconds": 0.086,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         },
@@ -4579,10 +4579,10 @@
           "at": 95,
           "from": ">",
           "to": ">=",
-          "outcome": "survived",
+          "outcome": "equivalent",
           "status": "success",
-          "message": "",
-          "seconds": 0.201,
+          "message": "mumei-proven semantic equivalence on the requires domain",
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         {
@@ -4593,7 +4593,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.157,
+          "seconds": 0.095,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         },
@@ -4602,10 +4602,10 @@
           "at": 131,
           "from": ">",
           "to": ">=",
-          "outcome": "survived",
+          "outcome": "equivalent",
           "status": "success",
-          "message": "",
-          "seconds": 0.238,
+          "message": "mumei-proven semantic equivalence on the requires domain",
+          "seconds": 0.087,
           "budget_seconds": 120
         }
       ]
@@ -4870,7 +4870,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.323,
+        "seconds": 0.163,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4883,7 +4883,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.385,
+          "seconds": 0.116,
           "budget_seconds": 120,
           "kill_mechanism": "call_precondition"
         },
@@ -4892,10 +4892,10 @@
           "at": 101,
           "from": "<",
           "to": "<=",
-          "outcome": "survived",
+          "outcome": "equivalent",
           "status": "success",
-          "message": "",
-          "seconds": 0.277,
+          "message": "mumei-proven semantic equivalence on the requires domain",
+          "seconds": 0.108,
           "budget_seconds": 120
         },
         {
@@ -4906,7 +4906,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.289,
+          "seconds": 0.123,
           "budget_seconds": 120,
           "kill_mechanism": "call_precondition"
         },
@@ -4918,7 +4918,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.175,
+          "seconds": 0.118,
           "budget_seconds": 120,
           "kill_mechanism": "call_precondition"
         },
@@ -4930,7 +4930,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.125,
+          "seconds": 0.082,
           "budget_seconds": 120,
           "kill_mechanism": "call_precondition"
         }

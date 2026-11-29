@@ -166,6 +166,35 @@ def body_inner(body: str) -> str:
     return text[1:-1].strip()
 
 
+def split_statements(inner: str) -> tuple[str, str] | None:
+    """Split a body inner into (statements-with-trailing-semicolons, final expression).
+
+    Statements are split at top-level semicolons (brace depth zero).  Returns
+    None when the shape is unusual or when the body is a bare expression —
+    callers then use the inline form or emit no probe, keeping exclusion
+    proof-only.
+    """
+    depth = 0
+    parts = []
+    start = 0
+    for i, ch in enumerate(inner):
+        if ch in "{(":
+            depth += 1
+        elif ch in "})":
+            depth -= 1
+            if depth < 0:
+                return None
+        elif ch == ";" and depth == 0:
+            parts.append(inner[start:i + 1])
+            start = i + 1
+    if depth != 0:
+        return None
+    tail = inner[start:].strip()
+    if not tail or not parts:
+        return None
+    return "".join(parts).strip(), tail
+
+
 def probe_text(head: str, body: str, mutant: dict) -> str | None:
     """Full verification input: prelude plus the synthetic equivalence probe atom."""
     # head may hold several atoms; the LAST one is the mutation target — its
@@ -194,7 +223,29 @@ def probe_text(head: str, body: str, mutant: dict) -> str | None:
                     f"        {comparisons}\n"
                 )
             elif ret in SCALAR_TYPES:
-                comparison = f"        ({original})\n        ==\n        ({mutated})\n"
+                split = split_statements(original)
+                m_split = split_statements(mutated)
+                if split is None or m_split is None:
+                    comparison = f"        ({original})\n        ==\n        ({mutated})\n"
+                else:
+                    # Loop bodies are statement sequences, which mumei cannot
+                    # embed in a parenthesized expression.  Re-emit them as
+                    # sequential chunks: the original statements run first and
+                    # their result is captured, then the mutated statements
+                    # re-run with fresh `let` bindings (shadowing is legal in
+                    # mumei bodies) and the two results are compared.  Whether
+                    # the proof goes through still depends on the loop
+                    # invariants characterising the result precisely enough —
+                    # unprovable probes fall through like any other.
+                    o_stmts, o_tail = split
+                    m_stmts, m_tail = m_split
+                    comparison = (
+                        f"        {o_stmts}\n"
+                        f"        let probe_original_result = {o_tail};\n"
+                        f"        {m_stmts}\n"
+                        f"        let probe_mutated_result = {m_tail};\n"
+                        f"        probe_original_result == probe_mutated_result\n"
+                    )
             else:
                 comparison = None
             if comparison is not None:

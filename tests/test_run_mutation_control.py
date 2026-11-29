@@ -561,3 +561,45 @@ def test_proven_struct_probe_excludes_mutant_as_equivalent(monkeypatch):
     assert len(probeable) == len(mc.mutants(body))
     assert all(m["outcome"] == "equivalent" for m in r["mutants"])
     assert len(r["mutants"]) == len(probeable)
+
+
+def test_split_statements_simple_sequence():
+    inner = "let x = 0;\nwhile x < 3\ninvariant: x >= 0\ndecreases: 3 - x\n{\n    x = x + 1;\n};\nx"
+    split = mc.split_statements(inner)
+    assert split is not None
+    stmts, tail = split
+    assert stmts.startswith("let x = 0;") and stmts.endswith("};")
+    assert tail == "x"
+    assert stmts.count(";") == 3  # let, assignment inside loop kept nested, while-closing brace
+
+
+def test_split_statements_bare_expression_returns_none():
+    assert mc.split_statements("x + 1") is None
+    assert mc.split_statements("if x > 0 { x } else { 0 }") is None
+
+
+def test_split_statements_unbalanced_braces_returns_none():
+    assert mc.split_statements("let x = 0; x }") is None
+    assert mc.split_statements("") is None
+
+
+def test_loop_probe_sequential_shape():
+    case = next(c for c in CASES if c["id"] == "PY02-D05")
+    head, body = mc.split_fixed(case)
+    probe = mc.probe_text(head, body, mc.mutants(body)[0])
+    assert probe is not None
+    assert "let probe_original_result = " in probe
+    assert "let probe_mutated_result = " in probe
+    assert "probe_original_result == probe_mutated_result" in probe
+    # Statements precede the capture bindings, so shadowed re-`let` is what makes
+    # the mutated half independent of the original half.
+    assert probe.index("while") < probe.index("let probe_original_result")
+    assert probe.index("let probe_original_result") < probe.index("let probe_mutated_result")
+
+
+def test_loop_probe_preserves_invariants_for_verification():
+    case = next(c for c in CASES if c["id"] == "PY02-D05")
+    head, body = mc.split_fixed(case)
+    probe = mc.probe_text(head, body, mc.mutants(body)[0])
+    assert probe.count("invariant:") == 2  # one per loop copy
+    assert probe.count("decreases:") == 2

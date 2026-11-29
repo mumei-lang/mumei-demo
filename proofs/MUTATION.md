@@ -8,15 +8,15 @@ Verifier: mumei 0.7.1 at `6ab07bb4c98e`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all** | 341 | 156 | 164 | 0 | 0 | 0 | 0 | 49% |
+| **all** | 341 | 156 | 161 | 0 | 0 | 0 | 0 | 49% |
 
-21 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
+24 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
 | python | 87 | 29 | 56 | 0 | 0 | 0 | 0 | 34% |
 | go | 60 | 26 | 21 | 0 | 0 | 0 | 0 | 55% |
 | rust | 64 | 25 | 36 | 0 | 0 | 0 | 0 | 41% |
-| typescript | 75 | 53 | 19 | 0 | 0 | 0 | 0 | 74% |
+| typescript | 75 | 53 | 16 | 0 | 0 | 0 | 0 | 77% |
 | solidity | 55 | 23 | 32 | 0 | 0 | 0 | 0 | 42% |
-| relational mutants | 94 | 38 | 49 | 0 | 0 | 0 | 0 | 44% |
+| relational mutants | 94 | 38 | 46 | 0 | 0 | 0 | 0 | 45% |
 | logical mutants | 25 | 20 | 5 | 0 | 0 | 0 | 0 | 80% |
 | arithmetic mutants | 69 | 35 | 31 | 0 | 0 | 0 | 0 | 53% |
 | constant mutants | 153 | 63 | 79 | 0 | 0 | 0 | 0 | 44% |
@@ -29,7 +29,7 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 52.0s / 412 of 412 calls | 49440.0s / 412 of 412 calls |
+| Verifier calls | 48.2s / 412 of 412 calls | 49440.0s / 412 of 412 calls |
 
 Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 105, runtime_safety 29, call_precondition 17, loop_invariant 5.
 
@@ -231,10 +231,8 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - constant `1` → `2` at 99 — `else { if !numeric || value < 2 || value > 5 { Parsed { ok: false, value: 0 } } e …`
   - relational `>` → `>=` at 110 — `else { if !numeric || value < 1 || value >= 5 { Parsed { ok: false, value: 0 } } else { Parse …`
   - constant `0` → `1` at 143 — `… lue < 1 || value > 5 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: value } } }`
-- `TS01-D12` (typescript, `paginate`): 3 of 6
+- `TS01-D12` (typescript, `paginate`): 1 of 6
   - constant `1` → `2` at 36 — `let start = (page - 2) * size;`
-  - relational `>` → `>=` at 95 — `(if end >= n { n } else { end }) - (if start > n { n } else …`
-  - relational `>` → `>=` at 131 — `… (if end > n { n } else { end }) - (if start >= n { n } else { start })`
 - `TS02-D05` (typescript, `clicksPerDay`): 1 of 7
   - constant `1` → `2` at 62 — `… clicks / (if (now - created_at) / 86400 < 1 { 2 } else { (now - created_at) / 86400 })`
 - `TS02-D11` (typescript, `linkStats`): 1 of 1
@@ -244,8 +242,6 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
 - `TS03-D04` (typescript, `parseItem`): 2 of 3
   - constant `0` → `1` at 31 — `if quantity <= 1 { Parsed { ok: false, value: 0 } } else { Parsed …`
   - constant `0` → `1` at 62 — `… if quantity <= 0 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: quantity } }`
-- `TS03-D05` (typescript, `pageFooters`): 1 of 5
-  - relational `<` → `<=` at 101 — `pick(n, (if page * per_page + per_page <= n { page * per_page + per_page } else { n }) - 1)`
 - `TS03-D09` (typescript, `applyDiscount`): 5 of 8
   - relational `>=` → `>` at 29 — `if !(percent > 0 && percent <= 100) { Parsed { ok: false, value: …`
   - constant `0` → `1` at 32 — `if !(percent >= 1 && percent <= 100) { Parsed { ok: false, value: 0 …`
