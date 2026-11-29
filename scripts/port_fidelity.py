@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 import os
 import re
 import resource
@@ -55,6 +56,163 @@ def usable_body(body: object) -> bool:
     return depth == 0
 
 
+_NEGATED_COMPARISON = re.compile(
+    r"!\s*\(\s*([^(){};&|<>!=]+?)\s*(==|!=|>=|<=|>|<)\s*([^(){};&|<>!=]+?)\s*\)")
+_NEGATION_FLIP = {">=": "<", "<=": ">", ">": "<=", "<": ">=", "==": "!=", "!=": "=="}
+
+
+def _canon_negated_comparisons(text: str) -> str:
+    """Rewrite ``!(a >= b)``-style negated comparisons to their positive operator form.
+
+    Only simple operands (no nested boolean operators or comparisons) are rewritten,
+    so the rewrite is a plain logical identity rather than a semantic guess.
+    """
+    def flip(match: re.Match) -> str:
+        return f"{match.group(1).strip()} {_NEGATION_FLIP[match.group(2)]} {match.group(3).strip()}"
+
+    previous = None
+    while previous != text:
+        previous = text
+        text = _NEGATED_COMPARISON.sub(flip, text)
+    return text
+
+
+def _canon_bool_literals(text: str) -> str:
+    """Canonicalize boolean literal comparisons and redundant parens around negated names."""
+    text = re.sub(r"!\s*\(\s*(\w+(?:\.\w+)*)\s*\)", r"!\1", text)
+    text = re.sub(r"\b(\w+(?:\.\w+)*)\s*==\s*true\b", r"\1", text)
+    text = re.sub(r"\b(\w+(?:\.\w+)*)\s*==\s*false\b", r"!\1", text)
+    return text
+
+
+def _inline_simple_lets(text: str) -> str:
+    """Substitute simple ``let name = expr;`` bindings at their use sites.
+
+    Nested bindings are not inlined, and substitution stops at any rebinding of
+    the same name.  In a pure expression language this is equivalence-preserving;
+    it removes the noise of one side introducing a temporary for an expression the
+    other side writes inline.
+    """
+    tokens = re.findall(r"\w+|[^\s]", text)
+    for _ in range(100):
+        inlined = False
+        i = 0
+        while i + 3 < len(tokens):
+            if tokens[i] == "let" and tokens[i + 2] == "=":
+                name = tokens[i + 1]
+                depth = 0
+                expr = []
+                j = i + 3
+                while j < len(tokens):
+                    token = tokens[j]
+                    if token == ";" and depth == 0:
+                        break
+                    depth += (token in ("(", "[", "{")) - (token in (")", "]", "}"))
+                    expr.append(token)
+                    j += 1
+                if (j < len(tokens) and tokens[j] == ";" and expr
+                        and "let" not in expr and ";" not in expr):
+                    rest = tokens[j + 1:]
+                    rebind = next((k for k in range(len(rest) - 1)
+                                   if rest[k] == "let" and rest[k + 1] == name), len(rest))
+                    subst, tail = rest[:rebind], rest[rebind:]
+                    newsubst = []
+                    wrapped = ("(", *expr, ")") if "if" in expr else expr
+                    for k, token in enumerate(subst):
+                        if token == name and (k + 1 >= len(subst) or subst[k + 1] != ":"):
+                            newsubst.extend(wrapped)
+                        else:
+                            newsubst.append(token)
+                    tokens = tokens[:i] + newsubst + tail
+                    inlined = True
+                    break
+            i += 1
+        if not inlined:
+            break
+    return " ".join(tokens)
+
+
+def normalize_body(text: str) -> str:
+    """Equivalence-preserving syntactic normalization for lint comparisons.
+
+    The pipeline only applies rewrites that are logical identities in a pure
+    expression language: let-inlining, negated-comparison positive form, and
+    boolean literal comparison canonicalization.  Anything it cannot rewrite
+    stays as-is, so unprovable differences keep firing findings.
+    """
+    text = _canon_negated_comparisons(text)
+    text = _canon_bool_literals(text)
+    return _inline_simple_lets(text)
+
+
+def _split_connectives(predicate: tuple, connective: str) -> list[tuple]:
+    """Split a token-tuple predicate at top-level ``&&`` or ``||`` connectives."""
+    chunks, start, depth = [], 0, 0
+    i = 0
+    while i < len(predicate):
+        token = predicate[i]
+        if token in ("(", "["):
+            depth += 1
+        elif token in (")", "]"):
+            depth -= 1
+        elif (depth == 0 and token == connective and i + 1 < len(predicate)
+              and predicate[i + 1] == connective):
+            chunks.append(predicate[start:i])
+            start = i + 2
+            i += 1
+        i += 1
+    chunks.append(predicate[start:])
+    return [chunk for chunk in chunks if chunk]
+
+
+def _canon_atom_text(chunk: tuple) -> str:
+    text = " ".join(chunk)
+    while True:
+        stripped = " ".join(_strip_wrapping_parens(text).split())
+        if stripped == text:
+            return text
+        text = stripped
+
+
+def _atomic_predicates(text: str) -> "Counter":
+    """The inventory of atomic guard predicates tested anywhere in the body.
+
+    Compound ``&&``/``||`` predicates are split into their atomic operands so a
+    combined ``if a && b`` and the equivalent nested decomposition compare equal.
+    """
+    tokens = re.findall(r"\w+|[^\s]", text)
+    braces = {}
+    stack = []
+    for i, token in enumerate(tokens):
+        if token == "{":
+            stack.append(i)
+        elif token == "}" and stack:
+            braces[stack.pop()] = i
+    atoms = Counter()
+    for i, token in enumerate(tokens):
+        if token != "if":
+            continue
+        depth = 0
+        start = len(tokens)
+        for j in range(i + 1, len(tokens)):
+            if tokens[j] in ("(", "["):
+                depth += 1
+            elif tokens[j] in (")", "]"):
+                depth -= 1
+            elif tokens[j] in ("{", ";") and depth == 0:
+                start = j
+                break
+        if start not in braces:
+            continue
+        predicate = tuple(tokens[i + 1:start])
+        pieces = [predicate]
+        for connective in ("&", "|"):
+            pieces = [piece for chunk in pieces for piece in _split_connectives(chunk, connective)]
+        for chunk in pieces:
+            atoms[_canon_atom_text(chunk)] += 1
+    return atoms
+
+
 def field_value_paths(body: str, field: str) -> set[tuple]:
     """Collect struct-field expressions with the enclosing if/else predicates."""
     tokens = re.findall(r"\w+|[^\s]", body)
@@ -72,12 +230,37 @@ def field_value_paths(body: str, field: str) -> set[tuple]:
         if i >= end:
             return i
         if tokens[i] == "if":
-            start = next((j for j in range(i + 1, end) if tokens[j] in ("{", ";")), end)
+            depth = 0
+            start = end
+            for j in range(i + 1, end):
+                if tokens[j] in ("(", "["):
+                    depth += 1
+                elif tokens[j] in (")", "]"):
+                    depth -= 1
+                elif tokens[j] in ("{", ";") and depth == 0:
+                    start = j
+                    break
             if start not in braces:
                 return i + 1
             predicate = tuple(tokens[i + 1:start])
             close = braces[start]
-            scan(start + 1, close, (*path, (predicate, True)))
+            positive_path = path
+            # Split positive conjuncts only when the predicate is a pure conjunction:
+            # splitting a mixed ``a && b || c`` shape would equate non-equivalent nestings.
+            depth = 0
+            has_disjunction = False
+            for k, token in enumerate(predicate):
+                if token in ("(", "["):
+                    depth += 1
+                elif token in (")", "]"):
+                    depth -= 1
+                elif (depth == 0 and token == "|" and k + 1 < len(predicate)
+                      and predicate[k + 1] == "|"):
+                    has_disjunction = True
+                    break
+            for conjunct in (_split_connectives(predicate, "&") if not has_disjunction else [predicate]):
+                positive_path = (*positive_path, (conjunct, True))
+            scan(start + 1, close, positive_path)
             after = close + 1
             if after < end and tokens[after] == "else":
                 return branch(after + 1, end, (*path, (predicate, False)))
@@ -163,7 +346,7 @@ def token_pattern(text: str) -> tuple[str, ...]:
 
 
 VARIANTS = ("buggy", "fixed")
-DETECTOR_VERSION = 18
+DETECTOR_VERSION = 19
 
 
 def split_port(text: str, atom: str) -> tuple[str, str, str] | None:
@@ -334,8 +517,8 @@ def lint_findings(case: dict, body: str, variant: str = "buggy") -> list[dict]:
         raise ValueError(f"unknown port variant {variant!r}")
     source = scrub(case["functions"][variant] or "", case["language"])
     _, _, reference_body = split_port(case["ports"][variant], case["atom"])
-    reference = scrub(body_inner(reference_body))
-    port = scrub(body)
+    reference = normalize_body(scrub(body_inner(reference_body)))
+    port = normalize_body(scrub(body))
     findings = []
     silent_repair = _silent_repair(case, body, variant)
     if silent_repair:
@@ -356,11 +539,17 @@ def lint_findings(case: dict, body: str, variant: str = "buggy") -> list[dict]:
         if re.search(native, source) and re.search(modeled, reference) and not re.search(modeled, port)
     )
     if not silent_repair:
+        reference_atoms = _atomic_predicates(reference)
+        port_atoms = _atomic_predicates(port)
         reference_guards = len(re.findall(r"\bif\b", reference))
         port_guards = len(re.findall(r"\bif\b", port))
-        if port_guards > reference_guards:
+        # A guard warning requires both a guard-inventory difference and a matching
+        # cardinality change: restructuring that keeps the same tested conditions
+        # (conjunct/disjunct decomposition, inverted branch order) is not an added
+        # or removed guard even when the inventories differ.
+        if port_atoms - reference_atoms and port_guards > reference_guards:
             findings.append({"kind": "added_guard", "message": "possible added guard"})
-        elif port_guards < reference_guards:
+        elif reference_atoms - port_atoms and port_guards < reference_guards:
             findings.append({"kind": "removed_guard", "message": "possible removed guard"})
     ensures = header_ensures(case["header"]) or ""
     if re.match(r"^\(*\s*result\.ok\s*=>", ensures):
