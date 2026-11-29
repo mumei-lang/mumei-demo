@@ -227,6 +227,40 @@ Public selftest measurements on 2026-11-27 were:
 
 These are warm-cache small-fixture measurements, not a universal SLA. A cold cache, large source tree, language-specific extraction, or optional LLM-backed audit can take longer. The action's own summary is the evidence surface adopters should cite for their repository.
 
+## Scaling to large repositories: the matrix pattern
+
+This section is a practical guide for when a consumer repository outgrows a single audit invocation — most adopters do not need it. The single-file audit lane is sufficient at the scale of this template, the specimens corpus, and the five-repository measurement corpus; do not add matrix complexity before you hit the actual constraint.
+
+The measured constraint: the composite action audits one `--code-file` target per invocation, and LLM-backed audit time is roughly flat per file at about **12 seconds** (measured 2026-11-29: a 51-line fixture took 13.2s and a 1526-line urllib3 file took 11.9s — extraction is batched per file, not per line). With the template's `timeout-minutes: 10`, a single job covers roughly **45-50 files serially**. Heuristic-only (no LLM key) audits are far cheaper at about 1 second per file, but see the TRIAGE guidance: heuristic-only extraction is a near-no-op on real-world files, so the LLM-backed number is the one to plan around.
+
+When a repository exceeds that budget, shard with a matrix so each job stays under the timeout:
+
+```yaml
+audit:
+  strategy:
+    fail-fast: false
+    matrix:
+      shard: [0, 1, 2, 3]
+  steps:
+    - uses: actions/checkout@v4
+    - name: Select shard files
+      id: shard
+      run: |
+        find src -name '*.py' | sort | awk -v n="${{ matrix.shard }}" 'NR % 4 == n' > shard-files.txt
+    # then audit the shard — either point one invocation at a shard directory,
+    # or loop one invocation per file
+```
+
+If a shard loops several invocations in one job, each invocation uploads under the same tool category and they collide (one upload per job per tool/category). Either set a distinct `sarif-category` per invocation, set `upload-sarif: false` on all but one, or prefer directory-target invocations so each shard uploads exactly once.
+
+Design notes that matter for correctness:
+
+- **Upload uniqueness is per job per tool/category.** Because each matrix shard is a separate job, every shard may upload its own SARIF without colliding — no `sarif-category` separation is needed *across shards*. The category input only matters when you run multiple audit invocations inside one job.
+- **Artifact names must differ per shard.** The action's `artifact-name` input is fixed; matrix jobs uploading under the same name race. Pass a shard-suffixed name (for example `mumei-audit-evidence-${{ matrix.shard }}`).
+- **The baseline is a shared checked-in file and does not race** — matrix jobs only read it during audit. Baseline writes happen in a separate adoption step, never in parallel shards.
+- **Use `fail-fast: false`**: one shard's findings must not cancel the others, or you lose per-file triage signal.
+- Verification lanes (`verify-downloaded-evidence`) need a small adaptation: either verify each shard artifact in a matrix mirroring the audit, or add a merge step that downloads all shard artifacts. Neither is implemented in this template — treat that as consumer-side design work when you adopt the pattern.
+
 ## Advanced evidence-pack reference
 
 This repository carries a working migration/proof evidence-pack implementation in [`scenarios/ci_evidence_pack`](../scenarios/ci_evidence_pack/README.md) and validates it with [`.github/workflows/audit-evidence-pack.yml`](../.github/workflows/audit-evidence-pack.yml). Its copyable workflow is [`scenarios/ci_evidence_pack/reference/workflows/mumei-audit.yml`](../scenarios/ci_evidence_pack/reference/workflows/mumei-audit.yml).
