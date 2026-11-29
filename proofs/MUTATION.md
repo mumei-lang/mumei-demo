@@ -8,15 +8,15 @@ Verifier: mumei 0.7.1 at `f3f472169412`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all** | 345 | 164 | 157 | 0 | 0 | 0 | 0 | 51% |
+| **all** | 345 | 164 | 153 | 0 | 0 | 0 | 0 | 52% |
 
-24 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
-| python | 91 | 33 | 56 | 0 | 0 | 0 | 0 | 37% |
+28 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
+| python | 91 | 33 | 55 | 0 | 0 | 0 | 0 | 38% |
 | go | 60 | 27 | 18 | 0 | 0 | 0 | 0 | 60% |
 | rust | 64 | 26 | 34 | 0 | 0 | 0 | 0 | 43% |
-| typescript | 75 | 54 | 18 | 0 | 0 | 0 | 0 | 75% |
+| typescript | 75 | 54 | 15 | 0 | 0 | 0 | 0 | 78% |
 | solidity | 55 | 24 | 31 | 0 | 0 | 0 | 0 | 44% |
-| relational mutants | 94 | 38 | 47 | 0 | 0 | 0 | 0 | 45% |
+| relational mutants | 94 | 38 | 43 | 0 | 0 | 0 | 0 | 47% |
 | logical mutants | 25 | 21 | 4 | 0 | 0 | 0 | 0 | 84% |
 | arithmetic mutants | 72 | 37 | 32 | 0 | 0 | 0 | 0 | 54% |
 | constant mutants | 154 | 68 | 74 | 0 | 0 | 0 | 0 | 48% |
@@ -29,7 +29,7 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 127.4s / 416 of 416 calls | 49920.0s / 416 of 416 calls |
+| Verifier calls | 123.8s / 416 of 416 calls | 49920.0s / 416 of 416 calls |
 
 Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 112, runtime_safety 28, call_precondition 17, loop_invariant 7.
 
@@ -69,8 +69,6 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - constant `0` → `1` at 59 — `… if value <= 0 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: value } }`
 - `PY02-D04` (python, `parse_row`): 1 of 4
   - constant `0` → `1` at 54 — `if n < 4 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: row[3] } }`
-- `PY02-D05` (python, `overtime_minutes`): 1 of 9
-  - relational `>` → `>=` at 282 — `extra = extra + (if daily[i] >= threshold { daily[i] - threshold } else { 0 });`
 - `PY02-D08` (python, `parse_duration`): 10 of 13
   - relational `<` → `<=` at 25 — `if hours <= 0 || minutes < 0 { Parsed { ok: false, value: 0 } …`
   - constant `0` → `1` at 27 — `if hours < 1 || minutes < 0 { Parsed { ok: false, value: 0 } } …`
@@ -224,10 +222,8 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - constant `1` → `2` at 99 — `else { if !numeric || value < 2 || value > 5 { Parsed { ok: false, value: 0 } } e …`
   - relational `>` → `>=` at 110 — `else { if !numeric || value < 1 || value >= 5 { Parsed { ok: false, value: 0 } } else { Parse …`
   - constant `0` → `1` at 143 — `… lue < 1 || value > 5 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: value } } }`
-- `TS01-D12` (typescript, `paginate`): 3 of 6
+- `TS01-D12` (typescript, `paginate`): 1 of 6
   - constant `1` → `2` at 36 — `let start = (page - 2) * size;`
-  - relational `>` → `>=` at 95 — `(if end >= n { n } else { end }) - (if start > n { n } else …`
-  - relational `>` → `>=` at 131 — `… (if end > n { n } else { end }) - (if start >= n { n } else { start })`
 - `TS02-D05` (typescript, `clicksPerDay`): 1 of 7
   - constant `1` → `2` at 62 — `… clicks / (if (now - created_at) / 86400 < 1 { 2 } else { (now - created_at) / 86400 })`
 - `TS02-D11` (typescript, `linkStats`): 1 of 1
@@ -237,8 +233,6 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
 - `TS03-D04` (typescript, `parseItem`): 2 of 3
   - constant `0` → `1` at 31 — `if quantity <= 1 { Parsed { ok: false, value: 0 } } else { Parsed …`
   - constant `0` → `1` at 62 — `… if quantity <= 0 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: quantity } }`
-- `TS03-D05` (typescript, `pageFooters`): 1 of 5
-  - relational `<` → `<=` at 101 — `pick(n, (if page * per_page + per_page <= n { page * per_page + per_page } else { n }) - 1)`
 - `TS03-D09` (typescript, `applyDiscount`): 5 of 8
   - relational `>=` → `>` at 29 — `if !(percent > 0 && percent <= 100) { Parsed { ok: false, value: …`
   - constant `0` → `1` at 32 — `if !(percent >= 1 && percent <= 100) { Parsed { ok: false, value: 0 …`
