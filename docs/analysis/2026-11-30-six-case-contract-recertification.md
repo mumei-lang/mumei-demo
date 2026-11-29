@@ -111,5 +111,6 @@ The committed artifact predates the current probe generator; see [loop-equivalen
 - **Recorded LLM outputs re-checked against the new verifier.**
   - Changed cases: the stale rows changed verdict. `llm-contract` PY01-D08 and PY02-D05 fixed became inconclusive; `mumei-llm` PY01-D08 became inconclusive and PY02-D05 fixed became refuted. These outputs were generated for the old contracts and are superseded by re-sampling.
   - Unchanged cases: one row changed. SOL03-D07 `mumei-llm` buggy, run 2, became inconclusive because a loop has no `decreases`. This is a verifier-version difference, not a solver `unknown`.
+- **The README and RESULTS LLM-arm summaries include those stale re-checks.** Two `mumei + LLM` figures move because of them: `mumei + LLM` drops from 59 to 57 of 71 and its false positives rise from 0 to 1 (PY02-D05 fixed refuted); `mumei + LLM contract` drops from 58 to 56. Re-sampling the 6 changed cases will replace these figures, so they are not a measurement of the new contracts.
 - **Verifier changed for every arm.** All arms move to `f3f4721`. The Mumei arm shows no verdict drift.
 - **The equivalence probe is conservative.** The 28 exclusions are a lower bound on true equivalents; for example, the two PY01-D08 `substr` mutants are equivalent but remain in the denominator.
