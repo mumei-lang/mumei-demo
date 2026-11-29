@@ -14,6 +14,8 @@ What blocks them is the demo's port/replay infrastructure and the re-certificati
 
 ## 1. PY02-D05 — sum equality through a ghost prefix-sum array
 
+**Postscript (2026-11-30, added during review):** this section is superseded. [mumei #1566](https://github.com/mumei-lang/mumei/pull/1566) (merged after this analysis was written) added native bounded `sum`/`count` spec builtins, and [mumei-demo #398](https://github.com/mumei-lang/mumei-demo/pull/398) already measured the strengthened `ensures: result == sum(k, 0, n, …)` contract on PY02-D05 — no ghost parameter, no signature change, and none of the infrastructure blockers below apply to that path. The ghost prefix-sum construction remains correct as a pre-#1566 technique but should not be adopted.
+
 Mumei has no fold/sum operator in specs. Its documented relational alternative, an atom call in `ensures`,
 gives each call a fresh symbol constrained only by the callee's `ensures`. A recursive sum helper therefore
 does not give a usable equation. What does work is a **ghost prefix-sum parameter** described by a bounded
@@ -54,6 +56,8 @@ inside `forall` panics the verifier: Z3 warns `'if' cannot be used in patterns`,
 worth filing separately: it should fail closed with a diagnostic, not panic.
 
 **What blocks adoption here**
+
+**Postscript (2026-11-30, added during review):** the `if`-inside-`forall` panic described above does **not** reproduce on current develop (`f3f4721`, post-[#1559](https://github.com/mumei-lang/mumei/pull/1559)/[#1566](https://github.com/mumei-lang/mumei/pull/1566)) — the same probe verifies with `success`. The panic appears to have been fixed incidentally; do not file upstream without first re-checking on the `ac90609` binary this analysis used, and if it is confirmed fixed, no issue is needed.
 
 - **The signature changes** (`acc: [i64]`), so the port no longer matches the native signature one-to-one.
   - Every native replay driver input needs a derived `acc`.
