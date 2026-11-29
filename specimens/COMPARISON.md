@@ -10,13 +10,13 @@ Every row is scored against the same 171 defects in `DEFECTS.json`. The evidence
 
 Model for both LLM rows: `openai/gpt-6-luna`.
 
-Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `e9cae9a`; mumei commits: mumei + LLM `36eb534`, mumei only `253fd9e`.
+Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `b99d09c`; mumei commits: mumei + LLM `36eb534`, mumei only `024f269`.
 
 ## Totals
 
 | | Detected | Detected or flagged | Precision | False alarms on fixed code | Cost per pass | Time per pass |
 |---|---:|---:|---:|---:|---:|---:|
-| mumei only | 37 (22%) | 50 (29%) | 93% | 0 | $0.00 | 116 s wall |
+| mumei only | 37 (22%) | 50 (29%) | 93% | 0 | $0.00 | 3 min wall |
 | mumei + LLM | 12 (7%) | 65 (38%) | 10%–87% | 211 | $0.22 | 54 min wall |
 | LLM only (3 runs, median) | 105 (61%), range 105–106 | 137 (80%), range 136–139 | 63%–100% | 76, range 68–79 | $0.06 | 22 min model time |
 

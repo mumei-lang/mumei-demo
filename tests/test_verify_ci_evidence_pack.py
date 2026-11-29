@@ -572,3 +572,63 @@ def test_pack_root_symlink_is_operational_failure(tmp_path: Path) -> None:
 
     with pytest.raises(verifier.EvidencePackVerificationError, match="root must not be a symlink"):
         verifier.verify_evidence_pack(link)
+
+
+def _honest_execution_log(root: Path) -> list[dict]:
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.check_execution_chain import GENESIS, SCHEMA, entry_digest
+
+    records, prev = [], GENESIS
+    for index in range(2):
+        record = {
+            "schema": SCHEMA,
+            "prev_chain_digest": prev,
+            "input_digest": hashlib.sha256(f"in-{index}".encode()).hexdigest(),
+            "verdict_digest": hashlib.sha256(f"v-{index}".encode()).hexdigest(),
+            "verifier_build": "mumei 0.7.1+policy47",
+            "declared_at": f"2026-11-30T00:00:0{index}Z",
+        }
+        record["chain_digest"] = entry_digest(record)
+        records.append(record)
+        prev = record["chain_digest"]
+    (root / "execution-log.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+    return records
+
+
+def test_pack_with_honest_execution_log_passes_and_reports_chain(tmp_path: Path) -> None:
+    root = write_valid_pack(tmp_path / "downloaded-pack")
+    records = _honest_execution_log(root)
+
+    report = verifier.verify_evidence_pack(root)
+
+    assert report["execution_chain"] == {"records": 2, "chain_head": records[-1]["chain_digest"]}
+
+
+def test_pack_without_execution_log_reports_no_chain(tmp_path: Path) -> None:
+    root = write_valid_pack(tmp_path / "downloaded-pack")
+
+    report = verifier.verify_evidence_pack(root)
+
+    assert report["execution_chain"] is None
+
+
+def test_pack_with_tampered_execution_log_is_rejected(tmp_path: Path) -> None:
+    root = write_valid_pack(tmp_path / "downloaded-pack")
+    records = _honest_execution_log(root)
+    records[0]["verifier_build"] = "mumei 0.0.0 forged"
+    (root / "execution-log.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+
+    with pytest.raises(verifier.EvidencePackVerificationError, match="execution chain inconsistent"):
+        verifier.verify_evidence_pack(root)
+
+
+def test_pack_with_truncated_execution_log_linkage_is_rejected(tmp_path: Path) -> None:
+    root = write_valid_pack(tmp_path / "downloaded-pack")
+    records = _honest_execution_log(root)
+    (root / "execution-log.jsonl").write_text(json.dumps(records[1]) + "\n", encoding="utf-8")
+
+    with pytest.raises(verifier.EvidencePackVerificationError, match="execution chain inconsistent"):
+        verifier.verify_evidence_pack(root)

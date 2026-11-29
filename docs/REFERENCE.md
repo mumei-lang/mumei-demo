@@ -135,6 +135,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_machine_tv_bench.py` | 5 | Measure native-object acceptance on the paired source-contract benchmark ports. |
 | `scripts/compare_machine_tv_runs.py` | 1 | Compare two machine-TV benchmark reports by case, variant, stage, and diagnostic. |
 | `scripts/check_machine_tv_stability.py` | 4 | Run a focused machine-TV benchmark matrix twice and compare repeat stability. |
+| `scripts/check_execution_chain.py` | 3 | Verify a mumei execution log against the upstream Phase A chain format. |
 | `scripts/run_native_replay.py` | 4 | Replay concrete inputs on the native code and on the .mm ports of the contract benchmark. |
 | `scripts/run_boundary_replay.py` | 6 | Check whether strengthened contracts admit native fixed results at boundary inputs. |
 | `scripts/run_port_divergence.py` | 4 | Replay reference counterexamples on the bench's accepted buggy LLM ports. |
@@ -305,6 +306,17 @@ Run a focused machine-TV benchmark matrix twice and compare repeat stability.
 | `--output-dir` | `<OUTPUT_DIR>` | no | `reports/machine-tv-stability` | repeat report, diff, and summary output directory |
 | `--jobs` | `<JOBS>` | no | `4` | cases run in parallel |
 | `--timeout` | `<TIMEOUT>` | no | `120` | per-command timeout in seconds |
+
+### `scripts/check_execution_chain.py`
+
+Verify a mumei execution log against the upstream Phase A chain format.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `chain` | `<CHAIN>` | yes | — | execution chain log (JSONL) |
+| `--expect-head` | `<EXPECT_HEAD>` | no | — | head chain digest the distribution claims; verified against the recomputed fold |
+| `--input` | `<INPUT>` | no | `` | input source file whose sha256 must appear as some entry's input_digest (repeatable) |
+| `--json` | — | no | `false` | machine-readable verdict |
 
 ### `scripts/run_native_replay.py`
 

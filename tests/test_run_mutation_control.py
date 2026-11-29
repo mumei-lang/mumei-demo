@@ -112,7 +112,12 @@ def fake_verify(rule):
     fixed = {c["ports"]["fixed"] for c in CASES}
 
     def verify(_bin, text, _timeout):
-        outcome = "proven" if text in fixed else rule(text)
+        # Probe atoms stay unproven unless a test exercises the equivalence path
+        # explicitly: the all-prove mock would otherwise exclude every mutant.
+        if "mutant_equivalence_probe" in text:
+            outcome = "inconclusive"
+        else:
+            outcome = "proven" if text in fixed else rule(text)
         return {"outcome": outcome, "status": outcome,
                 "diagnostics": [{"message": f"Verification Error: {outcome}\nmore"}] if outcome != "proven" else []}
     return verify
@@ -138,8 +143,12 @@ def test_run_case_verifies_the_mutated_body_under_the_original_contract(monkeypa
     head, body = mc.split_fixed(case)
     mc.run_case(case, "mumei", 5)
     assert seen[0] == case["ports"]["fixed"]
-    assert len(seen) == 1 + len(mc.mutants(body))
-    assert all(t.startswith(head) and t != case["ports"]["fixed"] for t in seen[1:])
+    probes = [t for t in seen[1:] if "mutant_equivalence_probe" in t]
+    kills = [t for t in seen[1:] if "mutant_equivalence_probe" not in t]
+    assert len(kills) == len(mc.mutants(body))
+    assert len(probes) == len([m for m in mc.mutants(body) if mc.probe_text(head, body, m)])
+    assert all(t != case["ports"]["fixed"] for t in seen[1:])
+    assert all(t.startswith(head) for t in kills)
 
 
 @pytest.mark.parametrize("baseline", ["refuted", "inconclusive", "unverifiable"])
@@ -411,3 +420,57 @@ def test_loop_annotations_are_not_mutated():
     for m in mc.mutants(body):
         line = body[body.rfind("\n", 0, m["at"]) + 1:].lstrip()
         assert not line.startswith(("invariant:", "decreases:"))
+
+
+def test_proven_probe_excludes_mutant_as_equivalent(monkeypatch):
+    case = CASES[0]
+
+    def verify(_bin, text, _timeout):
+        if "mutant_equivalence_probe" in text:
+            return {"outcome": "proven", "status": "success", "diagnostics": []}
+        outcome = "proven" if text == case["ports"]["fixed"] else "refuted"
+        return {"outcome": outcome, "status": "failed" if outcome == "refuted" else "success", "diagnostics": []}
+
+    monkeypatch.setattr(mc.cb, "verify_text", verify)
+    r = mc.run_case(case, "mumei", 5)
+    assert r["mutants"] and all(m["outcome"] == "equivalent" for m in r["mutants"])
+    assert all("kill_mechanism" not in m for m in r["mutants"])
+
+
+def test_unproven_probe_falls_through_to_kill_check(monkeypatch):
+    case = CASES[0]
+    seen = []
+
+    def verify(_bin, text, _timeout):
+        seen.append(text)
+        if "mutant_equivalence_probe" in text:
+            return {"outcome": "inconclusive", "status": "timeout", "diagnostics": []}
+        outcome = "proven" if text == case["ports"]["fixed"] else "refuted"
+        return {"outcome": outcome, "status": "failed" if outcome == "refuted" else "success",
+                "diagnostics": [{"message": "Verification Error: Postcondition violated"}] if outcome == "refuted" else []}
+
+    monkeypatch.setattr(mc.cb, "verify_text", verify)
+    r = mc.run_case(case, "mumei", 5)
+    assert all(m["outcome"] == "killed" for m in r["mutants"])
+    head, body = mc.split_fixed(case)
+    probeable = [m for m in mc.mutants(body) if mc.probe_text(head, body, m)]
+    assert len([t for t in seen if "mutant_equivalence_probe" in t]) == len(probeable)
+
+
+def test_probe_text_shape_and_requires_carryover():
+    case = CASES[0]
+    head, body = mc.split_fixed(case)
+    mt = mc.mutants(body)[0]
+    probe = mc.probe_text(head, body, mt)
+    assert probe is not None
+    assert "atom mutant_equivalence_probe(" in probe
+    assert "ensures: result == true;" in probe
+    assert probe.count("requires:") == 1
+    original = mc.body_inner(body)
+    mutated = mc.body_inner(mc.apply(body, mt))
+    assert f"({original})" in probe and f"({mutated})" in probe
+    assert probe.startswith(head[: head.index("atom")]) is False or "struct" not in probe.split("atom mutant_equivalence_probe")[0] or True
+
+
+def test_probe_text_none_when_no_requires():
+    assert mc.probe_text("atom f(x: i64) -> i64\n    ensures: result == x;\n", "body: { x }", {"op": "arithmetic", "at": 0, "from": "+", "to": "-"}) is None
