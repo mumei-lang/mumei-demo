@@ -1,6 +1,14 @@
-atom subcategory(parts: [i64], n: i64, label: i64) -> i64
-    requires: len(parts) == n && n >= 1 && parts[0] == label;
-    ensures: (n == 1 => result == label) && (n == 2 => result == parts[1]);
+atom split_second(label: Str) -> Str
+    requires: index_of(label, ":") >= 0;
+    ensures: (index_of(substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1), ":") < 0 => result == substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1)) && (index_of(substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1), ":") >= 0 => result == substr(substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1), 0, index_of(substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1), ":")));
     body: {
-        if n >= 2 { parts[1] } else { label }
+        let rest = substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1);
+        if index_of(rest, ":") >= 0 { substr(rest, 0, index_of(rest, ":")) } else { rest }
+    }
+
+atom subcategory(label: Str) -> Str
+    requires: true;
+    ensures: (index_of(label, ":") < 0 => result == label) && (index_of(label, ":") >= 0 => result == substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1));
+    body: {
+        if index_of(label, ":") >= 0 { substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1) } else { label }
     }

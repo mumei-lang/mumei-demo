@@ -1,14 +1,14 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T12:35:57Z",
-  "mumei_version": "0.6.23",
+  "timestamp": "2026-11-29T20:37:07Z",
+  "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
     {
-      "name": "subcategory",
+      "name": "split_second",
       "z3_check_result": "unsat",
-      "content_hash": "0ba06d69fc9db5ce24535a85dc4307970f0527020cbf8148f48ef33b4e27a7b9",
+      "content_hash": "cb55270b4422bc3d0fe9c16b5df9f3a90525fd3b890b2845450fa2cc219dcdb4",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,7 +17,7 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "34b8f26574258cd54772579f26a8ca976c6bbd3fc915d18c7c7da0ff2a6aa6d5",
+        "traceability_hash": "01e1a1e62d1292988f8642a66155817b09414591028c8086369339bc7fb80fcb",
         "traceability_coverage": 0.75,
         "checked_requires": true,
         "checked_ensures": 2,
@@ -25,25 +25,25 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "71fd531a9707d8b57008fe32bdd166f22ab3f69829805864009d3b45d9b1f7c6",
+      "proof_hash": "dd70e2753a99e739d04ac75bc422cbb90ccd394473ba81202b329b567d27522a",
       "dependencies": [
-        "len"
+        "index_of",
+        "len",
+        "substr"
       ],
       "dependency_hashes": {},
       "effects": [],
-      "requires": "len(parts) == n && n >= 1 && parts[0] == label",
-      "ensures": "(n == 1 => result == label) &&(n == 2 => result == parts[1])",
+      "requires": "index_of(label, \":\") >= 0",
+      "ensures": "(index_of(substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1), \":\") < 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1)) &&(index_of(substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1), \":\") >= 0 => result == substr(substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1), 0, index_of(substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1), \":\")))",
       "forall_constraints": [],
-      "body_expr": "{ if n >= 2 { parts[1] } else { label } }",
-      "body_summary": "{ if n >= 2 { parts[1] } else { label } }",
+      "body_expr": "{ let rest = substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1); if index_of(rest, \":\") >= 0 { substr(rest, 0, index_of(rest, \":\")) } else { rest } }",
+      "body_summary": "{ let rest = substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1); if index_of(rest, \":\") >= 0 { substr(rest, 0, index_of(rest, \":\")) } else { rest } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
       "binder_mapping": {
         "label": "label",
-        "n": "n",
-        "parts": "parts",
         "result": "result"
       },
       "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
@@ -51,35 +51,21 @@
         "sort": "contract_obligation",
         "binders": [
           {
-            "mumei_name": "parts",
-            "lean_name": "parts",
-            "mumei_type": "[i64]",
-            "lean_type": "List Int",
-            "role": "param"
-          },
-          {
-            "mumei_name": "n",
-            "lean_name": "n",
-            "mumei_type": "i64",
-            "lean_type": "Int",
-            "role": "param"
-          },
-          {
             "mumei_name": "label",
             "lean_name": "label",
-            "mumei_type": "i64",
-            "lean_type": "Int",
+            "mumei_type": "Str",
+            "lean_type": "String",
             "role": "param"
           },
           {
             "mumei_name": "result",
             "lean_name": "result",
-            "mumei_type": "i64",
-            "lean_type": "Int",
+            "mumei_type": "Str",
+            "lean_type": "String",
             "role": "result"
           }
         ],
-        "theorem_goal": "(len(parts) == n && n >= 1 && parts[0] == label) -> ((n == 1 => result == label) &&(n == 2 => result == parts[1]))",
+        "theorem_goal": "(index_of(label, \":\") >= 0) -> ((index_of(substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1), \":\") < 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1)) &&(index_of(substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1), \":\") >= 0 => result == substr(substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1), 0, index_of(substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1), \":\"))))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -97,16 +83,103 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "accf99a1412f7847215fea42bbde81aeda78de542203b8ca06c88c73164bff6f",
+        "cache_key": "485b0cd363082b20e367c31148380d73a0618855d6877f044759b0b129d0b593",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T12:35:57Z"
+        "process_end_time": "2026-11-29T20:37:07Z"
+      }
+    },
+    {
+      "name": "subcategory",
+      "z3_check_result": "unsat",
+      "content_hash": "2ce075d8d098006d01113f4ba3fe2fc3c6b8a6addd105e573e8283af7e662b9a",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "fixed.mm"
+        },
+        "traceability_hash": "7a880e2bc8d251ea4e8eba31a6815c5c56ae1e42a375185fb6f864f80d72191e",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "f9e64d14f993b4ff4841c0d3570c24a41d24b17bd05dd56eb543e1823aa9bd2d",
+      "dependencies": [
+        "index_of",
+        "len",
+        "substr"
+      ],
+      "dependency_hashes": {},
+      "effects": [],
+      "requires": "true",
+      "ensures": "(index_of(label, \":\") < 0 => result == label) &&(index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1))",
+      "forall_constraints": [],
+      "body_expr": "{ if index_of(label, \":\") >= 0 { substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1) } else { label } }",
+      "body_summary": "{ if index_of(label, \":\") >= 0 { substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1) } else { label } }",
+      "z3_result_class": "unsat",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "label": "label",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "label",
+            "lean_name": "label",
+            "mumei_type": "Str",
+            "lean_type": "String",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "Str",
+            "lean_type": "String",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> ((index_of(label, \":\") < 0 => result == label) &&(index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1)))",
+        "provenance_span": {
+          "file": "fixed.mm",
+          "line": 9,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "cb26dd1ae070184729afaeedd18106efe31520ec16f9c5658f1d17efaa747f26",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-11-29T20:37:07Z"
       }
     }
   ],
-  "certificate_hash": "e9fbfd0570e0ae3ec085996dd258f26ee7da7bbe57d4e610a110ea685f299bab",
+  "certificate_hash": "24e85dffbea4d959c1817d72b02cd40d4ffd6fb02d8d965a14d9fc5aed5552e6",
   "all_verified": true
 }

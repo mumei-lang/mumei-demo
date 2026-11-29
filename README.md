@@ -71,16 +71,18 @@ This benchmark checks whether one written contract separates each buggy function
 
 <!-- contract-bench:start -->
 
-Evidence snapshot: recorded 2026-11-29; verifier for mumei-checked rows `mumei 0.6.23` (`663efd3`).
+Evidence snapshot: recorded 2026-11-29; verifier for mumei-checked rows `mumei 0.7.1` (`f3f4721`).
+
+The LLM arms of `GO01-D07`, `PY01-D08`, `PY02-D05`, `RS01-D02`, `SOL02-D11`, `TS01-D07` were not re-sampled. Reason: No valid API key was available (HTTP 401) after the 2026-11-30 six-case contract change; no substitute model was used. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
 
 | Arm | Model | Both right | False acceptance | False positive | Cost |
 |---|---|---:|---:|---:|---:|
 | mumei (reference ports) | — | 71 / 71 | 0 | 0 | — |
 | LLM only (judges the source) | openai/gpt-6-luna | 66 (65–66) / 71 | 0 (0–1) | 5 (4–6) | $0.11 |
-| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 59 (58–60) / 71 | 0 | 0 | $0.15 |
-| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 58 (58–59) / 71 | 2 (1–3) | 9 (9–10) | $0.06 |
+| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 57 (56–57) / 71 | 0 | 1 | $0.15 |
+| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 56 (56–57) / 71 | 2 (1–3) | 9 (9–10) | $0.06 |
 
-Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 12 (12–13) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
+Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 12 (11–13) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
 
 The reference row uses hand-written ports, so it is a contract-expression check rather than a detection result. Full outcome taxonomy, per-language results and caveats: [proofs/RESULTS.md](proofs/RESULTS.md).
 

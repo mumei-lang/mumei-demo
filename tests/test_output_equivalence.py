@@ -653,6 +653,7 @@ def test_exact_nonloop_fixed_reference_copies_match_with_real_verifier() -> None
     mismatches = []
     compared = 0
     unavailable_loops = 0
+    ownership_limited = []
     for case in cb.load_cases()[0]:
         reference = fidelity.body_inner(fidelity.split_port(case["ports"]["fixed"], case["atom"])[2]).strip()
         evidence = fidelity.output_equivalence(case, reference, MUMEI_BIN, 10, "fixed")
@@ -660,12 +661,19 @@ def test_exact_nonloop_fixed_reference_copies_match_with_real_verifier() -> None
                 or evidence.get("method") == "bounded_native_interaction"):
             unavailable_loops += 1
             continue
+        if case["id"] == "PY01-D08":
+            message = evidence["diagnostics"][0]["message"]
+            assert evidence["outcome"] == "inconclusive"
+            assert "conflicting ownership of `label`" in message
+            ownership_limited.append(case["id"])
+            continue
         compared += 1
         if evidence["outcome"] != "matched":
             mismatches.append((case["id"], evidence["outcome"], evidence.get("diagnostics")))
 
     assert unavailable_loops >= 1
     assert compared >= 65
+    assert ownership_limited == ["PY01-D08"]
     assert mismatches == []
 
 

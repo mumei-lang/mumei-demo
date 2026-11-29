@@ -3,6 +3,6 @@
   "file": "timesheet.py",
   "function": "overtime_minutes",
   "requirement": "Overtime is the sum of minutes beyond the threshold over every day of the period, including the first.",
-  "notes": "Checked through the first day's contribution and non-negativity; the loop invariant is a proof hint, not part of the contract.",
+  "notes": "The contract is the exact bounded sum of positive minutes above the threshold across all n days. The invariant relates the accumulator to the processed prefix. A minute equal to the threshold contributes zero.",
   "atom": "overtime_minutes"
 }

@@ -1,14 +1,14 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-05T15:37:50Z",
-  "mumei_version": "0.6.23",
+  "timestamp": "2026-11-29T20:37:30Z",
+  "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
     {
       "name": "overtime_minutes",
       "z3_check_result": "unsat",
-      "content_hash": "f8143eff66f0f3781a49d5b886215754c1c4ab17a27d71f8f1e49e34c0630474",
+      "content_hash": "d125e66c582f0ec938d39a450747e4b60228c96583a78e35fde8997e48cae402",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,7 +17,7 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "21d77a2787d025913b3ba9d3c99902dc79ec914bb9b16900762099b9380b4967",
+        "traceability_hash": "56c82560f758cb43d9239b6b44389e2b246c7fa5291b92acab114b684ac18229",
         "traceability_coverage": 0.75,
         "checked_requires": true,
         "checked_ensures": 2,
@@ -25,21 +25,24 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "74ac83ef96645c09faf255495d4abcc3216b5368e9ace1e755068e3fd2d83d4e",
+      "proof_hash": "fa7923bc761119e5c879517f8a7299a3f3df1e44ba909da03e6eb1d4b2c05ffa",
       "dependencies": [
-        "len"
+        "len",
+        "sum"
       ],
       "dependency_hashes": {},
       "effects": [],
       "requires": "len(daily) == n && n >= 1",
-      "ensures": "result >= 0 &&(daily[0] > threshold => result >= daily[0] - threshold)",
+      "ensures": "result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold} else { 0})",
       "forall_constraints": [],
-      "body_expr": "{ let extra = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && extra >= 0 &&((i >= 1 && daily[0] > threshold) => extra >= daily[0] - threshold) decreases: n - i { extra = extra +(if daily[i] > threshold { daily[i] - threshold } else { 0 }); i = i + 1; }; extra }",
-      "body_summary": "{ let extra = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && extra >= 0 &&((i >= 1 && daily[0] > threshold) => extra >= daily[0] - threshold) decreases: n - i { extra = extra +(if daily[i] > threshold { daily[i] - threshold } else { 0 }); i = i + 1; }; extra }",
+      "body_expr": "{ let extra = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && extra >= 0 && extra == sum(k, 0, i, if daily[k] > threshold { daily[k] - threshold } else { 0 }) decreases: n - i { extra = extra +(if daily[i] > threshold { daily[i] - threshold } else { 0 }); i = i + 1; }; extra }",
+      "body_summary": "{ let extra = 0; let i = 0; while i < n invariant: i >= 0 && i <= n && extra >= 0 && extra == sum(k, 0, i, if daily[k] > threshold { daily[k] - threshold } else { 0 }) decreases: n - i { extra = extra +(if daily[i] > threshold { daily[i] - threshold } else { 0 }); i = i + 1; }; extra }",
       "z3_result_class": "unsat",
-      "logic_fragment_tag": "temporal_state",
+      "escalation_reason": "nonlinear_arithmetic",
+      "logic_fragment_tag": "array_access",
       "logic_fragment_tags": [
-        "recursive_invariant"
+        "recursive_invariant",
+        "array_without_bounds"
       ],
       "translator_version": "mumei-lean-translator-ir-v2",
       "binder_mapping": {
@@ -81,7 +84,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(len(daily) == n && n >= 1) -> (result >= 0 &&(daily[0] > threshold => result >= daily[0] - threshold))",
+        "theorem_goal": "(len(daily) == n && n >= 1) -> (result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold} else { 0}))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -89,27 +92,35 @@
           "len": 4
         },
         "lowering_rules": [
+          "array_bounds_bridge",
           "contract_lowering",
           "loop_invariant_recursion",
           "type_system_mapping"
         ],
-        "semantic_gap_notes": [],
-        "proof_trace_hints": [],
-        "requires_bridge_lemmas": []
+        "semantic_gap_notes": [
+          "array_bounds_bridge: Mumei requires explicit bounds checking, Lean 4 guarded List access requires bounds evidence."
+        ],
+        "proof_trace_hints": [
+          "preserve i < arr.length evidence before guarded List access"
+        ],
+        "requires_bridge_lemmas": [
+          "mumei_array_bounds_bridge",
+          "mumei_array_get_bridge"
+        ]
       },
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "8279babd8e7bf108eac22fa8da10590ed09978dc7b5b50d632267941cee09d30",
+        "cache_key": "d9095ff62135d8ec359eb650d8e7350ecebd2ac4559c373ad47608ce0e1f20c8",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-05T15:37:50Z"
+        "process_end_time": "2026-11-29T20:37:35Z"
       }
     }
   ],
-  "certificate_hash": "f53ab083386426ceeadebfbeaeab2ece744c3c3efff894f2b0b396564542a995",
+  "certificate_hash": "2bec27d77ea1fff8cabf2188924ced18f46e3f600cbe55dbe9d260c1c28cf437",
   "all_verified": true
 }

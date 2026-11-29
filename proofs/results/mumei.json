@@ -2,14 +2,14 @@
   "arm": "mumei",
   "model": null,
   "prompt_hash": null,
-  "recorded_at": "2026-11-29T12:36:01+00:00",
+  "recorded_at": "2026-11-29T20:39:24+00:00",
   "verifier": {
-    "version": "mumei 0.6.23",
-    "commit": "663efd3ac046c725f0ef3bf4eef30786898d8712",
+    "version": "mumei 0.7.1",
+    "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
     "dirty": false
   },
   "lean_bridge": {
-    "commit": "5005d367b696c12e35094e71e8d7a1b5f02e1834",
+    "commit": "295a25c9f194352d9ba1ce7d23eebb013eb57fb8",
     "dirty": false
   },
   "runs": [
@@ -31,16 +31,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.058,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "ff593e2ef17718a6d2edcfde9b07d68388ca37f6a39fb8f8e6953402bba57084",
+            "sha256": "49db44cae4399282c451deef7fe2463cf3112a4128ee43e8a586982f564376fd",
             "port_sha256": "a0d91eacbeef957a11c747c0158ca2fab9f076cac636531678b269cbb3c08ec8",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -49,9 +48,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.045,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "restockHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'restockHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.031,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO01-D03",
@@ -70,16 +88,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "4ee33e0a22bea20dee6b0ed2ac800ed3254cc0b06d973347f1702dff5cfdc1e1",
+            "sha256": "45f70cf065d3ab1a7362f270334c82e0294a44d8574d626ab547d2166e976404",
             "port_sha256": "1405a75fe046bb9f9aa01c5c71f679aaa422214c1bc3e29a542f30f84424afc8",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -88,9 +105,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "releaseHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'releaseHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO01-D04",
@@ -109,16 +145,15 @@
               "code": "failed",
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
-          ]
+          ],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "3e3bc3f5a01e8002924ce78d03716d9fb1b80dad265f99a04a20af80065355af",
+            "sha256": "0f6d78612dedda495b18d323952504c22921beb4e3bc943690c7f36cd3589c84",
             "port_sha256": "e808bf927abbfecd3587689c64adbd8de5f61324e6377780e854e6d69a585718",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -127,9 +162,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "itemHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'itemHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO01-D05",
@@ -148,16 +202,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.049,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "2cdb274cc87e8c77379b43a03eaa1799915d2148d41f1d6fb5e018b514fea3af",
+            "sha256": "1d9ca3e2f0d602f6ba2dbbbf17bc3558f93d1bfe0acce57bb284b656cb7b247c",
             "port_sha256": "310b51b608958240af543219e1775bb253c720ccb80297f1be940f28873f7cb3",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -166,9 +219,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "reorderPoint",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'reorderPoint': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO01-D06",
@@ -187,16 +259,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.043,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "46a097dcf890b2d4ee1f9eccfbc3bd4ef9e2d2cf4a164300aafbf3652bed91da",
+            "sha256": "3e540b63d1501b35b8b7232122239b39114e130cf9b49a04c09558e71da63e41",
             "port_sha256": "03f4e8c01b72da71b0e5abe5b6e6b58ca4d8b8f97ef01673a468686f614959a5",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -205,9 +276,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.037,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "viewItem",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'viewItem': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.031,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO01-D07",
@@ -215,7 +305,7 @@
         "specimen": "go-01-inventory-api",
         "category": "out-of-bounds",
         "function": "reportHandler",
-        "case_hash": "404213e5bf4117458c5b9110238a3b63a47dd29c11df627066a18efeb97c6354",
+        "case_hash": "478a399288448147b60b64d5ad9fe19e563b9e227b28149fb24d9c073be1e63f",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
@@ -226,17 +316,16 @@
               "code": "failed",
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.053,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "9b0c5e899ba02851f885ec899541bf6aaa1f7c0b716d1da27460cea033a07451",
-            "port_sha256": "c77d1f8cb0501f7b778d6f23278d41f0f833b5a7f7944f2978eeac8f40b3c26e",
+            "sha256": "498dc802f80adbd6442e902857da971e8f0b54897c327649629d2c3272cfed93",
+            "port_sha256": "452e9f8ffb8eca6add535b81975b5d4a556f7764ba2a5b5f140ff1cc3d76bf21",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -244,9 +333,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.052,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "reportHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'reportHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.037,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO02-D01",
@@ -265,16 +373,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.068,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "694aafb54ada3591844607fb23812766970c0a710246c3f220b4115789064c82",
+            "sha256": "bf1258066410df13977c71bb48276bf0a8ebb8680e1e532af6b7190598ea9a93",
             "port_sha256": "15cce346187877c0982e7949f49beb25d9e45cd643d496b21586d13eb913b272",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -283,9 +390,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.062,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "percentileAt",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'percentileAt': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.04,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO02-D02",
@@ -304,16 +430,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.05,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "c4fc07df9b0557adb5075b6de0a7d21ad25ac171eeac2641e71bec55bbcd75cf",
+            "sha256": "ca6b0d36db5acc4d835711b0e5a8ed135f260efa6616de12075a3819cafe92e8",
             "port_sha256": "eb174b1c9671cb09a5e3d34700c88dd5fdf3d4783338524cc787b69ab150bfc9",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -322,9 +447,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.044,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "formatSummary",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'formatSummary': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO02-D03",
@@ -343,16 +487,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.047,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "816561632bd6ac77ef0d30fb9307f160f911fc351986ec2b163dabd112e1c263",
+            "sha256": "b38c5ac9ade8e5b47bd43b204fc04fecbc5c8760c49fdb5f98477d8f56447920",
             "port_sha256": "2680426c3edd71bd49fe282bde3dc7a34463ae6e0a25a2c77fb16d311a7d979d",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -361,9 +504,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "formatSummary",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'formatSummary': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.036,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO03-D06",
@@ -382,16 +544,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "eaf73ab2b17d51265608938a454dbbce3591e4d2b9694b22cfbb999e7abecffb",
+            "sha256": "7b252357c35616d8022c728c5c3bb34d5da24ed6af7d97b84e888b4a5eb1fcd5",
             "port_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -400,9 +561,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "rotateHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'rotateHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "GO03-D07",
@@ -421,16 +601,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.04,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "01ea86b1c44b45266af0f8ace9c2a9c783df3341ab8ea2417c9bb2461f159556",
+            "sha256": "cfab27ea9be9dd6e8daad7a1702f30b7e83f30411b460414a192caddef79ed81",
             "port_sha256": "55249b8dfbcb4f7dc9db861bde2ac9a31589a08b83f78e9d10670f20c5fcbdcb",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -439,9 +618,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "loginHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'loginHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.032,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY01-D03",
@@ -460,16 +658,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.055,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "c26dea1e32612a92149718153a11b184c4548d5f850cd19d5e605ea1a7623530",
+            "sha256": "d424907391b73cf3049f489d28349f07870006a08cceec0d0b48b59973172650",
             "port_sha256": "a2ca86b48f4be7968235fb9f9267138f8759a28428d73140629de413ddeb4e8d",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -478,9 +675,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.048,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "daily_average",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'daily_average': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY01-D05",
@@ -499,16 +715,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "1ffdaca6776f38c945a29c80b74ed8f9613c783f381c290f5421a693c1e7b884",
+            "sha256": "746fbb56fbf9efdb79fa95b5d8ae54f6ee9c41e00b4eb594aad965424f84375d",
             "port_sha256": "9b511af95d2b4f92147deb63b2ea8dcdc4b1ab44a7c426906f0277fbe44dde60",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -517,9 +732,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.032,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "is_over_budget",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'is_over_budget': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.02,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY01-D08",
@@ -527,7 +761,7 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
+        "case_hash": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "buggy": {
           "outcome": "refuted",
@@ -536,31 +770,31 @@
             {
               "atom": "subcategory",
               "code": "failed",
-              "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
+              "message": "Verification Error: Call to 'split_second': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.035,
+          "seconds": 0.092,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.031,
-          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "59e2e99234826d1b5b3512aab52a3fddb254d9162614c7ea3f15dea598ab9d5a",
-            "port_sha256": "364df96b4ef38ef61aeb28829b8955d740abd658b6fb86e81e3dc7b47b1eeb1d",
+            "sha256": "7eb14add8797511426819589b753aa26c7630f7616c9a09b1f05e467517b60c4",
+            "port_sha256": "5c4c1fdc28970df837b6c4225b683ebbeac2c41b412a45ba8a9cc16e4d6f322b",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
           },
           "lean_dual_check": {
-            "status": "lean_verified"
-          }
+            "status": "partial_translation"
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.084,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -574,7 +808,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.021,
+          "seconds": 0.068,
           "budget_seconds": 120
         }
       },
@@ -595,16 +829,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.048,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "00e392e211f38e73cd7ead70d6996a98c744504b4e13c808694f602a8d96a7ac",
+            "sha256": "744384473a2dce50402053e9837c23a675558938a3a0ed1381f00fc580c7ad90",
             "port_sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -613,9 +846,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.043,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_amount",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parse_amount': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.02,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY02-D02",
@@ -634,16 +886,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.036,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "6f851ce9c7c7d9125a97743554e0004b6ec0fc46469e1716fd8ef88b6cea4e54",
+            "sha256": "1226b3b62c9cf4ce5b4b79539b66d2ab17ceba62c16bc529b4dff11eaaba468f",
             "port_sha256": "00d427b5fefacb5535b13444941a23d1b8c9bc9f7ac16db51919439bb005b4d4",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -652,9 +903,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.033,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "share_of_total",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'share_of_total': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.021,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY02-D04",
@@ -673,16 +943,15 @@
               "code": "failed",
               "message": "Verification Error: Potential Out-of-Bounds on 'row' (index may be < 0 or >= len_row)"
             }
-          ]
+          ],
+          "seconds": 0.045,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "66b8589d7a0f390f060e748b0d0facf935c5dfddacd32cb59785303bc27c446b",
+            "sha256": "4647e057afe1556269ea52cb1334a9caf5f60e5cf3a5ca2451482a7aaeab1e3f",
             "port_sha256": "d457f482a6b1b1462a64d8459bf911daeed18dfd82b213ab73ff059b51507f64",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -691,9 +960,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.043,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_row",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parse_row': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY02-D05",
@@ -701,7 +989,7 @@
         "specimen": "py-02-report-cli",
         "category": "off-by-one",
         "function": "overtime_minutes",
-        "case_hash": "77651e875a2f1f723dc24e4405973a48c019f15637fb881176ef69e3700f95af",
+        "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
@@ -712,17 +1000,16 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 5.467,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "2144b2211bb474a6b99f177cc01a16fece82f5c89cdf7e3f9f412aa694070e39",
-            "port_sha256": "b0280c362392cc18cf09b58959444e7810f248672951ac6d0b0b93646bc0af5d",
+            "sha256": "feb6a609a51536ff0902bc19be90cfb2d4aa23c193b6f2ca16eac3fd8aaad651",
+            "port_sha256": "d83fd5793643ee30dd29d0e3b2d126dd8d1b490d434c2c959e1071efb8203ab0",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -730,9 +1017,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 5.478,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "overtime_minutes",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'overtime_minutes': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.027,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY02-D08",
@@ -751,16 +1057,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "5802bdbde976544ba29f09c4d393d22725fe26cef112d24846a88a8118e05880",
+            "sha256": "3021b8037f9096e76e72098e0bfde67246d9f66d5884070fdd523957bc18dad8",
             "port_sha256": "ad2967da04f1bc4e4d829dcd8ca39797383323affd7bd3a9de2eee3f40e0b19a",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -769,9 +1074,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_duration",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parse_duration': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY03-D01",
@@ -790,16 +1114,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.045,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "b358bd91fd1d29b6e3c05bc3d6aa73266658a3f489d42b5bcd70cf5cbc3c5752",
+            "sha256": "8d07d8daa04cf9200a28a2ec5395ec9411af2ce4af70b3cc45d24c882e1f9621",
             "port_sha256": "6593c2f0aaa509ede98d85dfcb38cfefc8509d019de77e24ab204d35d4d00947",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -808,9 +1131,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.042,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY03-D02",
@@ -829,16 +1171,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "fc0e728dfacd032ae4f79112ca1eb0fe43674084d7ee1331c73baa58ff5363b8",
+            "sha256": "83113e00d17c90a33304283520df4730fcac1ff4affaf00d885cc24c175053f5",
             "port_sha256": "7605f878e6fbe23b6a04a5a9b0f04e96770a5386f59f09a0872ef9d15a10c6e3",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -847,9 +1188,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.025,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY03-D03",
@@ -868,16 +1228,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "dd93210b55e55162b42576dc3db8b97de3e41daac8b3327fcf4633fc9a7e2bec",
+            "sha256": "0089af8436de47c9481b5e817f346323dfe239c93f3548874212b669b0fbe401",
             "port_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -886,9 +1245,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.037,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "close_account",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'close_account': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.021,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY03-D05",
@@ -907,16 +1285,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.043,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "58758ae747bcb64624569a137ad2feb8076283238cef6445d295dfcd6a393664",
+            "sha256": "85a96d0f556d8c20c59528b01f7d115be6839966714c3161138c278ed494f078",
             "port_sha256": "d8bc03b588ad8a0746cec61ac4d227579a2ceb42af52ba54ead59a52a39b805c",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -925,9 +1302,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.037,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "page",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'page': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY03-D06",
@@ -946,16 +1342,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.044,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "91a5fc23ab3ee2cdf826892cb8b9b39f9d3b22f2629a3febd9adaf3d8b158039",
+            "sha256": "68db0a30c2d9392ba9a96c61c5c3206c4bedc3d5ed0a5f8edf9b7fe97ab44ca2",
             "port_sha256": "c79a19e30ba35486d4638be870524e9b539c355f548becf8b0cf085cadbf7bd5",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -964,9 +1359,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.04,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.024,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY04-D10",
@@ -985,16 +1399,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.036,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "f7a478db98a5604dcc2273406709e0b5fafcf7d9ba7b207f04eadbd81b1156a5",
+            "sha256": "dab1b1fc97043b5677b79324cee3e28ab515763cfbf6c381b44bcbda14557d4f",
             "port_sha256": "e74b28d37829db2db725ef04a817fd7b022ab8bcbd0342b7f0645b7aea0f4770",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1003,9 +1416,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.034,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "share_expiry",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'share_expiry': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.02,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY04-D11",
@@ -1024,16 +1456,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.036,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "71309381a44025409efc6bf58a695b33b9dc0f3991d9d7edbe821301ebb76d51",
+            "sha256": "823114957eb009af9c3f5f47374b8524115b13d612e79062ea784261a4917133",
             "port_sha256": "edfba5d19403bf5dfa8d0f3bb5424b0d1829a3f98f8a5874dd8dd7a5c476d57b",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1042,9 +1473,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "can_read",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'can_read': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.03,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS01-D02",
@@ -1052,7 +1502,7 @@
         "specimen": "rs-01-bank-core",
         "category": "integer-underflow",
         "function": "remaining_daily_allowance",
-        "case_hash": "8ab450be963de8796470b6a2a46f83e6b6ef6c34346e50280c7d106bf9497306",
+        "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
@@ -1063,17 +1513,16 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.052,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "5bc2a502021a05db2bb459589f7186b082b11052125a82067d71d226334f6cea",
-            "port_sha256": "b1f5a798601e4ee201ca0ac51d669eada749498a989452937ae4a1b54da0864d",
+            "sha256": "8b1047ba034c6c5b930abe8ae0942061f2f3e89c4634572fde85b5d67d64af38",
+            "port_sha256": "87ea16af794780ed7d466869da7fb4a36327f3b1c8a781e5956b568f4b266d2e",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -1081,9 +1530,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "remaining_daily_allowance",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'remaining_daily_allowance': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS01-D03",
@@ -1102,16 +1570,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.045,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a1d59b495d3c9484f3d21669f48423e414461b4f2a28c6fd1fbd594be9143987",
+            "sha256": "63a4e921286b1abbac46a74bdf9ac5019f7c44e7a87d4db7136239acc86531fb",
             "port_sha256": "2d26772e45cdfb5169b88a3d05c98351c7809d7b74bd57c14b5aa9902551e104",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1120,9 +1587,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "request_transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'request_transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.024,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS01-D04",
@@ -1141,16 +1627,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "7ef9f252ecdc2343a0f8a241a7f81b01c7b07a095d71ee0fe910160ff41334e6",
+            "sha256": "db6a1f5da6165d147d158ef84d872da21c29ab0ae62c771ab51b9396ae0d524c",
             "port_sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1159,9 +1644,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.035,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "split_payment",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'split_payment': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS01-D05",
@@ -1180,16 +1684,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "980ae68fe5c4d0bc0ab235fad31e4dc45672883bd0b5c8ede878f8e31834fc7a",
+            "sha256": "738b219aa8caa46ab9b3c0da215e52468eb02c3a198ce3b7f5dd25fa7d675672",
             "port_sha256": "b7d71541503dcafb6e3f8e9cb07fd40126a0849b1f3e595a3993433cbdc8e165",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1198,9 +1701,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.044,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "account_at",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'account_at': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS01-D06",
@@ -1219,16 +1741,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "cbc30f22bd763e5c2296857304d0646db296f5554b9a49a1745b01b07b81c6ff",
+            "sha256": "74410a6fc3d0da5c64fdb242faad0e8ed21f6903d1c4541fb21784a1fd8b542e",
             "port_sha256": "5e18aefb495c572c69bec7d7b028f5fee181692a6ea5edd658ff7ceb0eeca412",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1237,9 +1758,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "request_transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'request_transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS01-D07",
@@ -1258,16 +1798,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "551bfa0b671fcc6a6ac0ed183af9dc8712dc89ff8b56e1998f93b06a01693ec8",
+            "sha256": "94f008a6ac0906d5513128bb50872b9b09aab3f8442f7e0e70706bd1d2b7c075",
             "port_sha256": "7ed310263d499db0a0b4d60cef70e1fdad97b55f21e3b639b592777147417137",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1276,9 +1815,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.033,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "close_account",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'close_account': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS01-D12",
@@ -1297,16 +1855,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "4648e3ae2c2d4868adad668a0f48fe3a48bebb55ab5cdcf58fe45451d5036b0b",
+            "sha256": "94d3c7b1aab3531e79d5446da285d8b99d45d723b4757f7de151132bde038ea9",
             "port_sha256": "41841283527e8b92cc88e09ce7fc19163ef7999e7f4496d3f5625f5768e67e69",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1315,9 +1872,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.036,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "charge_fee",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'charge_fee': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.02,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS02-D01",
@@ -1336,16 +1912,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "04c95f7e2b60dce0f4841e68f5cb35da5d1a6521d3cb6940e6f15882558f786a",
+            "sha256": "a48e524b973672c783c0b6e717a43463475985d443b6c728a67f51ebd4fa018a",
             "port_sha256": "01595a97dccda5290d4bb58ebea202abc109e9df7a757e93f51c84b46e0c9f2c",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1354,9 +1929,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.042,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "read_request",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'read_request': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.038,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS02-D05",
@@ -1375,16 +1969,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.044,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "0a3fcb4e1afd9e260171dc52dc20964fb1071f6507ca5b71677f2d89971a4cfc",
+            "sha256": "f34e5086e326c57083f0f14d3be7db016b059a846868277c770412db20657e05",
             "port_sha256": "7dae231932799c2a4491d92e239e17fd61b0af0904a901afd92e27f8bffc0693",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1393,9 +1986,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.042,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "incr",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'incr': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.025,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS03-D01",
@@ -1414,16 +2026,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.06,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "705098272f334b2e2604bd54ace8fc49286dbbcee6755b7bb2a73b7e7eb15f71",
+            "sha256": "51f4a3ef258d740b02d2367fdc60b8934edd464b429ab893d03aac89d4191a1d",
             "port_sha256": "543d8505dd67d21244581fd824c1c56f58dccba1bf1ba6a0850baa311c8431cd",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1432,9 +2043,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.058,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "at",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'at': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.037,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS03-D02",
@@ -1453,16 +2083,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "8b3792286b6af1e3b5e58ec333c49fd2d35ed0bae78d816a02002a13d8982e46",
+            "sha256": "c4f15f3ed184033d7a1949bdb5b9ea3fa9f181b7ff4809e1ce8d7d7e296ae6ea",
             "port_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1471,9 +2100,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.04,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "mean",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'mean': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS03-D03",
@@ -1492,16 +2140,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.043,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "6f53ac223c67b69b77f667533f3657f82fa7923710fca3285b0ef6fe261eda92",
+            "sha256": "32147d6bfda0b5e5c879c382b87bcdbe0fb145b582974ec5424c7ac2d2e0f08c",
             "port_sha256": "b2f870ea331ae28f997cbd94d86116a99af3631d6a379e88b47557a28f17f8e1",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1510,9 +2157,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.043,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "invert2x2",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'invert2x2': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.021,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS03-D04",
@@ -1531,16 +2197,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.044,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "f2d0a8b70f7b971d44dd61070d033453aeadc9b2cad689350ecb3e097eb043ef",
+            "sha256": "c71cfed046ed364fb219a95734d25cad623e46cc7dbbed2dc2480aa578affd1a",
             "port_sha256": "d3a654210b66f71f6851be68222bbba6666d4b9d46521f6806183a16054f26ab",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1549,9 +2214,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "scale",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'scale': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.024,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "RS03-D08",
@@ -1570,16 +2254,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.043,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "0c49f4428972417a0d6dd579e85d1f63164f98b8105e23169073998a8254ab08",
+            "sha256": "2104b696e1b857139347492f91c7f79d21222ef655d945e2865009f0920c44df",
             "port_sha256": "0547d550954dacd91866c01e42f72488c6532c1e8ba098deb0cc35cabfaed057",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1588,9 +2271,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transpose",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transpose': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.024,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL01-D01",
@@ -1609,16 +2311,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "d06900643e586aef8abee36ccd3ff27e230b31ba0b0f05d68b87e786dca284c6",
+            "sha256": "05b7b79b33cadd19697aef8af8c8db5fa7f1602a44ac49690637be63d5c418a0",
             "port_sha256": "26e1b3b7d62b536707bf0a595383ee836f6218859df4bccf78e99de1afca6296",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1627,9 +2328,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.04,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "withdraw",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'withdraw': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL01-D02",
@@ -1648,16 +2368,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "15c4dca2a83f8080b5ab1a28df2c4baa279b685c77137d5a19e0c0fd18a48940",
+            "sha256": "eb394a440bd046845161d649336fd72b4d7a1cc68932dc7e6fce92efea39e0fa",
             "port_sha256": "c27381c33f41ae2815884a3438943ba5cf3638d9d9d60bb22912e5c6eca7455c",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1666,9 +2385,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transferFrom",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transferFrom': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL01-D03",
@@ -1687,16 +2425,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "358d5877d9b0774225ff5828cb09bee0c8fe1ed12a970acc100e3eb5b14fb0e5",
+            "sha256": "d39cd6df0ec0f391d5418b9c0d9d1f06ac2fb1bc5e105faec17c11ad93bb2727",
             "port_sha256": "f3dd6aaec1313fb85516c1eb2772096d7da70e11c35c35c4dace3390f5d02fb5",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1705,9 +2442,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.037,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "sharePrice",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'sharePrice': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.024,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL01-D05",
@@ -1726,16 +2482,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "c31e887809c598ad550f83dae1164537d22d25c3ad86cf983c179aaa23a69f9e",
+            "sha256": "2ad900bf6cb811b5f760ae56cc10a819748a07de3499a31a93a114910cee972f",
             "port_sha256": "f9627ffd6f2f2b510d7b9fdf9159f8889c97285b0e05629934eb15625eb13ef1",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1744,9 +2499,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.036,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "setFeeRecipient",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'setFeeRecipient': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.02,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL01-D06",
@@ -1765,16 +2539,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.042,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "96da612c840a81e4ac6022bf5b1103bd6becaf03cb94ebca96d253696ceb0fac",
+            "sha256": "9bfce76ad98523d762962e696b08558d60404d549334bfa1cad2a977ebb2d1e1",
             "port_sha256": "1314f5bf35d7b1220e3e4b4b69478ba9cd75c90d2c9482e58b5d0307a74d9e05",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1783,9 +2556,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.035,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "setWithdrawFeeBps",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'setWithdrawFeeBps': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL01-D07",
@@ -1804,16 +2596,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.042,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "1745bae14b5feb46fa94859e81d4d94d8db7f64544b52db8a7fa5d118d2da96c",
+            "sha256": "de6d7d747a0f210a3321403bb60c0a595827a9fd347433a568b0bc78f315242c",
             "port_sha256": "c14de18243c9c0f51df7149dddeced03cf821db1839c35ea2e12b9dc417c1033",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1822,9 +2613,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "_payFee",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom '_payFee': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL01-D08",
@@ -1843,16 +2653,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.043,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "ded1b92460bbcbc0eea611301dcd018d17b4c884e57358d4707d518be14e0ed8",
+            "sha256": "41f81e12d1e03f0458ed90b19d2c5579dc94878e412a6b3e0fb858198f336c36",
             "port_sha256": "263e050bc8edf74b654eb2b29727c76ec4a7d7d7b8ad5182631a97ae0be2de58",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1861,9 +2670,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "deposit",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'deposit': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.025,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL02-D02",
@@ -1882,16 +2710,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "1e4340e9b83ee6bd5c648e6b19c2efc2b4f774cf2593193ee68776a5ce35ecaf",
+            "sha256": "7df88fc72994cc40a57d88d9ae63c67976dc8721897ceebf42154e996106a92c",
             "port_sha256": "74eb7cc1fda2abeeb7def01a75f4d3bea9b24e365c93cf3e0344260f98089acb",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1900,9 +2727,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.036,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "withdraw",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'withdraw': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL02-D03",
@@ -1921,16 +2767,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.037,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "5604e9f6fcef9fd5ff1ff95e14033cc8e26d2bd96ed47c6f63de2899106c34fa",
+            "sha256": "316e59142322496ac53365df1cc78b4ac7c113ba3d330c62615c8c58e2cd1518",
             "port_sha256": "e5ca7bc46ff903de4a9dc263f8276383cdc95befe0d666b357d00d05d7bbbb36",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1939,9 +2784,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.031,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "finalize",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'finalize': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.021,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL02-D06",
@@ -1960,16 +2824,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "8258755a0ee3558d2fca0bfbb904d381e46334518e630447aa8cfd883a8af87f",
+            "sha256": "cec57599619c11d56fbf97cacbaa1579560eef8f787321690726e46d768432fc",
             "port_sha256": "d146289280ddf164a658f267669fa2ef57c437eb5f839ec43b0afbb8a8624bb3",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1978,9 +2841,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.037,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "cancelBid",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'cancelBid': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL02-D07",
@@ -1999,16 +2881,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.035,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "7b160a2af232514985e41f1a9cb948f1102879b80bb3e1c6ba9c86634f608188",
+            "sha256": "125129d417adbd4c8be3b48b7d40785ab8ad05f7527e93c2ff9deeb2789ec5cf",
             "port_sha256": "8a9672341ee4332888eb124aaedb492feac0ebd8f85f91dead42d408ef4b4064",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2017,9 +2898,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.033,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "init",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'init': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.02,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL02-D08",
@@ -2038,16 +2938,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.042,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "3b970308f903ad8ae3cfbdaa1f6bd5575e9e15a9beda5d884ed0d5521983b4cb",
+            "sha256": "0a47a2431743eee3dccc6eca0a39d7fb79a7bd12cb75e31ff7e46bd03d7d46e7",
             "port_sha256": "8f9f0626d74ee5bb9c09151f3148b914b267b9c8a34233105edbb03d8b9a0570",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2056,9 +2955,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.04,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "init",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'init': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.026,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL02-D11",
@@ -2066,7 +2984,7 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "85c1f095827183a13ffa2c271aa09c56c1cc3609f8a4b5aa6ed120f3ce00068e",
+        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -2077,17 +2995,16 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.044,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "f9fc1935a55c6622f8cd6e41a6e2eaefeddda711db99b512134af0366d45c314",
-            "port_sha256": "ee935b3c95888c62c254cb6f0eca7e8add845b5e1e1901c468bbb773b1f2b1b5",
+            "sha256": "14228064ffa4df4fda7935cd826c243652637b220db8da19033e3a2fc2e0b852",
+            "port_sha256": "8b8e7482598a32aefd04c132188d7acd0630e35e4315ac51a1e27dad95e23397",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -2095,9 +3012,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "bid",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'bid': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL03-D01",
@@ -2116,16 +3052,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.04,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "074239995e64f0836bb492b769c2621f55530de592ae77807ea563d15030ea9a",
+            "sha256": "9c2104caafd7db627e020f98ebfb678194dea055965a1c8184c76e5b3424835f",
             "port_sha256": "4cb601019ea0a4defc48f50867609a433c9815dfc0f897bd27a7e9f79b7f4fc8",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2134,9 +3069,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "rewardPerToken",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'rewardPerToken': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL03-D02",
@@ -2155,16 +3109,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.045,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "0fc310f7d19fe8cef98b361b00e97f7f90a900231eda49d562659ff8615d6fa7",
+            "sha256": "8ce7de50180359848a9b45b85e1e2388214c71d214d9c2ef43b920de858bb431",
             "port_sha256": "2f664180b04346356f8cac6ce23493a7d42f12650d3bf97eacac19eb4af3fc86",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2173,9 +3126,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "earned",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'earned': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL03-D03",
@@ -2194,16 +3166,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "18809ad9ab404df6d37efe36f7e5a843f98d23292adbac9e589de82830c38883",
+            "sha256": "b9d2f9c2bc2efa60b48e396424f9de327fe2c0bd10faaa1a1f980ead32a3b0b5",
             "port_sha256": "429bd0779282c1de7fa85017345baf689aaf001869bbfd73cda95d8a0f6e7839",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2212,9 +3183,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.036,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "notifyRewardAmount",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'notifyRewardAmount': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL03-D05",
@@ -2233,16 +3223,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "99973e7bd0b8d72308e06252b2e33c4b2c758f3b28bb1df70dbba5419e2d04c9",
+            "sha256": "e786f8049e3a9cd1b7eda9a2fdabf4dc0f8e5e7ce32ead036dbf3fced641f11f",
             "port_sha256": "f7b7ba96951ed7694e67148c822e61e06998fb4f16f20c5be4f03fef20fc8f2c",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2251,9 +3240,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.035,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "emergencyWithdraw",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'emergencyWithdraw': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL03-D07",
@@ -2272,16 +3280,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "1c30660d462d198cb367369b7efacdc948461a9c9a8cdfe878cd5b9e5036025f",
+            "sha256": "8931171a99609a4df0e187f71476261479b04ead2a642dc6057a60cfe421bee3",
             "port_sha256": "ef69669415b3c1a24a121175e59c5b5092f375704b63900728dc148bef26c79f",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2290,9 +3297,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.032,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "constructor",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'constructor': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "SOL03-D08",
@@ -2311,16 +3337,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "7a21265966fc307fbac3cffc7f11da901993646dca78ee0e12d4aae7073d92c1",
+            "sha256": "48aaee371de905ed041507499a0a305220d0f9ddc9815bfc12f80b1f7b6ee109",
             "port_sha256": "d8d4be291dcf815406ad5231a625680d10c6358825749758781782891c8c6e71",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2329,9 +3354,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "getReward",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'getReward': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS01-D01",
@@ -2350,16 +3394,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.044,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "1e6c7711cd92e8ebdd978daded30a71324b8677c60fe25bb66a90e73ce33d2b9",
+            "sha256": "ffd4ed2ae22ece650aa6e314a30fe9dfb06a44f6a7a2cf98974fbd57d6a49cbb",
             "port_sha256": "af12e600a6c4eb797ea372e42cb21f96ce04f108c832527ade7b5f3fd2155a4a",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2368,9 +3411,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.04,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "canMove",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'canMove': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.026,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS01-D03",
@@ -2389,16 +3451,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "f4cbbb542a3edaae7e991b6d0aa5ff8bcec9cc649a15d02ac3be7bddfe63aa30",
+            "sha256": "8421741ecc8b3ecf85f5644b4f27bf703bcda0e145decb8b6e651324ab02107e",
             "port_sha256": "46a041bfcd8e2b6f4cc19e1ea84ede9c261f2e3d8d4d937748bf70168e399a6f",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2407,9 +3468,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "moveTask",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'moveTask': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.033,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS01-D04",
@@ -2428,16 +3508,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.051,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "cde1af566989764cb7ef3aed193e6af0af6a200076390e0422a623cb62167a96",
+            "sha256": "b835bcd242dd53f2737fd418f49c1d6e53ae2cc8f223dcc456485b1860cc5062",
             "port_sha256": "ec1ee0ec52ff344a1baa57904130435cc724c2f46ec189713fa63180bf841d66",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2446,9 +3525,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.052,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "completionPercent",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'completionPercent': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.024,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS01-D07",
@@ -2456,7 +3554,7 @@
         "specimen": "ts-01-task-board",
         "category": "missing-precondition",
         "function": "parsePriority",
-        "case_hash": "ea224253a77c1d307b8781be3c24ebd8635c7becdafd8448e544b5e38b9e8e4f",
+        "case_hash": "080413b0384ba70ea0c8544a50cf1d1319a15132f27f8079b16a978b897006a2",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "buggy": {
           "outcome": "refuted",
@@ -2467,17 +3565,16 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "633df80d905e1ff12a5a858cdd5a69272803b479b7c807bf7605269230046bb1",
-            "port_sha256": "514342c88e5cceb27b37fff1b5d1e3135eeaad979d6aa4ef69f51c2598b7934a",
+            "sha256": "baf9008d115fe620e6f14e4f4c0df696f08e06f75f2ea85bcee5ccfb37da1912",
+            "port_sha256": "73d954cec77bbcbc845d3fb0493a9df650bc70d57070510d87ce9fed1a1947d1",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -2485,9 +3582,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.041,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parsePriority",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parsePriority': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.021,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS01-D12",
@@ -2506,16 +3622,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.049,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "98cfa1d8e3a2b0cafa9c06f610e8f566f07fe80e765406c7295b9d2af8bea46d",
+            "sha256": "4a7a386e50c0ee06da4339be03b40eebc212b81da4aa3c867e8f032526ba02e2",
             "port_sha256": "99fb723612d5dac8c87c84c1b3370a2cf55f6726fef0973245cdbb47b50fccb2",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2524,9 +3639,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.042,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "paginate",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'paginate': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.025,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS02-D05",
@@ -2545,16 +3679,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.043,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "94105d198a0b57853905f9d93429d7e2fb7664a4f94ba1dbc893095de1828b0f",
+            "sha256": "ae1a480383a31e16ed313d5d07bea49827bb2e85485020e115a4b3cfabd977af",
             "port_sha256": "f22d5c512d0403fd11298d7d17ae4318f8dfff340fa43419e6cdcef70070bd95",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2563,9 +3696,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "clicksPerDay",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'clicksPerDay': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.022,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS02-D08",
@@ -2584,16 +3736,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.038,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a0a6304a9ba5a960a4bac6abfa715b52113c7a2a6444e1bee324cf94aec70311",
+            "sha256": "589a22f0d5b1935e0202feb7a74d3907bceb82daad8b8dac49f1eb5b7555ba51",
             "port_sha256": "e4c70a6c15a605bf7210d307a7171a9092217ec2cc048db69ac0ff4a7be762fe",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2602,9 +3753,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.036,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "normalizeAlias",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'normalizeAlias': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS02-D11",
@@ -2623,16 +3793,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.042,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "9b2b5950bffd040381c10ed876ac02fb597bed8b6893f98206eef3c23598a22e",
+            "sha256": "85e12b6d3c21267b57b7452a5c41af4a3193e8b9858620b7c1bb5b719be84d00",
             "port_sha256": "c667ba0c5c5189888ae6667379bf4f8d17c5dbe09fa7419e0f03cfab2ecc5019",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2641,9 +3810,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "linkStats",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'linkStats': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS03-D03",
@@ -2662,16 +3850,15 @@
               "code": "failed",
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
-          ]
+          ],
+          "seconds": 0.04,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "d2eae45120be82a179bc6d11980ee3fe09b7267074fae1dd1c6dc6922e460e55",
+            "sha256": "3c05b9a2757a51dacf39cebc43d884899dd56540b75b4dbe46668f9d09d6b168",
             "port_sha256": "e1fe30c10dd9dc8595ed4471ecc80bd4fc24e624a483b362bedb9a96f2f7348a",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2680,9 +3867,28 @@
           },
           "lean_dual_check": {
             "status": "lean_verified"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "effectiveTaxRate",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'effectiveTaxRate': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.025,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS03-D04",
@@ -2701,16 +3907,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.039,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "89f89ef44c5fd02c772db6b9f32c76372a22fbde02b2ee60430d1d53f716a330",
+            "sha256": "d6387bad3182dfe2d1c28ed3eb9ede9b51960136b6bb02695fe097042a869155",
             "port_sha256": "c63296870594df44af9e90d2306ec60d4ce76abe51c1379a601bcde9af47ec3d",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2719,9 +3924,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.033,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parseItem",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parseItem': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS03-D05",
@@ -2740,16 +3964,15 @@
               "code": "failed",
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
-          ]
+          ],
+          "seconds": 0.068,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "be3483e3d4cd4f1c08d158233e6f4a79b55fc36831edd1f9a31dbd4b447076b6",
+            "sha256": "dfa165a91bd54418c9458fab8a89a5903bb28ce9e5c21f7c32613bc7cdb8d865",
             "port_sha256": "55c9a383f1edb292814e8147d12841da4787146e23f01496aa54b534e49b9aa9",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2758,9 +3981,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.068,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "pageFooters",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'pageFooters': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.04,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "TS03-D09",
@@ -2779,16 +4021,15 @@
               "code": "failed",
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
-          ]
+          ],
+          "seconds": 0.045,
+          "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "89dcf0bab2dd8e9d46968e65427f64eaadf770344f3b7d0f9e0758d6365d1e30",
+            "sha256": "cc77fa0aad95fee2da698065359e4579d92e849de6741bdb6cc05b266cdcfe7d",
             "port_sha256": "74b5afa714f696c23bda1ef4cc48f4b6389e8ec8c4c3e574c9c91e3f1903cc34",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2797,9 +4038,28 @@
           },
           "lean_dual_check": {
             "status": "partial_translation"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.04,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "applyDiscount",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'applyDiscount': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.023,
+          "budget_seconds": 120
+        }
       }
     ]
   ]

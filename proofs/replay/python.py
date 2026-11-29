@@ -30,10 +30,13 @@ def py01(case, v):
         r = ledger.is_over_budget(v["spent_cents"], v["limit_cents"])
         return r != (v["spent_cents"] >= v["limit_cents"]), f"is_over_budget -> {r!r}"
     if case == "PY01-D08":
-        label = ":".join(f"p{x}" for x in v["parts"])
-        r = ledger.subcategory(label)
+        label = v["label"]
+        try:
+            ok, r = call(ledger.subcategory, label)
+        except IndexError as error:
+            ok, r = False, f"IndexError: {error}"
         want = label.partition(":")[2] if ":" in label else label
-        return r != want, f"subcategory({label!r}) -> {r!r}"
+        return (not ok) or r != want, f"subcategory({label!r}) -> {r!r}"
     if case == "PY01-D10":
         ok, r = call(ledger.parse_amount, v["value"])
         bad = (ok and not (r > 0 and r == v["value"])) or (v["value"] > 0 and not ok)
@@ -54,8 +57,8 @@ def py02(case, v):
         return ok != (v["n"] >= 4), f"parse_row({row!r}) -> {'ok' if ok else r}"
     if case == "PY02-D05":
         r = timesheet.overtime_minutes(list(v["daily"]), v["threshold"])
-        first = v["daily"][0] - v["threshold"]
-        return r < 0 or (first > 0 and r < first), f"overtime_minutes -> {r!r}"
+        want = sum(day - v["threshold"] for day in v["daily"] if day > v["threshold"])
+        return r != want, f"overtime_minutes -> {r!r}"
     if case == "PY02-D08":
         text = f"{v['hours']}h{v['minutes']}m"
         ok, r = call(timesheet.parse_duration, text)

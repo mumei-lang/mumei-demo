@@ -34,7 +34,9 @@ async function check(id, v) {
     if (id === "TS01-D07") {
       const raw = v.missing ? undefined : v.numeric ? v.value : "not-a-number";
       const [ok, r] = thrown(() => b.parsePriority(raw));
-      return [ok && !(Number.isInteger(r) && r >= 1 && r <= 5), `parsePriority(${JSON.stringify(raw)}) -> ${ok ? r : r?.message}`];
+      const violates = (ok && !(Number.isInteger(r) && r >= 1 && r <= 5)) ||
+        (v.missing && !(ok && r === 3));
+      return [violates, `parsePriority(${JSON.stringify(raw)}) -> ${ok ? r : r?.message}`];
     }
     if (id === "TS01-D12") {
       const r = b.paginate(Array.from({ length: v.n }, (_, i) => i), v.page, v.size);

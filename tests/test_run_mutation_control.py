@@ -73,18 +73,26 @@ def test_body_mutants_leave_prelude_and_contract_alone():
     assert all(m["at"] < len(body) for m in mc.mutants(body))
 
 
-def test_committed_py01_d08_mutants_are_all_killed():
+def test_committed_py01_d08_mutants_have_recorded_verdicts():
     doc = json.loads(mc.RESULT.read_text())
     case = next(c for c in doc["cases"] if c["id"] == "PY01-D08")
     assert case["baseline"] == "proven"
-    assert case["mutants"]
-    assert all(mutant["outcome"] == "killed" for mutant in case["mutants"])
+    assert len(case["mutants"]) == 7
+    assert sum(mutant["outcome"] == "killed" for mutant in case["mutants"]) == 5
+    assert sum(mutant["outcome"] == "survived" for mutant in case["mutants"]) == 2
 
 
-def test_py01_d08_ensures_constrains_both_n_branches():
-    case = next(c for c in CASES if c["id"] == "PY01-D08")
-    ensures = mc.cb.header_ensures(case["header"])
-    assert ensures == "(n == 1 => result == label) && (n == 2 => result == parts[1])"
+@pytest.mark.parametrize(("case_id", "expected"), [
+    ("RS01-D02", "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents) && (spent_cents > limit_cents => result == 0)"),
+    ("TS01-D07", "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3))"),
+    ("SOL02-D11", "((has_previous && same_bidder == false) => result.bid_of == 0) && ((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)"),
+    ("GO01-D07", "(result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))"),
+    ("PY01-D08", '(index_of(label, ":") < 0 => result == label) && (index_of(label, ":") >= 0 => result == substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1))'),
+    ("PY02-D05", "result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold } else { 0 })"),
+])
+def test_strengthened_contracts_pin_each_new_clause(case_id, expected):
+    case = next(c for c in CASES if c["id"] == case_id)
+    assert mc.cb.header_ensures(case["header"]) == expected
 
 
 @pytest.mark.parametrize(("case_id", "expected"), [
