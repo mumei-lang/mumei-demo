@@ -51,6 +51,36 @@ ANNOTATION = re.compile(r"(?m)^[ \t]*(invariant|decreases)\s*:[^\n]*")
 TOKEN = re.compile(r"//[^\n]*|=>|->|<=|>=|==|!=|&&|\|\||[<>+\-]|\b\d+\b")
 OUTCOME = {"refuted": "killed", "proven": "survived"}
 
+# Per-mutant verifier metadata: which contract mechanism refuted the mutant,
+# classified from the refutation diagnostics. The harness is single-verifier
+# (mumei core, Z3 discharge), so the meaningful per-mutant attribution is the
+# mechanism inside that verifier rather than a verifier identity, which is
+# constant and already recorded in the top-level ``verifier`` block.
+KILL_MECHANISMS = (
+    ("postcondition", re.compile(r"Postcondition")),
+    ("call_precondition", re.compile(r"precondition")),
+    ("runtime_safety", re.compile(r"Potential ")),
+    ("loop_invariant", re.compile(r"[Ii]nvariant")),
+    ("termination", re.compile(r"[Tt]ermination|[Dd]ecreases")),
+)
+
+
+def kill_mechanism(row: dict) -> str | None:
+    """Classify which contract mechanism refuted a killed mutant.
+
+    Purely derived from the refutation diagnostics already embedded in the
+    row's ``message``, so older mutation.json files can be re-derived without
+    re-running the verifier. Returns None for non-killed rows and
+    ``other_refutation`` when no known class matches.
+    """
+    if row.get("outcome") != "killed":
+        return None
+    message = row.get("message", "")
+    for mechanism, pattern in KILL_MECHANISMS:
+        if pattern.search(message):
+            return mechanism
+    return "other_refutation"
+
 
 def mutants(body: str) -> list[dict]:
     """First-order mutants of a body, in source order, without duplicates or no-ops."""
@@ -114,6 +144,9 @@ def run_case(case: dict, mumei_bin: str, timeout: int) -> dict:
         for key in ("failure_kind", "seconds", "budget_seconds"):
             if key in res:
                 row[key] = res[key]
+        mechanism = kill_mechanism(row)
+        if mechanism is not None:
+            row["kill_mechanism"] = mechanism
         rows.append(row)
     return {**out, "baseline": baseline, "mutants": rows}
 
@@ -234,6 +267,15 @@ def render(doc: dict) -> str:
             "| Measurement | Time | Budget |", "|---|---:|---:|",
             f"| Verifier calls | {time_text} / {measured['timed_calls']} of {measured['expected_calls']} calls | "
             f"{budget_text} / {measured['budgeted_calls']} of {measured['expected_calls']} calls |"]
+    mechanisms: dict[str, int] = {}
+    for c in cases:
+        for m in c["mutants"]:
+            if "kill_mechanism" in m:
+                mechanisms[m["kill_mechanism"]] = mechanisms.get(m["kill_mechanism"], 0) + 1
+    if mechanisms:
+        out += ["", "Kills by contract mechanism (which part of the contract refuted the mutant): "
+                + ", ".join(f"{mechanism} {count}" for mechanism, count in sorted(mechanisms.items(),
+                        key=lambda item: -item[1])) + "."]
     no_mutants = [c["id"] for c in cases if not c["mutants"] and c.get("baseline") == "proven"]
     if no_mutants:
         out += ["", "Ports with no mutable token: " + ", ".join(f"`{i}`" for i in no_mutants) + "."]
@@ -312,6 +354,11 @@ def check(cases: list[dict]) -> list[str]:
                 baseline_check.get("failure_kind") not in cb.FAILURE_KINDS
                 or baseline_check.get("outcome") != "inconclusive"):
             problems.append(f"{c['id']}: baseline measurement has an invalid failure kind")
+        mech_bad = [m for m in r["mutants"]
+                    if ("kill_mechanism" in m) != (m.get("outcome") == "killed")
+                    or ("kill_mechanism" in m and m["kill_mechanism"] != kill_mechanism(m))]
+        if mech_bad:
+            problems.append(f"{c['id']}: {len(mech_bad)} mutant(s) with missing or inconsistent kill mechanism")
         slots = ([baseline_check] if isinstance(baseline_check, dict) else []) + r["mutants"]
         bad_measurement = [m for m in slots for key in ("seconds", "budget_seconds")
                            if key in m and not cb.numeric_measurement(m[key])]

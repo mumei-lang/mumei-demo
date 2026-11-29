@@ -339,7 +339,10 @@ def test_report_lists_survivors_with_their_line(results, monkeypatch):
     (lambda d: d["cases"].append({**d["cases"][0], "id": "XX99-D99"}), "no longer exists"),
     (lambda d: d.pop("verifier"), "does not record the mumei commit"),
     (lambda d: d["cases"].append(dict(d["cases"][0])), "recorded more than once"),
-    (lambda d: d["cases"][0]["mutants"][0].update(outcome="survived"), "MUTATION.md is out of date"),
+    (lambda d: (d["cases"][0]["mutants"][0].update(outcome="survived"),
+                d["cases"][0]["mutants"][0].pop("kill_mechanism", None)), "MUTATION.md is out of date"),
+    (lambda d: d["cases"][0]["mutants"][0].update(outcome="survived"), "inconsistent kill mechanism"),
+    (lambda d: d["cases"][0]["mutants"][0].update(kill_mechanism="postcondition"), "inconsistent kill mechanism"),
 ])
 def test_check_catches_tampering(results, monkeypatch, capsys, tamper, message):
     run_all(monkeypatch)

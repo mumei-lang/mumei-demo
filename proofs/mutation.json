@@ -1,8 +1,8 @@
 {
-  "recorded_at": "2026-11-29T12:39:00+00:00",
+  "recorded_at": "2026-11-29T16:15:02+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
-    "commit": "ac906095cf90a8d6859505c8eaf1fa2f384b3eea",
+    "commit": "253fd9ee5171d9f431be7768a3ccc8293123d3c9",
     "dirty": false
   },
   "cases": [
@@ -15,7 +15,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.105,
+        "seconds": 0.05,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -28,7 +28,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -39,7 +39,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.087,
+          "seconds": 0.049,
           "budget_seconds": 120
         },
         {
@@ -50,8 +50,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.097,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -61,7 +62,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.078,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -72,7 +73,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.078,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -83,8 +84,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.079,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -94,7 +96,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.072,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -105,8 +107,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.077,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -116,8 +119,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.081,
-          "budget_seconds": 120
+          "seconds": 0.049,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -130,7 +134,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.096,
+        "seconds": 0.05,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -143,7 +147,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.074,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -154,7 +158,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.08,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -165,7 +169,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.084,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -176,7 +180,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.074,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -187,7 +191,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.068,
+          "seconds": 0.045,
           "budget_seconds": 120
         }
       ]
@@ -201,7 +205,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.043,
+        "seconds": 0.046,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -214,8 +218,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.057,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -228,7 +233,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.113,
+        "seconds": 0.062,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -241,8 +246,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.105,
-          "budget_seconds": 120
+          "seconds": 0.06,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -252,8 +258,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.106,
-          "budget_seconds": 120
+          "seconds": 0.059,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -263,8 +270,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.098,
-          "budget_seconds": 120
+          "seconds": 0.06,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -277,7 +285,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.086,
+        "seconds": 0.057,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -290,8 +298,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.062,
-          "budget_seconds": 120
+          "seconds": 0.057,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -304,7 +313,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.078,
+        "seconds": 0.066,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -317,7 +326,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.103,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         {
@@ -328,7 +337,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.103,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         {
@@ -339,7 +348,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.098,
+          "seconds": 0.066,
           "budget_seconds": 120
         },
         {
@@ -350,7 +359,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.101,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         {
@@ -361,7 +370,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.098,
+          "seconds": 0.066,
           "budget_seconds": 120
         }
       ]
@@ -375,7 +384,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.137,
+        "seconds": 0.094,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -388,8 +397,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.137,
-          "budget_seconds": 120
+          "seconds": 0.1,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "constant",
@@ -399,8 +409,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.14,
-          "budget_seconds": 120
+          "seconds": 0.095,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "constant",
@@ -410,8 +421,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.149,
-          "budget_seconds": 120
+          "seconds": 0.094,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -421,7 +433,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.144,
+          "seconds": 0.095,
           "budget_seconds": 120
         },
         {
@@ -432,8 +444,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.134,
-          "budget_seconds": 120
+          "seconds": 0.096,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "constant",
@@ -443,7 +456,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.139,
+          "seconds": 0.103,
           "budget_seconds": 120
         },
         {
@@ -454,8 +467,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.135,
-          "budget_seconds": 120
+          "seconds": 0.096,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "constant",
@@ -465,7 +479,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.148,
+          "seconds": 0.095,
           "budget_seconds": 120
         },
         {
@@ -476,7 +490,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.134,
+          "seconds": 0.092,
           "budget_seconds": 120
         },
         {
@@ -487,7 +501,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.153,
+          "seconds": 0.093,
           "budget_seconds": 120
         },
         {
@@ -498,8 +512,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.15,
-          "budget_seconds": 120
+          "seconds": 0.093,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "arithmetic",
@@ -509,7 +524,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.147,
+          "seconds": 0.093,
           "budget_seconds": 120
         },
         {
@@ -520,7 +535,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.134,
+          "seconds": 0.092,
           "budget_seconds": 120
         },
         {
@@ -531,7 +546,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.136,
+          "seconds": 0.092,
           "budget_seconds": 120
         },
         {
@@ -542,7 +557,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.136,
+          "seconds": 0.094,
           "budget_seconds": 120
         },
         {
@@ -553,7 +568,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.14,
+          "seconds": 0.093,
           "budget_seconds": 120
         },
         {
@@ -564,7 +579,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.134,
+          "seconds": 0.094,
           "budget_seconds": 120
         },
         {
@@ -575,7 +590,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.138,
+          "seconds": 0.092,
           "budget_seconds": 120
         },
         {
@@ -586,7 +601,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.13,
+          "seconds": 0.09,
           "budget_seconds": 120
         },
         {
@@ -597,7 +612,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.136,
+          "seconds": 0.091,
           "budget_seconds": 120
         },
         {
@@ -608,7 +623,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.148,
+          "seconds": 0.092,
           "budget_seconds": 120
         },
         {
@@ -620,7 +635,8 @@
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
           "seconds": 0.101,
-          "budget_seconds": 120
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "constant",
@@ -630,8 +646,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.149,
-          "budget_seconds": 120
+          "seconds": 0.1,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "constant",
@@ -641,8 +658,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.141,
-          "budget_seconds": 120
+          "seconds": 0.094,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "arithmetic",
@@ -652,8 +670,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.164,
-          "budget_seconds": 120
+          "seconds": 0.093,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "constant",
@@ -663,8 +682,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.137,
-          "budget_seconds": 120
+          "seconds": 0.095,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         }
       ]
     },
@@ -677,7 +697,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.088,
+        "seconds": 0.086,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -690,8 +710,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.094,
-          "budget_seconds": 120
+          "seconds": 0.059,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -701,8 +722,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.096,
-          "budget_seconds": 120
+          "seconds": 0.063,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -712,8 +734,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.086,
-          "budget_seconds": 120
+          "seconds": 0.06,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -726,7 +749,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.057,
+        "seconds": 0.067,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -739,7 +762,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.103,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         {
@@ -750,7 +773,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.106,
+          "seconds": 0.066,
           "budget_seconds": 120
         },
         {
@@ -761,7 +784,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.09,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         {
@@ -772,7 +795,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.096,
+          "seconds": 0.068,
           "budget_seconds": 120
         }
       ]
@@ -786,7 +809,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.093,
+        "seconds": 0.047,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -799,8 +822,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.085,
-          "budget_seconds": 120
+          "seconds": 0.051,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -810,8 +834,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.09,
-          "budget_seconds": 120
+          "seconds": 0.05,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -821,8 +846,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.091,
-          "budget_seconds": 120
+          "seconds": 0.052,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -835,7 +861,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.113,
+        "seconds": 0.066,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -850,7 +876,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.101,
+        "seconds": 0.066,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -863,8 +889,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.109,
-          "budget_seconds": 120
+          "seconds": 0.067,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -874,8 +901,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.109,
-          "budget_seconds": 120
+          "seconds": 0.068,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -885,8 +913,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.105,
-          "budget_seconds": 120
+          "seconds": 0.069,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -899,7 +928,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.062,
+        "seconds": 0.042,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -912,8 +941,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.069,
-          "budget_seconds": 120
+          "seconds": 0.042,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -926,7 +956,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.038,
+        "seconds": 0.045,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -939,8 +969,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.039,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -950,8 +981,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.036,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -961,8 +993,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)",
-          "seconds": 0.031,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         }
       ]
     },
@@ -975,7 +1008,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.081,
+        "seconds": 0.054,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -988,8 +1021,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.087,
-          "budget_seconds": 120
+          "seconds": 0.056,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -999,8 +1033,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.091,
-          "budget_seconds": 120
+          "seconds": 0.054,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -1010,7 +1045,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.084,
+          "seconds": 0.054,
           "budget_seconds": 120
         }
       ]
@@ -1024,7 +1059,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.062,
+        "seconds": 0.042,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1037,8 +1072,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.064,
-          "budget_seconds": 120
+          "seconds": 0.043,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -1048,8 +1084,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.062,
-          "budget_seconds": 120
+          "seconds": 0.041,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -1059,8 +1096,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.072,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -1073,7 +1111,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.079,
+        "seconds": 0.05,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1086,8 +1124,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.081,
-          "budget_seconds": 120
+          "seconds": 0.051,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -1097,8 +1136,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.082,
-          "budget_seconds": 120
+          "seconds": 0.052,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -1108,7 +1148,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.056,
+          "seconds": 0.05,
           "budget_seconds": 120
         },
         {
@@ -1119,8 +1159,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential Out-of-Bounds on 'row' (index may be < 0 or >= len_row)",
-          "seconds": 0.075,
-          "budget_seconds": 120
+          "seconds": 0.052,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         }
       ]
     },
@@ -1133,7 +1174,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.082,
+        "seconds": 0.048,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1146,7 +1187,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.078,
+          "seconds": 0.051,
           "budget_seconds": 120
         },
         {
@@ -1157,8 +1198,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant fails initially",
-          "seconds": 0.077,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "loop_invariant"
         },
         {
           "op": "relational",
@@ -1168,8 +1210,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential Out-of-Bounds on 'daily' (index may be < 0 or >= len_daily)",
-          "seconds": 0.077,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "arithmetic",
@@ -1179,8 +1222,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant not preserved",
-          "seconds": 0.071,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "loop_invariant"
         },
         {
           "op": "relational",
@@ -1190,7 +1234,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.086,
+          "seconds": 0.05,
           "budget_seconds": 120
         },
         {
@@ -1201,8 +1245,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant not preserved",
-          "seconds": 0.091,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "loop_invariant"
         },
         {
           "op": "constant",
@@ -1212,7 +1257,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.083,
+          "seconds": 0.048,
           "budget_seconds": 120
         },
         {
@@ -1223,8 +1268,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant not preserved",
-          "seconds": 0.078,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "loop_invariant"
         },
         {
           "op": "constant",
@@ -1234,8 +1280,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Invariant not preserved",
-          "seconds": 0.082,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "loop_invariant"
         }
       ]
     },
@@ -1248,7 +1295,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.065,
+        "seconds": 0.043,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1261,7 +1308,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.067,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -1272,7 +1319,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.086,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -1283,7 +1330,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.067,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -1294,7 +1341,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -1305,7 +1352,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.068,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -1316,7 +1363,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.074,
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         {
@@ -1327,7 +1374,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         {
@@ -1338,7 +1385,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -1349,8 +1396,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.082,
-          "budget_seconds": 120
+          "seconds": 0.044,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -1360,7 +1408,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.067,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -1371,7 +1419,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -1382,7 +1430,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.085,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -1393,8 +1441,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.082,
-          "budget_seconds": 120
+          "seconds": 0.043,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -1407,7 +1456,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.066,
+        "seconds": 0.046,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1420,8 +1469,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.079,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -1431,7 +1481,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -1442,7 +1492,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.078,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -1453,7 +1503,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.077,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -1464,7 +1514,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.072,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -1475,7 +1525,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1486,7 +1536,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -1508,7 +1558,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -1519,7 +1569,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1530,7 +1580,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1541,7 +1591,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.043,
           "budget_seconds": 120
         }
       ]
@@ -1555,7 +1605,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.076,
+        "seconds": 0.046,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1568,7 +1618,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.089,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1579,7 +1629,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -1590,7 +1640,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1601,7 +1651,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -1612,8 +1662,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.085,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -1623,7 +1674,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -1634,7 +1685,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -1645,7 +1696,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.072,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1656,8 +1707,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.079,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -1667,7 +1719,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -1678,7 +1730,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.076,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1689,7 +1741,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.074,
+          "seconds": 0.045,
           "budget_seconds": 120
         }
       ]
@@ -1703,7 +1755,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.042,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1716,7 +1768,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.061,
+          "seconds": 0.043,
           "budget_seconds": 120
         }
       ]
@@ -1730,7 +1782,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.069,
+        "seconds": 0.044,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1743,7 +1795,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -1754,7 +1806,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -1765,8 +1817,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.077,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -1776,7 +1829,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1787,7 +1840,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -1798,7 +1851,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.071,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -1809,7 +1862,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.064,
+          "seconds": 0.046,
           "budget_seconds": 120
         }
       ]
@@ -1823,7 +1876,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.071,
+        "seconds": 0.043,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1836,7 +1889,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -1847,7 +1900,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.079,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1858,7 +1911,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1869,7 +1922,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.076,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -1880,7 +1933,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.077,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -1891,7 +1944,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.083,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -1902,7 +1955,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.071,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1913,7 +1966,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -1924,7 +1977,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.087,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -1935,7 +1988,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.068,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -1946,7 +1999,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -1957,7 +2010,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.076,
+          "seconds": 0.044,
           "budget_seconds": 120
         }
       ]
@@ -1971,7 +2024,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.068,
+        "seconds": 0.051,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -1984,8 +2037,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.073,
-          "budget_seconds": 120
+          "seconds": 0.044,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -1995,7 +2049,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.08,
+          "seconds": 0.041,
           "budget_seconds": 120
         },
         {
@@ -2006,7 +2060,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -2017,8 +2071,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.076,
-          "budget_seconds": 120
+          "seconds": 0.042,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -2031,7 +2086,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.096,
+        "seconds": 0.068,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2046,7 +2101,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.087,
+        "seconds": 0.05,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2059,7 +2114,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.05,
           "budget_seconds": 120
         },
         {
@@ -2070,7 +2125,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.049,
           "budget_seconds": 120
         },
         {
@@ -2081,8 +2136,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.084,
-          "budget_seconds": 120
+          "seconds": 0.049,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -2095,7 +2151,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.074,
+        "seconds": 0.045,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2108,8 +2164,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.087,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -2119,7 +2176,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.066,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -2130,7 +2187,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.078,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -2141,7 +2198,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.065,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -2152,7 +2209,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.08,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -2163,7 +2220,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.072,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -2174,7 +2231,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -2185,7 +2242,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         {
@@ -2196,7 +2253,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.072,
+          "seconds": 0.083,
           "budget_seconds": 120
         }
       ]
@@ -2210,7 +2267,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.08,
+        "seconds": 0.046,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2223,8 +2280,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.094,
-          "budget_seconds": 120
+          "seconds": 0.043,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -2234,8 +2292,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.066,
-          "budget_seconds": 120
+          "seconds": 0.043,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -2245,7 +2304,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.071,
+          "seconds": 0.048,
           "budget_seconds": 120
         }
       ]
@@ -2259,7 +2318,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.094,
+        "seconds": 0.067,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2272,8 +2331,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.098,
-          "budget_seconds": 120
+          "seconds": 0.07,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "constant",
@@ -2283,7 +2343,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.103,
+          "seconds": 0.072,
           "budget_seconds": 120
         }
       ]
@@ -2297,7 +2357,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.061,
+        "seconds": 0.045,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2310,7 +2370,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -2321,7 +2381,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.074,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         {
@@ -2332,7 +2392,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.076,
+          "seconds": 0.089,
           "budget_seconds": 120
         },
         {
@@ -2343,7 +2403,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.067,
+          "seconds": 0.05,
           "budget_seconds": 120
         },
         {
@@ -2354,7 +2414,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.06,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -2365,7 +2425,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.068,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -2376,7 +2436,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -2387,7 +2447,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -2398,7 +2458,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.078,
+          "seconds": 0.047,
           "budget_seconds": 120
         }
       ]
@@ -2412,7 +2472,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.053,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2425,7 +2485,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.074,
+          "seconds": 0.049,
           "budget_seconds": 120
         },
         {
@@ -2436,8 +2496,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.066,
-          "budget_seconds": 120
+          "seconds": 0.065,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -2450,7 +2511,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.073,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2463,8 +2524,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.068,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -2474,7 +2536,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.064,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -2485,8 +2547,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.07,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -2499,7 +2562,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.088,
+        "seconds": 0.069,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2512,7 +2575,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.104,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         {
@@ -2523,7 +2586,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.097,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         {
@@ -2534,7 +2597,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.098,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         {
@@ -2556,8 +2619,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.135,
-          "budget_seconds": 120
+          "seconds": 0.065,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         }
       ]
     },
@@ -2570,7 +2634,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.077,
+        "seconds": 0.049,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2583,8 +2647,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.079,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -2594,7 +2659,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -2605,8 +2670,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.076,
-          "budget_seconds": 120
+          "seconds": 0.05,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -2616,8 +2682,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.107,
-          "budget_seconds": 120
+          "seconds": 0.051,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -2627,8 +2694,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.077,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -2638,7 +2706,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.072,
+          "seconds": 0.05,
           "budget_seconds": 120
         },
         {
@@ -2649,7 +2717,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.066,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -2660,7 +2728,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.072,
+          "seconds": 0.048,
           "budget_seconds": 120
         },
         {
@@ -2671,8 +2739,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.093,
-          "budget_seconds": 120
+          "seconds": 0.068,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -2682,7 +2751,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.081,
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         {
@@ -2693,8 +2762,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.079,
-          "budget_seconds": 120
+          "seconds": 0.059,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -2707,7 +2777,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.112,
+        "seconds": 0.083,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2720,8 +2790,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.113,
-          "budget_seconds": 120
+          "seconds": 0.078,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         }
       ]
     },
@@ -2734,7 +2805,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.082,
+        "seconds": 0.064,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2747,8 +2818,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.068,
-          "budget_seconds": 120
+          "seconds": 0.062,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -2758,8 +2830,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.109,
-          "budget_seconds": 120
+          "seconds": 0.054,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -2769,7 +2842,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.074,
+          "seconds": 0.047,
           "budget_seconds": 120
         }
       ]
@@ -2783,7 +2856,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.063,
+        "seconds": 0.055,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2796,8 +2869,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 1, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.069,
-          "budget_seconds": 120
+          "seconds": 0.051,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "relational",
@@ -2807,8 +2881,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.072,
-          "budget_seconds": 120
+          "seconds": 0.05,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -2818,8 +2893,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.077,
-          "budget_seconds": 120
+          "seconds": 0.049,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -2829,7 +2905,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.09,
+          "seconds": 0.052,
           "budget_seconds": 120
         },
         {
@@ -2840,8 +2916,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 1, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.083,
-          "budget_seconds": 120
+          "seconds": 0.05,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         }
       ]
     },
@@ -2854,7 +2931,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.078,
+        "seconds": 0.046,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2867,7 +2944,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -2878,8 +2955,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.083,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -2889,8 +2967,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.087,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -2900,7 +2979,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.059,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -2911,7 +2990,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.083,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -2922,7 +3001,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.076,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -2933,8 +3012,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.085,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -2944,7 +3024,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.077,
+          "seconds": 0.049,
           "budget_seconds": 120
         }
       ]
@@ -2958,7 +3038,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.067,
+        "seconds": 0.049,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2973,7 +3053,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.056,
+        "seconds": 0.043,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2986,8 +3066,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.035,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -3000,7 +3081,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.071,
+        "seconds": 0.045,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3013,7 +3094,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.071,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -3024,8 +3105,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.067,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -3035,7 +3117,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.068,
+          "seconds": 0.043,
           "budget_seconds": 120
         }
       ]
@@ -3049,7 +3131,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.041,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3062,8 +3144,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.057,
-          "budget_seconds": 120
+          "seconds": 0.043,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -3073,8 +3156,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.067,
-          "budget_seconds": 120
+          "seconds": 0.042,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -3084,8 +3168,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.073,
-          "budget_seconds": 120
+          "seconds": 0.044,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -3095,7 +3180,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.066,
+          "seconds": 0.044,
           "budget_seconds": 120
         }
       ]
@@ -3109,7 +3194,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.061,
+        "seconds": 0.041,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3122,8 +3207,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.067,
-          "budget_seconds": 120
+          "seconds": 0.043,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -3133,7 +3219,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.067,
+          "seconds": 0.041,
           "budget_seconds": 120
         },
         {
@@ -3144,7 +3230,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.062,
+          "seconds": 0.042,
           "budget_seconds": 120
         }
       ]
@@ -3158,7 +3244,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.067,
+        "seconds": 0.042,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3171,8 +3257,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.069,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -3182,7 +3269,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.063,
+          "seconds": 0.044,
           "budget_seconds": 120
         }
       ]
@@ -3196,7 +3283,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.044,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3209,8 +3296,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.074,
-          "budget_seconds": 120
+          "seconds": 0.044,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -3220,8 +3308,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.07,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -3231,7 +3320,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -3242,7 +3331,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.113,
+          "seconds": 0.044,
           "budget_seconds": 120
         }
       ]
@@ -3256,7 +3345,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.074,
+        "seconds": 0.045,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3269,7 +3358,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -3280,7 +3369,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.072,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -3291,8 +3380,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.123,
-          "budget_seconds": 120
+          "seconds": 0.051,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -3302,7 +3392,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.087,
+          "seconds": 0.048,
           "budget_seconds": 120
         },
         {
@@ -3313,7 +3403,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.077,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -3324,8 +3414,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.076,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -3338,7 +3429,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.045,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3351,8 +3442,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.064,
-          "budget_seconds": 120
+          "seconds": 0.043,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -3365,7 +3457,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.062,
+        "seconds": 0.042,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3380,7 +3472,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.042,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3393,7 +3485,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.06,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -3404,7 +3496,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.041,
           "budget_seconds": 120
         }
       ]
@@ -3418,7 +3510,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.059,
+        "seconds": 0.041,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3431,8 +3523,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.065,
-          "budget_seconds": 120
+          "seconds": 0.041,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -3442,7 +3535,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.064,
+          "seconds": 0.04,
           "budget_seconds": 120
         }
       ]
@@ -3456,7 +3549,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.104,
+        "seconds": 0.045,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3469,7 +3562,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -3480,7 +3573,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.062,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -3491,8 +3584,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.071,
-          "budget_seconds": 120
+          "seconds": 0.06,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -3502,7 +3596,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.059,
+          "seconds": 0.101,
           "budget_seconds": 120
         },
         {
@@ -3513,8 +3607,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.076,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -3524,7 +3619,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.074,
+          "seconds": 0.044,
           "budget_seconds": 120
         }
       ]
@@ -3538,7 +3633,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.087,
+        "seconds": 0.044,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3551,7 +3646,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.065,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -3563,7 +3658,8 @@
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
           "seconds": 0.085,
-          "budget_seconds": 120
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -3573,7 +3669,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.07,
+          "seconds": 0.055,
           "budget_seconds": 120
         }
       ]
@@ -3587,7 +3683,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.087,
+        "seconds": 0.047,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3600,7 +3696,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.068,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         {
@@ -3611,7 +3707,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.077,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -3622,8 +3718,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.074,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "relational",
@@ -3633,8 +3730,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.061,
-          "budget_seconds": 120
+          "seconds": 0.043,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -3644,8 +3742,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.071,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "arithmetic",
@@ -3655,7 +3754,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.071,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -3666,7 +3765,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.077,
+          "seconds": 0.049,
           "budget_seconds": 120
         }
       ]
@@ -3680,7 +3779,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.047,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3693,7 +3792,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.076,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -3704,7 +3803,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -3715,8 +3814,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.07,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -3726,7 +3826,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.044,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -3737,7 +3837,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.045,
           "budget_seconds": 120
         }
       ]
@@ -3751,7 +3851,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.078,
+        "seconds": 0.043,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3764,8 +3864,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.065,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -3775,7 +3876,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.066,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -3786,7 +3887,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.043,
           "budget_seconds": 120
         }
       ]
@@ -3800,7 +3901,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.065,
+        "seconds": 0.046,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3813,8 +3914,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.074,
-          "budget_seconds": 120
+          "seconds": 0.042,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -3827,7 +3929,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.06,
+        "seconds": 0.038,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3840,8 +3942,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.062,
-          "budget_seconds": 120
+          "seconds": 0.042,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -3854,7 +3957,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.041,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3867,7 +3970,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.066,
+          "seconds": 0.044,
           "budget_seconds": 120
         }
       ]
@@ -3881,7 +3984,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.077,
+        "seconds": 0.043,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3894,8 +3997,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.08,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -3905,8 +4009,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.078,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -3916,8 +4021,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.074,
-          "budget_seconds": 120
+          "seconds": 0.05,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -3927,8 +4033,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.081,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -3938,8 +4045,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.076,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -3949,8 +4057,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.073,
-          "budget_seconds": 120
+          "seconds": 0.05,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -3960,8 +4069,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.071,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -3971,8 +4081,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.075,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -3982,8 +4093,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.072,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -3993,8 +4105,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.083,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4004,8 +4117,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.072,
-          "budget_seconds": 120
+          "seconds": 0.049,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -4015,8 +4129,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.074,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4026,8 +4141,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.072,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4037,8 +4153,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.078,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -4048,8 +4165,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.075,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4059,8 +4177,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.07,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4070,8 +4189,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.06,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -4081,8 +4201,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.037,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4092,8 +4213,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.086,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4103,8 +4225,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.048,
-          "budget_seconds": 120
+          "seconds": 0.05,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -4114,8 +4237,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.055,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4125,8 +4249,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.038,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4136,8 +4261,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.063,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -4147,8 +4273,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.036,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4158,8 +4285,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.036,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4169,8 +4297,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.036,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -4180,8 +4309,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.035,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4191,8 +4321,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.035,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4202,8 +4333,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.038,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -4216,7 +4348,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.099,
+        "seconds": 0.073,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4231,7 +4363,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.096,
+        "seconds": 0.063,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4244,8 +4376,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.108,
-          "budget_seconds": 120
+          "seconds": 0.059,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -4255,8 +4388,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.076,
-          "budget_seconds": 120
+          "seconds": 0.055,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -4266,8 +4400,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.1,
-          "budget_seconds": 120
+          "seconds": 0.061,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4277,8 +4412,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.109,
-          "budget_seconds": 120
+          "seconds": 0.063,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         }
       ]
     },
@@ -4291,7 +4427,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.042,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4304,7 +4440,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.063,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -4315,8 +4451,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.062,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4326,7 +4463,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.077,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         {
@@ -4337,7 +4474,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -4348,8 +4485,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.075,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4359,7 +4497,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         {
@@ -4370,8 +4508,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.072,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4381,7 +4520,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.069,
+          "seconds": 0.042,
           "budget_seconds": 120
         }
       ]
@@ -4395,7 +4534,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.078,
+        "seconds": 0.052,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4408,8 +4547,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.076,
-          "budget_seconds": 120
+          "seconds": 0.054,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4419,7 +4559,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.081,
+          "seconds": 0.054,
           "budget_seconds": 120
         },
         {
@@ -4430,8 +4570,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.08,
-          "budget_seconds": 120
+          "seconds": 0.056,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4441,7 +4582,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.079,
+          "seconds": 0.054,
           "budget_seconds": 120
         },
         {
@@ -4452,8 +4593,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.083,
-          "budget_seconds": 120
+          "seconds": 0.053,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4463,7 +4605,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.079,
+          "seconds": 0.056,
           "budget_seconds": 120
         }
       ]
@@ -4477,7 +4619,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.079,
+        "seconds": 0.054,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4490,8 +4632,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.076,
-          "budget_seconds": 120
+          "seconds": 0.05,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -4501,7 +4644,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.058,
+          "seconds": 0.053,
           "budget_seconds": 120
         },
         {
@@ -4512,7 +4655,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.086,
+          "seconds": 0.051,
           "budget_seconds": 120
         },
         {
@@ -4523,7 +4666,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.089,
+          "seconds": 0.051,
           "budget_seconds": 120
         },
         {
@@ -4534,7 +4677,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.077,
+          "seconds": 0.05,
           "budget_seconds": 120
         },
         {
@@ -4545,8 +4688,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.072,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -4556,8 +4700,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.074,
-          "budget_seconds": 120
+          "seconds": 0.047,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         }
       ]
     },
@@ -4570,7 +4715,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.06,
+        "seconds": 0.043,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4585,7 +4730,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.108,
+        "seconds": 0.064,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4598,7 +4743,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.096,
+          "seconds": 0.064,
           "budget_seconds": 120
         }
       ]
@@ -4612,7 +4757,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.066,
+        "seconds": 0.044,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4625,8 +4770,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.062,
-          "budget_seconds": 120
+          "seconds": 0.044,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -4636,8 +4782,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide",
-          "seconds": 0.061,
-          "budget_seconds": 120
+          "seconds": 0.044,
+          "budget_seconds": 120,
+          "kill_mechanism": "runtime_safety"
         },
         {
           "op": "constant",
@@ -4647,8 +4794,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.063,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4658,7 +4806,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.071,
+          "seconds": 0.042,
           "budget_seconds": 120
         }
       ]
@@ -4672,7 +4820,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.065,
+        "seconds": 0.042,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4685,8 +4833,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.069,
-          "budget_seconds": 120
+          "seconds": 0.042,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4696,7 +4845,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.062,
+          "seconds": 0.041,
           "budget_seconds": 120
         },
         {
@@ -4707,7 +4856,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.062,
+          "seconds": 0.042,
           "budget_seconds": 120
         }
       ]
@@ -4721,7 +4870,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.124,
+        "seconds": 0.091,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4734,8 +4883,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.075,
-          "budget_seconds": 120
+          "seconds": 0.087,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "relational",
@@ -4745,7 +4895,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.063,
+          "seconds": 0.092,
           "budget_seconds": 120
         },
         {
@@ -4756,8 +4906,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.083,
-          "budget_seconds": 120
+          "seconds": 0.087,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "arithmetic",
@@ -4767,8 +4918,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.133,
-          "budget_seconds": 120
+          "seconds": 0.088,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         },
         {
           "op": "constant",
@@ -4778,8 +4930,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site",
-          "seconds": 0.116,
-          "budget_seconds": 120
+          "seconds": 0.084,
+          "budget_seconds": 120,
+          "kill_mechanism": "call_precondition"
         }
       ]
     },
@@ -4792,7 +4945,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.061,
+        "seconds": 0.045,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -4805,7 +4958,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.075,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         {
@@ -4816,7 +4969,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.073,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -4827,8 +4980,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.037,
-          "budget_seconds": 120
+          "seconds": 0.045,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
@@ -4838,7 +4992,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.037,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         {
@@ -4849,8 +5003,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.047,
-          "budget_seconds": 120
+          "seconds": 0.048,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4860,7 +5015,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.059,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         {
@@ -4871,8 +5026,9 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.042,
-          "budget_seconds": 120
+          "seconds": 0.046,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -4882,7 +5038,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.043,
+          "seconds": 0.046,
           "budget_seconds": 120
         }
       ]
