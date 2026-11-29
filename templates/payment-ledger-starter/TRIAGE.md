@@ -30,6 +30,24 @@ For directory audits, top-level `next_steps` is only a triage summary: underspec
 
 Never print or commit secret values while triaging. The starter path is deterministic and does not require an LLM secret. Strict Actions allowlist behavior is environment-dependent; check the consumer organization's policy if provisioning or action resolution fails.
 
+## Accepted noise: rows neither suppressible nor provable
+
+Some audit rows are **accepted noise**: the detector is working correctly, but the host code structure sits outside what the contract vocabulary and guard inference can currently express, so the row can be neither proved away nor honestly suppressed as a defect. Classify these rows as tool limitations, not defects.
+
+Triage procedure for a candidate row:
+
+1. **Check whether the row is a true defect first.** Read the Z3 counterexample in the row and ask whether the modeled inputs are reachable in the host program. If they are reachable and the access really is unguarded, the row is defect evidence — handle it as a finding, not as noise.
+2. **Check whether a guard structure exists but is outside the inference vocabulary.** If the host code does validate the access — through a relation the detector cannot yet express — the row is accepted noise. Typical out-of-vocabulary shapes: arithmetic relations between a validated count and a `maxsplit`/`maxsplit`-derived index, tuple-membership validation combined with later arithmetic, sentinel-returning searches whose result is used in ways Python slicing tolerates silently.
+
+Worked example from the five-repository measurements: packaging's `parse_wheel_filename` validates `dashes = filename.count("-")` with `if dashes not in (4, 5): raise` and then indexes `filename.split("-", dashes - 2)`. The count/maxsplit arithmetic relation makes the indexed components present, so the row is not a defect — but expressing that relation requires non-linear arithmetic reasoning over string counts that the current guard inference does not model. It remains as accepted noise in the measurements.
+
+Response options, in order of preference:
+
+1. **Baseline adoption as reviewed noise** — legitimate when the review conclusion is recorded. Suppressing the row as repository policy is correct *if* each row's review rationale is preserved as provenance (which human reviewed it, why the host structure is safe, why it is out of vocabulary). Do not blanket-adopt rows into the baseline without per-row justification: unreviewed adoption hides exactly the defect rows the gate exists to catch, and the baseline is policy rather than evidence.
+2. **Refactor the host code** into a contractible structure (for example an explicit length check on the split result) when the code is yours to change and the cost is low.
+3. **Write a marker contract** describing the invariant explicitly where the specification path supports it.
+4. **File a detector-extension request** when the shape is common in real code. Judge cost-effectiveness honestly: a narrow detector extension is worthwhile when the structure appears frequently in real source; a one-off complex structure is usually cheaper to carry as reviewed baseline noise. `parse_wheel_filename`'s tuple-membership plus maxsplit arithmetic was judged out of scope for narrow detector extension on those grounds.
+
 ## SARIF and annotations
 
 The template enables SARIF upload to code scanning (`upload-sarif: true` with the `security-events: write` permission). The upload is an information lane only: it never gates and does not change the audit exit-code policy. Measured consumer-pilot behavior: suppressed findings upload as `baselineState: unchanged` and do not surface as new PR alerts or annotations. The rendered step summary and the SARIF file inside the evidence artifact remain available either way. Private repositories need GitHub Advanced Security for code scanning; there set `upload-sarif: false` and drop the permission.
