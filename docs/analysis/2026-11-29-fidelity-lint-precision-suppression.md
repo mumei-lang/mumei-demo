@@ -68,6 +68,13 @@ TS03-D09・RS02-D05・SOL03-D08 等が該当。これらを抑制すると adver
   PY03-D01/D02系（約5 case-runs）。path表現が選言を表現できないため、構造的正規化の
   実装コストが高く今回は見送り。実装すればFPは更に2-3ポイント改善する見込み。
 
+## gate blocking への影響（実測）
+
+rescoreしたcommitted resultsでgate decisionを比較: blocked 37件（buggy 26・fixed 11）は
+before/afterで**完全一致**（newly blocked / newly unblocked ともにゼロ）。added/removed guard
+warningは元来non-blockingであり、success_flag_rewriteの減少分はblocking decisionを変えなかった。
+すなわち今回の改善はgate blocking精度ではなく **consumer向けwarning noiseの削減** に効果がある。
+
 ## 結論と親判断事項
 
 - FP率 29.6% → 21.1%（抑制分は全て証明可能な等価restructuring）。recall 100%維持。
