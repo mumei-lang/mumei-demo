@@ -97,12 +97,16 @@ def load_chain(path: Path) -> tuple[list[dict], list[str]]:
     return records, problems
 
 
-def main(argv: list[str]) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("chain", type=Path, help="execution chain log (JSONL)")
     parser.add_argument("--expect-digest", help="chain digest the distribution claims; verified against the fold")
     parser.add_argument("--json", action="store_true", help="machine-readable verdict")
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: list[str]) -> int:
+    args = build_parser().parse_args(argv)
 
     if not args.chain.is_file():
         print(f"error: {args.chain} not found", file=sys.stderr)
