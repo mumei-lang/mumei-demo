@@ -71,12 +71,12 @@ This benchmark checks whether one written contract separates each buggy function
 
 <!-- contract-bench:start -->
 
-Evidence snapshot: recorded 2026-11-03 and 2026-11-05; verifier for mumei-checked rows `mumei 0.6.23` (`663efd3`).
+Evidence snapshot: recorded 2026-11-29; verifier for mumei-checked rows `mumei 0.6.23` (`663efd3`).
 
 | Arm | Model | Both right | False acceptance | False positive | Cost |
 |---|---|---:|---:|---:|---:|
 | mumei (reference ports) | — | 71 / 71 | 0 | 0 | — |
-| LLM only (judges the source) | openai/gpt-6-luna | 66 / 71 | 0 (0–1) | 5 (4–5) | $0.11 |
+| LLM only (judges the source) | openai/gpt-6-luna | 66 (65–66) / 71 | 0 (0–1) | 5 (4–6) | $0.11 |
 | mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 59 (58–60) / 71 | 0 | 0 | $0.15 |
 | mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 58 (58–59) / 71 | 2 (1–3) | 9 (9–10) | $0.06 |
 

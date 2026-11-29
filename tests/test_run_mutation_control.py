@@ -73,6 +73,30 @@ def test_body_mutants_leave_prelude_and_contract_alone():
     assert all(m["at"] < len(body) for m in mc.mutants(body))
 
 
+def test_committed_py01_d08_mutants_are_all_killed():
+    doc = json.loads(mc.RESULT.read_text())
+    case = next(c for c in doc["cases"] if c["id"] == "PY01-D08")
+    assert case["baseline"] == "proven"
+    assert case["mutants"]
+    assert all(mutant["outcome"] == "killed" for mutant in case["mutants"])
+
+
+def test_py01_d08_ensures_constrains_both_n_branches():
+    case = next(c for c in CASES if c["id"] == "PY01-D08")
+    ensures = mc.cb.header_ensures(case["header"])
+    assert ensures == "(n == 1 => result == label) && (n == 2 => result == parts[1])"
+
+
+@pytest.mark.parametrize(("case_id", "expected"), [
+    ("PY03-D01", "result.ok => amount > 0"),
+    ("PY03-D02", "result.ok => result.src >= 0"),
+    ("PY03-D06", "result.ok == false => (result.src == src && result.dst == dst && result.house == house)"),
+])
+def test_py03_contracts_remain_single_property(case_id, expected):
+    case = next(c for c in CASES if c["id"] == case_id)
+    assert mc.cb.header_ensures(case["header"]) == expected
+
+
 def test_every_benchmark_port_has_mutants_that_apply():
     assert not CASE_ERRORS
     total = 0

@@ -1,5 +1,5 @@
 {
- "recorded_at": "2026-11-05T16:42:36Z",
+ "recorded_at": "2026-11-29T12:39:32Z",
  "drivers_hash": "dfd510ffa2c26cf4b9ef322e63accdfb77d4d4a948f4212fc31a1c0d8b4e323b",
  "specimen_hashes": {
   "go/go-01-inventory-api": "a8d85733bc0c55eaeb21c1758cd638df42831b94e34c338ed4886558434cba02",
@@ -20,8 +20,8 @@
   "typescript/ts-03-invoice-cli": "6826a9fee544857d385172a12ce2ce6405e9766291f320fc039cb2ddef57d4a1"
  },
  "input_hashes": {
-  "proofs/results/llm-openai__gpt-6-luna.json": "d252403c979a26d057e8436657d9cf4b5e803e76fb6a9c4630069764c25e9e68",
-  "proofs/results/mumei-llm-openai__gpt-6-luna.json": "ce5a23895a2d53fabd3238e9e24a68100dc303ad70e36d16396f410bec489642"
+  "proofs/results/llm-openai__gpt-6-luna.json": "0f0e16f9b7934a51b050e85d59c82756a66b88f957f85305caac7eae91f191c3",
+  "proofs/results/mumei-llm-openai__gpt-6-luna.json": "9faab232c972727e024c07b7c8220fbabc89b14ffae32f896577726973881301"
  },
  "reference": [
   {
@@ -52,12 +52,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.056,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.094,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -84,17 +88,21 @@
     }
    },
    "port": {
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.094,
+     "budget_seconds": 120
+    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
-    },
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
+     ],
+     "seconds": 0.095,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -131,12 +139,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
-     ]
+     ],
+     "seconds": 0.056,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -162,17 +174,21 @@
     }
    },
    "port": {
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
-    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.104,
+     "budget_seconds": 120
+    },
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.106,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -203,12 +219,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.089,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.096,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -240,12 +260,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.094,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.097,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -276,12 +300,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.102,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -312,12 +340,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.097,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -348,12 +380,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.085,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -384,12 +420,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.11,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -420,12 +460,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.105,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.121,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -456,12 +500,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.125,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.131,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -492,12 +540,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.094,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -531,12 +583,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
-     ]
+     ],
+     "seconds": 0.071,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -566,12 +622,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.108,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.096,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -602,12 +662,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.099,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -637,17 +701,21 @@
     }
    },
    "port": {
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
-    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential Out-of-Bounds on 'row' (index may be < 0 or >= len_row)"
-     ]
+     ],
+     "seconds": 0.077,
+     "budget_seconds": 120
+    },
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -681,12 +749,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.14,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.109,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -717,12 +789,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.071,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.095,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -752,17 +828,21 @@
     }
    },
    "port": {
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.079,
+     "budget_seconds": 120
+    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
-    },
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
+     ],
+     "seconds": 0.107,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -797,12 +877,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.114,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.107,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -833,12 +917,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.093,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -870,12 +958,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.096,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.086,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -908,14 +1000,18 @@
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.086,
+     "budget_seconds": 120
     },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.107,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -946,12 +1042,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.087,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.089,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -983,12 +1083,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.118,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.125,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1014,17 +1118,21 @@
     }
    },
    "port": {
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.079,
+     "budget_seconds": 120
+    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
-    },
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
+     ],
+     "seconds": 0.128,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1053,17 +1161,21 @@
     }
    },
    "port": {
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
-    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.112,
+     "budget_seconds": 120
+    },
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.105,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1094,12 +1206,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 100, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"100\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: di"
-     ]
+     ],
+     "seconds": 0.048,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.102,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1130,12 +1246,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.116,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.108,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1169,12 +1289,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.093,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.112,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1202,14 +1326,18 @@
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.06,
+     "budget_seconds": 120
     },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.094,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1240,12 +1368,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.095,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.095,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1270,17 +1402,21 @@
     }
    },
    "port": {
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
-    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.099,
+     "budget_seconds": 120
+    },
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.127,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1311,12 +1447,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.104,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.112,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1349,12 +1489,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.126,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.17,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1385,12 +1529,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.085,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.094,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1423,12 +1571,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 4, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"4\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.077,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.122,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1454,17 +1606,21 @@
     }
    },
    "port": {
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.083,
+     "budget_seconds": 120
+    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
-    },
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
+     ],
+     "seconds": 0.116,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1495,12 +1651,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.106,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.105,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1526,17 +1686,21 @@
     }
    },
    "port": {
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.057,
+     "budget_seconds": 120
+    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
-    },
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
+     ],
+     "seconds": 0.081,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1567,12 +1731,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.117,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.103,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1603,12 +1771,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1638,14 +1810,18 @@
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.072,
+     "budget_seconds": 120
     },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1679,12 +1855,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.101,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.097,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1710,17 +1890,21 @@
     }
    },
    "port": {
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.092,
+     "budget_seconds": 120
+    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
-    },
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
+     ],
+     "seconds": 0.096,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1752,12 +1936,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.086,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.106,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1787,12 +1975,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.087,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1822,12 +2014,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.089,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1858,12 +2054,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.09,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.1,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1894,12 +2094,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1932,12 +2136,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.071,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -1971,12 +2179,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.071,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2009,12 +2221,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 1, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.074,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2042,17 +2258,21 @@
     }
    },
    "port": {
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
-    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
+    },
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2083,12 +2303,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2118,12 +2342,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2154,12 +2382,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.055,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2185,17 +2417,21 @@
     }
    },
    "port": {
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
-    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
+    },
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2224,14 +2460,18 @@
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2262,12 +2502,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.08,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.085,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2298,12 +2542,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.089,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.088,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2335,12 +2583,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2367,17 +2619,21 @@
     }
    },
    "port": {
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.072,
+     "budget_seconds": 120
+    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
-    },
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
+     ],
+     "seconds": 0.08,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2409,12 +2665,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 5, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"5\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.083,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.101,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2444,12 +2704,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.058,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2480,12 +2744,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.089,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.096,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2511,17 +2779,21 @@
     }
    },
    "port": {
-    "fixed": {
-     "verdict": "holds",
-     "status": "success",
-     "diagnostics": []
-    },
     "buggy": {
      "verdict": "breaks",
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
+    },
+    "fixed": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2551,12 +2823,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2588,12 +2864,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.116,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.13,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2624,12 +2904,16 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     },
     "fixed": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.079,
+     "budget_seconds": 120
     }
    },
    "agree": true
@@ -2668,7 +2952,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -2732,7 +3018,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.096,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -2759,7 +3047,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.093,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -2786,7 +3076,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.102,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -2813,7 +3105,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -2840,7 +3134,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -2865,7 +3161,9 @@
     "reference": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -2910,7 +3208,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.097,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -2937,7 +3237,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -2947,30 +3249,9 @@
    "language": "python",
    "run": 0,
    "variant": "buggy",
-   "witness": "parts=[0], n=1, label=0",
-   "values": {
-    "parts": [
-     0
-    ],
-    "n": 1,
-    "label": 0
-   },
-   "native": {
-    "result": {
-     "violates": true,
-     "observed": "raised IndexError: list index out of range"
-    }
-   },
-   "port": {
-    "reference": {
-     "verdict": "breaks",
-     "status": "failed",
-     "diagnostics": [
-      "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
-     ]
-    }
-   },
-   "classification": "reproduced"
+   "witness": "label = \"food\" (parts = [\"food\"], n = 1)",
+   "classification": "unexpressible",
+   "reason": "parts: '\"food\"' is not an integer"
   },
   {
    "case": "PY01-D10",
@@ -2993,7 +3274,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3020,7 +3303,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3068,7 +3353,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.085,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3095,7 +3382,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3126,7 +3415,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3157,7 +3448,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3184,7 +3477,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3212,7 +3507,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3248,7 +3545,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3284,7 +3583,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3314,7 +3615,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3341,7 +3644,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 100, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"100\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: di"
-     ]
+     ],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3368,7 +3673,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.089,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3398,7 +3705,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3424,7 +3733,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3451,7 +3762,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3477,7 +3790,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3504,7 +3819,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3533,7 +3850,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.108,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3560,7 +3879,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3589,7 +3910,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.084,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3616,7 +3939,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3643,7 +3968,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3679,7 +4006,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3706,7 +4035,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3733,7 +4064,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3761,7 +4094,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3791,7 +4126,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3818,7 +4155,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3853,7 +4192,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3879,7 +4220,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3906,7 +4249,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3933,7 +4278,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -3972,7 +4319,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4001,7 +4350,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4030,7 +4381,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4057,7 +4410,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4083,7 +4438,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.081,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4110,7 +4467,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.047,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4137,7 +4496,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.051,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4164,7 +4525,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4191,7 +4554,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.084,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4218,7 +4583,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4255,7 +4622,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4283,7 +4652,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 1, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.082,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4309,7 +4680,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.057,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4345,7 +4718,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4382,7 +4757,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.126,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4409,7 +4786,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4446,7 +4825,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4500,7 +4881,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.084,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4528,7 +4911,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.105,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4555,7 +4940,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.106,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4582,7 +4969,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.1,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4609,7 +4998,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4634,7 +5025,9 @@
     "reference": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.107,
+     "budget_seconds": 120
     }
    },
    "classification": "not reproduced"
@@ -4661,7 +5054,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.091,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4697,7 +5092,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.102,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4724,7 +5121,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.037,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4734,13 +5133,13 @@
    "language": "python",
    "run": 1,
    "variant": "buggy",
-   "witness": "parts=[0], n=1, label=0",
+   "witness": "parts=[7], n=1, label=7",
    "values": {
     "parts": [
-     0
+     7
     ],
     "n": 1,
-    "label": 0
+    "label": 7
    },
    "native": {
     "result": {
@@ -4754,7 +5153,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4780,7 +5181,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4807,7 +5210,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4855,7 +5260,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4882,7 +5289,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4913,7 +5322,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4949,7 +5360,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -4980,7 +5393,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5007,7 +5422,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5043,7 +5460,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5073,7 +5492,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5100,7 +5521,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.057,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5127,7 +5550,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.102,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5157,7 +5582,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5183,7 +5610,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5210,7 +5639,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5236,7 +5667,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.104,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5263,7 +5696,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.039,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5292,7 +5727,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.125,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5319,7 +5756,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5348,7 +5787,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5375,7 +5816,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5402,7 +5845,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5429,7 +5874,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5456,7 +5903,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5483,7 +5932,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5511,7 +5962,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5541,7 +5994,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5568,7 +6023,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5603,7 +6060,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5629,7 +6088,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.048,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5656,7 +6117,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5683,7 +6146,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5722,7 +6187,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5760,7 +6227,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5787,7 +6256,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5813,7 +6284,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.079,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5840,7 +6313,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5867,7 +6342,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5894,7 +6371,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5930,7 +6409,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.094,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5958,7 +6439,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -5986,7 +6469,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6023,7 +6508,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 1, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.085,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6049,7 +6536,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6076,7 +6565,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.085,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6103,7 +6594,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6129,7 +6622,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6157,7 +6652,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.124,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6184,7 +6681,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6221,7 +6720,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6285,7 +6786,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.101,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6312,7 +6815,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.086,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6339,7 +6844,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6366,7 +6873,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.09,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6391,7 +6900,9 @@
     "reference": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.095,
+     "budget_seconds": 120
     }
    },
    "classification": "not reproduced"
@@ -6418,7 +6929,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6454,7 +6967,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6481,7 +6996,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6491,9 +7008,64 @@
    "language": "python",
    "run": 2,
    "variant": "buggy",
-   "witness": "label='food', parts=['food'], n=1",
-   "classification": "unexpressible",
-   "reason": "parts: \"'food'\" is not an integer"
+   "witness": "parts=[0], n=1, label=0",
+   "values": {
+    "parts": [
+     0
+    ],
+    "n": 1,
+    "label": 0
+   },
+   "native": {
+    "result": {
+     "violates": true,
+     "observed": "raised IndexError: list index out of range"
+    }
+   },
+   "port": {
+    "reference": {
+     "verdict": "breaks",
+     "status": "failed",
+     "diagnostics": [
+      "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
+     ],
+     "seconds": 0.06,
+     "budget_seconds": 120
+    }
+   },
+   "classification": "reproduced"
+  },
+  {
+   "case": "PY01-D08",
+   "language": "python",
+   "run": 2,
+   "variant": "fixed",
+   "witness": "parts=[1,2,3], n=3, label=1 (label string \"1:2:3\")",
+   "values": {
+    "parts": [
+     1,
+     2,
+     3
+    ],
+    "n": 3,
+    "label": 1
+   },
+   "native": {
+    "result": {
+     "violates": false,
+     "observed": "subcategory('p1:p2:p3') -> 'p2:p3'"
+    }
+   },
+   "port": {
+    "reference": {
+     "verdict": "holds",
+     "status": "success",
+     "diagnostics": [],
+     "seconds": 0.077,
+     "budget_seconds": 120
+    }
+   },
+   "classification": "not reproduced"
   },
   {
    "case": "PY01-D10",
@@ -6516,7 +7088,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6543,7 +7117,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6591,7 +7167,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.082,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6618,7 +7196,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6649,7 +7229,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.081,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6685,7 +7267,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6713,7 +7297,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6744,7 +7330,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6771,7 +7359,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6807,7 +7397,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.089,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6837,7 +7429,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6864,7 +7458,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.053,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6903,7 +7499,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6929,7 +7527,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6956,7 +7556,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -6982,7 +7584,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7009,7 +7613,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7038,7 +7644,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.123,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7065,7 +7673,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7094,7 +7704,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.049,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7121,7 +7733,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.093,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7148,7 +7762,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.084,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7184,7 +7800,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.049,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7211,7 +7829,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7238,7 +7858,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7266,7 +7888,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7296,7 +7920,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7323,7 +7949,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7358,7 +7986,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7384,7 +8014,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7411,7 +8043,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7438,7 +8072,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7477,7 +8113,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7506,7 +8144,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7535,7 +8175,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7562,7 +8204,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7588,7 +8232,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7615,7 +8261,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7642,7 +8290,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7669,7 +8319,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7705,7 +8357,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.094,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7742,7 +8396,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7779,7 +8435,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 1, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7805,7 +8463,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7832,7 +8492,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.085,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7859,7 +8521,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 100, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"100\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: di"
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7885,7 +8549,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7913,7 +8579,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.127,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7940,7 +8608,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "classification": "reproduced"
@@ -7958,7 +8628,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -7973,7 +8645,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -7990,7 +8664,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8005,7 +8681,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8020,7 +8698,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8035,7 +8715,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8052,7 +8734,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.107,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8067,7 +8751,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.105,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8084,7 +8770,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8099,7 +8787,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.091,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8116,7 +8806,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.097,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8131,7 +8823,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.095,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8146,7 +8840,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.091,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8161,7 +8857,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.094,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8178,7 +8876,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.099,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8193,7 +8893,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.089,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8208,7 +8910,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.101,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8223,7 +8927,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8240,7 +8946,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.08,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8255,7 +8963,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8272,7 +8982,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.084,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8287,7 +8999,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8304,7 +9018,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.106,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8319,7 +9035,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.053,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8336,7 +9054,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.084,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8351,7 +9071,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8368,7 +9090,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
-     ]
+     ],
+     "seconds": 0.057,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8383,7 +9107,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8400,7 +9126,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8415,7 +9143,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8432,7 +9162,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.057,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8447,7 +9179,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8462,7 +9196,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.045,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8477,7 +9213,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8494,7 +9232,10 @@
      "status": "input_error",
      "diagnostics": [
       "Syntax error(s) in atom bodies of 'case.mm':\n  atom 'overtime_minutes': unexpected token = in expression at 1:17\n  atom 'overtime_minutes': unexpected token = in expression at 1:32"
-     ]
+     ],
+     "failure_kind": "unsupported",
+     "seconds": 0.022,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8509,7 +9250,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8526,7 +9269,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8541,7 +9286,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8558,7 +9305,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8573,7 +9322,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8590,7 +9341,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8605,7 +9358,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8622,7 +9377,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8637,7 +9394,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8652,7 +9411,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8667,7 +9428,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8684,7 +9447,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8699,7 +9464,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8716,7 +9483,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8731,7 +9500,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8746,7 +9517,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8761,7 +9534,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.088,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8778,7 +9553,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8793,7 +9570,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.088,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8810,7 +9589,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8825,7 +9606,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8842,7 +9625,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 100, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"100\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: di"
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8857,7 +9642,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8874,7 +9661,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.086,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8889,7 +9678,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.095,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8906,7 +9697,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.079,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8921,7 +9714,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8938,7 +9733,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8953,7 +9750,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -8970,7 +9769,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -8985,7 +9786,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9002,7 +9805,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.086,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9017,7 +9822,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.088,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9034,7 +9841,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9049,7 +9858,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9066,7 +9877,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.112,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9081,7 +9894,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.111,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9098,7 +9913,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.054,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9113,7 +9930,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9128,7 +9947,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9143,7 +9964,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9158,7 +9981,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9173,7 +9998,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9190,7 +10017,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9205,7 +10034,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9222,7 +10053,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9237,7 +10070,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9254,7 +10089,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9269,7 +10106,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9284,7 +10123,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9299,7 +10140,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9316,7 +10159,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9331,7 +10176,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9348,7 +10195,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9363,7 +10212,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9380,7 +10231,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9395,7 +10248,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9412,7 +10267,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9427,7 +10284,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9444,7 +10303,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9459,7 +10320,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9476,7 +10339,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9491,7 +10356,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9508,7 +10375,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9523,7 +10392,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9540,7 +10411,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9555,7 +10428,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9572,7 +10447,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.079,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9587,7 +10464,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9604,7 +10483,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9619,7 +10500,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9636,7 +10519,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 1, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9651,7 +10536,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9668,7 +10555,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9683,7 +10572,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9700,7 +10591,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9715,7 +10608,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9732,7 +10627,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9747,7 +10644,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9764,7 +10663,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9779,7 +10680,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9796,7 +10699,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.088,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9811,7 +10716,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.038,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9828,7 +10735,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9843,7 +10752,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.09,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9858,7 +10769,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.043,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9873,7 +10786,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9890,7 +10805,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.099,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9905,7 +10822,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.082,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9920,7 +10839,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9935,7 +10856,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9952,7 +10875,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9967,7 +10892,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -9984,7 +10911,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 1000, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1000\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: "
-     ]
+     ],
+     "seconds": 0.084,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -9999,7 +10928,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10016,7 +10947,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10031,7 +10964,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10048,7 +10983,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.082,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10063,7 +11000,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.081,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10080,7 +11019,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10095,7 +11036,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10112,7 +11055,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.082,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10127,7 +11072,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10144,7 +11091,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.173,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10159,7 +11108,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.088,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10176,7 +11127,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.115,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10191,7 +11144,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.085,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10208,7 +11163,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.111,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10223,7 +11180,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10240,7 +11199,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10255,7 +11216,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10270,7 +11233,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10285,7 +11250,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10302,7 +11269,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.09,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10317,7 +11286,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.096,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10334,7 +11305,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10349,7 +11322,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10366,7 +11341,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.101,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10381,7 +11358,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.1,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10398,7 +11377,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.097,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10413,7 +11394,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.094,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10430,7 +11413,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.091,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10445,7 +11430,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10460,7 +11447,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.101,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10475,7 +11464,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.115,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10492,7 +11483,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.044,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10507,7 +11500,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.082,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10524,7 +11519,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10539,7 +11536,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.091,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10556,7 +11555,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.096,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10571,7 +11572,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.094,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10588,7 +11591,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10603,7 +11608,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10620,7 +11627,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10635,7 +11644,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10652,7 +11663,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10667,7 +11680,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.056,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10684,7 +11699,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10699,7 +11716,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10714,7 +11733,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10729,7 +11750,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10746,7 +11769,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10761,7 +11786,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.097,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10778,7 +11805,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10793,7 +11822,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.052,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10810,7 +11841,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10825,7 +11858,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.114,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10842,7 +11877,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.111,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10857,7 +11894,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10874,7 +11913,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.09,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10889,7 +11930,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10904,7 +11947,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10919,7 +11964,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10936,7 +11983,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10951,7 +12000,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -10968,7 +12019,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -10983,7 +12036,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.056,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11000,7 +12055,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.091,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11015,7 +12072,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.096,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11032,7 +12091,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.053,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11047,7 +12108,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11064,7 +12127,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11079,7 +12144,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11096,7 +12163,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 100, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"100\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: di"
-     ]
+     ],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11111,7 +12180,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.09,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11128,7 +12199,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.129,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11143,7 +12216,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.127,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11160,7 +12235,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.097,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11175,7 +12252,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.114,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11192,7 +12271,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.081,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11207,7 +12288,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.039,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11224,7 +12307,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11239,7 +12324,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11256,7 +12343,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.095,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11271,7 +12360,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.101,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11288,7 +12379,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.053,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11303,7 +12396,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.1,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11320,7 +12415,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.12,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11335,7 +12432,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11352,7 +12451,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11367,7 +12468,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11382,7 +12485,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11397,7 +12502,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.079,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11412,7 +12519,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11427,7 +12536,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11444,7 +12555,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11459,7 +12572,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11476,7 +12591,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11491,7 +12608,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.056,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11508,7 +12627,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11523,7 +12644,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11540,7 +12663,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11555,7 +12680,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11572,7 +12699,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11587,7 +12716,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.057,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11604,7 +12735,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11619,7 +12752,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11636,7 +12771,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11651,7 +12788,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11668,7 +12807,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11683,7 +12824,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11700,7 +12843,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11715,7 +12860,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11732,7 +12879,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.035,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11747,7 +12896,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11764,7 +12915,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11779,7 +12932,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11796,7 +12951,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11811,7 +12968,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.056,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11828,7 +12987,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11843,7 +13004,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11860,7 +13023,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11875,7 +13040,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11892,7 +13059,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 1, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11907,7 +13076,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11924,7 +13095,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11939,7 +13112,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11956,7 +13131,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -11971,7 +13148,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.057,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -11988,7 +13167,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12003,7 +13184,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12018,7 +13201,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.056,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12033,7 +13218,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.057,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12050,7 +13237,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12065,7 +13254,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12082,7 +13273,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12097,7 +13290,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.056,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12114,7 +13309,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.055,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12129,7 +13326,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.108,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12146,7 +13345,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.109,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12161,7 +13362,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.109,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12178,7 +13381,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.038,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12193,7 +13398,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12210,7 +13417,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12225,7 +13434,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12242,7 +13453,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 5, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"5\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.086,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12257,7 +13470,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.08,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12274,7 +13489,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12289,7 +13506,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12304,7 +13523,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.089,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12319,7 +13540,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12336,7 +13559,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12351,7 +13576,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12368,7 +13595,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12383,7 +13612,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.057,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12400,7 +13631,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.131,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12415,7 +13648,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.122,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12432,7 +13667,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12447,7 +13684,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12464,7 +13703,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12479,7 +13720,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.093,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12496,7 +13739,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12511,7 +13756,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.08,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12526,7 +13773,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12541,7 +13790,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12558,7 +13809,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12573,7 +13826,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.086,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12590,7 +13845,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.101,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12605,7 +13862,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.095,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12622,7 +13881,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12637,7 +13898,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.1,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12654,7 +13917,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.092,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12669,7 +13934,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.098,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12686,7 +13953,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12701,7 +13970,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.099,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12716,7 +13987,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.093,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12731,7 +14004,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.086,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12748,7 +14023,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.08,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12763,7 +14040,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.072,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12780,7 +14059,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.081,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12795,7 +14076,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12812,7 +14095,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12827,7 +14112,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.087,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12844,7 +14131,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12859,7 +14148,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.056,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12876,7 +14167,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
-     ]
+     ],
+     "seconds": 0.055,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12891,7 +14184,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.08,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12908,7 +14203,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12923,7 +14220,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12940,7 +14239,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.058,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12955,7 +14256,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -12970,7 +14273,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -12985,7 +14290,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13002,7 +14309,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13017,7 +14326,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13034,7 +14345,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13049,7 +14362,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.05,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13066,7 +14381,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13081,7 +14398,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13096,7 +14415,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.081,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13111,7 +14432,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13128,7 +14451,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13143,7 +14468,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13158,7 +14485,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13173,7 +14502,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13190,7 +14521,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.084,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13205,7 +14538,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.105,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13222,7 +14557,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13237,7 +14574,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13254,7 +14593,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.095,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13269,7 +14610,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13286,7 +14629,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13301,7 +14646,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13318,7 +14665,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13333,7 +14682,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13350,7 +14701,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13365,7 +14718,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13382,7 +14737,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.085,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13397,7 +14754,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.091,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13414,7 +14773,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13429,7 +14790,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.075,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13446,7 +14809,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13461,7 +14826,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.055,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13478,7 +14845,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.074,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13495,7 +14864,10 @@
      "status": "input_error",
      "diagnostics": [
       "Syntax error(s) in atom bodies of 'case.mm':\n  atom 'charge_fee': unexpected token } in expression at 1:44\n  atom 'charge_fee': if expression requires an 'else' branch, found <EOF> at 1:101"
-     ]
+     ],
+     "failure_kind": "unsupported",
+     "seconds": 0.015,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13512,7 +14884,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.09,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13527,7 +14901,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.091,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13544,7 +14920,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13559,7 +14937,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13576,7 +14956,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.116,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13591,7 +14973,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.116,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13608,7 +14992,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13623,7 +15009,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13638,7 +15026,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13653,7 +15043,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13668,7 +15060,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.093,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13683,7 +15077,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13700,7 +15096,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.038,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13715,7 +15113,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13732,7 +15132,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13747,7 +15149,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13764,7 +15168,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13779,7 +15185,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13794,7 +15202,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.064,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13809,7 +15219,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.081,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13826,7 +15238,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13841,7 +15255,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.066,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13858,7 +15274,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13873,7 +15291,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13890,7 +15310,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13905,7 +15327,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13922,7 +15346,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.077,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13937,7 +15363,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13954,7 +15382,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -13969,7 +15399,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -13986,7 +15418,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.057,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14001,7 +15435,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14018,7 +15454,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14033,7 +15471,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14050,7 +15490,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14065,7 +15507,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.054,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14082,7 +15526,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14097,7 +15543,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.069,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14114,7 +15562,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14129,7 +15579,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14146,7 +15598,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 1, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"1\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14161,7 +15615,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14178,7 +15634,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14193,7 +15651,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14210,7 +15670,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14225,7 +15687,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14242,7 +15706,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14257,7 +15723,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.056,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14274,7 +15742,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14289,7 +15759,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14306,7 +15778,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.062,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14321,7 +15795,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.056,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14338,7 +15814,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.073,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14353,7 +15831,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.067,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14368,7 +15848,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.08,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14383,7 +15865,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.083,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14400,7 +15884,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.088,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14415,7 +15901,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.081,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14432,7 +15920,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14447,7 +15937,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.068,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14464,7 +15956,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.09,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14479,7 +15973,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.076,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14496,7 +15992,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 5, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"5\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.078,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14511,7 +16009,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.079,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14528,7 +16028,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14543,7 +16045,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.059,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14560,7 +16064,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.088,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14575,7 +16081,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.085,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14592,7 +16100,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: divide"
-     ]
+     ],
+     "seconds": 0.063,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14607,7 +16117,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.06,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14624,7 +16136,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.065,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14639,7 +16153,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.061,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14656,7 +16172,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
-     ]
+     ],
+     "seconds": 0.121,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14671,7 +16189,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.12,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14688,7 +16208,9 @@
      "status": "failed",
      "diagnostics": [
       "Verification Error: Postcondition (ensures) is not satisfied."
-     ]
+     ],
+     "seconds": 0.07,
+     "budget_seconds": 120
     }
    },
    "native": "breaks",
@@ -14703,7 +16225,9 @@
     "llm": {
      "verdict": "holds",
      "status": "success",
-     "diagnostics": []
+     "diagnostics": [],
+     "seconds": 0.071,
+     "budget_seconds": 120
     }
    },
    "native": "holds",
@@ -14719,7 +16243,7 @@
   "witnesses": {
    "buggy/reproduced": 174,
    "buggy/unexpressible": 38,
-   "fixed/not reproduced": 2,
+   "fixed/not reproduced": 3,
    "fixed/reproduced": 1,
    "fixed/unexpressible": 11
   },
@@ -14752,25 +16276,25 @@
   },
   "measurement": {
    "reference": {
-    "seconds": 0.0,
-    "timed_calls": 0,
+    "seconds": 12.6,
+    "timed_calls": 142,
     "expected_calls": 142,
-    "budget_seconds": 0.0,
-    "budgeted_calls": 0
+    "budget_seconds": 17040.0,
+    "budgeted_calls": 142
    },
    "witness_references": {
-    "seconds": 0.0,
-    "timed_calls": 0,
-    "expected_calls": 177,
-    "budget_seconds": 0.0,
-    "budgeted_calls": 0
+    "seconds": 13.2,
+    "timed_calls": 178,
+    "expected_calls": 178,
+    "budget_seconds": 21360.0,
+    "budgeted_calls": 178
    },
    "llm_ports": {
-    "seconds": 0.0,
-    "timed_calls": 0,
+    "seconds": 31.6,
+    "timed_calls": 426,
     "expected_calls": 426,
-    "budget_seconds": 0.0,
-    "budgeted_calls": 0
+    "budget_seconds": 51120.0,
+    "budgeted_calls": 426
    }
   }
  },
@@ -14788,7 +16312,7 @@
   "GO03-D07": "ec21923e94ae0bed84e70558d815fe2ffdcc2042c62816ed820dea8b1c4e55ba",
   "PY01-D03": "0098d0618259ced34f3fdd98b051aeb0ab8c6af0a4ac9f508c9571c14467ef1e",
   "PY01-D05": "843855191e50338dbd7ce22c84a70a1cfebfcb448f86ab0fa2a91363ed21dc6e",
-  "PY01-D08": "8441cc225a29077f5d63e578f36b368151d9e75eed5d04885f13e4c9ad1c631f",
+  "PY01-D08": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
   "PY01-D10": "ef1b299ee4dd476a04de6c9257b9e9cdd5c6c6840513e9d4ebe004ba749bf6ac",
   "PY02-D02": "f594c174d0b0bafe0e94f6f08820dbed4f7fb8bc407d86410d0571f24ce340b7",
   "PY02-D04": "ef2d814b60e2db6e16ca0d90c19466b3dd71afc0a37524518f28c32c697c9fd2",

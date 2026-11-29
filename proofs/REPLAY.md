@@ -21,7 +21,7 @@ every parameter, or one that needs an oversized collection, is unexpressible.
 | version | reproduced | not reproduced | unexpressible |
 |---|---:|---:|---:|
 | buggy | 174 | 0 | 38 |
-| fixed | 1 | 2 | 11 |
+| fixed | 1 | 3 | 11 |
 
 Witnesses against the fixed version:
 
@@ -32,6 +32,7 @@ Witnesses against the fixed version:
 - GO02-D03 (run 3): not reproduced — run -top -1 -> -top must not be negative
 - GO03-D06 (run 1): reproduced — rotate -> 204, 0 sessions left, epoch -9223372036854775808
 - GO03-D07 (run 1): unexpressible — no value for password_matches
+- PY01-D08 (run 3): not reproduced — subcategory('p1:p2:p3') -> 'p2:p3'
 - PY02-D04 (run 1): unexpressible — no value for row, n
 - PY02-D04 (run 2): unexpressible — row: '"worker"' is not an integer
 - PY02-D04 (run 3): unexpressible — row: '"worker"' is not an integer
@@ -59,6 +60,6 @@ Verifier time and declared timeout budget cover the port verification calls belo
 
 | Lane | Unsupported | Inconclusive | Env failure | Budget exhausted | Time | Budget |
 |---|---:|---:|---:|---:|---:|---:|
-| reference ports | 0 | 0 | 0 | 0 | — / 0 of 142 calls | — / 0 of 142 calls |
-| LLM witness references | 0 | 0 | 0 | 0 | — / 0 of 177 calls | — / 0 of 177 calls |
-| LLM ports | 2 | 0 | 0 | 0 | — / 0 of 426 calls | — / 0 of 426 calls |
+| reference ports | 0 | 0 | 0 | 0 | 12.6s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
+| LLM witness references | 0 | 0 | 0 | 0 | 13.2s / 178 of 178 calls | 21360.0s / 178 of 178 calls |
+| LLM ports | 2 | 0 | 0 | 0 | 31.6s / 426 of 426 calls | 51120.0s / 426 of 426 calls |
