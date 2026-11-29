@@ -110,13 +110,79 @@ jobs:
 
           python3 - <<'PY'
           import json
+          import sys
           from pathlib import Path
+
+          def smoke_check(condition, description):
+              if condition:
+                  return
+              print(
+                  "::error::payment fixture smoke mismatch: "
+                  + description
+                  + ". This step is a positive control for the template's fixed fixture only. "
+                  + "If you intentionally changed the audited source or adopted the template into "
+                  + "a real repository, delete the whole BEGIN/END payment fixture smoke step block "
+                  + "as one unit (see the adoption milestone in MIGRATION_REVIEW.md). This failure "
+                  + "does not indicate an evidence integrity problem; the generic artifact "
+                  + "verification above is the integrity gate."
+              )
+              sys.exit(1)
 
           execution = json.loads(Path("evidence/migration-execution/migration_execution.json").read_text(encoding="utf-8"))
           candidates = execution.get("candidates")
-          assert len(candidates) == 1
-          assert candidates[0].get("function_name") == "split_cents"
-          assert candidates[0].get("execution_state") == "blocked"
-          assert execution.get("summary", {}).get("review_required") is True
+          smoke_check(len(candidates) == 1, "expected exactly one migration candidate")
+          smoke_check(candidates[0].get("function_name") == "split_cents", "expected the candidate function to be split_cents")
+          smoke_check(candidates[0].get("execution_state") == "blocked", "expected the candidate execution_state to be blocked")
+          smoke_check(execution.get("summary", {}).get("review_required") is True, "expected summary.review_required to be true")
           PY
       # END payment fixture smoke positive control
+
+      # Advisory content-drift lane (opt-in assurance, never hard-fails):
+      # structural verification above cannot notice silent content drift —
+      # findings or candidates vanishing after a pin upgrade or source change
+      # passes integrity checks cleanly. When you commit expectations to
+      # .mumei-audit/content-expectations.json, this step diffs current counts
+      # against them and emits warnings. It never fails the job: drift is a
+      # review prompt, not a verdict. Delete or ignore freely.
+      - name: Advisory content-drift check
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          expectations_path = Path(".mumei-audit/content-expectations.json")
+          if not expectations_path.is_file():
+              print("content expectations not configured; skipping advisory drift check")
+              raise SystemExit(0)
+
+          expectations = json.loads(expectations_path.read_text(encoding="utf-8"))
+          audit = json.loads(Path("evidence/audit.json").read_text(encoding="utf-8"))
+          counts = audit.get("finding_counts", {})
+          total = sum(v for v in counts.values() if isinstance(v, int))
+
+          expected_total = expectations.get("finding_total")
+          if isinstance(expected_total, int) and total != expected_total:
+              print(
+                  "::warning::audit finding total drifted from expectations: "
+                  + f"expected {expected_total}, got {total}. Review whether this is an intended "
+                  + "change (fixed defects, new source, pin upgrade) and refresh "
+                  + ".mumei-audit/content-expectations.json deliberately."
+              )
+
+          execution_path = Path("evidence/migration-execution/migration_execution.json")
+          if execution_path.is_file():
+              execution = json.loads(execution_path.read_text(encoding="utf-8"))
+              candidate_names = sorted(
+                  c.get("function_name", "") for c in execution.get("candidates", [])
+              )
+              expected_names = sorted(expectations.get("candidate_functions", []))
+              missing = [n for n in expected_names if n not in candidate_names]
+              if missing:
+                  print(
+                      "::warning::migration candidates disappeared: "
+                      + ", ".join(missing)
+                      + ". Silent candidate loss is invisible to structural verification; "
+                      + "confirm intent before accepting this drift."
+                  )
+          PY
