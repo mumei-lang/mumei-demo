@@ -160,7 +160,7 @@ Host-source drift is not the only drift axis. Upgrading the pinned mumei-agent a
 
 On every action pin upgrade, treat the migration evidence as needing re-review:
 
-1. Regenerate the evidence at the new pin and compare it against the manifest's recorded provenance: generated `.mm` hash, blocker list, and inferred contract clauses.
+1. Regenerate the evidence at the new pin and compare it against the manifest's recorded provenance: generated `.mm` hash, blocker list, and inferred contract clauses. Run the regeneration audit inside the consumer repository checkout against the canonical repository-relative path — audit fingerprints and path-keyed evidence rows are keyed on the repository-relative path, so auditing a copy elsewhere produces false drift (see the pin-upgrade baseline review note in `docs/CI_REFERENCE.md`).
 2. If nothing changed, no manifest update is needed; record the review decision in the pin-upgrade change itself.
 3. If the evidence changed, review the new draft as if it were a new candidate — the old review does not transfer automatically. Update the manifest only from the reviewed regenerated evidence, including revised `resolution` text when the reviewer's strengthening rationale no longer matches what the draft already contains.
 
