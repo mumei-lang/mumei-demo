@@ -28,7 +28,7 @@ def fee_cents(amount_cents: int, basis_points: int) -> int:
 
 
 def split_cents(amount_cents: int, recipient_count: int) -> int:
-    """Return each recipient's integer share of amount_cents."""
+    """Return each recipient's integer share of amount_cents; the recipient_count divisor must be nonzero."""
     return amount_cents // recipient_count
 
 

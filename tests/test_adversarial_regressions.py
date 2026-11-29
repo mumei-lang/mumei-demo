@@ -280,7 +280,7 @@ def test_fixed_alarm_gate_passes_committed_artifacts() -> None:
     assert result["history_comparison"] == "match"
     assert result["decomposition_history_comparison"] == "match"
     assert result["total"]["code_evidence_false_alarms"] == 0
-    assert result["total"]["non_code_kind_counts"] == {"cross_validation_gaps": 1}
+    assert result["total"]["non_code_kind_counts"] == {}
     assert bool(result["top_offenders"]) == (result["total"]["false_alarms"] > 0)
     assert all(row["false_alarms"] > 0 for row in result["top_offenders"])
 

@@ -155,22 +155,15 @@
     {
       "file": "ledger.py",
       "kind": "cross_validation_gaps",
-      "text": "spec precondition assumed, not enforced, by `daily_average`",
-      "status": "real",
-      "reason": "`daily_average` returns `total_cents // days` with no non-zero guard on `days`; the unenforced precondition is exactly the planted division-by-zero defect PY01-D03, so the gap is actionable code evidence."
-    },
-    {
-      "file": "ledger.py",
-      "kind": "cross_validation_gaps",
       "text": "spec precondition assumed, not enforced, by `average_expense`",
       "status": "real",
       "reason": "`average_expense` divides by `len(amounts)` with no empty-input guard, so an empty list raises ZeroDivisionError; the unenforced precondition identifies a genuine crash hazard regardless of the catalog's rounding-error label."
     }
   ],
   "finding_counts": {
-    "total": 5,
+    "total": 4,
     "defect_evidence": 3,
-    "real": 2,
+    "real": 1,
     "false_positive": 0,
     "unreviewed": 0
   },
@@ -179,11 +172,6 @@
       "py-01-expense-tracker",
       "ledger.py",
       "spec precondition assumed, not enforced, by `average_expense`"
-    ],
-    [
-      "py-01-expense-tracker",
-      "ledger.py",
-      "spec precondition assumed, not enforced, by `daily_average`"
     ]
   ],
   "source_hash": "0468722f07853392606cdfb4cd0014613e56edf40f4506d4dcfe2007d466c3d2",
@@ -191,12 +179,12 @@
   "input_hash": "318a8ca1a5b2623f36a5576f325431241dc4191ff5954b889242551df33d0970",
   "defect_catalog_hash": "6d058a64c1c05bcbc065e13e4459271304bff2a4ef516800856b4517eb1d8505",
   "meta": {
-    "mumei_agent_commit": "bb901969888b84255d4e260dc558b47fde9d28c4",
+    "mumei_agent_commit": "f6beadee70dbf99f53a8d89b78e7ff96ab6c97b3",
     "mumei_commit": "9a1ab6b47c809dcf5481c69480524e2b618a7e9b",
     "mumei_version": "mumei 0.7.1",
     "llm_configured": false,
     "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
-    "generated_at": "2026-11-29T12:55:55Z"
+    "generated_at": "2026-11-29T13:35:23Z"
   },
   "fixed": {
     "defects": 11,

@@ -185,9 +185,7 @@
         "Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard"
       ],
       "counterexample_values": [],
-      "cross_validation_gaps": [
-        "spec precondition assumed, not enforced, by `viewItem`"
-      ],
+      "cross_validation_gaps": [],
       "migration_hints": [],
       "healed_files": [],
       "heal_errors": [],
@@ -197,11 +195,6 @@
           "priority": "high",
           "action": "migrate-suggest で .mm スケルトンを生成",
           "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
-        },
-        {
-          "priority": "high",
-          "action": "validate-spec-to-code で制約の対応を確認",
-          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
         },
         {
           "priority": "medium",
@@ -238,7 +231,7 @@
       "finding_counts": {
         "code": 2,
         "confirmed": 0,
-        "spec": 1,
+        "spec": 0,
         "model_limitations": 0,
         "errors": 0
       },
@@ -266,18 +259,6 @@
           "line": null,
           "triage_bucket": "code_review",
           "fingerprint": "f2fd25dc88a1e5e87a09ae35c7479107ceb6891ed4515ccbf934289ebbe9143a"
-        },
-        {
-          "schema": "mumei.audit-findings/v1",
-          "category": "spec",
-          "severity": "warning",
-          "confidence": "medium",
-          "verification_basis": "cross-validation",
-          "message": "spec precondition assumed, not enforced, by `viewItem`",
-          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
-          "line": null,
-          "triage_bucket": "spec_review",
-          "fingerprint": "5e283953aab46c39805d9ecc54cfc81ec40c05b32583f3c2f280ba87e7c57244"
         }
       ],
       "triage": {
@@ -360,8 +341,8 @@
           "requires": [
             {
               "clause": "item != nil",
-              "source": "none",
-              "quote": null,
+              "source": "inference",
+              "quote": "SKU:          item.SKU,",
               "line": null
             }
           ],
@@ -503,17 +484,16 @@
       },
       "finding_summary": {
         "schema": "mumei.audit-finding-summary/v1",
-        "total": 3,
-        "actionable": 3,
+        "total": 2,
+        "actionable": 2,
         "non_actionable": 0,
         "by_bucket": {
-          "code_review": 2,
-          "spec_review": 1
+          "code_review": 2
         }
       },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/go/go-01-inventory-api/handlers.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Go function `viewItem` can dereference nil through a pointer struct field chain', 'Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `viewItem`']\nfinding_counts: code=2, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: itemHandler.requires, itemHandler.ensures, createItem.requires, createItem.ensures, viewItem.ensures, reserveHandler.requires, reserveHandler.ensures, releaseHandler.requires, releaseHandler.ensures, restockHandler.requires 他9件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/go/go-01-inventory-api/handlers.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Go function `viewItem` can dereference nil through a pointer struct field chain', 'Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard']\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=2, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: itemHandler.requires, itemHandler.ensures, createItem.requires, createItem.ensures, viewItem.ensures, reserveHandler.requires, reserveHandler.ensures, releaseHandler.requires, releaseHandler.ensures, restockHandler.requires 他9件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     },
@@ -670,18 +650,16 @@
       "spec_health_issues": [],
       "verification_violations": [],
       "counterexample_values": [],
-      "cross_validation_gaps": [
-        "spec precondition assumed, not enforced, by `Get`"
-      ],
+      "cross_validation_gaps": [],
       "migration_hints": [],
       "healed_files": [],
       "heal_errors": [],
       "trusted_atoms": [],
       "next_steps": [
         {
-          "priority": "high",
-          "action": "validate-spec-to-code で制約の対応を確認",
-          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
         },
         {
           "priority": "medium",
@@ -708,24 +686,11 @@
       "finding_counts": {
         "code": 0,
         "confirmed": 0,
-        "spec": 1,
+        "spec": 0,
         "model_limitations": 0,
         "errors": 0
       },
-      "findings": [
-        {
-          "schema": "mumei.audit-findings/v1",
-          "category": "spec",
-          "severity": "warning",
-          "confidence": "medium",
-          "verification_basis": "cross-validation",
-          "message": "spec precondition assumed, not enforced, by `Get`",
-          "source_file": "specimens/go/go-01-inventory-api/store.go",
-          "line": null,
-          "triage_bucket": "spec_review",
-          "fingerprint": "23c118a33ba948762936c20e80f1ba14ad013fee7dc7c8b23edd968be3cbc6cb"
-        }
-      ],
+      "findings": [],
       "triage": {
         "schema": "mumei.audit-triage/v1",
         "refuted": [],
@@ -801,8 +766,8 @@
           "requires": [
             {
               "clause": "s != nil",
-              "source": "none",
-              "quote": null,
+              "source": "inference",
+              "quote": "s.mu.RLock()",
               "line": null
             }
           ],
@@ -854,24 +819,22 @@
       },
       "finding_summary": {
         "schema": "mumei.audit-finding-summary/v1",
-        "total": 1,
-        "actionable": 1,
+        "total": 0,
+        "actionable": 0,
         "non_actionable": 0,
-        "by_bucket": {
-          "spec_review": 1
-        }
+        "by_bucket": {}
       },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit passed with 1 spec diagnostic to review: specimens/go/go-01-inventory-api/store.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `Get`']\nfinding_counts: code=0, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: NewStore.requires, NewStore.ensures, Put.requires, Put.ensures, Get.ensures, All.requires, All.ensures, Reset.requires, Reset.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/go/go-01-inventory-api/store.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: NewStore.requires, NewStore.ensures, Put.requires, Put.ensures, Get.ensures, All.requires, All.ensures, Reset.requires, Reset.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     }
   ],
-  "summary": "Audit directory: specimens/go/go-01-inventory-api\n  calc.go: 1 violation, 1 gap\n  handlers.go: 2 violations, 1 gap\n  main.go: 1 violation, 0 gaps\n  store.go: 0 violations, 1 gap\nSummary: 4 files, 3 files with issues, 3 files with spec diagnostics\nfinding_counts: code=4, confirmed=0, spec=3, model_limitations=0, errors=0\ntriage: refuted=1, verified=3, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 35件 / 4ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/go/go-01-inventory-api\n  calc.go: 1 violation, 1 gap\n  handlers.go: 2 violations, 0 gaps\n  main.go: 1 violation, 0 gaps\n  store.go: 0 violations, 0 gaps\nSummary: 4 files, 3 files with issues, 1 file with spec diagnostics\nfinding_counts: code=4, confirmed=0, spec=1, model_limitations=0, errors=0\ntriage: refuted=1, verified=3, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 35件 / 4ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 4,
   "files_with_issues": 3,
-  "files_with_spec_diagnostics": 3,
+  "files_with_spec_diagnostics": 1,
   "verification_status": "refuted",
   "spec_health_issues": [],
   "verification_violations": [
@@ -881,9 +844,7 @@
     "main.go: Go hardcoded credential constant `adminToken` in package main is stored directly in source"
   ],
   "cross_validation_gaps": [
-    "calc.go: spec precondition assumed, not enforced, by `reorderPoint`",
-    "handlers.go: spec precondition assumed, not enforced, by `viewItem`",
-    "store.go: spec precondition assumed, not enforced, by `Get`"
+    "calc.go: spec precondition assumed, not enforced, by `reorderPoint`"
   ],
   "migration_hints": [],
   "healed_files": [],
@@ -911,7 +872,7 @@
   "finding_counts": {
     "code": 4,
     "confirmed": 0,
-    "spec": 3,
+    "spec": 1,
     "model_limitations": 0,
     "errors": 0
   },
@@ -966,18 +927,6 @@
     },
     {
       "schema": "mumei.audit-findings/v1",
-      "category": "spec",
-      "severity": "warning",
-      "confidence": "medium",
-      "verification_basis": "cross-validation",
-      "message": "spec precondition assumed, not enforced, by `viewItem`",
-      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
-      "line": null,
-      "triage_bucket": "spec_review",
-      "fingerprint": "5e283953aab46c39805d9ecc54cfc81ec40c05b32583f3c2f280ba87e7c57244"
-    },
-    {
-      "schema": "mumei.audit-findings/v1",
       "category": "code",
       "severity": "error",
       "confidence": "high",
@@ -987,18 +936,6 @@
       "line": null,
       "triage_bucket": "code_review",
       "fingerprint": "56a65c947461091f49af676ca2385201b8a3299660430b33d78fb6cade9e9372"
-    },
-    {
-      "schema": "mumei.audit-findings/v1",
-      "category": "spec",
-      "severity": "warning",
-      "confidence": "medium",
-      "verification_basis": "cross-validation",
-      "message": "spec precondition assumed, not enforced, by `Get`",
-      "source_file": "specimens/go/go-01-inventory-api/store.go",
-      "line": null,
-      "triage_bucket": "spec_review",
-      "fingerprint": "23c118a33ba948762936c20e80f1ba14ad013fee7dc7c8b23edd968be3cbc6cb"
     }
   ],
   "triage": {
@@ -1033,12 +970,12 @@
   },
   "finding_summary": {
     "schema": "mumei.audit-finding-summary/v1",
-    "total": 7,
-    "actionable": 7,
+    "total": 5,
+    "actionable": 5,
     "non_actionable": 0,
     "by_bucket": {
       "code_review": 4,
-      "spec_review": 3
+      "spec_review": 1
     }
   },
   "llm_usage": null,

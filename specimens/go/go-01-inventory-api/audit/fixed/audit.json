@@ -275,8 +275,8 @@
           "requires": [
             {
               "clause": "item != nil",
-              "source": "none",
-              "quote": null,
+              "source": "inference",
+              "quote": "if item.Supplier != nil {",
               "line": null
             }
           ],
@@ -584,8 +584,8 @@
           "requires": [
             {
               "clause": "r != nil",
-              "source": "none",
-              "quote": null,
+              "source": "inference",
+              "quote": "return subtle.ConstantTimeCompare([]byte(r.Header.Get(\"X-Admin-Token\")), []byte(expected)) == 1",
               "line": null
             }
           ],
