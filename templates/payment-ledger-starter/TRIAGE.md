@@ -15,6 +15,21 @@ The audit job's red/green state is the audit verdict lane. The verification job'
 
 For real source, also separate finding policy from verification coverage before baseline review. `verification_status` is a per-file verification outcome/coverage signal, while audit exit `0`/`1` is the configured finding-policy verdict. Use the [verification coverage is not the audit verdict](https://github.com/mumei-lang/mumei-demo/blob/main/docs/CI_REFERENCE.md#verification-coverage-is-not-the-audit-verdict) section for the exact `audit.json` inspection commands. A majority of `unverifiable` files can coexist with few active findings; baseline adoption does not increase verified coverage.
 
+## Exit 2 worked example: extraction failure is not a finding
+
+Worked example from a fault-injection probe in [mumei-audit-consumer-pilot#17](https://github.com/mumei-lang/mumei-audit-consumer-pilot/pull/17) (evidence run [46217315931](https://github.com/mumei-lang/mumei-audit-consumer-pilot/actions/runs/46217315931)), which pushed a deliberate Python syntax error into the audited file. Observed behavior, matching the designed semantics:
+
+- The audit classification is `2` regardless of `--fail-on` policy: operational/extraction failure is fail-on-independent, so `audit_exit_code` is `2` even where a completed audit with the same findings would have exited `1` or `0`.
+- The extraction failure surfaces as a `notice` annotation (`No Mumei atoms were generated from the extracted forge task spec`), not as a finding row to triage. Anything in the `operational` triage bucket is environment/tooling evidence, never a code finding — do not baseline it, do not count it as detection evidence.
+- The enforce step fails the job with `::error::mumei-agent audit exited with classification 2`. Red here is correct: the audit did not complete, so no verdict exists.
+- **Expect lane cascades, and read them bottom-up from the audit job.** In the probe, `verify-downloaded-evidence` also failed because the extraction failure left the artifact incomplete (missing `generated-baseline.json`), and `verify-adopted-mm` failed on host hash drift because the source file changed. Neither failure is an independent problem: both are correct lane behavior downstream of the broken audit. Start at the `audit` job log, not at the verification lanes.
+
+Consumer response procedure, in order:
+
+1. Read the `audit` job log for the operational error or extraction notice first — it names the failing stage (provisioning, extraction, verification tooling).
+2. Check whether the cause is in the audited source (a syntax error or unparsable file you just pushed — revert or fix it), in the environment (installer/provisioning/toolchain errors — re-run once, then inspect the action pin and runner), or in configuration (`code-file` path, `language`, workflow permissions).
+3. Only after the audit completes cleanly (exit `0` or `1`) resume finding triage. An exit `2` run produces no reviewable verdict, and its artifact may be partial — do not adopt baselines or migration evidence from it.
+
 ## Read findings before changing policy
 
 In `audit.json`, step summary, SARIF, and annotations, distinguish:
