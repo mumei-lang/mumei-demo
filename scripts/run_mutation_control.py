@@ -125,6 +125,49 @@ def context(body: str, mutant: dict, width: int = 50) -> str:
     return ("… " if lo > line_start else "") + snippet + (" …" if hi < line_end else "")
 
 
+REQUIRES_RE = re.compile(r"^\s*requires:\s*(.*?);\s*$", re.M)
+ATOM_SIG_RE = re.compile(r"(?:trusted\s+)?atom\s+(\w+)\s*\(([^)]*)\)\s*->\s*(\w+)")
+
+
+def body_inner(body: str) -> str:
+    """The expression inside `body: { ... }`, without the wrapper."""
+    text = body.strip()
+    assert text.startswith("body:")
+    text = text[len("body:"):].strip()
+    assert text.startswith("{") and text.endswith("}")
+    return text[1:-1].strip()
+
+
+def probe_text(head: str, body: str, mutant: dict) -> str | None:
+    """Full verification input: prelude plus the synthetic equivalence probe atom."""
+    # head may hold several atoms; the LAST one is the mutation target — its
+    # declaration begins the header portion.  Prelude is everything before it.
+    starts = [mm.start() for mm in re.finditer(r"^(?:trusted\s+)?atom\s+\w+\s*\(", head, re.M)]
+    if not starts:
+        return None
+    prelude = head[:starts[-1]]
+    header = head[starts[-1]:]
+    probe = None
+    sig = ATOM_SIG_RE.search(header)
+    req = REQUIRES_RE.search(header)
+    if sig and req:
+        _name, params, _ret = sig.groups()
+        original = body_inner(body)
+        mutated = body_inner(apply(body, mutant))
+        if original != mutated:
+            probe = (
+                f"atom mutant_equivalence_probe({params}) -> bool\n"
+                f"    requires: {req.group(1)};\n"
+                f"    ensures: result == true;\n"
+                f"    body: {{\n"
+                f"        ({original})\n"
+                f"        ==\n"
+                f"        ({mutated})\n"
+                f"    }}\n"
+            )
+    return (prelude + probe) if probe else None
+
+
 def run_case(case: dict, mumei_bin: str, timeout: int) -> dict:
     head, body = split_fixed(case)
     out = {"id": case["id"], "language": case["language"], "function": case["function"],
@@ -137,6 +180,18 @@ def run_case(case: dict, mumei_bin: str, timeout: int) -> dict:
         return {**out, "baseline": baseline, "mutants": []}
     rows = []
     for mt in mutants(body):
+        # Honest equivalence exclusion: a mutant leaves the scored pool only when
+        # mumei itself proves the probe atom — original and mutant bodies agree on
+        # the whole requires domain.  Anything short of a proof (refuted,
+        # inconclusive, unsupported struct equality, solver timeout) falls through
+        # to the normal kill check, so exclusion can never hide a killable mutant.
+        probe = probe_text(head, body, mt)
+        if probe is not None:
+            eq = cb.verify_text(mumei_bin, probe, timeout)
+            if eq["outcome"] == "proven":
+                rows.append({**mt, "outcome": "equivalent", "status": eq["status"],
+                             "message": "mumei-proven semantic equivalence on the requires domain"})
+                continue
         res = cb.verify_text(mumei_bin, head + apply(body, mt), timeout)
         msg = res["diagnostics"][0]["message"].splitlines()[0][:200] if res["diagnostics"] else ""
         row = {**mt, "outcome": OUTCOME.get(res["outcome"], "invalid"), "status": res["status"],
@@ -207,7 +262,7 @@ def baseline_tally(cases: list[dict]) -> dict:
 
 
 def tally(rows: list[dict]) -> dict:
-    t = {"mutants": len(rows), "killed": 0, "survived": 0, "invalid": 0,
+    t = {"mutants": len(rows), "killed": 0, "survived": 0, "invalid": 0, "equivalent": 0,
          "unsupported": 0, "inconclusive": 0, "environment_failure": 0, "budget_exhausted": 0}
     for r in rows:
         t[r["outcome"]] += 1
@@ -240,6 +295,12 @@ def render(doc: dict) -> str:
         return (f"| {label} | {t['mutants']} | {t['killed']} | {t['survived']} | {t['unsupported']} | "
                 f"{t['inconclusive']} | {t['environment_failure']} | {t['budget_exhausted']} | {score} |")
     out.append(row("**all**", total))
+    if total["equivalent"]:
+        out += ["",
+                f"{total['equivalent']} mutant(s) are excluded from every scored pool above as **proven-equivalent**: "
+                "mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires "
+                "domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so "
+                "it cannot hide a killable mutant, only remove noise that inflates the survivor count."]
     for lang in cb.LANGUAGES:
         rows = [m for c in cases if c["language"] == lang for m in c["mutants"]]
         if rows:
@@ -338,7 +399,7 @@ def check(cases: list[dict]) -> list[str]:
         got = [{k: m[k] for k in ("op", "at", "from", "to")} for m in r["mutants"]]
         if got != want:
             problems.append(f"{c['id']}: recorded mutants differ from the mutants of the current port")
-        bad = [m for m in r["mutants"] if m.get("outcome") not in ("killed", "survived", "invalid")]
+        bad = [m for m in r["mutants"] if m.get("outcome") not in ("killed", "survived", "invalid", "equivalent")]
         if bad:
             problems.append(f"{c['id']}: {len(bad)} mutant(s) without a valid outcome")
         bad_kind = [m for m in r["mutants"]
