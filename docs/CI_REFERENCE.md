@@ -88,7 +88,7 @@ Use a dedicated private throwaway repository for the first real consumer pilot. 
 
 Exact pilot runbook:
 
-Before starting: the starter template enables SARIF upload to code scanning (`upload-sarif: true`). On a **private** repository without GitHub Advanced Security, that upload step failure fails the audit job even when the audit itself succeeds. Since this runbook recommends a private throwaway repository, decide before the first run: either enable code scanning on the repository, or edit `.github/workflows/mumei-audit.yml` after copying to set `upload-sarif: false` and remove the `security-events: write` permission. Public repositories need nothing here.
+Before starting: the starter template enables SARIF upload to code scanning (`upload-sarif: true`). On a **private** repository without GitHub Advanced Security the upload cannot succeed. At action pins that include the upload-tolerance change, that failure is a visible `warning` annotation and the audit lane stays green — the upload is an information lane. At older pins the upload step failure fails the audit job even when the audit itself succeeds, so there decide before the first run: either enable code scanning on the repository, or edit `.github/workflows/mumei-audit.yml` after copying to set `upload-sarif: false` and remove the `security-events: write` permission. Public repositories need nothing here. Consumers with a compliance requirement to publish can opt into hard failure with `upload-sarif-required: true`.
 
 1. Create the empty private throwaway repository without a template or initial README.
 2. Clone it, then copy the starter with `cp -a templates/payment-ledger-starter/. .` from a `mumei-demo` checkout.
