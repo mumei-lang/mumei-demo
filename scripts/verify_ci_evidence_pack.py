@@ -422,8 +422,30 @@ def verify_evidence_pack(
             if chain_problems:
                 raise EvidencePackVerificationError(
                     "execution chain inconsistent: " + "; ".join(chain_problems[:3]))
-            chain_report = {"records": len(records), "chain_head": head}
-            chain_extra = ["execution-log.jsonl"]
+            # Zero-cost rollback/truncation control: the pack carries the head
+            # pinned at creation time.  Recomputing over the presented log and
+            # comparing detects truncation/rollback after sealing — without the
+            # pin a prefix of an honest chain is indistinguishable from a
+            # complete shorter chain.  The pin file is additive-optional for
+            # backwards compatibility with pre-pinning packs, but a present pin
+            # that mismatches is always fatal.
+            pin_file = root / "execution-chain-head.json"
+            pinned_head = None
+            pinned_records = None
+            if pin_file.is_file():
+                pin = json.loads(pin_file.read_text(encoding="utf-8"))
+                if pin.get("schema") != "mumei-demo.execution-chain-head/v1":
+                    raise EvidencePackVerificationError("execution chain head pin has an unknown schema")
+                pinned_head = pin.get("chain_head")
+                pinned_records = pin.get("records")
+            if pinned_head is not None:
+                if pinned_head != head or pinned_records != len(records):
+                    raise EvidencePackVerificationError(
+                        "execution chain truncated or rolled back: presented log head/length "
+                        f"({head}, {len(records)}) does not match the pinned head/length "
+                        f"({pinned_head}, {pinned_records})")
+            chain_report = {"records": len(records), "chain_head": head, "head_pinned": pinned_head is not None}
+            chain_extra = ["execution-log.jsonl", "execution-chain-head.json"] if pin_file.is_file() else ["execution-log.jsonl"]
         _validate_closed_world(actual_files, canonical_paths + chain_extra, companions)
         _validate_structural_artifacts(root, manifest)
         proof_revalidation = _revalidate_reference_proof(

@@ -18,6 +18,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts import check_execution_chain  # noqa: E402
+
 FIXED_AUDIT_KEYS = [
     "spec_health_issues",
     "verification_violations",
@@ -682,6 +686,19 @@ def build_evidence_pack(
     execution_log = workspace / ".mumei" / "execution-log.jsonl"
     if execution_log.is_file():
         shutil.copyfile(execution_log, pack_dir / "execution-log.jsonl")
+        # Zero-cost rollback/truncation control: pin the chain head at pack
+        # creation time.  The pin travels as a closed-world exception beside
+        # the log; verification recomputes the head from the presented log and
+        # a mismatch means the log was truncated or rolled back after sealing.
+        records, load_problems = check_execution_chain.load_chain(execution_log)
+        head, fold_problems = check_execution_chain.verify_chain(records)
+        if load_problems or fold_problems or head is None:
+            raise EvidencePackError("workspace execution log is inconsistent; refusing to pack it")
+        _write_json(pack_dir / "execution-chain-head.json", {
+            "schema": "mumei-demo.execution-chain-head/v1",
+            "records": len(records),
+            "chain_head": head,
+        })
     migration_status = "emitted_by_audit_cli" if migration_supported else "not_available_in_current_cli"
     write_summary(pack_dir / "summary.md", audit, plan, verification, migration_status)
 

@@ -603,7 +603,7 @@ def test_pack_with_honest_execution_log_passes_and_reports_chain(tmp_path: Path)
 
     report = verifier.verify_evidence_pack(root)
 
-    assert report["execution_chain"] == {"records": 2, "chain_head": records[-1]["chain_digest"]}
+    assert report["execution_chain"] == {"records": 2, "chain_head": records[-1]["chain_digest"], "head_pinned": False}
 
 
 def test_pack_without_execution_log_reports_no_chain(tmp_path: Path) -> None:
@@ -631,4 +631,62 @@ def test_pack_with_truncated_execution_log_linkage_is_rejected(tmp_path: Path) -
     (root / "execution-log.jsonl").write_text(json.dumps(records[1]) + "\n", encoding="utf-8")
 
     with pytest.raises(verifier.EvidencePackVerificationError, match="execution chain inconsistent"):
+        verifier.verify_evidence_pack(root)
+
+
+def _pin_file(root: Path, records: list[dict], count: int | None = None) -> None:
+    pin = {
+        "schema": "mumei-demo.execution-chain-head/v1",
+        "records": len(records) if count is None else count,
+        "chain_head": records[-1]["chain_digest"],
+    }
+    (root / "execution-chain-head.json").write_text(json.dumps(pin), encoding="utf-8")
+
+
+def test_pack_with_matching_head_pin_passes_and_reports_pinned(tmp_path: Path) -> None:
+    root = write_valid_pack(tmp_path / "downloaded-pack")
+    records = _honest_execution_log(root)
+    _pin_file(root, records)
+
+    report = verifier.verify_evidence_pack(root)
+
+    assert report["execution_chain"] == {
+        "records": 2,
+        "chain_head": records[-1]["chain_digest"],
+        "head_pinned": True,
+    }
+
+
+def test_pack_with_tail_truncation_is_detected_when_pinned(tmp_path: Path) -> None:
+    root = write_valid_pack(tmp_path / "downloaded-pack")
+    records = _honest_execution_log(root)
+    _pin_file(root, records)
+    # Attacker truncates the log to the first entry after the pack was sealed.
+    (root / "execution-log.jsonl").write_text(json.dumps(records[0]) + "\n", encoding="utf-8")
+
+    with pytest.raises(verifier.EvidencePackVerificationError, match="truncated or rolled back"):
+        verifier.verify_evidence_pack(root)
+
+
+def test_pack_without_pin_tolerates_tail_truncation_shape(tmp_path: Path) -> None:
+    # Documents the pre-pinning witnessless limit: an unpinned pack whose log
+    # is truncated to a consistent prefix verifies as a consistent (shorter)
+    # chain — the exact gap the pin closes.
+    root = write_valid_pack(tmp_path / "downloaded-pack")
+    records = _honest_execution_log(root)
+    (root / "execution-log.jsonl").write_text(json.dumps(records[0]) + "\n", encoding="utf-8")
+
+    report = verifier.verify_evidence_pack(root)
+
+    assert report["execution_chain"]["records"] == 1
+    assert report["execution_chain"]["head_pinned"] is False
+
+
+def test_pack_with_unknown_pin_schema_is_rejected(tmp_path: Path) -> None:
+    root = write_valid_pack(tmp_path / "downloaded-pack")
+    _honest_execution_log(root)
+    (root / "execution-chain-head.json").write_text(
+        json.dumps({"schema": "evil/v9", "records": 2, "chain_head": "x"}), encoding="utf-8")
+
+    with pytest.raises(verifier.EvidencePackVerificationError, match="unknown schema"):
         verifier.verify_evidence_pack(root)

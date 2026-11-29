@@ -154,6 +154,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/verify_ci_evidence_pack.py` | 2 | Verify a copied or downloaded CI audit evidence pack. The default mode is structural and hash verification only. It does not claim that proof certificates were independently rechecked unless `--mumei-bin` and `--reference-contract` are supplied and `mumei verify-cert --strict` exits successfully. |
 | `scripts/check_verify_distribution_reference.py` | 5 | Validate the native-first verify-distribution reference fixture. The fixture source is trusted and checked into this repository. The runtime-on lane is explicit validation of that fixture only; this script is not a generic runner for untrusted distribution artifacts. Its trusted-build-id file is a simulated producer channel: consumer invocations read it back rather than reusing the producer-side hash variable. |
 | `scripts/update_mumei_agent_pin.py` | 2 | Update the pinned mumei-agent action commit across consumer surfaces. Rewrites the immutable action commit pin in the known pin surfaces after confirming the target commit exists upstream and carries the composite action and artifact verifier. Workflow surfaces pin only the action `uses:` commit: the artifact verifier revision is derived at runtime from the action's `evidence_verifier_ref` output, so a manually reintroduced raw verifier URL pin in a workflow surface is treated as drift and fails closed. A pin update PR still needs consumer proof of the new pin's behavior in real CI before merge; this script only performs the mechanical propagation. |
+| `scripts/publish_execution_chain_head.py` | 1 | Witnessing-lite skeleton: publish an execution-chain head to consumer-controlled append-only storage. Phase B/C external anchoring is deferred — the measured marginal value over Phase-A-plus-pinning is exactly the wholesale-regeneration threat. This skeleton is the cheap intermediate: it appends the current chain head, with the publication timestamp and an optional lane label, to a jsonl ledger the consumer controls (a git-tracked file, a CI artifact, or anything append-only in practice). No upstream change is required. The ledger is consumer-controlled, so a producer rewriting history cannot erase past publications: any later presented head that is not a descendant of a published head is detectable by re-walking the presented chain — the full descendant check is the consumer checker's job; this script only publishes. Usage: publish_execution_chain_head.py <execution-log.jsonl> <ledger.jsonl> [--lane NAME] |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
 
 ### `scripts/generate_report.py`
@@ -510,6 +511,16 @@ Update the pinned mumei-agent action commit across consumer surfaces. Rewrites t
 | `sha` | `<SHA>` | no | — | target full 40-hex mumei-agent commit SHA |
 | `--dry-run` | — | no | `false` | print the unified diff without writing files |
 | `--check` | — | no | `false` | verify pin consistency only; no network access, no writes |
+
+### `scripts/publish_execution_chain_head.py`
+
+Witnessing-lite skeleton: publish an execution-chain head to consumer-controlled append-only storage. Phase B/C external anchoring is deferred — the measured marginal value over Phase-A-plus-pinning is exactly the wholesale-regeneration threat. This skeleton is the cheap intermediate: it appends the current chain head, with the publication timestamp and an optional lane label, to a jsonl ledger the consumer controls (a git-tracked file, a CI artifact, or anything append-only in practice). No upstream change is required. The ledger is consumer-controlled, so a producer rewriting history cannot erase past publications: any later presented head that is not a descendant of a published head is detectable by re-walking the presented chain — the full descendant check is the consumer checker's job; this script only publishes. Usage: publish_execution_chain_head.py <execution-log.jsonl> <ledger.jsonl> [--lane NAME]
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `log` | `<LOG>` | yes | — | — |
+| `ledger` | `<LEDGER>` | yes | — | — |
+| `--lane` | `<LANE>` | no | — | — |
 
 ### `dashboard/cli_report.py`
 
