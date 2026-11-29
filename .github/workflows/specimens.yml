@@ -30,6 +30,8 @@ on:
       - "tests/test_compare_machine_tv_runs.py"
       - "scripts/run_native_replay.py"
       - "tests/test_run_native_replay.py"
+      - "scripts/run_boundary_replay.py"
+      - "tests/test_run_boundary_replay.py"
       - "scripts/run_port_divergence.py"
       - "tests/test_run_port_divergence.py"
       - "scripts/run_mutation_control.py"
@@ -84,6 +86,10 @@ jobs:
         run: python3 -m pytest tests/test_run_native_replay.py -q
       - name: Check native-replay results (offline)
         run: python3 scripts/run_native_replay.py --check
+      - name: Run boundary-replay tests
+        run: python3 -m pytest tests/test_run_boundary_replay.py -q
+      - name: Check boundary-replay results (offline)
+        run: python3 scripts/run_boundary_replay.py --check
       - name: Run port-divergence unit and recorded-corpus tests
         run: python3 -m pytest tests/test_run_port_divergence.py -q
       - name: Run mutation-control tests

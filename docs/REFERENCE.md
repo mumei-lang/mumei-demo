@@ -136,6 +136,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/compare_machine_tv_runs.py` | 1 | Compare two machine-TV benchmark reports by case, variant, stage, and diagnostic. |
 | `scripts/check_machine_tv_stability.py` | 4 | Run a focused machine-TV benchmark matrix twice and compare repeat stability. |
 | `scripts/run_native_replay.py` | 4 | Replay concrete inputs on the native code and on the .mm ports of the contract benchmark. |
+| `scripts/run_boundary_replay.py` | 6 | Check whether strengthened contracts admit native fixed results at boundary inputs. |
 | `scripts/run_port_divergence.py` | 4 | Replay reference counterexamples on the bench's accepted buggy LLM ports. |
 | `scripts/run_port_prompt_ablation.py` | 9 | Screen candidate port-generation prompts without touching canonical benchmark artifacts. |
 | `scripts/run_mutation_control.py` | 6 | Mutation control for the contract benchmark: does each contract reject small changes to the fixed port? |
@@ -314,6 +315,19 @@ Replay concrete inputs on the native code and on the .mm ports of the contract b
 | `--mumei-bin` | `<MUMEI_BIN>` | no | — | mumei binary (default: $MUMEI_BIN, then mumei on PATH) |
 | `--jobs` | `<JOBS>` | no | `4` | parallel mumei runs (default: 4) |
 | `--timeout` | `<TIMEOUT>` | no | `120` | seconds per mumei run (default: 120) |
+
+### `scripts/run_boundary_replay.py`
+
+Check whether strengthened contracts admit native fixed results at boundary inputs.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--check` | — | no | `false` | check the committed boundary results offline |
+| `--only` | `<ONLY>` | no | — | run or check one case id |
+| `--candidate-ensures` | `<CANDIDATE_ENSURES>` | no | — | probe a candidate ensures clause without writing artifacts |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | mumei binary (default: $MUMEI_BIN, then mumei on PATH) |
+| `--timeout` | `<TIMEOUT>` | no | `120` | seconds per mumei verification |
+| `--driver-timeout` | `<DRIVER_TIMEOUT>` | no | `60` | seconds for native boundary driver |
 
 ### `scripts/run_port_divergence.py`
 

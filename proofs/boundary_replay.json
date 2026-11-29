@@ -1,0 +1,122 @@
+{
+  "schema": "mumei-demo.native-boundary-replay/v1",
+  "recorded_at": "2026-11-29T16:18:43Z",
+  "verifier": {
+    "version": "mumei 0.7.1",
+    "commit": "ac906095cf90a8d6859505c8eaf1fa2f384b3eea",
+    "dirty": false
+  },
+  "case_hashes": {
+    "PY01-D08": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768"
+  },
+  "boundary_hashes": {
+    "proofs/python/py-01-expense-tracker/PY01-D08/boundary.json": "b07597ac33bd8c54f0175a89929d2c46a590392a7180d3cc66fae2995110fb01"
+  },
+  "drivers_hash": "517491f98450b61404082334440dbfe982324ceccdf972e9f5624c4a5349dca6",
+  "specimen_hashes": {
+    "python/py-01-expense-tracker": "318a8ca1a5b2623f36a5576f325431241dc4191ff5954b889242551df33d0970"
+  },
+  "rows": [
+    {
+      "case": "PY01-D08",
+      "input": "n1",
+      "values": {
+        "parts": [
+          7
+        ],
+        "n": 1,
+        "label": 7
+      },
+      "ensures": "(n == 1 => result == label) && (n == 2 => result == parts[1])",
+      "native": {
+        "model_result": 7,
+        "observed": "subcategory('p7') -> 'p7'"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "subcategory",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.042,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.035,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY01-D08",
+      "input": "n2",
+      "values": {
+        "parts": [
+          1,
+          2
+        ],
+        "n": 2,
+        "label": 1
+      },
+      "ensures": "(n == 1 => result == label) && (n == 2 => result == parts[1])",
+      "native": {
+        "model_result": 2,
+        "observed": "subcategory('p1:p2') -> 'p2'"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "subcategory",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.038,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.038,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY01-D08",
+      "input": "n3",
+      "values": {
+        "parts": [
+          1,
+          2,
+          3
+        ],
+        "n": 3,
+        "label": 1
+      },
+      "ensures": "(n == 1 => result == label) && (n == 2 => result == parts[1])",
+      "native": {
+        "model_result": null,
+        "observed": "subcategory('p1:p2:p3') -> 'p2:p3'"
+      },
+      "free_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.036,
+        "budget_seconds": 120
+      },
+      "classification": "unconstrained"
+    }
+  ]
+}
