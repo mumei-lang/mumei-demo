@@ -174,7 +174,7 @@ def _canon_atom_text(chunk: tuple) -> str:
         text = stripped
 
 
-def _atomic_predicates(text: str) -> set[str]:
+def _atomic_predicates(text: str) -> "Counter":
     """The inventory of atomic guard predicates tested anywhere in the body.
 
     Compound ``&&``/``||`` predicates are split into their atomic operands so a
