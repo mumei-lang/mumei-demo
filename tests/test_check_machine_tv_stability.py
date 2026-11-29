@@ -388,13 +388,15 @@ def test_committed_pins_file_is_valid_and_complete():
     fixed = pins["aggregate"]["fixed_native"]
     assert sum(fixed.values()) == 71
     assert sum(pins["aggregate"]["buggy_native"].values()) == 71
-    # Re-measured 2026-11-29 baseline after upstream mumei#1542 admitted
-    # read-only constant-index array parameters into machine translation
-    # validation: the three former unsupported-signature array cases
-    # (GO01-D04, PY01-D08, PY02-D04) now validate as accepted, lifting
-    # acceptance to 56/71 with outside-profile down to 1.
-    assert fixed["accepted"] == 56
-    assert fixed["source_recheck_refuted"] == 11
+    # PY01-D08's Str model and PY02-D05's bounded sum are outside the
+    # machine-TV source profile; the four recertification outcomes are pinned
+    # explicitly while the other case tuples remain unchanged.
+    assert fixed["accepted"] == 55
+    assert fixed["source_recheck_refuted"] == 10
+    assert fixed["source_outside_profile"] == 2
     assert fixed["machine_outside_profile"] == 1
     assert fixed["inconclusive"] == 3
+    assert pins["aggregate"]["buggy_native"] == {
+        "source_outside_profile": 2, "source_refuted": 69,
+    }
     assert pins["aggregate"]["false_acceptance"] == 0

@@ -1,14 +1,16 @@
 {
  "aggregate": {
   "buggy_native": {
-   "source_refuted": 71
+   "source_outside_profile": 2,
+   "source_refuted": 69
   },
   "false_acceptance": 0,
   "fixed_native": {
-   "accepted": 56,
+   "accepted": 55,
    "inconclusive": 3,
    "machine_outside_profile": 1,
-   "source_recheck_refuted": 11
+   "source_outside_profile": 2,
+   "source_recheck_refuted": 10
   }
  },
  "cases": {
@@ -145,11 +147,11 @@
   "PY01-D08": {
    "buggy": [
     "refuted",
-    "source_refuted"
+    "source_outside_profile"
    ],
    "fixed": [
     "proven",
-    "accepted"
+    "source_outside_profile"
    ]
   },
   "PY01-D10": {
@@ -185,11 +187,11 @@
   "PY02-D05": {
    "buggy": [
     "refuted",
-    "source_refuted"
+    "source_outside_profile"
    ],
    "fixed": [
     "proven",
-    "source_recheck_refuted"
+    "source_outside_profile"
    ]
   },
   "PY02-D08": {
