@@ -38,6 +38,18 @@ A maintainer can reach evidence generation and review-handoff confirmation in ab
 
 This is a GitHub Actions CI-first path. The composite action provisions Python, uv, and the mumei toolchain on the runner, so the consumer workstation does not need Rust, Z3, LLVM, or sibling `mumei` repositories. `make setup` in this repository is maintainer setup for developing `mumei-demo`, not a consumer prerequisite, and full local reproduction of composite-action artifact semantics is outside the ten-minute path.
 
+## SARIF upload to code scanning
+
+The starter workflow uploads SARIF to GitHub code scanning (`upload-sarif: true`). This was validated end to end in the consumer pilot (mumei-audit-consumer-pilot#11); the measured behavior:
+
+- The upload is an **information lane, never a gate**: the audit exit-code policy is unchanged and independent, and the upload step does not affect the audit verdict.
+- The job needs `security-events: write` permission; it is declared on the audit job in the template.
+- **Private repositories require GitHub Advanced Security** for code scanning. Public repositories need nothing extra. On a private repository without Advanced Security, set `upload-sarif: false` and remove the permission.
+- A separate `mumei-agent audit` code scanning check appears on pull requests. Measured in the pilot: baseline-suppressed findings upload with `baselineState: unchanged` and do **not** surface as new PR alerts or annotations, even when the finding lines are part of the PR diff — suppressed rows do not spam consumer PRs.
+- The Security tab itself could not be inspected with automation credentials in the pilot (code-scanning APIs require `security-events` read and the page requires sign-in). Perform a one-time human spot check of the repository Security tab after the first upload to confirm how alerts display there.
+- **One upload per job**: code scanning accepts only one `upload-sarif` run per job. A job that invokes the audit action more than once (for example the canonical consumer lane's initial plus baselined rerun) must enable the upload on at most one invocation; a second upload aborts and fails the step. This was discovered in real CI when enabling the upload on both invocations of the consumer lane.
+- `github/codeql-action/upload-sarif@v3` is deprecated in December 2026 (observed as a CI annotation). When a v4 upload action is available, migrate the pin; the composite action owns that internal reference, so consumers pick it up with action pin upgrades.
+
 ## Verification coverage is not the audit verdict
 
 `verification_status` is a per-file verification outcome, and its file-count distribution is the audit coverage signal. The audit exit code is the finding-policy verdict for the completed audit. They are related inputs to review, but they are not the same axis: an exit `0` means no active findings failed the configured policy, not that every file was verified, and an exit `1` means policy-failing active findings remain, not that coverage is zero.
@@ -124,7 +136,7 @@ This pilot does not prove host-language semantic equivalence, artifact producer 
 
 `contents: read` is required for checkout. The starter verification job also needs `actions: read` to download the evidence artifact. `security-events: write` is required only when `upload-sarif` is true and GitHub code scanning is enabled for the repository. The SARIF file is still uploaded in the evidence artifact either way.
 
-The quick start sets `upload-sarif: false` because the optional upload fails in repositories without GitHub Code Security/code scanning even when the audit itself succeeded. The SARIF file remains in the evidence artifact either way. After enabling code scanning, set `upload-sarif: true` to publish the same upstream-generated SARIF there.
+The quick start sets `upload-sarif: true` because the upload path was validated end to end in the consumer pilot and publishes the upstream-generated SARIF to code scanning as an information lane. In repositories without GitHub Code Security/code scanning (private repositories without Advanced Security), the upload can fail even when the audit itself succeeded, so set `upload-sarif: false` there. The SARIF file remains in the evidence artifact either way.
 
 ## Deterministic/no-LLM default
 
@@ -178,7 +190,7 @@ python3 verify_audit_evidence_artifact.py /path/to/downloaded/mumei-audit-eviden
 
 The verifier checks the action artifact layout, migration execution counts and boundaries, and generated companion path/hash claims. It treats the baseline as CI policy and migration execution as generated `.mm` acceptance evidence only.
 
-This repository's [audit action golden-path consumer workflow](../.github/workflows/audit-action-consumer.yml) runs the documented no-LLM path with `upload-sarif: false`, downloads the resulting artifact in a separate job, and verifies it with the same pinned script.
+This repository's [audit action golden-path consumer workflow](../.github/workflows/audit-action-consumer.yml) runs the documented no-LLM path with `upload-sarif: true`, downloads the resulting artifact in a separate job, and verifies it with the same pinned script.
 
 ## Native distribution verification reference
 

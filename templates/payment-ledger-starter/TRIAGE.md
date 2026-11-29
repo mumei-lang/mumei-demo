@@ -32,7 +32,7 @@ Never print or commit secret values while triaging. The starter path is determin
 
 ## SARIF and annotations
 
-SARIF/code scanning upload is optional. The template sets `upload-sarif: false`; in that mode use the rendered step summary, workflow annotations when present, and the SARIF file inside the evidence artifact. Enabling code scanning is a separate repository decision requiring the documented permission change.
+The template enables SARIF upload to code scanning (`upload-sarif: true` with the `security-events: write` permission). The upload is an information lane only: it never gates and does not change the audit exit-code policy. Measured consumer-pilot behavior: suppressed findings upload as `baselineState: unchanged` and do not surface as new PR alerts or annotations. The rendered step summary and the SARIF file inside the evidence artifact remain available either way. Private repositories need GitHub Advanced Security for code scanning; there set `upload-sarif: false` and drop the permission.
 
 When comparing SARIF against `audit.json`, note that they use different vocabulary for the same rows: `audit.json` marks a suppressed finding with `baseline: suppressed`, while SARIF renders that same row as `baselineState: unchanged` (and a `baseline: new` row as `baselineState: new`). The mapping is one-to-one, but the literal word `suppressed` never appears in SARIF, so `unchanged` rows are easy to misread as merely pre-existing rather than suppressed-by-policy. When in doubt, confirm suppression in `audit.json` and use SARIF for location and message cross-checking.
 

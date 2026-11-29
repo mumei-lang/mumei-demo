@@ -167,7 +167,7 @@ def validate_starter_copy(root: Path) -> None:
     assert 'OPENAI_API_KEY: ""' in workflow
     assert "contents: read" in workflow
     assert "actions: read" in workflow
-    assert re.search(r"^\s*security-events:", workflow, re.M) is None
+    assert "security-events: write" in workflow
     for fragment in (
         "--require-hidden-companion",
         "--require-blocked-candidate",
@@ -327,8 +327,8 @@ def test_payment_starter_workflow_pins_and_fixture_smoke_are_explicit() -> None:
     assert 'OPENAI_API_KEY: ""' in workflow
     assert "migration-execution-output: .mumei-audit/migration_execution.json" in workflow
     assert "artifact-name: mumei-audit-evidence" in workflow
-    assert "upload-sarif: false" in workflow
-    assert re.search(r"^\s*security-events:", workflow, re.M) is None
+    assert "upload-sarif: true" in workflow
+    assert "security-events: write" in workflow
     assert "actions: read" in workflow
     assert "contents: read" in workflow
 
@@ -494,7 +494,7 @@ def test_payment_starter_triage_runbook_distinguishes_failure_lanes() -> None:
         "Do not write automation that depends on the number of top-level `next_steps` rows",
         "`generated-baseline.json` is refreshed output for review",
         "repository CI policy, not evidence",
-        "upload-sarif: false",
+        "upload-sarif: true",
         "SARIF file inside the evidence artifact",
         "fresh `.mm` verification plus host-source hash drift checking",
         "generated skeleton types do not faithfully represent host types:",
