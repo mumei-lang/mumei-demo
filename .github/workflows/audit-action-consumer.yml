@@ -151,7 +151,9 @@ jobs:
           audit-args: --baseline audit-baseline.json --write-baseline .mumei-audit/generated-baseline.json --fail-on high-confidence
           migration-execution-output: .mumei-audit/migration_execution-baselined.json
           artifact-name: mumei-audit-evidence-baselined
-          upload-sarif: true
+          # code scanning accepts only one upload-sarif run per job; the first
+          # audit invocation above already uploads, so this rerun must not.
+          upload-sarif: false
 
       - name: Validate baselined action outputs
         if: always()
