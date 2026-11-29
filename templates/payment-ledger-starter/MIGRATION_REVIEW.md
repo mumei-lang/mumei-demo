@@ -85,13 +85,17 @@ The second step is understanding what the skeleton did with them, because it is 
 atom split_share(total_cents: i64, wallet_count: i64) -> i64 {
     requires: wallet_count != 0;
     ensures: true;
-    ...
+    body: {
+        0
+    }
 }
 
 atom rate_for(rates: i64, key: string) -> i64 {
     requires: true;
     ensures: true;
-    ...
+    body: {
+        0
+    }
 }
 ```
 
