@@ -149,8 +149,10 @@ class Provider:
         return body
 
     def complete(self, messages: list[dict], seed: int) -> tuple[str, dict]:
-        data = json.dumps(self.body(messages, seed)).encode("utf-8")
+        body = self.body(messages, seed)
+        data = json.dumps(body).encode("utf-8")
         last = ""
+        compat_dropped: set[str] = set()
         for attempt in range(self.retries + 1):
             req = urllib.request.Request(
                 f"{self.base_url}/chat/completions", data=data, method="POST",
@@ -162,6 +164,26 @@ class Provider:
                     doc = json.loads(resp.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
                 last = f"HTTP {e.code}"
+                if e.code == 400:
+                    # Newer models reject legacy sampling parameters; drop them once and
+                    # retry within the same attempt. `max_completion_tokens` is accepted
+                    # by every model that rejects `max_tokens`, and temperature-locked
+                    # models only support the default value.
+                    try:
+                        detail = json.loads(e.read().decode("utf-8"))
+                        param = (detail.get("error") or {}).get("param") or ""
+                    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+                        param = ""
+                    if param == "max_tokens" and "max_tokens" not in compat_dropped:
+                        compat_dropped.add("max_tokens")
+                        body["max_completion_tokens"] = body.pop("max_tokens")
+                        data = json.dumps(body).encode("utf-8")
+                        continue
+                    if param == "temperature" and "temperature" not in compat_dropped:
+                        compat_dropped.add("temperature")
+                        body.pop("temperature", None)
+                        data = json.dumps(body).encode("utf-8")
+                        continue
                 if e.code in RETRY_STATUSES and attempt < self.retries:
                     self.sleep(2 ** attempt)
                     continue
