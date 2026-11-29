@@ -1,0 +1,32 @@
+use std::net::{TcpListener, TcpStream};
+
+// boundary cases
+            "RS02-D01" => {
+                let words = int(v, "words");
+                let request_line = match words {
+                    0 => "",
+                    1 => "GET",
+                    2 => "GET /",
+                    _ => "GET / HTTP/1.1",
+                };
+                let request = format!("{request_line}\r\nHost: replay\r\n\r\n");
+                let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+                let address = listener.local_addr().unwrap();
+                let mut client = TcpStream::connect(address).unwrap();
+                let (mut server, _) = listener.accept().unwrap();
+                client.write_all(request.as_bytes()).unwrap();
+                match read_request(&mut server) {
+                    Ok(Some(_)) => Some((
+                        "{\"ok\":true,\"value\":1}".into(),
+                        format!("read_request accepted {words} words"),
+                    )),
+                    Ok(None) => Some((
+                        "{\"ok\":false,\"value\":0}".into(),
+                        "read_request returned no request".into(),
+                    )),
+                    Err(error) => Some((
+                        "{\"ok\":false,\"value\":0}".into(),
+                        format!("read_request rejected {words} words: {error}"),
+                    )),
+                }
+            },

@@ -1,0 +1,28 @@
+func boundaryResult(id string, v map[string]any) (any, string, bool) {
+	if id != "GO02-D03" {
+		return nil, "", false
+	}
+	nPaths := int(boundaryInt(v, "n_paths"))
+	top := int(boundaryInt(v, "top"))
+	if top < 0 {
+		return map[string]any{"ok": false, "value": 0}, "run rejected negative -top", true
+	}
+	latencies := make([]int64, nPaths)
+	counts := make(map[string]int, nPaths)
+	for i := 0; i < nPaths; i++ {
+		latencies[i] = int64(i + 1)
+		counts[fmt.Sprintf("/path-%d", i)] = 1
+	}
+	summary, err := formatSummary(latencies, counts, top, []float64{0.5})
+	if err != nil {
+		return map[string]any{"ok": false, "value": 0}, fmt.Sprintf("formatSummary: %v", err), true
+	}
+	rows := 0
+	for _, line := range strings.Split(summary, "\n") {
+		if strings.HasPrefix(line, "/path-") {
+			rows++
+		}
+	}
+	return map[string]any{"ok": true, "value": rows},
+		fmt.Sprintf("formatSummary(top=%d) -> %d paths", top, rows), true
+}
