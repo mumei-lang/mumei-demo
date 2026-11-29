@@ -11,8 +11,7 @@
       "verification_status": "refuted",
       "spec_health_issues": [],
       "verification_violations": [
-        "Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)",
-        "Z3 Counter-example: int32(len(locations))=0"
+        "Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)"
       ],
       "counterexample_values": [
         {
@@ -43,7 +42,13 @@
         {
           "priority": "medium",
           "action": "underspecified な意図を明文化（推測で補完しない）: reorderPoint.ensures, appendMovement.requires, appendMovement.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "reorderPoint.ensures",
+            "appendMovement.requires",
+            "appendMovement.ensures"
+          ],
+          "subject_count": 3
         }
       ],
       "body_ports": [],
@@ -51,7 +56,7 @@
       "scheduled_verification": null,
       "scheduled_verification_check": null,
       "finding_counts": {
-        "code": 2,
+        "code": 1,
         "confirmed": 0,
         "spec": 1,
         "model_limitations": 0,
@@ -69,18 +74,6 @@
           "line": null,
           "triage_bucket": "code_review",
           "fingerprint": "6ae44df06eb24a4400c53d3ad8e4c68111e5790c65358bd791ca9eae3e78b1ff"
-        },
-        {
-          "schema": "mumei.audit-findings/v1",
-          "category": "code",
-          "severity": "error",
-          "confidence": "high",
-          "verification_basis": "z3",
-          "message": "Z3 Counter-example: int32(len(locations))=0",
-          "source_file": "specimens/go/go-01-inventory-api/calc.go",
-          "line": null,
-          "triage_bucket": "code_review",
-          "fingerprint": "84bc36ec289b0a2803b2592e8d417b447f971de3a5f8ed936a89d59b4ea120ae"
         },
         {
           "schema": "mumei.audit-findings/v1",
@@ -121,9 +114,62 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "reorderPoint": "refuted",
+        "appendMovement": "unverifiable"
+      },
+      "spec_provenance": {
+        "reorderPoint": {
+          "requires": [
+            {
+              "clause": "int32(len(locations)) != 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "appendMovement": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 2,
+        "actionable": 2,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1,
+          "spec_review": 1
+        }
+      },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/go/go-01-inventory-api/calc.go\nlanguage: go\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)', 'Z3 Counter-example: int32(len(locations))=0']\ncounterexample_values: [{'function_name': 'reorderPoint', 'counterexample': {'int32(len(locations))': 0}}]\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `reorderPoint`']\nfinding_counts: code=2, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: reorderPoint.ensures, appendMovement.requires, appendMovement.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/go/go-01-inventory-api/calc.go\nlanguage: go\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)']\ncounterexample_values: [{'function_name': 'reorderPoint', 'counterexample': {'int32(len(locations))': 0}}]\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `reorderPoint`']\nfinding_counts: code=1, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: reorderPoint.ensures, appendMovement.requires, appendMovement.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     },
@@ -159,8 +205,30 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: itemHandler.requires, itemHandler.ensures, createItem.requires, createItem.ensures, viewItem.ensures, reserveHandler.requires, reserveHandler.ensures, releaseHandler.requires, releaseHandler.ensures, restockHandler.requires, restockHandler.ensures, reportHandler.requires, reportHandler.ensures, searchHandler.requires, searchHandler.ensures, resetHandler.requires, resetHandler.ensures, writeJSON.requires, writeJSON.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: itemHandler.requires, itemHandler.ensures, createItem.requires, createItem.ensures, viewItem.ensures, reserveHandler.requires, reserveHandler.ensures, releaseHandler.requires, releaseHandler.ensures, restockHandler.requires 他9件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "itemHandler.requires",
+            "itemHandler.ensures",
+            "createItem.requires",
+            "createItem.ensures",
+            "viewItem.ensures",
+            "reserveHandler.requires",
+            "reserveHandler.ensures",
+            "releaseHandler.requires",
+            "releaseHandler.ensures",
+            "restockHandler.requires",
+            "restockHandler.ensures",
+            "reportHandler.requires",
+            "reportHandler.ensures",
+            "searchHandler.requires",
+            "searchHandler.ensures",
+            "resetHandler.requires",
+            "resetHandler.ensures",
+            "writeJSON.requires",
+            "writeJSON.ensures"
+          ],
+          "subject_count": 19
         }
       ],
       "body_ports": [],
@@ -238,9 +306,214 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "itemHandler": "unverifiable",
+        "createItem": "unverifiable",
+        "viewItem": "unverifiable",
+        "reserveHandler": "unverifiable",
+        "releaseHandler": "unverifiable",
+        "restockHandler": "unverifiable",
+        "reportHandler": "unverifiable",
+        "searchHandler": "unverifiable",
+        "resetHandler": "unverifiable",
+        "writeJSON": "unverifiable"
+      },
+      "spec_provenance": {
+        "itemHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "createItem": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "viewItem": {
+          "requires": [
+            {
+              "clause": "item != nil",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "reserveHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "releaseHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "restockHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "reportHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "searchHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "resetHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "writeJSON": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 3,
+        "actionable": 3,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 2,
+          "spec_review": 1
+        }
+      },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/go/go-01-inventory-api/handlers.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Go function `viewItem` can dereference nil through a pointer struct field chain', 'Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `viewItem`']\nfinding_counts: code=2, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: itemHandler.requires, itemHandler.ensures, createItem.requires, createItem.ensures, viewItem.ensures, reserveHandler.requires, reserveHandler.ensures, releaseHandler.requires, releaseHandler.ensures, restockHandler.requires, restockHandler.ensures, reportHandler.requires, reportHandler.ensures, searchHandler.requires, searchHandler.ensures, resetHandler.requires, resetHandler.ensures, writeJSON.requires, writeJSON.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/go/go-01-inventory-api/handlers.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Go function `viewItem` can dereference nil through a pointer struct field chain', 'Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `viewItem`']\nfinding_counts: code=2, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: itemHandler.requires, itemHandler.ensures, createItem.requires, createItem.ensures, viewItem.ensures, reserveHandler.requires, reserveHandler.ensures, releaseHandler.requires, releaseHandler.ensures, restockHandler.requires 他9件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     },
@@ -269,7 +542,14 @@
         {
           "priority": "medium",
           "action": "underspecified な意図を明文化（推測で補完しない）: main.requires, main.ensures, auditRequests.requires, auditRequests.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "main.requires",
+            "main.ensures",
+            "auditRequests.requires",
+            "auditRequests.ensures"
+          ],
+          "subject_count": 4
         }
       ],
       "body_ports": [],
@@ -323,6 +603,58 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "main": "unverifiable",
+        "auditRequests": "unverifiable"
+      },
+      "spec_provenance": {
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "auditRequests": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 1,
+        "actionable": 1,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1
+        }
+      },
       "proof_certificate": null,
       "lean_bridge": null,
       "report": "Audit found issues: specimens/go/go-01-inventory-api/main.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Go hardcoded credential constant `adminToken` in package main is stored directly in source']\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: main.requires, main.ensures, auditRequests.requires, auditRequests.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
@@ -354,7 +686,19 @@
         {
           "priority": "medium",
           "action": "underspecified な意図を明文化（推測で補完しない）: NewStore.requires, NewStore.ensures, Put.requires, Put.ensures, Get.ensures, All.requires, All.ensures, Reset.requires, Reset.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "NewStore.requires",
+            "NewStore.ensures",
+            "Put.requires",
+            "Put.ensures",
+            "Get.ensures",
+            "All.requires",
+            "All.ensures",
+            "Reset.requires",
+            "Reset.ensures"
+          ],
+          "subject_count": 9
         }
       ],
       "body_ports": [],
@@ -408,6 +752,115 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "NewStore": "unverifiable",
+        "Put": "unverifiable",
+        "Get": "unverifiable",
+        "All": "unverifiable",
+        "Reset": "unverifiable"
+      },
+      "spec_provenance": {
+        "NewStore": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Put": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Get": {
+          "requires": [
+            {
+              "clause": "s != nil",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "All": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Reset": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 1,
+        "actionable": 1,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 1
+        }
+      },
       "proof_certificate": null,
       "lean_bridge": null,
       "report": "Audit passed with 1 spec diagnostic to review: specimens/go/go-01-inventory-api/store.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `Get`']\nfinding_counts: code=0, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: NewStore.requires, NewStore.ensures, Put.requires, Put.ensures, Get.ensures, All.requires, All.ensures, Reset.requires, Reset.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
@@ -415,7 +868,7 @@
       "skipped_rate_limited": false
     }
   ],
-  "summary": "Audit directory: specimens/go/go-01-inventory-api\n  calc.go: 2 violations, 1 gap\n  handlers.go: 2 violations, 1 gap\n  main.go: 1 violation, 0 gaps\n  store.go: 0 violations, 1 gap\nSummary: 4 files, 3 files with issues, 3 files with spec diagnostics\nfinding_counts: code=5, confirmed=0, spec=3, model_limitations=0, errors=0\ntriage: refuted=1, verified=3, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: reorderPoint.ensures, appendMovement.requires, appendMovement.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: itemHandler.requires, itemHandler.ensures, createItem.requires, createItem.ensures, viewItem.ensures, reserveHandler.requires, reserveHandler.ensures, releaseHandler.requires, releaseHandler.ensures, restockHandler.requires, restockHandler.ensures, reportHandler.requires, reportHandler.ensures, searchHandler.requires, searchHandler.ensures, resetHandler.requires, resetHandler.ensures, writeJSON.requires, writeJSON.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: main.requires, main.ensures, auditRequests.requires, auditRequests.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: NewStore.requires, NewStore.ensures, Put.requires, Put.ensures, Get.ensures, All.requires, All.ensures, Reset.requires, Reset.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/go/go-01-inventory-api\n  calc.go: 1 violation, 1 gap\n  handlers.go: 2 violations, 1 gap\n  main.go: 1 violation, 0 gaps\n  store.go: 0 violations, 1 gap\nSummary: 4 files, 3 files with issues, 3 files with spec diagnostics\nfinding_counts: code=4, confirmed=0, spec=3, model_limitations=0, errors=0\ntriage: refuted=1, verified=3, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 35件 / 4ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 4,
   "files_with_issues": 3,
   "files_with_spec_diagnostics": 3,
@@ -423,7 +876,6 @@
   "spec_health_issues": [],
   "verification_violations": [
     "calc.go: Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)",
-    "calc.go: Z3 Counter-example: int32(len(locations))=0",
     "handlers.go: Go function `viewItem` can dereference nil through a pointer struct field chain",
     "handlers.go: Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard",
     "main.go: Go hardcoded credential constant `adminToken` in package main is stored directly in source"
@@ -452,27 +904,12 @@
     },
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: reorderPoint.ensures, appendMovement.requires, appendMovement.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: itemHandler.requires, itemHandler.ensures, createItem.requires, createItem.ensures, viewItem.ensures, reserveHandler.requires, reserveHandler.ensures, releaseHandler.requires, releaseHandler.ensures, restockHandler.requires, restockHandler.ensures, reportHandler.requires, reportHandler.ensures, searchHandler.requires, searchHandler.ensures, resetHandler.requires, resetHandler.ensures, writeJSON.requires, writeJSON.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: main.requires, main.ensures, auditRequests.requires, auditRequests.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: NewStore.requires, NewStore.ensures, Put.requires, Put.ensures, Get.ensures, All.requires, All.ensures, Reset.requires, Reset.ensures",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 35件 / 4ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
   "finding_counts": {
-    "code": 5,
+    "code": 4,
     "confirmed": 0,
     "spec": 3,
     "model_limitations": 0,
@@ -490,18 +927,6 @@
       "line": null,
       "triage_bucket": "code_review",
       "fingerprint": "6ae44df06eb24a4400c53d3ad8e4c68111e5790c65358bd791ca9eae3e78b1ff"
-    },
-    {
-      "schema": "mumei.audit-findings/v1",
-      "category": "code",
-      "severity": "error",
-      "confidence": "high",
-      "verification_basis": "z3",
-      "message": "Z3 Counter-example: int32(len(locations))=0",
-      "source_file": "specimens/go/go-01-inventory-api/calc.go",
-      "line": null,
-      "triage_bucket": "code_review",
-      "fingerprint": "84bc36ec289b0a2803b2592e8d417b447f971de3a5f8ed936a89d59b4ea120ae"
     },
     {
       "schema": "mumei.audit-findings/v1",
@@ -604,6 +1029,46 @@
         "no_function_declarations": 0,
         "other": 0
       }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 7,
+    "actionable": 7,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 4,
+      "spec_review": 3
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "calc.go": {
+      "reorderPoint": "refuted",
+      "appendMovement": "unverifiable"
+    },
+    "handlers.go": {
+      "itemHandler": "unverifiable",
+      "createItem": "unverifiable",
+      "viewItem": "unverifiable",
+      "reserveHandler": "unverifiable",
+      "releaseHandler": "unverifiable",
+      "restockHandler": "unverifiable",
+      "reportHandler": "unverifiable",
+      "searchHandler": "unverifiable",
+      "resetHandler": "unverifiable",
+      "writeJSON": "unverifiable"
+    },
+    "main.go": {
+      "main": "unverifiable",
+      "auditRequests": "unverifiable"
+    },
+    "store.go": {
+      "NewStore": "unverifiable",
+      "Put": "unverifiable",
+      "Get": "unverifiable",
+      "All": "unverifiable",
+      "Reset": "unverifiable"
     }
   },
   "errors": [],

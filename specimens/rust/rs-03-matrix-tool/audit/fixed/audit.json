@@ -25,8 +25,45 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, column_total.requires, column_total.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures, transpose.requires, transpose.ensures, invert2x2.requires, invert2x2.ensures, checksum_file.requires, checksum_file.ensures, sha256.requires, sha256.ensures, print_matrix.requires, print_matrix.ensures, write_cache.requires, write_cache.ensures, cache_dir.requires, cache_dir.ensures, append_report.requires, append_report.ensures, fail.requires, fail.ensures, usage.requires, usage.ensures, main.requires, main.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, column_total.requires, column_total.ensures, mean.requires, mean.ensures 他24件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "parse_cells.requires",
+            "parse_cells.ensures",
+            "load_matrix.requires",
+            "load_matrix.ensures",
+            "at.requires",
+            "at.ensures",
+            "column_total.requires",
+            "column_total.ensures",
+            "mean.requires",
+            "mean.ensures",
+            "scale.requires",
+            "scale.ensures",
+            "transpose.requires",
+            "transpose.ensures",
+            "invert2x2.requires",
+            "invert2x2.ensures",
+            "checksum_file.requires",
+            "checksum_file.ensures",
+            "sha256.requires",
+            "sha256.ensures",
+            "print_matrix.requires",
+            "print_matrix.ensures",
+            "write_cache.requires",
+            "write_cache.ensures",
+            "cache_dir.requires",
+            "cache_dir.ensures",
+            "append_report.requires",
+            "append_report.ensures",
+            "fail.requires",
+            "fail.ensures",
+            "usage.requires",
+            "usage.ensures",
+            "main.requires",
+            "main.ensures"
+          ],
+          "subject_count": 34
         }
       ],
       "body_ports": [],
@@ -67,14 +104,349 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "parse_cells": "unverifiable",
+        "load_matrix": "unverifiable",
+        "at": "unverifiable",
+        "column_total": "unverifiable",
+        "mean": "unverifiable",
+        "scale": "unverifiable",
+        "transpose": "unverifiable",
+        "invert2x2": "unverifiable",
+        "checksum_file": "unverifiable",
+        "sha256": "unverifiable",
+        "print_matrix": "unverifiable",
+        "write_cache": "unverifiable",
+        "cache_dir": "unverifiable",
+        "append_report": "unverifiable",
+        "fail": "unverifiable",
+        "usage": "unverifiable",
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "parse_cells": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "load_matrix": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "at": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "column_total": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "mean": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "scale": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transpose": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "invert2x2": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "checksum_file": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sha256": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "print_matrix": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "write_cache": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "cache_dir": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "append_report": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fail": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "usage": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit passed: specimens/rust/rs-03-matrix-tool/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, column_total.requires, column_total.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures, transpose.requires, transpose.ensures, invert2x2.requires, invert2x2.ensures, checksum_file.requires, checksum_file.ensures, sha256.requires, sha256.ensures, print_matrix.requires, print_matrix.ensures, write_cache.requires, write_cache.ensures, cache_dir.requires, cache_dir.ensures, append_report.requires, append_report.ensures, fail.requires, fail.ensures, usage.requires, usage.ensures, main.requires, main.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/rust/rs-03-matrix-tool/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, column_total.requires, column_total.ensures, mean.requires, mean.ensures 他24件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     }
   ],
-  "summary": "Audit directory: specimens/rust/rs-03-matrix-tool\n  src/main.rs: 0 violations, 0 gaps\nSummary: 1 file, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=1, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, column_total.requires, column_total.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures, transpose.requires, transpose.ensures, invert2x2.requires, invert2x2.ensures, checksum_file.requires, checksum_file.ensures, sha256.requires, sha256.ensures, print_matrix.requires, print_matrix.ensures, write_cache.requires, write_cache.ensures, cache_dir.requires, cache_dir.ensures, append_report.requires, append_report.ensures, fail.requires, fail.ensures, usage.requires, usage.ensures, main.requires, main.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/rust/rs-03-matrix-tool\n  src/main.rs: 0 violations, 0 gaps\nSummary: 1 file, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=1, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 34件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 1,
   "files_with_issues": 0,
   "files_with_spec_diagnostics": 0,
@@ -91,7 +463,7 @@
   "next_steps": [
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, column_total.requires, column_total.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures, transpose.requires, transpose.ensures, invert2x2.requires, invert2x2.ensures, checksum_file.requires, checksum_file.ensures, sha256.requires, sha256.ensures, print_matrix.requires, print_matrix.ensures, write_cache.requires, write_cache.ensures, cache_dir.requires, cache_dir.ensures, append_report.requires, append_report.ensures, fail.requires, fail.ensures, usage.requires, usage.ensures, main.requires, main.ensures",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 34件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
@@ -127,6 +499,35 @@
         "no_function_declarations": 0,
         "other": 0
       }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 0,
+    "actionable": 0,
+    "non_actionable": 0,
+    "by_bucket": {}
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "src/main.rs": {
+      "parse_cells": "unverifiable",
+      "load_matrix": "unverifiable",
+      "at": "unverifiable",
+      "column_total": "unverifiable",
+      "mean": "unverifiable",
+      "scale": "unverifiable",
+      "transpose": "unverifiable",
+      "invert2x2": "unverifiable",
+      "checksum_file": "unverifiable",
+      "sha256": "unverifiable",
+      "print_matrix": "unverifiable",
+      "write_cache": "unverifiable",
+      "cache_dir": "unverifiable",
+      "append_report": "unverifiable",
+      "fail": "unverifiable",
+      "usage": "unverifiable",
+      "main": "unverifiable"
     }
   },
   "errors": [],

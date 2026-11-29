@@ -90,9 +90,9 @@
           "min": 9
         },
         "python": {
-          "max": 5,
-          "median": 5,
-          "min": 5
+          "max": 6,
+          "median": 6,
+          "min": 6
         },
         "rust": {
           "max": 5,
@@ -112,27 +112,27 @@
       },
       "cost_usd": 0.0,
       "detected": {
-        "max": 36,
-        "median": 36,
-        "min": 36
+        "max": 37,
+        "median": 37,
+        "min": 37
       },
-      "detected_in_any_run": 36,
-      "detected_in_every_run": 36,
+      "detected_in_any_run": 37,
+      "detected_in_every_run": 37,
       "detected_or_flagged": {
         "max": 50,
         "median": 50,
         "min": 50
       },
       "findings": {
-        "max": 48,
-        "median": 48,
-        "min": 48
+        "max": 49,
+        "median": 49,
+        "min": 49
       },
       "findings_by_kind": {
         "buggy": {
           "cross_validation_gaps": 8,
           "spec_health_issues": 1,
-          "verification_violations": 39
+          "verification_violations": 40
         },
         "fixed": {
           "cross_validation_gaps": 1
@@ -146,20 +146,20 @@
       "fixed_specimens": 16,
       "meta": {
         "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
-        "generated_at": "2026-11-28T11:51:20Z",
+        "generated_at": "2026-11-29T12:55:55Z",
         "llm_configured": false,
-        "mumei_agent_commit": "fb6aeefd47c169f150256e870e683b314ab06384",
-        "mumei_commit": "b777e8ed36bb92dcde868ca76de66380801989ed",
+        "mumei_agent_commit": "bb901969888b84255d4e260dc558b47fde9d28c4",
+        "mumei_commit": "9a1ab6b47c809dcf5481c69480524e2b618a7e9b",
         "mumei_version": "mumei 0.7.1"
       },
       "precision": [
         [
-          0.9166666666666666,
-          0.9166666666666666
+          0.9183673469387755,
+          0.9183673469387755
         ]
       ],
       "runs": 1,
-      "seconds": 103.0,
+      "seconds": 115.5,
       "unreviewed": {
         "max": 0,
         "median": 0,
@@ -267,9 +267,9 @@
     {
       "a": "mumei",
       "b": "llm",
-      "both": 31,
+      "both": 32,
       "only_a": 5,
-      "only_b": 90,
+      "only_b": 89,
       "union": 126
     },
     {
@@ -284,9 +284,9 @@
       "a": "mumei",
       "b": "mumei+llm",
       "both": 11,
-      "only_a": 25,
+      "only_a": 26,
       "only_b": 1,
-      "union": 37
+      "union": 38
     }
   ]
 }

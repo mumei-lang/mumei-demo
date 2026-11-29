@@ -30,7 +30,7 @@ with different denominators are not directly comparable; compare within a langua
 | go | Mumei (no LLM) | 9/32 (28%) | 92% | 1 / 3 specimens |
 | go | gosec | 6/32 (19%) | 62% | 15 / 3 specimens |
 | go | semgrep | 4/32 (12%) | 82% | 4 / 3 specimens |
-| python | Mumei (no LLM) | 5/41 (12%) | 89% | 0 / 4 specimens |
+| python | Mumei (no LLM) | 6/41 (15%) | 90% | 0 / 4 specimens |
 | python | bandit | 5/41 (12%) | 88% | 3 / 4 specimens |
 | python | semgrep | 3/41 (7%) | 100% | 1 / 4 specimens |
 | rust | Mumei (no LLM) | 5/34 (15%) | 100% | 0 / 3 specimens |
@@ -50,8 +50,8 @@ both, or neither (function-flagged defects count as not detected).
 | Language | Defects | Mumei only | Baselines only | Both | Neither |
 |---|---|---|---|---|---|
 | go | 32 | 9 | 6 | 0 | 17 |
-| python | 41 | 3 | 3 | 2 | 33 |
+| python | 41 | 4 | 3 | 2 | 32 |
 | rust | 34 | 5 | 0 | 0 | 29 |
 | solidity | 31 | 7 | 6 | 5 | 13 |
 | typescript | 33 | 5 | 2 | 0 | 26 |
-| **Total** | 171 | 29 | 17 | 7 | 118 |
+| **Total** | 171 | 30 | 17 | 7 | 117 |

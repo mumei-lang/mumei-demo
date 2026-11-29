@@ -25,8 +25,48 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, _read_json.requires, _respond.requires, _respond.ensures, _respond_html.requires, _respond_html.ensures, _respond_text.requires, _respond_text.ensures, _api_key.requires, _dispatch.requires, _dispatch.ensures, _route.requires, do_GET.requires, do_GET.ensures, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures, fetch.requires, fetch.ensures, purge.requires, go.requires, go.ensures, docs_html.requires, docs_html.ensures, quota.requires, quota.ensures, main.requires, main.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, do_GET.requires, do_GET.ensures, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures 他27件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "log_message.requires",
+            "log_message.ensures",
+            "do_GET.requires",
+            "do_GET.ensures",
+            "do_POST.requires",
+            "do_POST.ensures",
+            "upload.requires",
+            "upload.ensures",
+            "get_doc.requires",
+            "get_doc.ensures",
+            "share.requires",
+            "share.ensures",
+            "fetch.requires",
+            "fetch.ensures",
+            "purge.requires",
+            "purge.ensures",
+            "go.requires",
+            "go.ensures",
+            "docs_html.requires",
+            "docs_html.ensures",
+            "quota.requires",
+            "quota.ensures",
+            "main.requires",
+            "main.ensures",
+            "_read_json.requires",
+            "_respond.requires",
+            "_respond.ensures",
+            "_respond_html.requires",
+            "_respond_html.ensures",
+            "_respond_text.requires",
+            "_respond_text.ensures",
+            "_api_key.requires",
+            "_api_key.ensures",
+            "_dispatch.requires",
+            "_dispatch.ensures",
+            "_route.requires",
+            "_route.ensures"
+          ],
+          "subject_count": 37
         }
       ],
       "body_ports": [],
@@ -67,9 +107,382 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "main": "unverifiable",
+        "log_message": "unverifiable",
+        "_read_json": "unverifiable",
+        "_respond": "unverifiable",
+        "_respond_html": "unverifiable",
+        "_respond_text": "unverifiable",
+        "_api_key": "unverifiable",
+        "_dispatch": "unverifiable",
+        "_route": "unverifiable",
+        "do_GET": "unverifiable",
+        "do_POST": "unverifiable",
+        "upload": "unverifiable",
+        "get_doc": "unverifiable",
+        "share": "unverifiable",
+        "fetch": "unverifiable",
+        "purge": "unverifiable",
+        "go": "unverifiable",
+        "docs_html": "unverifiable",
+        "quota": "unverifiable"
+      },
+      "spec_provenance": {
+        "log_message": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_read_json": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == json.loads(raw)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond_text": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_api_key": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_dispatch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_route": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_GET": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_POST": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "upload": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get_doc": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "share": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fetch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "purge": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "go": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "docs_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "quota": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit passed: specimens/python/py-04-doc-vault/app.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, _read_json.requires, _respond.requires, _respond.ensures, _respond_html.requires, _respond_html.ensures, _respond_text.requires, _respond_text.ensures, _api_key.requires, _dispatch.requires, _dispatch.ensures, _route.requires, do_GET.requires, do_GET.ensures, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures, fetch.requires, fetch.ensures, purge.requires, go.requires, go.ensures, docs_html.requires, docs_html.ensures, quota.requires, quota.ensures, main.requires, main.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/python/py-04-doc-vault/app.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, do_GET.requires, do_GET.ensures, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures 他27件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     },
@@ -95,8 +508,37 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, make_share_token.requires, token_matches.requires, share_expiry.requires, remaining_quota.requires, can_read.requires, can_read.ensures, __init__.requires, __init__.ensures, _stage.requires, save_upload.requires, decode_body.requires, _check_remote.requires, _check_remote.ensures, fetch_remote.requires, get.requires, create_share.requires, usage_for.requires, purge.requires",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, make_share_token.requires, make_share_token.ensures, token_matches.requires, share_expiry.requires, remaining_quota.requires, can_read.requires, can_read.ensures, save_upload.requires 他16件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "redirect_request.requires",
+            "redirect_request.ensures",
+            "make_share_token.requires",
+            "make_share_token.ensures",
+            "token_matches.requires",
+            "share_expiry.requires",
+            "remaining_quota.requires",
+            "can_read.requires",
+            "can_read.ensures",
+            "save_upload.requires",
+            "decode_body.requires",
+            "fetch_remote.requires",
+            "fetch_remote.ensures",
+            "get.requires",
+            "get.ensures",
+            "create_share.requires",
+            "create_share.ensures",
+            "usage_for.requires",
+            "usage_for.ensures",
+            "purge.requires",
+            "__init__.requires",
+            "__init__.ensures",
+            "_stage.requires",
+            "_stage.ensures",
+            "_check_remote.requires",
+            "_check_remote.ensures"
+          ],
+          "subject_count": 26
         }
       ],
       "body_ports": [],
@@ -137,14 +579,330 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "make_share_token": "unverifiable",
+        "token_matches": "unverifiable",
+        "share_expiry": "unverifiable",
+        "remaining_quota": "unverifiable",
+        "can_read": "unverifiable",
+        "redirect_request": "unverifiable",
+        "__init__": "unverifiable",
+        "_stage": "unverifiable",
+        "save_upload": "unverifiable",
+        "decode_body": "unverifiable",
+        "_check_remote": "unverifiable",
+        "fetch_remote": "unverifiable",
+        "get": "unverifiable",
+        "create_share": "unverifiable",
+        "usage_for": "unverifiable",
+        "purge": "unverifiable"
+      },
+      "spec_provenance": {
+        "redirect_request": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "make_share_token": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "token_matches": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == hmac.compare_digest(provided.encode(), expected.encode())",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "share_expiry": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == now + ttl_seconds",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "remaining_quota": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == quota_bytes - used_bytes",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "can_read": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__init__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_stage": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "save_upload": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == doc",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "decode_body": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == raw",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_check_remote": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fetch_remote": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "create_share": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "usage_for": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "purge": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == count",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit passed: specimens/python/py-04-doc-vault/vault.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, make_share_token.requires, token_matches.requires, share_expiry.requires, remaining_quota.requires, can_read.requires, can_read.ensures, __init__.requires, __init__.ensures, _stage.requires, save_upload.requires, decode_body.requires, _check_remote.requires, _check_remote.ensures, fetch_remote.requires, get.requires, create_share.requires, usage_for.requires, purge.requires\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/python/py-04-doc-vault/vault.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, make_share_token.requires, make_share_token.ensures, token_matches.requires, share_expiry.requires, remaining_quota.requires, can_read.requires, can_read.ensures, save_upload.requires 他16件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     }
   ],
-  "summary": "Audit directory: specimens/python/py-04-doc-vault\n  app.py: 0 violations, 0 gaps\n  vault.py: 0 violations, 0 gaps\nSummary: 2 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=0, unverifiable=2\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, _read_json.requires, _respond.requires, _respond.ensures, _respond_html.requires, _respond_html.ensures, _respond_text.requires, _respond_text.ensures, _api_key.requires, _dispatch.requires, _dispatch.ensures, _route.requires, do_GET.requires, do_GET.ensures, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures, fetch.requires, fetch.ensures, purge.requires, go.requires, go.ensures, docs_html.requires, docs_html.ensures, quota.requires, quota.ensures, main.requires, main.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, make_share_token.requires, token_matches.requires, share_expiry.requires, remaining_quota.requires, can_read.requires, can_read.ensures, __init__.requires, __init__.ensures, _stage.requires, save_upload.requires, decode_body.requires, _check_remote.requires, _check_remote.ensures, fetch_remote.requires, get.requires, create_share.requires, usage_for.requires, purge.requires\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/python/py-04-doc-vault\n  app.py: 0 violations, 0 gaps\n  vault.py: 0 violations, 0 gaps\nSummary: 2 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=0, unverifiable=2\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 63件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 2,
   "files_with_issues": 0,
   "files_with_spec_diagnostics": 0,
@@ -161,12 +919,7 @@
   "next_steps": [
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, _read_json.requires, _respond.requires, _respond.ensures, _respond_html.requires, _respond_html.ensures, _respond_text.requires, _respond_text.ensures, _api_key.requires, _dispatch.requires, _dispatch.ensures, _route.requires, do_GET.requires, do_GET.ensures, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures, fetch.requires, fetch.ensures, purge.requires, go.requires, go.ensures, docs_html.requires, docs_html.ensures, quota.requires, quota.ensures, main.requires, main.ensures",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, make_share_token.requires, token_matches.requires, share_expiry.requires, remaining_quota.requires, can_read.requires, can_read.ensures, __init__.requires, __init__.ensures, _stage.requires, save_upload.requires, decode_body.requires, _check_remote.requires, _check_remote.ensures, fetch_remote.requires, get.requires, create_share.requires, usage_for.requires, purge.requires",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 63件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
@@ -203,6 +956,55 @@
         "no_function_declarations": 0,
         "other": 2
       }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 0,
+    "actionable": 0,
+    "non_actionable": 0,
+    "by_bucket": {}
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "app.py": {
+      "main": "unverifiable",
+      "log_message": "unverifiable",
+      "_read_json": "unverifiable",
+      "_respond": "unverifiable",
+      "_respond_html": "unverifiable",
+      "_respond_text": "unverifiable",
+      "_api_key": "unverifiable",
+      "_dispatch": "unverifiable",
+      "_route": "unverifiable",
+      "do_GET": "unverifiable",
+      "do_POST": "unverifiable",
+      "upload": "unverifiable",
+      "get_doc": "unverifiable",
+      "share": "unverifiable",
+      "fetch": "unverifiable",
+      "purge": "unverifiable",
+      "go": "unverifiable",
+      "docs_html": "unverifiable",
+      "quota": "unverifiable"
+    },
+    "vault.py": {
+      "make_share_token": "unverifiable",
+      "token_matches": "unverifiable",
+      "share_expiry": "unverifiable",
+      "remaining_quota": "unverifiable",
+      "can_read": "unverifiable",
+      "redirect_request": "unverifiable",
+      "__init__": "unverifiable",
+      "_stage": "unverifiable",
+      "save_upload": "unverifiable",
+      "decode_body": "unverifiable",
+      "_check_remote": "unverifiable",
+      "fetch_remote": "unverifiable",
+      "get": "unverifiable",
+      "create_share": "unverifiable",
+      "usage_for": "unverifiable",
+      "purge": "unverifiable"
     }
   },
   "errors": [],

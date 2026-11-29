@@ -6,10 +6,10 @@
 - verification_status: `verified`
 - finding_counts: `code=0, confirmed=0, spec=0, model_limitations=0, errors=0`
 - files_with_spec_diagnostics: `0`
-- Summary: Audit directory: specimens/go/go-02-logscan-cli\n  main.go: 0 violations, 0 gaps\nSummary: 1 file, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=1, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: main.requires, main.ensures, run.requires, run.ensures, parsePercentiles.requires, parsePercentiles.ensures, readFiles.requires, readFiles.ensures, parseFile.requires, parseFile.ensures, formatSummary.requires, formatSummary.ensures, percentileAt.requires, percentileAt.ensures\n    command: mumei-agent validate-spec --input <spec> --format human
+- Summary: Audit directory: specimens/go/go-02-logscan-cli\n  main.go: 0 violations, 0 gaps\nSummary: 1 file, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=1, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 14件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human
 
 ### 次の手順 (V1-E-1)
-1. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: main.requires, main.ensures, run.requires, run.ensures, parsePercentiles.requires, parsePercentiles.ensures, readFiles.requires, readFiles.ensures, parseFile.requires, parseFile.ensures, formatSummary.requires, formatSummary.ensures, percentileAt.requires, percentileAt.ensures
+1. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: 14件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照
    ```bash
    mumei-agent validate-spec --input <spec> --format human
    ```

@@ -25,8 +25,49 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, normalize_key.requires, normalize_key.ensures, incr.requires, incr.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot_name.requires, snapshot_name.ensures, snapshot.requires, snapshot.ensures, flush.requires, flush.ensures, log_line.requires, log_line.ensures, admin_authorized.requires, admin_authorized.ensures, html_escape.requires, html_escape.ensures, bad_request.requires, bad_request.ensures, read_request.requires, read_request.ensures, find_subslice.requires, find_subslice.ensures, split_target.requires, split_target.ensures, url_decode.requires, url_decode.ensures, respond.requires, respond.ensures, handle.requires, handle.ensures, main.requires, main.ensures, serve.requires, serve.ensures",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, normalize_key.requires, normalize_key.ensures, incr.requires, incr.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot_name.requires, snapshot_name.ensures 他28件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "data_dir.requires",
+            "data_dir.ensures",
+            "normalize_key.requires",
+            "normalize_key.ensures",
+            "incr.requires",
+            "incr.ensures",
+            "keys_with_prefix.requires",
+            "keys_with_prefix.ensures",
+            "snapshot_name.requires",
+            "snapshot_name.ensures",
+            "snapshot.requires",
+            "snapshot.ensures",
+            "flush.requires",
+            "flush.ensures",
+            "log_line.requires",
+            "log_line.ensures",
+            "admin_authorized.requires",
+            "admin_authorized.ensures",
+            "html_escape.requires",
+            "html_escape.ensures",
+            "bad_request.requires",
+            "bad_request.ensures",
+            "read_request.requires",
+            "read_request.ensures",
+            "find_subslice.requires",
+            "find_subslice.ensures",
+            "split_target.requires",
+            "split_target.ensures",
+            "url_decode.requires",
+            "url_decode.ensures",
+            "respond.requires",
+            "respond.ensures",
+            "handle.requires",
+            "handle.ensures",
+            "main.requires",
+            "main.ensures",
+            "serve.requires",
+            "serve.ensures"
+          ],
+          "subject_count": 38
         }
       ],
       "body_ports": [],
@@ -67,14 +108,387 @@
           }
         }
       },
+      "llm_usage": null,
+      "function_verification": {
+        "data_dir": "unverifiable",
+        "normalize_key": "unverifiable",
+        "incr": "unverifiable",
+        "keys_with_prefix": "unverifiable",
+        "snapshot_name": "unverifiable",
+        "snapshot": "unverifiable",
+        "flush": "unverifiable",
+        "log_line": "unverifiable",
+        "admin_authorized": "unverifiable",
+        "html_escape": "unverifiable",
+        "bad_request": "unverifiable",
+        "read_request": "unverifiable",
+        "find_subslice": "unverifiable",
+        "split_target": "unverifiable",
+        "url_decode": "unverifiable",
+        "respond": "unverifiable",
+        "handle": "unverifiable",
+        "main": "unverifiable",
+        "serve": "unverifiable"
+      },
+      "spec_provenance": {
+        "data_dir": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "normalize_key": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "incr": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "keys_with_prefix": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "snapshot_name": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "snapshot": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "flush": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "log_line": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "admin_authorized": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "html_escape": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "bad_request": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "read_request": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "find_subslice": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "split_target": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "url_decode": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "respond": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handle": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "serve": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {}
+      },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit passed: specimens/rust/rs-02-kv-server/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, normalize_key.requires, normalize_key.ensures, incr.requires, incr.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot_name.requires, snapshot_name.ensures, snapshot.requires, snapshot.ensures, flush.requires, flush.ensures, log_line.requires, log_line.ensures, admin_authorized.requires, admin_authorized.ensures, html_escape.requires, html_escape.ensures, bad_request.requires, bad_request.ensures, read_request.requires, read_request.ensures, find_subslice.requires, find_subslice.ensures, split_target.requires, split_target.ensures, url_decode.requires, url_decode.ensures, respond.requires, respond.ensures, handle.requires, handle.ensures, main.requires, main.ensures, serve.requires, serve.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/rust/rs-02-kv-server/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, normalize_key.requires, normalize_key.ensures, incr.requires, incr.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot_name.requires, snapshot_name.ensures 他28件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     }
   ],
-  "summary": "Audit directory: specimens/rust/rs-02-kv-server\n  src/main.rs: 0 violations, 0 gaps\nSummary: 1 file, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=1, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, normalize_key.requires, normalize_key.ensures, incr.requires, incr.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot_name.requires, snapshot_name.ensures, snapshot.requires, snapshot.ensures, flush.requires, flush.ensures, log_line.requires, log_line.ensures, admin_authorized.requires, admin_authorized.ensures, html_escape.requires, html_escape.ensures, bad_request.requires, bad_request.ensures, read_request.requires, read_request.ensures, find_subslice.requires, find_subslice.ensures, split_target.requires, split_target.ensures, url_decode.requires, url_decode.ensures, respond.requires, respond.ensures, handle.requires, handle.ensures, main.requires, main.ensures, serve.requires, serve.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/rust/rs-02-kv-server\n  src/main.rs: 0 violations, 0 gaps\nSummary: 1 file, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=1, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 38件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 1,
   "files_with_issues": 0,
   "files_with_spec_diagnostics": 0,
@@ -91,7 +505,7 @@
   "next_steps": [
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, normalize_key.requires, normalize_key.ensures, incr.requires, incr.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot_name.requires, snapshot_name.ensures, snapshot.requires, snapshot.ensures, flush.requires, flush.ensures, log_line.requires, log_line.ensures, admin_authorized.requires, admin_authorized.ensures, html_escape.requires, html_escape.ensures, bad_request.requires, bad_request.ensures, read_request.requires, read_request.ensures, find_subslice.requires, find_subslice.ensures, split_target.requires, split_target.ensures, url_decode.requires, url_decode.ensures, respond.requires, respond.ensures, handle.requires, handle.ensures, main.requires, main.ensures, serve.requires, serve.ensures",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 38件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
@@ -127,6 +541,37 @@
         "no_function_declarations": 0,
         "other": 0
       }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 0,
+    "actionable": 0,
+    "non_actionable": 0,
+    "by_bucket": {}
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "src/main.rs": {
+      "data_dir": "unverifiable",
+      "normalize_key": "unverifiable",
+      "incr": "unverifiable",
+      "keys_with_prefix": "unverifiable",
+      "snapshot_name": "unverifiable",
+      "snapshot": "unverifiable",
+      "flush": "unverifiable",
+      "log_line": "unverifiable",
+      "admin_authorized": "unverifiable",
+      "html_escape": "unverifiable",
+      "bad_request": "unverifiable",
+      "read_request": "unverifiable",
+      "find_subslice": "unverifiable",
+      "split_target": "unverifiable",
+      "url_decode": "unverifiable",
+      "respond": "unverifiable",
+      "handle": "unverifiable",
+      "main": "unverifiable",
+      "serve": "unverifiable"
     }
   },
   "errors": [],
