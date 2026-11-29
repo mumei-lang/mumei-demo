@@ -48,6 +48,22 @@ Response options, in order of preference:
 3. **Write a marker contract** describing the invariant explicitly where the specification path supports it.
 4. **File a detector-extension request** when the shape is common in real code. Judge cost-effectiveness honestly: a narrow detector extension is worthwhile when the structure appears frequently in real source; a one-off complex structure is usually cheaper to carry as reviewed baseline noise. `parse_wheel_filename`'s tuple-membership plus maxsplit arithmetic was judged out of scope for narrow detector extension on those grounds.
 
+## Baseline merge conflicts under parallel branches
+
+`audit-baseline.json` conflicts are expected whenever two branches adopt findings in parallel: both sides append fingerprints to the same file, and git cannot merge the additions automatically. This is a normal cost of a committed policy file, not a malfunction.
+
+Resolution procedure:
+
+1. **Keep both sides' rows.** Union the fingerprint lists — every row either branch adopted was a reviewed policy decision, and dropping one side's rows silently un-suppresses findings that a reviewer already triaged. Do not resolve by taking one side wholesale.
+2. **Regenerate instead of hand-editing when unsure.** The safe default after any conflict is to re-run the audit with `--write-baseline` on the merged result and compare: rows still produced by the audit stay, rows whose findings no longer exist are stale-removal candidates subject to the usual evidence check, and genuinely new rows surface for triage. Because `--write-baseline` regenerates the complete current fingerprint set, copying the reviewed regeneration over the conflicted file terminates the resolution in one step — the same mechanism as the hygiene refresh.
+3. **Do not treat the conflict as a reason to bulk-delete.** A baseline rewritten without review is exactly the unreviewed-adoption failure mode the gate exists to prevent; the conflict resolution is itself a policy change and belongs in review.
+
+Prevention, in order of effectiveness:
+
+- **Sequence baseline-adopting PRs.** Adoption is a policy decision; merging adoptions one at a time avoids the conflict entirely. When parallel work is unavoidable, rebase the second adoption onto the first and let the author re-review rather than resolving blind at merge time.
+- **CODEOWNERS on the baseline** (already recommended for production) naturally serializes adoption review, because the same owners see both PRs.
+- **Keep adoption commits small and separate** from feature work, so the conflict surface is a reviewable one-purpose diff rather than an interleaved change.
+
 ## SARIF and annotations
 
 The template enables SARIF upload to code scanning (`upload-sarif: true` with the `security-events: write` permission). The upload is an information lane only: it never gates and does not change the audit exit-code policy. Measured consumer-pilot behavior: suppressed findings upload as `baselineState: unchanged` and do not surface as new PR alerts or annotations. The rendered step summary and the SARIF file inside the evidence artifact remain available either way. Private repositories need GitHub Advanced Security for code scanning; there set `upload-sarif: false` and drop the permission.
