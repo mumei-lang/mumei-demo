@@ -30,6 +30,20 @@ Consumer response procedure, in order:
 2. Check whether the cause is in the audited source (a syntax error or unparsable file you just pushed — revert or fix it), in the environment (installer/provisioning/toolchain errors — re-run once, then inspect the action pin and runner), or in configuration (`code-file` path, `language`, workflow permissions).
 3. Only after the audit completes cleanly (exit `0` or `1`) resume finding triage. An exit `2` run produces no reviewable verdict, and its artifact may be partial — do not adopt baselines or migration evidence from it.
 
+## LLM-backed audit: the spec ambiguity lane
+
+LLM-backed extraction (`LLM_API_KEY` set) engages real-world files far more deeply than the deterministic heuristic path — measured on urllib3 `response.py` (1526 lines, 82 functions): heuristic extraction produced **zero** findings (effectively a no-op), while LLM-backed extraction produced 45 findings in about 12 seconds. Without an LLM key, expect audit value on real-world code to be very limited; treat a clean heuristic-only audit as weak evidence, not as absence of defects.
+
+Most LLM-backed findings on real-world code land in the `spec_review` triage bucket as **spec ambiguity (missing_requirement)** rows, severity `warning`, confidence `medium`. Measured distribution on that file: all 45 rows this class, split 28 `requires` / 17 `ensures` across 19 distinct atoms. Understand what they are before acting on them:
+
+- They are **contract-quality signals, not defects**. A missing_requirement row means the extracted contract clause is trivial because no requirement text (docstring, annotation, requirement spec) mentions the atom. Nothing here says the code is wrong.
+- They are **consumer-actionable in a uniform way**: the row names the atom and clause, and the fix is on the consumer side — add requirement text (docstring or annotation) covering that atom. Rows disappear as requirement coverage improves; better requirement text also improves extraction precision for everything else.
+- High volume is normal on first adoption of an undocumented codebase. Prioritize by coverage impact, not by row order: atoms missing **both** `requires` and `ensures` coverage first, then atoms on hot paths. Rows about trivial getters rarely change audit outcomes.
+
+A neighboring lane you will also see under LLM-backed audit: **"spec precondition assumed, not enforced"** rows (same `spec_review` triage bucket, category `spec`). These mean a contract was extracted for the function, but the verification did not establish that callers or the body actually enforce the precondition. They are not defects either — they mark contract assumptions the proof could not discharge. Treat them as input to the same decision: either strengthen requirement text/annotations so enforcement becomes provable, or accept the assumption as a documented trust boundary. Do not confuse them with refuted-contract findings (`code` category), which are real defect evidence.
+
+Baseline policy for this lane: unlike accepted noise (where baseline adoption records a reviewed tool limitation), spec ambiguity rows are **work-in-progress signals** — the intended end state is that they disappear through better requirement text, not that they are permanently suppressed. Recommended policy: do **not** baseline-adopt them wholesale at first sight; baseline individual rows only when you have decided the atom genuinely needs no requirement (e.g. internal helpers), and record that reasoning as the adoption provenance. Bulk-adopting this lane silences exactly the signal that measures your contract coverage maturity.
+
 ## Read findings before changing policy
 
 In `audit.json`, step summary, SARIF, and annotations, distinguish:
