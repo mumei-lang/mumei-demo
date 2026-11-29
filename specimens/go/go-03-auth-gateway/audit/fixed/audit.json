@@ -12,18 +12,16 @@
       "spec_health_issues": [],
       "verification_violations": [],
       "counterexample_values": [],
-      "cross_validation_gaps": [
-        "spec precondition assumed, not enforced, by `passwordMatches`"
-      ],
+      "cross_validation_gaps": [],
       "migration_hints": [],
       "healed_files": [],
       "heal_errors": [],
       "trusted_atoms": [],
       "next_steps": [
         {
-          "priority": "high",
-          "action": "validate-spec-to-code で制約の対応を確認",
-          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
         },
         {
           "priority": "medium",
@@ -58,24 +56,11 @@
       "finding_counts": {
         "code": 0,
         "confirmed": 0,
-        "spec": 1,
+        "spec": 0,
         "model_limitations": 0,
         "errors": 0
       },
-      "findings": [
-        {
-          "schema": "mumei.audit-findings/v1",
-          "category": "spec",
-          "severity": "warning",
-          "confidence": "medium",
-          "verification_basis": "cross-validation",
-          "message": "spec precondition assumed, not enforced, by `passwordMatches`",
-          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
-          "line": null,
-          "triage_bucket": "spec_review",
-          "fingerprint": "d941192ecf10368f13b03b83db02d00fbe75175cd7f361084719310f87947179"
-        }
-      ],
+      "findings": [],
       "triage": {
         "schema": "mumei.audit-triage/v1",
         "refuted": [],
@@ -191,8 +176,8 @@
           "requires": [
             {
               "clause": "account != nil",
-              "source": "none",
-              "quote": null,
+              "source": "inference",
+              "quote": "return subtle.ConstantTimeCompare(hashPassword(password, account.Salt), account.PasswordHash) == 1",
               "line": null
             }
           ],
@@ -280,16 +265,14 @@
       },
       "finding_summary": {
         "schema": "mumei.audit-finding-summary/v1",
-        "total": 1,
-        "actionable": 1,
+        "total": 0,
+        "actionable": 0,
         "non_actionable": 0,
-        "by_bucket": {
-          "spec_review": 1
-        }
+        "by_bucket": {}
       },
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit passed with 1 spec diagnostic to review: specimens/go/go-03-auth-gateway/auth.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `passwordMatches`']\nfinding_counts: code=0, confirmed=0, spec=1, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: randomHex.requires, randomHex.ensures, seedUsers.requires, seedUsers.ensures, newUser.requires, newUser.ensures, hashPassword.requires, hashPassword.ensures, passwordMatches.ensures, tokenMatches.requires 他7件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed: specimens/go/go-03-auth-gateway/auth.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: randomHex.requires, randomHex.ensures, seedUsers.requires, seedUsers.ensures, newUser.requires, newUser.ensures, hashPassword.requires, hashPassword.ensures, passwordMatches.ensures, tokenMatches.requires 他7件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
       "skipped_rate_limited": false
     },
@@ -653,16 +636,14 @@
       "skipped_rate_limited": false
     }
   ],
-  "summary": "Audit directory: specimens/go/go-03-auth-gateway\n  auth.go: 0 violations, 1 gap\n  handlers.go: 0 violations, 0 gaps\n  main.go: 0 violations, 0 gaps\nSummary: 3 files, 0 files with issues, 1 file with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=1, model_limitations=0, errors=0\ntriage: refuted=0, verified=3, unverifiable=0\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 35件 / 3ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/go/go-03-auth-gateway\n  auth.go: 0 violations, 0 gaps\n  handlers.go: 0 violations, 0 gaps\n  main.go: 0 violations, 0 gaps\nSummary: 3 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\ntriage: refuted=0, verified=3, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 35件 / 3ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 3,
   "files_with_issues": 0,
-  "files_with_spec_diagnostics": 1,
+  "files_with_spec_diagnostics": 0,
   "verification_status": "verified",
   "spec_health_issues": [],
   "verification_violations": [],
-  "cross_validation_gaps": [
-    "auth.go: spec precondition assumed, not enforced, by `passwordMatches`"
-  ],
+  "cross_validation_gaps": [],
   "migration_hints": [],
   "healed_files": [],
   "heal_errors": [],
@@ -670,11 +651,6 @@
   "summary_audits": [],
   "summary_plans": [],
   "next_steps": [
-    {
-      "priority": "high",
-      "action": "validate-spec-to-code で制約の対応を確認",
-      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
-    },
     {
       "priority": "medium",
       "action": "underspecified な意図を明文化（推測で補完しない）: 35件 / 3ファイル。完全な対象一覧は file_results[].next_steps を参照",
@@ -684,24 +660,11 @@
   "finding_counts": {
     "code": 0,
     "confirmed": 0,
-    "spec": 1,
+    "spec": 0,
     "model_limitations": 0,
     "errors": 0
   },
-  "findings": [
-    {
-      "schema": "mumei.audit-findings/v1",
-      "category": "spec",
-      "severity": "warning",
-      "confidence": "medium",
-      "verification_basis": "cross-validation",
-      "message": "spec precondition assumed, not enforced, by `passwordMatches`",
-      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
-      "line": null,
-      "triage_bucket": "spec_review",
-      "fingerprint": "d941192ecf10368f13b03b83db02d00fbe75175cd7f361084719310f87947179"
-    }
-  ],
+  "findings": [],
   "triage": {
     "schema": "mumei.audit-triage/v1",
     "refuted": [],
@@ -732,12 +695,10 @@
   },
   "finding_summary": {
     "schema": "mumei.audit-finding-summary/v1",
-    "total": 1,
-    "actionable": 1,
+    "total": 0,
+    "actionable": 0,
     "non_actionable": 0,
-    "by_bucket": {
-      "spec_review": 1
-    }
+    "by_bucket": {}
   },
   "llm_usage": null,
   "function_verification": {

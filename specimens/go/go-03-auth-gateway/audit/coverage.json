@@ -175,44 +175,28 @@
   "input_hash": "8be73dfe4b93dc8f1f6c5445678d8948d4a85983549f29863a49977ca9b362f5",
   "defect_catalog_hash": "f101e28875189233ed40b10c7a958c021846dff8ed8e77bf86f30429869550a2",
   "meta": {
-    "mumei_agent_commit": "bb901969888b84255d4e260dc558b47fde9d28c4",
+    "mumei_agent_commit": "f6beadee70dbf99f53a8d89b78e7ff96ab6c97b3",
     "mumei_commit": "9a1ab6b47c809dcf5481c69480524e2b618a7e9b",
     "mumei_version": "mumei 0.7.1",
     "llm_configured": false,
     "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
-    "generated_at": "2026-11-29T12:55:55Z"
+    "generated_at": "2026-11-29T13:35:23Z"
   },
   "fixed": {
     "defects": 11,
     "still_reported": [],
     "still_function_flagged": [],
-    "false_alarms": 1,
+    "false_alarms": 0,
     "code_evidence_false_alarms": 0,
-    "non_code_kind_counts": {
-      "cross_validation_gaps": 1
-    },
-    "findings": [
-      {
-        "file": "auth.go",
-        "kind": "cross_validation_gaps",
-        "text": "spec precondition assumed, not enforced, by `passwordMatches`",
-        "status": "false_positive",
-        "reason": "The non-nil request/input precondition is a generated caller assumption for an authentication helper and does not identify a defect in the fixed constant-time comparison."
-      }
-    ],
+    "non_code_kind_counts": {},
+    "findings": [],
     "finding_counts": {
-      "total": 1,
+      "total": 0,
       "defect_evidence": 0,
       "real": 0,
-      "false_positive": 1,
+      "false_positive": 0,
       "unreviewed": 0
     },
-    "reviews_used": [
-      [
-        "go-03-auth-gateway",
-        "auth.go",
-        "spec precondition assumed, not enforced, by `passwordMatches`"
-      ]
-    ]
+    "reviews_used": []
   }
 }

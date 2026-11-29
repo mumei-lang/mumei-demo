@@ -27,10 +27,10 @@ with different denominators are not directly comparable; compare within a langua
 
 | Language | Analyzer | Detected | Precision | Fixed-code false alarms |
 |---|---|---|---|---|
-| go | Mumei (no LLM) | 9/32 (28%) | 92% | 1 / 3 specimens |
+| go | Mumei (no LLM) | 9/32 (28%) | 100% | 0 / 3 specimens |
 | go | gosec | 6/32 (19%) | 62% | 15 / 3 specimens |
 | go | semgrep | 4/32 (12%) | 82% | 4 / 3 specimens |
-| python | Mumei (no LLM) | 6/41 (15%) | 90% | 0 / 4 specimens |
+| python | Mumei (no LLM) | 6/41 (15%) | 88% | 0 / 4 specimens |
 | python | bandit | 5/41 (12%) | 88% | 3 / 4 specimens |
 | python | semgrep | 3/41 (7%) | 100% | 1 / 4 specimens |
 | rust | Mumei (no LLM) | 5/34 (15%) | 100% | 0 / 3 specimens |

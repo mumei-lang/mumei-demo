@@ -113,40 +113,27 @@
       "kind": "verification_violations",
       "text": "Python function `share_of_total` can divide by `whole` without a non-zero contract (Z3 counterexample: whole=0)",
       "status": "defect_evidence"
-    },
-    {
-      "file": "timesheet.py",
-      "kind": "cross_validation_gaps",
-      "text": "spec precondition assumed, not enforced, by `share_of_total`",
-      "status": "real",
-      "reason": "`share_of_total` returns `part / whole` with no non-zero guard on `whole`; the unenforced precondition is exactly the planted division-by-zero defect PY02-D02."
     }
   ],
   "finding_counts": {
-    "total": 2,
+    "total": 1,
     "defect_evidence": 1,
-    "real": 1,
+    "real": 0,
     "false_positive": 0,
     "unreviewed": 0
   },
-  "reviews_used": [
-    [
-      "py-02-report-cli",
-      "timesheet.py",
-      "spec precondition assumed, not enforced, by `share_of_total`"
-    ]
-  ],
+  "reviews_used": [],
   "source_hash": "b6375b9e951fe8168248879c85f29082bd138e5ef7d0bf5c862ec264d3cd98c1",
   "provenance_version": 2,
   "input_hash": "d768da3bd64d9624a535129a796de4acd9c7c8106be829a30ac3b6ae03266500",
   "defect_catalog_hash": "719e4b3c5a679b83d6af686e757e68bb189a8be28e84bf0399043539718710f4",
   "meta": {
-    "mumei_agent_commit": "bb901969888b84255d4e260dc558b47fde9d28c4",
+    "mumei_agent_commit": "f6beadee70dbf99f53a8d89b78e7ff96ab6c97b3",
     "mumei_commit": "9a1ab6b47c809dcf5481c69480524e2b618a7e9b",
     "mumei_version": "mumei 0.7.1",
     "llm_configured": false,
     "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
-    "generated_at": "2026-11-29T12:55:55Z"
+    "generated_at": "2026-11-29T13:35:23Z"
   },
   "fixed": {
     "defects": 9,

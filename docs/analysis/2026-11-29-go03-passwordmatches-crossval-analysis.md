@@ -42,3 +42,14 @@ Alternative considered and rejected: extending `_go_nil_precondition_caller_guar
 ## 5. Evidence honesty note
 
 Until the fix lands, the row should remain in baseline counts as **1 known design-tension noise row**, not as a positive control: it does not validate any detection capability (positive controls prove the audit can fire on real defects), and it does not indicate a defect in the fixed specimen. The 2026-11-28 baseline of "1 fixed-specimen alarm" is hereby reclassified as "1 documented noise row with an agreed fix design".
+
+## Post-fix verification (2026-11-29, mumei-agent `f6beadee`)
+
+The fix design in section 4 was implemented in [mumei-agent#1444](https://github.com/mumei-lang/mumei-agent/pull/1444) and propagated here. Measured outcome on the refreshed specimen corpus:
+
+- The `passwordMatches` row is gone: `go-03` fixed audit now reports **0 findings** — fixed-specimen alarms across the entire 16-specimen corpus are **zero** for the first time (baseline was 1 since 2026-11-28).
+- Detection is unchanged everywhere: corpus total 37/171 before and after. Zero-detection-impact confirmed empirically, matching the structural argument and the pre-merge evidence that no detected defect ever cited an unenforced-precondition row as evidence.
+- Suppression is partial by design in buggy variants: 4 inference-adjacent rows remain in buggy-specimen audits (`reorderPoint`, `average_expense`, `make_share_token`, `sharePrice`) because their compound/complex requires do not derive all-inference provenance — conservative preservation, exactly as designed. 5 rows whose reviews became stale (`passwordMatches`, `daily_average`, `share_of_total`, `viewItem`, `Get`) were removed from `specimens/scoreboard/adjudications.json`; the refresh no longer emits stale-review warnings.
+- Human-intent preservation verified by pin tests in mumei-agent#1444: docstring-stated preconditions still fire even for machine-extracted specs, and authored-spec validation is behaviorally unchanged.
+
+This closes the fixed-specimen noise line of work: the corpus now has zero false alarms on fixed code with detection held constant, so any future nonzero false-alarm count is a genuine regression signal rather than baseline noise.

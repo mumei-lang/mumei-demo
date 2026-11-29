@@ -132,13 +132,7 @@
       ]
     }
   ],
-  "unmatched_findings": [
-    {
-      "file": "store.go",
-      "kind": "cross_validation_gaps",
-      "text": "spec precondition assumed, not enforced, by `Get`"
-    }
-  ],
+  "unmatched_findings": [],
   "findings": [
     {
       "file": "calc.go",
@@ -166,31 +160,17 @@
       "status": "defect_evidence"
     },
     {
-      "file": "handlers.go",
-      "kind": "cross_validation_gaps",
-      "text": "spec precondition assumed, not enforced, by `viewItem`",
-      "status": "real",
-      "reason": "`viewItem` dereferences `item` with no nil guard and handlers pass `Store.Get` results that are nil for unknown SKUs; the unenforced precondition is exactly the planted null-dereference defect GO01-D06."
-    },
-    {
       "file": "main.go",
       "kind": "verification_violations",
       "text": "Go hardcoded credential constant `adminToken` in package main is stored directly in source",
       "status": "defect_evidence"
-    },
-    {
-      "file": "store.go",
-      "kind": "cross_validation_gaps",
-      "text": "spec precondition assumed, not enforced, by `Get`",
-      "status": "false_positive",
-      "reason": "Generated caller-assumption noise: `Get` is a plain mutex-guarded map lookup with no hazardous operation, so the unenforced precondition does not identify a defect in the function."
     }
   ],
   "finding_counts": {
-    "total": 7,
+    "total": 5,
     "defect_evidence": 4,
-    "real": 2,
-    "false_positive": 1,
+    "real": 1,
+    "false_positive": 0,
     "unreviewed": 0
   },
   "reviews_used": [
@@ -198,16 +178,6 @@
       "go-01-inventory-api",
       "calc.go",
       "spec precondition assumed, not enforced, by `reorderPoint`"
-    ],
-    [
-      "go-01-inventory-api",
-      "handlers.go",
-      "spec precondition assumed, not enforced, by `viewItem`"
-    ],
-    [
-      "go-01-inventory-api",
-      "store.go",
-      "spec precondition assumed, not enforced, by `Get`"
     ]
   ],
   "source_hash": "5014fb7d871106c11847f9092f9e18758378b37f1e691a333b4b7ab14540faa5",
@@ -215,12 +185,12 @@
   "input_hash": "a8d85733bc0c55eaeb21c1758cd638df42831b94e34c338ed4886558434cba02",
   "defect_catalog_hash": "92993f55869217a7006dbb11af4b3753f17d6076af46b95a8740965c117c8e05",
   "meta": {
-    "mumei_agent_commit": "bb901969888b84255d4e260dc558b47fde9d28c4",
+    "mumei_agent_commit": "f6beadee70dbf99f53a8d89b78e7ff96ab6c97b3",
     "mumei_commit": "9a1ab6b47c809dcf5481c69480524e2b618a7e9b",
     "mumei_version": "mumei 0.7.1",
     "llm_configured": false,
     "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
-    "generated_at": "2026-11-29T12:55:55Z"
+    "generated_at": "2026-11-29T13:35:23Z"
   },
   "fixed": {
     "defects": 11,

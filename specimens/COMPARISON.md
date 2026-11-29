@@ -10,13 +10,13 @@ Every row is scored against the same 171 defects in `DEFECTS.json`. The evidence
 
 Model for both LLM rows: `openai/gpt-6-luna`.
 
-Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `bb90196`; mumei commits: mumei + LLM `36eb534`, mumei only `9a1ab6b`.
+Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `f6beade`; mumei commits: mumei + LLM `36eb534`, mumei only `9a1ab6b`.
 
 ## Totals
 
 | | Detected | Detected or flagged | Precision | False alarms on fixed code | Cost per pass | Time per pass |
 |---|---:|---:|---:|---:|---:|---:|
-| mumei only | 37 (22%) | 50 (29%) | 92% | 1 | $0.00 | 116 s wall |
+| mumei only | 37 (22%) | 50 (29%) | 93% | 0 | $0.00 | 2 min wall |
 | mumei + LLM | 12 (7%) | 65 (38%) | 10%–87% | 211 | $0.22 | 54 min wall |
 | LLM only (3 runs, median) | 105 (61%), range 105–106 | 137 (80%), range 136–139 | 63%–100% | 76, range 68–79 | $0.06 | 22 min model time |
 
@@ -39,7 +39,7 @@ Findings of the two audit rows by the audit section they come from, on the buggy
 | Kind | mumei only: buggy | mumei only: fixed | mumei + LLM: buggy | mumei + LLM: fixed |
 |---|---:|---:|---:|---:|
 | Verifier violations | 40 | 0 | 39 | 29 |
-| Spec vs code cross-check gaps | 8 | 1 | 105 | 151 |
+| Spec vs code cross-check gaps | 4 | 0 | 105 | 151 |
 | Spec health issues | 1 | 0 | 56 | 32 |
 
 Of the 212 mumei + LLM findings on fixed code (211 false alarms, 1 reviewed as real), 183 are spec diagnostics (cross-check gaps and spec health issues) rather than verifier violations.
