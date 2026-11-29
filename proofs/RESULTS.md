@@ -4,6 +4,8 @@
 
 Each of the 71 specimen defects in a category Mumei targets has a requirement and one contract (requires/ensures) that the buggy and the fixed function are both checked against. The right answer is: buggy version refuted, fixed version proven. Values are medians over runs, with the range in brackets. Arm tables score the fidelity-acceptance projection; committed result JSON keeps raw verifier outcomes separately.
 
+The LLM arms of `GO01-D07`, `PY01-D08`, `PY02-D05`, `RS01-D02`, `SOL02-D11`, `TS01-D07` were not re-sampled. Reason: LLM arms not re-sampled after the 2026-11-30 six-case contract change: no valid API key (HTTP 401). Re-sample and delete these entries. LLM-arm figures include stale re-checks of those cases.
+
 | Arm | Model | Runs | Buggy refuted | Fixed proven | Both right | False acceptance | False positive | Unsupported | Inconclusive | Env failure | Budget exhausted | Cost |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mumei (reference ports) | — | 1 | 71 / 71 | 71 / 71 | 71 | 0 | 0 | 0 | 0 | 0 | 0 | — |
@@ -85,60 +87,3 @@ Proof certificates for mumei + LLM (LLM ports, mumei checks) (openai/gpt-6-luna)
 | LLM only (judges the source) | openai/gpt-6-luna | 13 / 15 | 9 / 11 | 13 / 14 | 11 / 12 | 19 / 19 |
 | mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 10 / 15 | 9 / 11 | 10 / 14 | 10 / 12 | 18 / 19 |
 | mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 10 / 15 | 10 / 11 | 14 / 14 | 10 / 12 | 13 / 19 |
-
-## Stale results
-
-- llm-contract (openai/gpt-6-luna): GO01-D07 is stale
-- llm-contract (openai/gpt-6-luna): PY01-D08 is stale
-- llm-contract (openai/gpt-6-luna): PY02-D05 is stale
-- llm-contract (openai/gpt-6-luna): RS01-D02 is stale
-- llm-contract (openai/gpt-6-luna): SOL02-D11 is stale
-- llm-contract (openai/gpt-6-luna): TS01-D07 is stale
-- llm-contract (openai/gpt-6-luna): GO01-D07 is stale
-- llm-contract (openai/gpt-6-luna): PY01-D08 is stale
-- llm-contract (openai/gpt-6-luna): PY02-D05 is stale
-- llm-contract (openai/gpt-6-luna): RS01-D02 is stale
-- llm-contract (openai/gpt-6-luna): SOL02-D11 is stale
-- llm-contract (openai/gpt-6-luna): TS01-D07 is stale
-- llm-contract (openai/gpt-6-luna): GO01-D07 is stale
-- llm-contract (openai/gpt-6-luna): PY01-D08 is stale
-- llm-contract (openai/gpt-6-luna): PY02-D05 is stale
-- llm-contract (openai/gpt-6-luna): RS01-D02 is stale
-- llm-contract (openai/gpt-6-luna): SOL02-D11 is stale
-- llm-contract (openai/gpt-6-luna): TS01-D07 is stale
-- llm (openai/gpt-6-luna): GO01-D07 is stale
-- llm (openai/gpt-6-luna): PY01-D08 is stale
-- llm (openai/gpt-6-luna): PY02-D05 is stale
-- llm (openai/gpt-6-luna): RS01-D02 is stale
-- llm (openai/gpt-6-luna): SOL02-D11 is stale
-- llm (openai/gpt-6-luna): TS01-D07 is stale
-- llm (openai/gpt-6-luna): GO01-D07 is stale
-- llm (openai/gpt-6-luna): PY01-D08 is stale
-- llm (openai/gpt-6-luna): PY02-D05 is stale
-- llm (openai/gpt-6-luna): RS01-D02 is stale
-- llm (openai/gpt-6-luna): SOL02-D11 is stale
-- llm (openai/gpt-6-luna): TS01-D07 is stale
-- llm (openai/gpt-6-luna): GO01-D07 is stale
-- llm (openai/gpt-6-luna): PY01-D08 is stale
-- llm (openai/gpt-6-luna): PY02-D05 is stale
-- llm (openai/gpt-6-luna): RS01-D02 is stale
-- llm (openai/gpt-6-luna): SOL02-D11 is stale
-- llm (openai/gpt-6-luna): TS01-D07 is stale
-- mumei-llm (openai/gpt-6-luna): GO01-D07 is stale
-- mumei-llm (openai/gpt-6-luna): PY01-D08 is stale
-- mumei-llm (openai/gpt-6-luna): PY02-D05 is stale
-- mumei-llm (openai/gpt-6-luna): RS01-D02 is stale
-- mumei-llm (openai/gpt-6-luna): SOL02-D11 is stale
-- mumei-llm (openai/gpt-6-luna): TS01-D07 is stale
-- mumei-llm (openai/gpt-6-luna): GO01-D07 is stale
-- mumei-llm (openai/gpt-6-luna): PY01-D08 is stale
-- mumei-llm (openai/gpt-6-luna): PY02-D05 is stale
-- mumei-llm (openai/gpt-6-luna): RS01-D02 is stale
-- mumei-llm (openai/gpt-6-luna): SOL02-D11 is stale
-- mumei-llm (openai/gpt-6-luna): TS01-D07 is stale
-- mumei-llm (openai/gpt-6-luna): GO01-D07 is stale
-- mumei-llm (openai/gpt-6-luna): PY01-D08 is stale
-- mumei-llm (openai/gpt-6-luna): PY02-D05 is stale
-- mumei-llm (openai/gpt-6-luna): RS01-D02 is stale
-- mumei-llm (openai/gpt-6-luna): SOL02-D11 is stale
-- mumei-llm (openai/gpt-6-luna): TS01-D07 is stale

@@ -73,6 +73,7 @@ SPECIMENS_ROOT = REPO_ROOT / "specimens"
 RESULTS_DIR = PROOFS_ROOT / "results"
 RESULTS_MD = PROOFS_ROOT / "RESULTS.md"
 README = REPO_ROOT / "README.md"
+PENDING_RESAMPLE_ARMS = {"llm", "llm-contract", "mumei-llm"}
 README_START, README_END = "<!-- contract-bench:start -->", "<!-- contract-bench:end -->"
 LANGUAGES = ("python", "go", "rust", "typescript", "solidity")
 VARIANTS = ("buggy", "fixed")
@@ -920,9 +921,86 @@ def load_results() -> list[dict]:
     return [json.loads(p.read_text()) for p in sorted(RESULTS_DIR.glob("*.json"))]
 
 
-def stale_records(cases: list[dict], results: list[dict]) -> list[str]:
+def load_pending_resample_manifest(cases: list[dict]) -> tuple[dict | None, list[str], set[tuple[str, str, int]]]:
+    path = PROOFS_ROOT / "contract_bench_pending_resample.json"
+    if not path.is_file():
+        return None, [], set()
+    try:
+        manifest = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError) as error:
+        return None, [f"{path.name}: cannot read manifest: {error}"], set()
+    if not isinstance(manifest, dict):
+        return None, [f"{path.name}: manifest must be an object"], set()
+
+    problems = []
+    if set(manifest) != {"reason", "entries"}:
+        problems.append(f"{path.name}: manifest must contain only reason and entries")
+    if not isinstance(manifest.get("reason"), str) or not manifest["reason"].strip():
+        problems.append(f"{path.name}: reason must be a non-empty string")
+    entries = manifest.get("entries")
+    if not isinstance(entries, list):
+        problems.append(f"{path.name}: entries must be an array")
+        return manifest, problems, set()
+
+    by_id = {case["id"]: case for case in cases}
+    keys: set[tuple[str, str, int]] = set()
+    cases_seen = set()
+    for number, entry in enumerate(entries, 1):
+        label = f"{path.name}: entry {number}"
+        if not isinstance(entry, dict) or set(entry) != {"case", "case_hash", "arms", "runs"}:
+            problems.append(f"{label} must contain only case, case_hash, arms, and runs")
+            continue
+        case_id = entry.get("case")
+        case = by_id.get(case_id) if isinstance(case_id, str) else None
+        if case is None:
+            problems.append(f"{label} names unknown case {case_id!r}")
+        elif entry.get("case_hash") != case["case_hash"]:
+            problems.append(f"{label} case_hash does not match current case {case_id}; update or remove the entry")
+        if not isinstance(case_id, str) or not case_id:
+            problems.append(f"{label} case must be a non-empty string")
+        elif case_id in cases_seen:
+            problems.append(f"{label} duplicates case {case_id}")
+        else:
+            cases_seen.add(case_id)
+
+        arms = entry.get("arms")
+        if (not isinstance(arms, list) or not arms
+                or any(not isinstance(arm, str) or arm not in PENDING_RESAMPLE_ARMS for arm in arms)):
+            problems.append(f"{label} arms must be a non-empty list of LLM arms")
+            continue_keys = False
+        else:
+            continue_keys = True
+            if len(set(arms)) != len(arms):
+                problems.append(f"{label} arms contain duplicates")
+
+        runs = entry.get("runs")
+        if (not isinstance(runs, list) or not runs
+                or any(isinstance(run, bool) or not isinstance(run, int) or run < 1 for run in runs)):
+            problems.append(f"{label} runs must be a non-empty list of positive integers")
+            continue_keys = False
+        elif len(set(runs)) != len(runs):
+            problems.append(f"{label} runs contain duplicates")
+
+        if continue_keys and case is not None and entry.get("case_hash") == case["case_hash"]:
+            for arm in arms:
+                for run in runs:
+                    key = (case_id, arm, run)
+                    if key in keys:
+                        problems.append(f"{label} duplicates pending row {case_id}/{arm}/run {run}")
+                    keys.add(key)
+    return manifest, problems, keys
+
+
+def stale_record_report(
+    cases: list[dict], results: list[dict], pending_keys: set[tuple[str, str, int]] | None = None,
+) -> tuple[list[str], int, set[str], list[str]]:
+    pending_keys = pending_keys or set()
     by_id = {c["id"]: c for c in cases}
     out = []
+    pending_problems = set()
+    pending_seen = set()
+    tolerated_rows = 0
+    tolerated_cases = set()
     for doc in results:
         if doc["arm"] != "mumei" and doc.get("prompt_hash") != prompt_hash(doc["arm"]):
             out.append(f"{doc['arm']} ({doc.get('model')}): prompt changed")
@@ -930,14 +1008,31 @@ def stale_records(cases: list[dict], results: list[dict]) -> list[str]:
         for n, run in enumerate(doc["runs"], 1):
             for r in run:
                 c = by_id.get(r["id"])
-                if c is None or c["case_hash"] != r["case_hash"] or c["source_hash"] != r["source_hash"]:
+                key = (r["id"], doc["arm"], n)
+                stale = c is None or c["case_hash"] != r["case_hash"] or c["source_hash"] != r["source_hash"]
+                if key in pending_keys:
+                    pending_seen.add(key)
+                    if stale:
+                        tolerated_rows += 1
+                        tolerated_cases.add(r["id"])
+                    else:
+                        pending_problems.add(
+                            f"pending re-sample manifest lists fresh row {r['id']}/{doc['arm']}/run {n}; remove the entry")
+                elif stale:
                     out.append(f"{label}: {r['id']} is stale")
             ids = [r["id"] for r in run]
             for missing in sorted(set(by_id) - set(ids)):
                 out.append(f"{label}: {missing} has no result in run {n}")
             for dup in sorted({i for i in ids if ids.count(i) > 1}):
                 out.append(f"{label}: {dup} appears more than once in run {n}")
-    return out
+    for case_id, arm, run in pending_keys - pending_seen:
+        pending_problems.add(
+            f"pending re-sample manifest lists {case_id}/{arm}/run {run} without a stored row; remove the entry")
+    return out, tolerated_rows, tolerated_cases, sorted(pending_problems)
+
+
+def stale_records(cases: list[dict], results: list[dict]) -> list[str]:
+    return stale_record_report(cases, results)[0]
 
 
 def median(values: list[int]) -> float:
@@ -1016,15 +1111,34 @@ def render_measurement_table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def render_markdown(rows: list[dict], results: list[dict], stale: list[str]) -> str:
+def pending_resample_note(manifest: dict | None) -> str | None:
+    entries = manifest.get("entries") if isinstance(manifest, dict) else None
+    reason = manifest.get("reason") if isinstance(manifest, dict) else None
+    if not isinstance(entries, list) or not entries or not isinstance(reason, str) or not reason.strip():
+        return None
+    cases = sorted({entry["case"] for entry in entries
+                    if isinstance(entry, dict) and isinstance(entry.get("case"), str)})
+    if not cases:
+        return None
+    listed_cases = ", ".join(f"`{case}`" for case in cases)
+    return (f"The LLM arms of {listed_cases} were not re-sampled. Reason: {reason} "
+            "LLM-arm figures include stale re-checks of those cases.")
+
+
+def render_markdown(
+    rows: list[dict], results: list[dict], stale: list[str], pending_manifest: dict | None = None,
+) -> str:
     out = ["# Contract benchmark results", "",
            "<!-- Generated by scripts/run_contract_bench.py; do not edit by hand. -->", "",
            f"Each of the {rows[0]['cases'] if rows else 0} specimen defects in a category Mumei targets has a requirement and one contract "
            "(requires/ensures) that the buggy and the fixed function are both checked against. "
            "The right answer is: buggy version refuted, fixed version proven. "
            "Values are medians over runs, with the range in brackets. Arm tables score the fidelity-acceptance "
-           "projection; committed result JSON keeps raw verifier outcomes separately.", "",
-           render_table(rows), "",
+           "projection; committed result JSON keeps raw verifier outcomes separately.", ""]
+    disclosure = pending_resample_note(pending_manifest)
+    if disclosure:
+        out += [disclosure, ""]
+    out += [render_table(rows), "",
            "Outcome taxonomy: false acceptance is a buggy body proven; false positive is a fixed body refuted; "
            "unsupported means the input, generated port/contract or verifier capability cannot represent the case; "
            "inconclusive means no evidence either way; environment failure means tool/transport failure; budget "
@@ -1216,11 +1330,14 @@ def render_readme_evidence(rows: list[dict]) -> str:
     return "; ".join(parts)
 
 
-def render_readme_block(rows: list[dict]) -> str:
+def render_readme_block(rows: list[dict], pending_manifest: dict | None = None) -> str:
     evidence = render_readme_evidence(rows)
     lines = [README_START, ""]
     if evidence:
         lines += [f"Evidence snapshot: {evidence}.", ""]
+    disclosure = pending_resample_note(pending_manifest)
+    if disclosure:
+        lines += [disclosure, ""]
     lines += [render_readme_table(rows), ""]
     gated = [r for r in rows if r.get("fidelity_blocked")]
     if gated:
@@ -1286,10 +1403,12 @@ def render_all(cases: list[dict], write: bool) -> list[str]:
     results = load_results()
     if not results:
         return []
+    pending_manifest, _, pending_keys = load_pending_resample_manifest(cases)
+    stale, _, _, _ = stale_record_report(cases, results, pending_keys)
     rows = arm_rows(results)
-    md = render_markdown(rows, results, stale_records(cases, results))
+    md = render_markdown(rows, results, stale, pending_manifest)
     readme = README.read_text()
-    new_readme = replace_block(readme, render_readme_block(rows))
+    new_readme = replace_block(readme, render_readme_block(rows, pending_manifest))
     outdated = []
     if not RESULTS_MD.is_file() or RESULTS_MD.read_text() != md:
         outdated.append(str(RESULTS_MD.relative_to(REPO_ROOT)))
@@ -1716,7 +1835,10 @@ def main(argv: list[str], provider=None) -> int:
     cases, errors = load_cases()
     if args.check:
         results = load_results()
-        problems = errors + stale_records(cases, results) + certificate_problems(cases, results) + fidelity_problems(results, cases)
+        _, pending_errors, pending_keys = load_pending_resample_manifest(cases)
+        stale, pending_rows, pending_cases, pending_row_errors = stale_record_report(cases, results, pending_keys)
+        problems = (errors + pending_errors + stale + pending_row_errors
+                    + certificate_problems(cases, results) + fidelity_problems(results, cases))
         ref = next((d for d in results if d["arm"] == "mumei"), None)
         if ref is None:
             problems.append("no reference result (proofs/results/mumei.json); run --arm mumei")
@@ -1730,6 +1852,10 @@ def main(argv: list[str], provider=None) -> int:
         problems += [f"{f} is out of date; run --render-only" for f in render_all(cases, write=False)]
         for msg in problems:
             print(f"error: {msg}", file=sys.stderr)
+        if pending_rows:
+            row_label = "row" if pending_rows == 1 else "rows"
+            case_label = "case" if len(pending_cases) == 1 else "cases"
+            print(f"pending re-sample (manifest): {pending_rows} {row_label} in {len(pending_cases)} {case_label}")
         print(f"{len(cases)} cases, {len(problems)} problem(s)")
         return 1 if problems else 0
     if errors:

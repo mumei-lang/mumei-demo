@@ -790,6 +790,36 @@ def run_reference(repo, monkeypatch):
     assert cb.main(["--arm", "mumei", "--mumei-bin", "mumei"]) == 0
 
 
+def make_stale_llm_result(repo, monkeypatch):
+    run_reference(repo, monkeypatch)
+    (case,) = cb.load_cases()[0]
+    provider = StubProvider(lambda *_: '{"verdict": "holds"}')
+    llm_row = cb.run_llm_case(case, provider, "llm", 0, None, 5)
+    cb.write_result("llm", provider.model, [[llm_row]])
+
+    contract_path = repo / case["dir"] / "contract.json"
+    contract = json.loads(contract_path.read_text())
+    contract["notes"] = "changed after the LLM result was recorded"
+    contract_path.write_text(json.dumps(contract))
+    run_reference(repo, monkeypatch)
+    (current_case,) = cb.load_cases()[0]
+    return case, current_case
+
+
+def write_pending_manifest(repo, case, *, case_hash=None, arms=("llm",), runs=(1,)):
+    manifest = {
+        "reason": "LLM arms were not re-sampled for this test.",
+        "entries": [{
+            "case": case["id"],
+            "case_hash": case_hash or case["case_hash"],
+            "arms": list(arms),
+            "runs": list(runs),
+        }],
+    }
+    (repo / "proofs" / "contract_bench_pending_resample.json").write_text(json.dumps(manifest))
+    return manifest
+
+
 def startup_failure_result():
     return {"outcome": "inconclusive", "status": "verifier startup failed (FileNotFoundError)",
             "failure_kind": "environment_failure", "diagnostics": [], "seconds": 0.0, "budget_seconds": 5}
@@ -884,6 +914,76 @@ def test_prompt_change_marks_llm_results_stale(repo, monkeypatch):
     assert "llm (stub/model-1): prompt changed" in cb.stale_records(cb.load_cases()[0], cb.load_results())
 
 
+def test_check_tolerates_only_manifest_listed_stale_rows(repo, monkeypatch, capsys):
+    _, case = make_stale_llm_result(repo, monkeypatch)
+    write_pending_manifest(repo, case)
+    cb.render_all(cb.load_cases()[0], write=True)
+
+    assert cb.main(["--check"]) == 0
+    output = capsys.readouterr().out
+    assert "pending re-sample (manifest): 1 row in 1 case" in output
+
+
+def test_unlisted_stale_llm_row_still_fails(repo, monkeypatch, capsys):
+    make_stale_llm_result(repo, monkeypatch)
+    (repo / "proofs" / "contract_bench_pending_resample.json").write_text(
+        json.dumps({"reason": "test", "entries": []}))
+    cb.render_all(cb.load_cases()[0], write=True)
+
+    assert cb.main(["--check"]) == 1
+    assert "llm (stub/model-1): PY09-D01 is stale" in capsys.readouterr().err
+
+
+def test_pending_manifest_hash_mismatch_fails(repo, monkeypatch, capsys):
+    _, case = make_stale_llm_result(repo, monkeypatch)
+    write_pending_manifest(repo, case, case_hash="0" * 64)
+    cb.render_all(cb.load_cases()[0], write=True)
+
+    assert cb.main(["--check"]) == 1
+    assert "case_hash does not match current case PY09-D01" in capsys.readouterr().err
+
+
+def test_pending_manifest_rejects_fresh_listed_row(repo, monkeypatch, capsys):
+    run_reference(repo, monkeypatch)
+    (case,) = cb.load_cases()[0]
+    provider = StubProvider(lambda *_: '{"verdict": "holds"}')
+    llm_row = cb.run_llm_case(case, provider, "llm", 0, None, 5)
+    cb.write_result("llm", provider.model, [[llm_row]])
+    write_pending_manifest(repo, case)
+    cb.render_all(cb.load_cases()[0], write=True)
+
+    assert cb.main(["--check"]) == 1
+    assert "fresh row PY09-D01/llm/run 1; remove the entry" in capsys.readouterr().err
+
+
+def test_missing_pending_manifest_preserves_old_stale_failure(repo, monkeypatch, capsys):
+    make_stale_llm_result(repo, monkeypatch)
+    assert cb.load_pending_resample_manifest(cb.load_cases()[0]) == (None, [], set())
+    cb.render_all(cb.load_cases()[0], write=True)
+
+    assert cb.main(["--check"]) == 1
+    output = capsys.readouterr()
+    assert "llm (stub/model-1): PY09-D01 is stale" in output.err
+    assert "pending re-sample (manifest)" not in output.out
+
+
+def test_pending_resample_disclosure_renders_only_for_nonempty_entries(repo, monkeypatch):
+    run_reference(repo, monkeypatch)
+    results = cb.load_results()
+    rows = cb.arm_rows(results)
+    reason = "LLM arms were not re-sampled for this test."
+    empty = {"reason": reason, "entries": []}
+    manifest = {"reason": reason, "entries": [{"case": "PY09-D01"}]}
+
+    for pending in (None, empty):
+        assert "not re-sampled" not in cb.render_markdown(rows, results, [], pending)
+        assert "not re-sampled" not in cb.render_readme_block(rows, pending)
+    for text in (cb.render_markdown(rows, results, [], manifest), cb.render_readme_block(rows, manifest)):
+        assert "The LLM arms of `PY09-D01` were not re-sampled" in text
+        assert reason in text
+        assert "LLM-arm figures include stale re-checks of those cases" in text
+
+
 def test_check_fails_on_case_errors(repo, capsys):
     (repo / "proofs/python/py-09-x/PY09-D01/buggy.mm").write_text("trusted " + BUGGY)
     assert cb.main(["--check"]) == 1
@@ -926,6 +1026,19 @@ def test_committed_cases_cover_every_target_defect():
     assert errors == []
     assert {c["id"] for c in cases} == {d["id"] for _, _, d in cb.target_defects()}
     assert all(c["functions"]["buggy"] and c["functions"]["fixed"] for c in cases)
+
+
+def test_committed_pending_resample_manifest_matches_current_cases():
+    cases, errors = cb.load_cases()
+    manifest, manifest_errors, keys = cb.load_pending_resample_manifest(cases)
+    assert errors == []
+    assert manifest_errors == []
+    assert {entry["case"] for entry in manifest["entries"]} == {
+        "RS01-D02", "TS01-D07", "SOL02-D11", "GO01-D07", "PY01-D08", "PY02-D05",
+    }
+    assert all(entry["arms"] == ["llm", "llm-contract", "mumei-llm"] for entry in manifest["entries"])
+    assert all(entry["runs"] == [1, 2, 3] for entry in manifest["entries"])
+    assert len(keys) == 54
 
 
 def test_markdown_lists_wrong_answers_per_case():

@@ -73,6 +73,8 @@ This benchmark checks whether one written contract separates each buggy function
 
 Evidence snapshot: recorded 2026-11-29; verifier for mumei-checked rows `mumei 0.7.1` (`f3f4721`).
 
+The LLM arms of `GO01-D07`, `PY01-D08`, `PY02-D05`, `RS01-D02`, `SOL02-D11`, `TS01-D07` were not re-sampled. Reason: LLM arms not re-sampled after the 2026-11-30 six-case contract change: no valid API key (HTTP 401). Re-sample and delete these entries. LLM-arm figures include stale re-checks of those cases.
+
 | Arm | Model | Both right | False acceptance | False positive | Cost |
 |---|---|---:|---:|---:|---:|
 | mumei (reference ports) | — | 71 / 71 | 0 | 0 | — |
