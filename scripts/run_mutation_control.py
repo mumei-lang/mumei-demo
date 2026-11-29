@@ -189,8 +189,12 @@ def run_case(case: dict, mumei_bin: str, timeout: int) -> dict:
         if probe is not None:
             eq = cb.verify_text(mumei_bin, probe, timeout)
             if eq["outcome"] == "proven":
-                rows.append({**mt, "outcome": "equivalent", "status": eq["status"],
-                             "message": "mumei-proven semantic equivalence on the requires domain"})
+                row = {**mt, "outcome": "equivalent", "status": eq["status"],
+                       "message": "mumei-proven semantic equivalence on the requires domain"}
+                for key in ("seconds", "budget_seconds"):
+                    if key in eq:
+                        row[key] = eq[key]
+                rows.append(row)
                 continue
         res = cb.verify_text(mumei_bin, head + apply(body, mt), timeout)
         msg = res["diagnostics"][0]["message"].splitlines()[0][:200] if res["diagnostics"] else ""
