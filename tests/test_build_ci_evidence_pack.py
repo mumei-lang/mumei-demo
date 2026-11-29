@@ -512,7 +512,7 @@ def test_ci_reference_quickstart_statically_covers_migration_action_contract() -
     assert inputs["audit-args"] == "--baseline audit-baseline.json --write-baseline .mumei-audit/generated-baseline.json --fail-on high-confidence"
     assert inputs["migration-execution-output"] == ".mumei-audit/migration_execution.json"
     assert inputs["artifact-name"] == "mumei-audit-evidence"
-    assert inputs["upload-sarif"] == "false"
+    assert inputs["upload-sarif"] == "true"
     assert "@develop" not in workflow
 
     for phrase in (
@@ -1095,8 +1095,8 @@ def test_golden_path_consumer_workflow_matches_documented_action_contract() -> N
 
     assert f"mumei-audit@{pin}" in workflow
     assert f"mumei-audit@{pin}" in doc
-    assert "security-events" not in workflow
-    assert "upload-sarif: false" in workflow
+    assert "security-events: write" in workflow
+    assert "upload-sarif: true" in workflow
     assert 'LLM_API_KEY: fake-unused-llm-key' in workflow
     assert 'OPENAI_API_KEY: fake-unused-llm-key' in workflow
     assert 'LLM_API_KEY: ""' in workflow

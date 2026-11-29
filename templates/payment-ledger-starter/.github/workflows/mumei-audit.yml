@@ -9,6 +9,12 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # Required for upload-sarif: true. Private repositories additionally
+      # need GitHub Advanced Security for code scanning; remove the upload
+      # or set upload-sarif back to false there.
+      security-events: write
     outputs:
       evidence_verifier_ref: ${{ steps.audit.outputs.evidence_verifier_ref }}
     steps:
@@ -33,9 +39,10 @@ jobs:
           audit-args: --baseline audit-baseline.json --write-baseline .mumei-audit/generated-baseline.json --fail-on high-confidence
           migration-execution-output: .mumei-audit/migration_execution.json
           artifact-name: mumei-audit-evidence
-          # Set true only after enabling GitHub code scanning and adding the
-          # security-events: write permission to this job.
-          upload-sarif: false
+          # Uploads SARIF to GitHub code scanning as an information lane: the
+          # upload never gates, and the audit exit-code policy is unchanged
+          # and independent. Validated end to end in the consumer pilot.
+          upload-sarif: true
 
   verify-downloaded-evidence:
     needs: audit

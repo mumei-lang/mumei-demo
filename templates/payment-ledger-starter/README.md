@@ -38,7 +38,7 @@ The downloaded-artifact verification job is positive-path fixture smoke. It runs
 
 The starter pins the composite action to commit `7f9f9be9c4f79b0cfe31b68d9a3e01f26b8e131f`. That is the only manual pin: the artifact verifier script revision is derived at runtime from the action's own `evidence_verifier_ref` output, so accidental skew from independently manual action/verifier pins is removed. This is operational consistency assistance, not a trust anchor: a compromised, misreferenced, or buggy action could report a wrong revision, and the artifact verifier's own fail-closed checks remain the integrity boundary. The derivation fails closed when the action does not run from an immutable 40-hex commit, so keep the `uses:` pin a full commit SHA rather than a branch or tag.
 
-The audit job uses only `contents: read`. The verification job adds `actions: read` so it can download the artifact. `upload-sarif` is `false` because code scanning is optional. To publish SARIF to code scanning, enable GitHub code scanning, set `upload-sarif: true`, and give the audit job a permissions block that keeps checkout access while adding code-scanning access:
+The audit job uses `contents: read` plus `security-events: write` for the SARIF upload. The verification job adds `actions: read` so it can download the artifact. `upload-sarif` is `true`: SARIF uploads to GitHub code scanning as an information lane that never gates, validated end to end in the consumer pilot. Private repositories need GitHub Advanced Security for code scanning; there set `upload-sarif: false` and remove the permission. The audit job permissions block keeps checkout access while adding code-scanning access:
 
 ```yaml
 permissions:

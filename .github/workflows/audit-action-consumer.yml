@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  security-events: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.run_attempt }}
@@ -65,7 +66,7 @@ jobs:
           audit-args: --baseline audit-baseline.json --write-baseline .mumei-audit/generated-baseline.json --fail-on high-confidence
           migration-execution-output: .mumei-audit/migration_execution.json
           artifact-name: mumei-audit-evidence
-          upload-sarif: false
+          upload-sarif: true
 
       - name: Validate action outputs and pre-publication summary markdown
         if: always()
@@ -150,7 +151,7 @@ jobs:
           audit-args: --baseline audit-baseline.json --write-baseline .mumei-audit/generated-baseline.json --fail-on high-confidence
           migration-execution-output: .mumei-audit/migration_execution-baselined.json
           artifact-name: mumei-audit-evidence-baselined
-          upload-sarif: false
+          upload-sarif: true
 
       - name: Validate baselined action outputs
         if: always()
