@@ -61,6 +61,15 @@ def measure(mumei_bin: str, runs: int = 50) -> dict:
         tampers[f"tamper-{field}"] = detected(tampered)
     tampers["truncate-tail"] = detected(copy.deepcopy(entries[:-1]))
     tampers["rollback-prefix"] = detected(copy.deepcopy(entries[: len(entries) // 2]))
+    # With the creation-time head pin (zero-cost control), the same two
+    # classes become detectable: detection here means the presented head or
+    # length no longer matches the pinned one.
+    pinned_head = cc.verify_chain(copy.deepcopy(entries))[0]
+    pinned_records = len(entries)
+    for label, recs in (("truncate-tail-pinned", entries[:-1]),
+                        ("rollback-prefix-pinned", entries[: len(entries) // 2])):
+        head, problems = cc.verify_chain(copy.deepcopy(recs))
+        tampers[label] = bool(problems) or head != pinned_head or len(recs) != pinned_records
     timings = []
     for _ in range(3):
         start = time.time()

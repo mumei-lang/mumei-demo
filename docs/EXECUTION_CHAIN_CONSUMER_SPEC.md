@@ -41,3 +41,13 @@ Consumers should treat `verify-chain` output inside a distribution as producer s
 1. Done: upstream emits `.mumei/execution-log.jsonl` in the working tree of every verify execution; the consumer checker validates it independently.
 2. Wiring point in the evidence-pack lane: `build_ci_evidence_pack.py` copies the log into the pack as `execution-log.jsonl` when present, and `verify_ci_evidence_pack.py` runs the chain stage (schema, digest recompute, linkage) on it. The stage is additive-optional: packs without a log verify exactly as before, because most audited repos do not yet produce one.
 3. Phase B (upstream): embedding the head digest in certificates/acceptance descriptors so the pack manifest can cross-check the claimed head against the recomputed one (`--expect-head` already implements the consumer side of that comparison).
+
+## Creation-time head pinning (consumer control, 2026-11-30)
+
+Because a witnessless chain cannot distinguish a truncated honest log from a complete shorter one, packs built by `build_ci_evidence_pack.py` now pin the chain head at creation time in `execution-chain-head.json`:
+
+```json
+{"schema": "mumei-demo.execution-chain-head/v1", "records": <int>, "chain_head": "<hex>"}
+```
+
+The pin travels as a closed-world exception beside `execution-log.jsonl`. Verification recomputes the head over the presented log and rejects the pack when head or record count mismatches the pin (`execution chain truncated or rolled back`). The pin is additive-optional: pre-pinning packs without the file still verify, but a present pin that mismatches is always fatal. `scripts/publish_execution_chain_head.py` additionally publishes heads to consumer-controlled append-only ledgers as a witnessing-lite skeleton for continuous lanes.

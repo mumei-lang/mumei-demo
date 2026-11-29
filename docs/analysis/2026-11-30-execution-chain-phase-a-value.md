@@ -13,8 +13,8 @@
 | field tamper — `verdict_digest` | **yes** | entry digest recomputation mismatch |
 | field tamper — `input_digest` | **yes** | same |
 | field tamper — `prev_chain_digest` | **yes** | same |
-| **tail truncation (remove last entry)** | **no** | the remaining prefix is a perfectly consistent chain |
-| **rollback to prefix** | **no** | same — a prefix of an honest chain is indistinguishable from a complete shorter honest chain |
+| **tail truncation (remove last entry)** | **no → yes when pinned** | the remaining prefix is a perfectly consistent chain |
+| **rollback to prefix** | **no → yes when pinned** | same — a prefix of an honest chain is indistinguishable from a complete shorter honest chain |
 | wholesale regenerated history | **no** (by construction) | attacker with producer access recomputes a fully consistent chain over fabricated entries |
 
 Detection of the first seven classes is 7/7 on the real log. The three undetected classes share one root cause: **the chain is witnessless** — nothing outside the chain vouches for what the head should be.
@@ -41,3 +41,13 @@ Verification cost is negligible at any realistic lane size — even a 10⁴-entr
 **Phase A alone cannot prevent**: truncation/rollback presented as complete (mitigated consumer-side at zero cost via pinned head), wholesale regenerated history (needs external anchoring), false entries honestly chained (a producer can verify garbage faithfully — chain integrity says nothing about input correctness; that is what the verdict digests and reproducible re-verification are for), and timestamp fabrication (producer-declared, as established in the clock-authenticity policy).
 
 **Recommendation to the parent's Phase B/C decision**: the marginal value of Phase B witnessing over Phase-A-plus-pinned-head is exactly one threat class — wholesale regeneration by the producer or someone with producer-equivalent access. Whether that justifies the investment depends on the consumer threat model: for evidence packs consumed once at review time with the head pinned in the manifest, Phase A + pinning is arguably sufficient; for continuous/CI consumer lanes where the producer is itself the adversary, only external anchoring helps. A cheap intermediate before full Phase B: periodic head publication into any append-only consumer-controlled medium (CI artifact, git notes, the evidence pack manifest history) — this is witnessing-lite with existing infrastructure and no upstream change.
+
+## Implementation follow-up (same day, pinning control landed)
+
+The parent accepted the recommendation and the zero-cost control is now implemented:
+
+- **Pack creation** (`build_ci_evidence_pack.py`): when a workspace execution log is carried into the pack, its chain head and record count are pinned into `execution-chain-head.json` (`mumei-demo.execution-chain-head/v1`), travelling as a closed-world exception beside the log. An inconsistent workspace log now fails the build outright rather than being packed.
+- **Pack verification** (`verify_ci_evidence_pack.py`): the presented log's recomputed head and length must match the pin — a mismatch raises `execution chain truncated or rolled back` and the pack is rejected. The pin is additive-optional for backwards compatibility with pre-pinning packs; a present-but-mismatching pin is always fatal.
+- **Witnessing-lite skeleton** (`scripts/publish_execution_chain_head.py`): publishes heads to a consumer-controlled append-only jsonl ledger (usable for CI artifacts or git-tracked lanes), refusing to publish inconsistent chains. No upstream change.
+
+Measured matrix update with the pin in place (`measure_execution_chain_value.py` output): `truncate-tail-pinned` and `rollback-prefix-pinned` both flip from undetected to **detected** — the only remaining witnessless gap is wholesale regenerated history, the single threat class that is Phase B/C's marginal value.

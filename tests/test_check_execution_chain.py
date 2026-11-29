@@ -8,6 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import pytest  # noqa: E402
+
 from scripts.check_execution_chain import GENESIS, SCHEMA, entry_digest, main, verify_chain
 
 
@@ -154,3 +156,34 @@ def test_json_output_shape(tmp_path, capsys):
     verdict = json.loads(capsys.readouterr().out)
     assert verdict["consistent"] is True and verdict["witnessed"] is False
     assert verdict["records"] == 4 and len(verdict["chain_head"]) == 64
+
+
+def test_publish_writes_ledger_entry(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts import publish_execution_chain_head as pub
+
+    log = tmp_path / "log.jsonl"
+    write_jsonl(log, honest_chain(2))
+    ledger = tmp_path / "ledger.jsonl"
+    entry = pub.publish(log, ledger, "audit-lane")
+    assert entry["schema"] == "mumei-demo.chain-head-publication/v1"
+    assert entry["records"] == 2
+    assert entry["lane"] == "audit-lane"
+    lines = ledger.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == 1 and json.loads(lines[0])["chain_head"] == entry["chain_head"]
+    # append-only: a second publication adds a line, never rewrites
+    entry2 = pub.publish(log, ledger)
+    assert len(ledger.read_text(encoding="utf-8").strip().splitlines()) == 2
+    assert "lane" not in entry2
+
+
+def test_publish_refuses_inconsistent_chain(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts import publish_execution_chain_head as pub
+
+    log = tmp_path / "log.jsonl"
+    bad_records = honest_chain(1)
+    bad_records[0]["verdict_digest"] = "0" * 64
+    write_jsonl(log, bad_records)
+    with pytest.raises(SystemExit, match="refusing to publish"):
+        pub.publish(log, tmp_path / "ledger.jsonl")
