@@ -103,12 +103,13 @@ def test_positive_control_missing_case_fails():
     assert failures == ["base positive control SOL01-D01 is missing"]
 
 
-def test_matrix_covers_representative_gap_cases_and_one_positive_control():
-    assert set(stability.MATRIX) == {
+def test_pins_cover_gap_cases_and_positive_control():
+    pins = stability.load_pins()
+    for case_id in (
         "GO01-D05", "RS01-D04", "RS03-D02", "PY02-D02", "GO01-D04", "PY02-D08", "RS03-D03", "GO01-D02", "PY02-D05",
         "SOL01-D01",
-    }
-    assert len(stability.MATRIX) == len(set(stability.MATRIX))
+    ):
+        assert case_id in pins["cases"], case_id
 
 
 def test_summary_is_bounded_and_not_a_verdict(tmp_path):
@@ -155,11 +156,22 @@ def valid_report(case_id="SOL01-D01"):
     }
 
 
+
+
+def pins_for_valid_report():
+    return {
+        "schema": "mumei-demo.machine-tv-stability-pins/v1",
+        "aggregate": {"fixed_native": {"accepted": 1}, "buggy_native": {"source_refuted": 1}, "false_acceptance": 0},
+        "unpinned_cases": {},
+        "cases": {"SOL01-D01": {"buggy": ["refuted", "source_refuted"], "fixed": ["proven", "accepted"]}},
+    }
+
 def test_main_writes_repeat_artifacts_for_stable_reports(monkeypatch, tmp_path, capsys):
     def fake_run(binary, output, jobs, timeout):
         output.write_text(json.dumps(valid_report()))
 
     monkeypatch.setattr(stability, "run_benchmark", fake_run)
+    monkeypatch.setattr(stability, "load_pins", pins_for_valid_report)
     assert stability.main(["--mumei-bin", "/fake/mumei", "--output-dir", str(tmp_path)]) == 0
     assert (tmp_path / "machine_tv_base.json").is_file()
     assert (tmp_path / "machine_tv_repeat.json").is_file()
@@ -177,6 +189,7 @@ def test_main_returns_failure_when_repeat_outcome_changes(monkeypatch, tmp_path)
         output.write_text(json.dumps(doc))
 
     monkeypatch.setattr(stability, "run_benchmark", fake_run)
+    monkeypatch.setattr(stability, "load_pins", pins_for_valid_report)
     assert stability.main(["--mumei-bin", "/fake/mumei", "--output-dir", str(tmp_path)]) == 1
     assert "accepted->inconclusive" in (tmp_path / "machine_tv_diff.json").read_text()
 
@@ -188,6 +201,7 @@ def test_main_returns_failure_when_positive_control_is_stably_not_accepted(monke
         output.write_text(json.dumps(doc))
 
     monkeypatch.setattr(stability, "run_benchmark", fake_run)
+    monkeypatch.setattr(stability, "load_pins", pins_for_valid_report)
     assert stability.main(["--mumei-bin", "/fake/mumei", "--output-dir", str(tmp_path)]) == 1
     diff_doc = json.loads((tmp_path / "machine_tv_diff.json").read_text())
     assert diff_doc["summary"]["outcome_transitions"] == {}
@@ -219,6 +233,7 @@ def test_main_returns_failure_when_repeat_toolchain_identity_changes(monkeypatch
         output.write_text(json.dumps(doc))
 
     monkeypatch.setattr(stability, "run_benchmark", fake_run)
+    monkeypatch.setattr(stability, "load_pins", pins_for_valid_report)
     assert stability.main(["--mumei-bin", "/fake/mumei", "--output-dir", str(tmp_path)]) == 1
     diff_doc = json.loads((tmp_path / "machine_tv_diff.json").read_text())
     assert diff_doc["summary"]["toolchain_identity"]["changed_fields"] == ["solvers.z3.version"]
@@ -234,13 +249,14 @@ def test_main_returns_failure_when_repeat_diagnostic_reason_changes(monkeypatch,
         output.write_text(json.dumps(doc))
 
     monkeypatch.setattr(stability, "run_benchmark", fake_run)
+    monkeypatch.setattr(stability, "load_pins", pins_for_valid_report)
     assert stability.main(["--mumei-bin", "/fake/mumei", "--output-dir", str(tmp_path)]) == 1
     diff_doc = json.loads((tmp_path / "machine_tv_diff.json").read_text())
     assert diff_doc["summary"]["diagnostic_changes"] == 1
     assert "Diagnostic changes: 1" in (tmp_path / "summary.md").read_text()
 
 
-def test_run_benchmark_repeats_only_flags_and_raises_on_failure(monkeypatch):
+def test_run_benchmark_runs_full_corpus_and_raises_on_failure(monkeypatch):
     calls = []
 
     def fake_run(cmd, cwd, capture_output, text):
@@ -255,8 +271,7 @@ def test_run_benchmark_repeats_only_flags_and_raises_on_failure(monkeypatch):
     else:
         raise AssertionError("expected failure")
     cmd = calls[0]
-    assert cmd.count("--only") == len(stability.MATRIX)
-    assert all(case_id in cmd for case_id in stability.MATRIX)
+    assert "--only" not in cmd  # full 71-case corpus: per-case pinning needs every case
     assert "--jobs" in cmd and "2" in cmd and "--timeout" in cmd and "30" in cmd
 
 
@@ -291,6 +306,7 @@ def test_main_resolves_relative_output_dir_before_child_runs(monkeypatch, tmp_pa
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(stability, "run_benchmark", fake_run)
+    monkeypatch.setattr(stability, "load_pins", pins_for_valid_report)
     assert stability.main(["--mumei-bin", "/fake/mumei", "--output-dir", "relative-out"]) == 0
     assert all(path.is_absolute() for path in seen)
     assert (tmp_path / "relative-out/machine_tv_diff.json").is_file()
@@ -305,3 +321,77 @@ def test_stability_step_runs_after_existing_integration_validation_with_always_c
     assert "- name: Check focused machine-TV repeat stability\n        if: always() && steps.build-mumei.outcome == 'success'" in workflow
     assert 'if [ ! -x "$MUMEI_BIN" ]; then' in workflow
     assert 'echo "machine-TV stability environment failure: built mumei binary is missing or not executable" >&2\n            exit 1' in workflow
+
+
+def pins_fixture():
+    return {
+        "schema": "mumei-demo.machine-tv-stability-pins/v1",
+        "aggregate": {"fixed_native": {"accepted": 1}, "buggy_native": {"source_refuted": 1}, "false_acceptance": 0},
+        "unpinned_cases": {},
+        "cases": {"SOL01-D01": {"buggy": ["refuted", "source_refuted"], "fixed": ["proven", "accepted"]}},
+    }
+
+
+def test_exact_pin_match_has_no_failures():
+    assert stability.pin_failures(report(), pins_fixture(), "base") == []
+
+
+def test_pin_mismatch_reports_case_and_tuple():
+    broken = report()
+    broken["cases"][0]["fixed"]["native"]["outcome"] = "inconclusive"
+    failures = stability.pin_failures(broken, pins_fixture(), "base")
+    assert any(
+        "pin mismatch SOL01-D01 fixed" in failure and "pinned source=proven/native=accepted" in failure
+        for failure in failures
+    ), failures
+
+
+def test_missing_pinned_case_fails():
+    failures = stability.pin_failures({"cases": []}, pins_fixture(), "repeat")
+    assert any("missing 1 pinned cases" in failure for failure in failures)
+
+
+def test_unpinned_case_mismatch_is_skipped_per_case_but_counted_in_aggregate():
+    pins = pins_fixture()
+    pins["unpinned_cases"] = {"SOL01-D01": "load-dependent flakiness observed 2026-11-29"}
+    broken = report()
+    broken["cases"][0]["fixed"]["native"]["outcome"] = "inconclusive"
+    failures = stability.pin_failures(broken, pins, "base")
+    assert not any("pin mismatch" in failure for failure in failures)
+    assert any("aggregate fixed accepted: 0, pinned 1" in failure for failure in failures)
+
+
+def test_aggregate_count_drift_fails_without_case_level_assertion():
+    pins = pins_fixture()
+    pins["cases"] = {}
+    pins["aggregate"]["fixed_native"] = {"accepted": 53}
+    failures = stability.pin_failures(report(), pins, "base")
+    assert failures == ["base aggregate fixed accepted: 1, pinned 53"]
+
+
+def test_stability_failures_includes_pins_when_provided():
+    broken = report()
+    broken["cases"][0]["fixed"]["native"]["outcome"] = "inconclusive"
+    without = stability.stability_failures(diff(), report(), report())
+    with_pins = stability.stability_failures(diff(), broken, broken, pins_fixture())
+    assert without == []
+    assert any("pin mismatch SOL01-D01" in failure for failure in with_pins)
+
+
+def test_committed_pins_file_is_valid_and_complete():
+    pins = stability.load_pins()
+    assert pins["schema"] == "mumei-demo.machine-tv-stability-pins/v1"
+    assert len(pins["cases"]) == 71
+    for case_id, variants in pins["cases"].items():
+        for variant in ("buggy", "fixed"):
+            assert len(variants[variant]) == 2, (case_id, variant)
+    fixed = pins["aggregate"]["fixed_native"]
+    assert sum(fixed.values()) == 71
+    assert sum(pins["aggregate"]["buggy_native"].values()) == 71
+    # Re-measured 2026-11-29 baseline: acceptance 53/71, machine-boundary
+    # refutations 11, outside-profile 4, inconclusive 3.
+    assert fixed["accepted"] == 53
+    assert fixed["source_recheck_refuted"] == 11
+    assert fixed["machine_outside_profile"] == 4
+    assert fixed["inconclusive"] == 3
+    assert pins["aggregate"]["false_acceptance"] == 0
