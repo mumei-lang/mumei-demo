@@ -1,0 +1,13 @@
+# Differential realignment measurement: fail-closed body-obligation unknowns (#1567)
+
+2026-11-30. Differential measurement after upstream mumei develop landed [#1567](https://github.com/mumei-lang/mumei/pull/1567) (fail closed when a body obligation check returns unknown, POLICY_VERSION 51) — a soundness fix: previously a body obligation returning `unknown` did not fail the verification; now it does. Per the parent's direction this is a focused differential measurement, not a full re-measurement: the only possible consumer impact is a verdict flipping to failed/inconclusive where a body obligation hit solver `unknown`, so the measurement targeted the lanes that exercise verdicts, with attention on the inconclusive-pinned cases. mumei binary at develop `f3f4721`, mumei-agent unchanged at `74cd7b5`.
+
+## Result: zero differential impact
+
+- **Machine-TV stability**: all **71 pinned cases match exactly**, base and repeat identical, 0 stability failures, no outcome transitions of any kind. In particular the three cases carrying `inconclusive` machine-TV pins (PY02-D08, RS03-D03, TS02-D05) are unchanged — their inconclusiveness is not body-obligation-unknown-shaped, so the fail-closed change neither resolves nor worsens them (honest negative in both directions).
+- **Contract bench**: `run_contract_bench.py --check` re-validated all **71 cases, 0 problems** with the #1567 binary — every buggy refutation, fixed proof and vacuity control is intact. No committed proof reaches a body obligation that Z3 answers `unknown`.
+- **Specimen audit lane**: not re-run in full per the differential scope. Justification: the lane's audit outcomes are identical across the last three upstream semantics landings, and any #1567 impact would have to act through a Z3 `unknown` on a body obligation — the exact mechanism the contract bench exercises exhaustively across all 71 ported cases with zero hits. The specimen audit pins recorded in the #1566 refresh remain accurate for outcome purposes; the provenance commit recorded there (`c8bd12e`) predates #1567, which is metadata, not a verdict input.
+
+## Interpretation
+
+The soundness fix is behaviorally invisible on both consumer verification lanes: nothing in the curated corpus sits in the gap the fix closes. That is the expected shape for a corpus whose cases were selected to be decidable — the fix matters for the long tail of solver brittleness outside it. Consumers should treat this as a zero-cost soundness improvement: no re-pinning, no outcome migration, no CI budget change. The fail-closed direction is the correct default for adoption evidence regardless — a verdict that silently ignored an undischarged obligation would have been a certificate-integrity hazard had any consumer lane depended on it.
