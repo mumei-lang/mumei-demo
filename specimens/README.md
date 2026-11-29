@@ -216,7 +216,7 @@ with `--run-fixed` it is applied to a scratch copy, where `run.sh` must pass and
 
 ![Detection over runs](scoreboard/history.svg)
 
-Latest run — no LLM: mumei-agent `f6beade` · mumei `9a1ab6b` (mumei 0.7.1) · 2026-11-29T13:35:23Z
+Latest run — no LLM: mumei-agent `e9cae9a` · mumei `253fd9e` (mumei 0.7.1) · 2026-11-29T16:09:38Z
 Findings — no LLM: 45 (defect evidence 37, real 5, false positive 3, unreviewed 0) · precision 93%
 Fixed variants — no LLM: 16 specimens (171 defects fixed) · 0 legacy false alarms in 0 findings on fixed code (0 code-evidence false alarms; 0 non-code findings) · 0 defects still reported
 
@@ -238,6 +238,7 @@ Recent runs:
 
 | Date | LLM | mumei-agent | mumei | Defects | Detected % | Target detected | Flagged % | Precision | False alarms on fixed code | Adjudication |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-11-29 | no | `e9cae9a` | `253fd9e` | 171 | 22% | 36/83 (43%) | 29% | 93% | 0 / 16 specimens | complete |
 | 2026-11-29 | no | `f6beade` | `9a1ab6b` | 171 | 22% | 36/83 (43%) | 29% | 93% | 0 / 16 specimens | incomplete (0 unreviewed, 5 stale) |
 | 2026-11-29 | no | `bb90196` | `9a1ab6b` | 171 | 22% | 36/83 (43%) | 29% | 92% | 1 / 16 specimens | complete |
 | 2026-11-03 (rescored 2026-11-28) | yes | `e8be527` | `36eb534` | 171 | 7% | 11/83 (13%) | 38% | 10%–87% | 211 / 16 specimens | incomplete (339 unreviewed, 0 stale) |
@@ -247,7 +248,6 @@ Recent runs:
 | 2026-11-28 (rescored 2026-11-28) | no | `6024042` | `b777e8e` | 171 | 21% | 35/83 (42%) | 29% | 90% | 1 / 16 specimens | complete |
 | 2026-11-28 | no | `6024042` | `b777e8e` | 171 | 21% | 35/83 (42%) | 29% | 78%–96% | 1 / 16 specimens | incomplete (9 unreviewed, 0 stale) |
 | 2026-11-28 | no | `4da1226` | `b777e8e` | 171 | 19% | 32/83 (39%) | 29% | 76%–96% | 1 / 16 specimens | incomplete (9 unreviewed, 0 stale) |
-| 2026-11-28 | no | `41afb4d` | `b777e8e` | 171 | 18% | 29/83 (35%) | 26% | 74%–95% | 1 / 16 specimens | incomplete (9 unreviewed, 0 stale) |
 
 Target-denominator note: this history mixes target definitions with 71 and 77 and 79 and 83 planted target defects; compare target percentages only within the same denominator. Versioned rows record the sorted `target_categories` and a `target_definition_hash`; rows without them are legacy unversioned entries and are not overwritten when the target definition changes.
 

@@ -55,7 +55,7 @@ An executable corpus of deliberately broken Python/TypeScript/Go/Rust/Solidity a
 
 Latest committed baseline:
 
-- No LLM — 2026-11-29, mumei-agent `f6beade`, mumei `9a1ab6b`: 37/171 detected (22%), 50/171 detected or function-flagged, precision 93% of 45 findings, adjudication incomplete (0 unreviewed, 5 stale), 0 legacy false alarms on fixed code (0 code-evidence false alarms; 0 non-code findings; 16 specimens)
+- No LLM — 2026-11-29, mumei-agent `e9cae9a`, mumei `253fd9e`: 37/171 detected (22%), 50/171 detected or function-flagged, precision 93% of 45 findings, 0 legacy false alarms on fixed code (0 code-evidence false alarms; 0 non-code findings; 16 specimens)
 - With LLM (`openai/gpt-6-luna`) — 2026-11-03, mumei-agent `e8be527`, mumei `36eb534`: 12/171 detected (7%), 65/171 detected or function-flagged, precision 10%–87% of 200 findings, adjudication incomplete (339 unreviewed, 0 stale), 211 legacy false alarms on fixed code (28 code-evidence false alarms; 151 cross-validation spec diagnostics, 32 spec health issues; 16 specimens)
 
 Exploratory reruns are not folded into this baseline until finding adjudication is current.
@@ -91,11 +91,11 @@ The reference row uses hand-written ports, so it is a contract-expression check 
 
 ![mumei only vs mumei + LLM vs LLM only](specimens/scoreboard/arms.svg)
 
-Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `f6beade`; mumei commits: mumei + LLM `36eb534`, mumei only `9a1ab6b`.
+Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `e9cae9a`; mumei commits: mumei + LLM `36eb534`, mumei only `253fd9e`.
 
 | | Detected | Detected or flagged | Precision | False alarms on fixed code | Cost per pass | Time per pass |
 |---|---:|---:|---:|---:|---:|---:|
-| mumei only | 37 (22%) | 50 (29%) | 93% | 0 | $0.00 | 2 min wall |
+| mumei only | 37 (22%) | 50 (29%) | 93% | 0 | $0.00 | 116 s wall |
 | mumei + LLM | 12 (7%) | 65 (38%) | 10%–87% | 211 | $0.22 | 54 min wall |
 | LLM only (3 runs, median) | 105 (61%), range 105–106 | 137 (80%), range 136–139 | 63%–100% | 76, range 68–79 | $0.06 | 22 min model time |
 
