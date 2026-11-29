@@ -43,6 +43,7 @@ CLI_SCRIPTS = (
     ("scripts/verify_ci_evidence_pack.py", "verify_ci_evidence_pack"),
     ("scripts/check_verify_distribution_reference.py", "check_verify_distribution_reference"),
     ("scripts/update_mumei_agent_pin.py", "update_mumei_agent_pin"),
+    ("scripts/publish_execution_chain_head.py", "publish_execution_chain_head"),
     ("dashboard/cli_report.py", "cli_report"),
 )
 ENVIRONMENT_VARIABLES = (

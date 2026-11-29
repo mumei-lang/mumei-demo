@@ -50,12 +50,16 @@ def publish(log_path: Path, ledger_path: Path, lane: str | None = None) -> dict:
     return entry
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("ledger", type=Path)
     parser.add_argument("--lane", default=None)
-    args = parser.parse_args(argv or sys.argv[1:])
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv or sys.argv[1:])
     entry = publish(args.log, args.ledger, args.lane)
     print(f"published head {entry['chain_head'][:16]}… ({entry['records']} records) to {args.ledger}")
     return 0
