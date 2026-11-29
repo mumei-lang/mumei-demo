@@ -127,6 +127,34 @@ def context(body: str, mutant: dict, width: int = 50) -> str:
 
 REQUIRES_RE = re.compile(r"^\s*requires:\s*(.*?);\s*$", re.M)
 ATOM_SIG_RE = re.compile(r"(?:trusted\s+)?atom\s+(\w+)\s*\(([^)]*)\)\s*->\s*(\w+)")
+STRUCT_RE = re.compile(r"struct\s+(\w+)\s*\{([^}]*)\}")
+SCALAR_TYPES = {"i64", "bool", "Str"}
+
+
+def struct_scalar_fields(prelude: str, ret: str) -> list[str] | None:
+    """Field names when `ret` is a struct declared in the prelude with only scalar fields.
+
+    Struct equality is not a mumei spec operator, so equivalence probes for
+    struct-returning atoms compare field by field.  A struct with a non-scalar
+    (nested struct or array) field is unsupported and the caller falls through
+    to the normal kill check.
+    """
+    if ret in SCALAR_TYPES:
+        return None
+    for match in STRUCT_RE.finditer(prelude):
+        if match.group(1) != ret:
+            continue
+        fields = []
+        for part in match.group(2).split(","):
+            part = part.strip()
+            if not part:
+                continue
+            name, _, typ = part.partition(":")
+            if typ.strip() not in SCALAR_TYPES:
+                return None
+            fields.append(name.strip())
+        return fields or None
+    return None
 
 
 def body_inner(body: str) -> str:
@@ -151,20 +179,33 @@ def probe_text(head: str, body: str, mutant: dict) -> str | None:
     sig = ATOM_SIG_RE.search(header)
     req = REQUIRES_RE.search(header)
     if sig and req:
-        _name, params, _ret = sig.groups()
+        _name, params, ret = sig.groups()
         original = body_inner(body)
         mutated = body_inner(apply(body, mutant))
         if original != mutated:
-            probe = (
-                f"atom mutant_equivalence_probe({params}) -> bool\n"
-                f"    requires: {req.group(1)};\n"
-                f"    ensures: result == true;\n"
-                f"    body: {{\n"
-                f"        ({original})\n"
-                f"        ==\n"
-                f"        ({mutated})\n"
-                f"    }}\n"
-            )
+            fields = struct_scalar_fields(prelude, ret)
+            if fields is not None:
+                comparisons = " && ".join(
+                    f"probe_original.{field} == probe_mutated.{field}" for field in fields
+                )
+                comparison = (
+                    f"        let probe_original = ({original});\n"
+                    f"        let probe_mutated = ({mutated});\n"
+                    f"        {comparisons}\n"
+                )
+            elif ret in SCALAR_TYPES:
+                comparison = f"        ({original})\n        ==\n        ({mutated})\n"
+            else:
+                comparison = None
+            if comparison is not None:
+                probe = (
+                    f"atom mutant_equivalence_probe({params}) -> bool\n"
+                    f"    requires: {req.group(1)};\n"
+                    f"    ensures: result == true;\n"
+                    f"    body: {{\n"
+                    + comparison
+                    + f"    }}\n"
+                )
     return (prelude + probe) if probe else None
 
 

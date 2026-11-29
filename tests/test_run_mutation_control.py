@@ -474,3 +474,90 @@ def test_probe_text_shape_and_requires_carryover():
 
 def test_probe_text_none_when_no_requires():
     assert mc.probe_text("atom f(x: i64) -> i64\n    ensures: result == x;\n", "body: { x }", {"op": "arithmetic", "at": 0, "from": "+", "to": "-"}) is None
+
+
+def struct_case():
+    for c in CASES:
+        head, body = mc.split_fixed(c)
+        sig = mc.ATOM_SIG_RE.search(head)
+        if sig and mc.struct_scalar_fields(head, sig.group(3)) and mc.mutants(body):
+            return c
+    raise AssertionError("no struct-returning benchmark case found")
+
+
+def scalar_case():
+    for c in CASES:
+        head, body = mc.split_fixed(c)
+        sig = mc.ATOM_SIG_RE.search(head)
+        if sig and sig.group(3) in mc.SCALAR_TYPES and mc.mutants(body):
+            return c
+    raise AssertionError("no scalar-returning benchmark case found")
+
+
+def test_struct_probe_compares_field_wise_with_let_bindings():
+    case = struct_case()
+    head, body = mc.split_fixed(case)
+    sig = mc.ATOM_SIG_RE.search(head)
+    fields = mc.struct_scalar_fields(head, sig.group(3))
+    probe = mc.probe_text(head, body, mc.mutants(body)[0])
+    assert probe is not None
+    assert "let probe_original = (" in probe
+    assert "let probe_mutated = (" in probe
+    for field in fields:
+        assert f"probe_original.{field} == probe_mutated.{field}" in probe
+    # The bare struct equality the verifier cannot decide must not be emitted.
+    assert "probe_original == probe_mutated" not in probe
+    assert "ensures: result == true;" in probe
+
+
+def test_struct_probe_binds_original_and_mutated_bodies():
+    case = struct_case()
+    head, body = mc.split_fixed(case)
+    mt = mc.mutants(body)[0]
+    probe = mc.probe_text(head, body, mt)
+    original = mc.body_inner(body)
+    mutated = mc.body_inner(mc.apply(body, mt))
+    assert f"({original})" in probe
+    assert f"({mutated})" in probe
+    assert original != mutated
+
+
+def test_scalar_probe_keeps_inline_comparison_shape():
+    case = scalar_case()
+    head, body = mc.split_fixed(case)
+    probe = mc.probe_text(head, body, mc.mutants(body)[0])
+    assert probe is not None
+    assert "let probe_original" not in probe
+    assert "\n        ==\n" in probe
+
+
+def test_struct_scalar_fields_rejects_nested_structs_and_arrays():
+    prelude = "struct Inner {\n    x: i64,\n}\nstruct Outer {\n    inner: Inner,\n}\nstruct WithArr {\n    arr: [i64],\n}\n"
+    assert mc.struct_scalar_fields(prelude, "Outer") is None
+    assert mc.struct_scalar_fields(prelude, "WithArr") is None
+    assert mc.struct_scalar_fields(prelude, "Inner") == ["x"]
+    assert mc.struct_scalar_fields(prelude, "Missing") is None
+    assert mc.struct_scalar_fields(prelude, "i64") is None
+
+
+def test_struct_probe_none_for_undeclared_return_struct():
+    head = "atom f(x: i64) -> Mystery\n    requires: x >= 0;\n"
+    body = "body: { x + 1 }"
+    probe = mc.probe_text(head, body, {"op": "arithmetic", "at": len("body: { x "), "from": "+", "to": "-"})
+    assert probe is None
+
+
+def test_proven_struct_probe_excludes_mutant_as_equivalent(monkeypatch):
+    case = struct_case()
+    fixed = {c["ports"]["fixed"] for c in CASES}
+
+    def verify(_bin, text, _timeout):
+        outcome = "proven" if ("mutant_equivalence_probe" in text or text in fixed) else "refuted"
+        return {"outcome": outcome, "status": outcome, "diagnostics": []}
+    monkeypatch.setattr(mc.cb, "verify_text", verify)
+    r = mc.run_case(case, "mumei", 5)
+    head, body = mc.split_fixed(case)
+    probeable = [m for m in mc.mutants(body) if mc.probe_text(head, body, m)]
+    assert len(probeable) == len(mc.mutants(body))
+    assert all(m["outcome"] == "equivalent" for m in r["mutants"])
+    assert len(r["mutants"]) == len(probeable)
