@@ -2,7 +2,7 @@
   "arm": "mumei",
   "model": null,
   "prompt_hash": null,
-  "recorded_at": "2026-11-05T15:47:53+00:00",
+  "recorded_at": "2026-11-29T12:25:47+00:00",
   "verifier": {
     "version": "mumei 0.6.23",
     "commit": "663efd3ac046c725f0ef3bf4eef30786898d8712",
@@ -146,7 +146,7 @@
             {
               "atom": "reorderPoint",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -302,7 +302,7 @@
             {
               "atom": "formatSummary",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -458,7 +458,7 @@
             {
               "atom": "daily_average",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -527,7 +527,7 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "8441cc225a29077f5d63e578f36b368151d9e75eed5d04885f13e4c9ad1c631f",
+        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "buggy": {
           "outcome": "refuted",
@@ -538,17 +538,21 @@
               "code": "failed",
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
-          ]
+          ],
+          "seconds": 0.037,
+          "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
+          "seconds": 0.033,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a7467748bffb39833a1dd122cdd5523c164be7eb6cc301015f6b8808bb1007da",
-            "port_sha256": "2f79de171183cb943dd8804e31d52c38c6425affede1c0a53b6e264b80fb0cc1",
+            "sha256": "d31bb62c3817a7511ad9a1cd45f60f30aeb2e49cd97b006b7f8101aaba1dcdde",
+            "port_sha256": "0afa8a365ffb2385a9c0df9144cfaa920befdf30417257fefa21cae4ba1c2c9e",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -558,7 +562,21 @@
             "status": "lean_verified"
           }
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "subcategory",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'subcategory': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.02,
+          "budget_seconds": 120
+        }
       },
       {
         "id": "PY01-D10",
@@ -614,7 +632,7 @@
             {
               "atom": "share_of_total",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -1121,7 +1139,7 @@
             {
               "atom": "split_payment",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -1433,7 +1451,7 @@
             {
               "atom": "mean",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -1472,7 +1490,7 @@
             {
               "atom": "invert2x2",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -1667,7 +1685,7 @@
             {
               "atom": "sharePrice",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -2096,7 +2114,7 @@
             {
               "atom": "rewardPerToken",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -2408,7 +2426,7 @@
             {
               "atom": "completionPercent",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -2525,7 +2543,7 @@
             {
               "atom": "clicksPerDay",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -2642,7 +2660,7 @@
             {
               "atom": "effectiveTaxRate",
               "code": "failed",
-              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (\u30bc\u30ed\u9664\u7b97: \u88ab\u9664\u6570 = 0, \u9664\u6570 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ]
         },
@@ -2784,14 +2802,5 @@
         "vacuity": "ok"
       }
     ]
-  ],
-  "lean_dual_recheck": {
-    "schema_version": "mumei-demo.lean-dual-check-recheck/v1",
-    "recorded_at": "2026-11-26T00:13:28+00:00",
-    "counts": {
-      "lean_verified": 22,
-      "partial_translation": 49
-    },
-    "total": 71
-  }
+  ]
 }

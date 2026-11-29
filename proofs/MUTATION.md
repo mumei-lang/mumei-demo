@@ -4,20 +4,20 @@
 
 First-order mutants of the 71 fixed reference ports in the contract benchmark, each verified under the unchanged contract. A killed mutant is refuted, a surviving one is proven — potential false acceptance unless the mutant is equivalent. Invalid outcomes are separated into unsupported input/capability, residual inconclusive outcome, environment failure and budget exhaustion. Score = killed / (killed + survived).
 
-Verifier: mumei 0.6.23 at `d30f725906fa`
+Verifier: mumei 0.7.1 at `ac906095cf90`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all** | 341 | 154 | 187 | 0 | 0 | 0 | 0 | 45% |
-| python | 87 | 27 | 60 | 0 | 0 | 0 | 0 | 31% |
+| **all** | 341 | 156 | 185 | 0 | 0 | 0 | 0 | 46% |
+| python | 87 | 29 | 58 | 0 | 0 | 0 | 0 | 33% |
 | go | 60 | 26 | 34 | 0 | 0 | 0 | 0 | 43% |
 | rust | 64 | 25 | 39 | 0 | 0 | 0 | 0 | 39% |
 | typescript | 75 | 53 | 22 | 0 | 0 | 0 | 0 | 71% |
 | solidity | 55 | 23 | 32 | 0 | 0 | 0 | 0 | 42% |
-| relational mutants | 94 | 37 | 57 | 0 | 0 | 0 | 0 | 39% |
+| relational mutants | 94 | 38 | 56 | 0 | 0 | 0 | 0 | 40% |
 | logical mutants | 25 | 20 | 5 | 0 | 0 | 0 | 0 | 80% |
 | arithmetic mutants | 69 | 35 | 34 | 0 | 0 | 0 | 0 | 51% |
-| constant mutants | 153 | 62 | 91 | 0 | 0 | 0 | 0 | 40% |
+| constant mutants | 153 | 63 | 90 | 0 | 0 | 0 | 0 | 41% |
 
 Baseline fixed ports: 71 proven, 0 false positive, 0 unsupported, 0 inconclusive, 0 environment failure, 0 budget exhausted. A non-proven baseline yields no mutation score for that case, so missing coverage cannot make the control pass.
 
@@ -27,7 +27,7 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | — / 0 of 412 calls | — / 0 of 412 calls |
+| Verifier calls | 32.8s / 412 of 412 calls | 49440.0s / 412 of 412 calls |
 
 Ports with no mutable token: `GO03-D07`, `PY04-D11`, `RS03-D08`, `SOL02-D03`, `TS01-D03`, `TS02-D08`.
 
@@ -74,9 +74,6 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - constant `0` → `1` at 25 — `if top < 1 { Parsed { ok: false, value: 0 } }`
   - constant `0` → `1` at 56 — `if top < 0 { Parsed { ok: false, value: 1 } }`
   - relational `<` → `<=` at 128 — `… arsed { ok: true, value: slice_to(n_paths, if top <= n_paths { top } else { n_paths }) } }`
-- `PY01-D08` (python, `subcategory`): 2 of 3
-  - relational `>=` → `>` at 21 — `if n > 2 { parts[1] } else { label }`
-  - constant `2` → `3` at 24 — `if n >= 3 { parts[1] } else { label }`
 - `PY01-D10` (python, `parse_amount`): 1 of 3
   - constant `0` → `1` at 59 — `… if value <= 0 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: value } }`
 - `PY02-D04` (python, `parse_row`): 1 of 4

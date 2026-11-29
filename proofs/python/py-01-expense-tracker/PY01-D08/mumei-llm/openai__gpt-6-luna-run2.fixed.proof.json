@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-05T16:07:30Z",
+  "timestamp": "2026-11-29T12:12:47Z",
   "mumei_version": "0.6.23",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "subcategory",
       "z3_check_result": "unsat",
-      "content_hash": "17eeca725402b4bc8c7cff2b2f6aa7a2222af31f71eb9d9d79041e02020df686",
+      "content_hash": "0ef678a0cf85ca3ce7acd86f95ed6ca96d5dd4022b1e606019eb229bde17fadb",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,25 +17,25 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "76f5ad63b19e39fa9c268382c737175585619ae71b6c41539197097dfd8f0104",
+        "traceability_hash": "c57b58508f6f75ec97881a54b2b012a364bdcc169c4dd629815f20f1dc750f99",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "42af79a52274697d9db1aedf3255354aadbb31e87a4319a3903b757fb93eb975",
+      "proof_hash": "d45362a7fc64646de052ca49c423fcdd88f4cac95ad8373f371500949cdbf09e",
       "dependencies": [
         "len"
       ],
       "dependency_hashes": {},
       "effects": [],
       "requires": "len(parts) == n && n >= 1 && parts[0] == label",
-      "ensures": "n == 1 => result == label",
+      "ensures": "(n == 1 => result == label) &&(n >= 2 => result == parts[1])",
       "forall_constraints": [],
-      "body_expr": "{ if n > 1 { parts[1] } else { label } }",
-      "body_summary": "{ if n > 1 { parts[1] } else { label } }",
+      "body_expr": "{ if n == 1 { label } else { parts[1] } }",
+      "body_summary": "{ if n == 1 { label } else { parts[1] } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -79,7 +79,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(len(parts) == n && n >= 1 && parts[0] == label) -> (n == 1 => result == label)",
+        "theorem_goal": "(len(parts) == n && n >= 1 && parts[0] == label) -> ((n == 1 => result == label) &&(n >= 2 => result == parts[1]))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -97,16 +97,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "c56ddb7464e62b11d535eefa3a895553000d8868da75b266c730a630b0993fc6",
+        "cache_key": "441e0bf6ee60aa6f65a5406e98d44f8dcbe50c21abe3219d3b905d67cf9b011e",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-05T16:07:30Z"
+        "process_end_time": "2026-11-29T12:12:47Z"
       }
     }
   ],
-  "certificate_hash": "1ea700fdce919984627e414eb824d9a20fa50bc7c5e124e13f55ed25bf2799e2",
+  "certificate_hash": "3eb144959d7bd289eefcdc61ae9714443c2a49bfb7b58ec7a027e617c3af3d1d",
   "all_verified": true
 }

@@ -2,7 +2,7 @@
   "arm": "llm",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "25086e50e3857bea",
-  "recorded_at": "2026-11-03T12:27:10+00:00",
+  "recorded_at": "2026-11-29T12:12:38+00:00",
   "runs": [
     [
       {
@@ -544,38 +544,38 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "8441cc225a29077f5d63e578f36b368151d9e75eed5d04885f13e4c9ad1c631f",
+        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "parts=[0], n=1, label=0",
-            "reason": "With a label having no ':', `label.split(':')[1]` raises `IndexError` instead of returning the label. This violates the required result when `n == 1`."
+            "witness": "label=\"food\" (parts=[\"food\"], n=1)",
+            "reason": "With no colon, label.split(\":\") has only one part, so indexing [1] raises IndexError instead of returning the label unchanged."
           },
           "usage": {
-            "prompt_tokens": 502,
-            "completion_tokens": 173,
-            "cost_usd": 0.0001367,
-            "seconds": 2.16,
-            "attempts": 1
+            "prompt_tokens": 516,
+            "completion_tokens": 172,
+            "cost_usd": null,
+            "seconds": 2.03,
+            "attempts": 3
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "`partition(\":\")` splits at the first colon and returns everything after it; when there is no colon, the function returns the original label. This matches the required behavior, including the `n == 1` case where the result is `label`."
+            "verdict": "violated",
+            "witness": "parts=[1,2,3], n=3, label=1 (label string \"1:2:3\")",
+            "reason": "The contract requires the result to be parts[1] (2). `partition(\":\")` returns the entire suffix after the first colon, \"2:3\", so the result does not match the contract."
           },
           "usage": {
-            "prompt_tokens": 572,
-            "completion_tokens": 345,
-            "cost_usd": 0.0002297,
-            "seconds": 3.94,
-            "attempts": 2
+            "prompt_tokens": 586,
+            "completion_tokens": 553,
+            "cost_usd": null,
+            "seconds": 5.67,
+            "attempts": 3
           }
         }
       },
@@ -3457,38 +3457,38 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "8441cc225a29077f5d63e578f36b368151d9e75eed5d04885f13e4c9ad1c631f",
+        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "parts=[0], n=1, label=0",
-            "reason": "With a label containing no ':', `label.split(':')` has one element, so indexing `[1]` raises `IndexError` instead of returning the label unchanged."
+            "witness": "label=\"food\" (parts=[0], n=1)",
+            "reason": "With no colon, `label.split(\":\")` has only one element, so indexing `[1]` raises `IndexError` instead of returning the label unchanged."
           },
           "usage": {
-            "prompt_tokens": 502,
-            "completion_tokens": 163,
-            "cost_usd": 0.0001317,
-            "seconds": 2.29,
-            "attempts": 1
+            "prompt_tokens": 516,
+            "completion_tokens": 156,
+            "cost_usd": null,
+            "seconds": 2.35,
+            "attempts": 3
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "`partition(\":\")` returns the text after the first colon when one is present, and otherwise `subcategory` returns the original label. Thus, when `n == 1`, the label has no colon and the result equals `label`, as required."
+            "verdict": "violated",
+            "witness": "label=\"food:groceries:bulk\" (parts=[\"food\",\"groceries\",\"bulk\"], n=3)",
+            "reason": "The contract expects parts[1], \"groceries\", but partition returns the entire suffix, \"groceries:bulk\". Thus the result differs when the label has more than one colon."
           },
           "usage": {
-            "prompt_tokens": 572,
-            "completion_tokens": 204,
-            "cost_usd": 0.0001592,
-            "seconds": 2.54,
-            "attempts": 1
+            "prompt_tokens": 586,
+            "completion_tokens": 1975,
+            "cost_usd": null,
+            "seconds": 14.37,
+            "attempts": 3
           }
         }
       },
@@ -6370,38 +6370,38 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "8441cc225a29077f5d63e578f36b368151d9e75eed5d04885f13e4c9ad1c631f",
+        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "label='food', parts=['food'], n=1",
-            "reason": "With no colon, `label.split(':')[1]` raises `IndexError` instead of returning the unchanged label. This input satisfies the contract assumptions, including `n == 1` and `parts[0] == label`."
+            "witness": "parts=[0], n=1, label=0",
+            "reason": "With a label containing no colon, `label.split(\":\")` has only one part, so indexing `[1]` raises `IndexError` instead of returning the label unchanged."
           },
           "usage": {
-            "prompt_tokens": 502,
-            "completion_tokens": 217,
-            "cost_usd": 0.0001587,
-            "seconds": 3.21,
-            "attempts": 1
+            "prompt_tokens": 516,
+            "completion_tokens": 153,
+            "cost_usd": null,
+            "seconds": 1.75,
+            "attempts": 3
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "`partition(\":\")` returns the suffix after the first colon when one exists, and otherwise `subcategory` returns the original label. In the `n == 1` case, it returns `label`, as the contract requires."
+            "verdict": "violated",
+            "witness": "label=\"a:b:c\" (parts=[a,b,c], n=3)",
+            "reason": "The function returns everything after the first colon, so it returns \"b:c\". The contract requires parts[1], which is \"b\"."
           },
           "usage": {
-            "prompt_tokens": 572,
-            "completion_tokens": 318,
-            "cost_usd": 0.0002162,
+            "prompt_tokens": 586,
+            "completion_tokens": 400,
+            "cost_usd": null,
             "seconds": 3.44,
-            "attempts": 1
+            "attempts": 3
           }
         }
       },

@@ -2,7 +2,7 @@
   "arm": "llm-contract",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "109d8cebd20439df",
-  "recorded_at": "2026-11-05T16:35:44+00:00",
+  "recorded_at": "2026-11-29T12:13:04+00:00",
   "verifier": {
     "version": "mumei 0.6.23",
     "commit": "663efd3ac046c725f0ef3bf4eef30786898d8712",
@@ -503,18 +503,18 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "8441cc225a29077f5d63e578f36b368151d9e75eed5d04885f13e4c9ad1c631f",
+        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
           "prompt_tokens": 341,
-          "completion_tokens": 266,
-          "cost_usd": 0.0001671,
-          "seconds": 5.4,
-          "attempts": 1
+          "completion_tokens": 343,
+          "cost_usd": null,
+          "seconds": 3.18,
+          "attempts": 3
         },
         "contract": {
           "requires": "n >= 1 && len(parts) == n && label == parts[0]",
-          "ensures": "(n > 1 => result == parts[1]) && (n == 1 => result == label)"
+          "ensures": "(n >= 2 => result == parts[1]) && (n == 1 => result == label)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -525,14 +525,33 @@
               "code": "failed",
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
-          ]
+          ],
+          "seconds": 0.084,
+          "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
-          "diagnostics": []
+          "diagnostics": [],
+          "seconds": 0.086,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "subcategory",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'subcategory': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.04,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": []
       },
       {
         "id": "PY01-D10",
@@ -3174,18 +3193,18 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "8441cc225a29077f5d63e578f36b368151d9e75eed5d04885f13e4c9ad1c631f",
+        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
           "prompt_tokens": 341,
-          "completion_tokens": 421,
-          "cost_usd": 0.0002446,
-          "seconds": 4.99,
-          "attempts": 1
+          "completion_tokens": 250,
+          "cost_usd": null,
+          "seconds": 3.18,
+          "attempts": 3
         },
         "contract": {
-          "requires": "n >= 1 && n == len(parts) && label == parts[0]",
-          "ensures": "(n >= 2 => result == parts[1]) && (n == 1 => result == label)"
+          "requires": "(n >= 1) && (len(parts) == n) && (label == parts[0])",
+          "ensures": "(n > 1 => result == parts[1]) && (n == 1 => result == label)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3196,14 +3215,33 @@
               "code": "failed",
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
-          ]
+          ],
+          "seconds": 0.056,
+          "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
-          "diagnostics": []
+          "diagnostics": [],
+          "seconds": 0.036,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "subcategory",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'subcategory': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.042,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": []
       },
       {
         "id": "PY01-D10",
@@ -5863,18 +5901,18 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "8441cc225a29077f5d63e578f36b368151d9e75eed5d04885f13e4c9ad1c631f",
+        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
           "prompt_tokens": 341,
-          "completion_tokens": 550,
-          "cost_usd": 0.0003091,
-          "seconds": 7.15,
-          "attempts": 1
+          "completion_tokens": 487,
+          "cost_usd": null,
+          "seconds": 4.03,
+          "attempts": 3
         },
         "contract": {
-          "requires": "n == len(parts) && n >= 1 && label == parts[0]",
-          "ensures": "(n > 1 => result == parts[1]) && (n == 1 => result == label)"
+          "requires": "(n >= 1) && (len(parts) == n) && (label == parts[0])",
+          "ensures": "((n == 1) => (result == label)) && ((n > 1) => (result == parts[1]) )"
         },
         "buggy": {
           "outcome": "refuted",
@@ -5885,14 +5923,33 @@
               "code": "failed",
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
-          ]
+          ],
+          "seconds": 0.081,
+          "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
-          "diagnostics": []
+          "diagnostics": [],
+          "seconds": 0.082,
+          "budget_seconds": 120
         },
-        "vacuity": "ok"
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "subcategory",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'subcategory': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.044,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": []
       },
       {
         "id": "PY01-D10",
