@@ -56,7 +56,12 @@ def test_helper_inventory_classifies_recorded_helper_atoms() -> None:
     inventory = coverage_report.helper_definitions()
     pairs = [entry for entries in inventory.values() for entry in entries]
 
-    assert len(inventory) == 12
-    assert len(pairs) == 12
-    assert {entry["shape"] for entry in pairs} == {"pure_nonrecursive_inlineable"}
-    assert all(entry["body_available"] and entry["inline_eligible"] for entry in pairs)
+    assert len(inventory) == 13
+    assert len(pairs) == 13
+    assert {entry["shape"] for entry in pairs} == {
+        "pure_nonrecursive_inlineable", "pure_nonrecursive_not_inlineable",
+    }
+    assert all(entry["body_available"] for entry in pairs)
+    assert [(entry["case"], entry["helper"]) for entry in pairs if not entry["inline_eligible"]] == [
+        ("PY01-D08", "split_second"),
+    ]

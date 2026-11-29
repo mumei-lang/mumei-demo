@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-05T16:06:53Z",
-  "mumei_version": "0.6.23",
+  "timestamp": "2026-11-29T20:40:31Z",
+  "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,9 +25,11 @@
         "ensures_implication_checks": 0,
         "diagnostics": []
       },
-      "proof_hash": "f3c8a335961d07080c9cfbb34755b17a644dea592061f1e041b947f673dbbb95",
+      "proof_hash": "6094c2235f15b4ed50790003806f7c71766f40c8294347059e3b3e3d486e2186",
       "dependencies": [],
-      "dependency_hashes": {},
+      "dependency_hashes": {
+        "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
+      },
       "effects": [],
       "requires": "0 <= end && end <= n",
       "ensures": "result == end",
@@ -93,13 +95,13 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-05T16:06:53Z"
+        "process_end_time": "2026-11-29T20:40:31Z"
       }
     },
     {
       "name": "reportHandler",
       "z3_check_result": "unsat",
-      "content_hash": "d77519a525385ce8634fa2de0a374f3433d4e706d0fa05561f175d261d7f5799",
+      "content_hash": "0fb186403778c279083fe920a1e3b2b4d8cca5e2f48061b30dde919f7eb6c0b0",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -108,25 +110,25 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "96b625282d79ebe35ae077984561589018f52238b3dd0553442a841741d7fc47",
+        "traceability_hash": "e83f78c5bc7b45271be7d388e1dcedc7dc100f4284002d904f08952d806614b5",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "f4a23deadda36c789ea577542de024bad8f51aefcd024881cb61c58a7040032e",
+      "proof_hash": "8ad9cd0fe7e71c01b840055a6e544a886d5defba13fa962bd94873404d8ed9b9",
       "dependencies": [
         "slice_to"
       ],
       "dependency_hashes": {
         "atom:slice_to": "a15263b0042be7683a01b5dfc64f2c7affe2cf7a51b46319b7d3ae11118be514",
-        "struct:Parsed": "ffa9ae0fb4242dd7bb12d4c4b06a4cfa5daa999929a01520f04a091934983712"
+        "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "n >= 0",
-      "ensures": "result.ok =>(result.value >= 0 && result.value <= n)",
+      "ensures": "(result.ok =>(result.value >= 0 && result.value <= n)) &&((has_limit && limit > n) =>(result.ok && result.value == n))",
       "forall_constraints": [],
       "body_expr": "{ if has_limit { if limit < 0 { Parsed { ok: false, value: 0 } } else { if limit > n { let end = slice_to(n, n); Parsed { ok: true, value: end } } else { let end = slice_to(n, limit); Parsed { ok: true, value: end } } } } else { let end = slice_to(n, n); Parsed { ok: true, value: end } } }",
       "body_summary": "{ if has_limit { if limit < 0 { Parsed { ok: false, value: 0 } } else { if limit > n { let end = slice_to(n, n); Parsed { ok: true, value: end } } else { let end = slice_to(n, limit); Parsed { ok: true, value: end } } } } else { let end = slice_to(n, n); Parsed { ok: true, value: end } } }",
@@ -173,7 +175,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(n >= 0) -> (result.ok =>(result.value >= 0 && result.value <= n))",
+        "theorem_goal": "(n >= 0) -> ((result.ok =>(result.value >= 0 && result.value <= n)) &&((has_limit && limit > n) =>(result.ok && result.value == n)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 11,
@@ -191,16 +193,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "2141255b3cd2111cdb7125945e2d47ab07515ea508be36edbd862bf86cf51f4c",
+        "cache_key": "8e9642f81479df8103379835620ac10d7280ca197323535f1a175984467f15e7",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-05T16:06:53Z"
+        "process_end_time": "2026-11-29T20:40:31Z"
       }
     }
   ],
-  "certificate_hash": "ab858dec34f88e57b0c7ca92a0520d32e4e75c2089e58a41d33f1959b9837831",
+  "certificate_hash": "72803c6b12833abe479f570a6a4014028a01af5ae21289543ed56a1e868465c6",
   "all_verified": true
 }

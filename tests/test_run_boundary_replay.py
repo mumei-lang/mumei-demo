@@ -18,9 +18,6 @@ br = importlib.util.module_from_spec(spec)
 sys.modules["run_boundary_replay"] = br
 spec.loader.exec_module(br)
 
-N_GE_2 = "(n == 1 => result == label) && (n >= 2 => result == parts[1])"
-
-
 @pytest.fixture(scope="module")
 def cases():
     loaded, errors = br.rb.load_cases()
@@ -44,20 +41,17 @@ def committed():
 
 
 def test_synthetic_text_pins_inputs_and_replaces_the_body(d08):
-    values = {"parts": [1, 2], "n": 2, "label": 1}
+    values = {"label": "p1:p2"}
     free = br.build_free_result_text(d08, values)
-    constant = br.build_constant_result_text(d08, values, 2)
+    constant = br.build_constant_result_text(d08, values, "p2")
 
-    assert "atom subcategory(parts: [i64], n: i64, label: i64, native_result: i64)" in free
-    assert "requires: (len(parts) == n && n >= 1" in free
-    assert "len(parts) == 2" in free
-    assert "parts[0] == 1" in free and "parts[1] == 2" in free
-    assert "n == 2" in free and "label == 1" in free
-    assert "ensures: (n == 1 => result == label) && (n == 2 => result == parts[1]);" in free
+    assert "atom subcategory(label: Str, native_result: Str)" in free
+    assert 'requires: (true) && label == "p1:p2";' in free
+    assert 'ensures: (index_of(label, ":") < 0 => result == label)' in free
     assert "body: {\n        native_result\n    }" in free
     assert "native_result" not in constant
-    assert "atom subcategory(parts: [i64], n: i64, label: i64)" in constant
-    assert "body: {\n        2\n    }" in constant
+    assert "atom subcategory(label: Str)" in constant
+    assert 'body: {\n        "p2"\n    }' in constant
 
 
 @pytest.mark.parametrize(
@@ -80,12 +74,12 @@ def test_classifies_all_boundary_row_kinds(free, model, constant, expected):
     assert br.classify_row(row) == expected
 
 
-def test_candidate_n_ge_2_is_unrepresentable_at_n3(monkeypatch, d08, boundary, tmp_path):
+def test_candidate_that_truncates_a_second_colon_contradicts_n3(monkeypatch, boundary, tmp_path):
     entry = copy.deepcopy(boundary[0])
     entry["inputs"] = [next(item for item in entry["inputs"] if item["name"] == "n3")]
     monkeypatch.setattr(br.rb, "fixed_tree", lambda *args, **kwargs: tmp_path)
     monkeypatch.setattr(br, "run_native_model", lambda *args, **kwargs: {
-        "model_result": None,
+        "model_result": "p2:p3",
         "observed": "subcategory('p1:p2:p3') -> 'p2:p3'",
     })
     seen = []
@@ -95,35 +89,37 @@ def test_candidate_n_ge_2_is_unrepresentable_at_n3(monkeypatch, d08, boundary, t
         return {"outcome": "refuted", "status": "failed"}
 
     monkeypatch.setattr(br.rb, "verify_text", verify)
-    rows = br.run_boundaries([entry], "mumei", 10, N_GE_2)
+    rows = br.run_boundaries([entry], "mumei", 10, 'result == "p2"')
 
     assert len(rows) == 1
-    assert rows[0]["classification"] == "unrepresentable"
-    assert rows[0]["native"]["model_result"] is None
-    assert len(seen) == 1 and N_GE_2 in seen[0]
-    assert "native_result: i64" in seen[0]
+    assert rows[0]["classification"] == "contradicts"
+    assert rows[0]["native"]["model_result"] == "p2:p3"
+    assert len(seen) == 2 and 'result == "p2"' in seen[0]
+    assert "native_result: Str" in seen[0]
 
 
-def test_adopted_n_eq_2_clause_is_unconstrained_at_n3(monkeypatch, boundary, tmp_path):
+def test_adopted_first_colon_contract_admits_n3_native_result(monkeypatch, boundary, tmp_path):
     entry = copy.deepcopy(boundary[0])
     entry["inputs"] = [next(item for item in entry["inputs"] if item["name"] == "n3")]
     monkeypatch.setattr(br.rb, "fixed_tree", lambda *args, **kwargs: tmp_path)
     monkeypatch.setattr(br, "run_native_model", lambda *args, **kwargs: {
-        "model_result": None,
+        "model_result": "p2:p3",
         "observed": "subcategory('p1:p2:p3') -> 'p2:p3'",
     })
     seen = []
 
     def verify(_mumei_bin, text, _timeout):
         seen.append(text)
-        return {"outcome": "proven", "status": "success"}
+        return {"outcome": "refuted" if "native_result: Str" in text else "proven",
+                "status": "failed" if "native_result: Str" in text else "success"}
 
     monkeypatch.setattr(br.rb, "verify_text", verify)
     rows = br.run_boundaries([entry], "mumei", 10)
 
-    assert rows[0]["classification"] == "unconstrained"
-    assert rows[0]["ensures"] == "(n == 1 => result == label) && (n == 2 => result == parts[1])"
-    assert len(seen) == 1
+    assert rows[0]["classification"] == "admits"
+    assert rows[0]["ensures"] == br.rb.header_ensures(entry["case"]["header"])
+    assert rows[0]["constant_result"]["outcome"] == "proven"
+    assert len(seen) == 2
 
 
 def test_check_detects_stale_case_hash(committed, boundary):
@@ -159,26 +155,28 @@ def test_check_rejects_failing_rows(committed, boundary):
     assert any("failing boundary classification" in problem for problem in problems)
 
 
-def test_recorded_d08_rows_admit_n1_n2_and_leave_n3_unconstrained(committed):
+def test_recorded_d08_rows_admit_all_boundaries(committed):
     rows = {row["input"]: row["classification"] for row in committed["rows"] if row["case"] == "PY01-D08"}
-    assert rows == {"n1": "admits", "n2": "admits", "n3": "unconstrained"}
+    assert rows == {"n1": "admits", "n2": "admits", "n3": "admits", "empty_suffix": "admits"}
 
 
 def test_committed_rows_include_current_boundary_cases(committed):
+    case_ids = ("RS01-D02", "TS01-D07", "GO01-D07", "SOL02-D11", "PY01-D08", "PY02-D05")
     rows = {case: {row["input"]: row["classification"] for row in committed["rows"] if row["case"] == case}
-            for case in ("RS01-D02", "TS01-D07", "GO01-D07", "SOL02-D11")}
+            for case in case_ids}
     assert {case: len(values) for case, values in rows.items()} == {
-        "RS01-D02": 4, "TS01-D07": 5, "GO01-D07": 5, "SOL02-D11": 3,
+        "RS01-D02": 4, "TS01-D07": 5, "GO01-D07": 5, "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3,
     }
     assert all(kind in br.PASS_KINDS for values in rows.values() for kind in values.values())
 
 
-def test_python_driver_on_fixed_tree_reports_n3_null_and_n2_two(d08):
+def test_python_driver_on_fixed_tree_reports_native_string_results(d08):
     tree = br.rb.fixed_tree(
         br.rb.SPECIMENS_ROOT / d08["language"] / d08["specimen"], {})
     requests = [
-        {"case": "PY01-D08", "values": {"parts": [1, 2, 3], "n": 3, "label": 1}},
-        {"case": "PY01-D08", "values": {"parts": [1, 2], "n": 2, "label": 1}},
+        {"case": "PY01-D08", "values": {"label": "p1:p2:p3"}},
+        {"case": "PY01-D08", "values": {"label": "p1:p2"}},
+        {"case": "PY01-D08", "values": {"label": "p1:"}},
     ]
     proc = subprocess.run(
         [sys.executable, str(br.DRIVER_DIR / "python.py"), str(tree)],
@@ -189,9 +187,27 @@ def test_python_driver_on_fixed_tree_reports_n3_null_and_n2_two(d08):
         check=True,
     )
     rows = [json.loads(line) for line in proc.stdout.splitlines()]
-    assert [row["model_result"] for row in rows] == [None, 2]
+    assert [row["model_result"] for row in rows] == ["p2:p3", "p2", ""]
     assert "p2:p3" in rows[0]["observed"]
     assert "-> 'p2'" in rows[1]["observed"]
+
+
+def test_python_boundary_driver_on_fixed_tree_reports_exact_overtime(cases):
+    case = next(case for case in cases if case["id"] == "PY02-D05")
+    tree = br.rb.fixed_tree(
+        br.rb.SPECIMENS_ROOT / case["language"] / case["specimen"], {})
+    request = {"case": "PY02-D05", "values": {"daily": [5, 1, 7], "n": 3, "threshold": 3}}
+    proc = subprocess.run(
+        [sys.executable, str(br.DRIVER_DIR / "python.py"), str(tree)],
+        input=json.dumps(request) + "\n",
+        text=True,
+        capture_output=True,
+        cwd=tree,
+        check=True,
+    )
+    row = json.loads(proc.stdout)
+    assert row["model_result"] == 6
+    assert "overtime_minutes" in row["observed"]
 
 
 def test_struct_result_synthetic_text_and_model_validation(cases):

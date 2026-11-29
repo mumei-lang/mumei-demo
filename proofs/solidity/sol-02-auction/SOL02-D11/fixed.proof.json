@@ -1,14 +1,14 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-05T15:37:57Z",
-  "mumei_version": "0.6.23",
+  "timestamp": "2026-11-29T20:38:39Z",
+  "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
     {
       "name": "bid",
       "z3_check_result": "unsat",
-      "content_hash": "623c7d4b6dd72af80108cfa7ea37eb6ff642bcf99f190f71eea82f29b40c5767",
+      "content_hash": "143054e86a92ca50e330d768cfdf279a8b56cb17d8edba5ca714689885ff866a",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "3735dfeeb1f534b5bdb19797b856b12d55f60e281db23412e52dfa53175a4a17",
+        "traceability_hash": "e6ad49621f9cd6ffba4781951082b70d44bb14e32e7977c857ac95dc678f837f",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "3c24e61aae763d0c38b7d80cc31a7261e4bea277e1a045d41e73e10342fadc53",
+      "proof_hash": "503cf45e6a0d5b1530012af62857f5674d6020aeaaac1c978283e08fdf14aee5",
       "dependencies": [],
       "dependency_hashes": {
-        "struct:Outbid": "fb0a611ec17bc294e6989d4a35f6bc115afb65fe2dd152f118dfc2112787d831"
+        "struct:Outbid": "3c02404aa86ad5b65a0ca546e50057fb7bc01af87dddd91b7b173a4828b2a232"
       },
       "effects": [],
       "requires": "prev_bid_of >= 0 && prev_pending >= 0 && new_bid > 0",
-      "ensures": "(has_previous && same_bidder == false) => result.bid_of == 0",
+      "ensures": "((has_previous && same_bidder == false) => result.bid_of == 0) &&((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)",
       "forall_constraints": [],
       "body_expr": "{ if has_previous { if same_bidder { Outbid { bid_of: new_bid, pending: prev_pending + prev_bid_of } } else { Outbid { bid_of: 0, pending: prev_pending + prev_bid_of } } } else { Outbid { bid_of: prev_bid_of, pending: prev_pending } } }",
       "body_summary": "{ if has_previous { if same_bidder { Outbid { bid_of: new_bid, pending: prev_pending + prev_bid_of } } else { Outbid { bid_of: 0, pending: prev_pending + prev_bid_of } } } else { Outbid { bid_of: prev_bid_of, pending: prev_pending } } }",
@@ -95,7 +95,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(prev_bid_of >= 0 && prev_pending >= 0 && new_bid > 0) -> ((has_previous && same_bidder == false) => result.bid_of == 0)",
+        "theorem_goal": "(prev_bid_of >= 0 && prev_pending >= 0 && new_bid > 0) -> (((has_previous && same_bidder == false) => result.bid_of == 0) &&((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -113,16 +113,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "9f961be7d0f622994248485b0162aeb164966e2d8f411df0244eb64b336dca8f",
+        "cache_key": "6cb0f58db7956f960171e95f1b5770d1c98ca32f3d6f0b8a5348d2fb07d8abfe",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-05T15:37:57Z"
+        "process_end_time": "2026-11-29T20:38:39Z"
       }
     }
   ],
-  "certificate_hash": "767995e00861eb677fc9d71b964a651f38d55a3dea7763ae3a8f47597a300f49",
+  "certificate_hash": "0c10e7526788dd823ea59b6a82e923bd0e9c4138f95a6ca613dc72ddb46a83ca",
   "all_verified": true
 }

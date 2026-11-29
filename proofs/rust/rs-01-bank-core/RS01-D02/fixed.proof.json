@@ -1,14 +1,14 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-05T15:37:51Z",
-  "mumei_version": "0.6.23",
+  "timestamp": "2026-11-29T20:37:45Z",
+  "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
     {
       "name": "remaining_daily_allowance",
       "z3_check_result": "unsat",
-      "content_hash": "000abf11d7dcbeb9e96e7334c74afd315faa4ec2e9e9496c8e756c5d2f8f3dd5",
+      "content_hash": "4f1e46e4754f088b0ec044ad81f4d30c9fcf73c4322c3f524bcf9b19a404ccf0",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "b62d371963c8a158d6bc51d6ab9f91aa73b49c9e1d5328062b83f8824fdd0f0b",
+        "traceability_hash": "88f16d4b10a567ea65dfeba6ad8fbe7feec599b2d4649ffb5904f1911ae1602d",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 2,
+        "checked_ensures": 3,
         "checked_refinements": 0,
-        "ensures_implication_checks": 2,
+        "ensures_implication_checks": 6,
         "diagnostics": []
       },
-      "proof_hash": "fb5d0fa41a629e83dc985196c5b31a1c24aa8bb3658783cbee8b7a987bfd519f",
+      "proof_hash": "dd5787019ab44fbca8effe0aeb7be1de41150fc498a34c8a1bd7367b142620f8",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "limit_cents >= 0 && spent_cents >= 0",
-      "ensures": "result >= 0 &&(spent_cents <= limit_cents => result == limit_cents - spent_cents)",
+      "ensures": "result >= 0 &&(spent_cents <= limit_cents => result == limit_cents - spent_cents) &&(spent_cents > limit_cents => result == 0)",
       "forall_constraints": [],
       "body_expr": "{ if spent_cents > limit_cents { 0 } else { limit_cents - spent_cents } }",
       "body_summary": "{ if spent_cents > limit_cents { 0 } else { limit_cents - spent_cents } }",
@@ -69,7 +69,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(limit_cents >= 0 && spent_cents >= 0) -> (result >= 0 &&(spent_cents <= limit_cents => result == limit_cents - spent_cents))",
+        "theorem_goal": "(limit_cents >= 0 && spent_cents >= 0) -> (result >= 0 &&(spent_cents <= limit_cents => result == limit_cents - spent_cents) &&(spent_cents > limit_cents => result == 0))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -87,16 +87,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "1837cb94aec67b96f226a1c6c1c4c4fce24dc630dc136e533f6dfec399c10824",
+        "cache_key": "2c69808b6d3200b759e219b5c2029b12ec935563bfa8f1e401502d7c6c5b7214",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-05T15:37:51Z"
+        "process_end_time": "2026-11-29T20:37:45Z"
       }
     }
   ],
-  "certificate_hash": "61605c5a1bc9e07faed4b5310f507ccd5800377c87deb98314892558a2665fa6",
+  "certificate_hash": "6b733c1ed90b54fd566b5c9be412eede1fc3d1c0c5776d6a8e5d505af25574b9",
   "all_verified": true
 }

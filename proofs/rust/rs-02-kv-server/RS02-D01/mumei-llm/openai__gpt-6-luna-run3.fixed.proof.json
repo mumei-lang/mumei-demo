@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-05T16:19:16Z",
-  "mumei_version": "0.6.23",
+  "timestamp": "2026-11-29T20:41:05Z",
+  "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,9 +25,11 @@
         "ensures_implication_checks": 0,
         "diagnostics": []
       },
-      "proof_hash": "093e960f5ed6f27893fed282e36a55546a428b31cf50fd80bb48d0a2086bf2cf",
+      "proof_hash": "daf2b08acb8888c2095651a5289217eba859f24eaf88a4382bb734f0c07637b3",
       "dependencies": [],
-      "dependency_hashes": {},
+      "dependency_hashes": {
+        "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
+      },
       "effects": [],
       "requires": "0 <= i && i < n",
       "ensures": "result == i",
@@ -93,7 +95,7 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-05T16:19:16Z"
+        "process_end_time": "2026-11-29T20:41:05Z"
       }
     },
     {
@@ -116,13 +118,13 @@
         "ensures_implication_checks": 0,
         "diagnostics": []
       },
-      "proof_hash": "53d8ca7bcc273dcfced2b53a006da6276a694bb1244f141a6c2eab4d07e26722",
+      "proof_hash": "5a81eba21bd6ca26b463d97325dce630011a266af11abaee0aa7ba4f2ada5c26",
       "dependencies": [
         "pick"
       ],
       "dependency_hashes": {
         "atom:pick": "0b36b854564d3fb400322162332d6bca2b3194caeaead25a76a45f76812efe2a",
-        "struct:Parsed": "ffa9ae0fb4242dd7bb12d4c4b06a4cfa5daa999929a01520f04a091934983712"
+        "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "words >= 0",
@@ -181,10 +183,10 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-05T16:19:16Z"
+        "process_end_time": "2026-11-29T20:41:05Z"
       }
     }
   ],
-  "certificate_hash": "a0095659bfc991e457c75d70f6b2310df3d22d1653605dfed270e8d03796e5ba",
+  "certificate_hash": "7ef64626a8f66f7ee36661e828e04d973fdff5cd47180d30ef455fef162a6c8b",
   "all_verified": true
 }

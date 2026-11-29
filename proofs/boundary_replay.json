@@ -1,29 +1,32 @@
 {
   "schema": "mumei-demo.native-boundary-replay/v1",
-  "recorded_at": "2026-11-29T16:54:26Z",
+  "recorded_at": "2026-11-29T20:42:58Z",
   "verifier": {
     "version": "mumei 0.7.1",
-    "commit": "ac906095cf90a8d6859505c8eaf1fa2f384b3eea",
+    "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
     "dirty": false
   },
   "case_hashes": {
-    "GO01-D07": "404213e5bf4117458c5b9110238a3b63a47dd29c11df627066a18efeb97c6354",
-    "PY01-D08": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
-    "RS01-D02": "8ab450be963de8796470b6a2a46f83e6b6ef6c34346e50280c7d106bf9497306",
-    "SOL02-D11": "85c1f095827183a13ffa2c271aa09c56c1cc3609f8a4b5aa6ed120f3ce00068e",
-    "TS01-D07": "ea224253a77c1d307b8781be3c24ebd8635c7becdafd8448e544b5e38b9e8e4f"
+    "GO01-D07": "478a399288448147b60b64d5ad9fe19e563b9e227b28149fb24d9c073be1e63f",
+    "PY01-D08": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
+    "PY02-D05": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
+    "RS01-D02": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
+    "SOL02-D11": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
+    "TS01-D07": "080413b0384ba70ea0c8544a50cf1d1319a15132f27f8079b16a978b897006a2"
   },
   "boundary_hashes": {
     "proofs/go/go-01-inventory-api/GO01-D07/boundary.json": "2fd1ebe3fc61dfcaed6871505c2d09365d12c92d5e2b108bc91ba0f3519f8423",
-    "proofs/python/py-01-expense-tracker/PY01-D08/boundary.json": "b07597ac33bd8c54f0175a89929d2c46a590392a7180d3cc66fae2995110fb01",
+    "proofs/python/py-01-expense-tracker/PY01-D08/boundary.json": "c59e05eb049a3ef8ea1c003d7fddba92795409836387a45cb43366f66974d65b",
+    "proofs/python/py-02-report-cli/PY02-D05/boundary.json": "bd6667bcc7497c48b2eaa77322cd153f38925d3a73cd906955e7473f087e42e2",
     "proofs/rust/rs-01-bank-core/RS01-D02/boundary.json": "c67e67651f261a8caa36230c3476f38cfe0afb619c190f29044105eb0c049673",
     "proofs/solidity/sol-02-auction/SOL02-D11/boundary.json": "20bcc5a5b9437def5d8ce1ac97856eeefb71032bcbc255458349e892cfe4ba00",
     "proofs/typescript/ts-01-task-board/TS01-D07/boundary.json": "6240f7e0b48f5e5cdd18126c64c48abb356411909a901b90ddb3af2a6fb38909"
   },
-  "drivers_hash": "13e9167a71855f73aa6ca6e93a5ed0d3903f1aab5bbe15a5b33034eee528cdff",
+  "drivers_hash": "d5d2c6001924afb13f4e94b9d8b187b35bd793267eb87c3b93cac422471d71d8",
   "specimen_hashes": {
     "go/go-01-inventory-api": "a8d85733bc0c55eaeb21c1758cd638df42831b94e34c338ed4886558434cba02",
     "python/py-01-expense-tracker": "318a8ca1a5b2623f36a5576f325431241dc4191ff5954b889242551df33d0970",
+    "python/py-02-report-cli": "d768da3bd64d9624a535129a796de4acd9c7c8106be829a30ac3b6ae03266500",
     "rust/rs-01-bank-core": "dd9520db0a56cb88cae1c05ff6516215a1a56aa08818a4c9829bc04e2c47f21a",
     "solidity/sol-02-auction": "227859df2564f048de62c9dc646ee561147cf1ec57d052c6318072547bc31326",
     "typescript/ts-01-task-board": "361fe5dfda7ae85238fd4659d0e636b665f8cfd1fa6494267206ff27c11d7ca4"
@@ -37,7 +40,7 @@
         "has_limit": false,
         "limit": 0
       },
-      "ensures": "result.ok => (result.value >= 0 && result.value <= n)",
+      "ensures": "(result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))",
       "native": {
         "model_result": {
           "ok": true,
@@ -55,14 +58,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.051,
+        "seconds": 0.052,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.045,
+        "seconds": 0.048,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -75,7 +78,7 @@
         "has_limit": true,
         "limit": 2
       },
-      "ensures": "result.ok => (result.value >= 0 && result.value <= n)",
+      "ensures": "(result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))",
       "native": {
         "model_result": {
           "ok": true,
@@ -93,14 +96,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.047,
+        "seconds": 0.052,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.044,
+        "seconds": 0.048,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -113,7 +116,7 @@
         "has_limit": true,
         "limit": 3
       },
-      "ensures": "result.ok => (result.value >= 0 && result.value <= n)",
+      "ensures": "(result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))",
       "native": {
         "model_result": {
           "ok": true,
@@ -131,14 +134,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.062,
+        "seconds": 0.05,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.045,
+        "seconds": 0.048,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -151,7 +154,7 @@
         "has_limit": true,
         "limit": 5
       },
-      "ensures": "result.ok => (result.value >= 0 && result.value <= n)",
+      "ensures": "(result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))",
       "native": {
         "model_result": {
           "ok": true,
@@ -169,7 +172,7 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.048,
+        "seconds": 0.05,
         "budget_seconds": 120
       },
       "constant_result": {
@@ -189,7 +192,7 @@
         "has_limit": true,
         "limit": -1
       },
-      "ensures": "result.ok => (result.value >= 0 && result.value <= n)",
+      "ensures": "(result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))",
       "native": {
         "model_result": {
           "ok": false,
@@ -207,14 +210,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.049,
+        "seconds": 0.05,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.046,
+        "seconds": 0.047,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -223,15 +226,11 @@
       "case": "PY01-D08",
       "input": "n1",
       "values": {
-        "parts": [
-          7
-        ],
-        "n": 1,
-        "label": 7
+        "label": "p7"
       },
-      "ensures": "(n == 1 => result == label) && (n == 2 => result == parts[1])",
+      "ensures": "(index_of(label, \":\") < 0 => result == label) && (index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1))",
       "native": {
-        "model_result": 7,
+        "model_result": "p7",
         "observed": "subcategory('p7') -> 'p7'"
       },
       "free_result": {
@@ -244,14 +243,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.034,
+        "seconds": 0.076,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.031,
+        "seconds": 0.083,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -260,16 +259,11 @@
       "case": "PY01-D08",
       "input": "n2",
       "values": {
-        "parts": [
-          1,
-          2
-        ],
-        "n": 2,
-        "label": 1
+        "label": "p1:p2"
       },
-      "ensures": "(n == 1 => result == label) && (n == 2 => result == parts[1])",
+      "ensures": "(index_of(label, \":\") < 0 => result == label) && (index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1))",
       "native": {
-        "model_result": 2,
+        "model_result": "p2",
         "observed": "subcategory('p1:p2') -> 'p2'"
       },
       "free_result": {
@@ -282,14 +276,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.034,
+        "seconds": 0.15,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.033,
+        "seconds": 0.096,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -298,27 +292,184 @@
       "case": "PY01-D08",
       "input": "n3",
       "values": {
-        "parts": [
-          1,
-          2,
-          3
-        ],
-        "n": 3,
-        "label": 1
+        "label": "p1:p2:p3"
       },
-      "ensures": "(n == 1 => result == label) && (n == 2 => result == parts[1])",
+      "ensures": "(index_of(label, \":\") < 0 => result == label) && (index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1))",
       "native": {
-        "model_result": null,
+        "model_result": "p2:p3",
         "observed": "subcategory('p1:p2:p3') -> 'p2:p3'"
       },
       "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "subcategory",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.184,
+        "budget_seconds": 120
+      },
+      "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.034,
+        "seconds": 0.156,
         "budget_seconds": 120
       },
-      "classification": "unconstrained"
+      "classification": "admits"
+    },
+    {
+      "case": "PY01-D08",
+      "input": "empty_suffix",
+      "values": {
+        "label": "p1:"
+      },
+      "ensures": "(index_of(label, \":\") < 0 => result == label) && (index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1))",
+      "native": {
+        "model_result": "",
+        "observed": "subcategory('p1:') -> ''"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "subcategory",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.099,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.078,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY02-D05",
+      "input": "first_day_overtime",
+      "values": {
+        "daily": [
+          10,
+          5,
+          8
+        ],
+        "n": 3,
+        "threshold": 5
+      },
+      "ensures": "result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold } else { 0 })",
+      "native": {
+        "model_result": 8,
+        "observed": "overtime_minutes([10, 5, 8], 5) -> 8"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "overtime_minutes",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.038,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.037,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY02-D05",
+      "input": "at_threshold",
+      "values": {
+        "daily": [
+          5,
+          6,
+          5
+        ],
+        "n": 3,
+        "threshold": 5
+      },
+      "ensures": "result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold } else { 0 })",
+      "native": {
+        "model_result": 1,
+        "observed": "overtime_minutes([5, 6, 5], 5) -> 1"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "overtime_minutes",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.038,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.037,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY02-D05",
+      "input": "negative_minute",
+      "values": {
+        "daily": [
+          -4,
+          5,
+          7
+        ],
+        "n": 3,
+        "threshold": 5
+      },
+      "ensures": "result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold } else { 0 })",
+      "native": {
+        "model_result": 2,
+        "observed": "overtime_minutes([-4, 5, 7], 5) -> 2"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "overtime_minutes",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.039,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.037,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
     },
     {
       "case": "RS01-D02",
@@ -327,7 +478,7 @@
         "limit_cents": 5,
         "spent_cents": 7
       },
-      "ensures": "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents)",
+      "ensures": "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents) && (spent_cents > limit_cents => result == 0)",
       "native": {
         "model_result": 0,
         "observed": "remaining_daily_allowance -> 0"
@@ -342,14 +493,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.037,
+        "seconds": 0.045,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.036,
+        "seconds": 0.042,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -361,7 +512,7 @@
         "limit_cents": 5,
         "spent_cents": 5
       },
-      "ensures": "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents)",
+      "ensures": "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents) && (spent_cents > limit_cents => result == 0)",
       "native": {
         "model_result": 0,
         "observed": "remaining_daily_allowance -> 0"
@@ -376,14 +527,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.04,
+        "seconds": 0.044,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.038,
+        "seconds": 0.041,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -395,7 +546,7 @@
         "limit_cents": 7,
         "spent_cents": 5
       },
-      "ensures": "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents)",
+      "ensures": "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents) && (spent_cents > limit_cents => result == 0)",
       "native": {
         "model_result": 2,
         "observed": "remaining_daily_allowance -> 2"
@@ -410,14 +561,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.037,
+        "seconds": 0.046,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.037,
+        "seconds": 0.044,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -429,7 +580,7 @@
         "limit_cents": 0,
         "spent_cents": 0
       },
-      "ensures": "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents)",
+      "ensures": "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents) && (spent_cents > limit_cents => result == 0)",
       "native": {
         "model_result": 0,
         "observed": "remaining_daily_allowance -> 0"
@@ -444,14 +595,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.037,
+        "seconds": 0.048,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.037,
+        "seconds": 0.046,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -466,7 +617,7 @@
         "prev_pending": 0,
         "new_bid": 2
       },
-      "ensures": "(has_previous && same_bidder == false) => result.bid_of == 0",
+      "ensures": "((has_previous && same_bidder == false) => result.bid_of == 0) && ((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)",
       "native": {
         "model_result": {
           "bid_of": 0,
@@ -484,14 +635,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.037,
+        "seconds": 0.043,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.033,
+        "seconds": 0.04,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -506,7 +657,7 @@
         "prev_pending": 0,
         "new_bid": 2
       },
-      "ensures": "(has_previous && same_bidder == false) => result.bid_of == 0",
+      "ensures": "((has_previous && same_bidder == false) => result.bid_of == 0) && ((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)",
       "native": {
         "model_result": {
           "bid_of": 2,
@@ -518,7 +669,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.034,
+        "seconds": 0.037,
         "budget_seconds": 120
       },
       "classification": "unconstrained"
@@ -533,7 +684,7 @@
         "prev_pending": 0,
         "new_bid": 1
       },
-      "ensures": "(has_previous && same_bidder == false) => result.bid_of == 0",
+      "ensures": "((has_previous && same_bidder == false) => result.bid_of == 0) && ((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)",
       "native": {
         "model_result": {
           "bid_of": 0,
@@ -545,7 +696,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.033,
+        "seconds": 0.04,
         "budget_seconds": 120
       },
       "classification": "unconstrained"
@@ -558,7 +709,7 @@
         "numeric": false,
         "value": 0
       },
-      "ensures": "result.ok => (result.value >= 1 && result.value <= 5)",
+      "ensures": "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3))",
       "native": {
         "model_result": {
           "ok": true,
@@ -576,14 +727,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.033,
+        "seconds": 0.04,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.031,
+        "seconds": 0.036,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -596,7 +747,7 @@
         "numeric": true,
         "value": 3
       },
-      "ensures": "result.ok => (result.value >= 1 && result.value <= 5)",
+      "ensures": "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3))",
       "native": {
         "model_result": {
           "ok": true,
@@ -614,14 +765,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.034,
+        "seconds": 0.039,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.031,
+        "seconds": 0.037,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -634,7 +785,7 @@
         "numeric": true,
         "value": 0
       },
-      "ensures": "result.ok => (result.value >= 1 && result.value <= 5)",
+      "ensures": "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3))",
       "native": {
         "model_result": {
           "ok": false,
@@ -652,14 +803,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.033,
+        "seconds": 0.038,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.032,
+        "seconds": 0.036,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -672,7 +823,7 @@
         "numeric": true,
         "value": 6
       },
-      "ensures": "result.ok => (result.value >= 1 && result.value <= 5)",
+      "ensures": "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3))",
       "native": {
         "model_result": {
           "ok": false,
@@ -690,14 +841,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.033,
+        "seconds": 0.04,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.032,
+        "seconds": 0.039,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -710,7 +861,7 @@
         "numeric": false,
         "value": 0
       },
-      "ensures": "result.ok => (result.value >= 1 && result.value <= 5)",
+      "ensures": "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3))",
       "native": {
         "model_result": {
           "ok": false,
@@ -728,14 +879,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.033,
+        "seconds": 0.04,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.032,
+        "seconds": 0.037,
         "budget_seconds": 120
       },
       "classification": "admits"

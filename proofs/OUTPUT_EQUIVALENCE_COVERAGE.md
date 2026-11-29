@@ -6,39 +6,38 @@ Coverage is counted over every recorded benchmark row. `not_applicable_not_prove
 
 | Variant | Run | Rows | Matched | Diverged | Boundary-only | Bounded finite agreement | Helper valid-domain agreement | Other inconclusive | Loop unavailable | Other unavailable | Timeout | Operational | Not applicable |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| fixed | 1 | 71 | 64 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| fixed | 2 | 71 | 62 | 4 | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| fixed | 3 | 71 | 61 | 4 | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| fixed | 1 | 71 | 63 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| fixed | 2 | 71 | 61 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| fixed | 3 | 71 | 60 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
 | buggy | 1 | 71 | 0 | 7 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 61 |
-| buggy | 2 | 71 | 0 | 5 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 1 | 63 |
+| buggy | 2 | 71 | 0 | 5 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 64 |
 | buggy | 3 | 71 | 0 | 6 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 63 |
 
 ## Representative cases
 
 ### fixed run 1
-- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY01-D08`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D07`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`
+- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D07`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`
 - `diverged`: `GO01-D04`, `PY02-D08`, `TS03-D03`
 - `boundary_only`: `PY01-D10`, `TS03-D04`, `TS03-D09`
-- `bounded_finite_agreement`: `PY02-D05`
+- `not_applicable_not_proven`: `PY01-D08`, `PY02-D05`
 - opaque helper atoms present in comparison: `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D03`, `GO03-D07`, `PY04-D11`, `RS01-D05`, `RS02-D01`, `RS03-D01`, `TS01-D03`, `TS02-D11`, `TS03-D05`
-- evidence methods: `bounded_native_interaction` × 1, `solver_output_compare` × 70
+- evidence methods: `solver_output_compare` × 69
 
 ### fixed run 2
-- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY01-D08`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`, `TS03-D09`
+- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`, `TS03-D09`
 - `diverged`: `GO01-D04`, `PY02-D08`, `RS01-D06`, `TS03-D03`
 - `boundary_only`: `PY01-D10`, `SOL02-D11`, `TS01-D07`, `TS03-D04`
-- `bounded_finite_agreement`: `PY02-D05`
+- `not_applicable_not_proven`: `PY01-D08`, `PY02-D05`
 - opaque helper atoms present in comparison: `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D03`, `GO03-D07`, `PY04-D11`, `RS01-D05`, `RS02-D01`, `RS03-D01`, `TS01-D03`, `TS02-D11`, `TS03-D05`
-- evidence methods: `bounded_native_interaction` × 1, `solver_output_compare` × 70
+- evidence methods: `solver_output_compare` × 69
 
 ### fixed run 3
-- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY01-D08`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`, `TS03-D09`
+- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`, `TS03-D09`
 - `diverged`: `GO01-D04`, `PY02-D08`, `SOL03-D08`, `TS03-D03`
 - `boundary_only`: `PY01-D10`, `SOL02-D08`, `TS01-D07`, `TS03-D04`
-- `bounded_finite_agreement`: `PY02-D05`
-- `not_applicable_not_proven`: `RS01-D12`
+- `not_applicable_not_proven`: `PY01-D08`, `PY02-D05`, `RS01-D12`
 - opaque helper atoms present in comparison: `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D03`, `GO03-D07`, `PY04-D11`, `RS01-D05`, `RS02-D01`, `RS03-D01`, `TS01-D03`, `TS02-D11`, `TS03-D05`
-- evidence methods: `bounded_native_interaction` × 1, `solver_output_compare` × 69
+- evidence methods: `solver_output_compare` × 68
 
 ### buggy run 1
 - `diverged`: `GO01-D04`, `GO02-D03`, `PY02-D04`, `PY03-D05`, `RS03-D04`, `SOL01-D03`, `TS01-D07`
@@ -52,10 +51,9 @@ Coverage is counted over every recorded benchmark row. `not_applicable_not_prove
 - `diverged`: `GO01-D04`, `GO02-D03`, `PY02-D04`, `PY03-D05`, `RS03-D04`
 - `other_inconclusive`: `RS03-D03`
 - `helper_valid_domain_agreement`: `TS02-D11`
-- `operational`: `SOL03-D07`
-- `not_applicable_not_proven`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY01-D08`, `PY01-D10`, `PY02-D02`, `PY02-D05`, `PY02-D08`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D07`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS03-D03`, `TS03-D04`, `TS03-D05`, `TS03-D09`
+- `not_applicable_not_proven`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY01-D08`, `PY01-D10`, `PY02-D02`, `PY02-D05`, `PY02-D08`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D07`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS03-D03`, `TS03-D04`, `TS03-D05`, `TS03-D09`
 - opaque helper atoms present in comparison: `GO02-D03`, `TS02-D11`
-- evidence methods: `bounded_native_interaction` × 3, `solver_output_compare` × 5
+- evidence methods: `bounded_native_interaction` × 3, `solver_output_compare` × 4
 
 ### buggy run 3
 - `diverged`: `GO01-D04`, `GO02-D03`, `PY02-D04`, `PY03-D05`, `RS03-D04`, `SOL01-D03`
@@ -68,7 +66,7 @@ Coverage is counted over every recorded benchmark row. `not_applicable_not_prove
 
 ## Helper atom coverage
 
-Static inventory: 12 case/helper pair(s) across 12 case(s): `pure_nonrecursive_inlineable` × 12. Inline eligibility is a property of the helper definition; individual call sites can still remain opaque when arguments use local bindings or control flow.
+Static inventory: 13 case/helper pair(s) across 13 case(s): `pure_nonrecursive_inlineable` × 12, `pure_nonrecursive_not_inlineable` × 1. Inline eligibility is a property of the helper definition; individual call sites can still remain opaque when arguments use local bindings or control flow.
 
 | Case | Helper | Shape | Body available | Helper shape inline-eligible |
 |---|---|---|---|---|
@@ -77,6 +75,7 @@ Static inventory: 12 case/helper pair(s) across 12 case(s): `pure_nonrecursive_i
 | `GO02-D01` | `pick` | `pure_nonrecursive_inlineable` | yes | yes |
 | `GO02-D03` | `slice_to` | `pure_nonrecursive_inlineable` | yes | yes |
 | `GO03-D07` | `deref` | `pure_nonrecursive_inlineable` | yes | yes |
+| `PY01-D08` | `split_second` | `pure_nonrecursive_not_inlineable` | yes | no |
 | `PY04-D11` | `deref` | `pure_nonrecursive_inlineable` | yes | yes |
 | `RS01-D05` | `pick` | `pure_nonrecursive_inlineable` | yes | yes |
 | `RS02-D01` | `pick` | `pure_nonrecursive_inlineable` | yes | yes |

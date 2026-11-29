@@ -48,7 +48,11 @@ func replayCheck(id string, v map[string]any) (bool, string, bool) {
 		rec := replayRequest(reportHandler, "GET", target, nil, nil)
 		var rows []any
 		_ = json.Unmarshal(rec.Body.Bytes(), &rows)
-		return rec.Code == 200 && int64(len(rows)) > n, fmt.Sprintf("GET %s -> %d, %d rows", target, rec.Code, len(rows)), true
+		hasLimit := replayBool(v, "has_limit")
+		limit := replayInt(v, "limit")
+		violates := (rec.Code == 200 && int64(len(rows)) > n) ||
+			(hasLimit && limit > n && !(rec.Code == 200 && int64(len(rows)) == n))
+		return violates, fmt.Sprintf("GET %s -> %d, %d rows", target, rec.Code, len(rows)), true
 	}
 	return false, "", false
 }

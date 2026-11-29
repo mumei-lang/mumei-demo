@@ -3,6 +3,6 @@
   "file": "ledger.py",
   "function": "subcategory",
   "requirement": "Returns the part after the first ':'; a label without ':' is returned unchanged.",
-  "notes": "The label is modelled as the list of its ':'-separated parts (n >= 1); `rest` after the first ':' is parts[1], the whole label is `label` (equal to parts[0]).",
+  "notes": "The label is a string. Return the suffix after the first colon when a colon exists; otherwise return the label itself. A trailing colon has an empty suffix.",
   "atom": "subcategory"
 }
