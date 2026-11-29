@@ -79,7 +79,8 @@ def test_committed_py01_d08_mutants_have_recorded_verdicts():
     assert case["baseline"] == "proven"
     assert len(case["mutants"]) == 7
     assert sum(mutant["outcome"] == "killed" for mutant in case["mutants"]) == 5
-    assert sum(mutant["outcome"] == "survived" for mutant in case["mutants"]) == 2
+    assert sum(mutant["outcome"] == "equivalent" for mutant in case["mutants"]) == 2
+    assert sum(mutant["outcome"] == "survived" for mutant in case["mutants"]) == 0
 
 
 @pytest.mark.parametrize(("case_id", "expected"), [
@@ -480,6 +481,24 @@ def test_probe_text_shape_and_requires_carryover():
     assert probe.startswith(head[: head.index("atom")]) is False or "struct" not in probe.split("atom mutant_equivalence_probe")[0] or True
 
 
+def test_py01_d08_probe_uses_ensures_form_for_pure_str_body():
+    case = next(c for c in CASES if c["id"] == "PY01-D08")
+    head, body = mc.split_fixed(case)
+    original = mc.body_inner(body)
+    assert mc.ATOM_SIG_RE.search(head).group(3) == "Str"
+    assert mc.split_statements(original) is None
+
+    for at in (98, 121):
+        mutant = next(m for m in mc.mutants(body) if m["at"] == at)
+        probe = mc.probe_text(head, body, mutant)
+        mutated = mc.body_inner(mc.apply(body, mutant))
+        assert probe is not None
+        assert "atom mutant_equivalence_probe(label: Str) -> Str" in probe
+        assert f"ensures: result == ({original});" in probe
+        assert mutated in probe
+        assert "-> bool" not in probe
+
+
 def test_probe_text_none_when_no_requires():
     assert mc.probe_text("atom f(x: i64) -> i64\n    ensures: result == x;\n", "body: { x }", {"op": "arithmetic", "at": 0, "from": "+", "to": "-"}) is None
 
@@ -493,13 +512,13 @@ def struct_case():
     raise AssertionError("no struct-returning benchmark case found")
 
 
-def scalar_case():
+def i64_case():
     for c in CASES:
         head, body = mc.split_fixed(c)
         sig = mc.ATOM_SIG_RE.search(head)
-        if sig and sig.group(3) in mc.SCALAR_TYPES and mc.mutants(body):
+        if sig and sig.group(3) == "i64" and mc.mutants(body):
             return c
-    raise AssertionError("no scalar-returning benchmark case found")
+    raise AssertionError("no i64-returning benchmark case found")
 
 
 def test_struct_probe_compares_field_wise_with_let_bindings():
@@ -515,6 +534,7 @@ def test_struct_probe_compares_field_wise_with_let_bindings():
         assert f"probe_original.{field} == probe_mutated.{field}" in probe
     # The bare struct equality the verifier cannot decide must not be emitted.
     assert "probe_original == probe_mutated" not in probe
+    assert "-> bool\n" in probe
     assert "ensures: result == true;" in probe
 
 
@@ -530,11 +550,13 @@ def test_struct_probe_binds_original_and_mutated_bodies():
     assert original != mutated
 
 
-def test_scalar_probe_keeps_inline_comparison_shape():
-    case = scalar_case()
+def test_i64_probe_keeps_inline_comparison_shape():
+    case = i64_case()
     head, body = mc.split_fixed(case)
     probe = mc.probe_text(head, body, mc.mutants(body)[0])
     assert probe is not None
+    assert "-> bool\n" in probe
+    assert "ensures: result == true;" in probe
     assert "let probe_original" not in probe
     assert "\n        ==\n" in probe
 

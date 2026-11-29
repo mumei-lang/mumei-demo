@@ -8,17 +8,17 @@ Verifier: mumei 0.7.1 at `f3f472169412`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all** | 345 | 164 | 153 | 0 | 0 | 0 | 0 | 52% |
+| **all** | 345 | 164 | 151 | 0 | 0 | 0 | 0 | 52% |
 
-28 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
-| python | 91 | 33 | 55 | 0 | 0 | 0 | 0 | 38% |
+30 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
+| python | 91 | 33 | 53 | 0 | 0 | 0 | 0 | 38% |
 | go | 60 | 27 | 18 | 0 | 0 | 0 | 0 | 60% |
 | rust | 64 | 26 | 34 | 0 | 0 | 0 | 0 | 43% |
 | typescript | 75 | 54 | 15 | 0 | 0 | 0 | 0 | 78% |
 | solidity | 55 | 24 | 31 | 0 | 0 | 0 | 0 | 44% |
 | relational mutants | 94 | 38 | 43 | 0 | 0 | 0 | 0 | 47% |
 | logical mutants | 25 | 21 | 4 | 0 | 0 | 0 | 0 | 84% |
-| arithmetic mutants | 72 | 37 | 32 | 0 | 0 | 0 | 0 | 54% |
+| arithmetic mutants | 72 | 37 | 30 | 0 | 0 | 0 | 0 | 55% |
 | constant mutants | 154 | 68 | 74 | 0 | 0 | 0 | 0 | 48% |
 
 Baseline fixed ports: 71 proven, 0 false positive, 0 unsupported, 0 inconclusive, 0 environment failure, 0 budget exhausted. A non-proven baseline yields no mutation score for that case, so missing coverage cannot make the control pass.
@@ -29,7 +29,7 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 123.8s / 416 of 416 calls | 49920.0s / 416 of 416 calls |
+| Verifier calls | 119.1s / 416 of 416 calls | 49920.0s / 416 of 416 calls |
 
 Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 112, runtime_safety 28, call_precondition 17, loop_invariant 7.
 
@@ -62,9 +62,6 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - relational `<` → `<=` at 23 — `if top <= 0 { Parsed { ok: false, value: 0 } }`
   - constant `0` → `1` at 25 — `if top < 1 { Parsed { ok: false, value: 0 } }`
   - constant `0` → `1` at 56 — `if top < 0 { Parsed { ok: false, value: 1 } }`
-- `PY01-D08` (python, `subcategory`): 2 of 7
-  - arithmetic `-` → `+` at 98 — `… ubstr(label, index_of(label, ":") + 1, len(label) + index_of(label, ":") - 1) } else { label }`
-  - arithmetic `-` → `+` at 121 — `… abel, ":") + 1, len(label) - index_of(label, ":") + 1) } else { label }`
 - `PY01-D10` (python, `parse_amount`): 1 of 3
   - constant `0` → `1` at 59 — `… if value <= 0 { Parsed { ok: false, value: 1 } } else { Parsed { ok: true, value: value } }`
 - `PY02-D04` (python, `parse_row`): 1 of 4

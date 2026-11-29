@@ -90,10 +90,8 @@ They are worth adding only as hygiene, the next time those cases are re-certifie
 **No new expression is needed.** Excluding the two C-hand mutants, every survivor can be separated by a clause written in the integer, struct and boolean fragment the ports already use. `sum`, `count` and `Str` are not needed for any remaining survivor. The barrier is the requirement text, not the language.
 
 Two tooling limits, not language limits:
-- The output-compare oracle is inconclusive on the 25 payload mutants (an abstraction-boundary difference) and on the PY01-D08 `Str` mutants.
-- The #395 probe does not prove the PY01-D08 `substr`-clamp equivalence.
-
-Making the probe aware of `substr` clamping would move 2 mutants from survived to equivalent, for a score of 164/315 = 52.1%.
+- The output-compare oracle is inconclusive on the 25 payload mutants (an abstraction-boundary difference) and on PY01-D08 because the ownership checker rejects the body-level comparison for owned `label`.
+- **Correction:** On the main snapshot analyzed here, the #395 probe missed two PY01-D08 equivalences because its body-level comparison triggers an ownership conflict for owned `label`, not because `substr` clamps; the ensures-form probe resolves both misses (see [`2026-11-30-str-probe-ownership.md`](2026-11-30-str-probe-ownership.md)).
 
 ### 2.3 One-directional ceiling vs remaining room (question 3)
 
@@ -112,7 +110,7 @@ Kill counts are upper bounds from the bucket counts; they have not been measured
 
 | Priority | Candidate | Cases | Survivors in reach | Notes |
 |---|---|---|---:|---|
-| 0 (tooling, no requirement change) | Teach the #395 probe that `substr` clamps its length | PY01-D08 | 2 → equivalent | denominator shrinks; no contract or hash change |
+| 0 (tooling, no requirement change) | Ensures-form #395 probe for pure `Str` bodies; correction: the miss was the ownership checker, not `substr` clamping | PY01-D08 | 2 → equivalent | denominator shrinks; no contract or hash change |
 | 1 | Converse acceptance clauses for single-guard validators: `valid => ok` with the exact accepted domain | TS01-D07, TS03-D04, TS03-D09, PY02-D08, PY03-D05, PY04-D10, RS01-D07, RS01-D12, RS02-D01, RS02-D05, RS03-D04, SOL01-D02, SOL01-D08, SOL02-D08, GO01-D02, GO01-D03, GO01-D07, GO02-D01, GO02-D03, SOL03-D01, SOL03-D02 | ≤ 54 | Many requirements already read naturally as a domain ("a number from 1 to 5", "between 0 % and 100 %"). Each needs a native check of the boundary values |
 | 2 | Functional transfer clause: success iff `amount > 0 && dst ok && src >= amount + 25`, with exact post-balances | PY03-D01/D02/D06, RS01-D03/D06 | ≤ 48 | Largest single gain. It merges three requirements into each case, which is exactly what #379 declined to do |
 | 3 | Functional success values for non-transfer cases | GO01-D03, PY02-D08, SOL01-D03, SOL01-D07, SOL02-D11 (same-bidder branch), SOL03-D01/D02/D08, TS01-D12, TS02-D05, TS03-D03, TS03-D09 | ≤ 16 | Formula clauses; some need the 1e18 fixed-point scale written out |
