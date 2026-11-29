@@ -2,7 +2,7 @@
   "arm": "mumei",
   "model": null,
   "prompt_hash": null,
-  "recorded_at": "2026-11-29T12:25:47+00:00",
+  "recorded_at": "2026-11-29T12:36:01+00:00",
   "verifier": {
     "version": "mumei 0.6.23",
     "commit": "663efd3ac046c725f0ef3bf4eef30786898d8712",
@@ -527,7 +527,7 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
+        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "buggy": {
           "outcome": "refuted",
@@ -539,20 +539,20 @@
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
           ],
-          "seconds": 0.037,
+          "seconds": 0.035,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.033,
+          "seconds": 0.031,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "d31bb62c3817a7511ad9a1cd45f60f30aeb2e49cd97b006b7f8101aaba1dcdde",
-            "port_sha256": "0afa8a365ffb2385a9c0df9144cfaa920befdf30417257fefa21cae4ba1c2c9e",
+            "sha256": "59e2e99234826d1b5b3512aab52a3fddb254d9162614c7ea3f15dea598ab9d5a",
+            "port_sha256": "364df96b4ef38ef61aeb28829b8955d740abd658b6fb86e81e3dc7b47b1eeb1d",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -574,7 +574,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.021,
           "budget_seconds": 120
         }
       },

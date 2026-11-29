@@ -27,7 +27,7 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 32.8s / 412 of 412 calls | 49440.0s / 412 of 412 calls |
+| Verifier calls | 32.7s / 412 of 412 calls | 49440.0s / 412 of 412 calls |
 
 Ports with no mutable token: `GO03-D07`, `PY04-D11`, `RS03-D08`, `SOL02-D03`, `TS01-D03`, `TS02-D08`.
 

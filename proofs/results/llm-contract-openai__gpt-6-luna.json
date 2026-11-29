@@ -2,7 +2,7 @@
   "arm": "llm-contract",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "109d8cebd20439df",
-  "recorded_at": "2026-11-29T12:13:04+00:00",
+  "recorded_at": "2026-11-29T12:37:14+00:00",
   "verifier": {
     "version": "mumei 0.6.23",
     "commit": "663efd3ac046c725f0ef3bf4eef30786898d8712",
@@ -503,18 +503,18 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
+        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
           "prompt_tokens": 341,
-          "completion_tokens": 343,
+          "completion_tokens": 357,
           "cost_usd": null,
-          "seconds": 3.18,
+          "seconds": 2.82,
           "attempts": 3
         },
         "contract": {
           "requires": "n >= 1 && len(parts) == n && label == parts[0]",
-          "ensures": "(n >= 2 => result == parts[1]) && (n == 1 => result == label)"
+          "ensures": "(n > 1 => result == parts[1]) && (n == 1 => result == label)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -526,14 +526,14 @@
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
           ],
-          "seconds": 0.084,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.086,
+          "seconds": 0.033,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -548,7 +548,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.021,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -3193,18 +3193,18 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
+        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
           "prompt_tokens": 341,
-          "completion_tokens": 250,
+          "completion_tokens": 420,
           "cost_usd": null,
-          "seconds": 3.18,
+          "seconds": 3.47,
           "attempts": 3
         },
         "contract": {
-          "requires": "(n >= 1) && (len(parts) == n) && (label == parts[0])",
-          "ensures": "(n > 1 => result == parts[1]) && (n == 1 => result == label)"
+          "requires": "(n >= 1) && (n == len(parts)) && (label == parts[0])",
+          "ensures": "((n > 1) => (result == parts[1])) && ((n == 1) => (result == label))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3216,14 +3216,14 @@
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
           ],
-          "seconds": 0.056,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.036,
+          "seconds": 0.033,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3238,7 +3238,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.042,
+          "seconds": 0.018,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -5901,18 +5901,18 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "1eb873e0771e1f757a6cc5e1336a6427605ea79f2884987d0accd57faea1afcb",
+        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
           "prompt_tokens": 341,
-          "completion_tokens": 487,
+          "completion_tokens": 310,
           "cost_usd": null,
-          "seconds": 4.03,
+          "seconds": 2.7,
           "attempts": 3
         },
         "contract": {
-          "requires": "(n >= 1) && (len(parts) == n) && (label == parts[0])",
-          "ensures": "((n == 1) => (result == label)) && ((n > 1) => (result == parts[1]) )"
+          "requires": "n == len(parts) && n >= 1 && label == parts[0]",
+          "ensures": "(n == 1 => result == label) && (n > 1 => result == parts[1])"
         },
         "buggy": {
           "outcome": "refuted",
@@ -5924,14 +5924,14 @@
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
           ],
-          "seconds": 0.081,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.082,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -5946,7 +5946,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.044,
+          "seconds": 0.021,
           "budget_seconds": 120
         },
         "contract_lint_findings": []

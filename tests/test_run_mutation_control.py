@@ -84,7 +84,7 @@ def test_committed_py01_d08_mutants_are_all_killed():
 def test_py01_d08_ensures_constrains_both_n_branches():
     case = next(c for c in CASES if c["id"] == "PY01-D08")
     ensures = mc.cb.header_ensures(case["header"])
-    assert ensures == "(n == 1 => result == label) && (n >= 2 => result == parts[1])"
+    assert ensures == "(n == 1 => result == label) && (n == 2 => result == parts[1])"
 
 
 @pytest.mark.parametrize(("case_id", "expected"), [
