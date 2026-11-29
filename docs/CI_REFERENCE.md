@@ -88,6 +88,8 @@ Use a dedicated private throwaway repository for the first real consumer pilot. 
 
 Exact pilot runbook:
 
+Before starting: the starter template enables SARIF upload to code scanning (`upload-sarif: true`). On a **private** repository without GitHub Advanced Security, that upload step failure fails the audit job even when the audit itself succeeds. Since this runbook recommends a private throwaway repository, decide before the first run: either enable code scanning on the repository, or edit `.github/workflows/mumei-audit.yml` after copying to set `upload-sarif: false` and remove the `security-events: write` permission. Public repositories need nothing here.
+
 1. Create the empty private throwaway repository without a template or initial README.
 2. Clone it, then copy the starter with `cp -a templates/payment-ledger-starter/. .` from a `mumei-demo` checkout.
 3. Confirm that the repository contains exactly the starter shape: `.github/workflows/mumei-audit.yml`, `.github/workflows/mumei-post-adoption.yml`, `.gitignore`, `.mumei/migration-adoption.json`, `MIGRATION_REVIEW.md`, `README.md`, `TRIAGE.md`, `audit-baseline.json`, `mumei/payment/split_cents.mm`, and `src/payment_ledger.py`.
@@ -130,7 +132,7 @@ The strict downloaded-artifact verifier flags are fixture smoke and require at l
 
 After the pilot, close the PR, delete the pilot branch, and delete or archive the throwaway repository. Actions can also be disabled if the repository is retained. No secret cleanup should be needed because the pilot must not configure LLM secrets.
 
-This pilot does not prove host-language semantic equivalence, artifact producer authenticity, or proof correctness. It does not validate real-repository zero-candidate behavior, SARIF/code scanning upload, or a ten-minute completion guarantee; cold cache runs and human migration review can exceed ten minutes. Adding `workflow_dispatch` for easier manual reruns is an optional future improvement, not part of this runbook.
+This pilot does not prove host-language semantic equivalence, artifact producer authenticity, or proof correctness. It does not validate real-repository zero-candidate behavior, SARIF/code scanning upload, or a ten-minute completion guarantee; cold cache runs and human migration review can exceed ten minutes. The starter workflows already listen to `workflow_dispatch`, so manual reruns are available without editing the workflow.
 
 ## Required permissions and SARIF behavior
 
