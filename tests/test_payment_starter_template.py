@@ -20,7 +20,7 @@ GITIGNORE_PATH = STARTER_DIR / ".gitignore"
 README_PATH = STARTER_DIR / "README.md"
 MIGRATION_REVIEW_PATH = STARTER_DIR / "MIGRATION_REVIEW.md"
 TRIAGE_PATH = STARTER_DIR / "TRIAGE.md"
-PIN = "3570b78fdcbcc93ad0535897ff4fa081762c8911"
+PIN = "e89a1abbfa992ad1880922bdbacd812d57f87dca"
 
 
 def _audit_uses_match(line: str) -> re.Match[str] | None:
