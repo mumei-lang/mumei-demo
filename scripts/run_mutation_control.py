@@ -212,6 +212,7 @@ def probe_text(head: str, body: str, mutant: dict) -> str | None:
         original = body_inner(body)
         mutated = body_inner(apply(body, mutant))
         if original != mutated:
+            comparison = None
             fields = struct_scalar_fields(prelude, ret)
             if fields is not None:
                 comparisons = " && ".join(
@@ -221,6 +222,16 @@ def probe_text(head: str, body: str, mutant: dict) -> str | None:
                     f"        let probe_original = ({original});\n"
                     f"        let probe_mutated = ({mutated});\n"
                     f"        {comparisons}\n"
+                )
+            elif ret == "Str" and split_statements(original) is None:
+                # Str is owned; the ownership checker rejects moving it twice in a body comparison.
+                probe = (
+                    f"atom mutant_equivalence_probe({params}) -> Str\n"
+                    f"    requires: {req.group(1)};\n"
+                    f"    ensures: result == ({original});\n"
+                    f"    body: {{\n"
+                    f"        {mutated}\n"
+                    f"    }}\n"
                 )
             elif ret in SCALAR_TYPES:
                 split = split_statements(original)

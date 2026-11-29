@@ -1,8 +1,9 @@
-"""Tests for scripts/run_mutation_control.py (offline; Mumei is stubbed)."""
+"""Tests for scripts/run_mutation_control.py."""
 from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -13,6 +14,26 @@ sys.path.insert(0, str(SCRIPTS))
 spec = importlib.util.spec_from_file_location("run_mutation_control", SCRIPTS / "run_mutation_control.py")
 mc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mc)
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def mumei_bin() -> str | None:
+    candidates = []
+    if os.environ.get("MUMEI_BIN"):
+        candidates.append(Path(os.environ["MUMEI_BIN"]))
+    candidates.extend([
+        REPO_ROOT.parent / "mumei" / "target" / "debug" / "mumei",
+        REPO_ROOT.parent / "mumei" / "target" / "release" / "mumei",
+    ])
+    for candidate in candidates:
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate.resolve())
+    return None
+
+
+MUMEI_BIN = mumei_bin()
+requires_mumei = pytest.mark.skipif(MUMEI_BIN is None, reason="mumei binary is not available")
 
 BODY = "body: {\n        if days <= 0 { 0 } else { total / days }\n    }\n"
 CASES, CASE_ERRORS = mc.cb.load_cases()
@@ -79,16 +100,18 @@ def test_committed_py01_d08_mutants_have_recorded_verdicts():
     assert case["baseline"] == "proven"
     assert len(case["mutants"]) == 7
     assert sum(mutant["outcome"] == "killed" for mutant in case["mutants"]) == 5
-    assert sum(mutant["outcome"] == "survived" for mutant in case["mutants"]) == 2
+    assert sum(mutant["outcome"] == "equivalent" for mutant in case["mutants"]) == 2
+    assert sum(mutant["outcome"] == "survived" for mutant in case["mutants"]) == 0
 
 
 @pytest.mark.parametrize(("case_id", "expected"), [
     ("RS01-D02", "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents) && (spent_cents > limit_cents => result == 0)"),
-    ("TS01-D07", "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3))"),
+    ("TS01-D07", "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3)) && ((missing == false && numeric && value >= 1 && value <= 5) => result.ok)"),
     ("SOL02-D11", "((has_previous && same_bidder == false) => result.bid_of == 0) && ((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)"),
     ("GO01-D07", "(result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))"),
     ("PY01-D08", '(index_of(label, ":") < 0 => result == label) && (index_of(label, ":") >= 0 => result == substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1))'),
     ("PY02-D05", "result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold } else { 0 })"),
+    ("TS03-D09", "(result.ok => (result.value >= 0 && result.value <= amount)) && ((percent >= 0 && percent <= 100) => result.ok)"),
 ])
 def test_strengthened_contracts_pin_each_new_clause(case_id, expected):
     case = next(c for c in CASES if c["id"] == case_id)
@@ -480,6 +503,46 @@ def test_probe_text_shape_and_requires_carryover():
     assert probe.startswith(head[: head.index("atom")]) is False or "struct" not in probe.split("atom mutant_equivalence_probe")[0] or True
 
 
+def test_py01_d08_probe_uses_ensures_form_for_pure_str_body():
+    case = next(c for c in CASES if c["id"] == "PY01-D08")
+    head, body = mc.split_fixed(case)
+    original = mc.body_inner(body)
+    assert mc.ATOM_SIG_RE.search(head).group(3) == "Str"
+    assert mc.split_statements(original) is None
+
+    for at in (98, 121):
+        mutant = next(m for m in mc.mutants(body) if m["at"] == at)
+        probe = mc.probe_text(head, body, mutant)
+        mutated = mc.body_inner(mc.apply(body, mutant))
+        assert probe is not None
+        assert "atom mutant_equivalence_probe(label: Str) -> Str" in probe
+        assert f"ensures: result == ({original});" in probe
+        assert mutated in probe
+        assert "-> bool" not in probe
+
+
+@requires_mumei
+@pytest.mark.parametrize(("at", "expected"), [
+    (98, "proven"),
+    (121, "proven"),
+    (40, "refuted"),
+    (43, "refuted"),
+    (82, "refuted"),
+    (84, "refuted"),
+    (123, "refuted"),
+])
+def test_py01_d08_probe_verdicts_with_mumei(at, expected):
+    case = next(c for c in CASES if c["id"] == "PY01-D08")
+    head, body = mc.split_fixed(case)
+    mutant = next(m for m in mc.mutants(body) if m["at"] == at)
+    probe = mc.probe_text(head, body, mutant)
+    assert probe is not None
+
+    result = mc.cb.verify_text(MUMEI_BIN, probe, 120)
+
+    assert result["outcome"] == expected, result
+
+
 def test_probe_text_none_when_no_requires():
     assert mc.probe_text("atom f(x: i64) -> i64\n    ensures: result == x;\n", "body: { x }", {"op": "arithmetic", "at": 0, "from": "+", "to": "-"}) is None
 
@@ -493,13 +556,13 @@ def struct_case():
     raise AssertionError("no struct-returning benchmark case found")
 
 
-def scalar_case():
+def i64_case():
     for c in CASES:
         head, body = mc.split_fixed(c)
         sig = mc.ATOM_SIG_RE.search(head)
-        if sig and sig.group(3) in mc.SCALAR_TYPES and mc.mutants(body):
+        if sig and sig.group(3) == "i64" and mc.mutants(body):
             return c
-    raise AssertionError("no scalar-returning benchmark case found")
+    raise AssertionError("no i64-returning benchmark case found")
 
 
 def test_struct_probe_compares_field_wise_with_let_bindings():
@@ -515,6 +578,7 @@ def test_struct_probe_compares_field_wise_with_let_bindings():
         assert f"probe_original.{field} == probe_mutated.{field}" in probe
     # The bare struct equality the verifier cannot decide must not be emitted.
     assert "probe_original == probe_mutated" not in probe
+    assert "-> bool\n" in probe
     assert "ensures: result == true;" in probe
 
 
@@ -530,11 +594,13 @@ def test_struct_probe_binds_original_and_mutated_bodies():
     assert original != mutated
 
 
-def test_scalar_probe_keeps_inline_comparison_shape():
-    case = scalar_case()
+def test_i64_probe_keeps_inline_comparison_shape():
+    case = i64_case()
     head, body = mc.split_fixed(case)
     probe = mc.probe_text(head, body, mc.mutants(body)[0])
     assert probe is not None
+    assert "-> bool\n" in probe
+    assert "ensures: result == true;" in probe
     assert "let probe_original" not in probe
     assert "\n        ==\n" in probe
 

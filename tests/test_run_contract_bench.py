@@ -1039,11 +1039,12 @@ def test_committed_pending_resample_manifest_matches_current_cases():
         "no substitute model was used."
     )
     assert {entry["case"] for entry in manifest["entries"]} == {
-        "RS01-D02", "TS01-D07", "SOL02-D11", "GO01-D07", "PY01-D08", "PY02-D05",
+        "RS01-D02", "TS01-D07", "SOL02-D11", "GO01-D07", "PY01-D08", "PY02-D05", "TS03-D09",
     }
+    assert len(manifest["entries"]) == 7
     assert all(entry["arms"] == ["llm", "llm-contract", "mumei-llm"] for entry in manifest["entries"])
     assert all(entry["runs"] == [1, 2, 3] for entry in manifest["entries"])
-    assert len(keys) == 54
+    assert len(keys) == 63
 
 
 def test_markdown_lists_wrong_answers_per_case():
