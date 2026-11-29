@@ -253,6 +253,22 @@ Without `LLM_BASE_URL`, OpenRouter keys fail authentication; without the provide
 
 3. Cost expectations, honestly stated: LLM-backed audit time is roughly flat at **~12 seconds per file** regardless of file size (extraction is batched per file). Token usage is **not** surfaced in audit output today — it is only annotated on telemetry spans — so you cannot predict API spend from audit artifacts; estimate from your provider dashboard until that observability gap is closed. Scale implications beyond ~45-50 files per job are in the matrix section below.
 
+### Opting in: nondeterminism, evidence verification, and cost
+
+**LLM extraction is nondeterministic — output can change run to run, and this is fundamentally incompatible with count-pinned evidence verification.** Observed live in [mumei-audit-consumer-pilot#18](https://github.com/mumei-lang/mumei-audit-consumer-pilot/pull/18) (evidence run [46221447142](https://github.com/mumei-lang/mumei-audit-consumer-pilot/actions/runs/46221447142)): with the LLM-backed path enabled, the audit lane completed successfully and findings shifted from the deterministic profile (2 rows) to the LLM profile (6 rows) — while `verify-downloaded-evidence` failed, because that lane's strict fixture assertions are pinned to exact deterministic finding counts. There is no way to keep both: a verification lane asserting exact counts cannot accept a nondeterministic producer.
+
+If you opt in to LLM-backed audit, choose one:
+
+- Conditionally skip or relax the strict verification lane for LLM-enabled runs (weakest, but honest about what is being given up);
+- Operate LLM findings under a separate, tolerance-based review practice instead of count-pinned verification;
+- Keep the canonical deterministic default for CI gating and run LLM-backed audits as advisory, non-gating lanes.
+
+The canonical template stays deterministic by default for three reasons: every CI run with an LLM key spends API money, nondeterministic extraction collides with baseline operations and evidence verification, and reproducibility is the foundation of the consumer verification chain.
+
+**Provider configuration is not stable knowledge — verify it when a run fails.** API keys rotate and the same logical key may be re-issued for a different provider: during the pilot validation the key format changed between OpenAI-direct and OpenRouter within a day, each returning 401 against the other's endpoint. If extraction suddenly fails with 401, re-check whether `LLM_BASE_URL` and the model name format (`gpt-4o` vs `openai/gpt-4o`) still match the current key's provider before debugging anything else.
+
+Cost calibration from measured runs (2026-11-29): a small fixture file cost about $0.014 per audit and a 1526-line urllib3 file about $0.051, putting a 100-file repository roughly in the $1.5-5 range per full audit run; cached extraction hits cost nothing. Treat these as order-of-magnitude calibration, not pricing guarantees — model pricing and extraction behavior both evolve.
+
 ## Scaling to large repositories: the matrix pattern
 
 This section is a practical guide for when a consumer repository outgrows a single audit invocation — most adopters do not need it. The single-file audit lane is sufficient at the scale of this template, the specimens corpus, and the five-repository measurement corpus; do not add matrix complexity before you hit the actual constraint.
