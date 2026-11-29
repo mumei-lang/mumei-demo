@@ -27,6 +27,7 @@ CLI_SCRIPTS = (
     ("scripts/check_machine_tv_stability.py", "check_machine_tv_stability"),
     ("scripts/check_execution_chain.py", "check_execution_chain"),
     ("scripts/run_native_replay.py", "run_native_replay"),
+    ("scripts/run_boundary_replay.py", "run_boundary_replay"),
     ("scripts/run_port_divergence.py", "run_port_divergence"),
     ("scripts/run_port_prompt_ablation.py", "run_port_prompt_ablation"),
     ("scripts/run_mutation_control.py", "run_mutation_control"),

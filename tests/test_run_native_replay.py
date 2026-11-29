@@ -13,6 +13,8 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import port_fidelity as fidelity  # noqa: E402
+
 spec = importlib.util.spec_from_file_location("run_native_replay", REPO_ROOT / "scripts" / "run_native_replay.py")
 nr = importlib.util.module_from_spec(spec)
 sys.modules["run_native_replay"] = nr
@@ -21,6 +23,8 @@ spec.loader.exec_module(nr)
 HEADER = ("atom take(parts: [i64], n: i64, strict: bool) -> i64\n"
           "    requires: n >= 0;\n    ensures: result >= 0;\n    ")
 PARAMS = [("parts", "[i64]"), ("n", "i64"), ("strict", "bool")]
+STR_HEADER = ("atom echo(value: Str) -> Str\n"
+              "    requires: true;\n    ensures: result == value;\n    ")
 
 
 @pytest.fixture(scope="module")
@@ -85,6 +89,18 @@ def test_parse_witness_ignores_decimals_and_identifier_suffixes():
     assert values is None
 
 
+@pytest.mark.parametrize("raw", ['"B"', "'B'"])
+def test_convert_reads_quoted_str_witnesses(raw):
+    assert nr.convert(raw, "Str") == "B"
+
+
+def test_parse_witness_recognizes_nested_mumei_string_counterexample_but_rejects_it():
+    nested = json.dumps('"B"')
+    values, why = nr.parse_witness(f"label = '{nested}'", [("label", "Str")])
+    assert values is None
+    assert "embedded quotes or backslashes" in why
+
+
 @pytest.mark.parametrize("values, problem", [
     ({"n": 100_000}, ""),
     ({"n": 100_001}, "n = 100001"),
@@ -102,6 +118,30 @@ def test_size_problem(values, problem):
 
 def test_atom_params():
     assert nr.atom_params(HEADER) == PARAMS
+
+
+def test_str_parameters_are_parsed_and_pinned_as_string_literals():
+    assert nr.atom_params(STR_HEADER) == [("value", "Str")]
+    assert nr.pin_requires(STR_HEADER, {"value": "B"}) == 'value == "B"'
+    assert fidelity.mm_literal("") == '""'
+    assert fidelity.mm_literal("printable ASCII") == '"printable ASCII"'
+
+
+@pytest.mark.parametrize("value", ['embedded "quote', "back\\slash", "non-ASCII é", "line\nbreak"])
+def test_mm_literal_rejects_unsafe_string_literals(value):
+    with pytest.raises(ValueError, match="printable ASCII"):
+        fidelity.mm_literal(value)
+
+
+@pytest.mark.parametrize("value", [True, 1, None])
+def test_pin_requires_rejects_non_string_str_values(value):
+    with pytest.raises(ValueError, match="must be a string"):
+        nr.pin_requires(STR_HEADER, {"value": value})
+
+
+def test_str_is_compared_as_a_scalar_output():
+    case = {"header": STR_HEADER, "prelude": ""}
+    assert fidelity.output_comparison_expression(case, {}) == "reference == candidate"
 
 
 def test_pin_requires_pins_every_parameter():

@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_contract_bench as rb  # noqa: E402
 from port_fidelity import atom_params, pin_requires, pinned_port  # noqa: E402
 
-PARAM_RE = re.compile(r"(\w+)\s*:\s*(\[i64\]|i64|bool)")
+PARAM_RE = re.compile(r"(\w+)\s*:\s*(\[i64\]|i64|bool|Str)")
 
 
 REQUIRES_CONTRADICTION = re.compile(r"Spec contradiction in atom '[^']*': requires")
@@ -48,10 +48,10 @@ REPLAY_DIR = rb.PROOFS_ROOT / "replay"
 GO_BIN_DIR = Path.home() / ".local" / "go" / "bin"
 
 
-def go_driver(specimen: str) -> str:
+def go_driver(specimen: str, driver_root: Path = REPLAY_DIR) -> str:
     """The Go driver source: the shared harness plus the specimen's replayCheck."""
-    common = (REPLAY_DIR / "go" / "replay_common.go.in").read_text()
-    own = (REPLAY_DIR / "go" / f"{specimen}.go.in").read_text()
+    common = (driver_root / "go" / "replay_common.go.in").read_text()
+    own = (driver_root / "go" / f"{specimen}.go.in").read_text()
     extra = re.match(r"//\s*imports:\s*(.*)\n", own)
     if extra:
         imports = "".join(f'\t"{name}"\n' for name in extra.group(1).split())
@@ -60,23 +60,24 @@ def go_driver(specimen: str) -> str:
     return common + own
 
 
-def run_native(language: str, specimen: str, tree: Path, requests: list[dict], timeout: int = 600) -> dict:
-    """{case id: {"violates", "observed"}} for every request run on `tree`."""
+def run_native_driver(language: str, specimen: str, tree: Path, requests: list[dict],
+                      driver_root: Path = REPLAY_DIR, timeout: int = 600) -> dict:
+    """Run a per-language JSONL driver and return its unmodified rows by case id."""
     lines = "".join(json.dumps(r) + "\n" for r in requests)
     env = dict(os.environ)
     if language == "python":
-        cmd = [sys.executable, str(REPLAY_DIR / "python.py"), str(tree)]
+        cmd = [sys.executable, str(driver_root / "python.py"), str(tree)]
         proc = subprocess.run(cmd, input=lines, capture_output=True, text=True, cwd=tree, timeout=timeout)
         stdout = proc.stdout
     elif language == "typescript":
-        cmd = ["node", "--no-warnings", str(REPLAY_DIR / "typescript.mjs"), str(tree)]
+        cmd = ["node", "--no-warnings", str(driver_root / "typescript.mjs"), str(tree)]
         proc = subprocess.run(cmd, input=lines, capture_output=True, text=True, cwd=tree, timeout=timeout)
         stdout = proc.stdout
     elif language == "go":
         with tempfile.TemporaryDirectory(prefix="native-replay-") as tmp:
             work = Path(tmp) / "s"
             shutil.copytree(tree, work, ignore=shutil.ignore_patterns("bin", "audit", "baselines", "llm_only"))
-            (work / "zz_native_replay_test.go").write_text(go_driver(specimen))
+            (work / "zz_native_replay_test.go").write_text(go_driver(specimen, driver_root))
             (Path(tmp) / "in.jsonl").write_text(lines)
             env.update(PATH=f"{GO_BIN_DIR}{os.pathsep}{env.get('PATH', '')}", REPLAY_IN=str(Path(tmp) / "in.jsonl"),
                        REPLAY_OUT=str(Path(tmp) / "out.jsonl"), GOFLAGS="-mod=mod")
@@ -89,7 +90,8 @@ def run_native(language: str, specimen: str, tree: Path, requests: list[dict], t
         with tempfile.TemporaryDirectory(prefix="native-replay-") as tmp:
             work = Path(tmp) / "s"
             shutil.copytree(tree, work, ignore=shutil.ignore_patterns("target", "audit", "baselines", "llm_only"))
-            driver = (REPLAY_DIR / "rust" / "replay_common.rs.in").read_text() + (REPLAY_DIR / "rust" / f"{specimen}.rs.in").read_text()
+            driver = ((driver_root / "rust" / "replay_common.rs.in").read_text()
+                      + (driver_root / "rust" / f"{specimen}.rs.in").read_text())
             main_rs = work / "src" / "main.rs"
             main_rs.write_text(main_rs.read_text() + "\n" + driver)
             (Path(tmp) / "in.txt").write_text("".join(
@@ -101,19 +103,28 @@ def run_native(language: str, specimen: str, tree: Path, requests: list[dict], t
             out = Path(tmp) / "out.jsonl"
             stdout = out.read_text() if out.exists() else ""
     elif language == "solidity":
-        return run_solidity(specimen, tree, requests, timeout)
+        raise ValueError("Solidity drivers use the Foundry result runner")
     else:
         raise ValueError(f"no native driver for {language}")
     rows = {}
     for line in stdout.splitlines():
         if line.strip():
             row = json.loads(line)
-            rows[row["case"]] = {"violates": row["violates"], "observed": row["observed"]}
+            rows[row["case"]] = row
     missing = [r["case"] for r in requests if r["case"] not in rows]
     if missing:
         raise RuntimeError(f"{language}/{specimen}: driver gave no answer for {missing}: "
                            f"{(proc.stderr or proc.stdout)[-800:]}")
     return rows
+
+
+def run_native(language: str, specimen: str, tree: Path, requests: list[dict], timeout: int = 600) -> dict:
+    """{case id: {"violates", "observed"}} for every request run on `tree`."""
+    if language == "solidity":
+        return run_solidity(specimen, tree, requests, timeout)
+    rows = run_native_driver(language, specimen, tree, requests, timeout=timeout)
+    return {case: {"violates": row["violates"], "observed": row["observed"]}
+            for case, row in rows.items()}
 
 
 def sol_literal(value: object) -> str:
@@ -122,6 +133,29 @@ def sol_literal(value: object) -> str:
     if isinstance(value, int) and value >= 0:
         return str(value)
     raise ValueError(f"no uint256/bool literal for {value!r}")
+
+
+def run_foundry_suite(specimen: str, tree: Path, checks_file: Path, contract_name: str,
+                      tests: list[tuple[int, str, str]], timeout: int = 600) -> dict:
+    """Compile and run generated Foundry tests against a scratch copy of a specimen."""
+    with tempfile.TemporaryDirectory(prefix="native-replay-") as tmp:
+        work = Path(tmp) / "s"
+        shutil.copytree(tree, work, ignore=shutil.ignore_patterns("out", "cache", "audit", "baselines", "llm_only"))
+        shutil.copy(checks_file, work / "test" / "zz_ReplayChecks.sol")
+        (work / "test" / "zz_NativeReplay.t.sol").write_text(
+            "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"./zz_ReplayChecks.sol\";\n\n"
+            f"contract NativeReplayTest is {contract_name} {{\n" + "".join(t for _, _, t in tests) + "}\n")
+        proc = subprocess.run(
+            ["forge", "test", "--offline", "--match-path", "test/zz_NativeReplay.t.sol", "--json"],
+            capture_output=True, text=True, cwd=work, timeout=timeout)
+        try:
+            report = json.loads(proc.stdout[proc.stdout.index("{"):])
+        except ValueError:
+            raise RuntimeError(f"solidity/{specimen}: forge gave no JSON: {(proc.stderr or proc.stdout)[-800:]}")
+        results = {}
+        for suite in report.values():
+            results.update(suite.get("test_results", {}))
+        return results
 
 
 def run_solidity(specimen: str, tree: Path, requests: list[dict], timeout: int = 600) -> dict:
@@ -137,36 +171,21 @@ def run_solidity(specimen: str, tree: Path, requests: list[dict], timeout: int =
         fn = "check_" + req["case"].replace("-", "_")
         tests.append((i, req["case"], f"    function test_{i}() public {{ {fn}({args}); }}\n"))
     if tests:
-        with tempfile.TemporaryDirectory(prefix="native-replay-") as tmp:
-            work = Path(tmp) / "s"
-            shutil.copytree(tree, work, ignore=shutil.ignore_patterns("out", "cache", "audit", "baselines", "llm_only"))
-            shutil.copy(REPLAY_DIR / "solidity" / f"{specimen}.sol.in", work / "test" / "zz_ReplayChecks.sol")
-            (work / "test" / "zz_NativeReplay.t.sol").write_text(
-                "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"./zz_ReplayChecks.sol\";\n\n"
-                "contract NativeReplayTest is ReplayChecks {\n" + "".join(t for _, _, t in tests) + "}\n")
-            proc = subprocess.run(
-                ["forge", "test", "--offline", "--match-path", "test/zz_NativeReplay.t.sol", "--json"],
-                capture_output=True, text=True, cwd=work, timeout=timeout)
-            try:
-                report = json.loads(proc.stdout[proc.stdout.index("{"):])
-            except ValueError:
-                raise RuntimeError(f"solidity/{specimen}: forge gave no JSON: {(proc.stderr or proc.stdout)[-800:]}")
-            results = {}
-            for suite in report.values():
-                results.update(suite.get("test_results", {}))
-            for i, case, _ in tests:
-                res = results.get(f"test_{i}()")
-                if res is None:
-                    raise RuntimeError(f"solidity/{specimen}: no result for {case}")
-                reason = res.get("reason") or ""
-                if res["status"] == "Success":
-                    rows[case] = {"violates": False, "observed": "requirement held"}
-                elif reason.startswith("violated: "):
-                    rows[case] = {"violates": True, "observed": reason[len("violated: "):][:300]}
-                elif reason.startswith("unexpressible: "):
-                    rows[case] = {"violates": False, "unexpressible": True, "observed": reason[len("unexpressible: "):][:300]}
-                else:
-                    raise RuntimeError(f"solidity/{specimen}: harness failure in {case}: {reason[:300]}")
+        results = run_foundry_suite(
+            specimen, tree, REPLAY_DIR / "solidity" / f"{specimen}.sol.in", "ReplayChecks", tests, timeout)
+        for i, case, _ in tests:
+            res = results.get(f"test_{i}()")
+            if res is None:
+                raise RuntimeError(f"solidity/{specimen}: no result for {case}")
+            reason = res.get("reason") or ""
+            if res["status"] == "Success":
+                rows[case] = {"violates": False, "observed": "requirement held"}
+            elif reason.startswith("violated: "):
+                rows[case] = {"violates": True, "observed": reason[len("violated: "):][:300]}
+            elif reason.startswith("unexpressible: "):
+                rows[case] = {"violates": False, "unexpressible": True, "observed": reason[len("unexpressible: "):][:300]}
+            else:
+                raise RuntimeError(f"solidity/{specimen}: harness failure in {case}: {reason[:300]}")
     return rows
 
 
@@ -187,7 +206,9 @@ I64 = (-(2**63), 2**63 - 1)
 SIZE_PARAMS = {"locations", "n", "n_paths", "accounts", "recipients", "cells", "words", "sessions",
                "queued", "rows", "cols", "count"}
 SIZE_LIMIT = 100_000
-WITNESS_PAIR = re.compile(r"\b(\w+)\s*(?:=|:)\s*(\[[^\]]*\]|-?\d[\d_]*|(?i:true|false))(?![\w.])")
+WITNESS_PAIR = re.compile(
+    r"""\b(\w+)\s*(?:=|:)\s*(\[[^\]]*\]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|-?\d[\d_]*|(?i:true|false))(?![\w.])"""
+)
 
 
 def rel(path: Path) -> str:
@@ -272,6 +293,15 @@ def convert(raw: str, typ: str) -> object:
         if raw.lower() not in ("true", "false"):
             raise ValueError(f"{raw!r} is not a bool")
         return raw.lower() == "true"
+    if typ == "Str":
+        if len(raw) < 2 or raw[0] not in {"'", '"'} or raw[-1] != raw[0]:
+            raise ValueError(f"{raw!r} is not a quoted string")
+        value = raw[1:-1]
+        if any(char in value for char in ("'", '"', "\\")):
+            raise ValueError("string witness contains embedded quotes or backslashes")
+        if not value.isascii() or not value.isprintable():
+            raise ValueError("string witness is not printable ASCII")
+        return value
     if typ == "[i64]":
         if not raw.startswith("["):
             raise ValueError(f"{raw!r} is not a list")

@@ -20,6 +20,9 @@ on:
       - "proofs/**"
       - "scripts/run_contract_bench.py"
       - "scripts/port_fidelity.py"
+      - "scripts/gen_reference.py"
+      - "docs/REFERENCE.md"
+      - "tests/test_reference.py"
       - "scripts/mumei_verify.py"
       - "tests/test_run_contract_bench.py"
       - "scripts/recheck_lean_dual_checks.py"
@@ -30,6 +33,8 @@ on:
       - "tests/test_compare_machine_tv_runs.py"
       - "scripts/run_native_replay.py"
       - "tests/test_run_native_replay.py"
+      - "scripts/run_boundary_replay.py"
+      - "tests/test_run_boundary_replay.py"
       - "scripts/run_port_divergence.py"
       - "tests/test_run_port_divergence.py"
       - "scripts/run_mutation_control.py"
@@ -80,10 +85,16 @@ jobs:
         run: python3 -m pytest tests/test_run_contract_bench.py tests/test_run_port_prompt_ablation.py tests/test_run_machine_tv_bench.py tests/test_recheck_lean_dual_checks.py tests/test_compare_machine_tv_runs.py -q
       - name: Check contract-benchmark cases and results (offline)
         run: python3 scripts/run_contract_bench.py --check
+      - name: Run CLI reference tests
+        run: python3 -m pytest tests/test_reference.py -q
       - name: Run native-replay tests
         run: python3 -m pytest tests/test_run_native_replay.py -q
       - name: Check native-replay results (offline)
         run: python3 scripts/run_native_replay.py --check
+      - name: Run boundary-replay tests
+        run: python3 -m pytest tests/test_run_boundary_replay.py -q
+      - name: Check boundary-replay results (offline)
+        run: python3 scripts/run_boundary_replay.py --check
       - name: Run port-divergence unit and recorded-corpus tests
         run: python3 -m pytest tests/test_run_port_divergence.py -q
       - name: Run mutation-control tests

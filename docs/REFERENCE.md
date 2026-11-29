@@ -130,13 +130,14 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_baselines.py` | 13 | Run off-the-shelf static analyzers over the specimens and score them like the audit. |
 | `scripts/run_llm_only.py` | 8 | Ask an LLM alone (no Mumei) to review the specimens, and score it like the baselines. |
 | `scripts/compare_arms.py` | 2 | Compare three ways of reviewing the specimen corpus side by side. |
-| `scripts/run_contract_bench.py` | 10 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
+| `scripts/run_contract_bench.py` | 11 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
 | `scripts/recheck_lean_dual_checks.py` | 2 | Re-run committed contract-bench proof certificates through the current Lean dual checker. After updating the default results file, run `python3 scripts/run_contract_bench.py --render-only` to regenerate the Markdown summary. |
 | `scripts/run_machine_tv_bench.py` | 5 | Measure native-object acceptance on the paired source-contract benchmark ports. |
 | `scripts/compare_machine_tv_runs.py` | 1 | Compare two machine-TV benchmark reports by case, variant, stage, and diagnostic. |
 | `scripts/check_machine_tv_stability.py` | 4 | Run a focused machine-TV benchmark matrix twice and compare repeat stability. |
 | `scripts/check_execution_chain.py` | 3 | Verify a mumei execution log against the upstream Phase A chain format. |
 | `scripts/run_native_replay.py` | 4 | Replay concrete inputs on the native code and on the .mm ports of the contract benchmark. |
+| `scripts/run_boundary_replay.py` | 6 | Check whether strengthened contracts admit native fixed results at boundary inputs. |
 | `scripts/run_port_divergence.py` | 4 | Replay reference counterexamples on the bench's accepted buggy LLM ports. |
 | `scripts/run_port_prompt_ablation.py` | 9 | Screen candidate port-generation prompts without touching canonical benchmark artifacts. |
 | `scripts/run_mutation_control.py` | 6 | Mutation control for the contract benchmark: does each contract reject small changes to the fixed port? |
@@ -261,6 +262,7 @@ Contract benchmark: can a defect be refuted and its fix be proven against one fi
 | `--check` | — | no | `false` | validate cases and committed results offline |
 | `--render-only` | — | no | `false` | re-render RESULTS.md and the README block |
 | `--fidelity-rescore` | — | no | `false` | apply the port fidelity acceptance gate to committed mumei-llm results |
+| `--reverify` | — | no | `false` | re-run recorded verifier checks without calling an LLM |
 
 ### `scripts/recheck_lean_dual_checks.py`
 
@@ -326,6 +328,19 @@ Replay concrete inputs on the native code and on the .mm ports of the contract b
 | `--mumei-bin` | `<MUMEI_BIN>` | no | — | mumei binary (default: $MUMEI_BIN, then mumei on PATH) |
 | `--jobs` | `<JOBS>` | no | `4` | parallel mumei runs (default: 4) |
 | `--timeout` | `<TIMEOUT>` | no | `120` | seconds per mumei run (default: 120) |
+
+### `scripts/run_boundary_replay.py`
+
+Check whether strengthened contracts admit native fixed results at boundary inputs.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--check` | — | no | `false` | check the committed boundary results offline |
+| `--only` | `<ONLY>` | no | — | run or check one case id |
+| `--candidate-ensures` | `<CANDIDATE_ENSURES>` | no | — | probe a candidate ensures clause without writing artifacts |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | mumei binary (default: $MUMEI_BIN, then mumei on PATH) |
+| `--timeout` | `<TIMEOUT>` | no | `120` | seconds per mumei verification |
+| `--driver-timeout` | `<DRIVER_TIMEOUT>` | no | `60` | seconds for native boundary driver |
 
 ### `scripts/run_port_divergence.py`
 

@@ -603,7 +603,7 @@ def fixed_variant_outcome(inputs: list[dict]) -> str:
 
 
 
-PARAM_RE = re.compile(r"(\w+)\s*:\s*(\[i64\]|i64|bool)")
+PARAM_RE = re.compile(r"(\w+)\s*:\s*(\[i64\]|i64|bool|Str)")
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -618,6 +618,10 @@ def mm_literal(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, int):
         return str(value) if value >= 0 else f"(0 - {-value})"
+    if isinstance(value, str):
+        if not value.isascii() or not value.isprintable() or '"' in value or "\\" in value:
+            raise ValueError("string literals must be printable ASCII without quotes or backslashes")
+        return f'"{value}"'
     if isinstance(value, list):
         if not value or any(isinstance(item, bool) or not isinstance(item, int) for item in value):
             raise ValueError("array literals must be non-empty integer lists")
@@ -641,6 +645,10 @@ def pin_requires(header: str, values: dict) -> str:
             if not isinstance(v, bool):
                 raise ValueError(f"{name} must be a bool")
             clauses.append(name if v else f"!{name}")
+        elif typ == "Str":
+            if not isinstance(v, str):
+                raise ValueError(f"{name} must be a string")
+            clauses.append(f"{name} == {mm_literal(v)}")
         else:
             if isinstance(v, bool) or not isinstance(v, int):
                 raise ValueError(f"{name} must be an integer")
@@ -688,7 +696,7 @@ def struct_field_types(prelude: str, struct_name: str) -> list[tuple[str, str]]:
     match = re.search(rf"\bstruct\s+{re.escape(struct_name)}\s*\{{(.*?)\n\}}", prelude, re.S)
     if not match:
         raise ValueError(f"struct {struct_name!r} not found")
-    fields = re.findall(r"\b(\w+)\s*:\s*(\[i64\]|i64|bool)", match.group(1))
+    fields = re.findall(r"\b(\w+)\s*:\s*(\[i64\]|i64|bool|Str)", match.group(1))
     if not fields:
         raise ValueError(f"struct {struct_name!r} has no supported scalar fields")
     return fields
@@ -790,7 +798,7 @@ def field_comparison(name: str, policy: dict) -> str:
 def output_comparison_expression(case: dict, policy: dict, use_policy: bool = True) -> str:
     """Output relation used by solver comparison and bounded native interaction."""
     return_type = atom_return_type(case["header"])
-    if return_type in {"i64", "bool"}:
+    if return_type in {"i64", "bool", "Str"}:
         return "reference == candidate"
     fields = struct_field_types(case["prelude"], return_type)
     names = [name for name, _ in fields]
@@ -836,13 +844,13 @@ def simple_helper_atoms(prelude: str) -> dict[str, dict]:
         marker, name, params_text, return_type, requires, body = match.groups()
         if marker:
             continue
-        if return_type not in {"i64", "bool"}:
+        if return_type not in {"i64", "bool", "Str"}:
             continue
         params = []
         try:
             for part in params_text.split(","):
                 param_name, param_type = part.strip().split(":", 1)
-                if param_type.strip() not in {"i64", "bool"}:
+                if param_type.strip() not in {"i64", "bool", "Str"}:
                     raise ValueError("non-scalar helper parameter")
                 params.append((param_name.strip(), param_type.strip()))
         except ValueError:
@@ -1532,7 +1540,7 @@ def output_equivalence(case: dict, candidate_body: str, mumei_bin: str, timeout:
                              ("field_relevance", "failure_state_fields", "rounding_tolerance_fields"))
     return_type = atom_return_type(case["header"])
     failure_payload_boundary = False
-    if return_type not in {"i64", "bool"}:
+    if return_type not in {"i64", "bool", "Str"}:
         names = [name for name, _ in struct_field_types(case["prelude"], return_type)]
         failure_payload_boundary = "ok" in names
     if exact_outcome == "diverged" and (operational_policy or failure_payload_boundary):

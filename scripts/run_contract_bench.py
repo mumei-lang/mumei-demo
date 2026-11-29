@@ -1426,7 +1426,8 @@ def fidelity_gate_stale(case: dict, gate: dict) -> bool:
     return expected is not None and gate.get("semantic_replay", {}).get("input_hash") != expected
 
 
-def rescore_port_fidelity(cases: list[dict], mumei_bin: str, timeout: int) -> dict:
+def rescore_port_fidelity(cases: list[dict], mumei_bin: str, timeout: int,
+                          only_ids: set[str] | None = None) -> dict:
     """Apply the fidelity acceptance gate to committed mumei-llm records.
 
     This annotation uses the recorded model body and preserves the raw
@@ -1446,7 +1447,7 @@ def rescore_port_fidelity(cases: list[dict], mumei_bin: str, timeout: int) -> di
         for run in doc.get("runs", []):
             for record in run:
                 case = by_id.get(record.get("id"))
-                if case is None:
+                if case is None or (only_ids is not None and case["id"] not in only_ids):
                     continue
                 for variant in VARIANTS:
                     result = record.get(variant)
@@ -1479,16 +1480,145 @@ def rescore_port_fidelity(cases: list[dict], mumei_bin: str, timeout: int) -> di
                         doc_gated += 1
                         blocked += new_result.get("fidelity_gate", {}).get("decision") == "blocked"
         if changed:
-            doc["fidelity_rescore"] = {
+            rescore_metadata = {
                 "schema": "mumei-demo.port-fidelity-gate/v18",
                 "rescored_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
                 "replay_verifier": verifier_identity(mumei_bin),
                 "rescored_rows": doc_gated,
                 "reused_rows": doc_reused,
             }
+            existing_metadata = doc.get("fidelity_rescore")
+            if only_ids is not None and isinstance(existing_metadata, dict) and existing_metadata:
+                doc["fidelity_rescore"] = {
+                    **existing_metadata,
+                    "last_partial_rescore": rescore_metadata,
+                }
+            else:
+                doc["fidelity_rescore"] = {**(existing_metadata or {}), **rescore_metadata}
             path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
             updated.append(path.relative_to(REPO_ROOT).as_posix())
     return {"updated": updated, "gated": gated, "blocked": blocked}
+
+
+def merge_verification(old: dict, fresh: dict, drop_gate: bool = False) -> dict:
+    merged = dict(old)
+    for key in ("outcome", "status", "failure_kind", "diagnostics", "seconds", "budget_seconds"):
+        merged.pop(key, None)
+    if drop_gate:
+        for key in ("fidelity_gate", "verifier_outcome", "certificate"):
+            merged.pop(key, None)
+    merged.update(fresh)
+    return merged
+
+
+def reverify_contract_record(case: dict, record: dict, mumei_bin: str, timeout: int) -> dict:
+    contract = record.get("contract")
+    if not isinstance(contract, dict) or not all(isinstance(contract.get(key), str)
+                                                  for key in ("requires", "ensures")):
+        return record
+    header = contract_header(case, contract["requires"], contract["ensures"])
+    updated = dict(record)
+    for variant in VARIANTS:
+        parts = split_port(case["ports"][variant], case["atom"])
+        port = case["prelude"] + header + parts[2]
+        fresh = verify_text(mumei_bin, port, timeout)
+        fail_on_verifier_startup([fresh])
+        updated[variant] = merge_verification(record.get(variant, {}), fresh, drop_gate=True)
+    updated["vacuity"], updated["vacuity_control"] = vacuity_result(
+        case, updated, mumei_bin, timeout, header)
+    fail_on_verifier_startup([updated["buggy"], updated["fixed"], updated["vacuity_control"]])
+    return apply_contract_fidelity_gate(updated)
+
+
+def reverify_mumei_llm_record(case: dict, record: dict, mumei_bin: str, timeout: int) -> dict:
+    updated = dict(record)
+    for variant in VARIANTS:
+        old = record.get(variant, {})
+        body = old.get("body")
+        if not isinstance(body, str):
+            continue
+        port = assemble(case, body)
+        fresh = verify_text(mumei_bin, port, timeout)
+        fail_on_verifier_startup([fresh])
+        updated[variant] = merge_verification(old, fresh, drop_gate=True)
+    return updated
+
+
+def reverify_results(cases: list[dict], arms: list[str], mumei_bin: str, timeout: int,
+                     only_ids: set[str] | None = None, lean_bridge: str | None = None) -> dict:
+    if "llm" in arms:
+        raise SystemExit("--reverify does not change the LLM-only arm")
+    identity = verifier_identity(mumei_bin)
+    cases_by_id = {case["id"]: case for case in cases}
+    selected = set(cases_by_id) if only_ids is None else only_ids
+    if selected - set(cases_by_id):
+        raise SystemExit(f"unknown case id(s): {', '.join(sorted(selected - set(cases_by_id)))}")
+    if lean_bridge and not lake_on_path():
+        raise SystemExit("--lean-bridge needs `lake` on PATH (elan's ~/.elan/bin)")
+    updated_count = 0
+    for arm in arms:
+        docs = [doc for doc in load_results() if doc.get("arm") == arm]
+        if not docs:
+            raise SystemExit(f"no recorded {arm} result to reverify")
+        for doc in docs:
+            if only_ids is not None and doc.get("verifier") != identity:
+                raise SystemExit(f"{result_path(arm, doc.get('model')).relative_to(REPO_ROOT)} was recorded with "
+                                 "another mumei build; rerun every case instead of using --only")
+            if (arm == "mumei" and doc.get("lean_bridge") and not lean_bridge
+                    and doc.get("verifier") != identity):
+                raise SystemExit("the recorded mumei arm has Lean dual checks; pass --lean-bridge to reverify it")
+            for run_index, run in enumerate(doc.get("runs", [])):
+                replaced = []
+                for record in run:
+                    case = cases_by_id.get(record.get("id"))
+                    if case is None or case["id"] not in selected:
+                        replaced.append(record)
+                        continue
+                    if arm == "mumei":
+                        old_cert_hash = record.get("fixed", {}).get("certificate", {}).get("sha256")
+                        fresh = run_mumei_case(case, mumei_bin, timeout)
+                        for variant in VARIANTS:
+                            fresh[variant] = merge_verification(record.get(variant, {}), fresh[variant])
+                            if variant == "fixed" and fresh[variant].get("outcome") != "proven":
+                                fresh[variant].pop("certificate", None)
+                                fresh[variant].pop("lean_dual_check", None)
+                        new_cert_hash = fresh.get("fixed", {}).get("certificate", {}).get("sha256")
+                        if (not lean_bridge and old_cert_hash != new_cert_hash
+                                and fresh["fixed"].get("lean_dual_check")):
+                            fresh["fixed"].pop("lean_dual_check", None)
+                        if lean_bridge and fresh["fixed"].get("certificate", {}).get("status") == "recorded":
+                            cert = (REPO_ROOT / case["dir"] / CERT_FILE).read_text()
+                            fresh["fixed"]["lean_dual_check"] = lean_dual_check(
+                                lean_bridge, case, cert, timeout * 5)
+                        elif record.get("fixed", {}).get("lean_dual_check"):
+                            fresh["fixed"].setdefault("lean_dual_check", record["fixed"]["lean_dual_check"])
+                    elif arm == "llm-contract":
+                        fresh = reverify_contract_record(case, record, mumei_bin, timeout)
+                    elif arm == "mumei-llm":
+                        fresh = reverify_mumei_llm_record(case, record, mumei_bin, timeout)
+                        fixed = fresh.get("fixed", {})
+                        cert_path = REPO_ROOT / case["dir"] / llm_cert_file(doc.get("model"), run_index)
+                        cert_path.unlink(missing_ok=True)
+                        if fixed.get("outcome") == "proven" and isinstance(fixed.get("body"), str):
+                            cert, text = certify(mumei_bin, case, timeout, assemble(case, fixed["body"]),
+                                                 llm_cert_file(doc.get("model"), run_index))
+                            fixed["certificate"] = cert
+                            if text is not None:
+                                cert_path.parent.mkdir(parents=True, exist_ok=True)
+                                cert_path.write_text(text)
+                    else:
+                        raise SystemExit(f"unsupported arm for --reverify: {arm}")
+                    replaced.append(fresh)
+                    updated_count += 1
+                doc["runs"][run_index] = replaced
+            doc["verifier"] = identity
+            if lean_bridge and arm == "mumei":
+                doc["lean_bridge"] = git_identity(lean_bridge)
+            doc["recorded_at"] = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+            result_path(arm, doc.get("model")).write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+    if "mumei-llm" in arms:
+        rescore_port_fidelity(cases, mumei_bin, timeout, only_ids)
+    return {"updated_records": updated_count, "verifier": identity}
 
 
 def fidelity_problems(results: list[dict], cases: list[dict] | None = None) -> list[str]:
@@ -1576,6 +1706,8 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--render-only", action="store_true", help="re-render RESULTS.md and the README block")
     mode.add_argument("--fidelity-rescore", action="store_true",
                       help="apply the port fidelity acceptance gate to committed mumei-llm results")
+    mode.add_argument("--reverify", action="store_true",
+                      help="re-run recorded verifier checks without calling an LLM")
     return p
 
 
@@ -1620,6 +1752,15 @@ def main(argv: list[str], provider=None) -> int:
         render_all(cases, write=True)
         print(f"fidelity gate: {summary['blocked']} blocked of {summary['gated']} newly gated raw proven ports "
               f"across {len(summary['updated'])} result file(s)")
+        return 0
+    if args.reverify:
+        if not args.mumei_bin:
+            raise SystemExit("mumei binary not found; pass --mumei-bin or set MUMEI_BIN")
+        summary = reverify_results(cases, args.arm or ["mumei"], args.mumei_bin, args.timeout,
+                                   set(args.only) if args.only else None, args.lean_bridge)
+        render_all(cases, write=True)
+        print(f"reverified {summary['updated_records']} recorded case row(s) with "
+              f"{summary['verifier']['version'] or 'unknown verifier'}")
         return 0
     if args.only:
         cases = [c for c in cases if c["id"] in set(args.only)]
