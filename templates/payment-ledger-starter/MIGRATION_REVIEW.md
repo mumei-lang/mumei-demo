@@ -154,6 +154,10 @@ After adoption, keep `.github/workflows/mumei-post-adoption.yml` only if the rep
 
 A host hash mismatch is migration-provenance drift, not proof failure. Re-audit the host source, review any regenerated candidate, decide whether the adopted specification still represents intent, and update the manifest deliberately. With multiple candidates, keep one manifest entry per function/candidate and verify the `.mm` file or import-closure module containing it. With zero adopted candidates, an empty manifest entry list is acceptable only as an explicit repository state; it is not proof success or failure.
 
+### Deleting the fixture smoke step is an adoption milestone
+
+The workflow's `BEGIN/END payment fixture smoke positive control` block is a canary for the template's fixed fixture — it asserts exact candidate counts, the `split_cents` function name, and its blocked state. It is not evidence-integrity verification (the generic artifact verification step above it is) and it cannot survive contact with real source: any legitimate change you make — fixing a defect, adding code, adopting candidates — breaks its pinned assertions. Delete the whole marked block as one unit when you replace the fixture with real source; this deletion is the moment the verify lane becomes yours. Until then, the lane verifies the template's fixture, not your code. If the step fails before you expected to delete it, read its decode message: the failure means the fixture changed, not that evidence integrity is broken. After deletion, the generic verifier still fails closed on zero candidates by default — add `--allow-zero-candidates` explicitly if zero candidates is acceptable repository policy.
+
 ### When to activate the verify lane: staged adoption criteria
 
 The verify lane is not day-one infrastructure. Activate it in stages, each with a concrete trigger:
