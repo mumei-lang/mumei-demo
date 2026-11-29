@@ -257,6 +257,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/check_machine_tv_stability.py": ["--mumei-bin", "--output-dir", "--jobs", "--timeout"],
         "scripts/check_execution_chain.py": ["--expect-head", "--input", "--json"],
         "scripts/publish_execution_chain_head.py": ["--lane"],
+        "scripts/check_execution_chain_continuity.py": ["--lane", "--json"],
         "scripts/run_native_replay.py": ["--check", "--mumei-bin", "--jobs", "--timeout"],
         "scripts/run_boundary_replay.py": [
             "--check",
