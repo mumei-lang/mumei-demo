@@ -45,6 +45,67 @@ Use the host source, tests, payment-domain invariants, and the generated draft a
 
 Do not use the generated contract as evidence that the host implementation already satisfies that contract. Host semantic equivalence remains unproved. If the intended behavior differs from current host behavior, record that as a product/code review decision rather than hiding it in the `.mm` file.
 
+### Worked example: resolving a type-fidelity blocker
+
+The guidance above says to design the contract/type mapping manually, but the type-fidelity blocker never fires on the fully annotated payment fixture, so this section walks one concrete measured case. The example below was run at mumei-agent pin `7f9f9be9c4f79b0cfe31b68d9a3e01f26b8e131f` with the deterministic no-LLM audit; the blocker strings and skeletons quoted are the actual generated output, not paraphrases.
+
+Given this host source:
+
+```python
+from collections.abc import Mapping
+
+
+def split_share(total_cents: int, wallet_count) -> int:
+    return total_cents // wallet_count
+
+
+def rate_for(rates: Mapping[str, int], key: str) -> int:
+    return rates[key]
+```
+
+the migration execution artifact contains two blocked candidates:
+
+```text
+split_share: evidence_blockers = [
+  "heal completed with errors",
+  "generated skeleton types do not faithfully represent host types: unannotated parameters [wallet_count]"
+]
+rate_for: evidence_blockers = [
+  "heal completed with errors",
+  "generated skeleton has weak true/true contracts",
+  "generated skeleton types do not faithfully represent host types: unrepresentable parameter types [rates]"
+]
+```
+
+The blocker text after the colon names the exact parameters or returns at fault, so the first step is mechanical: read the bracketed list and map each name back to the host signature. Here `wallet_count` is unannotated and `rates` is annotated `Mapping[str, int]`.
+
+The second step is understanding what the skeleton did with them, because it is not nothing:
+
+```text
+atom split_share(total_cents: i64, wallet_count: i64) -> i64 {
+    requires: wallet_count != 0;
+    ensures: true;
+    ...
+}
+
+atom rate_for(rates: i64, key: string) -> i64 {
+    requires: true;
+    ensures: true;
+    ...
+}
+```
+
+In both cases the generator fell back to `i64`. For `wallet_count` that guess happens to be plausible — the function divides by it, so an integer typing is consistent with usage, and the nonzero precondition was even inferred correctly — but nothing validated the guess, and for `rates` the fallback is plainly wrong: a `Mapping` is not an integer, and an `i64`-typed `rates` makes the generated contract meaningless as a description of the host function. Treat the fallback type as an unreviewed placeholder in every case, never as evidence of the host type.
+
+The third step is separating the two cases, because they mean different things:
+
+- **Unannotated (`wallet_count`) is honest information absence.** The host author simply never wrote the type down. That is not a defect in the host code or in the tool; it is missing information a human can usually supply from intent. Here the reviewer can decide `wallet_count` is an integer count of wallets, and — because counts of recipients must be positive, not merely nonzero — strengthen the inferred `!= 0` into the intended domain: `requires: wallet_count > 0` (or record deliberate acceptance of zero/negative counts if that is the actual intent). The resolution is supplying the missing information.
+- **Unrepresentable (`rates: Mapping[str, int]`) is a correct tool boundary.** There is no faithful mumei type for an arbitrary string-keyed mapping, so no amount of annotation fixes it. The honest options are design decisions, not transcription: model the lookup as an abstract environment with explicit assumptions about key presence, contract only the aspects the host contract actually needs (for example "the caller guarantees `key in rates`" as a precondition and treat the result as an uninterpreted integer), narrow the host API to a representable shape, or defer migration of this function and record why. Writing `rates: i64` through unchanged would be silently adopting a contract that says nothing about the real function.
+
+The fourth step is strengthening the draft or writing the replacement `.mm` exactly as sections 3-5 describe, with one addition: when a parameter was unrepresentable, the adopted contract should make the modeling choice explicit in a comment or review note — future reviewers must be able to tell whether `key in rates` style preconditions are host facts or deliberate modeling assumptions.
+
+The fifth step is reflecting the resolution in the adoption record. In `.mumei/migration-adoption.json`, keep the type-fidelity blocker string in `reviewed_blockers` verbatim — it is provenance of what the generated evidence lacked — and let the `resolution` text state which parameters were unannotated versus unrepresentable and what the reviewer decided for each, for example: "reviewer supplied the missing integer type and positive-count precondition for `wallet_count`; `rates` is an unrepresentable Mapping, so the adopted contract models lookup success as a caller precondition and treats the value as an uninterpreted integer; no host semantic equivalence is claimed". A future pin-upgrade review (see the tool-evolution drift section below) can then tell whether a regenerated skeleton still has the same gaps or whether extraction improvements changed what needs manual design.
+
 ## 4. Create the repository-owned `.mm` input
 
 Create or edit a file under the repository-owned `mumei/` tree only after the review decision. Do not copy a weak blocked artifact unchanged just to make CI pass. In this template, the reviewed example is `mumei/payment/split_cents.mm`; real repositories choose their own module layout and file names.
