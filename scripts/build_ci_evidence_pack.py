@@ -673,6 +673,15 @@ def build_evidence_pack(
         raise EvidencePackError("division fixture did not produce the expected high-priority migration candidate")
     _write_json(pack_dir / "migration_plan.json", plan)
     shutil.copyfile(workflow_template, pack_dir / "github-actions-mumei-audit.yml")
+    # Phase A execution chain (mumei-lang/mumei#1563): when the verify runs in
+    # this workspace produced an execution log, carry it into the pack.  The
+    # log is self-authenticating through its hash chain and the verifier
+    # tolerates it as a closed-world exception, so the canonical manifest
+    # schema is unchanged; packs built in workspaces without a log are
+    # byte-identical to before.
+    execution_log = workspace / ".mumei" / "execution-log.jsonl"
+    if execution_log.is_file():
+        shutil.copyfile(execution_log, pack_dir / "execution-log.jsonl")
     migration_status = "emitted_by_audit_cli" if migration_supported else "not_available_in_current_cli"
     write_summary(pack_dir / "summary.md", audit, plan, verification, migration_status)
 
