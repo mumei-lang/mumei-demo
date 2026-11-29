@@ -1,28 +1,39 @@
 #!/usr/bin/env python3
-"""Verify a mumei execution chain log against the Phase A specification.
+"""Verify a mumei execution log against the upstream Phase A chain format.
 
-The execution chain is the append-only log proposed in mumei-lang/mumei#1556
-(Phase A): every verify/build execution appends one JSON line
+Upstream mumei (mumei-lang/mumei#1563, closing issue #1556 Phase A) appends
+one JSON line per verify execution to ``.mumei/execution-log.jsonl``:
 
-    {"prev_chain_digest", "input_digest", "verdict_digest",
-     "verifier_build", "declared_at"}
+    {"schema": "mumei.execution-log-entry/v1",
+     "prev_chain_digest", "input_digest", "verdict_digest",
+     "verifier_build", "declared_at", "chain_digest"}
 
-where ``prev_chain_digest`` binds the record to its predecessor, so the chain
-digest of the whole log is a fold over every record in order.  Recomputing the
-fold detects single-record tampering, removal, insertion, rollback and
-reordering without trusting the producer's timestamps.
+where ``chain_digest`` commits to the whole history before it:
 
-This script implements the *consumer side* of that check.  It is upstream
-independent: the fold and the validations are fully determined by the spec,
-so the checker is final even though mumei core does not emit the log yet.
-When the upstream implementation lands, the only replaceable part is how the
-log file is located/extracted from a distribution, not how it is checked.
+    chain_digest = sha256(compact-json [schema, prev_chain_digest,
+                       input_digest, verdict_digest, verifier_build, declared_at])
+
+and the first entry's ``prev_chain_digest`` is the literal string ``genesis``.
+Recomputing the digests and the linkage detects single-record tampering,
+removal, insertion, rollback and reordering without trusting the producer's
+timestamps.
+
+This script implements the *consumer side* of that check, independently of
+the producer's own ``mumei execution-log verify-chain``.  The split of roles
+is deliberate: the upstream command is the producer's self-check (or a check
+inside the producing environment), while this checker lets a consumer verify
+a received log with a separate implementation — a second, independent code
+path, so a producer-side bug or a compromise of the producer toolchain does
+not silently validate a broken chain.  See
+docs/EXECUTION_CHAIN_CONSUMER_SPEC.md for the full role split.
 
 Honest limit, by design: the chain is witnessless.  A producer can fabricate
 an entire consistent history from scratch.  The check detects partial or
 accidental tampering of an honestly-begun chain, never wholesale forgery;
-only external witnessing (Phase C) closes that.  Consumers must read a PASS
-as "this history is internally consistent", not "this history happened".
+only external witnessing (Phase C) closes that.  ``declared_at`` is
+producer-declared, never witnessed — ordering comes from the chain, not the
+clock.  Consumers must read a PASS as "this history is internally
+consistent", not "this history happened".
 """
 from __future__ import annotations
 
@@ -32,52 +43,78 @@ import json
 import sys
 from pathlib import Path
 
-REQUIRED_KEYS = {"prev_chain_digest", "input_digest", "verdict_digest", "verifier_build", "declared_at"}
-GENESIS = "0" * 64
+SCHEMA = "mumei.execution-log-entry/v1"
+REQUIRED_KEYS = {"schema", "prev_chain_digest", "input_digest", "verdict_digest",
+                 "verifier_build", "declared_at", "chain_digest"}
+GENESIS = "genesis"
 
 
 def _valid_digest(value: object) -> bool:
     return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
 
 
-def record_digest(record: dict) -> str:
-    """Canonical digest of one chain record (spec: sha256 of canonical JSON, sorted keys, no whitespace)."""
-    canonical = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+def _canonical_array(values: list) -> bytes:
+    """Compact JSON array serialization matching serde_json::to_vec byte-for-byte.
+
+    serde_json emits the most compact form: no whitespace, non-ASCII as raw
+    UTF-8.  Python's json.dumps matches with these exact separators and
+    ensure_ascii=False.
+    """
+    return json.dumps(values, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-def chain_step(prev_chain_digest: str, record: dict) -> str:
-    """One fold step: sha256(prev_chain_digest || record_digest)."""
-    return hashlib.sha256(bytes.fromhex(prev_chain_digest) + bytes.fromhex(record_digest(record))).hexdigest()
+def entry_digest(entry: dict) -> str:
+    """The chain digest an honest producer computes for this entry."""
+    payload = _canonical_array([
+        entry["schema"],
+        entry["prev_chain_digest"],
+        entry["input_digest"],
+        entry["verdict_digest"],
+        entry["verifier_build"],
+        entry["declared_at"],
+    ])
+    return hashlib.sha256(payload).hexdigest()
 
 
 def verify_chain(records: list[dict]) -> tuple[str | None, list[str]]:
-    """Recompute the fold.  Returns (chain_digest or None, problems)."""
+    """Recompute every entry digest and the linkage.  Returns (head digest or None, problems)."""
     problems: list[str] = []
-    prev = GENESIS
+    expected_prev = GENESIS
+    head: str | None = None
     for index, record in enumerate(records):
         label = f"record {index}"
         keys = set(record)
         if keys != REQUIRED_KEYS:
             problems.append(f"{label}: keys must be exactly {sorted(REQUIRED_KEYS)}, got {sorted(keys)}")
             continue
-        if record["prev_chain_digest"] != prev:
+        if record["schema"] != SCHEMA:
+            problems.append(f"{label}: schema must be {SCHEMA}, got {record['schema']!r}")
+        if record["prev_chain_digest"] != expected_prev:
             problems.append(f"{label}: prev_chain_digest does not match the running chain (removal, insertion or reordering)")
-        for field in ("prev_chain_digest", "input_digest", "verdict_digest"):
+        for field in ("input_digest", "verdict_digest", "chain_digest"):
             if not _valid_digest(record[field]):
                 problems.append(f"{label}: {field} is not a lowercase sha256 hex digest")
+        if index > 0 and not _valid_digest(record["prev_chain_digest"]):
+            problems.append(f"{label}: prev_chain_digest is not a lowercase sha256 hex digest")
         if not isinstance(record["verifier_build"], str) or not record["verifier_build"]:
             problems.append(f"{label}: verifier_build must be a non-empty string")
         if not isinstance(record["declared_at"], str) or not record["declared_at"]:
             problems.append(f"{label}: declared_at must be a non-empty string (declared, not witnessed)")
-        # Fold regardless of field-level problems (as long as the digests parse),
-        # so one malformed record does not mask later linkage problems.
-        if _valid_digest(record["prev_chain_digest"]) and _valid_digest(record["input_digest"]):
-            prev = chain_step(prev, record)
+        # Recompute regardless of field-level problems where possible, so one
+        # malformed record does not mask later linkage problems.
+        try:
+            recomputed = entry_digest(record)
+        except (TypeError, KeyError):
+            expected_prev = record.get("chain_digest", expected_prev) if isinstance(record.get("chain_digest"), str) else expected_prev
+            continue
+        if _valid_digest(record["chain_digest"]) and recomputed != record["chain_digest"]:
+            problems.append(f"{label}: chain_digest does not match the recomputed payload digest (tampered fields)")
+        expected_prev = record["chain_digest"] if isinstance(record["chain_digest"], str) else expected_prev
+        head = record["chain_digest"] if isinstance(record["chain_digest"], str) else head
     if not records:
         problems.append("the chain is empty")
         return None, problems
-    return (prev if not problems else None), problems
+    return (head if not problems else None), problems
 
 
 def load_chain(path: Path) -> tuple[list[dict], list[str]]:
@@ -100,7 +137,9 @@ def load_chain(path: Path) -> tuple[list[dict], list[str]]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("chain", type=Path, help="execution chain log (JSONL)")
-    parser.add_argument("--expect-digest", help="chain digest the distribution claims; verified against the fold")
+    parser.add_argument("--expect-head", help="head chain digest the distribution claims; verified against the recomputed fold")
+    parser.add_argument("--input", type=Path, action="append", default=[],
+                        help="input source file whose sha256 must appear as some entry's input_digest (repeatable)")
     parser.add_argument("--json", action="store_true", help="machine-readable verdict")
     return parser
 
@@ -114,10 +153,19 @@ def main(argv: list[str]) -> int:
     records, problems = load_chain(args.chain)
     digest, fold_problems = verify_chain(records)
     problems.extend(fold_problems)
-    if digest and args.expect_digest and digest != args.expect_digest:
-        problems.append(f"chain digest {digest} does not match the claimed {args.expect_digest}")
+    if digest and args.expect_head and digest != args.expect_head:
+        problems.append(f"head chain digest {digest} does not match the claimed {args.expect_head}")
 
-    verdict = {"chain_digest": digest, "records": len(records), "consistent": not problems, "problems": problems,
+    input_digests = {r.get("input_digest") for r in records}
+    for input_path in args.input:
+        if not input_path.is_file():
+            problems.append(f"--input {input_path} not found")
+            continue
+        actual = hashlib.sha256(input_path.read_bytes()).hexdigest()
+        if actual not in input_digests:
+            problems.append(f"{input_path}: no chain entry carries this input's digest — the execution is not in this log")
+
+    verdict = {"chain_head": digest, "records": len(records), "consistent": not problems, "problems": problems,
                "witnessed": False,
                "reading": "internally consistent history; ordering only, not witnessed time, not forgery-proof"}
     if args.json:
@@ -126,7 +174,7 @@ def main(argv: list[str]) -> int:
         for problem in problems:
             print(f"error: {problem}", file=sys.stderr)
     else:
-        print(f"chain consistent: {len(records)} record(s), digest {digest} (witnessless — ordering only)")
+        print(f"chain consistent: {len(records)} record(s), head {digest} (witnessless — ordering only)")
     return 1 if problems else 0
 
 

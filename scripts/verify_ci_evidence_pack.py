@@ -22,6 +22,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import build_ci_evidence_pack as pack  # noqa: E402
+from scripts import check_execution_chain  # noqa: E402
 
 
 class EvidencePackVerificationError(RuntimeError):
@@ -406,7 +407,24 @@ def verify_evidence_pack(
         if include_migration:
             generated_dir = manifest["migration_execution"]["generated_artifacts_dir"]
             _validate_migration_claims(root, companions, generated_dir)
-        _validate_closed_world(actual_files, canonical_paths, companions)
+        # Execution chain (Phase A, mumei-lang/mumei#1563): additive-optional.
+        # The log is self-authenticating through its hash chain, so it travels
+        # as a closed-world exception outside the canonical manifest rows; the
+        # consumer-side verification is the independent re-derivation below,
+        # never the producer's own `mumei execution-log verify-chain`.
+        chain_report = None
+        chain_log = root / "execution-log.jsonl"
+        chain_extra: list[str] = []
+        if chain_log.is_file():
+            records, load_problems = check_execution_chain.load_chain(chain_log)
+            head, fold_problems = check_execution_chain.verify_chain(records)
+            chain_problems = load_problems + fold_problems
+            if chain_problems:
+                raise EvidencePackVerificationError(
+                    "execution chain inconsistent: " + "; ".join(chain_problems[:3]))
+            chain_report = {"records": len(records), "chain_head": head}
+            chain_extra = ["execution-log.jsonl"]
+        _validate_closed_world(actual_files, canonical_paths + chain_extra, companions)
         _validate_structural_artifacts(root, manifest)
         proof_revalidation = _revalidate_reference_proof(
             root,
@@ -423,6 +441,7 @@ def verify_evidence_pack(
         "canonical_hash_row_count": len(manifest["artifacts"]),
         "companion_file_count": len(companions),
         "reference_proof_revalidation": proof_revalidation,
+        "execution_chain": chain_report,
     }
 
 
@@ -460,6 +479,11 @@ def main(argv: list[str] | None = None) -> int:
         print("reference proof certificate revalidation: not requested; structural/hash verification only")
     print("migration execution boundary: generated-.mm acceptance evidence only; not host semantic equivalence; partial artifacts are not completion evidence")
     print("baseline boundary: ci_policy only; not evidence")
+    if report["execution_chain"] is not None:
+        chain = report["execution_chain"]
+        print(f"execution chain: {chain['records']} record(s), consistent, head {chain['chain_head'][:16]}… (witnessless — ordering only)")
+    else:
+        print("execution chain: not present in this pack")
     return 0
 
 
