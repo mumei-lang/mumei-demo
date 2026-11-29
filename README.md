@@ -55,7 +55,7 @@ An executable corpus of deliberately broken Python/TypeScript/Go/Rust/Solidity a
 
 Latest committed baseline:
 
-- No LLM — 2026-11-29, mumei-agent `f6beade`, mumei `9a1ab6b`: 37/171 detected (22%), 50/171 detected or function-flagged, precision 93% of 45 findings, adjudication incomplete (0 unreviewed, 5 stale), 0 legacy false alarms on fixed code (0 code-evidence false alarms; 0 non-code findings; 16 specimens)
+- No LLM — 2026-11-29, mumei-agent `e9cae9a`, mumei `253fd9e`: 37/171 detected (22%), 50/171 detected or function-flagged, precision 93% of 45 findings, 0 legacy false alarms on fixed code (0 code-evidence false alarms; 0 non-code findings; 16 specimens)
 - With LLM (`openai/gpt-6-luna`) — 2026-11-03, mumei-agent `e8be527`, mumei `36eb534`: 12/171 detected (7%), 65/171 detected or function-flagged, precision 10%–87% of 200 findings, adjudication incomplete (339 unreviewed, 0 stale), 211 legacy false alarms on fixed code (28 code-evidence false alarms; 151 cross-validation spec diagnostics, 32 spec health issues; 16 specimens)
 
 Exploratory reruns are not folded into this baseline until finding adjudication is current.
