@@ -4,11 +4,17 @@ For each pinned input, a free result checks whether the contract constrains the 
 
 | Case | Input | Native fixed observation | Model result | Free-result check | Native-result check | Classification |
 |---|---|---|---:|---|---|---|
-| `GO01-D07` | `nolimit` | `GET /report -> 200, 3 rows` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
-| `GO01-D07` | `within` | `GET /report?limit=2 -> 200, 2 rows` | {"ok":true,"value":2} | refuted (failed) | proven (success) | **admits** |
-| `GO01-D07` | `equal` | `GET /report?limit=3 -> 200, 3 rows` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
-| `GO01-D07` | `large` | `GET /report?limit=5 -> 200, 3 rows` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D07` | `nolimit` | `GET /report -> 200, 5 rows` | {"ok":true,"value":5} | refuted (failed) | proven (success) | **admits** |
 | `GO01-D07` | `negative` | `GET /report?limit=-1 -> 400` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D07` | `zero` | `GET /report?limit=0 -> 200, 0 rows` | {"ok":true,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D07` | `one` | `GET /report?limit=1 -> 200, 1 rows` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D07` | `equal` | `GET /report?limit=5 -> 200, 5 rows` | {"ok":true,"value":5} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D07` | `large` | `GET /report?limit=6 -> 200, 5 rows` | {"ok":true,"value":5} | refuted (failed) | proven (success) | **admits** |
+| `GO02-D03` | `negative` | `run rejected negative -top` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `GO02-D03` | `zero` | `formatSummary(top=0) -> 0 paths` | {"ok":true,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `GO02-D03` | `one` | `formatSummary(top=1) -> 1 paths` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
+| `GO02-D03` | `equal` | `formatSummary(top=3) -> 3 paths` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
+| `GO02-D03` | `large` | `formatSummary(top=4) -> 3 paths` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
 | `PY01-D08` | `n1` | `subcategory('p7') -> 'p7'` | "p7" | refuted (failed) | proven (success) | **admits** |
 | `PY01-D08` | `n2` | `subcategory('p1:p2') -> 'p2'` | "p2" | refuted (failed) | proven (success) | **admits** |
 | `PY01-D08` | `n3` | `subcategory('p1:p2:p3') -> 'p2:p3'` | "p2:p3" | refuted (failed) | proven (success) | **admits** |
@@ -20,6 +26,10 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `RS01-D02` | `equal` | `remaining_daily_allowance -> 0` | 0 | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `under` | `remaining_daily_allowance -> 2` | 2 | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `zero` | `remaining_daily_allowance -> 0` | 0 | refuted (failed) | proven (success) | **admits** |
+| `RS02-D01` | `empty` | `read_request rejected 0 words: malformed request line` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `RS02-D01` | `one_word` | `read_request rejected 1 words: malformed request line` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `RS02-D01` | `two_words` | `read_request accepted 2 words` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
+| `RS02-D01` | `three_words` | `read_request accepted 3 words` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
 | `SOL02-D11` | `outbid` | `bid -> bid_of 0, pending 1` | {"bid_of":0,"pending":1} | refuted (failed) | proven (success) | **admits** |
 | `SOL02-D11` | `rebid` | `bid -> bid_of 2, pending 1` | {"bid_of":2,"pending":1} | proven (success) | not needed | **unconstrained** |
 | `SOL02-D11` | `first` | `bid -> bid_of 0, pending 0` | {"bid_of":0,"pending":0} | proven (success) | not needed | **unconstrained** |
@@ -30,6 +40,10 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `TS01-D07` | `five` | `parsePriority(5) -> 5` | {"ok":true,"value":5} | refuted (failed) | proven (success) | **admits** |
 | `TS01-D07` | `high` | `parsePriority(6) -> priority must be between 1 and 5` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `TS01-D07` | `nan` | `parsePriority("not-a-number") -> priority must be between 1 and 5` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D04` | `negative` | `parseItem(quantity=-1) -> SKU-1: quantity must be a positive integer` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D04` | `zero` | `parseItem(quantity=0) -> SKU-1: quantity must be a positive integer` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D04` | `one` | `parseItem(quantity=1) -> 1` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
+| `TS03-D04` | `two` | `parseItem(quantity=2) -> 2` | {"ok":true,"value":2} | refuted (failed) | proven (success) | **admits** |
 | `TS03-D09` | `minus_one` | `applyDiscount(1000, -1) -> discount must be between 0 and 100` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `TS03-D09` | `zero` | `applyDiscount(1000, 0) -> 1000` | {"ok":true,"value":1000} | refuted (failed) | proven (success) | **admits** |
 | `TS03-D09` | `one` | `applyDiscount(1000, 1) -> 990` | {"ok":true,"value":990} | refuted (failed) | proven (success) | **admits** |
@@ -38,4 +52,4 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `TS03-D09` | `over_hundred` | `applyDiscount(1000, 101) -> discount must be between 0 and 100` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 
 Verifier: `mumei 0.7.1`.
-Boundary inputs: 32.
+Boundary inputs: 46.

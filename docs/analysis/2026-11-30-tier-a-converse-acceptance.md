@@ -78,4 +78,4 @@ The pending-resample manifest grows from **54 rows in 6 cases** to **63 rows in 
 
 ## 5. Scope and verdicts
 
-The trusted verifier reports buggy-refuted/fixed-proven for both Tier A cases. Across the 71-case Mumei arm, re-verification produced no verdict changes against P0. Tier B remains untouched: no Tier B contracts or case inputs were edited.
+The trusted verifier reports buggy-refuted/fixed-proven for both Tier A cases. Across the 71-case Mumei arm, re-verification produced no verdict changes against P0. Tier B was untouched in this Tier A batch; the subsequent four-case Tier B batch is recorded in the [Tier B analysis](2026-11-30-tier-b-converse-acceptance.md).

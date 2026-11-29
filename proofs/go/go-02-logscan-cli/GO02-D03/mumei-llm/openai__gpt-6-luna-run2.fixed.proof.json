@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T21:46:37Z",
+  "timestamp": "2026-11-29T22:07:53Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -95,13 +95,13 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T21:46:37Z"
+        "process_end_time": "2026-11-29T22:07:53Z"
       }
     },
     {
       "name": "formatSummary",
       "z3_check_result": "unsat",
-      "content_hash": "5495bd2254114400a2cda97ce6ac24d774703a4c31bbed45ac677819a15f6d98",
+      "content_hash": "2d5399ec0c9bf0f6f7dbedbbfa0d8c35964ec2f0f4261470d9d429e99cdebb3c",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -110,15 +110,15 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "ced5ea7d00c970787e4610baa2bed2899bd1b84f1e4b68a1d028e68eeff62229",
+        "traceability_hash": "6645d040c925c11f93e95346863ff850b7d35e08d624f560645cee4ecd5c9fb4",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "377029545cc7fd821d23d460eb6d938c90380c75b35e8805b0a266a084707b73",
+      "proof_hash": "50d530305678793e3c7e2faad022a43169e5c33a5991b6e15cb96f61a25f5c24",
       "dependencies": [
         "slice_to"
       ],
@@ -128,7 +128,7 @@
       },
       "effects": [],
       "requires": "n_paths >= 0",
-      "ensures": "result.ok =>(result.value >= 0 && result.value <= n_paths)",
+      "ensures": "(result.ok =>(result.value >= 0 && result.value <= n_paths)) &&(top >= 0 => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if top < 0 { Parsed { ok: false, value: 0 } } else { let end = if top < n_paths { top } else { n_paths }; Parsed { ok: true, value: slice_to(n_paths, end) } } }",
       "body_summary": "{ if top < 0 { Parsed { ok: false, value: 0 } } else { let end = if top < n_paths { top } else { n_paths }; Parsed { ok: true, value: slice_to(n_paths, end) } } }",
@@ -167,7 +167,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(n_paths >= 0) -> (result.ok =>(result.value >= 0 && result.value <= n_paths))",
+        "theorem_goal": "(n_paths >= 0) -> ((result.ok =>(result.value >= 0 && result.value <= n_paths)) &&(top >= 0 => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 11,
@@ -185,16 +185,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "1b84d55e123cdf988dc4ddd17328f21c1bd1a86e1c46c7ab9b9bd6188adbbedc",
+        "cache_key": "32339bdc7c221c1e1e346428ab3f711acdc9367334a777f075262bfc9746b45c",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T21:46:37Z"
+        "process_end_time": "2026-11-29T22:07:53Z"
       }
     }
   ],
-  "certificate_hash": "76362ceb63b5442bdce2bfffb63d0037bc3b00a6906f37c54684c94dd39010b7",
+  "certificate_hash": "e9a88e77453c20869ec42fe66a085147c45569fd37cd5bc5fbc1f38f0bd7816d",
   "all_verified": true
 }

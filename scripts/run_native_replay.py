@@ -90,8 +90,18 @@ def run_native_driver(language: str, specimen: str, tree: Path, requests: list[d
         with tempfile.TemporaryDirectory(prefix="native-replay-") as tmp:
             work = Path(tmp) / "s"
             shutil.copytree(tree, work, ignore=shutil.ignore_patterns("target", "audit", "baselines", "llm_only"))
-            driver = ((driver_root / "rust" / "replay_common.rs.in").read_text()
-                      + (driver_root / "rust" / f"{specimen}.rs.in").read_text())
+            common = (driver_root / "rust" / "replay_common.rs.in").read_text()
+            own = (driver_root / "rust" / f"{specimen}.rs.in").read_text()
+            case_marker = "// boundary cases\n"
+            import_marker = "    // SPECIMEN IMPORTS\n"
+            dispatch_marker = "            // SPECIMEN CASES\n"
+            if case_marker in own and import_marker in common and dispatch_marker in common:
+                imports, cases = own.split(case_marker, 1)
+                common = common.replace(import_marker, imports.strip() + "\n", 1)
+                common = common.replace(dispatch_marker, cases.rstrip(), 1)
+                driver = common
+            else:
+                driver = common + own
             main_rs = work / "src" / "main.rs"
             main_rs.write_text(main_rs.read_text() + "\n" + driver)
             (Path(tmp) / "in.txt").write_text("".join(
