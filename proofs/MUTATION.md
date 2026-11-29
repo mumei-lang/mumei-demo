@@ -4,7 +4,7 @@
 
 First-order mutants of the 71 fixed reference ports in the contract benchmark, each verified under the unchanged contract. A killed mutant is refuted, a surviving one is proven — potential false acceptance unless the mutant is equivalent. Invalid outcomes are separated into unsupported input/capability, residual inconclusive outcome, environment failure and budget exhaustion. Score = killed / (killed + survived).
 
-Verifier: mumei 0.7.1 at `ac906095cf90`
+Verifier: mumei 0.7.1 at `253fd9ee5171`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -27,7 +27,9 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 32.7s / 412 of 412 calls | 49440.0s / 412 of 412 calls |
+| Verifier calls | 21.8s / 412 of 412 calls | 49440.0s / 412 of 412 calls |
+
+Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 105, runtime_safety 29, call_precondition 17, loop_invariant 5.
 
 Ports with no mutable token: `GO03-D07`, `PY04-D11`, `RS03-D08`, `SOL02-D03`, `TS01-D03`, `TS02-D08`.
 
