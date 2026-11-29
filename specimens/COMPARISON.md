@@ -10,7 +10,7 @@ Every row is scored against the same 171 defects in `DEFECTS.json`. The evidence
 
 Model for both LLM rows: `openai/gpt-6-luna`.
 
-Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `e9cae9a`; mumei commits: mumei + LLM `36eb534`, mumei only `253fd9e`.
+Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `e9cae9a`; mumei commits: mumei + LLM `36eb534`, mumei only `6ab07bb`.
 
 ## Totals
 
