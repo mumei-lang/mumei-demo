@@ -269,6 +269,16 @@ The canonical template stays deterministic by default for three reasons: every C
 
 Cost calibration from measured runs (2026-11-29): a small fixture file cost about $0.014 per audit and a 1526-line urllib3 file about $0.051, putting a 100-file repository roughly in the $1.5-5 range per full audit run; cached extraction hits cost nothing. Treat these as order-of-magnitude calibration, not pricing guarantees — model pricing and extraction behavior both evolve.
 
+### Body porting (`--enable-body-port`): measured characteristics
+
+Body porting asks the LLM to port each function body to Mumei and verifies the port against the extracted contract — the only audit mode that produces proof-backed defect evidence (refuted ports with counterexamples) rather than contract-quality signals. Measured 2026-11-29 on direct OpenAI `gpt-4o`:
+
+- **It breaks the flat ~12s/file timing.** Cost scales with function count, not file size alone: the 51-line payment fixture took 15.5s, while the 1526-line urllib3 `response.py` took **58.8 seconds** (73 port attempts). Plan matrix sharding around function-dense files when enabling it.
+- **Outcome distribution is honest but sparse.** Of 73 port attempts on the urllib3 file: 4 proven, 2 refuted, 34 inconclusive (mostly syntax errors in the generated `.mm`), 33 not_ported ("the LLM could not express the function in Mumei"). The two refuted ports — division-by-zero counterexamples in `release_conn` and `close` — are real defect evidence no lighter audit mode can produce. Expect most functions to be inexpressible or inconclusive today; the value is in the few refuted/proven rows.
+- **Best fit is targeted application, not whole-repo default.** Because cost and inconclusive volume scale with function count, the practical pattern is enabling body porting for high-risk functions or files rather than repository-wide — the default-off posture is correct for general CI.
+- **New exit-2 mode**: a ported `.mm` can crash verification itself (`mumei verify did not produce a verification report`), which surfaces as operational failure exit 2 — not a finding. Triage it as a tooling limitation of the port pipeline, same class as other operational failures.
+- **Cost accounting is currently incomplete**: `llm_usage` aggregates only the extraction calls, not the body-port calls, so recorded token usage significantly understates actual API spend when body porting is enabled. Treat cost predictions as unreliable until this observability gap is fixed upstream.
+
 ## Scaling to large repositories: the matrix pattern
 
 This section is a practical guide for when a consumer repository outgrows a single audit invocation — most adopters do not need it. The single-file audit lane is sufficient at the scale of this template, the specimens corpus, and the five-repository measurement corpus; do not add matrix complexity before you hit the actual constraint.
