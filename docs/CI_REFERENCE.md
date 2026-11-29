@@ -165,6 +165,17 @@ No LLM secret is required. Without `LLM_API_KEY` or `OPENAI_API_KEY`, audit uses
 
 The baseline is not evidence, does not remove findings from the underlying audit semantics, and must not participate in proof acceptance. Suppressions enter the repository only by human review of the generated baseline artifact. This adoption round-trip is continuously verified in the consumer golden path: `audit-action-consumer.yml` re-runs the audit with the generated baseline adopted as input policy and asserts that findings flip to `baseline: suppressed` rows in `audit.json` rather than disappearing, with no `new` active findings remaining.
 
+## Advisory (warning-only) operation
+
+Some adopters want findings visible without any gating effect — for example during an evaluation period before enforcing the audit as a required check. The composite action has no warning-mode input; the consumer-side mechanism is `continue-on-error: true` on the audit step, optionally followed by a surfacing step that translates the classification output into a warning annotation. This was validated end to end in a live-fire scratch repository (public, deterministic no-LLM, intentional division defects): the audit exited `1` with four findings, and the workflow run concluded green while every evidence surface stayed available.
+
+Measured behavior of that pattern, including the parts that surprise:
+
+- The workflow and job conclude green even when the audit exits `1` or `2`. `continue-on-error` converts the step failure into a non-failing outcome; `audit_exit_code` and the other step outputs still report the true classification, so a later step can branch on it with `if: always()`.
+- **The composite action's enforce step still emits an error-level annotation** (`::error::mumei-agent audit exited with classification 1`) even though nothing is red. There is no consumer-side way to suppress that annotation today; expect error annotations on green warning-lane runs and treat them as the audit's honest classification report, not as a CI failure. If your organization cannot tolerate error annotations on green runs, warning-lane operation is not yet clean — the alternative is running the audit CLI directly rather than through the composite action.
+- Findings remain fully observable: `audit.json`/`audit.sarif` in the evidence artifact, the rendered step summary, and — with `upload-sarif: true` — code scanning alerts, which upload independently of the step outcome.
+- A warning lane is an evaluation-period posture, not an end state: nothing in the repository enforces review of the findings, and a permanent warning lane trains the team to ignore exactly the signal the audit exists to produce. Plan the transition to gated operation (or explicit baseline adoption) as part of adopting the lane.
+
 ## Composite action evidence map
 
 The default artifact name is `mumei-audit-evidence`; setting `artifact-name` only renames that uploaded bundle. Its important entries are:
