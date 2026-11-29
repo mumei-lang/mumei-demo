@@ -106,7 +106,7 @@ The committed artifact predates the current probe generator; see [loop-equivalen
 - **LLM arms not re-sampled.** The 6 changed cases have new case hashes, so their `llm`, `llm-contract` and `mumei-llm` records (3 runs each, 54 rows) need re-sampling.
   - No valid API key was available at the time: every stored key returned HTTP 401.
   - No substitute model was used, because that would change model provenance.
-  - `run_contract_bench.py --check` therefore reports exactly these 54 rows as stale.
+  - These 54 rows are listed in `proofs/contract_bench_pending_resample.json`, keyed by the current case hash. `run_contract_bench.py --check` tolerates exactly the listed stale rows and prints their count. It fails on any unlisted stale row, a hash mismatch (any further contract edit), or a listed row that has since been re-sampled. README and RESULTS show a not-re-sampled note while the manifest is non-empty.
   - They will be re-sampled (about 54 calls) once a key is available.
 - **Recorded LLM outputs re-checked against the new verifier.**
   - Changed cases: the stale rows changed verdict. `llm-contract` PY01-D08 and PY02-D05 fixed became inconclusive; `mumei-llm` PY01-D08 became inconclusive and PY02-D05 fixed became refuted. These outputs were generated for the old contracts and are superseded by re-sampling.

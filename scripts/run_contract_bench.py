@@ -1122,7 +1122,8 @@ def pending_resample_note(manifest: dict | None) -> str | None:
         return None
     listed_cases = ", ".join(f"`{case}`" for case in cases)
     return (f"The LLM arms of {listed_cases} were not re-sampled. Reason: {reason} "
-            "LLM-arm figures include stale re-checks of those cases.")
+            "LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available "
+            "(proofs/contract_bench_pending_resample.json).")
 
 
 def render_markdown(

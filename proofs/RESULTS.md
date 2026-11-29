@@ -4,7 +4,7 @@
 
 Each of the 71 specimen defects in a category Mumei targets has a requirement and one contract (requires/ensures) that the buggy and the fixed function are both checked against. The right answer is: buggy version refuted, fixed version proven. Values are medians over runs, with the range in brackets. Arm tables score the fidelity-acceptance projection; committed result JSON keeps raw verifier outcomes separately.
 
-The LLM arms of `GO01-D07`, `PY01-D08`, `PY02-D05`, `RS01-D02`, `SOL02-D11`, `TS01-D07` were not re-sampled. Reason: LLM arms not re-sampled after the 2026-11-30 six-case contract change: no valid API key (HTTP 401). Re-sample and delete these entries. LLM-arm figures include stale re-checks of those cases.
+The LLM arms of `GO01-D07`, `PY01-D08`, `PY02-D05`, `RS01-D02`, `SOL02-D11`, `TS01-D07` were not re-sampled. Reason: No valid API key was available (HTTP 401) after the 2026-11-30 six-case contract change; no substitute model was used. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
 
 | Arm | Model | Runs | Buggy refuted | Fixed proven | Both right | False acceptance | False positive | Unsupported | Inconclusive | Env failure | Budget exhausted | Cost |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

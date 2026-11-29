@@ -971,7 +971,7 @@ def test_pending_resample_disclosure_renders_only_for_nonempty_entries(repo, mon
     run_reference(repo, monkeypatch)
     results = cb.load_results()
     rows = cb.arm_rows(results)
-    reason = "LLM arms were not re-sampled for this test."
+    reason = "No valid API key was available (HTTP 401) after the 2026-11-30 six-case contract change; no substitute model was used."
     empty = {"reason": reason, "entries": []}
     manifest = {"reason": reason, "entries": [{"case": "PY09-D01"}]}
 
@@ -981,7 +981,8 @@ def test_pending_resample_disclosure_renders_only_for_nonempty_entries(repo, mon
     for text in (cb.render_markdown(rows, results, [], manifest), cb.render_readme_block(rows, manifest)):
         assert "The LLM arms of `PY09-D01` were not re-sampled" in text
         assert reason in text
-        assert "LLM-arm figures include stale re-checks of those cases" in text
+        assert ("LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is "
+                "available (proofs/contract_bench_pending_resample.json).") in text
 
 
 def test_check_fails_on_case_errors(repo, capsys):
@@ -1033,6 +1034,10 @@ def test_committed_pending_resample_manifest_matches_current_cases():
     manifest, manifest_errors, keys = cb.load_pending_resample_manifest(cases)
     assert errors == []
     assert manifest_errors == []
+    assert manifest["reason"] == (
+        "No valid API key was available (HTTP 401) after the 2026-11-30 six-case contract change; "
+        "no substitute model was used."
+    )
     assert {entry["case"] for entry in manifest["entries"]} == {
         "RS01-D02", "TS01-D07", "SOL02-D11", "GO01-D07", "PY01-D08", "PY02-D05",
     }
