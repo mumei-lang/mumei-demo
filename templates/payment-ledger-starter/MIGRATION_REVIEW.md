@@ -154,6 +154,23 @@ After adoption, keep `.github/workflows/mumei-post-adoption.yml` only if the rep
 
 A host hash mismatch is migration-provenance drift, not proof failure. Re-audit the host source, review any regenerated candidate, decide whether the adopted specification still represents intent, and update the manifest deliberately. With multiple candidates, keep one manifest entry per function/candidate and verify the `.mm` file or import-closure module containing it. With zero adopted candidates, an empty manifest entry list is acceptable only as an explicit repository state; it is not proof success or failure.
 
+### When to activate the verify lane: staged adoption criteria
+
+The verify lane is not day-one infrastructure. Activate it in stages, each with a concrete trigger:
+
+1. **Audit lane stable first.** Do not enable post-adoption verification while baseline operations are still churning — a consumer still learning audit triage cannot usefully interpret verify-lane failures, and a red verify lane on top of an unstable audit lane trains the team to ignore red. Trigger: baseline adoption is running as a routine operation.
+2. **First adoption is the activation point.** With zero adopted candidates the verify lane checks nothing meaningful — an empty manifest is an explicit repository state, not a verification result. The lane earns its cost from the first adopted `.mm` onward.
+3. **Confirm lane independence before relying on it.** The verify lane must be able to fail independently of the audit lane — they are separate jobs reading different evidence. Observed in practice: in [mumei-audit-consumer-pilot#17](https://github.com/mumei-lang/mumei-audit-consumer-pilot/pull/17) (fault-injection probe) the audit lane failed with exit 2 *and* the verify lanes cascaded red for downstream reasons — lane independence means distinct failure causes, and a simultaneous red does not imply independence is broken, but you should know which lane is the root before triaging. Bottom-up reading order applies: audit job first.
+
+When the verify lane fails, decode what kind of failure it is before acting:
+
+- **Host hash drift**: the host source changed after adoption. This is migration-provenance drift, not proof failure — observed live in pilot#17, where a modified `payment_ledger.py` correctly failed `verify-adopted-mm` on hash mismatch. Response: re-audit, review, decide whether the adopted spec still represents intent, update the manifest deliberately.
+- **Spec drift** (pin upgrade changing generated evidence): see the tool-evolution drift section below — a re-review trigger, not a defect.
+- **Evidence integrity failure** in the download-verification lane (`verify-downloaded-evidence`): the artifact is missing required files or fails its structural contract. In [mumei-audit-consumer-pilot#10](https://github.com/mumei-lang/mumei-audit-consumer-pilot/pull/10) a deliberately tampered artifact was correctly rejected; in pilot#17 the same lane failed because an exit-2 audit left the artifact incomplete. Decode before acting: tampering and upstream operational failure share this lane but have opposite responses — investigate provenance for the first, fix the audit run for the second.
+- **Verification regression**: the adopted `.mm` itself no longer verifies at the current toolchain. This is the serious case — either the pin upgrade changed verifier semantics (treat as a re-review of the adoption decision) or the `.mm` was edited outside the adoption process (treat as a process violation).
+
+**Partial adoption is the realistic path.** Do not adopt every migration candidate at once. Adopt high-risk functions first — the ones where a contract violation is expensive — and let the verify lane cover exactly those. Each additional adoption is its own review cycle with its own manifest entry; the lane scales with adoption coverage rather than requiring all-or-nothing commitment.
+
 ### Tool-evolution drift on pin upgrades
 
 Host-source drift is not the only drift axis. Upgrading the pinned mumei-agent action can change the generated migration evidence itself — extraction and contract-inference improvements alter the generated `.mm` hash, resolve or add evidence blockers, or add inferred contract clauses (for example a generated `requires` clause that did not exist at the previous pin). When that happens, the manifest's recorded `generated_mm_sha256`, `reviewed_blockers`, and `resolution` text become stale provenance even though the host source never changed.
