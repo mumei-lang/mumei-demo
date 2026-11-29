@@ -18,6 +18,7 @@ br = importlib.util.module_from_spec(spec)
 sys.modules["run_boundary_replay"] = br
 spec.loader.exec_module(br)
 
+
 @pytest.fixture(scope="module")
 def cases():
     loaded, errors = br.rb.load_cases()
