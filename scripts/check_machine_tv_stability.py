@@ -12,18 +12,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import compare_machine_tv_runs as compare  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-MATRIX = (
-    "GO01-D05",
-    "RS01-D04",
-    "RS03-D02",
-    "PY02-D02",
-    "GO01-D04",
-    "PY02-D08",
-    "RS03-D03",
-    "GO01-D02",
-    "PY02-D05",
-    "SOL01-D01",
-)
 POSITIVE_CONTROLS = {
     "SOL01-D01": {
         "fixed": ("proven", "accepted"),
@@ -33,10 +21,11 @@ POSITIVE_CONTROLS = {
 
 
 def run_benchmark(mumei_bin: str, output: Path, jobs: int, timeout: int) -> None:
+    # The full 71-case corpus runs without --only filtering: per-case outcome
+    # pinning needs every case, and the marginal cost over the legacy 10-case
+    # matrix is about a minute of parallelism-adjusted CI time.
     cmd = [sys.executable, str(REPO_ROOT / "scripts/run_machine_tv_bench.py"), "--mumei-bin", mumei_bin,
            "--output", str(output), "--jobs", str(jobs), "--timeout", str(timeout)]
-    for case_id in MATRIX:
-        cmd.extend(("--only", case_id))
     proc = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"machine-TV benchmark failed for {output.name}: {proc.stderr.strip() or proc.stdout.strip()}")
@@ -75,6 +64,61 @@ def positive_control_failures(report: dict, label: str) -> list[str]:
     return failures
 
 
+PINS_PATH = REPO_ROOT / "scripts/machine_tv_stability_pins.json"
+
+
+def load_pins(path: Path = PINS_PATH) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def pin_failures(report: dict, pins: dict, label: str) -> list[str]:
+    """Compare exact per-case outcome tuples and aggregate counts against the pins.
+
+    A mismatch is a verdict-affecting regression or environment drift, never
+    noise to re-pin blindly: the pins file records how unstable cases must be
+    handled. Cases listed in ``unpinned_cases`` are skipped per-case but still
+    counted in the aggregate expectations.
+    """
+    failures = []
+    cases = {case.get("id"): case for case in report.get("cases", []) if isinstance(case, dict)}
+    pinned = pins.get("cases", {})
+    unpinned = pins.get("unpinned_cases", {})
+    missing = sorted(case_id for case_id in pinned if case_id not in cases)
+    if missing:
+        failures.append(f"{label} missing {len(missing)} pinned cases: {missing[:5]}")
+    for case_id in sorted(pinned):
+        if case_id in unpinned or case_id not in cases:
+            continue
+        case = cases[case_id]
+        for variant in ("buggy", "fixed"):
+            expected = pinned[case_id][variant]
+            slot = case.get(variant, {})
+            actual = [slot.get("z3", {}).get("outcome"), slot.get("native", {}).get("outcome")]
+            if actual != expected:
+                failures.append(
+                    f"{label} pin mismatch {case_id} {variant}: "
+                    f"source={actual[0]}/native={actual[1]}, "
+                    f"pinned source={expected[0]}/native={expected[1]}"
+                )
+    aggregate = pins.get("aggregate", {})
+    for variant, key in (("fixed", "fixed_native"), ("buggy", "buggy_native")):
+        expected_counts = aggregate.get(key, {})
+        if not expected_counts:
+            continue
+        actual_counts: dict[str, int] = {}
+        for case in cases.values():
+            outcome = case.get(variant, {}).get("native", {}).get("outcome")
+            if outcome is not None:
+                actual_counts[outcome] = actual_counts.get(outcome, 0) + 1
+        for outcome, expected in sorted(expected_counts.items()):
+            actual = actual_counts.get(outcome, 0)
+            if actual != expected:
+                failures.append(
+                    f"{label} aggregate {variant} {outcome}: {actual}, pinned {expected}"
+                )
+    return failures
+
+
 def changed_transitions(counts: dict) -> dict:
     return {
         transition: count
@@ -83,7 +127,7 @@ def changed_transitions(counts: dict) -> dict:
     }
 
 
-def stability_failures(diff: dict, base: dict, repeat: dict) -> list[str]:
+def stability_failures(diff: dict, base: dict, repeat: dict, pins: dict | None = None) -> list[str]:
     summary = diff["summary"]
     failures = []
     toolchain = summary.get("toolchain_identity", {})
@@ -111,6 +155,8 @@ def stability_failures(diff: dict, base: dict, repeat: dict) -> list[str]:
         if count:
             failures.append(f"{label} false acceptance count is {count}")
         failures.extend(positive_control_failures(report, label))
+        if pins is not None:
+            failures.extend(pin_failures(report, pins, label))
     return failures
 
 
@@ -168,6 +214,7 @@ def main(argv: list[str]) -> int:
     diff_path = output_dir / "machine_tv_diff.json"
     summary_path = output_dir / "summary.md"
     try:
+        pins = load_pins()
         run_benchmark(args.mumei_bin, base_path, args.jobs, args.timeout)
         run_benchmark(args.mumei_bin, repeat_path, args.jobs, args.timeout)
         base, repeat = compare.load_report(base_path), compare.load_report(repeat_path)
@@ -176,10 +223,10 @@ def main(argv: list[str]) -> int:
         print(f"machine-TV stability check failed: {exc}", file=sys.stderr)
         return 1
     diff_path.write_text(json.dumps(diff, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    failures = stability_failures(diff, base, repeat)
+    failures = stability_failures(diff, base, repeat, pins)
     write_summary(summary_path, diff, failures)
     print(json.dumps({
-        "matrix_cases": len(MATRIX),
+        "pinned_cases": len(pins.get("cases", {})),
         "cases_compared": diff["summary"]["cases_compared"],
         "base": variant_counts(base),
         "repeat": variant_counts(repeat),
