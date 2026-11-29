@@ -1382,6 +1382,74 @@ def test_main_runs_the_contract_arm_and_check_passes(repo, monkeypatch, capsys):
     assert cb.main(["--check"]) == 0, capsys.readouterr().err
 
 
+def test_reverify_uses_recorded_rows_without_constructing_a_provider(repo, monkeypatch):
+    run_reference(repo, monkeypatch)
+    run_blind(repo, monkeypatch)
+    mumei_llm_path = run_mumei_llm(repo, monkeypatch)
+    mumei_path = cb.result_path("mumei", None)
+    contract_path = cb.result_path("llm-contract", StubProvider.model)
+    for path in (mumei_path, contract_path, mumei_llm_path):
+        doc = json.loads(path.read_text())
+        doc["fidelity_rescore"] = {
+            "existing_marker": "preserved",
+            "schema": "mumei-demo.port-fidelity-gate/v17",
+            "rescored_at": "before",
+            "replay_verifier": {"version": "old", "commit": "old", "dirty": True},
+            "rescored_rows": 238,
+            "reused_rows": 4,
+        }
+        unselected = json.loads(json.dumps(doc["runs"][0][0]))
+        unselected["id"] = "PY09-D02"
+        doc["runs"][0].append(unselected)
+        path.write_text(json.dumps(doc))
+    before = json.loads(mumei_llm_path.read_text())
+    monkeypatch.setattr(cb, "verifier_identity", lambda _bin: dict(VERIFIER))
+    def verify(_bin, text, _timeout):
+        outcome = "refuted" if "ensures: false" in text or "if days <= 0" not in text else "proven"
+        status = "failed" if outcome == "refuted" else "success"
+        return {"outcome": outcome, "status": status, "diagnostics": [{"message": "synthetic verifier result"}],
+                "seconds": 0.1, "budget_seconds": 5}
+    monkeypatch.setattr(cb, "verify_text", verify)
+    monkeypatch.setattr(cb, "apply_port_fidelity_gate", lambda _case, _body, result, _bin, _timeout, variant: {
+        **result, "fidelity_gate": {"variant": variant, "decision": "accepted"},
+    })
+    monkeypatch.setattr(cb, "render_all", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(cb.llm_only, "provider_from_env",
+                        lambda **_kwargs: pytest.fail("reverify must not construct an LLM provider"))
+
+    assert cb.main(["--reverify", "--arm", "mumei", "--arm", "llm-contract", "--arm", "mumei-llm",
+                    "--only", "PY09-D01", "--mumei-bin", "mumei"]) == 0
+    after = json.loads(mumei_llm_path.read_text())
+    assert after["fidelity_rescore"]["existing_marker"] == "preserved"
+    assert after["fidelity_rescore"]["schema"] == "mumei-demo.port-fidelity-gate/v17"
+    assert after["fidelity_rescore"]["rescored_at"] == "before"
+    assert after["fidelity_rescore"]["replay_verifier"] == {"version": "old", "commit": "old", "dirty": True}
+    assert after["fidelity_rescore"]["rescored_rows"] == 238
+    assert after["fidelity_rescore"]["reused_rows"] == 4
+    assert after["verifier"] == VERIFIER
+    assert after["runs"][0][0]["fixed"]["body"] == before["runs"][0][0]["fixed"]["body"]
+    assert after["runs"][0][0]["fixed"]["usage"] == before["runs"][0][0]["fixed"]["usage"]
+    assert after["runs"][0][0]["fixed"]["outcome"] == "proven"
+    assert after["runs"][0][1]["id"] == "PY09-D02"
+    assert after["runs"][0][1]["fixed"] == before["runs"][0][1]["fixed"]
+    contract_metadata = json.loads(contract_path.read_text())["fidelity_rescore"]
+    assert contract_metadata["existing_marker"] == "preserved"
+    assert contract_metadata["rescored_rows"] == 238
+    assert contract_metadata["replay_verifier"] == {"version": "old", "commit": "old", "dirty": True}
+    assert json.loads(mumei_path.read_text())["runs"][0][1]["id"] == "PY09-D02"
+    assert after["fidelity_rescore"]["existing_marker"] == "preserved"
+    assert after["fidelity_rescore"]["last_partial_rescore"]["schema"] == "mumei-demo.port-fidelity-gate/v18"
+    assert after["fidelity_rescore"]["last_partial_rescore"]["replay_verifier"] == VERIFIER
+    assert after["fidelity_rescore"]["last_partial_rescore"]["rescored_rows"] == 2
+    assert cb.main(["--reverify", "--arm", "mumei", "--arm", "llm-contract", "--arm", "mumei-llm",
+                    "--mumei-bin", "mumei"]) == 0
+    fully_rescored = json.loads(mumei_llm_path.read_text())["fidelity_rescore"]
+    assert fully_rescored["existing_marker"] == "preserved"
+    assert fully_rescored["schema"] == "mumei-demo.port-fidelity-gate/v18"
+    assert fully_rescored["replay_verifier"] == VERIFIER
+    assert fully_rescored["rescored_rows"] == 2
+
+
 def test_check_flags_a_contract_arm_verified_by_another_build(repo, monkeypatch, capsys):
     run_blind(repo, monkeypatch)
     path = repo / "proofs" / "results" / "llm-contract-stub__model-1.json"

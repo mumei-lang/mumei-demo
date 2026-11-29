@@ -1,0 +1,86 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestNativeReplay(t *testing.T) {
+	in := os.Getenv("REPLAY_IN")
+	outPath := os.Getenv("REPLAY_OUT")
+	data, err := os.ReadFile(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := os.Create(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		var req struct {
+			Case   string         `json:"case"`
+			Values map[string]any `json:"values"`
+		}
+		dec := json.NewDecoder(strings.NewReader(line))
+		dec.UseNumber()
+		if err := dec.Decode(&req); err != nil {
+			t.Fatal(err)
+		}
+		result, observed, known := boundarySafe(req.Case, req.Values)
+		if !known {
+			t.Fatalf("unknown case %s", req.Case)
+		}
+		row, _ := json.Marshal(map[string]any{
+			"case": req.Case, "model_result": result, "observed": observed,
+		})
+		fmt.Fprintln(out, string(row))
+	}
+}
+
+func boundaryInt(v map[string]any, key string) int64 {
+	n, err := v[key].(json.Number).Int64()
+	if err != nil {
+		panic(fmt.Sprintf("bad integer %s", key))
+	}
+	return n
+}
+
+func boundaryBool(v map[string]any, key string) bool { return v[key].(bool) }
+
+func replayRequest(h http.HandlerFunc, method, target string, body any, header map[string]string) *httptest.ResponseRecorder {
+	var reader *bytes.Reader
+	if body != nil {
+		raw, _ := json.Marshal(body)
+		reader = bytes.NewReader(raw)
+	} else {
+		reader = bytes.NewReader(nil)
+	}
+	req := httptest.NewRequest(method, target, reader)
+	for key, value := range header {
+		req.Header.Set(key, value)
+	}
+	rec := httptest.NewRecorder()
+	h(rec, req)
+	return rec
+}
+
+func boundarySafe(id string, v map[string]any) (result any, observed string, known bool) {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			result = nil
+			observed = fmt.Sprintf("raised %T: %v", recovered, recovered)
+			known = true
+		}
+	}()
+	return boundaryResult(id, v)
+}

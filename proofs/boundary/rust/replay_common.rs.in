@@ -1,0 +1,58 @@
+#[cfg(test)]
+mod native_replay {
+    #![allow(dead_code, unused_imports)]
+    use super::*;
+    use std::collections::HashMap as BoundaryMap;
+    use std::io::Write as BoundaryWrite;
+
+    type Values = BoundaryMap<String, String>;
+
+    fn int(v: &Values, key: &str) -> i64 { v[key].parse().expect("integer input") }
+
+    fn escape(text: &str) -> String {
+        let mut out = String::from("\"");
+        for c in text.chars().take(300) {
+            match c {
+                '"' => out.push_str("\\\""),
+                '\\' => out.push_str("\\\\"),
+                c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+                c => out.push(c),
+            }
+        }
+        out.push('"');
+        out
+    }
+
+    fn boundary(case: &str, v: &Values) -> Option<(String, String)> {
+        match case {
+            "RS01-D02" => {
+                let limit = int(v, "limit_cents") as u64;
+                let spent = int(v, "spent_cents") as u64;
+                let result = remaining_daily_allowance(limit, spent);
+                let model = if result <= i64::MAX as u64 { result.to_string() } else { "null".into() };
+                Some((model, format!("remaining_daily_allowance -> {result}")))
+            }
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn native_replay() {
+        let input = std::fs::read_to_string(std::env::var("REPLAY_IN").expect("REPLAY_IN")).unwrap();
+        let mut out = std::fs::File::create(std::env::var("REPLAY_OUT").expect("REPLAY_OUT")).unwrap();
+        for line in input.lines().filter(|line| !line.trim().is_empty()) {
+            let mut fields = line.split('|');
+            let case = fields.next().unwrap().to_string();
+            let values: Values = fields.filter_map(|field| field.split_once('='))
+                .map(|(key, value)| (key.to_string(), value.to_string())).collect();
+            let row = std::panic::catch_unwind(|| boundary(&case, &values));
+            let (model_result, observed) = match row {
+                Ok(Some(result)) => result,
+                Ok(None) => panic!("unknown case {case}"),
+                Err(_) => ("null".into(), "native boundary driver panicked".into()),
+            };
+            writeln!(out, "{{\"case\":\"{}\",\"model_result\":{},\"observed\":{}}}",
+                     case, model_result, escape(&observed)).unwrap();
+        }
+    }
+}

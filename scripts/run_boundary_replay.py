@@ -16,7 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_contract_bench as rb  # noqa: E402
 import run_native_replay as nr  # noqa: E402
-from port_fidelity import atom_params, atom_return_type, mm_literal, pin_requires, split_port  # noqa: E402
+from port_fidelity import (atom_params, atom_return_type, mm_literal, pin_requires,
+                           split_port, struct_field_types)  # noqa: E402
 
 PROOFS_ROOT = rb.PROOFS_ROOT
 DRIVER_DIR = PROOFS_ROOT / "boundary"
@@ -43,7 +44,7 @@ def validate_values(case: dict, values: dict) -> None:
     for name, typ in atom_params(header):
         value = values[name]
         items = value if typ == "[i64]" else [value]
-        if typ == "bool":
+        if typ in {"bool", "Str"}:
             continue
         for item in items:
             if isinstance(item, bool) or not isinstance(item, int):
@@ -89,11 +90,13 @@ def load_boundaries(cases: list[dict], only: str | None = None) -> list[dict]:
         path = boundary_path(case)
         if not path.is_file():
             raise ValueError(f"{relative(path)} is missing")
-        if case["language"] != "python":
-            raise ValueError(f"no boundary driver for {case['language']}")
         return_type = atom_return_type(case["header"])
-        if return_type not in {"i64", "bool"}:
-            raise ValueError(f"{case['id']}: boundary replay supports only i64/bool returns")
+        if return_type not in {"i64", "bool", "Str"}:
+            fields = struct_field_types(case["prelude"], return_type)
+            if not fields or any(typ not in {"i64", "bool", "Str", "[i64]"} for _, typ in fields):
+                raise ValueError(f"{case['id']}: unsupported boundary return type {return_type}")
+        if case["language"] not in {"python", "rust", "typescript", "go", "solidity"}:
+            raise ValueError(f"no boundary driver for {case['language']}")
         boundaries.append({"case": case, "path": path, "inputs": read_boundary_inputs(path, case)})
     if not boundaries:
         raise ValueError("no boundary.json inputs found")
@@ -101,7 +104,7 @@ def load_boundaries(cases: list[dict], only: str | None = None) -> list[dict]:
 
 
 def driver_files() -> list[Path]:
-    return sorted(path for path in DRIVER_DIR.rglob("*.py") if "__pycache__" not in path.parts)
+    return sorted(path for path in DRIVER_DIR.rglob("*") if path.is_file() and "__pycache__" not in path.parts)
 
 
 def drivers_hash() -> str:
@@ -183,8 +186,18 @@ def build_free_result_text(case: dict, values: dict, ensures: str | None = None)
     prelude, header, _ = parts
     header = pin_header(header, values)
     return_type = atom_return_type(header)
-    header = append_parameter(header, "native_result", return_type)
-    return synthetic_text(prelude, header, "native_result")
+    if return_type in {"i64", "bool", "Str"}:
+        header = append_parameter(header, "native_result", return_type)
+        body = "native_result"
+    else:
+        fields = struct_field_types(prelude, return_type)
+        body_fields = []
+        for name, field_type in fields:
+            parameter = f"native_{name}"
+            header = append_parameter(header, parameter, field_type)
+            body_fields.append(f"{name}: {parameter}")
+        body = f"{return_type} {{ " + ", ".join(body_fields) + " }"
+    return synthetic_text(prelude, header, body)
 
 
 def build_constant_result_text(case: dict, values: dict, model_result: object,
@@ -197,34 +210,99 @@ def build_constant_result_text(case: dict, values: dict, model_result: object,
         raise ValueError(f"atom {case['atom']!r} not found in fixed port")
     prelude, header, _ = parts
     header = pin_header(header, values)
-    return synthetic_text(prelude, header, mm_literal(model_result))
+    return_type = atom_return_type(header)
+    validate_model_result(case, model_result)
+    if return_type in {"i64", "bool", "Str"}:
+        body = mm_literal(model_result)
+    else:
+        fields = struct_field_types(prelude, return_type)
+        body = f"{return_type} {{ " + ", ".join(
+            f"{name}: {mm_literal(model_result[name])}" for name, _ in fields) + " }"
+    return synthetic_text(prelude, header, body)
 
 
-def run_python_model(case: dict, tree: Path, item: dict, timeout: int) -> dict:
-    if case["language"] != "python":
-        raise ValueError(f"no boundary driver for {case['language']}")
-    request = {"case": case["id"], "values": item["values"]}
-    proc = subprocess.run(
-        [sys.executable, str(DRIVER_DIR / "python.py"), str(tree)],
-        input=json.dumps(request) + "\n",
-        capture_output=True,
-        text=True,
-        cwd=tree,
-        timeout=timeout,
+def validate_model_value(value: object, value_type: str, where: str) -> None:
+    if value_type == "Str":
+        if not isinstance(value, str):
+            raise ValueError(f"{where} must be a string")
+        mm_literal(value)
+    elif value_type == "bool":
+        if not isinstance(value, bool):
+            raise ValueError(f"{where} must be a boolean")
+    elif value_type == "i64":
+        if isinstance(value, bool) or not isinstance(value, int) or not I64[0] <= value <= I64[1]:
+            raise ValueError(f"{where} must be an i64")
+    elif value_type == "[i64]":
+        if not isinstance(value, list):
+            raise ValueError(f"{where} must be an i64 array")
+        for item in value:
+            validate_model_value(item, "i64", where)
+        mm_literal(value)
+    else:
+        raise ValueError(f"{where} has unsupported type {value_type}")
+
+
+def validate_model_result(case: dict, value: object) -> None:
+    return_type = atom_return_type(case["header"])
+    if return_type in {"i64", "bool", "Str"}:
+        validate_model_value(value, return_type, "model_result")
+        return
+    fields = struct_field_types(case["prelude"], return_type)
+    if not isinstance(value, dict):
+        raise ValueError(f"model_result for {return_type} must be an object")
+    expected = {name for name, _ in fields}
+    if set(value) != expected:
+        raise ValueError(f"model_result fields for {return_type} must be exactly {sorted(expected)}")
+    for name, field_type in fields:
+        validate_model_value(value[name], field_type, f"model_result.{name}")
+
+
+def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> dict:
+    values = request["values"]
+    args = ", ".join(nr.sol_literal(value) for value in values.values())
+    test = (
+        "    function test_0() public {\n"
+        f"        (bool succeeded, uint256 bidOf, uint256 pending) = boundary_SOL02_D11({args});\n"
+        "        if (!succeeded) revert(\"BOUNDARY_UNREPRESENTABLE\");\n"
+        "        revert(string.concat(\"BOUNDARY_RESULT:\", boundaryDecimal(bidOf), \":\", boundaryDecimal(pending)));\n"
+        "    }\n"
     )
-    if proc.returncode != 0:
-        raise RuntimeError(f"python boundary driver failed: {(proc.stderr or proc.stdout)[-800:]}")
-    lines = [line for line in proc.stdout.splitlines() if line.strip()]
-    if len(lines) != 1:
-        raise RuntimeError(f"python boundary driver returned {len(lines)} row(s), expected one")
-    row = json.loads(lines[0])
-    if row.get("case") != case["id"]:
-        raise RuntimeError("python boundary driver returned the wrong case")
+    results = nr.run_foundry_suite(
+        case["specimen"], tree, DRIVER_DIR / "solidity" / f"{case['specimen']}.sol.in",
+        "BoundaryChecks", [(0, case["id"], test)], timeout)
+    result = results.get("test_0()")
+    if result is None:
+        raise RuntimeError(f"solidity/{case['specimen']}: boundary test failed")
+    reason = result.get("reason") or ""
+    if result.get("status") == "Failure" and reason == "BOUNDARY_UNREPRESENTABLE":
+        return {"case": case["id"], "model_result": None,
+                "observed": "bid reverted or supported setup was unavailable"}
+    match = re.fullmatch(r"BOUNDARY_RESULT:(\d+):(\d+)", reason)
+    if result.get("status") != "Failure" or not match:
+        raise RuntimeError("Solidity boundary driver did not return a recognized result")
+    bid_of, pending = int(match.group(1)), int(match.group(2))
+    return {
+        "case": case["id"],
+        "model_result": {"bid_of": bid_of, "pending": pending},
+        "observed": f"bid -> bid_of {bid_of}, pending {pending}",
+    }
+
+
+def run_native_model(case: dict, tree: Path, item: dict, timeout: int) -> dict:
+    request = {"case": case["id"], "values": item["values"]}
+    if case["language"] == "solidity":
+        row = run_solidity_model(case, tree, request, timeout)
+    else:
+        rows = nr.run_native_driver(case["language"], case["specimen"], tree, [request],
+                                    driver_root=DRIVER_DIR, timeout=timeout)
+        row = rows.get(case["id"])
+    if row is None or row.get("case", case["id"]) != case["id"]:
+        raise RuntimeError(f"{case['language']} boundary driver returned no row for {case['id']}")
     model_result = row.get("model_result")
-    if model_result is not None and (isinstance(model_result, bool) or not isinstance(model_result, int)):
-        raise RuntimeError("python boundary driver returned a non-integer model_result")
     if not isinstance(row.get("observed"), str):
-        raise RuntimeError("python boundary driver returned no observed text")
+        raise RuntimeError(f"{case['language']} boundary driver returned no observed text")
+    if model_result is not None:
+        validate_model_result(case, model_result)
     return {"model_result": model_result, "observed": row["observed"]}
 
 
@@ -279,7 +357,7 @@ def run_boundaries(boundaries: list[dict], mumei_bin: str, timeout: int,
         case = entry["case"]
         tree = rb.fixed_tree(rb.SPECIMENS_ROOT / case["language"] / case["specimen"], cache)
         for item in entry["inputs"]:
-            native = run_python_model(case, tree, item, driver_timeout)
+            native = run_native_model(case, tree, item, driver_timeout)
             rows.append(evaluate_input(case, item, native, mumei_bin, timeout, ensures))
     return rows
 
@@ -296,7 +374,7 @@ def render_markdown(doc: dict) -> str:
     ]
     for row in doc.get("rows", []):
         observed = row["native"]["observed"].replace("|", "\\|").replace("`", "\\`")
-        model_result = "null" if row["native"]["model_result"] is None else str(row["native"]["model_result"])
+        model_result = json.dumps(row["native"]["model_result"], ensure_ascii=True, separators=(",", ":"))
         free_status = f"{row['free_result']['outcome']} ({row['free_result']['status']})"
         constant = row.get("constant_result")
         constant_status = f"{constant['outcome']} ({constant['status']})" if constant else "not needed"

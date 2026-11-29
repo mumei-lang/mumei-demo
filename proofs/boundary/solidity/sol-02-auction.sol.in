@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "./TestBase.sol";
+import "../src/EnglishAuction.sol";
+
+contract BoundaryChecks is SpecTest {
+    address constant ALICE = address(0xA11CE);
+    address constant BOB = address(0xB0B);
+    address constant SELLER = address(0x5E11E7);
+
+    function fresh() internal returns (EnglishAuction auction) {
+        auction = new EnglishAuction();
+        auction.init(SELLER, 0, 1 days, 100);
+    }
+
+    function bidAs(EnglishAuction auction, address who, uint256 amount) internal {
+        vm.deal(who, amount);
+        vm.prank(who);
+        auction.bid{value: amount}();
+    }
+
+    function boundaryDecimal(uint256 value) internal pure returns (string memory) {
+        if (value == 0) return "0";
+        uint256 length;
+        for (uint256 remaining = value; remaining != 0; remaining /= 10) length++;
+        bytes memory digits = new bytes(length);
+        while (value != 0) {
+            digits[--length] = bytes1(uint8(48 + value % 10));
+            value /= 10;
+        }
+        return string(digits);
+    }
+
+    function boundary_SOL02_D11(
+        bool hasPrevious,
+        bool sameBidder,
+        uint256 prevBidOf,
+        uint256 prevPending,
+        uint256 newBid
+    ) internal returns (bool succeeded, uint256 bidOf, uint256 pending) {
+        if (prevPending != 0 || (!hasPrevious && prevBidOf != 0)) return (false, 0, 0);
+        EnglishAuction auction = fresh();
+        if (hasPrevious) bidAs(auction, ALICE, prevBidOf);
+        address bidder = sameBidder ? ALICE : BOB;
+        vm.deal(bidder, newBid);
+        vm.prank(bidder);
+        try auction.bid{value: newBid}() {
+            return (true, auction.bidOf(ALICE), auction.pendingReturns(ALICE));
+        } catch {
+            return (false, 0, 0);
+        }
+    }
+}

@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -83,7 +84,7 @@ def test_candidate_n_ge_2_is_unrepresentable_at_n3(monkeypatch, d08, boundary, t
     entry = copy.deepcopy(boundary[0])
     entry["inputs"] = [next(item for item in entry["inputs"] if item["name"] == "n3")]
     monkeypatch.setattr(br.rb, "fixed_tree", lambda *args, **kwargs: tmp_path)
-    monkeypatch.setattr(br, "run_python_model", lambda *args, **kwargs: {
+    monkeypatch.setattr(br, "run_native_model", lambda *args, **kwargs: {
         "model_result": None,
         "observed": "subcategory('p1:p2:p3') -> 'p2:p3'",
     })
@@ -107,7 +108,7 @@ def test_adopted_n_eq_2_clause_is_unconstrained_at_n3(monkeypatch, boundary, tmp
     entry = copy.deepcopy(boundary[0])
     entry["inputs"] = [next(item for item in entry["inputs"] if item["name"] == "n3")]
     monkeypatch.setattr(br.rb, "fixed_tree", lambda *args, **kwargs: tmp_path)
-    monkeypatch.setattr(br, "run_python_model", lambda *args, **kwargs: {
+    monkeypatch.setattr(br, "run_native_model", lambda *args, **kwargs: {
         "model_result": None,
         "observed": "subcategory('p1:p2:p3') -> 'p2:p3'",
     })
@@ -152,7 +153,7 @@ def test_check_detects_stale_markdown(committed, boundary, monkeypatch, tmp_path
 
 def test_check_rejects_failing_rows(committed, boundary):
     doc = copy.deepcopy(committed)
-    doc["rows"][0]["classification"] = "unrepresentable"
+    next(row for row in doc["rows"] if row["case"] == "PY01-D08")["classification"] = "unrepresentable"
     problems = br.check(doc, boundary)
     assert any("stored classification does not follow" in problem for problem in problems)
     assert any("failing boundary classification" in problem for problem in problems)
@@ -161,6 +162,15 @@ def test_check_rejects_failing_rows(committed, boundary):
 def test_recorded_d08_rows_admit_n1_n2_and_leave_n3_unconstrained(committed):
     rows = {row["input"]: row["classification"] for row in committed["rows"] if row["case"] == "PY01-D08"}
     assert rows == {"n1": "admits", "n2": "admits", "n3": "unconstrained"}
+
+
+def test_committed_rows_include_current_boundary_cases(committed):
+    rows = {case: {row["input"]: row["classification"] for row in committed["rows"] if row["case"] == case}
+            for case in ("RS01-D02", "TS01-D07", "GO01-D07", "SOL02-D11")}
+    assert {case: len(values) for case, values in rows.items()} == {
+        "RS01-D02": 4, "TS01-D07": 5, "GO01-D07": 5, "SOL02-D11": 3,
+    }
+    assert all(kind in br.PASS_KINDS for values in rows.values() for kind in values.values())
 
 
 def test_python_driver_on_fixed_tree_reports_n3_null_and_n2_two(d08):
@@ -182,3 +192,64 @@ def test_python_driver_on_fixed_tree_reports_n3_null_and_n2_two(d08):
     assert [row["model_result"] for row in rows] == [None, 2]
     assert "p2:p3" in rows[0]["observed"]
     assert "-> 'p2'" in rows[1]["observed"]
+
+
+def test_struct_result_synthetic_text_and_model_validation(cases):
+    case = next(case for case in cases if case["id"] == "TS01-D07")
+    values = {"missing": True, "numeric": False, "value": 0}
+    free = br.build_free_result_text(case, values)
+    constant = br.build_constant_result_text(case, values, {"ok": True, "value": 3})
+    assert "native_ok: bool, native_value: i64" in free
+    assert "Parsed { ok: native_ok, value: native_value }" in free
+    assert "Parsed { ok: true, value: 3 }" in constant
+    with pytest.raises(ValueError, match="must be exactly"):
+        br.validate_model_result(case, {"ok": True, "value": 3, "extra": 1})
+    with pytest.raises(ValueError, match="must be a boolean"):
+        br.validate_model_result(case, {"ok": 1, "value": 3})
+    with pytest.raises(ValueError, match="must be an i64"):
+        br.validate_model_result(case, {"ok": True, "value": True})
+
+
+def test_str_result_uses_safe_mumei_literal():
+    header = "atom echo(value: Str) -> Str\n    requires: true;\n    ensures: result == value;\n    "
+    case = {"atom": "echo", "prelude": "", "header": header,
+            "ports": {"fixed": header + "body: { value }\n"}}
+    free = br.build_free_result_text(case, {"value": "B"})
+    constant = br.build_constant_result_text(case, {"value": "B"}, "B")
+    assert "native_result: Str" in free
+    assert 'body: {\n        "B"\n    }' in constant
+
+
+def test_struct_str_field_uses_safe_literal_and_validation():
+    prelude = "struct Payload {\n    label: Str,\n    ok: bool\n}\n"
+    header = "atom parse(value: Str) -> Payload\n    requires: true;\n    ensures: result.ok;\n    "
+    case = {"atom": "parse", "prelude": prelude, "header": header,
+            "ports": {"fixed": prelude + header + "body: { Payload { label: value, ok: true } }\n"}}
+    free = br.build_free_result_text(case, {"value": "B"})
+    constant = br.build_constant_result_text(case, {"value": "B"}, {"label": "P1", "ok": True})
+    assert "native_label: Str, native_ok: bool" in free
+    assert 'Payload { label: native_label, ok: native_ok }' in free
+    assert 'Payload { label: "P1", ok: true }' in constant
+    with pytest.raises(ValueError, match="model_result.label must be a string"):
+        br.validate_model_result(case, {"label": 1, "ok": True})
+
+
+@pytest.mark.parametrize("case_id, tool, input_name, expected", [
+    ("RS01-D02", "cargo", "over", 0),
+    ("TS01-D07", "node", "missing", {"ok": True, "value": 3}),
+    ("GO01-D07", "go", "large", {"ok": True, "value": 3}),
+    ("SOL02-D11", "forge", "outbid", {"bid_of": 0, "pending": 1}),
+])
+def test_language_boundary_driver_on_fixed_tree(cases, case_id, tool, input_name, expected):
+    available = shutil.which(tool)
+    if tool == "go":
+        available = available or (Path.home() / ".local" / "go" / "bin" / "go").is_file()
+    if not available:
+        pytest.skip(f"{tool} is unavailable")
+    case = next(case for case in cases if case["id"] == case_id)
+    boundary = br.load_boundaries([case], case_id)[0]
+    item = next(item for item in boundary["inputs"] if item["name"] == input_name)
+    cache = {}
+    tree = br.rb.fixed_tree(br.rb.SPECIMENS_ROOT / case["language"] / case["specimen"], cache)
+    result = br.run_native_model(case, tree, item, 300)
+    assert result["model_result"] == expected
