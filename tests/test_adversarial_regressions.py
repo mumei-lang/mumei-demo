@@ -145,6 +145,62 @@ def test_guard_folding_needs_reference_failure_semantics() -> None:
     assert pd.lint_findings(case, reference) == []
 
 
+def test_equivalent_restructuring_is_suppressed() -> None:
+    """Pure restructuring that preserves the boolean structure must not fire fidelity warnings."""
+    reference = ("if has_limit && limit < 0 { Parsed { ok: false, value: 0 } } "
+                 "else { Parsed { ok: true, value: n } }")
+    case = _lint_case(reference)
+    case["functions"]["fixed"] = case["functions"]["buggy"]
+    case["ports"] = {"buggy": pd.bench.assemble(case, reference), "fixed": pd.bench.assemble(case, reference)}
+    decomposed = ("if has_limit { if limit < 0 { Parsed { ok: false, value: 0 } } "
+                  "else { Parsed { ok: true, value: n } } } else { Parsed { ok: true, value: n } }")
+
+    kinds = [finding["kind"] for finding in pd.lint_findings(case, decomposed, "fixed")]
+
+    assert "added_guard" not in kinds
+    assert "success_flag_rewrite" not in kinds
+
+
+def test_negated_comparison_canonicalization_suppresses_operator_noise() -> None:
+    reference = ("if amount <= 0 { Transfer { ok: false, src: src } } else { "
+                 "if !(src >= amount + 25) { Transfer { ok: false, src: src } } "
+                 "else { Transfer { ok: true, src: src - amount - 25 } } }")
+    case = _lint_case(reference)
+    case["functions"]["fixed"] = case["functions"]["buggy"]
+    case["ports"] = {"buggy": pd.bench.assemble(case, reference), "fixed": pd.bench.assemble(case, reference)}
+    rewritten = ("if amount <= 0 { Transfer { ok: false, src: src } } else { "
+                 "if src < amount + 25 { Transfer { ok: false, src: src } } "
+                 "else { Transfer { ok: true, src: src - amount - 25 } } }")
+
+    kinds = [finding["kind"] for finding in pd.lint_findings(case, rewritten, "fixed")]
+
+    assert "success_flag_rewrite" not in kinds
+
+
+def test_simple_let_inlining_suppresses_temporary_noise() -> None:
+    reference = "if stock + packs * per_pack > 2147483647 { Stock { ok: false, stock: stock } } else { Stock { ok: true, stock: stock + packs * per_pack } }"
+    case = _lint_case(reference)
+    case["functions"]["fixed"] = case["functions"]["buggy"]
+    case["ports"] = {"buggy": pd.bench.assemble(case, reference), "fixed": pd.bench.assemble(case, reference)}
+    with_temporary = ("let next = stock + packs * per_pack; "
+                      "if next > 2147483647 { Stock { ok: false, stock: stock } } else { Stock { ok: true, stock: next } }")
+
+    kinds = [finding["kind"] for finding in pd.lint_findings(case, with_temporary, "fixed")]
+
+    assert "success_flag_rewrite" not in kinds
+
+
+def test_genuine_guard_rewrite_still_fires() -> None:
+    """Negative control: a guard rewrite that is not a proven restructuring must keep firing."""
+    reference = "if denominator == 0 { Checked { ok: false, value: 0 } } else { Checked { ok: true, value: numerator / denominator } }"
+    case = _lint_case(reference)
+    rewritten = "Checked { ok: denominator != 0, value: numerator / denominator }"
+
+    kinds = [finding["kind"] for finding in pd.lint_findings(case, rewritten)]
+
+    assert "success_flag_rewrite" in kinds
+
+
 @pytest.mark.parametrize(
     ("requires", "ensures", "expected"),
     [
