@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T06:31:12Z",
+  "timestamp": "2026-11-30T07:06:53Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "paginate",
       "z3_check_result": "unsat",
-      "content_hash": "309b8ab4f5cb1b95937d548b8048956416273b0d23dcf558432f4aea91c014c0",
+      "content_hash": "17b1b1087a65d4249ce07b0b3af8f4f5e831c524f96c3bccdbe00b0017123296",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,15 +25,15 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "410949cba92edbff7aa09b2a7240a6585e9d21021fa93bda473e3ff058be9e05",
+      "proof_hash": "934be733b55d1153af05aad6cfd2ffc8161f38b3ec0ac58012560a5bf7467f2f",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "n >= 0 && page >= 1 && size >= 1",
       "ensures": "(page * size <= n => result == size) &&((((page - 1) * size < n && page * size > n) => result == n -(page - 1) * size) &&(((page - 1) * size >= n) => result == 0))",
       "forall_constraints": [],
-      "body_expr": "{ let start =(page - 1) * size; if start >= n { 0 } else { let remaining = n - start; if remaining < size { remaining } else { size } } }",
-      "body_summary": "{ let start =(page - 1) * size; if start >= n { 0 } else { let remaining = n - start; if remaining < size { remaining } else { size } } }",
+      "body_expr": "{ if page * size <= n { size } else { if(page - 1) * size < n { n -(page - 1) * size } else { 0 } } }",
+      "body_summary": "{ if page * size <= n { size } else { if(page - 1) * size < n { n -(page - 1) * size } else { 0 } } }",
       "z3_result_class": "unsat",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
@@ -107,16 +107,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "83bdec278e44c25e3c437b7a427d2b5f1a8c1b4246c374098df9bb2962d9528c",
+        "cache_key": "6cc3f96044e93480224c02e81949377f9183c758712252dbf32d92fb83dffeb2",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T06:31:13Z"
+        "process_end_time": "2026-11-30T07:06:53Z"
       }
     }
   ],
-  "certificate_hash": "9539685ea412bddebbb14947f9060634c9b7f49ff35517c95f8f2bf71c2e0d3b",
+  "certificate_hash": "09baaeffa0390195a958f31e6c8931725ec15585630413f2d37dc2220e9c5cae",
   "all_verified": true
 }

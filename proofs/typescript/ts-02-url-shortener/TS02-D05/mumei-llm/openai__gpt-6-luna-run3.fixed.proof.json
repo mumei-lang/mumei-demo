@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T06:32:47Z",
+  "timestamp": "2026-11-30T07:09:42Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "clicksPerDay",
       "z3_check_result": "unsat",
-      "content_hash": "1d8c492640a18f4fd67df31cfb5a7c9f93d8b039e62639dc6082b3bfb8841411",
+      "content_hash": "4afa54610f17355b6396a80aad4c4eb5b4f2d74b7f5fb7633d7637ab71a674bd",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,15 +25,15 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "54361852ac25a0a387ee071e53dec461fe4bd74c7c28dc57acab867d49796010",
+      "proof_hash": "a9a95e7f45c8ad70bf1251c7fc2b792a6634bd99f6ee8af17daff52bce533eed",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "clicks >= 0 && now >= created_at",
       "ensures": "(result >= 0 && result <= clicks) &&((now - created_at) < 86400 => result == clicks)",
       "forall_constraints": [],
-      "body_expr": "{ let elapsed_days =(now - created_at) / 86400; let days = if elapsed_days < 1 { 1 } else { elapsed_days };(clicks / days * 100) / 100 }",
-      "body_summary": "{ let elapsed_days =(now - created_at) / 86400; let days = if elapsed_days < 1 { 1 } else { elapsed_days };(clicks / days * 100) / 100 }",
+      "body_expr": "{ let elapsed = now - created_at; let days = if elapsed < 86400 { 1 } else { elapsed / 86400 }; clicks / days }",
+      "body_summary": "{ let elapsed = now - created_at; let days = if elapsed < 86400 { 1 } else { elapsed / 86400 }; clicks / days }",
       "z3_result_class": "unsat",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
@@ -107,16 +107,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "cb80666b5597522f17fd38b5df7d53430b92039c158804dea4c3e71664646283",
+        "cache_key": "2efcbd82b3293c510414f0dcffdceb3107bfaa41aed315dfacc618c84f56b310",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T06:32:47Z"
+        "process_end_time": "2026-11-30T07:09:42Z"
       }
     }
   ],
-  "certificate_hash": "5612da6996c63e60081ecd5d7fafbcb10fe31d2beb32671d2f5f6c63607b1197",
+  "certificate_hash": "328610290a85620bb21542f0e41fc6e310f5d6d4639df59cb01e71a085abf891",
   "all_verified": true
 }

@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T06:30:41Z",
+  "timestamp": "2026-11-30T07:06:14Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -93,13 +93,13 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T06:30:41Z"
+        "process_end_time": "2026-11-30T07:06:14Z"
       }
     },
     {
       "name": "percentileAt",
       "z3_check_result": "unsat",
-      "content_hash": "463eb6b4a8f3e04ffae5163b0af035f141d2599bc5c63c4db3498ecccab75e41",
+      "content_hash": "70e2579347a6dc0dd89eeeb91024dd15870cf9f4fd4f452e79bd9fd783617ce0",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -116,7 +116,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "6e2c25edc1fb96797b0fee13cf26162daece83ecbd9a0587289cc2f7c977c6e3",
+      "proof_hash": "eaa147f3b47aab19fa85ebdbeae10a707d265eacd42c3baca380a65bc8c125d3",
       "dependencies": [
         "pick"
       ],
@@ -127,8 +127,8 @@
       "requires": "n >= 0 && pct >= 0 && pct <= 100",
       "ensures": "(n == 0 => result == 0) &&(((n > 0 && n <= 92233720368547757 && pct >= 1) => result ==(n * pct + 99) / 100 - 1) &&((n > 0 && pct == 0) => result == 0))",
       "forall_constraints": [],
-      "body_expr": "{ if n == 0 { 0 } else { let rank =(n * pct + 99) / 100 - 1; if rank < 0 { pick(n, 0) } else { pick(n, rank) } } }",
-      "body_summary": "{ if n == 0 { 0 } else { let rank =(n * pct + 99) / 100 - 1; if rank < 0 { pick(n, 0) } else { pick(n, rank) } } }",
+      "body_expr": "{ if n == 0 { 0 } else if pct == 0 { pick(n, 0) } else { pick(n, n / 100 * pct +(n % 100 * pct + 99) / 100 - 1) } }",
+      "body_summary": "{ if n == 0 { 0 } else if pct == 0 { pick(n, 0) } else { pick(n, n / 100 * pct +(n % 100 * pct + 99) / 100 - 1) } }",
       "z3_result_class": "unsat",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
@@ -194,16 +194,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "6ebea457963d6a0b1eab484a609143e93752758d804e87f089e3ea93bec3a4fb",
+        "cache_key": "d646d77233ed6884e8779474b9370ef2e352168a9e2dab65f99a57f516e5b92a",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T06:30:42Z"
+        "process_end_time": "2026-11-30T07:06:15Z"
       }
     }
   ],
-  "certificate_hash": "58cfbe41dd550b8476383dd3c95c6fa38107feb4dd8724d1bc5dfc24ccc9a8af",
+  "certificate_hash": "e57b9f259f99388d2055b5b347ec2ed60c593abebe71b190240953f44372f7a4",
   "all_verified": true
 }

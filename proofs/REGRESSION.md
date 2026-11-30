@@ -7,8 +7,8 @@ The 71 contract-benchmark cases read as a pull-request gate. The contract was pi
 | Gate | Model | Runs | Regressions blocked | Regressions let through | Regressions unresolved | Good changes blocked | Good changes unresolved | Flaky cases | Model cost per gate pass |
 |---|---|---|---|---|---|---|---|---|---|
 | mumei (hand-written ports) | — | 1 | 71 | 0 | 0 | 0 | 0 | — | $0 (no model) |
-| mumei + LLM port | openai/gpt-6-luna | 3 | 60 (59–61) | 0 | 11 (10–12) | 2 (1–2) | 3 (3–4) | 9 | $0.05 |
-| LLM review | openai/gpt-6-luna | 3 | 71 (70–71) | 0 (0–1) | 0 | 8 (7–12) | 0 | 9 | $0.04 |
+| mumei + LLM port | openai/gpt-6-luna | 3 | 59 (59–61) | 0 | 12 (10–12) | 1 (1–2) | 10 | 11 | $0.05 |
+| LLM review | openai/gpt-6-luna | 3 | 69 (69–71) | 2 (0–2) | 0 | 10 (9–16) | 0 | 13 | $0.04 |
 
 ## Unresolved outcome taxonomy
 
@@ -18,8 +18,8 @@ Regressions let through are false acceptance and good changes blocked are false 
 |---|---|---|---:|---:|---:|---:|
 | mumei (hand-written ports) | — | regression | 0 | 0 | 0 | 0 |
 | mumei (hand-written ports) | — | keep fix | 0 | 0 | 0 | 0 |
-| mumei + LLM port | openai/gpt-6-luna | regression | 10 (8–11) | 1 (1–2) | 0 | 0 |
-| mumei + LLM port | openai/gpt-6-luna | keep fix | 3 | 0 (0–1) | 0 | 0 |
+| mumei + LLM port | openai/gpt-6-luna | regression | 10 (9–11) | 1 (1–2) | 0 | 0 |
+| mumei + LLM port | openai/gpt-6-luna | keep fix | 10 (9–10) | 0 (0–1) | 0 | 0 |
 | LLM review | openai/gpt-6-luna | regression | 0 | 0 | 0 | 0 |
 | LLM review | openai/gpt-6-luna | keep fix | 0 | 0 | 0 | 0 |
 
@@ -30,18 +30,18 @@ Model and verifier measurements are totals over the recorded runs. Model time su
 | Gate | Model | Model time | Verification time | Verification budget |
 |---|---|---:|---:|---:|
 | mumei (hand-written ports) | — | — | 26.9s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
-| mumei + LLM port | openai/gpt-6-luna | 2572.4s | 147.4s / 1157 of 1157 calls | 138840.0s / 1157 of 1157 calls |
-| LLM review | openai/gpt-6-luna | 1965.6s | — | — |
+| mumei + LLM port | openai/gpt-6-luna | 2392.3s | 156.1s / 1178 of 1178 calls | 141360.0s / 1178 of 1178 calls |
+| LLM review | openai/gpt-6-luna | 2157.1s | — | — |
 
 How to read it:
 
 - **mumei (hand-written ports)** is the gate once a port exists for the function. The ports were written with knowledge of the defects, so this row shows what the pinned contracts can enforce, not detection. mumei is deterministic, so one run is enough; a block comes with a counterexample and a pass with a proof certificate.
-- **mumei + LLM port** is the gate without hand-written ports. The LLM only writes the `.mm` body of the changed function; mumei decides. A regression let through here is a translation that dropped the defect, a flaky case is a port that differs between runs. Output-equivalence evidence reports fixed-side output differences in `GO01-D04`, `PY02-D08`; exact fixed-reference copies and adjudicated abstraction-boundary controls are pinned as negative controls, so these rows should not be read as correct-port overblocking without case review.
+- **mumei + LLM port** is the gate without hand-written ports. The LLM only writes the `.mm` body of the changed function; mumei decides. A regression let through here is a translation that dropped the defect, a flaky case is a port that differs between runs. Output-equivalence evidence reports fixed-side output differences in `GO01-D02`, `GO01-D03`, `GO01-D04`, `PY02-D08`, `RS01-D07`, `RS01-D12`, `SOL01-D02`, `SOL01-D08`, `SOL02-D08`; exact fixed-reference copies and adjudicated abstraction-boundary controls are pinned as negative controls, so these rows should not be read as correct-port overblocking without case review.
 - **LLM review** answers holds/violated itself. A pass is the model's opinion, not a proof, and the same change can get a different answer on another run.
 
-Flaky under mumei + LLM port: `PY04-D11`, `RS01-D03`, `RS01-D06`, `RS01-D12`, `SOL01-D03`, `SOL03-D07`, `SOL03-D08`, `TS01-D03`, `TS02-D11`.
+Flaky under mumei + LLM port: `GO02-D01`, `PY03-D05`, `PY04-D11`, `RS01-D03`, `RS01-D06`, `SOL01-D03`, `SOL02-D08`, `SOL03-D02`, `SOL03-D07`, `TS01-D03`, `TS02-D11`.
 
-Flaky under LLM review: `GO01-D07`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY03-D05`, `PY03-D06`, `RS03-D08`, `TS01-D12`, `TS03-D04`.
+Flaky under LLM review: `GO01-D07`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY02-D08`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `RS03-D08`, `SOL03-D02`, `TS01-D12`, `TS03-D04`, `TS03-D09`.
 
 ## Beyond the planted defect
 

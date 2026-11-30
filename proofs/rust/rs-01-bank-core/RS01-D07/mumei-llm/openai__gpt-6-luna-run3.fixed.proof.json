@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T05:44:48Z",
+  "timestamp": "2026-11-30T07:08:51Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "close_account",
       "z3_check_result": "unsat",
-      "content_hash": "8c64283cc8f9f0f021dd823542c1949ae857767516c62d85b2fe109af86c7bd6",
+      "content_hash": "9acd31ad58b20974da14c67b095bd7a1e3e312e653b2c3dedd4109ad2e7b962b",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,15 +25,15 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "2bf6e081b8e35001b50c31843b6e3b1f00616a3017ae4f0e4340fdb91a666d58",
+      "proof_hash": "4f848fa6409d6e99c38df21a05b15432e502222964a7b6f7ba0402d250ad5378",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "queued >= 0",
       "ensures": "(result => queued == 0) &&((account_exists && queued == 0) => result)",
       "forall_constraints": [],
-      "body_expr": "{ queued == 0 }",
-      "body_summary": "{ queued == 0 }",
+      "body_expr": "{ if queued > 0 { false } else { account_exists } }",
+      "body_summary": "{ if queued > 0 { false } else { account_exists } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -87,16 +87,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "0518bd899aa5f76ddaf5f6776286cc552bc8070c501fad893076c43ea7e1ff8b",
+        "cache_key": "18492b495991ccca2b149fd8a189a9a98e7ae585e3e0089a695b5f94197daddf",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T05:44:48Z"
+        "process_end_time": "2026-11-30T07:08:51Z"
       }
     }
   ],
-  "certificate_hash": "b42adec6c4d009183d79d67b271fa26e619d73267676ef2ebd5ad2d5c84fbb8a",
+  "certificate_hash": "2ec666027980e6899fbe6a861429106c8b94b012ad4c884884bc6cd523959418",
   "all_verified": true
 }

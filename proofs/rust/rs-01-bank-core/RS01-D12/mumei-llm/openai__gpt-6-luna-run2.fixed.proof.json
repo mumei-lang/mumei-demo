@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T05:44:45Z",
+  "timestamp": "2026-11-30T07:07:42Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "charge_fee",
       "z3_check_result": "unsat",
-      "content_hash": "646ee606403ba3076fb7a14fb224e1beb366e514dfc3c03cf28d948c4232e20f",
+      "content_hash": "431d2b7c6a7b3c622c8e338b7ba5678a9cf976db864d69847026e6a1fe138333",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "fa4ae9cbcc5cf4ff0790a5e57588cc28fcd9bba0968541fd514640de874b2f88",
+      "proof_hash": "bf90b22d45926f93dc98fbc219a603906fe4a6e0aa987e8e15c96d05bb8a527f",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Fee": "8ce90d227dc2cabbe78f2cb81922d6c08cfbf60dcfa20e7fe4d7f57c8ecf7b56"
@@ -34,8 +34,8 @@
       "requires": "true",
       "ensures": "(result.ok => result.balance < balance) &&((account_exists && cents > 0 && balance >=((0 - 9223372036854775807) - 1 + cents)) => result.ok)",
       "forall_constraints": [],
-      "body_expr": "{ if cents <= 0 { Fee { ok: false, balance: balance } } else { Fee { ok: true, balance: balance - cents } } }",
-      "body_summary": "{ if cents <= 0 { Fee { ok: false, balance: balance } } else { Fee { ok: true, balance: balance - cents } } }",
+      "body_expr": "{ if cents <= 0 { Fee { ok: false, balance: balance } } else { if account_exists { if balance >=((0 - 9223372036854775807) - 1 + cents) { Fee { ok: true, balance: balance - cents } } else { Fee { ok: false, balance: balance } } } else { Fee { ok: false, balance: balance } } } }",
+      "body_summary": "{ if cents <= 0 { Fee { ok: false, balance: balance } } else { if account_exists { if balance >=((0 - 9223372036854775807) - 1 + cents) { Fee { ok: true, balance: balance - cents } } else { Fee { ok: false, balance: balance } } } else { Fee { ok: false, balance: balance } } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -97,16 +97,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "9feff1d4df73a5adc4537348daf1663e9f54ebcdb8613bd403b38eba63ebc1e8",
+        "cache_key": "47f1ae5cc581700a7ac4176f7b4f66f6bd3f1eabd8d6140b249341b0b8b027c6",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T05:44:45Z"
+        "process_end_time": "2026-11-30T07:07:42Z"
       }
     }
   ],
-  "certificate_hash": "fb5c1bed3d9615c5b4c279309f1109febff44d07327e196617a6b0d58a3aeb4e",
+  "certificate_hash": "3ed840e985f5a43108ca24a01ef1d0dbf34ece324cdd892ad24dff93ad72379d",
   "all_verified": true
 }

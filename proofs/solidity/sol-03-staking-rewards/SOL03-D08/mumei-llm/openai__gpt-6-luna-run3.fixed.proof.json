@@ -1,0 +1,104 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-11-30T07:09:24Z",
+  "mumei_version": "0.7.1",
+  "z3_version": "4.14.1",
+  "file": "fixed.mm",
+  "atoms": [
+    {
+      "name": "getReward",
+      "z3_check_result": "unsat",
+      "content_hash": "2fe29a14a8bbf072ca14289ca615eaf064f358f3a75e6553e61428b4f3676197",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "fixed.mm"
+        },
+        "traceability_hash": "4c2e6c88cd574ab5ad375b2bec3b652058df0ba623d86e934b7057181be18b3f",
+        "traceability_coverage": 0.75,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "e5e84530877c45aeb23a9d01fc73586c9d2562130a0fbe0aec3baff414e723e9",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:Payout": "3f887a19539ae2c6234573f1f7e289dc03ec8b24abbf345c78b4efe5a216fd0b"
+      },
+      "effects": [],
+      "requires": "amount >= 0",
+      "ensures": "(result.ok => transfer_ok) &&(result.ok => result.owed == 0)",
+      "forall_constraints": [],
+      "body_expr": "{ if transfer_ok { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: amount } } }",
+      "body_summary": "{ if transfer_ok { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: amount } } }",
+      "z3_result_class": "unsat",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "amount": "amount",
+        "result": "result",
+        "transfer_ok": "transfer_ok"
+      },
+      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "transfer_ok",
+            "lean_name": "transfer_ok",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "amount",
+            "lean_name": "amount",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "Payout",
+            "lean_type": "Payout",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(amount >= 0) -> ((result.ok => transfer_ok) &&(result.ok => result.owed == 0))",
+        "provenance_span": {
+          "file": "fixed.mm",
+          "line": 6,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "8da965a890a7b14dc5e5fa46d282522bcee6b26efcc860ff5ef04d6c80828dc2",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-11-30T07:09:24Z"
+      }
+    }
+  ],
+  "certificate_hash": "3b27e2d5e7e742d651109ab19caf64bc0ad868f7fb958aa6acc597b257bfe847",
+  "all_verified": true
+}

@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T06:32:48Z",
+  "timestamp": "2026-11-30T07:09:35Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "applyDiscount",
       "z3_check_result": "unsat",
-      "content_hash": "380a1e0ffa00981f6d3a028a12358d0f6deace4cce416d0856a2b2020d9fc45a",
+      "content_hash": "e82006cc6a6ada076935bd1f77733d694f9de5501dc3f8fedb8207bef572d5e5",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "f39b3d504fc96f67b55db697722526eb91d07ab8836a7a3d39db7310bec72083",
+      "proof_hash": "60ce8ed5cc7ccc1d64f82fc8a6ee6484e0a5839c56fb72fccb1973aa973ed22c",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -34,8 +34,8 @@
       "requires": "amount >= 0",
       "ensures": "((result.ok =>(result.value >= 0 && result.value <= amount)) &&((percent >= 0 && percent <= 100) => result.ok)) &&((result.ok &&(amount * percent) % 100 == 0 && amount * percent <= 9007199254740991 && amount * percent >=(0 - 9007199254740991)) => result.value == amount - amount * percent / 100)",
       "forall_constraints": [],
-      "body_expr": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount -(amount * percent + 50) / 100 } } else { Parsed { ok: false, value: 0 } } }",
-      "body_summary": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount -(amount * percent + 50) / 100 } } else { Parsed { ok: false, value: 0 } } }",
+      "body_expr": "{ if percent >= 0 && percent <= 100 { let discounted = amount - amount * percent / 100; Parsed { ok: true, value: discounted } } else { Parsed { ok: false, value: 0 } } }",
+      "body_summary": "{ if percent >= 0 && percent <= 100 { let discounted = amount - amount * percent / 100; Parsed { ok: true, value: discounted } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
@@ -101,16 +101,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "285475d026ae486d054774551d1d615048814671b96068149e5f0698c65f46ce",
+        "cache_key": "b6fe2307e27eb204045fa13d130de73c9bb5ac10c3e37b95969450875adcc35b",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T06:32:48Z"
+        "process_end_time": "2026-11-30T07:09:35Z"
       }
     }
   ],
-  "certificate_hash": "881dca1733a17b035f6ef662019b8adb5c26b415eeb71ac1c7ceff49430f9cdf",
+  "certificate_hash": "e0e40d7369a54f575d1fb8b1d6cd5d9a59e747ff89999f254aa6194bb5d41068",
   "all_verified": true
 }

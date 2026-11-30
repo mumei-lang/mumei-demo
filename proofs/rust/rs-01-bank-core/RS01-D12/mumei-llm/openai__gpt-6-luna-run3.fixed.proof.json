@@ -1,0 +1,112 @@
+{
+  "version": "1.1",
+  "timestamp": "2026-11-30T07:09:01Z",
+  "mumei_version": "0.7.1",
+  "z3_version": "4.14.1",
+  "file": "fixed.mm",
+  "atoms": [
+    {
+      "name": "charge_fee",
+      "z3_check_result": "unsat",
+      "content_hash": "bb5ffa88930faf40bc35873875b5d57beee3ab72bd9a6f43ab9f992b0ebaa0aa",
+      "status": "verified",
+      "spec_validation_result": {
+        "status": "satisfiable",
+        "is_satisfiable": true,
+        "trace_id": null,
+        "spec_metadata": {
+          "source_file": "fixed.mm"
+        },
+        "traceability_hash": "69dfbbcf11301df5685c980eb406ca5e2ae46c392b7b0df15054c8e2089701cc",
+        "traceability_coverage": 0.5,
+        "checked_requires": true,
+        "checked_ensures": 2,
+        "checked_refinements": 0,
+        "ensures_implication_checks": 2,
+        "diagnostics": []
+      },
+      "proof_hash": "21c68ba20eb44f88651972e0c76558271fe72cd02bdeb4be21dbcde5b60ab6c3",
+      "dependencies": [],
+      "dependency_hashes": {
+        "struct:Fee": "8ce90d227dc2cabbe78f2cb81922d6c08cfbf60dcfa20e7fe4d7f57c8ecf7b56"
+      },
+      "effects": [],
+      "requires": "true",
+      "ensures": "(result.ok => result.balance < balance) &&((account_exists && cents > 0 && balance >=((0 - 9223372036854775807) - 1 + cents)) => result.ok)",
+      "forall_constraints": [],
+      "body_expr": "{ if cents <= 0 || ! account_exists { Fee { ok: false, balance: balance } } else if balance <((0 - 9223372036854775807) - 1 + cents) { Fee { ok: false, balance: balance } } else { Fee { ok: true, balance: balance - cents } } }",
+      "body_summary": "{ if cents <= 0 || ! account_exists { Fee { ok: false, balance: balance } } else if balance <((0 - 9223372036854775807) - 1 + cents) { Fee { ok: false, balance: balance } } else { Fee { ok: true, balance: balance - cents } } }",
+      "z3_result_class": "unsat",
+      "logic_fragment_tag": "linear_arithmetic",
+      "logic_fragment_tags": [],
+      "translator_version": "mumei-lean-translator-ir-v2",
+      "binder_mapping": {
+        "account_exists": "account_exists",
+        "balance": "balance",
+        "cents": "cents",
+        "result": "result"
+      },
+      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "translator_ir": {
+        "sort": "contract_obligation",
+        "binders": [
+          {
+            "mumei_name": "balance",
+            "lean_name": "balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "cents",
+            "lean_name": "cents",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "account_exists",
+            "lean_name": "account_exists",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "result",
+            "lean_name": "result",
+            "mumei_type": "Fee",
+            "lean_type": "Fee",
+            "role": "result"
+          }
+        ],
+        "theorem_goal": "(true) -> ((result.ok => result.balance < balance) &&((account_exists && cents > 0 && balance >=((0 - 9223372036854775807) - 1 + cents)) => result.ok))",
+        "provenance_span": {
+          "file": "fixed.mm",
+          "line": 6,
+          "col": 1,
+          "len": 4
+        },
+        "lowering_rules": [
+          "contract_lowering",
+          "type_system_mapping"
+        ],
+        "semantic_gap_notes": [],
+        "proof_trace_hints": [],
+        "requires_bridge_lemmas": []
+      },
+      "symbol_provenance": [],
+      "solver_process_metadata": {
+        "task_id": null,
+        "cache_key": "f2cb74fe09546e4bedcb571a0f19722a8e1c6856bc4191f1de6ad14504e10a3f",
+        "generation_id": "",
+        "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
+        "timeout_ms": 10000,
+        "cancel_reason": null,
+        "process_start_time": "",
+        "process_end_time": "2026-11-30T07:09:01Z"
+      }
+    }
+  ],
+  "certificate_hash": "783e194ec403fde4dce4892ac3ffb2d7bf271c5f8b2b9788f5bcec2a5e5f12a7",
+  "all_verified": true
+}

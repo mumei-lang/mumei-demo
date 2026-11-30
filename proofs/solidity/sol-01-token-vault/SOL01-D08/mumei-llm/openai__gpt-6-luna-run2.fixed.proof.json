@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T05:44:45Z",
+  "timestamp": "2026-11-30T07:08:01Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "deposit",
       "z3_check_result": "unsat",
-      "content_hash": "7475cdfece4495de525f18b83a92bc8ea8d24e977b9f70ffca7fdaf021538145",
+      "content_hash": "e26495049fab61538d3b3115c277b3a291f8ee46bd6b692111d0efabe240adb6",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "de81d17b38979b6725354d81ac6e5e27b3d8826e60c15329f5c932b969f417b2",
+      "proof_hash": "7ae4d31525deb129737a076c0a59ca23dcf6eefb2675687b8e1eb0623d1b9686",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -34,8 +34,8 @@
       "requires": "cap > 0 && pos_shares >= 0 && pos_shares <= cap && shares >= 0",
       "ensures": "(result.ok =>(result.value == pos_shares + shares && result.value <= cap)) &&((deposit_state_ok && shares > 0 && shares <= cap && pos_shares <= cap - shares) => result.ok)",
       "forall_constraints": [],
-      "body_expr": "{ let new_shares = pos_shares + shares; if new_shares <= cap { Parsed { ok: true, value: new_shares } } else { Parsed { ok: false, value: 0 } } }",
-      "body_summary": "{ let new_shares = pos_shares + shares; if new_shares <= cap { Parsed { ok: true, value: new_shares } } else { Parsed { ok: false, value: 0 } } }",
+      "body_expr": "{ if deposit_state_ok && shares > 0 && shares <= cap && pos_shares <= cap - shares { Parsed { ok: true, value: pos_shares + shares } } else { Parsed { ok: false, value: 0 } } }",
+      "body_summary": "{ if deposit_state_ok && shares > 0 && shares <= cap && pos_shares <= cap - shares { Parsed { ok: true, value: pos_shares + shares } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -105,16 +105,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "7e14bf2805af7108101ae7df44ea6753aa100298d2366b86bf55f37929dc14c5",
+        "cache_key": "d939f18700148406fdbda0f1f9ff5fa09fd6146bf67331638c05e869b3b2b0ba",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T05:44:45Z"
+        "process_end_time": "2026-11-30T07:08:01Z"
       }
     }
   ],
-  "certificate_hash": "72d747929a0835eb709f74849b268985128c7eaadd83cfa41ef266d748b6221b",
+  "certificate_hash": "93718ffc7fb05a9ef70f4bc26728915e246fbb737b2dc73998ddfc35383470f4",
   "all_verified": true
 }
