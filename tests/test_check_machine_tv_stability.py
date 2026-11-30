@@ -390,12 +390,14 @@ def test_committed_pins_file_is_valid_and_complete():
     assert sum(pins["aggregate"]["buggy_native"].values()) == 71
     # After the solver-budget-escalation realignment (mumei#1571): PY02-D08
     # and RS03-D03 are accepted, while GO02-D01 moved from
-    # machine_outside_profile to inconclusive.
-    assert fixed["accepted"] == 57
+    # machine_outside_profile to inconclusive.  After the exact Int
+    # re-encoding fallback (mumei#1591): TS02-D05 is accepted, leaving
+    # GO02-D01 as the sole inconclusive case.
+    assert fixed["accepted"] == 58
     assert fixed["source_recheck_refuted"] == 10
     assert fixed["source_outside_profile"] == 2
     assert fixed.get("machine_outside_profile", 0) == 0
-    assert fixed["inconclusive"] == 2
+    assert fixed["inconclusive"] == 1
     assert pins["aggregate"]["buggy_native"] == {
         "source_outside_profile": 2, "source_refuted": 69,
     }
