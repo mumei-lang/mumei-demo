@@ -136,7 +136,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/compare_machine_tv_runs.py` | 1 | Compare two machine-TV benchmark reports by case, variant, stage, and diagnostic. |
 | `scripts/check_machine_tv_stability.py` | 4 | Run a focused machine-TV benchmark matrix twice and compare repeat stability. |
 | `scripts/check_execution_chain.py` | 3 | Verify a mumei execution log against the upstream Phase A chain format. |
-| `scripts/run_chain_evidence.py` | 3 | Produce one linked verification-to-native-bundle chain-evidence directory. |
+| `scripts/run_chain_evidence.py` | 5 | Produce one linked verification-to-native-bundle chain-evidence directory. |
 | `scripts/verify_chain_evidence.py` | 2 | Independently verify links in a mumei-demo chain-evidence directory. |
 | `scripts/run_native_replay.py` | 4 | Replay concrete inputs on the native code and on the .mm ports of the contract benchmark. |
 | `scripts/run_boundary_replay.py` | 6 | Check whether strengthened contracts admit native fixed results at boundary inputs. |
@@ -329,6 +329,8 @@ Produce one linked verification-to-native-bundle chain-evidence directory.
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--mumei-bin` | `<MUMEI_BIN>` | yes | — | path to the mumei executable |
+| `--mumei-agent-repo` | `<MUMEI_AGENT_REPO>` | yes | — | — |
+| `--mumei-agent-python` | `<MUMEI_AGENT_PYTHON>` | yes | — | — |
 | `--source` | `<SOURCE>` | no | `chain-evidence/chain.mm` | — |
 | `--output` | `<OUTPUT>` | no | `reports/chain-evidence` | — |
 

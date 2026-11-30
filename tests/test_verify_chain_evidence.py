@@ -10,6 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scripts import verify_chain_evidence as chain_verifier  # noqa: E402
 from scripts.check_execution_chain import GENESIS, SCHEMA, entry_digest  # noqa: E402
 from scripts.verify_chain_evidence import (  # noqa: E402
     LINKS_NOT_ESTABLISHED,
@@ -19,7 +20,30 @@ from scripts.verify_chain_evidence import (  # noqa: E402
 )
 
 
-SOURCE = b"atom main() -> i64\n    requires: true;\n    ensures: result == 1;\n    body: { 1 };\n"
+SOURCE = (
+    b"atom divide(total: i64, count: i64)\n"
+    b"    requires: count != 0;\n"
+    b"    ensures: true;\n"
+    b"    body: {\n"
+    b"        total / count\n"
+    b"    };\n"
+    b"\n"
+    b"atom main() -> i64\n"
+    b"    requires: true;\n"
+    b"    ensures: result == 1;\n"
+    b"    body: { 1 };\n"
+)
+AUDIT_REFERENCE = (
+    b"// Reference migration target for the CI evidence-pack scenario.\n"
+    b"// This contract is intentionally small: it demonstrates the CI verification\n"
+    b"// gate shape without claiming equivalence to the Python fixture body.\n"
+    b"atom divide(total: i64, count: i64)\n"
+    b"    requires: count != 0;\n"
+    b"    ensures: true;\n"
+    b"    body: {\n"
+    b"        total / count\n"
+    b"    };\n"
+)
 
 
 def sha(data: bytes) -> str:
@@ -33,10 +57,19 @@ def write_json(path: Path, value: dict) -> bytes:
     return data
 
 
+@pytest.fixture(autouse=True)
+def stub_audit_pack_verifier(monkeypatch):
+    monkeypatch.setattr(
+        chain_verifier.verify_ci_evidence_pack,
+        "verify_evidence_pack",
+        lambda *_args, **_kwargs: {},
+    )
+
+
 def create_evidence_dir(root: Path) -> Path:
     root.mkdir()
     (root / "chain.mm").write_bytes(SOURCE)
-    atom_pairs = [("main", sha(b"main-atom"))]
+    atom_pairs = [("main", sha(b"main-atom")), ("divide", sha(b"divide-atom"))]
     external_cert = {
         "all_verified": True,
         "certificate_hash": sha(b"external-certificate"),
@@ -62,7 +95,10 @@ def create_evidence_dir(root: Path) -> Path:
     record = {
         "source": {
             "source_sha256": sha(SOURCE),
-            "atoms": {"main": {"atom_content_hash": atom_pairs[0][1]}},
+            "atoms": {
+                name: {"atom_content_hash": content_hash}
+                for name, content_hash in atom_pairs
+            },
         },
         "files": {
             "llvm_ir": {"sha256": sha((root / "bundle/program.ll").read_bytes())},
@@ -115,6 +151,65 @@ def create_evidence_dir(root: Path) -> Path:
         },
     )
 
+    audit_reference_digest = sha(AUDIT_REFERENCE)
+    (root / "audit-reference.mm").write_bytes(AUDIT_REFERENCE)
+    audit_pack = root / "audit-pack"
+    audit_pack.mkdir()
+    reference_certificate = {
+        "all_verified": True,
+        "atoms": [
+            {
+                "name": "divide",
+                "content_hash": dict(atom_pairs)["divide"],
+                "status": "verified",
+                "z3_check_result": "unsat",
+            }
+        ],
+    }
+    reference_certificate_bytes = write_json(
+        audit_pack / "reference.proof.json",
+        reference_certificate,
+    )
+    migration_plan_bytes = write_json(
+        audit_pack / "migration_plan.json",
+        {"entries": [{"function_name": "divide", "priority": "high"}]},
+    )
+    audit_entry = {
+        "schema": SCHEMA,
+        "prev_chain_digest": GENESIS,
+        "input_digest": audit_reference_digest,
+        "verdict_digest": sha(b"audit reference verified"),
+        "verifier_build": "mumei 0.7.2 test-fixture",
+        "declared_at": "2026-11-30T00:00:00Z",
+    }
+    audit_entry["chain_digest"] = entry_digest(audit_entry)
+    (audit_pack / "execution-log.jsonl").write_text(
+        json.dumps(audit_entry) + "\n",
+        encoding="utf-8",
+    )
+    write_json(
+        audit_pack / "manifest.json",
+        {
+            "schema": "mumei-demo.ci-evidence-pack/v2",
+            "inputs": {
+                "reference_contract": {
+                    "path": "reference/safe_divide.mm",
+                    "sha256": audit_reference_digest,
+                }
+            },
+            "artifacts": [
+                {
+                    "path": "migration_plan.json",
+                    "sha256": sha(migration_plan_bytes),
+                },
+                {
+                    "path": "reference.proof.json",
+                    "sha256": sha(reference_certificate_bytes),
+                },
+            ],
+        },
+    )
+
     entry = {
         "schema": SCHEMA,
         "prev_chain_digest": GENESIS,
@@ -129,7 +224,7 @@ def create_evidence_dir(root: Path) -> Path:
     write_json(
         root / "chain-evidence.json",
         {
-            "schema_version": "mumei-demo.chain-evidence/v2",
+            "schema_version": "mumei-demo.chain-evidence/v3",
             "producer": {"verifier": "mumei 0.7.2 test-fixture"},
             "artifacts": {
                 relative: sha((root / relative).read_bytes())
@@ -168,6 +263,33 @@ def rewrite_artifact_digests(root: Path, *relative_paths: str) -> None:
     for relative in relative_paths:
         metadata["artifacts"][relative] = sha((root / relative).read_bytes())
     write_json(metadata_path, metadata)
+
+
+def rewrite_audit_pack_artifact_digest(root: Path, relative_path: str) -> None:
+    manifest_path = root / "audit-pack/manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    row = next(
+        row for row in manifest["artifacts"] if row["path"] == relative_path
+    )
+    row["sha256"] = sha((root / "audit-pack" / relative_path).read_bytes())
+    write_json(manifest_path, manifest)
+    rewrite_artifact_digests(root, "audit-pack/manifest.json")
+
+
+def write_audit_pack_execution_log(root: Path, input_digest: str) -> None:
+    entry = {
+        "schema": SCHEMA,
+        "prev_chain_digest": GENESIS,
+        "input_digest": input_digest,
+        "verdict_digest": sha(b"audit reference verified"),
+        "verifier_build": "mumei 0.7.2 test-fixture",
+        "declared_at": "2026-11-30T00:00:00Z",
+    }
+    entry["chain_digest"] = entry_digest(entry)
+    (root / "audit-pack/execution-log.jsonl").write_text(
+        json.dumps(entry) + "\n",
+        encoding="utf-8",
+    )
 
 
 def test_positive_chain_evidence_verifies(tmp_path, capsys):
@@ -432,3 +554,106 @@ def test_rejected_verify_result_fails_verdict_link(tmp_path, capsys):
     assert exit_code == 1
     assert statuses["artifact_digests"] is True
     assert_failed_links(report, {"verify_verdict"})
+
+
+def test_audit_pack_verifier_error_fails_only_audit_pack(tmp_path, capsys, monkeypatch):
+    root = create_evidence_dir(tmp_path / "chain")
+
+    def reject_pack(*_args, **_kwargs):
+        raise RuntimeError("synthetic pack validation failure")
+
+    monkeypatch.setattr(
+        chain_verifier.verify_ci_evidence_pack,
+        "verify_evidence_pack",
+        reject_pack,
+    )
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"audit_pack"})
+    audit_pack = next(link for link in report["links"] if link["name"] == "audit_pack")
+    assert audit_pack["detail"] == "synthetic pack validation failure"
+
+
+def test_changed_audit_reference_fails_audit_reference_link(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    (root / "audit-reference.mm").write_bytes(AUDIT_REFERENCE + b"\n")
+    rewrite_artifact_digests(root, "audit-reference.mm")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"audit_reference"})
+
+
+def test_foreign_audit_reference_atom_hash_fails_audit_reference_link(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    certificate_path = root / "audit-pack/reference.proof.json"
+    certificate = json.loads(certificate_path.read_text())
+    certificate["atoms"][0]["content_hash"] = sha(b"foreign divide atom")
+    write_json(certificate_path, certificate)
+    rewrite_audit_pack_artifact_digest(root, "reference.proof.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"audit_reference"})
+
+
+def test_missing_reference_atom_from_chain_certificate_fails_certificate_links(
+    tmp_path,
+    capsys,
+):
+    root = create_evidence_dir(tmp_path / "chain")
+    certificate_path = root / "chain.proof.json"
+    certificate = json.loads(certificate_path.read_text())
+    certificate["atoms"] = [atom for atom in certificate["atoms"] if atom["name"] != "divide"]
+    write_json(certificate_path, certificate)
+    rewrite_artifact_digests(root, "chain.proof.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"certificate_source", "audit_reference"})
+
+
+def test_audit_execution_log_without_reference_digest_fails_audit_reference(
+    tmp_path,
+    capsys,
+):
+    root = create_evidence_dir(tmp_path / "chain")
+    write_audit_pack_execution_log(root, sha(b"other input"))
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"audit_reference"})
+
+
+def test_migration_plan_without_high_priority_reference_candidate_fails_candidate(
+    tmp_path,
+    capsys,
+):
+    root = create_evidence_dir(tmp_path / "chain")
+    write_json(root / "audit-pack/migration_plan.json", {"entries": []})
+    rewrite_audit_pack_artifact_digest(root, "migration_plan.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"audit_candidate"})
+
+
+def test_symlinked_audit_pack_fails_pack_and_nested_artifact_links(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    outside = tmp_path / "outside-audit-pack"
+    (root / "audit-pack").rename(outside)
+    (root / "audit-pack").symlink_to(outside, target_is_directory=True)
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(
+        report,
+        {"artifact_digests", "audit_pack", "audit_reference", "audit_candidate"},
+    )

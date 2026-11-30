@@ -58,20 +58,21 @@ One fixture-safe pipeline, run in CI from a single `.mm` source, that ends in on
 
 ### Lane 3 — audit evidence
 
-- `mumei-agent audit --auto-migrate --migration-execution-output` on a host fixture whose generated `.mm` is the Lane 1 source, or (simpler, deterministic) feed the Lane 1 `.mm` as the pack's reviewed reference contract. Today the pack hard-codes `reference/safe_divide.mm`, so this needs a small mumei-demo parameter.
-- Consumer checks: `verify_ci_evidence_pack.py --mumei-bin` (hash, certificate, chain stages).
-- The claim stops at the generated `.mm` (S7).
+- Lane 3a reuses the existing deterministic audit pack unchanged and copies its reviewed `safe_divide.mm` contract into chain-evidence. Its `divide` atom joins the pack certificate to the chain and bundle certificates by content hash; the high-priority migration candidate joins by function name only.
+- The chain-evidence consumer runs `verify_ci_evidence_pack.py` structurally and, with a mumei binary, strictly revalidates the reference certificate.
+- The claim stops at the reviewed `.mm`; it does not establish host-code semantic equivalence (S7).
 
 ### Lane 4 — chain manifest and consumer verifier (mumei-demo)
 
-- New artifact `mumei-demo.chain-evidence/v2` listing each link as an equality the consumer recomputes:
-  - `source_sha256` (A.input_digest = B atoms' source = C.source.source_sha256; and the H reference contract once Lane 3 supplies the Lane 1 source in place of the fixed `reference/safe_divide.mm`)
+- The `mumei-demo.chain-evidence/v3` artifact lists each link as an equality the consumer recomputes:
+  - `source_sha256` (A.input_digest = B atoms' source = C.source.source_sha256)
+  - the reviewed reference atom's `content_hash` (H reference certificate = B chain certificate = C bundle certificate and source atom)
   - `certificate_hash` (B) and `files["proof-cert.json"].sha256` (C)
   - `build_id` (C = D = E = F)
   - execution-chain head (A, pinned as in H)
   - bench row for the same `source_hash`/`build_id` when the case is in the bench corpus (I)
-- New `scripts/verify_chain_evidence.py`: recompute every digest from the artifacts, fail closed on any mismatch, and emit the list of seams still open (S1, S3–S5, S8–S10) as `links_not_established`, mirroring the `checks_not_performed` vocabulary.
-- Tamper matrix test (pattern of `measure_execution_chain_value.py`): swap the certificate, swap `program.o`, swap the source, truncate the log, change `build_id`, swap the machine-TV descriptor for another build's — each must be rejected at the expected link.
+- `scripts/verify_chain_evidence.py` recomputes every digest from the artifacts, fails closed on mismatches, and emits the remaining limits as `links_not_established`, mirroring the `checks_not_performed` vocabulary.
+- Tamper matrix tests cover certificate/reference-atom substitution, `program.o`, source, execution-log truncation, `build_id`, machine-TV descriptor substitution, and the audit candidate link.
 
 ### Lane 5 — upstream changes that would close seams (each a separate proposal)
 
