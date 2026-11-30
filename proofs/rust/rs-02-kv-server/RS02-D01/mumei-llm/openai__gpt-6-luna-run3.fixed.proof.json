@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:27Z",
+  "timestamp": "2026-11-30T01:22:30Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -95,13 +95,13 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:27Z"
+        "process_end_time": "2026-11-30T01:22:30Z"
       }
     },
     {
       "name": "read_request",
       "z3_check_result": "unsat",
-      "content_hash": "96ebe5006c8d11cbb5f5c510b02893fba75d3e8583a74bdc16c9322f36dbf0ad",
+      "content_hash": "54011f873f26b9b2b6b84a37f9808e1e1b515feb797253ebdb88f204f3f26d3a",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -118,7 +118,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "634ba049846282a749ac4fc422fbc78f250ef9f423abbf6d0c24ab20303ef867",
+      "proof_hash": "4fb73bb1be6c4805bc0a14c8bdb57f6d0efc49e4177c6a8f126979be938ce27c",
       "dependencies": [
         "pick"
       ],
@@ -130,8 +130,8 @@
       "requires": "words >= 0",
       "ensures": "(result.ok => words >= 2) &&(words >= 2 => result.ok)",
       "forall_constraints": [],
-      "body_expr": "{ if words < 2 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: pick(words, 1) } } }",
-      "body_summary": "{ if words < 2 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: pick(words, 1) } } }",
+      "body_expr": "{ if words < 2 { Parsed { ok: false, value: 0 } } else { let method = pick(words, 0); let target = pick(words, 1); Parsed { ok: true, value: target } } }",
+      "body_summary": "{ if words < 2 { Parsed { ok: false, value: 0 } } else { let method = pick(words, 0); let target = pick(words, 1); Parsed { ok: true, value: target } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -177,16 +177,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "70c5adb7f483b6f8d8699e1f40212cc7647960b9426349165290009ae88185e6",
+        "cache_key": "5bf79a9260a4a6be83a403df8895d53f11b8b17e3e2e1f4c27bc4d6116607ae5",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:27Z"
+        "process_end_time": "2026-11-30T01:22:30Z"
       }
     }
   ],
-  "certificate_hash": "9d25863ac2574c6730fc2121103283c00f6ce0817eb7160ec6aa86c88d742bec",
+  "certificate_hash": "aeee72e9d6da69f6d1e884841d89ff72ea15121d152233b1db816b2fcf5b537a",
   "all_verified": true
 }

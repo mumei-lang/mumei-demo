@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:12Z",
+  "timestamp": "2026-11-30T01:22:11Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "applyDiscount",
       "z3_check_result": "unsat",
-      "content_hash": "bc35c4a5b44d87eb42dfca05203e3f1f981c7661ea97e3f1ce929663484c4fbf",
+      "content_hash": "cdb27e5c00bee0fa79d4db1d70870f598deabfae5aba437306d70c20495d519e",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "b0b11e0d3aa4453ba875a31efb0c730f04da5e2a9691cb8603ca44bcdf9f171d",
+      "proof_hash": "9938b1374eb095e5cae3f6f91e7b02f6965a67ea54e89af986553d4469032e37",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -34,8 +34,8 @@
       "requires": "amount >= 0",
       "ensures": "(result.ok =>(result.value >= 0 && result.value <= amount)) &&((percent >= 0 && percent <= 100) => result.ok)",
       "forall_constraints": [],
-      "body_expr": "{ if !(percent >= 0 && percent <= 100) { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: amount -(amount * percent / 100) } } }",
-      "body_summary": "{ if !(percent >= 0 && percent <= 100) { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: amount -(amount * percent / 100) } } }",
+      "body_expr": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount -(amount * percent / 100) } } else { Parsed { ok: false, value: 0 } } }",
+      "body_summary": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount -(amount * percent / 100) } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
@@ -101,16 +101,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "764b49ed1730333c7c53d1c49ec243b0f9bf1fbcb8ff904d77b2ebd5657fae93",
+        "cache_key": "f54b5f8bb8e6bf9daacd748a24d278ea631ba7e30d1e10664069463b4927b6fa",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:12Z"
+        "process_end_time": "2026-11-30T01:22:11Z"
       }
     }
   ],
-  "certificate_hash": "ff3de64eeede91b7de7eac9a2958f58269ba7ec6a15281b439d10dd84c04cb80",
+  "certificate_hash": "f549805c4fd4919ed0b51f82805b6484dcfd9d1ad54f68d47862f3334dda7a0c",
   "all_verified": true
 }

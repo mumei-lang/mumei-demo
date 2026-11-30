@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:09Z",
+  "timestamp": "2026-11-30T01:22:08Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "bid",
       "z3_check_result": "unsat",
-      "content_hash": "f9644ab976929c02579ed805be726e25939f4dae1bb9420f33c4975bd91e2719",
+      "content_hash": "7788fffb0cf2e3b80143f4e5eab92cf73f45bccfee61ffc2b96fd5edb1c922b4",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "800536d4139b6d2de7a0e1b37bd03f527c37b0802bcd1c257e7eb95b7b8f3cde",
+      "proof_hash": "018566c0a2e812ec135bc233f447559bc6079b272a3fa4fc3630e3ebc5aa8970",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Outbid": "3c02404aa86ad5b65a0ca546e50057fb7bc01af87dddd91b7b173a4828b2a232"
@@ -34,8 +34,8 @@
       "requires": "prev_bid_of >= 0 && prev_pending >= 0 && new_bid > 0",
       "ensures": "((has_previous && same_bidder == false) => result.bid_of == 0) &&((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)",
       "forall_constraints": [],
-      "body_expr": "{ let bid_of = if has_previous { if same_bidder { new_bid } else { 0 } } else { new_bid }; let pending = if has_previous { prev_pending + prev_bid_of } else { prev_pending }; Outbid { bid_of: bid_of, pending: pending } }",
-      "body_summary": "{ let bid_of = if has_previous { if same_bidder { new_bid } else { 0 } } else { new_bid }; let pending = if has_previous { prev_pending + prev_bid_of } else { prev_pending }; Outbid { bid_of: bid_of, pending: pending } }",
+      "body_expr": "{ let next_pending = if has_previous { prev_pending + prev_bid_of } else { prev_pending }; let next_bid_of = if same_bidder || ! has_previous { new_bid } else { 0 }; Outbid { bid_of: next_bid_of, pending: next_pending } }",
+      "body_summary": "{ let next_pending = if has_previous { prev_pending + prev_bid_of } else { prev_pending }; let next_bid_of = if same_bidder || ! has_previous { new_bid } else { 0 }; Outbid { bid_of: next_bid_of, pending: next_pending } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -113,16 +113,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "379c1e07cfea294f031e265360a63380af428393bbca4e3d1fd131a34c68cc20",
+        "cache_key": "f2ea43c55c661cad44e9236323caf40bd05bdd186ad0cc260fed81e779d85169",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:09Z"
+        "process_end_time": "2026-11-30T01:22:08Z"
       }
     }
   ],
-  "certificate_hash": "4d4c1ca78d5a4c7ca879f9667ee918361c5e437abd2da2cfc4dfc2af7120f9eb",
+  "certificate_hash": "c89145a2e5b154ba0f5ede6f0d4605113623859773d10ad1c98838318c7b12da",
   "all_verified": true
 }

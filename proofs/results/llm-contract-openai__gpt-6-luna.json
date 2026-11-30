@@ -2,7 +2,7 @@
   "arm": "llm-contract",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "109d8cebd20439df",
-  "recorded_at": "2026-11-29T22:07:37+00:00",
+  "recorded_at": "2026-11-30T01:21:10+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -296,18 +296,18 @@
         "specimen": "go-01-inventory-api",
         "category": "out-of-bounds",
         "function": "reportHandler",
-        "case_hash": "404213e5bf4117458c5b9110238a3b63a47dd29c11df627066a18efeb97c6354",
+        "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
           "prompt_tokens": 376,
-          "completion_tokens": 1172,
-          "cost_usd": 0.0006236,
-          "seconds": 13.83,
+          "completion_tokens": 905,
+          "cost_usd": 0.0004901,
+          "seconds": 7.68,
           "attempts": 1
         },
         "contract": {
           "requires": "n >= 0",
-          "ensures": "(has_limit && limit < 0 => !result.ok) && (!has_limit => result.ok && result.value == slice_to(n, n)) && (has_limit && limit >= 0 && limit <= n => result.ok && result.value == slice_to(n, limit)) && (has_limit && limit > n => result.ok && result.value == slice_to(n, n))"
+          "ensures": "(has_limit && limit < 0 => !result.ok) && (has_limit && limit >= 0 => result.ok && ((limit <= n && result.value == limit) || (n < limit && result.value == n))) && (!has_limit => result.ok && result.value == n) && (result.ok => slice_to(n, result.value) == result.value)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -319,14 +319,14 @@
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.063,
+          "seconds": 0.142,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.071,
+          "seconds": 0.102,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -341,7 +341,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -470,18 +470,18 @@
         "specimen": "go-02-logscan-cli",
         "category": "missing-precondition",
         "function": "formatSummary",
-        "case_hash": "d64d2362829c9d44916229c6222db45a53ceecaf82edebdfe7dda93a4e5ebcf5",
+        "case_hash": "60687a523a7e622188a330108c7e847d65a164bd71442c36ae8ec1353f057f5c",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "usage": {
           "prompt_tokens": 373,
-          "completion_tokens": 1716,
-          "cost_usd": 0.0008953,
-          "seconds": 18.16,
+          "completion_tokens": 1330,
+          "cost_usd": 0.0007023,
+          "seconds": 9.49,
           "attempts": 1
         },
         "contract": {
-          "requires": "0 <= n_paths && 0 <= top",
-          "ensures": "result.ok && ((top <= n_paths && result.value == top) || (n_paths < top && result.value == n_paths))"
+          "requires": "(0 <= n_paths) && (0 <= top)",
+          "ensures": "result.ok && ((top <= n_paths && result.value == slice_to(n_paths, top)) || (n_paths < top && result.value == slice_to(n_paths, n_paths)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -493,14 +493,14 @@
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.044,
+          "seconds": 0.076,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.049,
+          "seconds": 0.078,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -515,7 +515,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -750,48 +750,40 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
+        "case_hash": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
-          "prompt_tokens": 341,
-          "completion_tokens": 357,
-          "cost_usd": null,
-          "seconds": 2.82,
-          "attempts": 3
+          "prompt_tokens": 567,
+          "completion_tokens": 198,
+          "cost_usd": 0.0001557,
+          "seconds": 4.21,
+          "attempts": 1
         },
         "contract": {
-          "requires": "n >= 1 && len(parts) == n && label == parts[0]",
-          "ensures": "(n > 1 => result == parts[1]) && (n == 1 => result == label)"
+          "requires": "true",
+          "ensures": "(index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1)) && (index_of(label, \":\") < 0 => result == label)"
         },
         "buggy": {
-          "outcome": "inconclusive",
+          "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
             {
               "atom": "subcategory",
               "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'subcategory': failed to lower requires clause 'n >= 1 && len(parts) == n && label == parts[0]': Type Error: len() expects an array or string argument; `parts` is neither"
+              "message": "Verification Error: Call to 'split_second': precondition (requires) not satisfied at call site"
             }
           ],
-          "failure_kind": "inconclusive",
-          "seconds": 0.066,
+          "seconds": 0.119,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "inconclusive",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "subcategory",
-              "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'subcategory': failed to lower requires clause 'n >= 1 && len(parts) == n && label == parts[0]': Type Error: len() expects an array or string argument; `parts` is neither"
-            }
-          ],
-          "failure_kind": "inconclusive",
-          "seconds": 0.071,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.119,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -799,11 +791,11 @@
             {
               "atom": "subcategory",
               "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'subcategory': failed to lower requires clause 'n >= 1 && len(parts) == n && label == parts[0]': Type Error: len() expects an array or string argument; `parts` is neither"
+              "message": "Verification Error: Spec contradiction in atom 'subcategory': ensures clause 1 is inconsistent with requires"
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.067,
+          "seconds": 0.106,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -988,47 +980,48 @@
         "specimen": "py-02-report-cli",
         "category": "off-by-one",
         "function": "overtime_minutes",
-        "case_hash": "77651e875a2f1f723dc24e4405973a48c019f15637fb881176ef69e3700f95af",
+        "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "usage": {
-          "prompt_tokens": 324,
-          "completion_tokens": 902,
-          "cost_usd": 0.0004834,
-          "seconds": 10.05,
+          "prompt_tokens": 336,
+          "completion_tokens": 1561,
+          "cost_usd": 0.0008141,
+          "seconds": 11.61,
           "attempts": 1
         },
         "contract": {
-          "requires": "n >= 0 && n <= len(daily)",
-          "ensures": "result >= 0 && (n > 0 => result >= daily[0] - threshold)"
+          "requires": "0 <= n && n <= len(daily)",
+          "ensures": "result == Σ_{i=0}^{n-1} max(daily[i] - threshold, 0)"
         },
         "buggy": {
-          "outcome": "refuted",
+          "outcome": "inconclusive",
           "status": "failed",
           "diagnostics": [
             {
               "atom": "overtime_minutes",
               "code": "failed",
-              "message": "Verification Error: Invariant fails initially"
+              "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token, i — every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
             }
           ],
-          "seconds": 0.037,
+          "failure_kind": "inconclusive",
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "inconclusive",
-          "status": "inconclusive",
+          "status": "failed",
           "diagnostics": [
             {
               "atom": "overtime_minutes",
               "code": "failed",
-              "message": "Verification Error: Z3 returned unknown while checking the postcondition; bounded smt tactic retry also returned unknown."
+              "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token, i — every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 10.33,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -1040,7 +1033,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.027,
+          "seconds": 0.035,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -1493,40 +1486,41 @@
         "specimen": "rs-01-bank-core",
         "category": "integer-underflow",
         "function": "remaining_daily_allowance",
-        "case_hash": "8ab450be963de8796470b6a2a46f83e6b6ef6c34346e50280c7d106bf9497306",
+        "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
           "prompt_tokens": 318,
-          "completion_tokens": 667,
-          "cost_usd": 0.0003653,
-          "seconds": 9.33,
+          "completion_tokens": 862,
+          "cost_usd": 0.0004628,
+          "seconds": 6.42,
           "attempts": 1
         },
         "contract": {
-          "requires": "true",
-          "ensures": "(spent_cents > limit_cents && result == 0) || (spent_cents <= limit_cents && result == limit_cents - spent_cents)"
+          "requires": "limit_cents >= 0 && spent_cents >= 0",
+          "ensures": "spent_cents > limit_cents => result == 0 && spent_cents <= limit_cents => result == limit_cents - spent_cents"
         },
         "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
+          "outcome": "inconclusive",
+          "status": "inconclusive",
           "diagnostics": [
             {
               "atom": "remaining_daily_allowance",
               "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              "message": "Verification Error: Spurious counterexample detected for atom 'remaining_daily_allowance'. Spurious counterexample candidate for atom 'remaining_daily_allowance'"
             }
           ],
-          "seconds": 0.033,
+          "failure_kind": "inconclusive",
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.031,
+          "seconds": 0.061,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -1538,7 +1532,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.019,
+          "seconds": 0.036,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -1885,18 +1879,18 @@
         "specimen": "rs-02-kv-server",
         "category": "out-of-bounds",
         "function": "read_request",
-        "case_hash": "74fa9fc683d94a02d5d842464a3aa785c7a20a5f29f739d6335d378f8d5562bd",
+        "case_hash": "3858fa0e53a8143078211250f49d4f5fc253ced560ef53fa63bab9b3439e322b",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "usage": {
           "prompt_tokens": 358,
-          "completion_tokens": 188,
-          "cost_usd": 0.0001298,
-          "seconds": 2.94,
+          "completion_tokens": 290,
+          "cost_usd": 0.0001808,
+          "seconds": 3.76,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(words < 2) => (!result.ok)"
+          "ensures": "words < 2 => !result.ok"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1908,14 +1902,14 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.039,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.045,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1930,7 +1924,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -2967,18 +2961,18 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "85c1f095827183a13ffa2c271aa09c56c1cc3609f8a4b5aa6ed120f3ce00068e",
+        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
           "prompt_tokens": 376,
-          "completion_tokens": 756,
-          "cost_usd": 0.0004156,
-          "seconds": 7.54,
+          "completion_tokens": 985,
+          "cost_usd": 0.0005301,
+          "seconds": 6.58,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(same_bidder => (result.bid_of == new_bid && result.pending == prev_pending)) && ((has_previous && !same_bidder) => (result.bid_of == 0 && result.pending == prev_pending + prev_bid_of))"
+          "ensures": "(has_previous && !same_bidder) => (result.bid_of == 0 && result.pending == prev_pending + prev_bid_of) && same_bidder => (result.bid_of == new_bid && result.pending == prev_pending)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2990,7 +2984,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.046,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         "fixed": {
@@ -3003,7 +2997,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.047,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3018,7 +3012,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.022,
+          "seconds": 0.036,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -3556,18 +3550,18 @@
         "specimen": "ts-01-task-board",
         "category": "missing-precondition",
         "function": "parsePriority",
-        "case_hash": "ea224253a77c1d307b8781be3c24ebd8635c7becdafd8448e544b5e38b9e8e4f",
+        "case_hash": "1f553205296490c35108818b93d6dcdc213955feb742475f5590f811524af473",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "usage": {
           "prompt_tokens": 334,
-          "completion_tokens": 990,
-          "cost_usd": 0.0005284,
-          "seconds": 10.46,
+          "completion_tokens": 546,
+          "cost_usd": 0.0003064,
+          "seconds": 6.54,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(missing => (result.ok && result.value == 3)) && (!missing => (result.ok == (numeric && value >= 1 && value <= 5))) && (!missing && result.ok => result.value == value)"
+          "ensures": "(missing => (result.ok && result.value == 3)) && (result.ok => (missing || (numeric && value >= 1 && value <= 5)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3579,14 +3573,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.05,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.051,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3601,7 +3595,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.021,
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -3892,13 +3886,13 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "parseItem",
-        "case_hash": "1b79cc98b4bc8b8626f8d8b03fc83aef1ebf246427177579a0550e9d287340c2",
+        "case_hash": "f3f3a6be457804a23931eceed9d1949a3290689c9ca13b531255c21ffae6fe86",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
           "prompt_tokens": 301,
-          "completion_tokens": 101,
-          "cost_usd": 8.06e-05,
-          "seconds": 3.03,
+          "completion_tokens": 77,
+          "cost_usd": 6.86e-05,
+          "seconds": 2.09,
           "attempts": 1
         },
         "contract": {
@@ -3915,14 +3909,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.033,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.031,
+          "seconds": 0.055,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3937,7 +3931,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.035,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -3998,13 +3992,13 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "2680fc75b6720c01c822395f34df0d9013972d96bf8088e0d1ff00e419cea97a",
+        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
           "prompt_tokens": 326,
-          "completion_tokens": 591,
-          "cost_usd": 0.0003281,
-          "seconds": 7.81,
+          "completion_tokens": 462,
+          "cost_usd": 0.0002636,
+          "seconds": 3.68,
           "attempts": 1
         },
         "contract": {
@@ -4015,14 +4009,14 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.046,
+          "seconds": 0.075,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.051,
+          "seconds": 0.075,
           "budget_seconds": 120
         },
         "vacuity": "inconclusive",
@@ -4037,7 +4031,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.031,
+          "seconds": 0.048,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -4330,18 +4324,18 @@
         "specimen": "go-01-inventory-api",
         "category": "out-of-bounds",
         "function": "reportHandler",
-        "case_hash": "404213e5bf4117458c5b9110238a3b63a47dd29c11df627066a18efeb97c6354",
+        "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
           "prompt_tokens": 376,
-          "completion_tokens": 533,
-          "cost_usd": 0.0003041,
-          "seconds": 7.31,
+          "completion_tokens": 721,
+          "cost_usd": 0.0003981,
+          "seconds": 7.81,
           "attempts": 1
         },
         "contract": {
-          "requires": "n >= 0",
-          "ensures": "(!has_limit => result.ok && result.value == slice_to(n, n)) && (has_limit && limit < 0 => !result.ok) && (has_limit && limit >= 0 && limit <= n => result.ok && result.value == slice_to(n, limit)) && (has_limit && limit > n => result.ok && result.value == slice_to(n, n))"
+          "requires": "0 <= n",
+          "ensures": "(!has_limit => result.ok && result.value == slice_to(n, n)) && (has_limit && limit < 0 => !result.ok) && (has_limit && 0 <= limit && limit <= n => result.ok && result.value == slice_to(n, limit)) && (has_limit && limit > n => result.ok && result.value == slice_to(n, n))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4353,14 +4347,14 @@
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.068,
+          "seconds": 0.132,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.075,
+          "seconds": 0.15,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4375,7 +4369,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.061,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -4504,18 +4498,18 @@
         "specimen": "go-02-logscan-cli",
         "category": "missing-precondition",
         "function": "formatSummary",
-        "case_hash": "d64d2362829c9d44916229c6222db45a53ceecaf82edebdfe7dda93a4e5ebcf5",
+        "case_hash": "60687a523a7e622188a330108c7e847d65a164bd71442c36ae8ec1353f057f5c",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "usage": {
           "prompt_tokens": 373,
-          "completion_tokens": 1446,
-          "cost_usd": 0.0007603,
-          "seconds": 15.49,
+          "completion_tokens": 894,
+          "cost_usd": 0.0004843,
+          "seconds": 7.84,
           "attempts": 1
         },
         "contract": {
-          "requires": "0 <= n_paths",
-          "ensures": "(top < 0 => !result.ok) && (top >= 0 => result.ok && ((top <= n_paths && result.value == slice_to(n_paths, top)) || (n_paths < top && result.value == slice_to(n_paths, n_paths))))"
+          "requires": "n_paths >= 0",
+          "ensures": "(top < 0 => !result.ok) && (top >= 0 && top <= n_paths => result.ok && result.value == slice_to(n_paths, top)) && (top > n_paths => result.ok && result.value == slice_to(n_paths, n_paths))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4527,14 +4521,14 @@
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.051,
+          "seconds": 0.099,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.05,
+          "seconds": 0.131,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4549,7 +4543,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -4792,48 +4786,40 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
+        "case_hash": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
-          "prompt_tokens": 341,
-          "completion_tokens": 420,
-          "cost_usd": null,
-          "seconds": 3.47,
-          "attempts": 3
+          "prompt_tokens": 567,
+          "completion_tokens": 201,
+          "cost_usd": 0.0001572,
+          "seconds": 1.91,
+          "attempts": 1
         },
         "contract": {
-          "requires": "(n >= 1) && (n == len(parts)) && (label == parts[0])",
-          "ensures": "((n > 1) => (result == parts[1])) && ((n == 1) => (result == label))"
+          "requires": "true",
+          "ensures": "(index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1)) && (index_of(label, \":\") < 0 => result == label)"
         },
         "buggy": {
-          "outcome": "inconclusive",
+          "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
             {
               "atom": "subcategory",
               "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'subcategory': failed to lower requires clause '(n >= 1) &&(n == len(parts)) &&(label == parts[0])': Type Error: len() expects an array or string argument; `parts` is neither"
+              "message": "Verification Error: Call to 'split_second': precondition (requires) not satisfied at call site"
             }
           ],
-          "failure_kind": "inconclusive",
-          "seconds": 0.064,
+          "seconds": 0.126,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "inconclusive",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "subcategory",
-              "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'subcategory': failed to lower requires clause '(n >= 1) &&(n == len(parts)) &&(label == parts[0])': Type Error: len() expects an array or string argument; `parts` is neither"
-            }
-          ],
-          "failure_kind": "inconclusive",
-          "seconds": 0.063,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.122,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -4841,11 +4827,11 @@
             {
               "atom": "subcategory",
               "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'subcategory': failed to lower requires clause '(n >= 1) &&(n == len(parts)) &&(label == parts[0])': Type Error: len() expects an array or string argument; `parts` is neither"
+              "message": "Verification Error: Spec contradiction in atom 'subcategory': ensures clause 1 is inconsistent with requires"
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.063,
+          "seconds": 0.1,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -5030,47 +5016,48 @@
         "specimen": "py-02-report-cli",
         "category": "off-by-one",
         "function": "overtime_minutes",
-        "case_hash": "77651e875a2f1f723dc24e4405973a48c019f15637fb881176ef69e3700f95af",
+        "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "usage": {
-          "prompt_tokens": 324,
-          "completion_tokens": 1035,
-          "cost_usd": 0.0005499,
-          "seconds": 12.8,
+          "prompt_tokens": 336,
+          "completion_tokens": 1877,
+          "cost_usd": 0.0009721,
+          "seconds": 14.35,
           "attempts": 1
         },
         "contract": {
-          "requires": "n > 0 && n <= len(daily)",
-          "ensures": "result >= 0 && (daily[0] > threshold => result >= daily[0] - threshold)"
+          "requires": "0 <= n && n <= len(daily)",
+          "ensures": "result == sum(i = 0..n-1, max(0, daily[i] - threshold))"
         },
         "buggy": {
-          "outcome": "refuted",
+          "outcome": "inconclusive",
           "status": "failed",
           "diagnostics": [
             {
               "atom": "overtime_minutes",
               "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token — every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
             }
           ],
-          "seconds": 0.044,
+          "failure_kind": "inconclusive",
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "inconclusive",
-          "status": "inconclusive",
+          "status": "failed",
           "diagnostics": [
             {
               "atom": "overtime_minutes",
               "code": "failed",
-              "message": "Verification Error: Z3 returned unknown while checking the postcondition; bounded smt tactic retry also returned unknown."
+              "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token — every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 10.347,
+          "seconds": 0.041,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -5082,7 +5069,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.027,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -5549,18 +5536,18 @@
         "specimen": "rs-01-bank-core",
         "category": "integer-underflow",
         "function": "remaining_daily_allowance",
-        "case_hash": "8ab450be963de8796470b6a2a46f83e6b6ef6c34346e50280c7d106bf9497306",
+        "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
           "prompt_tokens": 318,
-          "completion_tokens": 513,
-          "cost_usd": 0.0002883,
-          "seconds": 7.52,
+          "completion_tokens": 715,
+          "cost_usd": 0.0003893,
+          "seconds": 5.4,
           "attempts": 1
         },
         "contract": {
-          "requires": "true",
-          "ensures": "(spent_cents > limit_cents => result == 0) && (spent_cents <= limit_cents => result == limit_cents - spent_cents)"
+          "requires": "(0 <= limit_cents) && (0 <= spent_cents)",
+          "ensures": "((spent_cents > limit_cents) => (result == 0)) && ((spent_cents <= limit_cents) => (result == (limit_cents - spent_cents)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -5572,14 +5559,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.035,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.034,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -5594,7 +5581,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.019,
+          "seconds": 0.033,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -5941,18 +5928,18 @@
         "specimen": "rs-02-kv-server",
         "category": "out-of-bounds",
         "function": "read_request",
-        "case_hash": "74fa9fc683d94a02d5d842464a3aa785c7a20a5f29f739d6335d378f8d5562bd",
+        "case_hash": "3858fa0e53a8143078211250f49d4f5fc253ced560ef53fa63bab9b3439e322b",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "usage": {
           "prompt_tokens": 358,
-          "completion_tokens": 176,
-          "cost_usd": 0.0001238,
-          "seconds": 2.76,
+          "completion_tokens": 333,
+          "cost_usd": 0.0002023,
+          "seconds": 3.15,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "words < 2 => !result.ok"
+          "ensures": "words < 2 => result.ok == false"
         },
         "buggy": {
           "outcome": "refuted",
@@ -5964,14 +5951,14 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.038,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.04,
+          "seconds": 0.066,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -5986,7 +5973,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.033,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -7035,18 +7022,18 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "85c1f095827183a13ffa2c271aa09c56c1cc3609f8a4b5aa6ed120f3ce00068e",
+        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
           "prompt_tokens": 376,
-          "completion_tokens": 949,
-          "cost_usd": 0.0005121,
-          "seconds": 10.4,
+          "completion_tokens": 371,
+          "cost_usd": 0.0002231,
+          "seconds": 4.16,
           "attempts": 1
         },
         "contract": {
-          "requires": "!same_bidder || has_previous",
-          "ensures": "(has_previous && !same_bidder) => (result.bid_of == 0 && result.pending == prev_pending + prev_bid_of) && same_bidder => (result.bid_of == new_bid && result.pending == prev_pending)"
+          "requires": "true",
+          "ensures": "(same_bidder => (result.bid_of == new_bid && result.pending == prev_pending)) && (!same_bidder => (result.bid_of == 0 && result.pending == prev_pending + prev_bid_of))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -7058,7 +7045,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.044,
+          "seconds": 0.21,
           "budget_seconds": 120
         },
         "fixed": {
@@ -7071,7 +7058,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.045,
+          "seconds": 0.2,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -7086,7 +7073,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.021,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -7613,40 +7600,48 @@
         "specimen": "ts-01-task-board",
         "category": "missing-precondition",
         "function": "parsePriority",
-        "case_hash": "ea224253a77c1d307b8781be3c24ebd8635c7becdafd8448e544b5e38b9e8e4f",
+        "case_hash": "1f553205296490c35108818b93d6dcdc213955feb742475f5590f811524af473",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "usage": {
           "prompt_tokens": 334,
-          "completion_tokens": 1390,
-          "cost_usd": 0.0007284,
-          "seconds": 16.2,
+          "completion_tokens": 568,
+          "cost_usd": 0.0003174,
+          "seconds": 4.1,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(missing => (result.ok && result.value == 3)) && (result.ok => (missing || (numeric && result.value >= 1 && result.value <= 5)))"
+          "ensures": "((missing => (result.ok && (result.value == 3))) && (result.ok => (missing || (numeric && (value >= 1) && (value <= 5))))"
         },
         "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
+          "outcome": "inconclusive",
+          "status": "input_error",
           "diagnostics": [
             {
-              "atom": "parsePriority",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 13:1"
             }
           ],
-          "seconds": 0.04,
+          "failure_kind": "unsupported",
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.038,
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 13:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.053,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -7658,7 +7653,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.108,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -7949,13 +7944,13 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "parseItem",
-        "case_hash": "1b79cc98b4bc8b8626f8d8b03fc83aef1ebf246427177579a0550e9d287340c2",
+        "case_hash": "f3f3a6be457804a23931eceed9d1949a3290689c9ca13b531255c21ffae6fe86",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
           "prompt_tokens": 301,
-          "completion_tokens": 172,
-          "cost_usd": 0.0001161,
-          "seconds": 3.07,
+          "completion_tokens": 58,
+          "cost_usd": 5.91e-05,
+          "seconds": 6.07,
           "attempts": 1
         },
         "contract": {
@@ -7972,14 +7967,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.032,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.034,
+          "seconds": 0.054,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -7994,7 +7989,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.035,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -8061,13 +8056,13 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "2680fc75b6720c01c822395f34df0d9013972d96bf8088e0d1ff00e419cea97a",
+        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
           "prompt_tokens": 326,
-          "completion_tokens": 882,
-          "cost_usd": 0.0004736,
-          "seconds": 10.32,
+          "completion_tokens": 439,
+          "cost_usd": 0.0002521,
+          "seconds": 3.52,
           "attempts": 1
         },
         "contract": {
@@ -8078,14 +8073,14 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.043,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.042,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "vacuity": "inconclusive",
@@ -8100,7 +8095,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.027,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -8393,18 +8388,18 @@
         "specimen": "go-01-inventory-api",
         "category": "out-of-bounds",
         "function": "reportHandler",
-        "case_hash": "404213e5bf4117458c5b9110238a3b63a47dd29c11df627066a18efeb97c6354",
+        "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
           "prompt_tokens": 376,
-          "completion_tokens": 419,
-          "cost_usd": 0.0002471,
-          "seconds": 4.91,
+          "completion_tokens": 593,
+          "cost_usd": 0.0003341,
+          "seconds": 5.73,
           "attempts": 1
         },
         "contract": {
-          "requires": "n >= 0",
-          "ensures": "result.ok == (!has_limit || limit >= 0) && (!has_limit => result.value == slice_to(n, n)) && (has_limit && limit >= 0 && limit <= n => result.value == slice_to(n, limit)) && (has_limit && limit > n => result.value == slice_to(n, n))"
+          "requires": "0 <= n",
+          "ensures": "result.ok == (!has_limit || 0 <= limit) && (!has_limit => result.value == slice_to(n, n)) && (has_limit && 0 <= limit && limit <= n => result.value == slice_to(n, limit)) && (has_limit && limit > n => result.value == slice_to(n, n))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -8416,14 +8411,14 @@
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.075,
+          "seconds": 0.1,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.072,
+          "seconds": 0.103,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -8438,7 +8433,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -8561,40 +8556,48 @@
         "specimen": "go-02-logscan-cli",
         "category": "missing-precondition",
         "function": "formatSummary",
-        "case_hash": "d64d2362829c9d44916229c6222db45a53ceecaf82edebdfe7dda93a4e5ebcf5",
+        "case_hash": "60687a523a7e622188a330108c7e847d65a164bd71442c36ae8ec1353f057f5c",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "usage": {
           "prompt_tokens": 373,
-          "completion_tokens": 1610,
-          "cost_usd": 0.0008423,
-          "seconds": 15.41,
+          "completion_tokens": 1427,
+          "cost_usd": 0.0007508,
+          "seconds": 10.01,
           "attempts": 1
         },
         "contract": {
-          "requires": "n_paths >= 0",
-          "ensures": "(top < 0 && !result.ok) || (top >= 0 && result.ok && ((top <= n_paths && result.value == slice_to(n_paths, top)) || (n_paths <= top && result.value == slice_to(n_paths, n_paths))))"
+          "requires": "0 <= n_paths",
+          "ensures": "((top < 0) => !result.ok) && ((0 <= top) => (result.ok && ((top <= n_paths && result.value == slice_to(n_paths, top)) || (n_paths < top && result.value == slice_to(n_paths, n_paths))))"
         },
         "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
+          "outcome": "inconclusive",
+          "status": "input_error",
           "diagnostics": [
             {
-              "atom": "formatSummary",
-              "code": "failed",
-              "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 17:1"
             }
           ],
-          "seconds": 0.045,
+          "failure_kind": "unsupported",
+          "seconds": 0.016,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.044,
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 18:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.014,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -8606,7 +8609,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.035,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -8849,48 +8852,40 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
+        "case_hash": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
-          "prompt_tokens": 341,
-          "completion_tokens": 310,
-          "cost_usd": null,
-          "seconds": 2.7,
-          "attempts": 3
+          "prompt_tokens": 567,
+          "completion_tokens": 174,
+          "cost_usd": 0.0001437,
+          "seconds": 1.66,
+          "attempts": 1
         },
         "contract": {
-          "requires": "n == len(parts) && n >= 1 && label == parts[0]",
-          "ensures": "(n == 1 => result == label) && (n > 1 => result == parts[1])"
+          "requires": "true",
+          "ensures": "(index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1)) && (index_of(label, \":\") < 0 => result == label)"
         },
         "buggy": {
-          "outcome": "inconclusive",
+          "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
             {
               "atom": "subcategory",
               "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'subcategory': failed to lower requires clause 'n == len(parts) && n >= 1 && label == parts[0]': Type Error: len() expects an array or string argument; `parts` is neither"
+              "message": "Verification Error: Call to 'split_second': precondition (requires) not satisfied at call site"
             }
           ],
-          "failure_kind": "inconclusive",
-          "seconds": 0.064,
+          "seconds": 0.12,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "inconclusive",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "subcategory",
-              "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'subcategory': failed to lower requires clause 'n == len(parts) && n >= 1 && label == parts[0]': Type Error: len() expects an array or string argument; `parts` is neither"
-            }
-          ],
-          "failure_kind": "inconclusive",
-          "seconds": 0.067,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.121,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -8898,11 +8893,11 @@
             {
               "atom": "subcategory",
               "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'subcategory': failed to lower requires clause 'n == len(parts) && n >= 1 && label == parts[0]': Type Error: len() expects an array or string argument; `parts` is neither"
+              "message": "Verification Error: Spec contradiction in atom 'subcategory': ensures clause 1 is inconsistent with requires"
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.064,
+          "seconds": 0.096,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -9087,47 +9082,48 @@
         "specimen": "py-02-report-cli",
         "category": "off-by-one",
         "function": "overtime_minutes",
-        "case_hash": "77651e875a2f1f723dc24e4405973a48c019f15637fb881176ef69e3700f95af",
+        "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "usage": {
-          "prompt_tokens": 324,
-          "completion_tokens": 1140,
-          "cost_usd": 0.0006024,
-          "seconds": 12.84,
+          "prompt_tokens": 336,
+          "completion_tokens": 1881,
+          "cost_usd": 0.0009741,
+          "seconds": 16.43,
           "attempts": 1
         },
         "contract": {
-          "requires": "(0 < n) && (n <= len(daily))",
-          "ensures": "(result >= 0) && (result >= (daily[0] - threshold))"
+          "requires": "0 <= n && n <= len(daily)",
+          "ensures": "result == sum_{i=0}^{n-1} max(0, daily[i] - threshold)"
         },
         "buggy": {
-          "outcome": "refuted",
+          "outcome": "inconclusive",
           "status": "failed",
           "diagnostics": [
             {
               "atom": "overtime_minutes",
               "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              "message": "Verification Error: unresolved name(s) in ensures: sum_ — every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
             }
           ],
-          "seconds": 0.041,
+          "failure_kind": "inconclusive",
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "inconclusive",
-          "status": "inconclusive",
+          "status": "failed",
           "diagnostics": [
             {
               "atom": "overtime_minutes",
               "code": "failed",
-              "message": "Verification Error: Z3 returned unknown while checking the postcondition; bounded smt tactic retry also returned unknown."
+              "message": "Verification Error: unresolved name(s) in ensures: sum_ — every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 10.351,
+          "seconds": 0.042,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -9139,7 +9135,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.028,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -9592,13 +9588,13 @@
         "specimen": "rs-01-bank-core",
         "category": "integer-underflow",
         "function": "remaining_daily_allowance",
-        "case_hash": "8ab450be963de8796470b6a2a46f83e6b6ef6c34346e50280c7d106bf9497306",
+        "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
           "prompt_tokens": 318,
-          "completion_tokens": 536,
-          "cost_usd": 0.0002998,
-          "seconds": 6.75,
+          "completion_tokens": 651,
+          "cost_usd": 0.0003573,
+          "seconds": 6.91,
           "attempts": 1
         },
         "contract": {
@@ -9615,14 +9611,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.036,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.041,
+          "seconds": 0.057,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -9637,7 +9633,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.023,
+          "seconds": 0.032,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -9990,13 +9986,13 @@
         "specimen": "rs-02-kv-server",
         "category": "out-of-bounds",
         "function": "read_request",
-        "case_hash": "74fa9fc683d94a02d5d842464a3aa785c7a20a5f29f739d6335d378f8d5562bd",
+        "case_hash": "3858fa0e53a8143078211250f49d4f5fc253ced560ef53fa63bab9b3439e322b",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "usage": {
           "prompt_tokens": 358,
-          "completion_tokens": 164,
-          "cost_usd": 0.0001178,
-          "seconds": 2.62,
+          "completion_tokens": 152,
+          "cost_usd": 0.0001118,
+          "seconds": 3.78,
           "attempts": 1
         },
         "contract": {
@@ -10013,14 +10009,14 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.039,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.044,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -10035,7 +10031,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.06,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -11092,18 +11088,18 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "85c1f095827183a13ffa2c271aa09c56c1cc3609f8a4b5aa6ed120f3ce00068e",
+        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
           "prompt_tokens": 376,
-          "completion_tokens": 242,
-          "cost_usd": 0.0001586,
-          "seconds": 5.02,
+          "completion_tokens": 760,
+          "cost_usd": 0.0004176,
+          "seconds": 6.12,
           "attempts": 1
         },
         "contract": {
-          "requires": "true",
-          "ensures": "(has_previous && !same_bidder) => (result.bid_of == 0 && result.pending == prev_pending + prev_bid_of)"
+          "requires": "(same_bidder => has_previous)",
+          "ensures": "(same_bidder => (result.bid_of == new_bid && result.pending == prev_pending)) && ((has_previous && !same_bidder) => (result.bid_of == 0 && result.pending == prev_pending + prev_bid_of))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -11115,14 +11111,20 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.034,
+          "seconds": 0.074,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.035,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "bid",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.072,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -11137,7 +11139,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.036,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -11664,18 +11666,18 @@
         "specimen": "ts-01-task-board",
         "category": "missing-precondition",
         "function": "parsePriority",
-        "case_hash": "ea224253a77c1d307b8781be3c24ebd8635c7becdafd8448e544b5e38b9e8e4f",
+        "case_hash": "1f553205296490c35108818b93d6dcdc213955feb742475f5590f811524af473",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "usage": {
           "prompt_tokens": 334,
-          "completion_tokens": 656,
-          "cost_usd": 0.0003614,
-          "seconds": 9.34,
+          "completion_tokens": 567,
+          "cost_usd": 0.0003169,
+          "seconds": 4.02,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(missing => (result.ok && result.value == 3)) && (result.ok => (missing || (numeric && value >= 1 && value <= 5 && result.value == value)))"
+          "ensures": "result.ok => ((missing && result.value == 3) || (!missing && numeric && value >= 1 && value <= 5 && result.value == value))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -11687,14 +11689,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.039,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.039,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -11709,7 +11711,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -12000,13 +12002,13 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "parseItem",
-        "case_hash": "1b79cc98b4bc8b8626f8d8b03fc83aef1ebf246427177579a0550e9d287340c2",
+        "case_hash": "f3f3a6be457804a23931eceed9d1949a3290689c9ca13b531255c21ffae6fe86",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
           "prompt_tokens": 301,
-          "completion_tokens": 219,
-          "cost_usd": 0.0001396,
-          "seconds": 2.99,
+          "completion_tokens": 92,
+          "cost_usd": 7.61e-05,
+          "seconds": 2.45,
           "attempts": 1
         },
         "contract": {
@@ -12023,14 +12025,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.031,
+          "seconds": 0.057,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.032,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -12045,7 +12047,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -12112,31 +12114,31 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "2680fc75b6720c01c822395f34df0d9013972d96bf8088e0d1ff00e419cea97a",
+        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
           "prompt_tokens": 326,
-          "completion_tokens": 725,
-          "cost_usd": 0.0003951,
-          "seconds": 8.33,
+          "completion_tokens": 470,
+          "cost_usd": 0.0002676,
+          "seconds": 6.8,
           "attempts": 1
         },
         "contract": {
           "requires": "amount >= 0 && percent >= 0 && percent <= 100",
-          "ensures": "result.ok && result.value >= 0 && result.value <= amount"
+          "ensures": "!result.ok || (result.value >= 0 && result.value <= amount)"
         },
         "buggy": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.069,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.061,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "vacuity": "inconclusive",
@@ -12151,7 +12153,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.028,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
