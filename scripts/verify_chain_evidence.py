@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import stat
 import subprocess
@@ -166,12 +167,85 @@ def _metadata(root: Path | None) -> tuple[dict[str, Any] | None, str | None]:
     return _read_json(root, "chain-evidence.json")
 
 
-def _check_artifact_digests(root: Path | None) -> tuple[bool, str]:
-    metadata, error = _metadata(root)
-    if metadata is None:
-        return False, error or "chain-evidence.json is unavailable"
+def _directory_closed_world_problems(root: Path) -> list[str]:
+    allowed_files = set(REQUIRED_ARTIFACTS) | {"chain-evidence.json"}
+    allowed_directories = {"audit-pack"}
+    for relative in REQUIRED_ARTIFACTS:
+        if relative.startswith("audit-pack/"):
+            continue
+        parts = PurePosixPath(relative).parts
+        allowed_directories.update(
+            PurePosixPath(*parts[:length]).as_posix()
+            for length in range(1, len(parts))
+        )
 
     problems: list[str] = []
+
+    def onerror(error: OSError) -> None:
+        path = Path(error.filename) if error.filename else root
+        try:
+            relative = path.relative_to(root).as_posix()
+        except ValueError:
+            relative = "."
+        problems.append(f"could not enumerate directory: {relative}")
+
+    for current, dirnames, filenames in os.walk(
+        root,
+        topdown=True,
+        onerror=onerror,
+        followlinks=False,
+    ):
+        current_path = Path(current)
+        for name in dirnames:
+            path = current_path / name
+            relative = path.relative_to(root).as_posix()
+            try:
+                mode = path.lstat().st_mode
+            except OSError:
+                problems.append(f"could not inspect entry: {relative}")
+                continue
+            if stat.S_ISLNK(mode):
+                problems.append(f"unexpected symlink: {relative}")
+            elif not stat.S_ISDIR(mode):
+                problems.append(f"unexpected non-directory entry: {relative}")
+            elif (
+                relative not in allowed_directories
+                and not relative.startswith("audit-pack/")
+            ):
+                problems.append(f"unexpected extra directory: {relative}")
+
+        for name in filenames:
+            path = current_path / name
+            relative = path.relative_to(root).as_posix()
+            try:
+                mode = path.lstat().st_mode
+            except OSError:
+                problems.append(f"could not inspect entry: {relative}")
+                continue
+            if stat.S_ISLNK(mode):
+                problems.append(f"unexpected symlink: {relative}")
+            elif not stat.S_ISREG(mode):
+                problems.append(f"unexpected non-regular file: {relative}")
+            elif (
+                relative not in allowed_files
+                and not relative.startswith("audit-pack/")
+            ):
+                problems.append(f"unexpected extra file: {relative}")
+
+    return sorted(problems)
+
+
+def _check_artifact_digests(root: Path | None) -> tuple[bool, str]:
+    if root is None:
+        return False, "evidence directory is unavailable"
+    directory_problems = _directory_closed_world_problems(root)
+    metadata, error = _metadata(root)
+    if metadata is None:
+        problems = directory_problems
+        problems.append(error or "chain-evidence.json is unavailable")
+        return False, "; ".join(problems)
+
+    problems = directory_problems
     if set(metadata) != _META_KEYS:
         problems.append("chain-evidence.json has unexpected or missing fields")
     if metadata.get("schema_version") != CHAIN_EVIDENCE_SCHEMA:
@@ -195,10 +269,6 @@ def _check_artifact_digests(root: Path | None) -> tuple[bool, str]:
         return False, "; ".join(problems)
     if set(artifacts) != set(REQUIRED_ARTIFACTS):
         problems.append("artifact path set does not match the required closed-world set")
-    if root is not None:
-        manifest_path = root / "manifest.json"
-        if manifest_path.exists() or manifest_path.is_symlink():
-            problems.append("unexpected extra file: manifest.json")
 
     for relative, expected in artifacts.items():
         if not isinstance(relative, str):

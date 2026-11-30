@@ -101,6 +101,29 @@ jobs:
           python3 scripts/verify_chain_evidence.py reports/chain-evidence \
             --mumei-bin "$MUMEI_BIN" --json \
             > reports/chain-evidence-check.json
+      - name: Reject extra chain-evidence directory entries
+        working-directory: mumei-demo
+        run: |
+          cp -a reports/chain-evidence reports/chain-evidence-stray-tampered
+          touch reports/chain-evidence-stray-tampered/stray.json
+          set +e
+          python3 scripts/verify_chain_evidence.py reports/chain-evidence-stray-tampered \
+            --json > reports/chain-evidence-stray-check.json
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "stray-file verifier must exit 1, got $status"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("reports/chain-evidence-stray-check.json").read_text())
+          links = {item["name"]: item for item in report["links"]}
+          assert links["artifact_digests"]["ok"] is False
+          assert {name for name, item in links.items() if not item["ok"]} == {"artifact_digests"}
+          PY
       - name: Reject tampered bundle object
         working-directory: mumei-demo
         env:
@@ -203,9 +226,11 @@ jobs:
           name: chain-evidence
           path: |
             mumei-demo/reports/chain-evidence/
+            mumei-demo/reports/chain-evidence-stray-tampered/
             mumei-demo/reports/chain-evidence-tampered/
             mumei-demo/reports/chain-evidence-audit-tampered/
             mumei-demo/reports/chain-evidence-check.json
+            mumei-demo/reports/chain-evidence-stray-check.json
             mumei-demo/reports/chain-evidence-tamper-check.json
             mumei-demo/reports/chain-evidence-audit-tamper-check.json
           if-no-files-found: error
