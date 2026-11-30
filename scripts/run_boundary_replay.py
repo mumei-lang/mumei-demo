@@ -238,8 +238,12 @@ def build_constant_result_text(case: dict, values: dict, model_result: object,
     return synthetic_text(prelude, header, body)
 
 
+def native_language_has_unbounded_integers(case: dict) -> bool:
+    return case.get("language") == "python"
+
+
 def boundary_result_literal(case: dict, value: object, value_type: str) -> str:
-    if case.get("id") == "PY04-D10" and value_type == "i64" and isinstance(value, int):
+    if native_language_has_unbounded_integers(case) and value_type == "i64" and isinstance(value, int):
         if value > I64[1]:
             return f"{mm_literal(I64[1])} + {mm_literal(value - I64[1])}"
         if value < I64[0]:
@@ -274,7 +278,7 @@ def validate_model_result(case: dict, value: object) -> None:
     return_type = atom_return_type(case["header"])
     if return_type in {"i64", "bool", "Str"}:
         validate_model_value(value, return_type, "model_result",
-                             allow_out_of_range=case.get("id") == "PY04-D10")
+                             allow_out_of_range=native_language_has_unbounded_integers(case))
         return
     fields = struct_field_types(case["prelude"], return_type)
     if not isinstance(value, dict):
@@ -285,7 +289,7 @@ def validate_model_result(case: dict, value: object) -> None:
     for name, field_type in fields:
         validate_model_value(
             value[name], field_type, f"model_result.{name}",
-            allow_out_of_range=case.get("id") == "PY04-D10" and name == "value")
+            allow_out_of_range=native_language_has_unbounded_integers(case))
 
 
 def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> dict:

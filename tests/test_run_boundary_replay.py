@@ -183,7 +183,7 @@ def test_p1x_wave1_boundary_rows_are_native_and_admitted(committed):
         "PY02-D08": {"zero_duration", "one_minute", "one_hour", "maximum_tokens",
                      "hour_token_too_wide", "minute_token_too_wide"},
         "PY03-D05": {"zero_offset_zero_limit", "offset_zero_limit_one", "offset_at_end",
-                     "offset_past_end", "very_large_offset_and_limit", "negative_limit_still_slices"},
+                     "offset_past_end", "very_large_offset_and_limit", "negative_limit_rejected"},
         "PY04-D10": {"zero_ttl", "one_second_ttl", "positive_ttl_at_i64_max"},
         "RS02-D05": {"sum_i32_max", "sum_i32_min", "sum_above_i32_max", "sum_below_i32_min"},
         "RS03-D04": {"product_i32_max", "product_i32_min", "product_i32_min_nontrivial",
@@ -327,12 +327,20 @@ def test_struct_result_synthetic_text_and_model_validation(cases):
 
 def test_python_unbounded_integer_boundary_result_is_expressed_arithmetically(cases):
     case = next(case for case in cases if case["id"] == "PY04-D10")
+    model_result = {"ok": True, "value": 9223372036854775808}
+    br.validate_model_result(case, model_result)
     text = br.build_constant_result_text(
         case,
         {"now": 9223372036854775807, "ttl_seconds": 1},
-        {"ok": True, "value": 9223372036854775808},
+        model_result,
     )
     assert "value: 9223372036854775807 + 1" in text
+
+
+def test_non_python_unbounded_integer_boundary_result_is_rejected(cases):
+    case = next(case for case in cases if case["id"] == "RS02-D05")
+    with pytest.raises(ValueError, match=r"model_result\.value must be an i64"):
+        br.validate_model_result(case, {"ok": True, "value": 9223372036854775808})
 
 
 def test_str_result_uses_safe_mumei_literal():

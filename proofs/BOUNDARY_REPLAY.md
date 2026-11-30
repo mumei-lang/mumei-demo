@@ -53,7 +53,7 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `PY03-D05` | `offset_at_end` | `page(n=3, offset=3, limit=1) -> []` | {"ok":true,"start":3} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D05` | `offset_past_end` | `page(n=3, offset=4, limit=1) -> []` | {"ok":true,"start":3} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D05` | `very_large_offset_and_limit` | `page(n=3, offset=9223372036854775807, limit=9223372036854775807) -> []` | {"ok":true,"start":3} | refuted (failed) | proven (success) | **admits** |
-| `PY03-D05` | `negative_limit_still_slices` | `page(n=3, offset=0, limit=-1) rejected: offset and limit must be non-negative` | {"ok":false,"start":0} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D05` | `negative_limit_rejected` | `page(n=3, offset=0, limit=-1) rejected: offset and limit must be non-negative` | {"ok":false,"start":0} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D06` | `negative_amount` | `transfer(src=1000, dst=500, amount=-1) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D06` | `zero_amount` | `transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D06` | `one_cent` | `transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}` | {"ok":true,"src":974,"dst":501,"house":125} | refuted (failed) | proven (success) | **admits** |
