@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T06:31:54Z",
+  "timestamp": "2026-11-30T07:08:48Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "releaseHandler",
       "z3_check_result": "unsat",
-      "content_hash": "c6cedb1dacfb367ac35fa56ef591908722a6d20ea94544c71900dc7abb30e9ad",
+      "content_hash": "6ec78d2153680bb9e5694933cefbaa13ffc2b2097b49eb99acc0a5cc43953608",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "ebc10151a87e1df66ac7ee207c511e1a38ecb7eeb0035c8f93adc2b87de0fb57",
+      "proof_hash": "c1b6904fd640549949535fdb64fc07a6f02a59116736af0cc62c8219ffe0436e",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Stock": "eb45a498cc91873c52169a9faec1f6b938a460f1fd036bd7b9606ac47f181556"
@@ -34,8 +34,8 @@
       "requires": "stock >= 0 && reserved >= 0",
       "ensures": "((result.ok => result.reserved >= 0) &&((request_valid && item_exists && stock <= 2147483647 && reserved <= 2147483647 && qty <= 2147483647 && qty > 0 && reserved >= qty) => result.ok)) &&((result.ok && stock + qty <= 2147483647) =>(result.stock == stock + qty && result.reserved == reserved - qty))",
       "forall_constraints": [],
-      "body_expr": "{ if qty <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else if reserved < qty { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: stock + qty, reserved: reserved - qty } } }",
-      "body_summary": "{ if qty <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else if reserved < qty { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: stock + qty, reserved: reserved - qty } } }",
+      "body_expr": "{ let accepted = request_valid && item_exists && qty > 0 && reserved >= qty; if accepted { Stock { ok: true, stock: if stock + qty <= 2147483647 { stock + qty } else { stock + qty - 4294967296 }, reserved: reserved - qty } } else { Stock { ok: false, stock: stock, reserved: reserved } } }",
+      "body_summary": "{ let accepted = request_valid && item_exists && qty > 0 && reserved >= qty; if accepted { Stock { ok: true, stock: if stock + qty <= 2147483647 { stock + qty } else { stock + qty - 4294967296 }, reserved: reserved - qty } } else { Stock { ok: false, stock: stock, reserved: reserved } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -113,16 +113,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "76421be043b12320606facfab731b2e9304bee59fc521c947a98cef47135012a",
+        "cache_key": "187f946ab7453ee9c67fb61282bc81617d66779545c96f08f2730724ce3cba52",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T06:31:54Z"
+        "process_end_time": "2026-11-30T07:08:48Z"
       }
     }
   ],
-  "certificate_hash": "b7931763c7ffba7c9731c5be7b8ef73ecbea8c335e2d346d4a97703dda079fca",
+  "certificate_hash": "b3957389fedcb2e402a55012dfa02db3fe397a36c2e8e4e2db5ab18d5f4af716",
   "all_verified": true
 }

@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T06:32:42Z",
+  "timestamp": "2026-11-30T07:09:03Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "_payFee",
       "z3_check_result": "unsat",
-      "content_hash": "f7cc9c0a0631b0092a224f77b721b5cea99649dbb82d2815aff8381848efb891",
+      "content_hash": "ce318784f0e3548fbb2ae880324860db9617223eef75972c2cabe8dfaafe8a28",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "e5497f7ada50e777113b11d7e17fb6a57a3db7d24ceb09172c35332dafba2a25",
+      "proof_hash": "3c3c55fb2491efdc9bb02c5f078d23f3ec9e7b1977bee6dafd78d2d5be5e4e3a",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Payout": "3f887a19539ae2c6234573f1f7e289dc03ec8b24abbf345c78b4efe5a216fd0b"
@@ -34,8 +34,8 @@
       "requires": "fee >= 0",
       "ensures": "(result.ok =>(fee == 0 || fee_paid)) &&(result.ok => result.owed == 0)",
       "forall_constraints": [],
-      "body_expr": "{ if fee == 0 { Payout { ok: true, owed: 0 } } else { if fee_paid { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: fee } } } }",
-      "body_summary": "{ if fee == 0 { Payout { ok: true, owed: 0 } } else { if fee_paid { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: fee } } } }",
+      "body_expr": "{ if fee == 0 { Payout { ok: true, owed: 0 } } else if fee_paid { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: fee } } }",
+      "body_summary": "{ if fee == 0 { Payout { ok: true, owed: 0 } } else if fee_paid { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: fee } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -89,16 +89,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "db8b82eb8df83fa91b82ffe365e7eed5309beafe1b01260f9debe15df5987f6d",
+        "cache_key": "8ee8358cce55ed7ceeca130b1ea55e201db3c6f8d432286061c00508365f96a2",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T06:32:42Z"
+        "process_end_time": "2026-11-30T07:09:03Z"
       }
     }
   ],
-  "certificate_hash": "9626569abff54564dbd3ab3e1eed5f5ae8fbe74710b27497d43d7a13437c46b1",
+  "certificate_hash": "fb9d727d9efb48498cdf565faec5db90ae0ab524dad496f8dea3ce3c673eb279",
   "all_verified": true
 }

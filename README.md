@@ -73,16 +73,14 @@ This benchmark checks whether one written contract separates each buggy function
 
 Evidence snapshot: recorded 2026-11-30; verifier for mumei-checked rows `mumei 0.7.1` (`f3f4721`).
 
-The LLM arms of `GO01-D02`, `GO01-D03`, `GO02-D01`, `PY02-D08`, `PY03-D05`, `PY04-D10`, `RS01-D07`, `RS01-D12`, `RS02-D05`, `RS03-D04`, `SOL01-D02`, `SOL01-D03`, `SOL01-D07`, `SOL01-D08`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D08`, `TS01-D12`, `TS02-D05`, `TS03-D03`, `TS03-D09` were not re-sampled. Reason: P1x wave 1, P1x wave 3, and P3 success-path contract changes supersede the recorded LLM-arm rows; no LLM calls were made. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
-
 | Arm | Model | Both right | False acceptance | False positive | Cost |
 |---|---|---:|---:|---:|---:|
 | mumei (reference ports) | — | 71 / 71 | 0 | 0 | — |
-| LLM only (judges the source) | openai/gpt-6-luna | 62 (59–64) / 71 | 0 (0–1) | 8 (7–12) | $0.12 |
-| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 58 (55–58) / 71 | 0 | 2 (1–2) | $0.14 |
-| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 55 (55–56) / 71 | 2 (1–3) | 10 (9–10) | $0.06 |
+| LLM only (judges the source) | openai/gpt-6-luna | 59 (55–60) / 71 | 2 (0–2) | 10 (9–16) | $0.14 |
+| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 50 (50–52) / 71 | 0 | 1 (1–2) | $0.15 |
+| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 50 (48–50) / 71 | 6 (6–7) | 11 (9–11) | $0.07 |
 
-Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 12 (10–13) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
+Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 19 (18–19) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
 
 The reference row uses hand-written ports, so it is a contract-expression check rather than a detection result. Full outcome taxonomy, per-language results and caveats: [proofs/RESULTS.md](proofs/RESULTS.md).
 

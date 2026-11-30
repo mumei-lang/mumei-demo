@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T06:31:52Z",
+  "timestamp": "2026-11-30T07:08:22Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "applyDiscount",
       "z3_check_result": "unsat",
-      "content_hash": "8a255845f15ffde2cf5d279d96fe6ed4c6c1ff8e83335ee7a7171f0d5a6ec552",
+      "content_hash": "a42fc847d02eef127993a6c5f53d94a599fb1b677502b8e605cc7795fb294cd4",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "76f9d1c0a9413cb99b5752b1df23a252dbe6897ec75c1025625d05ae81c807f1",
+      "proof_hash": "620208e166c55a2f636b0e399bb1ca1332562d7bed31769bdd4a2bc913829ac6",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -34,8 +34,8 @@
       "requires": "amount >= 0",
       "ensures": "((result.ok =>(result.value >= 0 && result.value <= amount)) &&((percent >= 0 && percent <= 100) => result.ok)) &&((result.ok &&(amount * percent) % 100 == 0 && amount * percent <= 9007199254740991 && amount * percent >=(0 - 9007199254740991)) => result.value == amount - amount * percent / 100)",
       "forall_constraints": [],
-      "body_expr": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount -(amount * percent / 100) } } else { Parsed { ok: false, value: 0 } } }",
-      "body_summary": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount -(amount * percent / 100) } } else { Parsed { ok: false, value: 0 } } }",
+      "body_expr": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount - amount * percent / 100 } } else { Parsed { ok: false, value: 0 } } }",
+      "body_summary": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount - amount * percent / 100 } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
@@ -101,16 +101,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "b4005d735f9867c49f0bbf28bdc13967b3230ecd345f1e574e59fe1031630f38",
+        "cache_key": "4541bcf1a4ba5ee67a63709f19ba1626358a8aa07abb1072f18a0f57c71780d1",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T06:31:52Z"
+        "process_end_time": "2026-11-30T07:08:22Z"
       }
     }
   ],
-  "certificate_hash": "de925574c4233d043bf8bc9a140c58af8268a0e9cf8427db34fd963e72e0334b",
+  "certificate_hash": "81f02d37ec66d7248b93b3930466704338ad468928378333b2e16cbd8c008793",
   "all_verified": true
 }

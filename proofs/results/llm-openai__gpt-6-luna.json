@@ -2,7 +2,7 @@
   "arm": "llm",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "25086e50e3857bea",
-  "recorded_at": "2026-11-30T04:07:07+00:00",
+  "recorded_at": "2026-11-30T07:03:11+00:00",
   "runs": [
     [
       {
@@ -11,21 +11,21 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "2306c06712ca0b4dd623e63aa68f7ecb2efc606f8341394a2eb7c24c3728ddd2",
+        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=0, packs=-1, per_pack=1 (with the item present)",
-            "reason": "The handler returns HTTP 200 and changes stock to -1, so ok is true but result.stock < stock. This violates the ensure clause."
+            "witness": "stock=2147483647, packs=1, per_pack=1, request_valid=true, item_exists=true",
+            "reason": "The handler accepts the request, but adding 1 overflows int32 and sets stock to -2147483648. This is lower than the original stock, violating the ensures clause."
           },
           "usage": {
-            "prompt_tokens": 1576,
-            "completion_tokens": 245,
-            "cost_usd": 0.000319425,
-            "seconds": 3.04,
+            "prompt_tokens": 1655,
+            "completion_tokens": 459,
+            "cost_usd": 0.00024632,
+            "seconds": 4.07,
             "attempts": 1
           }
         },
@@ -35,13 +35,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "A successful restock requires positive packs and perPack, so their product is positive; the int64 calculation safely represents that product plus the assumed stock. The handler rejects totals above MaxInt32, so any successful result is at least the original stock and at most 2147483647."
+            "reason": "For positive packs and perPack, their int64 product and the sum with nonnegative stock are computed without int64 overflow. The handler rejects sums above MaxInt32 and otherwise stores the exact sum, so successful restocks do not lower stock or exceed the limit; every valid request for an existing item whose sum is within the limit is accepted."
           },
           "usage": {
-            "prompt_tokens": 2016,
-            "completion_tokens": 302,
-            "cost_usd": 0.000402925,
-            "seconds": 4.02,
+            "prompt_tokens": 2095,
+            "completion_tokens": 306,
+            "cost_usd": 0.00017422,
+            "seconds": 2.9,
             "attempts": 1
           }
         }
@@ -52,21 +52,21 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "ca764cfea4f2e4af6a75de1f17b25f14eeff670f3268d59eadba6da8c669c73d",
+        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock = 0, reserved = 0, qty = 1; with a valid request and an existing item, the handler returns success and sets reserved to -1.",
-            "reason": "The handler subtracts qty from reserved without checking that reserved is at least qty. This successful release violates the ensures clause."
+            "witness": "request_valid=true, item_exists=true, stock=0, reserved=0, qty=1",
+            "reason": "The handler accepts this request and subtracts 1 from the reserved count, producing reserved=-1. That violates the contract’s requirement that every successful result have a nonnegative reserved count."
           },
           "usage": {
-            "prompt_tokens": 1481,
-            "completion_tokens": 202,
-            "cost_usd": 0.00028605,
-            "seconds": 3.2,
+            "prompt_tokens": 1627,
+            "completion_tokens": 666,
+            "cost_usd": 0.0005363,
+            "seconds": 5.5,
             "attempts": 1
           }
         },
@@ -76,13 +76,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For a successful release, `qty` is positive and the update proceeds only when `Reserved >= qty`. Subtracting then leaves `Reserved` nonnegative; all other paths return an HTTP error or conflict, which are `ok == false`."
+            "reason": "For a decodable positive quantity, the handler rejects only when reserved stock is insufficient; otherwise it subtracts the quantity from reserved stock, so the result stays nonnegative. When stock plus quantity is within the int32 maximum, the stock addition also produces the required exact value."
           },
           "usage": {
-            "prompt_tokens": 1921,
-            "completion_tokens": 274,
-            "cost_usd": 0.00037705,
-            "seconds": 4.12,
+            "prompt_tokens": 2067,
+            "completion_tokens": 1015,
+            "cost_usd": 0.0007658,
+            "seconds": 11.84,
             "attempts": 1
           }
         }
@@ -257,37 +257,37 @@
         "specimen": "go-02-logscan-cli",
         "category": "off-by-one",
         "function": "percentileAt",
-        "case_hash": "33ea0873d25a892307f6caa034ee8b41ca2d3b84604cf17009c75920c19e7f99",
+        "case_hash": "d48a85d0a82e1e9ab702d621f678e7220a15bf6f1d0a18741ace3b579b9dfdfa",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n=1, pct=100",
-            "reason": "At 100%, the code computes index n, which is out of range for a list of length n, so it does not read an existing sample. For n=0 it also indexes sorted[0] instead of returning 0."
+            "witness": "n=1, pct=100 (sorted has one sample)",
+            "reason": "The code computes index int(1 * 1) = 1, which is outside the one-sample list. The required index is ceil(1 * 100 / 100) - 1 = 0."
           },
           "usage": {
-            "prompt_tokens": 1729,
-            "completion_tokens": 443,
-            "cost_usd": 0.00043755,
-            "seconds": 4.38,
+            "prompt_tokens": 1820,
+            "completion_tokens": 496,
+            "cost_usd": 0.000475425,
+            "seconds": 4.06,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "For n == 0, percentileAt returns 0. For n > 0 and pct in 0..100, the clamped rank is always in [0, n-1], so it reads an existing sample."
+            "verdict": "violated",
+            "witness": "n=9007199254740992, pct=99 (the code receives percentile=0.99)",
+            "reason": "Floating-point multiplication rounds n*0.99 down to 8917127262193582, so the function reads index 8917127262193581. The contract requires ceil(n*99/100)-1 = 8917127262193582."
           },
           "usage": {
-            "prompt_tokens": 1894,
-            "completion_tokens": 218,
-            "cost_usd": 0.000345675,
-            "seconds": 5.79,
+            "prompt_tokens": 1985,
+            "completion_tokens": 4565,
+            "cost_usd": 0.00253055,
+            "seconds": 34.12,
             "attempts": 1
           }
         }
@@ -749,37 +749,37 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "062d33ee4455d6dafd6ff26d7d1c301189b74182dc19f711fb82cd7b00600027",
+        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "hours = -1, minutes = 0 (text: \"-1h\")",
-            "reason": "The input is accepted and returns -60 minutes, so the result is not positive."
+            "witness": "text=\"0h0m\" (hours=0, minutes=0)",
+            "reason": "The function accepts this input and returns 0. The contract requires every accepted duration to have a value greater than 0."
           },
           "usage": {
-            "prompt_tokens": 587,
-            "completion_tokens": 174,
-            "cost_usd": 0.0001457,
-            "seconds": 2.67,
+            "prompt_tokens": 681,
+            "completion_tokens": 319,
+            "cost_usd": 0.0002276,
+            "seconds": 3.67,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "Every successful return passes the `total <= 0` check, so its value is positive. Inputs that fail parsing or have a nonpositive total raise `ValueError`, which is modeled as `ok == false`."
+            "verdict": "violated",
+            "witness": "hours = -1, minutes = 0 (text: \"-1h\")",
+            "reason": "The modeled input pattern lets the minus sign through, but the numeric extraction captures the magnitude, so the parser accepts this as 60 minutes. The contract requires the accepted value to equal -60."
           },
           "usage": {
-            "prompt_tokens": 631,
-            "completion_tokens": 896,
-            "cost_usd": 0.0005111,
-            "seconds": 8.71,
+            "prompt_tokens": 725,
+            "completion_tokens": 1550,
+            "cost_usd": 0.0008475,
+            "seconds": 13.41,
             "attempts": 1
           }
         }
@@ -913,7 +913,7 @@
         "specimen": "py-03-ledger-api",
         "category": "out-of-bounds",
         "function": "page",
-        "case_hash": "061901a38ee4d86264ed6bed85bb84275d6e6a98bc02d39726add4cac374b796",
+        "case_hash": "a5aeaa40ced7ad37ea12ec5a89499c0671c4dabe2abc28f239a5a84a044d546c",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
@@ -921,13 +921,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "n=3, offset=-1, limit=1",
-            "reason": "Python's negative-index slice starts at max(0, n + offset) = 2. Since offset <= n, the contract requires start == -1, which is incompatible with the required start >= 0."
+            "reason": "The slice succeeds with start index 2, but the contract requires start == offset whenever offset <= n, including for this negative offset. Thus the contract’s postcondition does not hold."
           },
           "usage": {
-            "prompt_tokens": 1267,
-            "completion_tokens": 275,
-            "cost_usd": 0.0002958,
-            "seconds": 3.24,
+            "prompt_tokens": 1302,
+            "completion_tokens": 823,
+            "cost_usd": 0.000574175,
+            "seconds": 7.42,
             "attempts": 1
           }
         },
@@ -937,13 +937,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For nonnegative offsets, Python slicing starts at the offset when it is at most the list length and clips the start to the list end when it is past it. Negative offsets raise, so they do not produce a successful result that could violate the condition."
+            "reason": "Negative offsets or limits raise, while every non-negative pair is accepted. For a non-negative offset, Python’s slice starts at the offset when it is within the list and at the list’s end when it is past it, satisfying the contract."
           },
           "usage": {
-            "prompt_tokens": 1329,
-            "completion_tokens": 438,
-            "cost_usd": 0.00038505,
-            "seconds": 4.6,
+            "prompt_tokens": 1364,
+            "completion_tokens": 277,
+            "cost_usd": 0.000308925,
+            "seconds": 2.65,
             "attempts": 1
           }
         }
@@ -995,21 +995,21 @@
         "specimen": "py-04-doc-vault",
         "category": "missing-precondition",
         "function": "share_expiry",
-        "case_hash": "34e867e8cf5a8300da3094d0469d85103e46b08d63a9f32e62aa45c14067d767",
+        "case_hash": "7977080cd82906ee9e7e6e3e72edc57b05983ceebda1dd84dca447151d29c5eb",
         "source_hash": "23ea165fb6acc38af4eee181f7a7cfea95c1167ba237c5038756390189571cda",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "now = 0, ttl_seconds = 0",
-            "reason": "The function returns now + ttl_seconds, which is 0 for this input. It returns normally, but 0 is not greater than now."
+            "witness": "now=0, ttl_seconds=0",
+            "reason": "The function returns 0 normally, so result.ok is true but result.value is not greater than now. The contract requires every successful result to have an expiry later than now."
           },
           "usage": {
-            "prompt_tokens": 1243,
-            "completion_tokens": 173,
-            "cost_usd": 0.0002418,
-            "seconds": 2.41,
+            "prompt_tokens": 1264,
+            "completion_tokens": 749,
+            "cost_usd": 0.000532425,
+            "seconds": 6.58,
             "attempts": 1
           }
         },
@@ -1019,13 +1019,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For every positive `ttl_seconds`, Python's unbounded integer addition makes `now + ttl_seconds` strictly greater than `now`, including at i64 boundary values. For nonpositive TTLs the function raises, so `result.ok` is false and the implication does not apply."
+            "reason": "For every positive TTL, the function returns `now + ttl_seconds` without raising. Python integer addition is unbounded, so this result is strictly greater than `now`, including when the sum exceeds the i64 range."
           },
           "usage": {
-            "prompt_tokens": 1484,
-            "completion_tokens": 398,
-            "cost_usd": 0.000384425,
-            "seconds": 5.3,
+            "prompt_tokens": 1505,
+            "completion_tokens": 351,
+            "cost_usd": 0.00036355,
+            "seconds": 3.86,
             "attempts": 1
           }
         }
@@ -1282,22 +1282,22 @@
         "specimen": "rs-01-bank-core",
         "category": "invalid-state-transition",
         "function": "close_account",
-        "case_hash": "6d2989c963a28678a83132c761364befd512dc078b3fa2582813ee77272b6b22",
+        "case_hash": "1ce9259c461ccd15b49ea3fdafb99e63a0ad54769d666238acfae6d8f9cee98b",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "An existing account has queued = 1 transfer touching it; close_account returns Ok(())",
-            "reason": "close_account marks the account closed without checking queued transfers. It therefore succeeds when queued is 1, violating the ensure that success implies queued == 0."
+            "witness": "queued = 1, account_exists = true",
+            "reason": "The function closes any existing account without checking queued transfers, so it succeeds in this state. That violates the requirement that success implies queued == 0."
           },
           "usage": {
-            "prompt_tokens": 1565,
-            "completion_tokens": 152,
-            "cost_usd": 0.00027155,
-            "seconds": 2.6,
-            "attempts": 4
+            "prompt_tokens": 1598,
+            "completion_tokens": 137,
+            "cost_usd": 0.000268175,
+            "seconds": 2.47,
+            "attempts": 1
           }
         },
         "fixed": {
@@ -1306,13 +1306,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "If any queued transfer touches the account, `close_account` returns an error before closing it. Thus a successful close implies the queued-transfer count is zero, as required."
+            "reason": "Any queued transfer touching the named account causes the function to return an error. With no queued transfers, it succeeds exactly when the account exists, as required."
           },
           "usage": {
-            "prompt_tokens": 2016,
-            "completion_tokens": 157,
-            "cost_usd": 0.000330425,
-            "seconds": 2.54,
+            "prompt_tokens": 2049,
+            "completion_tokens": 184,
+            "cost_usd": 0.00034805,
+            "seconds": 2.34,
             "attempts": 1
           }
         }
@@ -1323,21 +1323,21 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "charge_fee",
-        "case_hash": "c87e469457600dd4ee72dd6b897b3494abf1d2e1f1924717545e50a0414bb9c3",
+        "case_hash": "ed42faa623786e9b45e20df158a2e0dd55297de3c7f9cded500a657ec552b438",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "balance = 100, cents = 0 (with an existing account): the call succeeds and leaves the balance at 100.",
-            "reason": "The contract does not require cents to be positive. For cents = 0, a successful charge does not lower the balance, so result.ok is true while result.balance < balance is false."
+            "witness": "balance = 0, cents = 0, account_exists = true",
+            "reason": "The account exists, so `charge_fee` returns `Ok` and leaves the balance at 0. This violates the contract’s requirement that every successful charge leave the balance strictly lower."
           },
           "usage": {
-            "prompt_tokens": 1562,
-            "completion_tokens": 316,
-            "cost_usd": 0.000353175,
-            "seconds": 4.28,
+            "prompt_tokens": 1625,
+            "completion_tokens": 450,
+            "cost_usd": 0.00042805,
+            "seconds": 3.7,
             "attempts": 1
           }
         },
@@ -1347,13 +1347,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "A successful charge requires cents > 0, so it adds a representable negative value to the balance. If checked addition succeeds, the resulting balance is strictly lower; overflow and nonpositive fees return errors."
+            "reason": "For positive cents, negating cents is safe, and checked addition succeeds exactly when subtracting the fee keeps the balance within the i64 range. On success the balance decreases by a positive amount; when the account exists and the stated range condition holds, the update succeeds."
           },
           "usage": {
-            "prompt_tokens": 2013,
-            "completion_tokens": 317,
-            "cost_usd": 0.00041005,
-            "seconds": 5.61,
+            "prompt_tokens": 2076,
+            "completion_tokens": 304,
+            "cost_usd": 0.000411425,
+            "seconds": 2.91,
             "attempts": 1
           }
         }
@@ -1405,21 +1405,21 @@
         "specimen": "rs-02-kv-server",
         "category": "integer-overflow",
         "function": "incr",
-        "case_hash": "9f09bbf20e06e615aaa4a927a5c0860605a9e10371edc247bc819b5606396a1e",
+        "case_hash": "8ac6012e31ee8dbde59cc7a5c4d427a4de651c100625c94de0ca480da23e747e",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "current = 2147483647, delta = 1 (with the counter for the key set to 2147483647)",
-            "reason": "The addition is unchecked: with wrapping i32 arithmetic it produces -2147483648 and stores that value instead of refusing the increment. In overflow-checked builds it panics rather than explicitly refusing it."
+            "witness": "current = 2147483647, delta = 1",
+            "reason": "The unchecked `current + delta` does not refuse an out-of-range increment: in release builds it wraps and stores the wrapped value, while in debug builds it panics instead of reporting a refusal. Thus the increment is not reliably rejected as required."
           },
           "usage": {
-            "prompt_tokens": 2720,
-            "completion_tokens": 1209,
-            "cost_usd": 0.000944425,
-            "seconds": 12.31,
+            "prompt_tokens": 2766,
+            "completion_tokens": 1089,
+            "cost_usd": 0.000890175,
+            "seconds": 8.56,
             "attempts": 1
           }
         },
@@ -1429,13 +1429,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`checked_add` returns `None` when the exact sum is outside the i32 range, and `incr` stores and returns a value only when that check succeeds. Thus every successful result is a valid i32."
+            "reason": "`checked_add` returns `None` exactly when the sum leaves the i32 range; otherwise `incr` stores and returns the sum. Thus every accepted result is an i32, and every in-range sum is accepted."
           },
           "usage": {
-            "prompt_tokens": 3543,
-            "completion_tokens": 162,
-            "cost_usd": 0.0005238,
-            "seconds": 3.02,
+            "prompt_tokens": 3589,
+            "completion_tokens": 176,
+            "cost_usd": 0.00053655,
+            "seconds": 3.15,
             "attempts": 1
           }
         }
@@ -1569,7 +1569,7 @@
         "specimen": "rs-03-matrix-tool",
         "category": "integer-overflow",
         "function": "scale",
-        "case_hash": "2ac515ced820ee44e7ab1389b83104b15d05ef572ad5fa63d3cad97c05966f64",
+        "case_hash": "0ac2dab50e8869cd5036aac1c03340ef3ef3674b899c895817c27a075cc4021a",
         "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
         "buggy": {
           "outcome": "refuted",
@@ -1577,13 +1577,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "v = 2147483647, factor = 2",
-            "reason": "`scale` uses unchecked `i32` multiplication and does not return an error for an out-of-range product. In a wrapping build this produces a scaled cell (−2) instead of refusing it."
+            "reason": "The exact product exceeds the i32 range, but `scale` performs multiplication without returning an error. In release builds it wraps and returns a matrix; in debug builds it panics rather than refusing the scaling with `Err`."
           },
           "usage": {
-            "prompt_tokens": 2028,
-            "completion_tokens": 572,
-            "cost_usd": 0.000539425,
-            "seconds": 6.54,
+            "prompt_tokens": 2074,
+            "completion_tokens": 772,
+            "cost_usd": 0.000645175,
+            "seconds": 6.4,
             "attempts": 1
           }
         },
@@ -1593,13 +1593,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For each cell, `checked_mul` returns an error when the exact product is outside the i32 range, causing `scale` to return `Err`. If it succeeds, the resulting i32 is within range."
+            "reason": "`checked_mul` returns a value exactly when the product fits in `i32`, and that value is necessarily within the required range. It returns an error when the product is out of range, while every in-range product is accepted."
           },
           "usage": {
-            "prompt_tokens": 3840,
-            "completion_tokens": 181,
-            "cost_usd": 0.000570425,
-            "seconds": 2.74,
+            "prompt_tokens": 3886,
+            "completion_tokens": 167,
+            "cost_usd": 0.000569175,
+            "seconds": 3.08,
             "attempts": 1
           }
         }
@@ -1692,22 +1692,22 @@
         "specimen": "sol-01-token-vault",
         "category": "integer-underflow",
         "function": "transferFrom",
-        "case_hash": "3cc3656cd2cd84aacf3e8c7c04d08abd6f8861fd25d7065e7b9a2c3f557ef9be",
+        "case_hash": "0e9e6e09bf0cc6c7966b9dc3a708618973763a3b2382259b62eaa4ea3f6b2dc5",
         "source_hash": "6aa4101cf8607b0342f4f3fa8dd039b896271db8546b0d67f0e9aa9e4df87757",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "allowed = 0, amount = 1, with from's balance at least 1 and no recipient-balance overflow",
-            "reason": "The unchecked allowance subtraction wraps, and `_move` can still succeed, so `transferFrom` returns true despite the allowance not covering the amount. Under the modelling note, the new allowance is -1, not a valid nonnegative allowance equal to the required difference."
+            "witness": "allowed=0, amount=1, balance=1, recipient_room=true",
+            "reason": "The unchecked allowance subtraction wraps, and the transfer succeeds because the source balance covers the amount and the recipient has room. The resulting allowance is not the required nonnegative value `allowed - amount`."
           },
           "usage": {
-            "prompt_tokens": 757,
-            "completion_tokens": 409,
-            "cost_usd": 0.0002802,
-            "seconds": 4.47,
-            "attempts": 4
+            "prompt_tokens": 812,
+            "completion_tokens": 276,
+            "cost_usd": 0.0002192,
+            "seconds": 2.49,
+            "attempts": 1
           }
         },
         "fixed": {
@@ -1716,13 +1716,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function requires `allowed >= amount` before subtracting, so every successful call sets the allowance to exactly `allowed - amount`. If the balance check fails, the call reverts and does not violate the success condition."
+            "reason": "The function requires sufficient allowance and subtracts the amount, so any successful call leaves the allowance reduced by exactly that amount. If allowance, source balance, and recipient room all cover the amount, the checks and balance update succeed; otherwise a revert rolls back the allowance update."
           },
           "usage": {
-            "prompt_tokens": 771,
-            "completion_tokens": 203,
-            "cost_usd": 0.0001786,
-            "seconds": 2.9,
+            "prompt_tokens": 826,
+            "completion_tokens": 507,
+            "cost_usd": 0.0003361,
+            "seconds": 5.21,
             "attempts": 1
           }
         }
@@ -1733,7 +1733,7 @@
         "specimen": "sol-01-token-vault",
         "category": "division-by-zero",
         "function": "sharePrice",
-        "case_hash": "334214a9f96028114d109aeaea58562a18a7385f4d38305369279e77e3f12e73",
+        "case_hash": "52632a29db1405c1a6db9790c1b1ca5f41374cd9a8ef0013fa32c21e4cfa35db",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
@@ -1741,13 +1741,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "total_assets = 0, total_shares = 0",
-            "reason": "When total_shares is zero, sharePrice divides by zero and reverts instead of returning 1e18."
+            "reason": "When totalShares is zero, sharePrice divides by zero and reverts instead of returning 1e18."
           },
           "usage": {
-            "prompt_tokens": 1505,
-            "completion_tokens": 181,
-            "cost_usd": 0.00027855,
-            "seconds": 3.24,
+            "prompt_tokens": 1555,
+            "completion_tokens": 162,
+            "cost_usd": 0.0002753,
+            "seconds": 3.0,
             "attempts": 1
           }
         },
@@ -1757,13 +1757,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When totalShares is zero, `sharePrice` returns `1e18` before calling `totalAssets()`, so it does not revert even if computing assets would otherwise fail. This matches the contract for every state with `total_shares == 0`."
+            "reason": "When totalShares is zero, sharePrice returns 1e18. Otherwise it returns totalAssets() * 1e18 / totalShares using Solidity’s integer division, which rounds down; the modeled nonnegative i64 inputs keep the multiplication within uint256."
           },
           "usage": {
-            "prompt_tokens": 2061,
-            "completion_tokens": 414,
-            "cost_usd": 0.00046455,
-            "seconds": 4.18,
+            "prompt_tokens": 2111,
+            "completion_tokens": 338,
+            "cost_usd": 0.0004328,
+            "seconds": 2.95,
             "attempts": 1
           }
         }
@@ -1856,21 +1856,21 @@
         "specimen": "sol-01-token-vault",
         "category": "unchecked-call",
         "function": "_payFee",
-        "case_hash": "6262cfe867aa37ea2a96e3550b7a69cca94f52ff094b6e2005e75ff04bb9c0a5",
+        "case_hash": "d351fe8c5ce5cd45ecd43c59830d3a6ec6f0eac6be73625d5f2afa62689dc415",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "fee = 1 and fee_paid = false, with the fee recipient rejecting the transfer",
-            "reason": "For a non-zero fee, `_payFee` ignores the low-level call's success flag and returns normally even if the transfer fails. Thus `result.ok` can be true while `fee_paid` is false."
+            "witness": "fee = 1, fee_paid = false",
+            "reason": "For a non-zero fee, `_payFee` ignores the low-level call’s success flag and returns even if the transfer fails. Then the fee remains owed, violating both required conditions for a completed payment."
           },
           "usage": {
-            "prompt_tokens": 1519,
-            "completion_tokens": 182,
-            "cost_usd": 0.0002808,
-            "seconds": 2.35,
+            "prompt_tokens": 1540,
+            "completion_tokens": 178,
+            "cost_usd": 0.000281425,
+            "seconds": 1.79,
             "attempts": 1
           }
         },
@@ -1880,13 +1880,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "A zero fee returns without a transfer, which the contract permits. For a non-zero fee, `_payFee` reverts unless the low-level call succeeds, so any completed call has `fee_paid == true`."
+            "reason": "A zero fee returns without a transfer, which is permitted. For a non-zero fee, `_payFee` requires the low-level call to succeed; otherwise it reverts, so any completed payment has `fee_paid == true` and `owed == 0`."
           },
           "usage": {
-            "prompt_tokens": 2075,
-            "completion_tokens": 164,
-            "cost_usd": 0.0003413,
-            "seconds": 2.26,
+            "prompt_tokens": 2096,
+            "completion_tokens": 188,
+            "cost_usd": 0.000355925,
+            "seconds": 1.81,
             "attempts": 1
           }
         }
@@ -1897,21 +1897,21 @@
         "specimen": "sol-01-token-vault",
         "category": "integer-overflow",
         "function": "deposit",
-        "case_hash": "fdebb0cfde5f51dd467b8c3aeb4f23b2a02fe3239588cacc2e14765b9ddfa87c",
+        "case_hash": "8e0598a76d7db5be7e3c1aac19757c9fe0cc32972841ca44b500e8578e1bd8e8",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "pos_shares=0, shares=cap+1, cap=type(uint128).max",
-            "reason": "The explicit conversion `uint128(shares)` truncates `cap+1` to 0. The checked addition then succeeds with the position still 0, rather than recording the full share amount or reverting."
+            "witness": "pos_shares = 0, shares = 2^128, cap = 2^128 - 1, deposit_state_ok = true",
+            "reason": "The cast `uint128(shares)` truncates this amount to zero, so the position update succeeds with zero shares recorded. The successful deposit therefore does not record the full share amount."
           },
           "usage": {
-            "prompt_tokens": 1556,
-            "completion_tokens": 884,
-            "cost_usd": 0.000636425,
-            "seconds": 8.7,
+            "prompt_tokens": 1613,
+            "completion_tokens": 916,
+            "cost_usd": 0.00065955,
+            "seconds": 8.19,
             "attempts": 1
           }
         },
@@ -1921,13 +1921,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function checks that `newShares` does not exceed the uint128 cap before casting it into `pos.shares`. Thus it either reverts when the full sum is out of range or records the full sum when it succeeds."
+            "reason": "The function checks that the minted shares fit in uint128 and that the existing position plus those shares stays within the cap before casting to uint128. Thus accepted deposits record the full sum, and a positive amount that fits is accepted when the deposit state is valid."
           },
           "usage": {
-            "prompt_tokens": 2112,
-            "completion_tokens": 342,
-            "cost_usd": 0.000434925,
-            "seconds": 5.18,
+            "prompt_tokens": 2169,
+            "completion_tokens": 1060,
+            "cost_usd": 0.00080105,
+            "seconds": 7.74,
             "attempts": 1
           }
         }
@@ -2102,22 +2102,22 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "f611fef250d2dc60c5af5f40ab4ab2537c6f182e5511e76aa088002e7d46c6d5",
+        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "now=1, max_duration=1, duration=cap, cap=100; initialized=false",
-            "reason": "The assumptions do not require duration <= max_duration. The unchecked cast stores the exact sum now + duration = 101, which is greater than cap, and init does not revert for this state."
+            "witness": "now=1, duration=cap, max_duration=1, cap>1, init_state_ok=true, increment_valid=true, max_duration_valid=true",
+            "reason": "The assumptions allow duration to exceed max_duration, and init does not enforce that limit. It succeeds, but now + duration = cap + 1 wraps in the unchecked uint64 cast to 0, which is earlier than now."
           },
           "usage": {
-            "prompt_tokens": 1505,
-            "completion_tokens": 1285,
-            "cost_usd": 0.00083055,
-            "seconds": 12.65,
-            "attempts": 6
+            "prompt_tokens": 1582,
+            "completion_tokens": 1585,
+            "cost_usd": 0.000990175,
+            "seconds": 12.78,
+            "attempts": 1
           }
         },
         "fixed": {
@@ -2126,13 +2126,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "On any successful call, `duration` is positive and no greater than `max_duration`. Thus `now + duration` is at least `now` and at most `now + max_duration <= cap`, so the `uint64` cast preserves a value within the required range."
+            "reason": "The function requires an authorised deployer, an uninitialized auction, a nonzero seller, a positive duration within MAX_DURATION, and a valid increment, matching the modeled validity conditions. Under the assumptions, now + duration is at most cap, so the uint64 cast preserves the sum and the end time is neither earlier than now nor outside the uint64 range."
           },
           "usage": {
-            "prompt_tokens": 1619,
-            "completion_tokens": 277,
-            "cost_usd": 0.0003408,
-            "seconds": 3.29,
+            "prompt_tokens": 1696,
+            "completion_tokens": 398,
+            "cost_usd": 0.000410925,
+            "seconds": 4.26,
             "attempts": 1
           }
         }
@@ -2143,7 +2143,7 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
+        "case_hash": "d3d8dbda3f34254cfdf239ac6e42ffed2050c80381af5eab03e3d6e4d02dc380",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -2151,13 +2151,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "has_previous=true, same_bidder=false, prev_bid_of=1, prev_pending=0, new_bid=2",
-            "reason": "When a different bidder outbids the previous highest bidder, `bid` refunds their bid directly but does not clear their `bidOf` entry or increase their `pendingReturns`. The returned state therefore has `bid_of=1` and `pending=0`, contrary to the contract."
+            "reason": "When another bidder takes the lead, `bid` refunds the previous highest bid directly but does not clear that bidder’s `bidOf` or add the amount to `pendingReturns`. The required post-state is `bid_of == 0` and `pending == 1`."
           },
           "usage": {
-            "prompt_tokens": 1554,
-            "completion_tokens": 308,
-            "cost_usd": 0.000348175,
-            "seconds": 2.46,
+            "prompt_tokens": 1607,
+            "completion_tokens": 449,
+            "cost_usd": 0.0004253,
+            "seconds": 3.9,
             "attempts": 1
           }
         },
@@ -2167,13 +2167,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When there is a previous bidder distinct from the caller, `bid` adds that bidder’s `bidOf` to `pendingReturns` and clears `bidOf`. When the current highest bidder re-bids, the function assigns them the new bid, as specified."
+            "reason": "When there is a previous bidder, `bid` adds their existing `bidOf` to `pendingReturns` and clears their bid record. It then assigns the new bid to `msg.sender`, so a re-bid by that same bidder leaves the new bid recorded and their pending returns increased by the previous bid."
           },
           "usage": {
-            "prompt_tokens": 1668,
-            "completion_tokens": 660,
-            "cost_usd": 0.000538425,
-            "seconds": 7.08,
+            "prompt_tokens": 1721,
+            "completion_tokens": 322,
+            "cost_usd": 0.00037605,
+            "seconds": 2.82,
             "attempts": 1
           }
         }
@@ -2184,21 +2184,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "division-by-zero",
         "function": "rewardPerToken",
-        "case_hash": "3ee43df65c75cb3e4d92ecd278442e4a92697380d5a2886cc5ed23f0dc67379b",
+        "case_hash": "e9872f5dbf198aa692ff7140b85195503a29f57cedebf3234a12650a5b9d8224",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "rate=1, supply=0, stored=5, dt=0",
-            "reason": "When rewardRate is nonzero, the function divides by totalSupply without checking whether it is zero. With supply=0, that division reverts instead of returning the stored value."
+            "witness": "rate=1, supply=2, stored=0, dt=1",
+            "reason": "The contract divides dt * rate by supply before multiplying by 1e18, so this state returns 0 instead of the required 500000000000000000. Also, with supply=0 and a positive rate, it reverts on division by zero rather than returning stored."
           },
           "usage": {
-            "prompt_tokens": 1795,
-            "completion_tokens": 251,
-            "cost_usd": 0.0003498,
-            "seconds": 2.91,
+            "prompt_tokens": 1854,
+            "completion_tokens": 412,
+            "cost_usd": 0.000437675,
+            "seconds": 4.34,
             "attempts": 1
           }
         },
@@ -2208,13 +2208,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When totalSupply is zero, `rewardPerToken` returns `rewardPerTokenStored` before calculating elapsed time or dividing. Thus it returns the stored value without reverting for all states covered by the assumptions."
+            "reason": "When supply is zero, the function returns the stored value without dividing. For positive supply, it computes the stored value plus elapsed time × rate × 1e18 divided by supply, with Solidity integer division rounding down; the rate-zero shortcut gives the same result as the formula."
           },
           "usage": {
-            "prompt_tokens": 2033,
-            "completion_tokens": 147,
-            "cost_usd": 0.00032755,
-            "seconds": 2.83,
+            "prompt_tokens": 2092,
+            "completion_tokens": 788,
+            "cost_usd": 0.000655425,
+            "seconds": 8.52,
             "attempts": 1
           }
         }
@@ -2225,21 +2225,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "integer-underflow",
         "function": "earned",
-        "case_hash": "018e65b3db021694baa6eea00890e548fafe316b42de107c143b20f6a50b354c",
+        "case_hash": "6854192b2d3694a89ea4250ea3f985c58f366a878c0b5024411bf5913ebca3a3",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "rpt=0, paid=1, bal=1000000000000000000, rewards=1",
-            "reason": "The unchecked subtraction produces an exact difference of -1. Multiplying by the balance and dividing by 1e18 subtracts 1 from rewards, yielding 0, which is below the already credited 1."
+            "witness": "rpt=0, paid=1, bal=1, rewards=0",
+            "reason": "The unchecked subtraction wraps `rpt - paid` to 2^256−1, so `earned` returns a large positive value rather than the contract’s formula result (zero with integer division). The result succeeds, violating the required equality."
           },
           "usage": {
-            "prompt_tokens": 1811,
-            "completion_tokens": 766,
-            "cost_usd": 0.0006093,
-            "seconds": 7.41,
+            "prompt_tokens": 1896,
+            "completion_tokens": 1584,
+            "cost_usd": 0.001028925,
+            "seconds": 12.64,
             "attempts": 1
           }
         },
@@ -2249,13 +2249,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "If `rpt < paid`, the checked subtraction reverts, so `result.ok` is false. Otherwise the accrued amount `bal * (rpt - paid) / 1e18` is nonnegative; whenever the function returns successfully, adding it to `rewards` cannot produce a value below `rewards`."
+            "reason": "When `rpt >= paid`, the checked subtraction succeeds and `earned` returns `rewards + bal * (rpt - paid) / 1e18`, with integer division rounding down. The nonnegative i64 inputs keep these operations within uint256, and the added term is nonnegative; when `rpt < paid`, subtraction reverts, as allowed."
           },
           "usage": {
-            "prompt_tokens": 2049,
-            "completion_tokens": 301,
-            "cost_usd": 0.00040655,
-            "seconds": 3.36,
+            "prompt_tokens": 2134,
+            "completion_tokens": 457,
+            "cost_usd": 0.000495175,
+            "seconds": 3.86,
             "attempts": 1
           }
         }
@@ -2389,21 +2389,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "unchecked-call",
         "function": "getReward",
-        "case_hash": "8e310de296b98fda640dbe90c38a32a5e72995eca2ca55f7dc9f2303025ec2db",
+        "case_hash": "ba049ebef0f46342a37f12c83a209916dfed769d127da86ddf4808106c99257b",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "transfer_ok=false, amount=0",
-            "reason": "getReward ignores the bool returned by rewardToken.transfer and completes without reverting when it is false. Thus result.ok can be true while transfer_ok is false."
+            "witness": "amount = 1, transfer_ok = false",
+            "reason": "getReward ignores the return value of rewardToken.transfer and returns normally after clearing the rewards. Thus the claim completes even though transfer_ok is false, violating result.ok => transfer_ok."
           },
           "usage": {
-            "prompt_tokens": 1777,
-            "completion_tokens": 187,
-            "cost_usd": 0.00031555,
-            "seconds": 2.6,
+            "prompt_tokens": 1798,
+            "completion_tokens": 188,
+            "cost_usd": 0.000318675,
+            "seconds": 3.37,
             "attempts": 1
           }
         },
@@ -2413,13 +2413,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`getReward` requires `rewardToken.transfer` to return true; if it returns false, the call reverts instead of completing. Thus every successful completion has `transfer_ok == true`."
+            "reason": "If the transfer returns false (or reverts), the `require` reverts `getReward`, so no claim completes. If it returns true, `rewards[msg.sender]` is set to zero before the transfer, leaving no rewards owed on completion."
           },
           "usage": {
-            "prompt_tokens": 2015,
-            "completion_tokens": 151,
-            "cost_usd": 0.0003273,
-            "seconds": 2.89,
+            "prompt_tokens": 2036,
+            "completion_tokens": 214,
+            "cost_usd": 0.000361425,
+            "seconds": 2.3,
             "attempts": 1
           }
         }
@@ -2594,7 +2594,7 @@
         "specimen": "ts-01-task-board",
         "category": "off-by-one",
         "function": "paginate",
-        "case_hash": "7d2514310384e10e52e5ad0db7f2881b839a1f0f38bb72897a6dbeea12cfd7bb",
+        "case_hash": "e0ca6648bf6a6395b15ed17a6b1532d762c15947f7fafd9a1b260776e82c1da2",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "buggy": {
           "outcome": "refuted",
@@ -2602,13 +2602,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "n=1, page=1, size=1",
-            "reason": "The function calls slice(0, 0), which returns 0 items, but the contract requires 1 because page * size <= n."
+            "reason": "The function calls `slice(0, 0)`, which returns 0 items, but this page lies fully inside the result list and must contain exactly 1 item."
           },
           "usage": {
-            "prompt_tokens": 1449,
-            "completion_tokens": 170,
-            "cost_usd": 0.00026605,
-            "seconds": 3.32,
+            "prompt_tokens": 1518,
+            "completion_tokens": 189,
+            "cost_usd": 0.000284175,
+            "seconds": 2.04,
             "attempts": 1
           }
         },
@@ -2618,13 +2618,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When page * size <= n, the slice starts at (page - 1) * size, which is nonnegative, and ends at page * size, which is at most the list length n. Thus neither bound is clamped, and the slice contains exactly size items."
+            "reason": "For valid positive page and size, the slice starts at the requested page’s offset and ends one page later. JavaScript clamps slice bounds to the list length, so the slice contains exactly size items when the page fits, the remaining items on a partial final page, and none when it starts past the end."
           },
           "usage": {
-            "prompt_tokens": 1727,
-            "completion_tokens": 1258,
-            "cost_usd": 0.0008448,
-            "seconds": 12.86,
+            "prompt_tokens": 1796,
+            "completion_tokens": 1635,
+            "cost_usd": 0.001041925,
+            "seconds": 13.39,
             "attempts": 1
           }
         }
@@ -2635,21 +2635,21 @@
         "specimen": "ts-02-url-shortener",
         "category": "division-by-zero",
         "function": "clicksPerDay",
-        "case_hash": "4f5115e360d5cad0c8e8681a03ffcd73431ada0d71c0971dab85b01024f58840",
+        "case_hash": "140e8f7b1eca2cb94165807f3b2b1e44c811b49353a2da324e2719a988c9d400",
         "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "clicks = 1, created_at = 0, now = 0",
-            "reason": "On the creation day, `days` is 0, so the function returns Infinity. That is not finite and is not within the required range."
+            "witness": "clicks=1, createdAt=0, now=0",
+            "reason": "On the creation day, days is 0, so the calculation divides 1 by 0 and returns Infinity. This is not finite, is greater than clicks, and does not equal clicks as required."
           },
           "usage": {
-            "prompt_tokens": 1136,
-            "completion_tokens": 296,
-            "cost_usd": 0.000289925,
-            "seconds": 4.21,
+            "prompt_tokens": 1166,
+            "completion_tokens": 277,
+            "cost_usd": 0.000284175,
+            "seconds": 3.81,
             "attempts": 1
           }
         },
@@ -2659,13 +2659,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Since now >= createdAt, the day count is at least 1, so the nonnegative rate before rounding is at most clicks. Rounding that rate to two decimal places cannot exceed the integer click count, and the bounded i64 inputs keep the result finite; this also holds on the creation day."
+            "reason": "With clicks ≥ 0 and now ≥ created_at, the computed day count is at least 1, so the nonnegative average cannot exceed the integer click count after rounding to two decimals. When now − created_at < 86400, the day count is 1 and the result equals clicks."
           },
           "usage": {
-            "prompt_tokens": 1327,
-            "completion_tokens": 2004,
-            "cost_usd": 0.0011678,
-            "seconds": 19.14,
+            "prompt_tokens": 1357,
+            "completion_tokens": 997,
+            "cost_usd": 0.00066805,
+            "seconds": 10.76,
             "attempts": 1
           }
         }
@@ -2758,7 +2758,7 @@
         "specimen": "ts-03-invoice-cli",
         "category": "division-by-zero",
         "function": "effectiveTaxRate",
-        "case_hash": "3c66a0399df8035b4d83ae2b6cad4a8e6c2f91920db46de0038daa91d1d9cc25",
+        "case_hash": "2b9654c89d8fdb60e60162cc2c10d6aa664578fc7e683562db647dbed0e37380",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
@@ -2766,29 +2766,29 @@
           "reply": {
             "verdict": "violated",
             "witness": "tax = 0, net = 0",
-            "reason": "With a zero net amount, the function evaluates `(0 / 0) * 100`, which is NaN rather than 0. This violates the contract’s requirement that the result be 0 whenever `net == 0`."
+            "reason": "The contract requires result == 0 when net == 0, but the function evaluates (0 / 0) * 100, which returns NaN in JavaScript, not 0."
           },
           "usage": {
-            "prompt_tokens": 987,
-            "completion_tokens": 201,
-            "cost_usd": 0.0001992,
-            "seconds": 2.97,
+            "prompt_tokens": 1071,
+            "completion_tokens": 284,
+            "cost_usd": 0.0002758,
+            "seconds": 3.97,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "When net is 0, the function returns 0 before performing the division. This satisfies the ensures clause for every input meeting the requires clauses."
+            "verdict": "violated",
+            "witness": "tax = 29, net = 100",
+            "reason": "The contract requires a result of 29 because tax * 100 is divisible by net. JavaScript evaluates (29 / 100) * 100 as 28.999999999999996, so the result is not 29."
           },
           "usage": {
-            "prompt_tokens": 1148,
-            "completion_tokens": 118,
-            "cost_usd": 0.000202425,
-            "seconds": 2.68,
+            "prompt_tokens": 1232,
+            "completion_tokens": 1704,
+            "cost_usd": 0.001005925,
+            "seconds": 13.3,
             "attempts": 1
           }
         }
@@ -2881,7 +2881,7 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
+        "case_hash": "22db113d4cd22015dfefc7be1ac16e9302e2259b034fe3c4869c4fa58fc76a9c",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
@@ -2889,29 +2889,29 @@
           "reply": {
             "verdict": "violated",
             "witness": "amount = 100, percent = -1",
-            "reason": "The function returns 101, which is above the original amount of 100. The contract requires every successful result to be between 0 and amount, including when percent is outside 0–100."
+            "reason": "The function returns 101, so the result is above the original amount. The contract requires any successful result to be between 0 and amount, even when percent is outside 0–100."
           },
           "usage": {
-            "prompt_tokens": 1009,
-            "completion_tokens": 291,
-            "cost_usd": 0.0002464,
-            "seconds": 2.3,
+            "prompt_tokens": 1089,
+            "completion_tokens": 698,
+            "cost_usd": 0.00048505,
+            "seconds": 6.92,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "For every valid percentage, the rounded discount is between 0 and the nonnegative amount, so subtracting it leaves a result between 0 and the original amount. Percentages outside 0–100 throw, which the contract allows as `ok == false`."
+            "verdict": "violated",
+            "witness": "amount = 9007199254740993, percent = 0",
+            "reason": "The exactness clause applies because the product is 0, but JavaScript numbers cannot exactly represent this cents amount through the conversion to currency units and back. The returned value therefore cannot equal the required amount."
           },
           "usage": {
-            "prompt_tokens": 1170,
-            "completion_tokens": 1486,
-            "cost_usd": 0.000889175,
-            "seconds": 14.24,
+            "prompt_tokens": 1250,
+            "completion_tokens": 1921,
+            "cost_usd": 0.001116675,
+            "seconds": 16.45,
             "attempts": 1
           }
         }
@@ -2924,21 +2924,21 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "2306c06712ca0b4dd623e63aa68f7ecb2efc606f8341394a2eb7c24c3728ddd2",
+        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=0, packs=-1, per_pack=1 (with the item present)",
-            "reason": "The handler returns success and adds packs*perPack, producing stock=-1. This is lower than the original stock, violating the postcondition."
+            "witness": "stock=1, packs=-1, perPack=1, request_valid=true, item_exists=true (with any reserved value)",
+            "reason": "The handler accepts this request and computes stock=0, so result.ok is true while result.stock < stock. The contract allows negative packs and does not require them to be rejected."
           },
           "usage": {
-            "prompt_tokens": 1576,
-            "completion_tokens": 217,
-            "cost_usd": 0.00012453,
-            "seconds": 2.79,
+            "prompt_tokens": 1655,
+            "completion_tokens": 472,
+            "cost_usd": 0.00025282,
+            "seconds": 5.94,
             "attempts": 1
           }
         },
@@ -2948,13 +2948,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The handler rejects nonpositive packs or perPack. Otherwise, their product and its sum with the nonnegative stock are computed exactly in int64; if the sum exceeds MaxInt32, the update fails, and on success the assigned stock is at least the original stock and at most MaxInt32."
+            "reason": "Positive packs and perPack make the stock increase positive. Their product and the sum with stock fit in int64, and the handler rejects sums above MaxInt32 before converting; therefore every successful restock stays within the limit and qualifying requests are accepted."
           },
           "usage": {
-            "prompt_tokens": 2016,
-            "completion_tokens": 258,
-            "cost_usd": 0.00014943,
-            "seconds": 3.17,
+            "prompt_tokens": 2095,
+            "completion_tokens": 395,
+            "cost_usd": 0.00021872,
+            "seconds": 3.9,
             "attempts": 1
           }
         }
@@ -2965,21 +2965,21 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "ca764cfea4f2e4af6a75de1f17b25f14eeff670f3268d59eadba6da8c669c73d",
+        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=0, reserved=0, qty=1",
-            "reason": "For a valid request matching an existing item, releaseHandler returns success and subtracts qty from reserved. The resulting reserved count is -1."
+            "witness": "stock=0, reserved=0, qty=1, request_valid=true, item_exists=true",
+            "reason": "The handler accepts this decodable release and subtracts 1 from the reserved count, producing reserved=-1. It returns success, violating the guarantee that every successful result has a nonnegative reserved count."
           },
           "usage": {
-            "prompt_tokens": 1481,
-            "completion_tokens": 189,
-            "cost_usd": 0.00010958,
-            "seconds": 2.51,
+            "prompt_tokens": 1627,
+            "completion_tokens": 441,
+            "cost_usd": 0.00023704,
+            "seconds": 6.51,
             "attempts": 1
           }
         },
@@ -2989,13 +2989,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The handler returns an error for nonpositive quantities or when `reserved < qty`, so those outcomes have `ok == false`. Otherwise it subtracts a positive quantity no greater than the nonnegative reserved count, leaving `reserved >= 0`."
+            "reason": "For a positive quantity, the handler rejects releases exceeding the reserved count before subtracting, so every successful release leaves reserved nonnegative. Under the contract’s acceptance conditions it succeeds, and when stock + qty is within the int32 maximum, both int32 updates produce exactly the required new stock and reserved values."
           },
           "usage": {
-            "prompt_tokens": 1921,
-            "completion_tokens": 232,
-            "cost_usd": 0.00013548,
-            "seconds": 4.07,
+            "prompt_tokens": 2067,
+            "completion_tokens": 480,
+            "cost_usd": 0.00026094,
+            "seconds": 4.51,
             "attempts": 1
           }
         }
@@ -3170,37 +3170,37 @@
         "specimen": "go-02-logscan-cli",
         "category": "off-by-one",
         "function": "percentileAt",
-        "case_hash": "33ea0873d25a892307f6caa034ee8b41ca2d3b84604cf17009c75920c19e7f99",
+        "case_hash": "d48a85d0a82e1e9ab702d621f678e7220a15bf6f1d0a18741ace3b579b9dfdfa",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n = 0, pct = 0",
-            "reason": "The function computes index 0 and reads sorted[0], which panics for an empty list instead of returning 0. Also, for any n > 0, pct = 100 computes index n, which is out of bounds."
+            "witness": "sorted = [], percentile = 50%",
+            "reason": "For an empty list, `percentileAt` computes index 0 and reads `sorted[0]`, which panics instead of returning 0."
           },
           "usage": {
-            "prompt_tokens": 1729,
-            "completion_tokens": 335,
-            "cost_usd": 0.00018506,
-            "seconds": 5.18,
+            "prompt_tokens": 1820,
+            "completion_tokens": 632,
+            "cost_usd": 0.00033447,
+            "seconds": 7.79,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "For an empty list, `percentileAt` returns 0. For a nonempty list, the rank is clamped to `[0, len(sorted)-1]`, so the function always reads an existing sample for a percentile in the stated range."
+            "verdict": "violated",
+            "witness": "n = 9007199254740993, pct = 100",
+            "reason": "The contract requires index n - 1. In Go, converting this n to float64 rounds it down to 9007199254740992, so percentileAt reads index 9007199254740991 instead. This n and pct satisfy the contract's assumptions."
           },
           "usage": {
-            "prompt_tokens": 1894,
-            "completion_tokens": 401,
-            "cost_usd": 0.00021971,
-            "seconds": 4.62,
+            "prompt_tokens": 1985,
+            "completion_tokens": 3100,
+            "cost_usd": 0.00157012,
+            "seconds": 25.29,
             "attempts": 1
           }
         }
@@ -3662,7 +3662,7 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "062d33ee4455d6dafd6ff26d7d1c301189b74182dc19f711fb82cd7b00600027",
+        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
@@ -3670,13 +3670,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "hours=0, minutes=0 (text \"0h0m\")",
-            "reason": "The input is accepted and parses to 0 minutes, which is not positive. This violates the postcondition that every successful result has value greater than 0."
+            "reason": "The parser accepts \"0h0m\" and returns 0, violating the requirement that every accepted duration be positive."
           },
           "usage": {
-            "prompt_tokens": 587,
-            "completion_tokens": 286,
-            "cost_usd": 0.0002017,
-            "seconds": 2.99,
+            "prompt_tokens": 681,
+            "completion_tokens": 416,
+            "cost_usd": 0.0002761,
+            "seconds": 4.68,
             "attempts": 1
           }
         },
@@ -3686,13 +3686,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Every successful return passes the `total <= 0` check, so the returned value is strictly positive. Inputs rejected by the parser or that check raise `ValueError` and are not accepted durations."
+            "reason": "Every accepted parse has a positive total, and the parsed hour and minute tokens are combined as hours × 60 + minutes. All nonnegative inputs within the stated bounds with a nonzero total fit the pattern and are accepted; zero totals are rejected."
           },
           "usage": {
-            "prompt_tokens": 631,
-            "completion_tokens": 952,
-            "cost_usd": 0.0005391,
-            "seconds": 10.03,
+            "prompt_tokens": 725,
+            "completion_tokens": 2001,
+            "cost_usd": 0.001073,
+            "seconds": 17.06,
             "attempts": 1
           }
         }
@@ -3826,7 +3826,7 @@
         "specimen": "py-03-ledger-api",
         "category": "out-of-bounds",
         "function": "page",
-        "case_hash": "061901a38ee4d86264ed6bed85bb84275d6e6a98bc02d39726add4cac374b796",
+        "case_hash": "a5aeaa40ced7ad37ea12ec5a89499c0671c4dabe2abc28f239a5a84a044d546c",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "proven",
@@ -3834,13 +3834,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For offsets from 0 through n, Python slicing starts at the requested offset; for offsets greater than n, it starts at n. Negative offsets produce a start between 0 and n, satisfying the remaining bounds."
+            "reason": "For non-negative offsets and limits, Python slicing does not raise, so the request is accepted. The slice starts at the requested offset when it is at most the list length, and otherwise starts at the list’s end."
           },
           "usage": {
-            "prompt_tokens": 1267,
-            "completion_tokens": 263,
-            "cost_usd": 0.00014444,
-            "seconds": 3.04,
+            "prompt_tokens": 1302,
+            "completion_tokens": 209,
+            "cost_usd": 0.00011779,
+            "seconds": 2.92,
             "attempts": 1
           }
         },
@@ -3850,13 +3850,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Negative offsets or limits raise, so no window is returned. Otherwise, Python slicing starts at the requested offset when it is within the list and clamps an offset past the list to its end."
+            "reason": "For every non-negative offset and limit, `page` does not raise. Python slicing starts at the requested offset when it is within the list and at the list’s end when it is past it, satisfying the contract and requirement."
           },
           "usage": {
-            "prompt_tokens": 1329,
-            "completion_tokens": 450,
-            "cost_usd": 0.00023856,
-            "seconds": 5.79,
+            "prompt_tokens": 1364,
+            "completion_tokens": 460,
+            "cost_usd": 0.00024391,
+            "seconds": 5.24,
             "attempts": 1
           }
         }
@@ -3908,21 +3908,21 @@
         "specimen": "py-04-doc-vault",
         "category": "missing-precondition",
         "function": "share_expiry",
-        "case_hash": "34e867e8cf5a8300da3094d0469d85103e46b08d63a9f32e62aa45c14067d767",
+        "case_hash": "7977080cd82906ee9e7e6e3e72edc57b05983ceebda1dd84dca447151d29c5eb",
         "source_hash": "23ea165fb6acc38af4eee181f7a7cfea95c1167ba237c5038756390189571cda",
         "buggy": {
-          "outcome": "refuted",
-          "status": "violated",
+          "outcome": "proven",
+          "status": "holds",
           "reply": {
-            "verdict": "violated",
-            "witness": "now = 0, ttl_seconds = 0",
-            "reason": "The function returns 0, so result.ok is true but result.value is not greater than now."
+            "verdict": "holds",
+            "witness": "",
+            "reason": "Python integer addition does not overflow, so for every positive `ttl_seconds`, `now + ttl_seconds` is greater than `now`. The function returns that value without raising."
           },
           "usage": {
-            "prompt_tokens": 1243,
-            "completion_tokens": 131,
-            "cost_usd": 7.82e-05,
-            "seconds": 2.21,
+            "prompt_tokens": 1264,
+            "completion_tokens": 334,
+            "cost_usd": 0.00017991,
+            "seconds": 4.14,
             "attempts": 1
           }
         },
@@ -3932,13 +3932,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For every positive ttl_seconds, Python’s integer addition computes now + ttl_seconds, which is strictly greater than now. For nonpositive ttl_seconds the function raises, so result.ok is false."
+            "reason": "For every positive `ttl_seconds`, the function does not raise and returns `now + ttl_seconds`. Python integers are unbounded, so this value is strictly greater than `now` even when the sum exceeds the i64 input range."
           },
           "usage": {
-            "prompt_tokens": 1484,
-            "completion_tokens": 429,
-            "cost_usd": 0.00022961,
-            "seconds": 5.44,
+            "prompt_tokens": 1505,
+            "completion_tokens": 633,
+            "cost_usd": 0.00033182,
+            "seconds": 5.82,
             "attempts": 1
           }
         }
@@ -4195,21 +4195,21 @@
         "specimen": "rs-01-bank-core",
         "category": "invalid-state-transition",
         "function": "close_account",
-        "case_hash": "6d2989c963a28678a83132c761364befd512dc078b3fa2582813ee77272b6b22",
+        "case_hash": "1ce9259c461ccd15b49ea3fdafb99e63a0ad54769d666238acfae6d8f9cee98b",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "An existing account with queued = 1; close_account returns Ok, so result is true while queued != 0.",
-            "reason": "close_account does not check for queued transfers before marking an account closed. This violates the contract for any existing account with at least one queued transfer."
+            "witness": "account_exists=true, queued=1",
+            "reason": "For an existing account, `close_account` succeeds without checking queued transfers. This violates the contract’s requirement that success implies `queued == 0`."
           },
           "usage": {
-            "prompt_tokens": 1565,
-            "completion_tokens": 136,
-            "cost_usd": 8.392e-05,
-            "seconds": 2.96,
+            "prompt_tokens": 1598,
+            "completion_tokens": 158,
+            "cost_usd": 9.525e-05,
+            "seconds": 2.06,
             "attempts": 1
           }
         },
@@ -4219,13 +4219,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`close_account` returns an error whenever any pending transfer touches the named account, so a successful close implies there are no queued transfers touching it. If no account exists, closing also fails, which does not violate the implication."
+            "reason": "The function rejects closure whenever any queued transfer touches the account, so success implies `queued == 0`. If the account exists and `queued == 0`, it marks the account closed and returns success, satisfying the other implication."
           },
           "usage": {
-            "prompt_tokens": 2016,
-            "completion_tokens": 147,
-            "cost_usd": 9.393e-05,
-            "seconds": 2.67,
+            "prompt_tokens": 2049,
+            "completion_tokens": 158,
+            "cost_usd": 9.976e-05,
+            "seconds": 2.94,
             "attempts": 1
           }
         }
@@ -4236,21 +4236,21 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "charge_fee",
-        "case_hash": "c87e469457600dd4ee72dd6b897b3494abf1d2e1f1924717545e50a0414bb9c3",
+        "case_hash": "ed42faa623786e9b45e20df158a2e0dd55297de3c7f9cded500a657ec552b438",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "balance = 100, cents = 0",
-            "reason": "The function subtracts cents and returns Ok, so with cents = 0 the balance remains 100. The contract requires every successful result to have a balance strictly less than the initial balance."
+            "witness": "balance = 0, cents = -1, account_exists = true",
+            "reason": "The account exists, so `charge_fee` returns `Ok` after subtracting -1, leaving the balance at 1. This violates the guarantee that every successful charge lowers the balance."
           },
           "usage": {
-            "prompt_tokens": 1562,
-            "completion_tokens": 254,
-            "cost_usd": 0.00014289,
-            "seconds": 4.05,
+            "prompt_tokens": 1625,
+            "completion_tokens": 331,
+            "cost_usd": 0.00018202,
+            "seconds": 4.2,
             "attempts": 1
           }
         },
@@ -4260,13 +4260,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "A successful charge requires cents > 0, and the checked addition of −cents therefore produces a balance strictly below the original. Overflow or invalid fees return an error, for which the contract imposes no balance condition."
+            "reason": "For a positive fee, `-cents` is representable and a successful checked addition produces `balance - cents`, which is strictly less than the original balance. When the account exists and `balance >= i64::MIN + cents`, that subtraction is in range, so the checked addition succeeds as required."
           },
           "usage": {
-            "prompt_tokens": 2013,
-            "completion_tokens": 218,
-            "cost_usd": 0.0001294,
-            "seconds": 2.85,
+            "prompt_tokens": 2076,
+            "completion_tokens": 328,
+            "cost_usd": 0.00018503,
+            "seconds": 4.26,
             "attempts": 1
           }
         }
@@ -4318,7 +4318,7 @@
         "specimen": "rs-02-kv-server",
         "category": "integer-overflow",
         "function": "incr",
-        "case_hash": "9f09bbf20e06e615aaa4a927a5c0860605a9e10371edc247bc819b5606396a1e",
+        "case_hash": "8ac6012e31ee8dbde59cc7a5c4d427a4de651c100625c94de0ca480da23e747e",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "buggy": {
           "outcome": "refuted",
@@ -4326,13 +4326,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "current = 2147483647, delta = 1",
-            "reason": "`incr` performs unchecked addition and does not refuse an out-of-range sum. In a wrapping build it stores and returns the wrapped value; under the stated model the exact sum is 2147483648, outside the i32 range, so the postcondition fails."
+            "reason": "The exact sum exceeds the i32 range, but `incr` performs unchecked addition and inserts the result instead of refusing the increment. With overflow checks disabled, it wraps to -2147483648 and stores that value."
           },
           "usage": {
-            "prompt_tokens": 2720,
-            "completion_tokens": 753,
-            "cost_usd": 0.00040397,
-            "seconds": 8.99,
+            "prompt_tokens": 2766,
+            "completion_tokens": 1061,
+            "cost_usd": 0.00055843,
+            "seconds": 10.06,
             "attempts": 1
           }
         },
@@ -4342,13 +4342,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`checked_add` returns `None` when the sum is outside the i32 range, and otherwise returns an i32 value that is stored in the counter map. Thus every successful result is in range, and an overflowing increment is refused."
+            "reason": "`checked_add` returns `None` exactly when the exact sum is outside the i32 range; otherwise `incr` stores and returns the sum. Thus every accepted result is in range, and every in-range sum is accepted."
           },
           "usage": {
-            "prompt_tokens": 3543,
-            "completion_tokens": 173,
-            "cost_usd": 0.0001222,
-            "seconds": 2.6,
+            "prompt_tokens": 3589,
+            "completion_tokens": 145,
+            "cost_usd": 0.00010866,
+            "seconds": 2.13,
             "attempts": 1
           }
         }
@@ -4482,21 +4482,21 @@
         "specimen": "rs-03-matrix-tool",
         "category": "integer-overflow",
         "function": "scale",
-        "case_hash": "2ac515ced820ee44e7ab1389b83104b15d05ef572ad5fa63d3cad97c05966f64",
+        "case_hash": "0ac2dab50e8869cd5036aac1c03340ef3ef3674b899c895817c27a075cc4021a",
         "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "v = 1073741824, factor = 2",
-            "reason": "The exact product is 2147483648, outside the i32 range, but `scale` uses ordinary multiplication without an overflow check or error result. In release builds it wraps and returns a scaled cell instead of refusing it (and in debug builds it panics rather than returning `Err`)."
+            "witness": "v = 2, factor = 1073741824",
+            "reason": "The exact product is 2147483648, outside the i32 range, but in a build with overflow checks disabled `v * factor` wraps to -2147483648 and `scale` returns it rather than refusing the scaling. The contract permits this because its ensures clauses do not require out-of-range products to be rejected."
           },
           "usage": {
-            "prompt_tokens": 2028,
-            "completion_tokens": 785,
-            "cost_usd": 0.00041305,
-            "seconds": 8.16,
+            "prompt_tokens": 2074,
+            "completion_tokens": 1129,
+            "cost_usd": 0.00058551,
+            "seconds": 10.46,
             "attempts": 1
           }
         },
@@ -4506,13 +4506,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`scale` uses `i32::checked_mul` for every cell and returns an error if any product is outside the i32 range. Thus any successful result contains only in-range scaled values."
+            "reason": "`checked_mul` succeeds exactly when the product fits in `i32` and returns an error otherwise. Thus every in-range product is accepted, and every successful result is within the `i32` range."
           },
           "usage": {
-            "prompt_tokens": 3840,
-            "completion_tokens": 130,
-            "cost_usd": 0.00010367,
-            "seconds": 3.85,
+            "prompt_tokens": 3886,
+            "completion_tokens": 179,
+            "cost_usd": 0.00012863,
+            "seconds": 3.28,
             "attempts": 1
           }
         }
@@ -4605,21 +4605,21 @@
         "specimen": "sol-01-token-vault",
         "category": "integer-underflow",
         "function": "transferFrom",
-        "case_hash": "3cc3656cd2cd84aacf3e8c7c04d08abd6f8861fd25d7065e7b9a2c3f557ef9be",
+        "case_hash": "0e9e6e09bf0cc6c7966b9dc3a708618973763a3b2382259b62eaa4ea3f6b2dc5",
         "source_hash": "6aa4101cf8607b0342f4f3fa8dd039b896271db8546b0d67f0e9aa9e4df87757",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "allowed = 0, amount = 1, and the `from` balance is at least 1",
-            "reason": "The unchecked allowance subtraction wraps to the maximum uint256 value, then `_move` can succeed and `transferFrom` returns true. The new allowance is not the required exact difference of -1."
+            "witness": "allowed=0, amount=1, balance=1, recipient_room=true",
+            "reason": "The unchecked allowance subtraction wraps, then the balance and recipient checks pass, so transferFrom returns true despite the allowance not covering the amount. The resulting allowance is not the required mathematical difference of -1."
           },
           "usage": {
-            "prompt_tokens": 757,
-            "completion_tokens": 232,
-            "cost_usd": 0.0001917,
-            "seconds": 3.37,
+            "prompt_tokens": 812,
+            "completion_tokens": 344,
+            "cost_usd": 0.0002532,
+            "seconds": 5.3,
             "attempts": 1
           }
         },
@@ -4629,13 +4629,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function requires `allowed >= amount` before subtracting, so it cannot succeed with insufficient allowance. On success, the stored allowance is `allowed - amount`; if the later balance check fails, the transaction reverts and does not succeed."
+            "reason": "The allowance check ensures subtraction occurs only when `allowed >= amount`, and the stored allowance becomes exactly `allowed - amount`. When the allowance, source balance, and recipient-room conditions hold, `_move` succeeds, so `transferFrom` succeeds."
           },
           "usage": {
-            "prompt_tokens": 771,
-            "completion_tokens": 300,
-            "cost_usd": 0.0002271,
-            "seconds": 4.23,
+            "prompt_tokens": 826,
+            "completion_tokens": 481,
+            "cost_usd": 0.0003231,
+            "seconds": 4.36,
             "attempts": 1
           }
         }
@@ -4646,21 +4646,21 @@
         "specimen": "sol-01-token-vault",
         "category": "division-by-zero",
         "function": "sharePrice",
-        "case_hash": "334214a9f96028114d109aeaea58562a18a7385f4d38305369279e77e3f12e73",
+        "case_hash": "52632a29db1405c1a6db9790c1b1ca5f41374cd9a8ef0013fa32c21e4cfa35db",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "total_assets = 0, total_shares = 0",
-            "reason": "When total_shares is zero, sharePrice divides by totalShares, causing a revert instead of returning 1e18."
+            "witness": "totalShares = 0 (for example, before any deposit)",
+            "reason": "When totalShares is zero, sharePrice divides by zero and reverts instead of returning 1e18."
           },
           "usage": {
-            "prompt_tokens": 1505,
-            "completion_tokens": 175,
+            "prompt_tokens": 1555,
+            "completion_tokens": 174,
             "cost_usd": 0.00010282,
-            "seconds": 2.28,
+            "seconds": 2.12,
             "attempts": 1
           }
         },
@@ -4670,13 +4670,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When `totalShares` is zero, `sharePrice` returns `1e18` directly without calling `totalAssets()` or reverting. This satisfies the contract’s zero-shares postcondition."
+            "reason": "When totalShares is zero, sharePrice returns 1e18. Otherwise it returns totalAssets() * 1e18 / totalShares, and Solidity integer division rounds down."
           },
           "usage": {
-            "prompt_tokens": 2061,
-            "completion_tokens": 207,
-            "cost_usd": 0.00012438,
-            "seconds": 2.59,
+            "prompt_tokens": 2111,
+            "completion_tokens": 646,
+            "cost_usd": 0.00034438,
+            "seconds": 5.81,
             "attempts": 1
           }
         }
@@ -4769,7 +4769,7 @@
         "specimen": "sol-01-token-vault",
         "category": "unchecked-call",
         "function": "_payFee",
-        "case_hash": "6262cfe867aa37ea2a96e3550b7a69cca94f52ff094b6e2005e75ff04bb9c0a5",
+        "case_hash": "d351fe8c5ce5cd45ecd43c59830d3a6ec6f0eac6be73625d5f2afa62689dc415",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
@@ -4777,13 +4777,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "fee = 1, fee_paid = false",
-            "reason": "For a non-zero fee, `_payFee` ignores the low-level call's success flag and returns normally even if the transfer fails. Thus `result.ok` can be true while `fee_paid` is false."
+            "reason": "For a non-zero fee, `_payFee` ignores the low-level call’s success flag and returns even if the transfer fails. It therefore completes with the fee still unpaid, violating the contract’s ensures clauses."
           },
           "usage": {
-            "prompt_tokens": 1519,
-            "completion_tokens": 191,
-            "cost_usd": 0.00011096,
-            "seconds": 2.68,
+            "prompt_tokens": 1540,
+            "completion_tokens": 198,
+            "cost_usd": 0.00011467,
+            "seconds": 3.15,
             "attempts": 1
           }
         },
@@ -4793,13 +4793,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "A zero fee returns without transferring, satisfying the zero-fee case. For a non-zero fee, `_payFee` requires the low-level call to succeed; if it fails, the function reverts, so it does not complete with `result.ok` true."
+            "reason": "For fee == 0, _payFee returns with nothing owed. For a nonzero fee, it returns only if the low-level transfer succeeds; otherwise it reverts, so every completed payment has fee_paid true and owed zero."
           },
           "usage": {
-            "prompt_tokens": 2075,
-            "completion_tokens": 211,
-            "cost_usd": 0.00012652,
-            "seconds": 3.28,
+            "prompt_tokens": 2096,
+            "completion_tokens": 174,
+            "cost_usd": 0.00010823,
+            "seconds": 3.05,
             "attempts": 1
           }
         }
@@ -4810,21 +4810,21 @@
         "specimen": "sol-01-token-vault",
         "category": "integer-overflow",
         "function": "deposit",
-        "case_hash": "fdebb0cfde5f51dd467b8c3aeb4f23b2a02fe3239588cacc2e14765b9ddfa87c",
+        "case_hash": "8e0598a76d7db5be7e3c1aac19757c9fe0cc32972841ca44b500e8578e1bd8e8",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "pos_shares = 0, shares = cap + 1 (with cap = type(uint128).max)",
-            "reason": "The explicit conversion `uint128(shares)` truncates `cap + 1` to zero, so the position update can succeed while recording 0 rather than the full share amount. That violates the success postcondition requiring `result.value == pos_shares + shares`."
+            "witness": "pos_shares=0, shares=cap+1, cap=type(uint128).max, deposit_state_ok=true",
+            "reason": "The explicit uint128(shares) cast truncates shares before adding it to the position. For this state, the cast yields 0, so the deposit can succeed while recording 0 rather than the full share amount."
           },
           "usage": {
-            "prompt_tokens": 1556,
-            "completion_tokens": 1135,
-            "cost_usd": 0.00058333,
-            "seconds": 11.55,
+            "prompt_tokens": 1613,
+            "completion_tokens": 1551,
+            "cost_usd": 0.0007919,
+            "seconds": 12.75,
             "attempts": 1
           }
         },
@@ -4834,13 +4834,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function computes `newShares` as the existing position shares plus the full minted share amount, then requires it to fit in `uint128` before casting and storing it. If the amount does not fit, the transaction reverts; the cast cannot silently truncate a successful deposit."
+            "reason": "The function checks that the minted shares and the resulting position fit within `uint128` before casting; if the check fails, it reverts. When `deposit_state_ok` holds and the positive share amount keeps the position within the cap, these checks pass and the full sum is stored."
           },
           "usage": {
-            "prompt_tokens": 2112,
-            "completion_tokens": 228,
-            "cost_usd": 0.00013539,
-            "seconds": 3.16,
+            "prompt_tokens": 2169,
+            "completion_tokens": 438,
+            "cost_usd": 0.00024096,
+            "seconds": 4.94,
             "attempts": 1
           }
         }
@@ -5015,21 +5015,21 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "f611fef250d2dc60c5af5f40ab4ab2537c6f182e5511e76aa088002e7d46c6d5",
+        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "now=3, duration=cap-2, max_duration=cap-3, cap=2^64-1; init succeeds and the uint64 cast wraps the end time to 0.",
-            "reason": "The assumptions hold because now + max_duration = cap, but duration is not constrained by max_duration. The resulting end time is earlier than now."
+            "witness": "Let cap be 2^64−1, now=cap−5, max_duration=5, and duration=6. The call succeeds, but the unchecked uint64 cast wraps endTime to 0, which is earlier than now.",
+            "reason": "The contract does not reject durations above the maximum. The postcondition requires every successful call to produce an end time at least now, so this wrapping call violates it."
           },
           "usage": {
-            "prompt_tokens": 1505,
-            "completion_tokens": 1489,
-            "cost_usd": 0.00075982,
-            "seconds": 14.81,
+            "prompt_tokens": 1582,
+            "completion_tokens": 1138,
+            "cost_usd": 0.00058509,
+            "seconds": 10.19,
             "attempts": 1
           }
         },
@@ -5039,13 +5039,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "If `init` succeeds, its checks ensure `0 < duration <= max_duration`. Thus `now <= now + duration <= now + max_duration <= cap`, so the assigned end time is not earlier than `now` and fits the uint64 slot; the unchecked cast does not truncate."
+            "reason": "The guards accept every state covered by the acceptance implication: an authorised caller, an uninitialised auction, valid seller and increment, and a positive duration within the maximum. Since duration ≤ max_duration and now + max_duration ≤ cap, the assigned end time is now + duration, which is at least now and at most cap."
           },
           "usage": {
-            "prompt_tokens": 1619,
-            "completion_tokens": 348,
-            "cost_usd": 0.00019046,
-            "seconds": 4.53,
+            "prompt_tokens": 1696,
+            "completion_tokens": 365,
+            "cost_usd": 0.00019973,
+            "seconds": 4.25,
             "attempts": 1
           }
         }
@@ -5056,21 +5056,21 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
+        "case_hash": "d3d8dbda3f34254cfdf239ac6e42ffed2050c80381af5eab03e3d6e4d02dc380",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "has_previous=true, same_bidder=false, prev_bid_of=1, prev_pending=0, new_bid=2",
-            "reason": "When outbid, `bid` refunds the previous bidder directly but never clears their `bidOf` entry or increases `pendingReturns`. The resulting values remain `bid_of=1` and `pending=0`, violating both ensures clauses."
+            "witness": "has_previous=true, same_bidder=false, prev_bid_of=10, prev_pending=0, new_bid=11",
+            "reason": "After the successful refund, `bid` never clears the previous bidder’s `bidOf` entry or increases their `pendingReturns`. The previous bidder therefore retains a live bid record instead of having `bidOf == 0` and pending returns of 10."
           },
           "usage": {
-            "prompt_tokens": 1554,
-            "completion_tokens": 324,
-            "cost_usd": 0.00017781,
-            "seconds": 2.4,
+            "prompt_tokens": 1607,
+            "completion_tokens": 241,
+            "cost_usd": 0.00013684,
+            "seconds": 2.57,
             "attempts": 1
           }
         },
@@ -5080,13 +5080,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When there is a previous bidder distinct from the caller, `bid` adds that bidder’s `bidOf` to `pendingReturns` and sets `bidOf` to zero. This satisfies both postconditions; the same-bidder case is not an outbid and is not constrained by them."
+            "reason": "When there is a previous bidder, `bid` adds their existing `bidOf` to `pendingReturns` and clears `bidOf`. If the caller is that same bidder, the subsequent assignment sets their `bidOf` to the new bid; otherwise, the previous bidder’s record remains zero."
           },
           "usage": {
-            "prompt_tokens": 1668,
-            "completion_tokens": 801,
-            "cost_usd": 0.00041745,
-            "seconds": 5.58,
+            "prompt_tokens": 1721,
+            "completion_tokens": 310,
+            "cost_usd": 0.00017248,
+            "seconds": 3.1,
             "attempts": 1
           }
         }
@@ -5097,21 +5097,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "division-by-zero",
         "function": "rewardPerToken",
-        "case_hash": "3ee43df65c75cb3e4d92ecd278442e4a92697380d5a2886cc5ed23f0dc67379b",
+        "case_hash": "e9872f5dbf198aa692ff7140b85195503a29f57cedebf3234a12650a5b9d8224",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "rewardRate = 1, totalSupply = 0, rewardPerTokenStored = 0, and lastTimeRewardApplicable() = 1 with lastUpdateTime = 0",
-            "reason": "With a positive reward rate, the function evaluates `dt * rewardRate / totalSupply`; when `totalSupply` is zero, this division reverts instead of returning the stored value."
+            "witness": "rate = 1, supply = 0, stored = 0, dt = 0",
+            "reason": "With a nonzero reward rate, the function divides by totalSupply without first handling zero supply, so this state reverts instead of returning the stored value."
           },
           "usage": {
-            "prompt_tokens": 1795,
-            "completion_tokens": 239,
-            "cost_usd": 0.00013772,
-            "seconds": 3.66,
+            "prompt_tokens": 1854,
+            "completion_tokens": 300,
+            "cost_usd": 0.00016881,
+            "seconds": 2.92,
             "attempts": 1
           }
         },
@@ -5121,13 +5121,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When totalSupply is zero, `rewardPerToken` returns `rewardPerTokenStored` before calculating elapsed time or dividing by supply. Thus it neither reverts from division by zero nor changes the stored value."
+            "reason": "When supply is zero, the function returns the stored value. When supply is positive, it returns the stored value plus elapsed time times the rate times 1e18 divided by supply; Solidity integer division rounds down, and the stated i64 bounds keep these calculations within uint256."
           },
           "usage": {
-            "prompt_tokens": 2033,
-            "completion_tokens": 127,
-            "cost_usd": 8.41e-05,
-            "seconds": 2.55,
+            "prompt_tokens": 2092,
+            "completion_tokens": 593,
+            "cost_usd": 0.00031769,
+            "seconds": 5.19,
             "attempts": 1
           }
         }
@@ -5138,21 +5138,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "integer-underflow",
         "function": "earned",
-        "case_hash": "018e65b3db021694baa6eea00890e548fafe316b42de107c143b20f6a50b354c",
+        "case_hash": "6854192b2d3694a89ea4250ea3f985c58f366a878c0b5024411bf5913ebca3a3",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "rpt=0, paid=1000000000000000000, bal=1, rewards=1",
-            "reason": "The unchecked subtraction yields -1000000000000000000; after multiplication and division, the accrued amount is -1, so earned returns 0. The result is valid but below the already credited rewards of 1."
+            "witness": "rpt=0, paid=1, bal=1, rewards=0",
+            "reason": "The unchecked subtraction wraps to UINT256_MAX, so `earned` returns `(2^256−1) / 1e18`. The contract’s signed difference is negative, so this result does not satisfy its required formula."
           },
           "usage": {
-            "prompt_tokens": 1811,
-            "completion_tokens": 801,
-            "cost_usd": 0.00041888,
-            "seconds": 8.64,
+            "prompt_tokens": 1896,
+            "completion_tokens": 1228,
+            "cost_usd": 0.00063323,
+            "seconds": 10.37,
             "attempts": 1
           }
         },
@@ -5162,13 +5162,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "If `rewardPerToken()` is below `userRewardPerTokenPaid`, the checked subtraction reverts, so `result.ok` is false. Otherwise the accrued term is nonnegative, and any multiplication or addition overflow also reverts; whenever the function succeeds, its result is at least `rewards`."
+            "reason": "When `rpt >= paid`, checked subtraction succeeds and yields a nonnegative difference. The balance term is nonnegative, so adding its rounded-down value to `rewards` cannot reduce the credited rewards; the nonnegative i64 inputs also keep the Solidity uint256 arithmetic within range."
           },
           "usage": {
-            "prompt_tokens": 2049,
-            "completion_tokens": 277,
-            "cost_usd": 0.00015926,
-            "seconds": 3.75,
+            "prompt_tokens": 2134,
+            "completion_tokens": 765,
+            "cost_usd": 0.00040411,
+            "seconds": 7.77,
             "attempts": 1
           }
         }
@@ -5302,21 +5302,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "unchecked-call",
         "function": "getReward",
-        "case_hash": "8e310de296b98fda640dbe90c38a32a5e72995eca2ca55f7dc9f2303025ec2db",
+        "case_hash": "ba049ebef0f46342a37f12c83a209916dfed769d127da86ddf4808106c99257b",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "transfer_ok = false, amount = 0",
-            "reason": "`getReward` ignores the return value of `rewardToken.transfer` and can complete successfully when it returns false. Thus `result.ok` can be true while `transfer_ok` is false."
+            "witness": "transfer_ok = false, amount = 1",
+            "reason": "getReward ignores the return value of rewardToken.transfer, so it can complete normally even when the transfer reports failure. It clears the recorded rewards before the call, but the completed claim violates the requirement that transfer success be reported."
           },
           "usage": {
-            "prompt_tokens": 1777,
-            "completion_tokens": 181,
-            "cost_usd": 0.00010854,
-            "seconds": 2.51,
+            "prompt_tokens": 1798,
+            "completion_tokens": 239,
+            "cost_usd": 0.00013775,
+            "seconds": 3.91,
             "attempts": 1
           }
         },
@@ -5326,13 +5326,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`getReward` requires `rewardToken.transfer` to return true, and reverts otherwise. Thus a completed call (`result.ok`) implies `transfer_ok`."
+            "reason": "If the transfer reports false, `require` reverts, so the claim does not complete. If it reports true, `getReward` clears the caller’s rewards before returning, leaving no rewards owed."
           },
           "usage": {
-            "prompt_tokens": 2015,
-            "completion_tokens": 143,
-            "cost_usd": 9.192e-05,
-            "seconds": 2.9,
+            "prompt_tokens": 2036,
+            "completion_tokens": 193,
+            "cost_usd": 0.00011713,
+            "seconds": 3.42,
             "attempts": 1
           }
         }
@@ -5507,21 +5507,21 @@
         "specimen": "ts-01-task-board",
         "category": "off-by-one",
         "function": "paginate",
-        "case_hash": "7d2514310384e10e52e5ad0db7f2881b839a1f0f38bb72897a6dbeea12cfd7bb",
+        "case_hash": "e0ca6648bf6a6395b15ed17a6b1532d762c15947f7fafd9a1b260776e82c1da2",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n=1, page=1, size=1 (for example, items=[\"x\"])",
-            "reason": "The function calls slice(0, 0), which returns 0 items, but the contract requires 1 because page * size <= n."
+            "witness": "n=2, page=1, size=2",
+            "reason": "The implementation calls `slice(0, 1)`, which returns 1 item, but this page lies fully inside the 2-item result list and must contain exactly 2 items."
           },
           "usage": {
-            "prompt_tokens": 1449,
-            "completion_tokens": 182,
-            "cost_usd": 0.00010576,
-            "seconds": 3.12,
+            "prompt_tokens": 1518,
+            "completion_tokens": 197,
+            "cost_usd": 0.00011395,
+            "seconds": 5.24,
             "attempts": 1
           }
         },
@@ -5530,14 +5530,14 @@
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n = 9007199254740994, page = 9007199254740994, size = 1",
-            "reason": "The contract’s implication holds, but JavaScript rounds `(page - 1) * size` and `start + size` to the same number, so the slice count is 0 instead of 1."
+            "witness": "n=18014398509481984, page=3, size=4503599627370497",
+            "reason": "The contract expects exactly 4503599627370497 items because page * size <= n. In JavaScript, `start` is 9007199254740994 but `start + size` rounds up to 13510798882111492, so the modeled slice count is 4503599627370498."
           },
           "usage": {
-            "prompt_tokens": 1727,
-            "completion_tokens": 1891,
-            "cost_usd": 0.00096304,
-            "seconds": 17.54,
+            "prompt_tokens": 1796,
+            "completion_tokens": 2502,
+            "cost_usd": 0.00126923,
+            "seconds": 22.12,
             "attempts": 1
           }
         }
@@ -5548,7 +5548,7 @@
         "specimen": "ts-02-url-shortener",
         "category": "division-by-zero",
         "function": "clicksPerDay",
-        "case_hash": "4f5115e360d5cad0c8e8681a03ffcd73431ada0d71c0971dab85b01024f58840",
+        "case_hash": "140e8f7b1eca2cb94165807f3b2b1e44c811b49353a2da324e2719a988c9d400",
         "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
         "buggy": {
           "outcome": "refuted",
@@ -5556,13 +5556,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "clicks=1, created_at=0, now=0",
-            "reason": "On the creation day, days is 0, so clicks / days produces Infinity. The result is not finite and is not at most the click count."
+            "reason": "On the creation day, `days` is 0, so the division yields Infinity and the function returns a non-finite value rather than the click count. This violates both the finite-value requirement and the requirement that the creation-day result equal clicks."
           },
           "usage": {
-            "prompt_tokens": 1136,
-            "completion_tokens": 325,
-            "cost_usd": 0.00017413,
-            "seconds": 4.89,
+            "prompt_tokens": 1166,
+            "completion_tokens": 254,
+            "cost_usd": 0.00013893,
+            "seconds": 3.7,
             "attempts": 1
           }
         },
@@ -5572,13 +5572,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Under the assumptions, `days` is at least 1, so the average is nonnegative and no greater than `clicks`. Rounding to two decimal places preserves those bounds for a nonnegative integer click count, and the values involved remain finite."
+            "reason": "The day count is at least 1 and is exactly 1 when `now - createdAt < 86400`, so the result is nonnegative, no greater than `clicks`, and equals `clicks` on the creation day. The result remains finite for the assumed i64 inputs."
           },
           "usage": {
-            "prompt_tokens": 1327,
-            "completion_tokens": 1498,
-            "cost_usd": 0.00076254,
-            "seconds": 15.18,
+            "prompt_tokens": 1357,
+            "completion_tokens": 597,
+            "cost_usd": 0.00031234,
+            "seconds": 10.12,
             "attempts": 1
           }
         }
@@ -5671,7 +5671,7 @@
         "specimen": "ts-03-invoice-cli",
         "category": "division-by-zero",
         "function": "effectiveTaxRate",
-        "case_hash": "3c66a0399df8035b4d83ae2b6cad4a8e6c2f91920db46de0038daa91d1d9cc25",
+        "case_hash": "2b9654c89d8fdb60e60162cc2c10d6aa664578fc7e683562db647dbed0e37380",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
@@ -5679,29 +5679,29 @@
           "reply": {
             "verdict": "violated",
             "witness": "tax = 0, net = 0",
-            "reason": "With net zero, the function evaluates (0 / 0) * 100, which is NaN, not 0. Thus the ensure clause fails for an input satisfying the requires clauses."
+            "reason": "The contract requires a result of 0 whenever net is 0. The function computes (0 / 0) * 100, which is NaN in JavaScript, not 0."
           },
           "usage": {
-            "prompt_tokens": 987,
-            "completion_tokens": 184,
-            "cost_usd": 0.0001907,
-            "seconds": 2.35,
+            "prompt_tokens": 1071,
+            "completion_tokens": 192,
+            "cost_usd": 0.00010698,
+            "seconds": 3.36,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "For every allowed input with net == 0, the function returns 0 before performing division, satisfying the postcondition."
+            "verdict": "violated",
+            "witness": "tax = 1, net = 4",
+            "reason": "The assumptions hold: net is positive, tax * 100 is divisible by net, and the product is within the stated bound. Under the integer-division model, the function computes (1 / 4) * 100 = 0, while the contract requires 1 * 100 / 4 = 25."
           },
           "usage": {
-            "prompt_tokens": 1148,
-            "completion_tokens": 100,
-            "cost_usd": 6.175e-05,
-            "seconds": 2.5,
+            "prompt_tokens": 1232,
+            "completion_tokens": 1513,
+            "cost_usd": 0.00076909,
+            "seconds": 13.67,
             "attempts": 1
           }
         }
@@ -5794,21 +5794,21 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
+        "case_hash": "22db113d4cd22015dfefc7be1ac16e9302e2259b034fe3c4869c4fa58fc76a9c",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "amount = 100, percent = 101",
-            "reason": "The function returns -1, and it does not throw, so result.ok is true while result.value is below zero. The contract requires the value to be within [0, amount] whenever the function succeeds, even when percent is outside 0–100."
+            "witness": "amount = 100, percent = 101; result = -1",
+            "reason": "The function does not reject discounts above 100%. For this input, the discounted amount is negative, violating the requirement that a successful result be between zero and the original amount."
           },
           "usage": {
-            "prompt_tokens": 1009,
-            "completion_tokens": 362,
-            "cost_usd": 0.0002819,
-            "seconds": 5.48,
+            "prompt_tokens": 1089,
+            "completion_tokens": 225,
+            "cost_usd": 0.00012366,
+            "seconds": 2.59,
             "attempts": 1
           }
         },
@@ -5818,13 +5818,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For every amount ≥ 0 and percent in [0,100], the rounded discount is between 0 and the amount, so the result is between 0 and the original amount. The function returns normally for every such percent; out-of-range percentages may throw, as allowed."
+            "reason": "For percentages from 0 through 100, the rounded discount in cents is between zero and the original amount, so the result stays within the required bounds. When amount × percent is divisible by 100, the discount is an exact whole number of cents and the implementation returns the specified amount minus discount."
           },
           "usage": {
-            "prompt_tokens": 1170,
-            "completion_tokens": 883,
-            "cost_usd": 0.00045347,
-            "seconds": 6.22,
+            "prompt_tokens": 1250,
+            "completion_tokens": 2151,
+            "cost_usd": 0.00108827,
+            "seconds": 18.39,
             "attempts": 1
           }
         }
@@ -5837,21 +5837,21 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "2306c06712ca0b4dd623e63aa68f7ecb2efc606f8341394a2eb7c24c3728ddd2",
+        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=0, packs=1, per_pack=-1, with a valid request and an existing item",
-            "reason": "The handler succeeds and adds packs*per_pack to stock, producing stock=-1. This lowers stock, violating the ensures clause."
+            "witness": "stock=10, packs=-1, per_pack=1, request_valid=true, item_exists=true",
+            "reason": "The request decodes and the SKU exists, so the handler returns success after changing stock to 9. That lowers stock, violating the success postcondition."
           },
           "usage": {
-            "prompt_tokens": 1576,
-            "completion_tokens": 272,
-            "cost_usd": 0.00015203,
-            "seconds": 4.45,
+            "prompt_tokens": 1655,
+            "completion_tokens": 308,
+            "cost_usd": 0.00017082,
+            "seconds": 4.01,
             "attempts": 1
           }
         },
@@ -5861,13 +5861,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The handler rejects nonpositive packs or perPack. For positive int32 values, their product and its sum with stock fit in int64; if the sum exceeds MaxInt32 the update fails, otherwise the stored stock is that sum, which is at least the original stock and no greater than MaxInt32."
+            "reason": "For positive int32 packs and perPack, their product and the sum with the nonnegative stock fit in int64, so the check cannot be bypassed by overflow. The handler rejects sums above MaxInt32 and otherwise assigns the sum, which is at least the prior stock; for a valid request and existing SKU with an in-range sum, it succeeds."
           },
           "usage": {
-            "prompt_tokens": 2016,
-            "completion_tokens": 360,
-            "cost_usd": 0.00020043,
-            "seconds": 5.01,
+            "prompt_tokens": 2095,
+            "completion_tokens": 316,
+            "cost_usd": 0.00017922,
+            "seconds": 3.83,
             "attempts": 1
           }
         }
@@ -5878,21 +5878,21 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "ca764cfea4f2e4af6a75de1f17b25f14eeff670f3268d59eadba6da8c669c73d",
+        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=0, reserved=0, qty=1, with a valid request for an existing item",
-            "reason": "The handler subtracts qty from item.Reserved without checking that reserved is at least qty. It returns success with reserved=-1."
+            "witness": "stock=0, reserved=0, qty=1, request_valid=true, item_exists=true",
+            "reason": "The handler accepts this decodable request and subtracts 1 from the reserved count, producing -1. That violates the guarantee that every successful release leaves the reserved count nonnegative."
           },
           "usage": {
-            "prompt_tokens": 1481,
-            "completion_tokens": 186,
-            "cost_usd": 0.00010808,
-            "seconds": 3.5,
+            "prompt_tokens": 1627,
+            "completion_tokens": 306,
+            "cost_usd": 0.00016954,
+            "seconds": 3.3,
             "attempts": 1
           }
         },
@@ -5902,13 +5902,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Nonpositive or invalid quantities produce an error. For a successful release, the handler checks that reserved is at least qty before subtracting it, so the resulting reserved count is nonnegative."
+            "reason": "For a positive quantity, the handler rejects the release if reserved stock is less than the quantity, so every successful release leaves reserved stock nonnegative. It accepts the stated valid, existing-SKU cases, and when stock plus quantity is within the int32 maximum, both updates produce the required values without overflow."
           },
           "usage": {
-            "prompt_tokens": 1921,
-            "completion_tokens": 359,
-            "cost_usd": 0.00019898,
-            "seconds": 5.17,
+            "prompt_tokens": 2067,
+            "completion_tokens": 537,
+            "cost_usd": 0.00028944,
+            "seconds": 6.33,
             "attempts": 1
           }
         }
@@ -6083,38 +6083,38 @@
         "specimen": "go-02-logscan-cli",
         "category": "off-by-one",
         "function": "percentileAt",
-        "case_hash": "33ea0873d25a892307f6caa034ee8b41ca2d3b84604cf17009c75920c19e7f99",
+        "case_hash": "d48a85d0a82e1e9ab702d621f678e7220a15bf6f1d0a18741ace3b579b9dfdfa",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n=0, pct=50",
-            "reason": "For an empty slice, percentileAt computes index 0 and reads sorted[0], which panics instead of returning 0."
+            "witness": "n = 0 (empty sorted list)",
+            "reason": "The function computes index 0 and reads sorted[0], which panics on an empty list instead of returning 0. It also reads out of bounds for a non-empty list at 100%. "
           },
           "usage": {
-            "prompt_tokens": 1729,
-            "completion_tokens": 323,
-            "cost_usd": 0.00017906,
-            "seconds": 3.8,
+            "prompt_tokens": 1820,
+            "completion_tokens": 431,
+            "cost_usd": 0.00023397,
+            "seconds": 6.63,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "For an empty slice, `percentileAt` returns 0. For a nonempty slice, it clamps the computed rank to the inclusive range from 0 to `len(sorted)-1`, so every percentile from 0 to 100 reads an existing sample."
+            "verdict": "violated",
+            "witness": "n = 9007199254740993, pct = 100",
+            "reason": "At this size, converting n to float64 rounds it down to 9007199254740992, so percentileAt reads index 9007199254740991. The required index is 9007199254740992; this n is within the contract’s stated bound."
           },
           "usage": {
-            "prompt_tokens": 1894,
-            "completion_tokens": 277,
-            "cost_usd": 0.00015771,
-            "seconds": 3.36,
-            "attempts": 5
+            "prompt_tokens": 1985,
+            "completion_tokens": 922,
+            "cost_usd": 0.00048112,
+            "seconds": 7.45,
+            "attempts": 1
           }
         }
       },
@@ -6575,21 +6575,21 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "062d33ee4455d6dafd6ff26d7d1c301189b74182dc19f711fb82cd7b00600027",
+        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "text = \"\" (hours = 0, minutes = 0)",
-            "reason": "The empty string matches the pattern and parses to 0 minutes. It is accepted, but 0 is not positive."
+            "witness": "hours=0, minutes=-1 (text: \"0h-1m\")",
+            "reason": "The input is accepted and returns -1 minute. This violates the requirement that every accepted duration be positive."
           },
           "usage": {
-            "prompt_tokens": 587,
-            "completion_tokens": 240,
-            "cost_usd": 0.0001787,
-            "seconds": 2.91,
+            "prompt_tokens": 681,
+            "completion_tokens": 376,
+            "cost_usd": 0.0002561,
+            "seconds": 4.07,
             "attempts": 1
           }
         },
@@ -6599,13 +6599,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Every successful return passes the `total <= 0` check, so the returned number of minutes is strictly positive. Inputs that fail parsing or have a nonpositive total raise `ValueError` and are not accepted."
+            "reason": "The pattern accepts the permitted nonnegative hour and minute tokens, and the parser computes their sum in minutes. It rejects zero or negative totals, so every accepted duration is positive and every in-range nonzero duration is accepted."
           },
           "usage": {
-            "prompt_tokens": 631,
-            "completion_tokens": 886,
-            "cost_usd": 0.0005061,
-            "seconds": 9.41,
+            "prompt_tokens": 725,
+            "completion_tokens": 1216,
+            "cost_usd": 0.0006805,
+            "seconds": 10.36,
             "attempts": 1
           }
         }
@@ -6739,21 +6739,21 @@
         "specimen": "py-03-ledger-api",
         "category": "out-of-bounds",
         "function": "page",
-        "case_hash": "061901a38ee4d86264ed6bed85bb84275d6e6a98bc02d39726add4cac374b796",
+        "case_hash": "a5aeaa40ced7ad37ea12ec5a89499c0671c4dabe2abc28f239a5a84a044d546c",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n=1, offset=-1, limit=1",
-            "reason": "Python slicing starts at max(0, n + offset), so this call has start=0. Since offset <= n, the contract requires start == -1, which is false."
+            "witness": "n=1, offset=-1, limit=0",
+            "reason": "The function returns normally, with modeled start=max(0, 1 + (-1))=0. Since offset<=n, the contract requires start == offset, but 0 != -1."
           },
           "usage": {
-            "prompt_tokens": 1267,
-            "completion_tokens": 310,
-            "cost_usd": 0.00016794,
-            "seconds": 3.34,
+            "prompt_tokens": 1302,
+            "completion_tokens": 512,
+            "cost_usd": 0.00026929,
+            "seconds": 4.78,
             "attempts": 1
           }
         },
@@ -6763,13 +6763,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For nonnegative offsets, Python slicing starts at the requested index when it is at most the list length, and clamps a larger start to the list’s end. Negative offsets raise, so they do not produce a returned window."
+            "reason": "Negative offsets or limits raise, while every non-negative pair is accepted. For non-negative offsets, slicing starts at the requested offset when it is within the list and clamps to the list’s end when it is past it."
           },
           "usage": {
-            "prompt_tokens": 1329,
-            "completion_tokens": 283,
-            "cost_usd": 0.00015506,
-            "seconds": 4.98,
+            "prompt_tokens": 1364,
+            "completion_tokens": 421,
+            "cost_usd": 0.00022441,
+            "seconds": 4.07,
             "attempts": 1
           }
         }
@@ -6821,21 +6821,21 @@
         "specimen": "py-04-doc-vault",
         "category": "missing-precondition",
         "function": "share_expiry",
-        "case_hash": "34e867e8cf5a8300da3094d0469d85103e46b08d63a9f32e62aa45c14067d767",
+        "case_hash": "7977080cd82906ee9e7e6e3e72edc57b05983ceebda1dd84dca447151d29c5eb",
         "source_hash": "23ea165fb6acc38af4eee181f7a7cfea95c1167ba237c5038756390189571cda",
         "buggy": {
-          "outcome": "refuted",
-          "status": "violated",
+          "outcome": "proven",
+          "status": "holds",
           "reply": {
-            "verdict": "violated",
-            "witness": "now=0, ttl_seconds=0",
-            "reason": "The function returns 0 successfully, which is not greater than now (0)."
+            "verdict": "holds",
+            "witness": "",
+            "reason": "Python integer addition does not overflow, so for every positive ttl_seconds, now + ttl_seconds is greater than now and returns normally. Thus both contract clauses hold for all i64 inputs."
           },
           "usage": {
-            "prompt_tokens": 1243,
-            "completion_tokens": 158,
-            "cost_usd": 9.17e-05,
-            "seconds": 3.07,
+            "prompt_tokens": 1264,
+            "completion_tokens": 133,
+            "cost_usd": 7.941e-05,
+            "seconds": 1.82,
             "attempts": 1
           }
         },
@@ -6845,13 +6845,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For every positive `ttl_seconds`, Python's integer addition is unbounded, so `now + ttl_seconds` is strictly greater than `now`. For nonpositive TTLs the function raises, making `result.ok` false."
+            "reason": "For every positive TTL, the function returns `now + ttl_seconds`, which is strictly greater than `now` in Python’s unbounded integer arithmetic. For nonpositive TTLs it raises, so `result.ok` is false and the first implication holds vacuously."
           },
           "usage": {
-            "prompt_tokens": 1484,
-            "completion_tokens": 461,
-            "cost_usd": 0.00024561,
-            "seconds": 5.56,
+            "prompt_tokens": 1505,
+            "completion_tokens": 170,
+            "cost_usd": 0.00010032,
+            "seconds": 3.56,
             "attempts": 1
           }
         }
@@ -7108,21 +7108,21 @@
         "specimen": "rs-01-bank-core",
         "category": "invalid-state-transition",
         "function": "close_account",
-        "case_hash": "6d2989c963a28678a83132c761364befd512dc078b3fa2582813ee77272b6b22",
+        "case_hash": "1ce9259c461ccd15b49ea3fdafb99e63a0ad54769d666238acfae6d8f9cee98b",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "queued = 1, with the account present",
-            "reason": "close_account does not check for queued transfers and succeeds for an existing account even when a transfer touches it. Thus result is true while queued is nonzero, violating the ensures clause."
+            "witness": "account_exists=true, queued=1",
+            "reason": "For an existing account, `close_account` succeeds without checking queued transfers. This violates the requirement that success implies `queued == 0`."
           },
           "usage": {
-            "prompt_tokens": 1565,
-            "completion_tokens": 150,
-            "cost_usd": 9.092e-05,
-            "seconds": 3.46,
+            "prompt_tokens": 1598,
+            "completion_tokens": 125,
+            "cost_usd": 7.875e-05,
+            "seconds": 3.02,
             "attempts": 1
           }
         },
@@ -7132,13 +7132,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`close_account` returns an error whenever any pending transfer touches the named account, and only succeeds when none do. Thus every successful close has `queued == 0`, as required."
+            "reason": "The function rejects closure whenever any queued transfer touches the account, so success implies `queued == 0`. If the account exists and `queued == 0`, it marks the account closed and succeeds, as required."
           },
           "usage": {
-            "prompt_tokens": 2016,
-            "completion_tokens": 154,
-            "cost_usd": 9.743e-05,
-            "seconds": 2.3,
+            "prompt_tokens": 2049,
+            "completion_tokens": 172,
+            "cost_usd": 0.00010676,
+            "seconds": 3.06,
             "attempts": 1
           }
         }
@@ -7149,21 +7149,21 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "charge_fee",
-        "case_hash": "c87e469457600dd4ee72dd6b897b3494abf1d2e1f1924717545e50a0414bb9c3",
+        "case_hash": "ed42faa623786e9b45e20df158a2e0dd55297de3c7f9cded500a657ec552b438",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "balance = 0, cents = 0",
-            "reason": "The fee subtraction succeeds and leaves the balance at 0, so result.ok is true but result.balance is not less than balance."
+            "witness": "account_exists=true, balance=0, cents=-1",
+            "reason": "The account exists, so `charge_fee` succeeds; subtracting -1 changes the balance to 1. This violates the contract condition that every successful charge leaves the balance lower than before."
           },
           "usage": {
-            "prompt_tokens": 1562,
-            "completion_tokens": 218,
-            "cost_usd": 0.00012489,
-            "seconds": 3.13,
+            "prompt_tokens": 1625,
+            "completion_tokens": 412,
+            "cost_usd": 0.00022252,
+            "seconds": 3.82,
             "attempts": 1
           }
         },
@@ -7173,13 +7173,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "A successful fee requires `cents > 0` and a successful checked addition of `-cents` to the balance. Subtracting a positive amount strictly lowers the balance; failures have `ok == false` and impose no postcondition."
+            "reason": "For positive cents, negating cents is representable and a successful checked addition subtracts a strictly positive amount, so the resulting balance is lower. When the account exists and balance is at least i64::MIN + cents, the subtraction stays in range and succeeds."
           },
           "usage": {
-            "prompt_tokens": 2013,
-            "completion_tokens": 240,
-            "cost_usd": 0.0001404,
-            "seconds": 3.92,
+            "prompt_tokens": 2076,
+            "completion_tokens": 269,
+            "cost_usd": 0.00015553,
+            "seconds": 2.71,
             "attempts": 1
           }
         }
@@ -7231,7 +7231,7 @@
         "specimen": "rs-02-kv-server",
         "category": "integer-overflow",
         "function": "incr",
-        "case_hash": "9f09bbf20e06e615aaa4a927a5c0860605a9e10371edc247bc819b5606396a1e",
+        "case_hash": "8ac6012e31ee8dbde59cc7a5c4d427a4de651c100625c94de0ca480da23e747e",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "buggy": {
           "outcome": "refuted",
@@ -7239,13 +7239,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "current = 2147483647, delta = 1",
-            "reason": "The addition is unchecked, so an increment whose exact sum is 2147483648 is not refused. Under the modelling note, that sum leaves the i32 range, violating the postcondition when the result is ok."
+            "reason": "With overflow checks disabled, `current + delta` wraps to `-2147483648` and `incr` stores and returns it instead of refusing the increment. The exact sum is outside the i32 range, so this violates the requirement."
           },
           "usage": {
-            "prompt_tokens": 2720,
-            "completion_tokens": 886,
-            "cost_usd": 0.00047047,
-            "seconds": 9.0,
+            "prompt_tokens": 2766,
+            "completion_tokens": 838,
+            "cost_usd": 0.00044693,
+            "seconds": 8.7,
             "attempts": 1
           }
         },
@@ -7255,13 +7255,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`checked_add` returns `None` when the exact sum is outside the i32 range, and the function inserts into the counter map only after a successful addition. Thus every stored counter remains an i32, and every successful result is in range."
+            "reason": "`checked_add` returns `None` when the exact sum is outside the i32 range, leaving the counter unchanged. Otherwise it inserts and returns the in-range result, so every in-range increment is accepted and stored counters remain valid i32 values."
           },
           "usage": {
-            "prompt_tokens": 3543,
-            "completion_tokens": 196,
-            "cost_usd": 0.0001337,
-            "seconds": 2.62,
+            "prompt_tokens": 3589,
+            "completion_tokens": 216,
+            "cost_usd": 0.00014416,
+            "seconds": 2.46,
             "attempts": 1
           }
         }
@@ -7395,22 +7395,22 @@
         "specimen": "rs-03-matrix-tool",
         "category": "integer-overflow",
         "function": "scale",
-        "case_hash": "2ac515ced820ee44e7ab1389b83104b15d05ef572ad5fa63d3cad97c05966f64",
+        "case_hash": "0ac2dab50e8869cd5036aac1c03340ef3ef3674b899c895817c27a075cc4021a",
         "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "v = 1073741824, factor = 2",
-            "reason": "The exact product is 2147483648, outside the i32 range, but `scale` multiplies directly and returns a `Matrix` without checking or returning an error. The multiplication wraps in release builds or panics in debug builds; it is not refused with `ok == false`."
+            "witness": "v = 2147483647, factor = 2",
+            "reason": "The exact product exceeds the i32 range, but `scale` performs unchecked multiplication and returns a scaled matrix rather than refusing; with wrap-around semantics the cell becomes -2. Thus an out-of-range scaling is accepted."
           },
           "usage": {
-            "prompt_tokens": 2028,
-            "completion_tokens": 364,
-            "cost_usd": 0.00020255,
-            "seconds": 4.29,
-            "attempts": 6
+            "prompt_tokens": 2074,
+            "completion_tokens": 857,
+            "cost_usd": 0.00044951,
+            "seconds": 9.24,
+            "attempts": 1
           }
         },
         "fixed": {
@@ -7419,13 +7419,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`checked_mul` returns an error when the exact product of an i32 cell and factor is outside the i32 range, so no out-of-range scaled value is returned. Otherwise, the returned value is an i32 and therefore lies within the required range."
+            "reason": "For the modeled cell, `checked_mul` succeeds exactly when the product fits in `i32`, and returns an error otherwise. Thus every in-range product is accepted, and every accepted result is within the required range."
           },
           "usage": {
-            "prompt_tokens": 3840,
-            "completion_tokens": 187,
-            "cost_usd": 0.00013217,
-            "seconds": 2.76,
+            "prompt_tokens": 3886,
+            "completion_tokens": 164,
+            "cost_usd": 0.00012113,
+            "seconds": 3.09,
             "attempts": 1
           }
         }
@@ -7518,21 +7518,21 @@
         "specimen": "sol-01-token-vault",
         "category": "integer-underflow",
         "function": "transferFrom",
-        "case_hash": "3cc3656cd2cd84aacf3e8c7c04d08abd6f8861fd25d7065e7b9a2c3f557ef9be",
+        "case_hash": "0e9e6e09bf0cc6c7966b9dc3a708618973763a3b2382259b62eaa4ea3f6b2dc5",
         "source_hash": "6aa4101cf8607b0342f4f3fa8dd039b896271db8546b0d67f0e9aa9e4df87757",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "allowed = 0, amount = 1, with from having balance at least 1 and to's balance low enough for the transfer. transferFrom succeeds and wraps the allowance to uint256 max.",
-            "reason": "The unchecked subtraction does not reject an amount greater than the allowance. With sufficient balance, the transfer succeeds even though the allowance does not cover the amount and the new allowance is not the required difference."
+            "witness": "allowed=0, amount=1, balance=1, recipient_room=true",
+            "reason": "The unchecked allowance subtraction does not revert when the allowance is insufficient. With these values, _move succeeds, so transferFrom succeeds despite the allowance not covering the amount, and the resulting allowance is not the required nonnegative difference."
           },
           "usage": {
-            "prompt_tokens": 757,
-            "completion_tokens": 260,
-            "cost_usd": 0.0002057,
-            "seconds": 3.43,
+            "prompt_tokens": 812,
+            "completion_tokens": 255,
+            "cost_usd": 0.0002087,
+            "seconds": 2.68,
             "attempts": 1
           }
         },
@@ -7542,13 +7542,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "On success, `require(allowed >= amount)` must pass, and the allowance is then set to `allowed - amount`. Any later failure in `_move` reverts the call, so it does not violate the success condition."
+            "reason": "The function requires the allowance to cover the amount, subtracts the amount from it, and reverts if the source balance is insufficient or the recipient balance addition overflows. When the allowance, balance, and recipient room all cover the amount, it completes successfully with the allowance reduced by exactly that amount."
           },
           "usage": {
-            "prompt_tokens": 771,
-            "completion_tokens": 211,
-            "cost_usd": 0.0001826,
-            "seconds": 2.92,
+            "prompt_tokens": 826,
+            "completion_tokens": 467,
+            "cost_usd": 0.0003161,
+            "seconds": 5.59,
             "attempts": 1
           }
         }
@@ -7559,7 +7559,7 @@
         "specimen": "sol-01-token-vault",
         "category": "division-by-zero",
         "function": "sharePrice",
-        "case_hash": "334214a9f96028114d109aeaea58562a18a7385f4d38305369279e77e3f12e73",
+        "case_hash": "52632a29db1405c1a6db9790c1b1ca5f41374cd9a8ef0013fa32c21e4cfa35db",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
@@ -7567,13 +7567,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "total_assets = 0, total_shares = 0",
-            "reason": "When totalShares is zero, sharePrice divides by zero and reverts instead of returning 1e18."
+            "reason": "With zero shares outstanding, `sharePrice` divides by `totalShares` and reverts. The contract requires it to return 1e18 in that case."
           },
           "usage": {
-            "prompt_tokens": 1505,
-            "completion_tokens": 187,
-            "cost_usd": 0.00010882,
-            "seconds": 2.7,
+            "prompt_tokens": 1555,
+            "completion_tokens": 181,
+            "cost_usd": 0.00010632,
+            "seconds": 2.73,
             "attempts": 1
           }
         },
@@ -7583,13 +7583,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When `totalShares == 0`, `sharePrice` immediately returns `1e18` without calling `totalAssets()`. This satisfies the contract’s ensure for every state covered by its assumptions."
+            "reason": "When totalShares is zero, sharePrice returns 1e18. Otherwise it returns totalAssets() * 1e18 / totalShares, using Solidity integer division, which rounds down; under the stated nonnegative assumptions, the computation does not overflow uint256."
           },
           "usage": {
-            "prompt_tokens": 2061,
-            "completion_tokens": 315,
-            "cost_usd": 0.00017838,
-            "seconds": 3.9,
+            "prompt_tokens": 2111,
+            "completion_tokens": 852,
+            "cost_usd": 0.00044738,
+            "seconds": 9.25,
             "attempts": 1
           }
         }
@@ -7682,7 +7682,7 @@
         "specimen": "sol-01-token-vault",
         "category": "unchecked-call",
         "function": "_payFee",
-        "case_hash": "6262cfe867aa37ea2a96e3550b7a69cca94f52ff094b6e2005e75ff04bb9c0a5",
+        "case_hash": "d351fe8c5ce5cd45ecd43c59830d3a6ec6f0eac6be73625d5f2afa62689dc415",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
@@ -7690,13 +7690,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "fee = 1, fee_paid = false",
-            "reason": "For a nonzero fee, the low-level call can fail, but `_payFee` ignores its success flag and returns normally. Thus `result.ok` can be true while `fee_paid` is false."
+            "reason": "For a non-zero fee, `_payFee` ignores the low-level call’s success flag, so it can complete even when the transfer fails. In that case the fee remains owed, violating both contract guarantees for a successful result."
           },
           "usage": {
-            "prompt_tokens": 1519,
-            "completion_tokens": 185,
-            "cost_usd": 0.00010796,
-            "seconds": 3.47,
+            "prompt_tokens": 1540,
+            "completion_tokens": 177,
+            "cost_usd": 0.00010417,
+            "seconds": 3.14,
             "attempts": 1
           }
         },
@@ -7706,13 +7706,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "A zero fee returns without transferring, which satisfies the condition. For a non-zero fee, `_payFee` requires the low-level call to succeed; if it fails, the function reverts rather than completing."
+            "reason": "A zero fee returns without a transfer and completes with nothing owed. For a non-zero fee, `_payFee` requires the low-level call to succeed; failure reverts, while success leaves the fee paid and `owed == 0`."
           },
           "usage": {
-            "prompt_tokens": 2075,
-            "completion_tokens": 209,
-            "cost_usd": 0.00012552,
-            "seconds": 2.83,
+            "prompt_tokens": 2096,
+            "completion_tokens": 193,
+            "cost_usd": 0.00011773,
+            "seconds": 1.97,
             "attempts": 1
           }
         }
@@ -7723,21 +7723,21 @@
         "specimen": "sol-01-token-vault",
         "category": "integer-overflow",
         "function": "deposit",
-        "case_hash": "fdebb0cfde5f51dd467b8c3aeb4f23b2a02fe3239588cacc2e14765b9ddfa87c",
+        "case_hash": "8e0598a76d7db5be7e3c1aac19757c9fe0cc32972841ca44b500e8578e1bd8e8",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "pos_shares = 0, shares = cap + 1",
-            "reason": "The explicit `uint128(shares)` conversion truncates `cap + 1` to 0. The deposit can succeed while recording 0 instead of the full share amount, violating the contract."
+            "witness": "deposit_state_ok=true, pos_shares=0, shares=2^128+1 (with a successful deposit); the cast to uint128 records 1 share.",
+            "reason": "The explicit uint128 cast truncates shares before updating the position, while the deposit can otherwise succeed. The recorded value is 1 rather than the full amount, violating the success guarantee."
           },
           "usage": {
-            "prompt_tokens": 1556,
-            "completion_tokens": 778,
-            "cost_usd": 0.00040483,
-            "seconds": 8.09,
+            "prompt_tokens": 1613,
+            "completion_tokens": 1014,
+            "cost_usd": 0.0005234,
+            "seconds": 9.09,
             "attempts": 1
           }
         },
@@ -7747,14 +7747,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function checks that the minted shares do not exceed `cap` and reverts if the position’s full sum exceeds `cap`. Otherwise it stores that exact sum, so it cannot truncate the amount to fit the uint128 slot."
+            "reason": "The function checks both that `shares` fits in `uint128` and that `pos.shares + shares` is within the cap before casting, so a successful deposit records the exact sum. When `deposit_state_ok` holds and the positive share amount fits the remaining position capacity, these cap checks pass and the deposit is accepted."
           },
           "usage": {
-            "prompt_tokens": 2112,
-            "completion_tokens": 188,
-            "cost_usd": 0.00011539,
-            "seconds": 4.77,
-            "attempts": 3
+            "prompt_tokens": 2169,
+            "completion_tokens": 967,
+            "cost_usd": 0.00050546,
+            "seconds": 8.12,
+            "attempts": 1
           }
         }
       },
@@ -7928,21 +7928,21 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "f611fef250d2dc60c5af5f40ab4ab2537c6f182e5511e76aa088002e7d46c6d5",
+        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "now = 1, duration = cap, max_duration = 1; the assumptions hold, but now + duration = cap + 1 and the unchecked uint64 cast produces 0.",
-            "reason": "`init` does not constrain `duration_` by `max_duration`; the call succeeds with an end time earlier than `now`."
+            "witness": "now=90, duration=11, max_duration=10, cap=100, init_state_ok=true, increment_valid=true, max_duration_valid=true",
+            "reason": "The function accepts this initialization, but the unchecked cast wraps now + duration = 101 to 1, which is earlier than now. The assumptions permit durations above max_duration, and init does not reject them."
           },
           "usage": {
-            "prompt_tokens": 1505,
-            "completion_tokens": 775,
-            "cost_usd": 0.00040282,
-            "seconds": 7.89,
+            "prompt_tokens": 1582,
+            "completion_tokens": 1021,
+            "cost_usd": 0.00052659,
+            "seconds": 8.77,
             "attempts": 1
           }
         },
@@ -7952,13 +7952,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "On any successful call, duration is positive and at most max_duration. Thus now ≤ now + duration ≤ now + max_duration ≤ cap, so the end time is not earlier than now and fits the uint64 range."
+            "reason": "For every successful initialization, the assumptions give now + duration ≤ now + max_duration ≤ cap, so the uint64 cast preserves a value no earlier than now and no greater than cap. When the authorization/state, seller, increment, and duration conditions are valid, the function’s checks pass and initialization is accepted."
           },
           "usage": {
-            "prompt_tokens": 1619,
-            "completion_tokens": 452,
-            "cost_usd": 0.00024246,
-            "seconds": 5.21,
+            "prompt_tokens": 1696,
+            "completion_tokens": 461,
+            "cost_usd": 0.00024773,
+            "seconds": 4.34,
             "attempts": 1
           }
         }
@@ -7969,7 +7969,7 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
+        "case_hash": "d3d8dbda3f34254cfdf239ac6e42ffed2050c80381af5eab03e3d6e4d02dc380",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -7977,13 +7977,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "has_previous=true, same_bidder=false, prev_bid_of=1, prev_pending=0, new_bid=2",
-            "reason": "When a different bidder outbids the previous highest bidder, `bid` refunds them directly but does not clear their `bidOf` entry or add the amount to `pendingReturns`. Their resulting `bid_of` remains 1 and `pending` remains 0, violating both ensures clauses."
+            "reason": "When a different bidder takes the lead, `bid` refunds the previous highest bid but never clears that bidder’s `bidOf` entry or increases `pendingReturns`. The previous bidder therefore retains a live bid record, contrary to the requirement."
           },
           "usage": {
-            "prompt_tokens": 1554,
-            "completion_tokens": 286,
-            "cost_usd": 0.00015881,
-            "seconds": 3.35,
+            "prompt_tokens": 1607,
+            "completion_tokens": 324,
+            "cost_usd": 0.00017834,
+            "seconds": 3.85,
             "attempts": 1
           }
         },
@@ -7993,13 +7993,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When there is a previous highest bidder who is not the caller, `bid` adds that bidder’s `bidOf` to `pendingReturns` and then sets their `bidOf` to zero. The caller receives the new bid record; the same-bidder case is excluded from the outbid condition."
+            "reason": "When there is a previous highest bidder, `bid` adds their existing `bidOf` to `pendingReturns` and clears their bid record. If the caller is that bidder, it then sets their `bidOf` to `msg.value` (`new_bid`), so both required outcomes hold."
           },
           "usage": {
-            "prompt_tokens": 1668,
-            "completion_tokens": 581,
-            "cost_usd": 0.00030745,
-            "seconds": 4.28,
+            "prompt_tokens": 1721,
+            "completion_tokens": 419,
+            "cost_usd": 0.00022698,
+            "seconds": 3.98,
             "attempts": 1
           }
         }
@@ -8010,21 +8010,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "division-by-zero",
         "function": "rewardPerToken",
-        "case_hash": "3ee43df65c75cb3e4d92ecd278442e4a92697380d5a2886cc5ed23f0dc67379b",
+        "case_hash": "e9872f5dbf198aa692ff7140b85195503a29f57cedebf3234a12650a5b9d8224",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "rate=1, supply=0, stored=0, dt=0",
-            "reason": "When rewardRate is nonzero, the function divides by totalSupply without checking whether it is zero. With nothing staked, that division reverts instead of returning the stored value."
+            "witness": "rate=1, supply=0, stored=7, dt=1",
+            "reason": "With a nonzero reward rate, the function divides by `totalSupply` without checking whether it is zero, so this state reverts instead of returning the stored value. It also divides before scaling, which can truncate rewards that the specified formula would retain."
           },
           "usage": {
-            "prompt_tokens": 1795,
-            "completion_tokens": 217,
-            "cost_usd": 0.00012672,
-            "seconds": 3.06,
+            "prompt_tokens": 1854,
+            "completion_tokens": 459,
+            "cost_usd": 0.00024831,
+            "seconds": 4.26,
             "attempts": 1
           }
         },
@@ -8034,13 +8034,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When totalSupply is zero, `rewardPerToken` returns `rewardPerTokenStored` before computing elapsed time or dividing by supply. It therefore does not revert in this case."
+            "reason": "When `totalSupply` is zero, `rewardPerToken` returns `rewardPerTokenStored` without dividing. For positive supply, it returns the stored value plus `dt * rewardRate * 1e18 / totalSupply`; Solidity integer division rounds down, and the nonnegative i64 bounds keep these intermediate products within uint256."
           },
           "usage": {
-            "prompt_tokens": 2033,
-            "completion_tokens": 154,
-            "cost_usd": 9.76e-05,
-            "seconds": 2.26,
+            "prompt_tokens": 2092,
+            "completion_tokens": 605,
+            "cost_usd": 0.00032369,
+            "seconds": 5.96,
             "attempts": 1
           }
         }
@@ -8051,21 +8051,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "integer-underflow",
         "function": "earned",
-        "case_hash": "018e65b3db021694baa6eea00890e548fafe316b42de107c143b20f6a50b354c",
+        "case_hash": "6854192b2d3694a89ea4250ea3f985c58f366a878c0b5024411bf5913ebca3a3",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
-          "outcome": "refuted",
-          "status": "violated",
+          "outcome": "proven",
+          "status": "holds",
           "reply": {
-            "verdict": "violated",
-            "witness": "rpt=0, paid=1, bal=1000000000000000000, rewards=1",
-            "reason": "The unchecked subtraction gives an exact difference of -1. The balance-scaled accrual is therefore -1, so earned returns 0, which is below the already-credited rewards value of 1."
+            "verdict": "holds",
+            "witness": "",
+            "reason": "When `rpt >= paid`, the unchecked subtraction produces the exact nonnegative difference, and the returned value is `rewards + bal * (rpt - paid) / 1e18` with division rounded down. The added term is nonnegative, so the result is at least `rewards`."
           },
           "usage": {
-            "prompt_tokens": 1811,
-            "completion_tokens": 1163,
-            "cost_usd": 0.00059988,
-            "seconds": 12.37,
+            "prompt_tokens": 1896,
+            "completion_tokens": 388,
+            "cost_usd": 0.00021323,
+            "seconds": 3.82,
             "attempts": 1
           }
         },
@@ -8075,14 +8075,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "If `rpt < paid`, the checked subtraction reverts, so `result.ok` is false. Otherwise the accrued amount is nonnegative, and adding it to `rewards` either succeeds with a value at least `rewards` or reverts."
+            "reason": "When reward-per-token is at least the amount already paid, the checked subtraction succeeds and the function returns credited rewards plus the balance-scaled difference rounded down. Under the nonnegative i64 bounds, the Solidity arithmetic does not overflow, and the added amount is nonnegative."
           },
           "usage": {
-            "prompt_tokens": 2049,
-            "completion_tokens": 277,
-            "cost_usd": 0.00015926,
-            "seconds": 3.4,
-            "attempts": 6
+            "prompt_tokens": 2134,
+            "completion_tokens": 435,
+            "cost_usd": 0.00023911,
+            "seconds": 4.71,
+            "attempts": 1
           }
         }
       },
@@ -8215,21 +8215,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "unchecked-call",
         "function": "getReward",
-        "case_hash": "8e310de296b98fda640dbe90c38a32a5e72995eca2ca55f7dc9f2303025ec2db",
+        "case_hash": "ba049ebef0f46342a37f12c83a209916dfed769d127da86ddf4808106c99257b",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "amount = 1, transfer_ok = false, with rewardToken.transfer returning false without reverting",
-            "reason": "getReward ignores the transfer's return value and continues to emit RewardPaid and return normally. Thus the claim completes even though transfer_ok is false, violating the contract."
+            "witness": "amount = 1, transfer_ok = false; getReward ignores the false return and completes with result.ok = true and owed = 0.",
+            "reason": "A completed claim can occur even when the reward-token transfer reports failure, violating result.ok => transfer_ok."
           },
           "usage": {
-            "prompt_tokens": 1777,
-            "completion_tokens": 239,
-            "cost_usd": 0.00013754,
-            "seconds": 3.03,
+            "prompt_tokens": 1798,
+            "completion_tokens": 218,
+            "cost_usd": 0.00012725,
+            "seconds": 2.13,
             "attempts": 1
           }
         },
@@ -8239,13 +8239,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`getReward` requires `rewardToken.transfer` to return true before emitting `RewardPaid` and completing. If the transfer returns false or reverts, the call reverts, so a completed claim implies `transfer_ok`."
+            "reason": "If the transfer returns false, `require` reverts, so the claim does not complete. If it returns true, the function completes with `rewards[msg.sender]` set to zero."
           },
           "usage": {
-            "prompt_tokens": 2015,
-            "completion_tokens": 150,
-            "cost_usd": 9.542e-05,
-            "seconds": 2.31,
+            "prompt_tokens": 2036,
+            "completion_tokens": 209,
+            "cost_usd": 0.00012513,
+            "seconds": 2.32,
             "attempts": 1
           }
         }
@@ -8420,21 +8420,21 @@
         "specimen": "ts-01-task-board",
         "category": "off-by-one",
         "function": "paginate",
-        "case_hash": "7d2514310384e10e52e5ad0db7f2881b839a1f0f38bb72897a6dbeea12cfd7bb",
+        "case_hash": "e0ca6648bf6a6395b15ed17a6b1532d762c15947f7fafd9a1b260776e82c1da2",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n=1, page=1, size=1 (items has length 1): paginate returns 0 items, but the contract requires 1.",
-            "reason": "The slice end is `start + size - 1`, which is exclusive, so a fully in-range page returns one fewer item than `size`."
+            "witness": "items has 1 item, page=1, size=1",
+            "reason": "The function calls slice(0, 0), which returns 0 items. Since page * size <= n, the contract requires exactly 1 item."
           },
           "usage": {
-            "prompt_tokens": 1449,
-            "completion_tokens": 164,
-            "cost_usd": 9.676e-05,
-            "seconds": 3.44,
+            "prompt_tokens": 1518,
+            "completion_tokens": 219,
+            "cost_usd": 0.00012495,
+            "seconds": 2.9,
             "attempts": 1
           }
         },
@@ -8443,14 +8443,14 @@
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n = 9007199254740994, page = 9007199254740994, size = 1",
-            "reason": "The contract’s condition holds, but JavaScript rounds `(page - 1)` to 9007199254740992, and adding 1 rounds to the same value. The slice therefore has count 0 instead of 1."
+            "witness": "n=9007199254740994, page=9007199254740994, size=1",
+            "reason": "The contract requires 1 item because page * size <= n. In JavaScript, `(page - 1)` rounds to 9007199254740992, and adding 1 rounds to the same value, so `slice` returns 0 items under the stated count-and-clamping model."
           },
           "usage": {
-            "prompt_tokens": 1727,
-            "completion_tokens": 1611,
-            "cost_usd": 0.00082304,
-            "seconds": 14.97,
+            "prompt_tokens": 1796,
+            "completion_tokens": 1995,
+            "cost_usd": 0.00101573,
+            "seconds": 16.64,
             "attempts": 1
           }
         }
@@ -8461,7 +8461,7 @@
         "specimen": "ts-02-url-shortener",
         "category": "division-by-zero",
         "function": "clicksPerDay",
-        "case_hash": "4f5115e360d5cad0c8e8681a03ffcd73431ada0d71c0971dab85b01024f58840",
+        "case_hash": "140e8f7b1eca2cb94165807f3b2b1e44c811b49353a2da324e2719a988c9d400",
         "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
         "buggy": {
           "outcome": "refuted",
@@ -8469,13 +8469,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "clicks=1, created_at=0, now=0",
-            "reason": "On the creation day, `days` is 0, so the function returns Infinity. That is not finite and is not at most the click count."
+            "reason": "On the creation day, `days` is 0, so the function divides 1 by 0 and returns Infinity. This is not finite and does not equal the click count."
           },
           "usage": {
-            "prompt_tokens": 1136,
-            "completion_tokens": 238,
-            "cost_usd": 0.00013063,
-            "seconds": 2.91,
+            "prompt_tokens": 1166,
+            "completion_tokens": 315,
+            "cost_usd": 0.00016943,
+            "seconds": 4.11,
             "attempts": 1
           }
         },
@@ -8485,13 +8485,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Since `now >= createdAt`, the computed day count is at least 1. Dividing nonnegative integer clicks by that count gives a value between 0 and `clicks`; rounding to two decimal places cannot push it above the integer click count or below 0."
+            "reason": "Since `now >= created_at`, the computed day count is at least 1, so the nonnegative click count divided by it cannot exceed the click count; rounding to hundredths preserves those bounds. When `now - created_at < 86400`, the day count is 1 and the result equals `clicks`."
           },
           "usage": {
-            "prompt_tokens": 1327,
-            "completion_tokens": 592,
-            "cost_usd": 0.00030954,
-            "seconds": 7.21,
+            "prompt_tokens": 1357,
+            "completion_tokens": 1289,
+            "cost_usd": 0.00065834,
+            "seconds": 11.82,
             "attempts": 1
           }
         }
@@ -8584,38 +8584,38 @@
         "specimen": "ts-03-invoice-cli",
         "category": "division-by-zero",
         "function": "effectiveTaxRate",
-        "case_hash": "3c66a0399df8035b4d83ae2b6cad4a8e6c2f91920db46de0038daa91d1d9cc25",
+        "case_hash": "2b9654c89d8fdb60e60162cc2c10d6aa664578fc7e683562db647dbed0e37380",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "tax = 1, net = 0",
-            "reason": "With a zero net amount, the function computes `(1 / 0) * 100`, which is Infinity rather than 0. This violates the ensure clause."
+            "witness": "tax = 0, net = 0",
+            "reason": "With a zero net amount, the function computes (0 / 0) * 100, which is NaN rather than 0. This violates the requirement that the effective tax rate be 0 whenever net is zero."
           },
           "usage": {
-            "prompt_tokens": 987,
-            "completion_tokens": 195,
-            "cost_usd": 0.0001962,
-            "seconds": 2.47,
+            "prompt_tokens": 1071,
+            "completion_tokens": 180,
+            "cost_usd": 0.00010098,
+            "seconds": 3.06,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "For every allowed input with net == 0, the function returns 0 before performing division. This satisfies the postcondition regardless of tax."
+            "verdict": "violated",
+            "witness": "tax = 1, net = 100",
+            "reason": "The contract requires 1 because net > 0, tax * 100 is divisible by net, and the product is within the safe-integer bound. The implementation divides before multiplying, so under the stated integer-division model it computes (1 / 100) * 100 = 0."
           },
           "usage": {
-            "prompt_tokens": 1148,
-            "completion_tokens": 121,
-            "cost_usd": 0.00020395,
-            "seconds": 1.76,
-            "attempts": 3
+            "prompt_tokens": 1232,
+            "completion_tokens": 508,
+            "cost_usd": 0.00026659,
+            "seconds": 5.33,
+            "attempts": 1
           }
         }
       },
@@ -8707,21 +8707,21 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
+        "case_hash": "22db113d4cd22015dfefc7be1ac16e9302e2259b034fe3c4869c4fa58fc76a9c",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "amount = 100, percent = -1",
-            "reason": "The function returns 101 cents, which is greater than the original 100 cents. The contract requires every successful result to be between 0 and the amount, even when the percent is outside 0–100."
+            "witness": "amount = 100, percent = 101; the function returns -1.",
+            "reason": "The contract permits this input because it assumes only amount >= 0, and the function does not reject the out-of-range discount. Its successful result is negative, violating result.value >= 0."
           },
           "usage": {
-            "prompt_tokens": 1009,
-            "completion_tokens": 307,
-            "cost_usd": 0.0002544,
-            "seconds": 2.44,
+            "prompt_tokens": 1089,
+            "completion_tokens": 424,
+            "cost_usd": 0.00022316,
+            "seconds": 4.28,
             "attempts": 1
           }
         },
@@ -8731,13 +8731,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For nonnegative integer cents and a percent from 0 through 100, the rounded discount is between zero and the amount, so the result remains within those bounds. For an invalid percent the function throws, which is permitted."
+            "reason": "For every nonnegative integer-cent amount and valid integer percentage, the rounded discount is between 0 and the amount, so the result is within the required bounds; invalid percentages throw. When amount * percent is divisible by 100, rounding does not change the discount, giving exactly amount - amount * percent / 100."
           },
           "usage": {
-            "prompt_tokens": 1170,
-            "completion_tokens": 871,
-            "cost_usd": 0.00044747,
-            "seconds": 8.84,
+            "prompt_tokens": 1250,
+            "completion_tokens": 3214,
+            "cost_usd": 0.00161977,
+            "seconds": 30.1,
             "attempts": 1
           }
         }

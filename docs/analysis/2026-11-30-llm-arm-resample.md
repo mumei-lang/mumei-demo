@@ -111,3 +111,39 @@ Five new witnesses were not reproduced natively:
 | PY03-D06 | 3 | buggy | `src=100, dst=0, house=0, amount=100` | Transfer succeeds; balances become src −25, house 25, dst 100 |
 
 Native replay still agrees on all 71 references; after removing timing fields, every reference record is unchanged. `proofs/native_replay.json`, `proofs/REPLAY.md`, `proofs/REGRESSION.md`, and `proofs/OUTPUT_EQUIVALENCE_COVERAGE.md` were regenerated.
+
+## P1x + P3 re-sample (207 rows)
+
+After PR #427, the pending LLM-arm manifest was re-sampled on `devin/1796021646-llm-resample-207`, based on `74c70c6`. The model remained `openai/gpt-6-luna`, the endpoint remained OpenRouter, and the prompts were unchanged. The f3 verifier was `f3f4721`. The run covered 207 rows across 23 cases: all three LLM arms, runs 1–3. The one-case pilot took 118 seconds and the remaining 22 cases took 639 seconds, for 757 seconds (12m37s) total.
+
+| Arm | Rows | Recorded cost | Prompt / completion tokens |
+|---|---:|---:|---:|
+| LLM only | 69 | $0.05564094 | 238,110 / 88,143 |
+| mumei + LLM | 69 | $0.05703931 | 242,796 / 89,581 |
+| mumei + LLM contract | 69 | $0.03600110 | 24,381 / 67,126 |
+| **Total** | **207** | **$0.14868135** | **505,287 / 244,850** |
+
+The OpenRouter `/key` usage counter was $0.08821747 before sampling and $0.23865850 after it, a measured delta of $0.15044103. The counter delta is $0.00175968 above the sum of the final rows' recorded cost metadata. An earlier pilot was interrupted and its GO01-D02 rows were overwritten by the completed pilot; its calls are not represented in the final row-cost sum.
+
+The per-run counts below use the saved pre-sample result snapshots for “before” and the completed rows for “after”; each tuple is runs 1–3. “Both right” means the buggy arm is refuted and the fixed arm is proven after the fidelity projection.
+
+| Arm | Both right before | Both right after | False acceptances after |
+|---|---:|---:|---:|
+| LLM only | 59 / 62 / 64 (median 62; 59–64) | 55 / 59 / 60 (median 59; 55–60) | 0 / 2 / 2 (4 total) |
+| mumei + LLM | 58 / 58 / 55 (median 58; 55–58) | 52 / 50 / 50 (median 50; 50–52) | 0 / 0 / 0 |
+| mumei + LLM contract | 56 / 55 / 55 (median 55; 55–56) | 50 / 48 / 50 (median 50; 48–50) | 7 / 6 / 6 (19 total) |
+
+The mumei + LLM fidelity gate blocked 18 / 19 / 19 candidate proof records across the three runs (56 total). Within the sampled rows, the mumei + LLM arm raw-proved buggy ports in PY03-D05 runs 1–2, RS03-D04 runs 1–3, SOL01-D03 run 2, SOL02-D08 run 2, and GO02-D01 run 3; all eight were blocked by the fidelity gate. The LLM-contract arm raw-proved buggy ports in GO01-D02 runs 2–3, GO01-D03 runs 1–3, PY03-D05 runs 1–3, PY04-D10 runs 1–3, SOL02-D08 run 1, SOL03-D02 runs 1–3, and TS03-D09 runs 1–3. Five sampled LLM-contract outputs were malformed: RS01-D12 runs 1–3 emitted the out-of-range `-9223372036854775808` literal; RS03-D04 run 1 and GO02-D01 run 2 had incomplete clauses. These produced verifier input errors, not request failures. No model request errors were recorded.
+
+Native replay grew from 239 to 244 witness rows. Classifications changed from 165 reproduced / 11 not reproduced / 63 unexpressible to 170 / 17 / 57. Six witness rows became newly not reproduced:
+
+| Case | Run | Variant | Witness | Native observation |
+|---|---:|---|---|---|
+| PY02-D08 | 1 | fixed | `hours=-1, minutes=0` | The native parser rejects `-1h0m`. |
+| SOL01-D08 | 1 | buggy | `pos_shares=0, shares=2^128, cap=2^128-1` | Native requirement held. |
+| TS03-D03 | 1 | fixed | `tax=29, net=100` | `effectiveTaxRate` returned `28.999999999999996`. |
+| TS03-D09 | 1 | fixed | `amount=9007199254740993, percent=0` | `applyDiscount` returned `9007199254740992`. |
+| TS03-D03 | 2 | fixed | `tax=1, net=4` | `effectiveTaxRate` returned `25`. |
+| TS03-D03 | 3 | fixed | `tax=1, net=100` | `effectiveTaxRate` returned `1`. |
+
+The 12 wave-3 buggy witnesses previously marked `unexpressible` because their text omitted the new ghost parameters were re-expressed in all three sampled runs. GO01-D03 now supplies `request_valid=true` and `item_exists=true` in all three witnesses; RS01-D07 and RS01-D12 supply `account_exists=true` in all three; and SOL01-D02 supplies `balance=1` and `recipient_room=true` in all three. **All 12 now reproduce natively.** Other wave-3 witness rows remain separately classified by native replay; none of those 12 needed inferred values.

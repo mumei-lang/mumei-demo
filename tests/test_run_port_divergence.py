@@ -72,7 +72,7 @@ def test_recorded_corpus_requests_every_reference_and_accepted_port(monkeypatch)
             atom, values = case["atom"], witness["values"]
             reference[case_id, witness["name"]] = pd.replay.pinned_port(case["ports"]["buggy"], atom, values)
             candidates.append(pd.replay.pinned_port(pd.bench.assemble(case, body), atom, values))
-    assert len({case_id for case_id, _ in reference}) == 13
+    assert len({case_id for case_id, _ in reference}) == 15
 
     calls = Counter()
     reference_texts = set(reference.values())
@@ -86,13 +86,13 @@ def test_recorded_corpus_requests_every_reference_and_accepted_port(monkeypatch)
     assert {(row["run"], row["case"]) for row in report["misaccepts"]} == set(accepted)
     assert report["outcomes"] == {"diverged": 29}
     assert calls == Counter(reference.values()) + Counter(candidates)
-    assert report["lint_counts"]["silent_repair"] == 3
+    assert report["lint_counts"]["silent_repair"] == 2
     silent_rows = {
         (row["run"], row["case"])
         for row in report["misaccepts"]
         if any(finding["kind"] == "silent_repair" for finding in row["lint_findings"])
     }
-    assert silent_rows == {(1, "SOL01-D03"), (3, "SOL01-D03"), (3, "GO01-D04")}
+    assert silent_rows == {(2, "SOL01-D03"), (3, "GO01-D04")}
 
 
 @pytest.mark.parametrize(("reference", "llm", "expected"), [
