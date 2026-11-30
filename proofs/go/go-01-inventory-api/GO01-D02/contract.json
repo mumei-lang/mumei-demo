@@ -2,7 +2,7 @@
   "id": "GO01-D02",
   "file": "handlers.go",
   "function": "restockHandler",
-  "requirement": "A restock never lowers the stock and never takes it past the int32 maximum. More precisely, a decodable restock request for an existing SKU with positive packs and per-pack count whose new stock stays within the int32 maximum is accepted.",
+  "requirement": "A restock never lowers the stock and never takes it past the int32 maximum. More precisely, a decodable restock request for an existing SKU with positive packs and per-pack count whose new stock stays within the int32 maximum is accepted. A restock with zero packs or a zero per-pack count is rejected.",
   "notes": "Stock, packs and perPack are int32 values; int32 wrap-around is modelled as the exact sum leaving the int32 range. HTTP errors are ok == false.",
   "atom": "restockHandler"
 }

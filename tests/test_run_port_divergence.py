@@ -62,7 +62,7 @@ def test_recorded_corpus_requests_every_reference_and_accepted_port(monkeypatch)
     accepted = {(run, record["id"]): record["buggy"]["body"]
                 for run, records in enumerate(doc["runs"], 1) for record in records
                 if pd.raw_verifier_outcome(record["buggy"]) == "proven"}
-    assert len(accepted) == 29
+    assert len(accepted) == 28
     reference = {}
     candidates = []
     for (_, case_id), body in accepted.items():
@@ -72,7 +72,7 @@ def test_recorded_corpus_requests_every_reference_and_accepted_port(monkeypatch)
             atom, values = case["atom"], witness["values"]
             reference[case_id, witness["name"]] = pd.replay.pinned_port(case["ports"]["buggy"], atom, values)
             candidates.append(pd.replay.pinned_port(pd.bench.assemble(case, body), atom, values))
-    assert len({case_id for case_id, _ in reference}) == 15
+    assert len({case_id for case_id, _ in reference}) == 14
 
     calls = Counter()
     reference_texts = set(reference.values())
@@ -84,7 +84,7 @@ def test_recorded_corpus_requests_every_reference_and_accepted_port(monkeypatch)
     monkeypatch.setattr(pd.bench, "verify_text", verify)
     report = pd.collect(cases, doc, "/bin/mumei", 7)
     assert {(row["run"], row["case"]) for row in report["misaccepts"]} == set(accepted)
-    assert report["outcomes"] == {"diverged": 29}
+    assert report["outcomes"] == {"diverged": 28}
     assert calls == Counter(reference.values()) + Counter(candidates)
     assert report["lint_counts"]["silent_repair"] == 2
     silent_rows = {

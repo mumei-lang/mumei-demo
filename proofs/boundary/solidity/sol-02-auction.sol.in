@@ -4,6 +4,10 @@ pragma solidity ^0.8.20;
 import "./TestBase.sol";
 import "../src/EnglishAuction.sol";
 
+interface VmStorage {
+    function store(address target, bytes32 slot, bytes32 value) external;
+}
+
 contract BoundaryChecks is SpecTest {
     address constant ALICE = address(0xA11CE);
     address constant BOB = address(0xB0B);
@@ -18,6 +22,10 @@ contract BoundaryChecks is SpecTest {
         vm.deal(who, amount);
         vm.prank(who);
         auction.bid{value: amount}();
+    }
+
+    function storeValue(address target, uint256 slot, uint256 value) internal {
+        VmStorage(address(vm)).store(target, bytes32(slot), bytes32(value));
     }
 
     function boundaryDecimal(uint256 value) internal pure returns (string memory) {
@@ -49,6 +57,44 @@ contract BoundaryChecks is SpecTest {
             return (true, auction.bidOf(ALICE), auction.pendingReturns(ALICE));
         } catch {
             return (false, 0, 0);
+        }
+    }
+
+    function boundary_SOL02_D06(bool isHighest, uint256 amount, bool auctionActive)
+        internal returns (bool succeeded)
+    {
+        EnglishAuction auction = fresh();
+        storeValue(address(auction), 5, uint256(uint160(isHighest ? ALICE : BOB)));
+        bytes32 bidSlot = keccak256(abi.encode(ALICE, uint256(9)));
+        VmStorage(address(vm)).store(address(auction), bidSlot, bytes32(amount));
+        if (!auctionActive) vm.warp(uint256(auction.endTime()) + 1);
+        vm.prank(ALICE);
+        try auction.cancelBid() {
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    function boundary_SOL02_D07(
+        bool senderIsDeployer,
+        bool initialized,
+        bool sellerValid,
+        bool durationValid,
+        bool incrementValid
+    ) internal returns (bool succeeded) {
+        EnglishAuction auction = new EnglishAuction();
+        if (initialized) auction.init(SELLER, 0, 1 days, 100);
+        if (!senderIsDeployer) vm.prank(address(0xBAD));
+        try auction.init(
+            sellerValid ? SELLER : address(0),
+            0,
+            durationValid ? 1 days : 0,
+            incrementValid ? 100 : 0
+        ) {
+            return true;
+        } catch {
+            return false;
         }
     }
 }

@@ -20,7 +20,7 @@ every parameter, or one that needs an oversized collection, is unexpressible.
 
 | version | reproduced | not reproduced | unexpressible |
 |---|---:|---:|---:|
-| buggy | 169 | 3 | 37 |
+| buggy | 157 | 3 | 49 |
 | fixed | 1 | 14 | 20 |
 
 Witnesses against the fixed version:
@@ -80,6 +80,6 @@ Verifier time and declared timeout budget cover the port verification calls belo
 
 | Lane | Unsupported | Inconclusive | Env failure | Budget exhausted | Time | Budget |
 |---|---:|---:|---:|---:|---:|---:|
-| reference ports | 0 | 0 | 0 | 0 | 23.8s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
-| LLM witness references | 0 | 0 | 0 | 0 | 29.5s / 188 of 188 calls | 22560.0s / 188 of 188 calls |
-| LLM ports | 3 | 1 | 0 | 0 | 59.0s / 426 of 426 calls | 51120.0s / 426 of 426 calls |
+| reference ports | 0 | 0 | 0 | 0 | 20.5s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
+| LLM witness references | 0 | 0 | 0 | 0 | 28.7s / 176 of 176 calls | 21120.0s / 176 of 176 calls |
+| LLM ports | 3 | 1 | 0 | 0 | 64.9s / 426 of 426 calls | 51120.0s / 426 of 426 calls |

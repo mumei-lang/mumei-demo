@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:10Z",
+  "timestamp": "2026-11-30T08:41:33Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "notifyRewardAmount",
       "z3_check_result": "unsat",
-      "content_hash": "08486040115e3c73bb15f6838055face76fd8f15d17d5e8e915883585dda8863",
+      "content_hash": "ad865a75ca51869925ee3ed3ee0391496bc67d37f3eb70b5982f45242d20fb6c",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "0e21decaa3861b58c794c7ad24e6f21b4ea189269ae83eda9a8fb765573185f8",
+        "traceability_hash": "9f83bc1b75fb0716cc38f7a93100c6270c6ca3744db21723dc85f1cf3693a4da",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "5ce978031313ffa5b57fc44e66f51152a089d43732d39b0a3547fb2a5269702e",
+      "proof_hash": "75cccf8cf70dd49554b3888084386eccc92686a0f144a58e3e86353ab874f642",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "duration >= 0",
-      "ensures": "is_owner == false => result == false",
+      "ensures": "(is_owner == false => result == false) &&(((is_owner && duration > 0 && reward_funded && rate_positive) => result) &&((is_owner && duration <= 0) => result == false))",
       "forall_constraints": [],
       "body_expr": "{ if is_owner { duration > 0 } else { false } }",
       "body_summary": "{ if is_owner { duration > 0 } else { false } }",
@@ -41,7 +41,9 @@
       "binder_mapping": {
         "duration": "duration",
         "is_owner": "is_owner",
-        "result": "result"
+        "rate_positive": "rate_positive",
+        "result": "result",
+        "reward_funded": "reward_funded"
       },
       "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
       "translator_ir": {
@@ -62,6 +64,20 @@
             "role": "param"
           },
           {
+            "mumei_name": "reward_funded",
+            "lean_name": "reward_funded",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "rate_positive",
+            "lean_name": "rate_positive",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "bool",
@@ -69,7 +85,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(duration >= 0) -> (is_owner == false => result == false)",
+        "theorem_goal": "(duration >= 0) -> ((is_owner == false => result == false) &&(((is_owner && duration > 0 && reward_funded && rate_positive) => result) &&((is_owner && duration <= 0) => result == false)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -87,16 +103,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "881ec70c582f3890b96f250f1f610a97f11514f28e751e531ce7d6f0a56c3d57",
+        "cache_key": "3f8a0ee17ab5ca26830543c7552c8381feb7fd09150049b6fc6f69664ac67237",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:10Z"
+        "process_end_time": "2026-11-30T08:41:33Z"
       }
     }
   ],
-  "certificate_hash": "debd2a1c0188e815392e8a94aaaf78ca919a18e87e7dca1ddbf81041b3d5b1a7",
+  "certificate_hash": "7e1b98425425ed5af0e4933830186716750963efe0827d1d970f480a44b94a70",
   "all_verified": true
 }

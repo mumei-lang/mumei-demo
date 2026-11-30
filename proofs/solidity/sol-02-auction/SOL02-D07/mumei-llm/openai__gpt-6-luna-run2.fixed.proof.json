@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:09Z",
+  "timestamp": "2026-11-30T08:41:33Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "init",
       "z3_check_result": "unsat",
-      "content_hash": "2e2f315617b504abe7e7c86c53e06816ba358de2481720db50fed64ff24a3b64",
+      "content_hash": "bf28404945c176306329d5eec240f3bffc901131ad08a0745f161769e27907fe",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "1df874e4c79962917875635a879a6b64af3950063d3b1d7b8fc35e6af2f39177",
+        "traceability_hash": "f40fecb8b0b2aa3c4cd1de5edc0ceb85454ac8c76fda809df17ef2d71a3775e7",
         "traceability_coverage": 0.5,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "cff9b9d0ec40a5b188ab278647ea47c106b7d3bb8803186172d470db5ee3f469",
+      "proof_hash": "0f27b34a710ae862a9244b00cc80199ff19a656330177e770dd56fb75cd09658",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "true",
-      "ensures": "sender_is_deployer == false => result == false",
+      "ensures": "(sender_is_deployer == false => result == false) &&(((sender_is_deployer && initialized == false && seller_valid && duration_valid && increment_valid) => result) &&((sender_is_deployer && initialized) => result == false))",
       "forall_constraints": [],
       "body_expr": "{ if sender_is_deployer { ! initialized } else { false } }",
       "body_summary": "{ if sender_is_deployer { ! initialized } else { false } }",
@@ -39,8 +39,11 @@
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
       "binder_mapping": {
+        "duration_valid": "duration_valid",
+        "increment_valid": "increment_valid",
         "initialized": "initialized",
         "result": "result",
+        "seller_valid": "seller_valid",
         "sender_is_deployer": "sender_is_deployer"
       },
       "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
@@ -62,6 +65,27 @@
             "role": "param"
           },
           {
+            "mumei_name": "seller_valid",
+            "lean_name": "seller_valid",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "duration_valid",
+            "lean_name": "duration_valid",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "increment_valid",
+            "lean_name": "increment_valid",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "bool",
@@ -69,7 +93,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(true) -> (sender_is_deployer == false => result == false)",
+        "theorem_goal": "(true) -> ((sender_is_deployer == false => result == false) &&(((sender_is_deployer && initialized == false && seller_valid && duration_valid && increment_valid) => result) &&((sender_is_deployer && initialized) => result == false)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -87,16 +111,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "7710b52424e02a5b7d9a944ce0aa215b71d4450ef61993081fc3c1e0cdec8e0c",
+        "cache_key": "09135faed6e177a333221b6199715982f390e021b92fe41a095c04c3af71dedf",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:09Z"
+        "process_end_time": "2026-11-30T08:41:33Z"
       }
     }
   ],
-  "certificate_hash": "5e4598a671ff69dd164cbfdd8bd32ff91898700f715282c3c43079754c261022",
+  "certificate_hash": "0e2facaefbcea29c0dc9c6658a31508d68e19914bc84d89bfb4dd6680006f9bc",
   "all_verified": true
 }

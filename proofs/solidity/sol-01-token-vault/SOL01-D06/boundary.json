@@ -1,0 +1,9 @@
+{
+  "inputs": [
+    {"name": "owner_at_max_fee", "values": {"sender_is_owner": true, "origin_is_owner": true, "bps": 1000, "max_fee": 1000, "current": 250, "native_max_fee": true}},
+    {"name": "owner_sender_nonowner_origin", "values": {"sender_is_owner": true, "origin_is_owner": false, "bps": 1000, "max_fee": 1000, "current": 250, "native_max_fee": true}},
+    {"name": "owner_above_max_fee", "values": {"sender_is_owner": true, "origin_is_owner": true, "bps": 1001, "max_fee": 1000, "current": 250, "native_max_fee": true}},
+    {"name": "owner_origin_nonowner_sender", "values": {"sender_is_owner": false, "origin_is_owner": true, "bps": 500, "max_fee": 1000, "current": 250, "native_max_fee": true}},
+    {"name": "port_max_fee_exceeds_native", "values": {"sender_is_owner": true, "origin_is_owner": true, "bps": 1500, "max_fee": 2000, "current": 250, "native_max_fee": false}}
+  ]
+}

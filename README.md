@@ -73,14 +73,16 @@ This benchmark checks whether one written contract separates each buggy function
 
 Evidence snapshot: recorded 2026-11-30; verifier for mumei-checked rows `mumei 0.7.1` (`f3f4721`).
 
+The LLM arms of `GO01-D02`, `GO01-D03`, `PY02-D08`, `SOL01-D05`, `SOL01-D06`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL03-D03` were not re-sampled. Reason: ACT actor-path and native rejection clauses changed the contracts for these nine cases; their LLM-arm rows are pending re-sample. No LLM calls were made. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
+
 | Arm | Model | Both right | False acceptance | False positive | Cost |
 |---|---|---:|---:|---:|---:|
 | mumei (reference ports) | — | 71 / 71 | 0 | 0 | — |
 | LLM only (judges the source) | openai/gpt-6-luna | 59 (55–60) / 71 | 2 (0–2) | 10 (9–16) | $0.14 |
-| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 50 (50–52) / 71 | 0 | 1 (1–2) | $0.15 |
+| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 50 (50–52) / 71 | 0 | 2 (1–3) | $0.15 |
 | mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 50 (48–50) / 71 | 6 (6–7) | 11 (9–11) | $0.07 |
 
-Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 19 (18–19) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
+Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 17 (17–19) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
 
 The reference row uses hand-written ports, so it is a contract-expression check rather than a detection result. Full outcome taxonomy, per-language results and caveats: [proofs/RESULTS.md](proofs/RESULTS.md).
 

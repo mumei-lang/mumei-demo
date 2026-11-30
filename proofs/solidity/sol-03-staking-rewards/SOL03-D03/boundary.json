@@ -1,0 +1,10 @@
+{
+  "inputs": [
+    {"name": "owner_zero_duration", "values": {"is_owner": true, "duration": 0, "reward_funded": true, "rate_positive": true}, "setup": {"active_period": false}},
+    {"name": "owner_funded_duration_one", "values": {"is_owner": true, "duration": 1, "reward_funded": true, "rate_positive": true}, "setup": {"active_period": false}},
+    {"name": "owner_underfunded", "values": {"is_owner": true, "duration": 1, "reward_funded": false, "rate_positive": true}, "setup": {"active_period": false}},
+    {"name": "owner_zero_rate", "values": {"is_owner": true, "duration": 2, "reward_funded": true, "rate_positive": false}, "setup": {"active_period": false}},
+    {"name": "owner_active_period", "values": {"is_owner": true, "duration": 1, "reward_funded": true, "rate_positive": true}, "setup": {"active_period": true}},
+    {"name": "nonowner_funded", "values": {"is_owner": false, "duration": 1, "reward_funded": true, "rate_positive": true}, "setup": {"active_period": false}}
+  ]
+}

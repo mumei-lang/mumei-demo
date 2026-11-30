@@ -78,9 +78,12 @@ def read_boundary_inputs(path: Path, case: dict) -> list[dict]:
         if not isinstance(setup, dict):
             raise ValueError(f"{name}: setup must be an object")
         if setup:
-            if case["id"] not in TRANSFER_BOUNDARY_CASES:
-                raise ValueError(f"{name}: setup is supported only for PY03 transfer cases")
-            unknown = set(setup) - TRANSFER_SETUP_FIELDS
+            setup_fields = TRANSFER_SETUP_FIELDS if case["id"] in TRANSFER_BOUNDARY_CASES else (
+                {"active_period"} if case["id"] == "SOL03-D03" else set()
+            )
+            if not setup_fields:
+                raise ValueError(f"{name}: setup is supported only for PY03 transfer and SOL03-D03 boundary cases")
+            unknown = set(setup) - setup_fields
             if unknown:
                 raise ValueError(f"{name}: unknown setup fields: {sorted(unknown)}")
             if any(not isinstance(value, bool) for value in setup.values()):
@@ -294,8 +297,26 @@ def validate_model_result(case: dict, value: object) -> None:
 
 def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> dict:
     values = request["values"]
-    args = ", ".join(nr.sol_literal(value) for value in values.values())
-    if case["id"] in {"SOL01-D02", "SOL01-D08", "SOL02-D08"}:
+    native_values = dict(values)
+    if case["id"] == "SOL03-D03":
+        native_values["active_period"] = (request.get("setup") or {}).get("active_period", False)
+    args = ", ".join(nr.sol_literal(value) for value in native_values.values())
+    if case["id"] in {"SOL01-D05", "SOL01-D06"}:
+        test = (
+            "    function test_0() public {\n"
+            f"        (bool succeeded, uint256 value) = boundary_{case['id'].replace('-', '_')}({args});\n"
+            "        revert(string.concat(\"BOUNDARY_RESULT:\", succeeded ? \"true:\" : \"false:\", "
+            "boundaryDecimal(value)));\n"
+            "    }\n"
+        )
+    elif case["id"] in {"SOL02-D06", "SOL02-D07", "SOL03-D03"}:
+        test = (
+            "    function test_0() public {\n"
+            f"        bool succeeded = boundary_{case['id'].replace('-', '_')}({args});\n"
+            "        revert(string.concat(\"BOUNDARY_RESULT:\", succeeded ? \"true\" : \"false\"));\n"
+            "    }\n"
+        )
+    elif case["id"] in {"SOL01-D02", "SOL01-D08", "SOL02-D08"}:
         test = (
             "    function test_0() public {\n"
             f"        (bool succeeded, uint256 value) = boundary_{case['id'].replace('-', '_')}({args});\n"
@@ -346,6 +367,26 @@ def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> d
     if result is None:
         raise RuntimeError(f"solidity/{case['specimen']}: boundary test failed")
     reason = result.get("reason") or ""
+    if result.get("status") == "Failure" and reason == "BOUNDARY_UNREPRESENTABLE":
+        return {"case": case["id"], "model_result": None,
+                "observed": f"{case['id']} -> reverted"}
+    if case["id"] in {"SOL01-D05", "SOL01-D06"}:
+        match = re.fullmatch(r"BOUNDARY_RESULT:(true|false):(\d+)", reason)
+        if result.get("status") != "Failure" or not match:
+            raise RuntimeError(f"Solidity {case['id']} boundary driver did not return a recognized result")
+        succeeded, value = match.groups()
+        value = int(value)
+        return {"case": case["id"], "model_result": value,
+                "observed": (f"{case['id']} -> accepted, value {value}" if succeeded == "true"
+                             else f"{case['id']} -> reverted, failure value {value}")}
+    if case["id"] in {"SOL02-D06", "SOL02-D07", "SOL03-D03"}:
+        match = re.fullmatch(r"BOUNDARY_RESULT:(true|false)", reason)
+        if result.get("status") != "Failure" or not match:
+            raise RuntimeError(f"Solidity {case['id']} boundary driver did not return a recognized result")
+        succeeded = match.group(1) == "true"
+        return {"case": case["id"], "model_result": succeeded,
+                "observed": (f"{case['id']} -> accepted, result true" if succeeded
+                             else f"{case['id']} -> reverted, failure value false")}
     if case["id"] in {"SOL01-D02", "SOL01-D08", "SOL02-D08"}:
         match = re.fullmatch(r"BOUNDARY_RESULT:(true|false):(\d+)", reason)
         if result.get("status") != "Failure" or not match:

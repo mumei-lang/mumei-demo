@@ -43,6 +43,7 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `PY02-D05` | `at_threshold` | `overtime_minutes([5, 6, 5], 5) -> 1` | 1 | refuted (failed) | proven (success) | **admits** |
 | `PY02-D05` | `negative_minute` | `overtime_minutes([-4, 5, 7], 5) -> 2` | 2 | refuted (failed) | proven (success) | **admits** |
 | `PY02-D08` | `zero_duration` | `parse_duration('0h0m') rejected: duration must be positive: '0h0m'` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `PY02-D08` | `negative_hours_zero_minutes` | `parse_duration('-1h0m') rejected: unrecognised duration: '-1h0m'` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `PY02-D08` | `one_minute` | `parse_duration('0h1m') -> 1` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
 | `PY02-D08` | `one_hour` | `parse_duration('1h0m') -> 60` | {"ok":true,"value":60} | refuted (failed) | proven (success) | **admits** |
 | `PY02-D08` | `maximum_tokens` | `parse_duration('9999h99999m') -> 699939` | {"ok":true,"value":699939} | refuted (failed) | proven (success) | **admits** |
@@ -140,12 +141,30 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `SOL01-D03` | `floor_rounding` | `SOL01-D03 -> value 2333333333333333333` | 2333333333333333333 | refuted (failed) | proven (success) | **admits** |
 | `SOL01-D03` | `exact_division` | `SOL01-D03 -> value 2000000000000000000` | 2000000000000000000 | refuted (failed) | proven (success) | **admits** |
 | `SOL01-D03` | `intermediate_exceeds_i64` | `SOL01-D03 -> value 1000000000000000000` | 1000000000000000000 | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D05` | `owner_zero_recipient` | `SOL01-D05 -> reverted, failure value 123` | 123 | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D05` | `owner_nonzero_recipient` | `SOL01-D05 -> accepted, value 51966` | 51966 | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D05` | `nonowner_nonzero_recipient` | `SOL01-D05 -> reverted, failure value 123` | 123 | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D06` | `owner_at_max_fee` | `SOL01-D06 -> accepted, value 1000` | 1000 | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D06` | `owner_sender_nonowner_origin` | `SOL01-D06 -> accepted, value 1000` | 1000 | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D06` | `owner_above_max_fee` | `SOL01-D06 -> reverted, failure value 250` | 250 | proven (success) | not needed | **unconstrained** |
+| `SOL01-D06` | `owner_origin_nonowner_sender` | `SOL01-D06 -> reverted, failure value 250` | 250 | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D06` | `port_max_fee_exceeds_native` | `SOL01-D06 -> reverted, failure value 250` | 250 | proven (success) | not needed | **unconstrained** |
 | `SOL01-D07` | `fee_paid` | `SOL01-D07 -> accepted, owed 0` | {"ok":true,"owed":0} | refuted (failed) | proven (success) | **admits** |
 | `SOL01-D07` | `fee_rejected` | `SOL01-D07 -> reverted, owed 7` | {"ok":false,"owed":7} | refuted (failed) | proven (success) | **admits** |
 | `SOL01-D07` | `zero_fee` | `SOL01-D07 -> accepted, owed 0` | {"ok":true,"owed":0} | refuted (failed) | proven (success) | **admits** |
 | `SOL01-D08` | `position_at_model_cap` | `SOL01-D08 -> accepted, value 10` | {"ok":true,"value":10} | refuted (failed) | proven (success) | **admits** |
 | `SOL01-D08` | `paused_vault` | `SOL01-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `SOL01-D08` | `zero_shares` | `SOL01-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D06` | `nonhighest_positive_active` | `SOL02-D06 -> accepted, result true` | true | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D06` | `nonhighest_zero_active` | `SOL02-D06 -> reverted, failure value false` | false | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D06` | `highest_positive_active` | `SOL02-D06 -> reverted, failure value false` | false | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D06` | `nonhighest_positive_ended` | `SOL02-D06 -> reverted, failure value false` | false | proven (success) | not needed | **unconstrained** |
+| `SOL02-D07` | `deployer_valid_first_init` | `SOL02-D07 -> accepted, result true` | true | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D07` | `deployer_second_init` | `SOL02-D07 -> reverted, failure value false` | false | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D07` | `invalid_seller` | `SOL02-D07 -> reverted, failure value false` | false | proven (success) | not needed | **unconstrained** |
+| `SOL02-D07` | `invalid_duration` | `SOL02-D07 -> reverted, failure value false` | false | proven (success) | not needed | **unconstrained** |
+| `SOL02-D07` | `invalid_increment` | `SOL02-D07 -> reverted, failure value false` | false | proven (success) | not needed | **unconstrained** |
+| `SOL02-D07` | `nondeployer` | `SOL02-D07 -> reverted, failure value false` | false | refuted (failed) | proven (success) | **admits** |
 | `SOL02-D08` | `duration_equals_maximum` | `SOL02-D08 -> accepted, value 1731536000` | {"ok":true,"value":1731536000} | refuted (failed) | proven (success) | **admits** |
 | `SOL02-D08` | `wrong_caller` | `SOL02-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `SOL02-D08` | `invalid_increment` | `SOL02-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
@@ -165,6 +184,12 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `SOL03-D02` | `exact_division` | `earned -> accepted, value 5` | {"ok":true,"value":5} | refuted (failed) | proven (success) | **admits** |
 | `SOL03-D02` | `large_intermediate` | `earned -> accepted, value 23` | {"ok":true,"value":23} | refuted (failed) | proven (success) | **admits** |
 | `SOL03-D02` | `rpt_one_below_paid` | `earned -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL03-D03` | `owner_zero_duration` | `SOL03-D03 -> reverted, failure value false` | false | refuted (failed) | proven (success) | **admits** |
+| `SOL03-D03` | `owner_funded_duration_one` | `SOL03-D03 -> accepted, result true` | true | refuted (failed) | proven (success) | **admits** |
+| `SOL03-D03` | `owner_underfunded` | `SOL03-D03 -> reverted, failure value false` | false | proven (success) | not needed | **unconstrained** |
+| `SOL03-D03` | `owner_zero_rate` | `SOL03-D03 -> reverted, failure value false` | false | proven (success) | not needed | **unconstrained** |
+| `SOL03-D03` | `owner_active_period` | `SOL03-D03 -> accepted, result true` | true | refuted (failed) | proven (success) | **admits** |
+| `SOL03-D03` | `nonowner_funded` | `SOL03-D03 -> reverted, failure value false` | false | refuted (failed) | proven (success) | **admits** |
 | `SOL03-D08` | `transfer_succeeds` | `SOL03-D08 -> accepted, owed 0` | {"ok":true,"owed":0} | refuted (failed) | proven (success) | **admits** |
 | `SOL03-D08` | `transfer_reverts` | `SOL03-D08 -> reverted, owed 7` | {"ok":false,"owed":7} | refuted (failed) | proven (success) | **admits** |
 | `SOL03-D08` | `zero_amount` | `SOL03-D08 -> reverted, owed 0` | {"ok":false,"owed":0} | refuted (failed) | proven (success) | **admits** |
@@ -202,4 +227,4 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `TS03-D09` | `over_hundred` | `applyDiscount(1000, 101) -> discount must be between 0 and 100` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 
 Verifier: `mumei 0.7.1`.
-Boundary inputs: 196.
+Boundary inputs: 221.

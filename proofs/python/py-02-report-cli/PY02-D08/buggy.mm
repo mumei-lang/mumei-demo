@@ -5,7 +5,7 @@ struct Parsed {
 
 atom parse_duration(hours: i64, minutes: i64) -> Parsed
     requires: true;
-    ensures: ((result.ok => result.value > 0) && ((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && (hours > 0 || minutes > 0)) => result.ok)) && (result.ok => result.value == hours * 60 + minutes);
+    ensures: (((result.ok => result.value > 0) && ((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && (hours > 0 || minutes > 0)) => result.ok)) && (result.ok => result.value == hours * 60 + minutes)) && ((hours < 0 || minutes < 0) => result.ok == false);
     body: {
         Parsed { ok: true, value: hours * 60 + minutes }
     }

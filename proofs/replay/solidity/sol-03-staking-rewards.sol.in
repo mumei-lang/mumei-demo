@@ -100,7 +100,9 @@ abstract contract ReplayChecks is SpecTest {
         } catch {}
     }
 
-    function check_SOL03_D03(bool isOwner, uint256 duration) internal {
+    function check_SOL03_D03(bool isOwner, uint256 duration, bool rewardFunded, bool ratePositive) internal {
+        rewardFunded;
+        ratePositive;
         (StakingRewards pool,,) = deploy();
         vm.prank(isOwner ? OWNER : address(0xBAD));
         try pool.notifyRewardAmount(0, duration) {

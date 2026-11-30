@@ -118,6 +118,42 @@ contract BoundaryChecks is SpecTest {
             return (false, pool.rewards(USER));
         }
     }
+
+    function boundary_SOL03_D03(
+        bool isOwner,
+        uint256 duration,
+        bool rewardFunded,
+        bool ratePositive,
+        bool activePeriod
+    ) internal returns (bool succeeded) {
+        StakeToken stakeToken = new StakeToken();
+        StakeToken rewardToken = new StakeToken();
+        StakingRewards pool = new StakingRewards(
+            address(stakeToken),
+            address(rewardToken),
+            address(this)
+        );
+        vm.warp(1000000);
+        uint256 reward = ratePositive ? duration : (duration > 1 ? 1 : 0);
+        uint256 balance = rewardFunded ? reward : 0;
+        if (activePeriod) {
+            storeValue(address(pool), 1, 1);
+            storeValue(address(pool), 3, 1);
+            storeValue(address(pool), 4, 1000010);
+            storeValue(address(pool), 5, 1000000);
+            balance += 10;
+        }
+        if (balance > 0) {
+            rewardToken.mint(balance);
+            rewardToken.transfer(address(pool), balance);
+        }
+        if (!isOwner) vm.prank(address(0xBAD));
+        try pool.notifyRewardAmount(reward, duration) {
+            return true;
+        } catch {
+            return false;
+        }
+    }
 }
 
 contract RevertingRewardToken {
