@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:07:52Z",
+  "timestamp": "2026-11-30T05:44:44Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "releaseHandler",
       "z3_check_result": "unsat",
-      "content_hash": "7af28433f55a37da36b49b3c38bcc67dc38145b143e6feaf8475fc0f2dc0c7e6",
+      "content_hash": "781b921ba4fb577859e5692b2eabb9f7e44e9768726e665125b6d5b5f19cb057",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "5177adf81ecf0978817ce20056e284b2ecf245eb6a5afb4ce49ca0710c681ec2",
+        "traceability_hash": "791b5a221f91587e4f040d3b4cb80278101416d6f7cbb8d35b4acb10f6525778",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "9951a4347b3f3ac6b7e1a12f4e6c92c0a1283ef681887c71ef853fd412ac9484",
+      "proof_hash": "0a5addfac639e4d776392668ce0b53fca15cfaba26d9f158e7f075c26402242b",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Stock": "eb45a498cc91873c52169a9faec1f6b938a460f1fd036bd7b9606ac47f181556"
       },
       "effects": [],
       "requires": "stock >= 0 && reserved >= 0",
-      "ensures": "result.ok => result.reserved >= 0",
+      "ensures": "(result.ok => result.reserved >= 0) &&((request_valid && item_exists && stock <= 2147483647 && reserved <= 2147483647 && qty <= 2147483647 && qty > 0 && reserved >= qty) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if qty <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else if reserved < qty { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: stock + qty, reserved: reserved - qty } } }",
       "body_summary": "{ if qty <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else if reserved < qty { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: stock + qty, reserved: reserved - qty } } }",
@@ -41,7 +41,9 @@
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
       "binder_mapping": {
+        "item_exists": "item_exists",
         "qty": "qty",
+        "request_valid": "request_valid",
         "reserved": "reserved",
         "result": "result",
         "stock": "stock"
@@ -72,6 +74,20 @@
             "role": "param"
           },
           {
+            "mumei_name": "request_valid",
+            "lean_name": "request_valid",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "item_exists",
+            "lean_name": "item_exists",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "Stock",
@@ -79,7 +95,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(stock >= 0 && reserved >= 0) -> (result.ok => result.reserved >= 0)",
+        "theorem_goal": "(stock >= 0 && reserved >= 0) -> ((result.ok => result.reserved >= 0) &&((request_valid && item_exists && stock <= 2147483647 && reserved <= 2147483647 && qty <= 2147483647 && qty > 0 && reserved >= qty) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 7,
@@ -97,16 +113,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "3bb45df7131feefd197d91bab6a8d731fb347a7d1849edab71684c31ec75a3b5",
+        "cache_key": "90428d997a96c79f43581fe6fdf68c6c0c56724819138c3489189cce07a9f700",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:07:52Z"
+        "process_end_time": "2026-11-30T05:44:44Z"
       }
     }
   ],
-  "certificate_hash": "4969ba8da0f3a44bcf8f9f38838b7b281d99e8738710b4740aaa3e28178401bd",
+  "certificate_hash": "410fc228fec83a4a1a89d207334de92555e0c918b9364672947965fe1a20e6db",
   "all_verified": true
 }

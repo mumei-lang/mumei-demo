@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:09Z",
+  "timestamp": "2026-11-30T05:44:45Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "deposit",
       "z3_check_result": "unsat",
-      "content_hash": "6fee63e92a49f249eaeb31f5b7a7f4e7e0d714688414da4628b1d21825070247",
+      "content_hash": "7475cdfece4495de525f18b83a92bc8ea8d24e977b9f70ffca7fdaf021538145",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "0604718580890c0c28515be0eb6348cd2b81339d45c0d28c0e7d2f9058190cf7",
+        "traceability_hash": "e6ddbfe90b74418d6f8fd4c194713c1d471dc6a7eca29b3a8bfe2494818afdce",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "a45d915decb6493b726aa1fba18280bf4f6bf416e29c163eebc5816449610069",
+      "proof_hash": "de81d17b38979b6725354d81ac6e5e27b3d8826e60c15329f5c932b969f417b2",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "cap > 0 && pos_shares >= 0 && pos_shares <= cap && shares >= 0",
-      "ensures": "result.ok =>(result.value == pos_shares + shares && result.value <= cap)",
+      "ensures": "(result.ok =>(result.value == pos_shares + shares && result.value <= cap)) &&((deposit_state_ok && shares > 0 && shares <= cap && pos_shares <= cap - shares) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ let new_shares = pos_shares + shares; if new_shares <= cap { Parsed { ok: true, value: new_shares } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ let new_shares = pos_shares + shares; if new_shares <= cap { Parsed { ok: true, value: new_shares } } else { Parsed { ok: false, value: 0 } } }",
@@ -42,6 +42,7 @@
       "translator_version": "mumei-lean-translator-ir-v2",
       "binder_mapping": {
         "cap": "cap",
+        "deposit_state_ok": "deposit_state_ok",
         "pos_shares": "pos_shares",
         "result": "result",
         "shares": "shares"
@@ -72,6 +73,13 @@
             "role": "param"
           },
           {
+            "mumei_name": "deposit_state_ok",
+            "lean_name": "deposit_state_ok",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "Parsed",
@@ -79,7 +87,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(cap > 0 && pos_shares >= 0 && pos_shares <= cap && shares >= 0) -> (result.ok =>(result.value == pos_shares + shares && result.value <= cap))",
+        "theorem_goal": "(cap > 0 && pos_shares >= 0 && pos_shares <= cap && shares >= 0) -> ((result.ok =>(result.value == pos_shares + shares && result.value <= cap)) &&((deposit_state_ok && shares > 0 && shares <= cap && pos_shares <= cap - shares) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -97,16 +105,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "4a52e13b0783e9e2bf2b5b606bd724074bef85aae9fcc72bff89296eea7efcf5",
+        "cache_key": "7e14bf2805af7108101ae7df44ea6753aa100298d2366b86bf55f37929dc14c5",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:09Z"
+        "process_end_time": "2026-11-30T05:44:45Z"
       }
     }
   ],
-  "certificate_hash": "390ff4f9210cd118663365b2f7e698d9385f4ed1b4a12e2a38a6d736ce218781",
+  "certificate_hash": "72d747929a0835eb709f74849b268985128c7eaadd83cfa41ef266d748b6221b",
   "all_verified": true
 }

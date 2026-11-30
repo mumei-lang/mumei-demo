@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "./TestBase.sol";
+import "../src/VaultToken.sol";
+import "../src/RewardVault.sol";
+
+interface VmStorage {
+    function store(address target, bytes32 slot, bytes32 value) external;
+}
+
+contract BoundaryChecks is SpecTest {
+    address constant FROM = address(0xA11CE);
+    address constant TO = address(0xB0B);
+
+    function boundaryDecimal(uint256 value) internal pure returns (string memory) {
+        if (value == 0) return "0";
+        uint256 length;
+        for (uint256 remaining = value; remaining != 0; remaining /= 10) length++;
+        bytes memory digits = new bytes(length);
+        while (value != 0) {
+            digits[--length] = bytes1(uint8(48 + value % 10));
+            value /= 10;
+        }
+        return string(digits);
+    }
+
+    function storeValue(address target, bytes32 slot, uint256 value) internal {
+        VmStorage(address(vm)).store(target, slot, bytes32(value));
+    }
+
+    function boundary_SOL01_D02(
+        uint256 allowed,
+        uint256 amount,
+        uint256 balance,
+        bool recipientRoom
+    ) internal returns (bool succeeded, uint256 remaining) {
+        VaultToken token = new VaultToken();
+        bytes32 fromBalance = keccak256(abi.encode(FROM, uint256(2)));
+        bytes32 toBalance = keccak256(abi.encode(TO, uint256(2)));
+        bytes32 allowanceBase = keccak256(abi.encode(FROM, uint256(3)));
+        bytes32 allowanceSlot = keccak256(abi.encode(address(this), allowanceBase));
+        storeValue(address(token), fromBalance, balance);
+        storeValue(address(token), allowanceSlot, allowed);
+        if (!recipientRoom) {
+            storeValue(address(token), toBalance, type(uint256).max - amount + 1);
+        }
+        vm.prank(address(this));
+        try token.transferFrom(FROM, TO, amount) returns (bool) {
+            return (true, token.allowance(FROM, address(this)));
+        } catch {
+            return (false, 0);
+        }
+    }
+
+    function boundary_SOL01_D08(
+        uint256 posShares,
+        uint256 shares,
+        uint256,
+        bool depositStateOk
+    ) internal returns (bool succeeded, uint256 resultingShares) {
+        RewardVault vault = new RewardVault();
+        uint256 totalSharesSlot = 4;
+        uint256 positionsSlot = 7;
+        bytes32 positionSlot = keccak256(abi.encode(address(this), positionsSlot));
+        storeValue(address(vault), bytes32(totalSharesSlot), posShares);
+        storeValue(address(vault), positionSlot, posShares);
+        vm.deal(address(vault), posShares);
+        if (!depositStateOk) {
+            storeValue(address(vault), bytes32(uint256(3)), 1);
+        }
+        vm.deal(address(this), shares);
+        try vault.deposit{value: shares}() {
+            return (true, vault.sharesOf(address(this)));
+        } catch {
+            return (false, 0);
+        }
+    }
+}

@@ -2,7 +2,7 @@
   "id": "RS01-D12",
   "file": "src/bank.rs",
   "function": "charge_fee",
-  "requirement": "A charged fee always lowers the balance.",
+  "requirement": "A charged fee always lowers the balance. More precisely, a positive fee on an existing account is charged whenever the resulting balance stays within the i64 range.",
   "notes": "Err is ok == false; the add_cents overflow guard is outside the ported part.",
   "atom": "charge_fee"
 }

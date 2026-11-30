@@ -343,6 +343,14 @@ def test_non_python_unbounded_integer_boundary_result_is_rejected(cases):
         br.validate_model_result(case, {"ok": True, "value": 9223372036854775808})
 
 
+def test_i64_min_boundary_input_uses_safe_arithmetic_literal(cases):
+    case = next(case for case in cases if case["id"] == "RS01-D12")
+    assert br.mm_literal(-(2**63)) == "((0 - 9223372036854775807) - 1)"
+    text = br.build_free_result_text(
+        case, {"balance": -(2**63), "cents": 1, "account_exists": True})
+    assert "balance == ((0 - 9223372036854775807) - 1)" in text
+
+
 def test_str_result_uses_safe_mumei_literal():
     header = "atom echo(value: Str) -> Str\n    requires: true;\n    ensures: result == value;\n    "
     case = {"atom": "echo", "prelude": "", "header": header,

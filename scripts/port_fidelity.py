@@ -617,6 +617,8 @@ def mm_literal(value: object) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
+        if value == -(2**63):
+            return "((0 - 9223372036854775807) - 1)"
         return str(value) if value >= 0 else f"(0 - {-value})"
     if isinstance(value, str):
         if not value.isascii() or not value.isprintable() or '"' in value or "\\" in value:

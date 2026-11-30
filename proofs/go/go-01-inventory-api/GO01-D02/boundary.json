@@ -1,0 +1,10 @@
+{
+  "inputs": [
+    {"name": "exact_int32_max", "values": {"stock": 2147483646, "reserved": 0, "packs": 1, "per_pack": 1, "request_valid": true, "item_exists": true}},
+    {"name": "invalid_request", "values": {"stock": 100, "reserved": 0, "packs": 1, "per_pack": 1, "request_valid": false, "item_exists": true}},
+    {"name": "missing_sku", "values": {"stock": 100, "reserved": 0, "packs": 1, "per_pack": 1, "request_valid": true, "item_exists": false}},
+    {"name": "zero_packs", "values": {"stock": 100, "reserved": 0, "packs": 0, "per_pack": 1, "request_valid": true, "item_exists": true}},
+    {"name": "zero_per_pack", "values": {"stock": 100, "reserved": 0, "packs": 1, "per_pack": 0, "request_valid": true, "item_exists": true}},
+    {"name": "one_above_int32_max", "values": {"stock": 2147483647, "reserved": 0, "packs": 1, "per_pack": 1, "request_valid": true, "item_exists": true}}
+  ]
+}

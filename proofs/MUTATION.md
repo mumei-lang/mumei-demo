@@ -8,18 +8,18 @@ Verifier: mumei 0.7.1 at `f3f472169412`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all** | 320 | 245 | 45 | 0 | 0 | 0 | 0 | 84% |
+| **all** | 320 | 257 | 33 | 0 | 0 | 0 | 0 | 89% |
 
 30 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
 | python | 84 | 77 | 2 | 0 | 0 | 0 | 0 | 98% |
-| go | 58 | 31 | 12 | 0 | 0 | 0 | 0 | 72% |
-| rust | 57 | 51 | 2 | 0 | 0 | 0 | 0 | 96% |
+| go | 58 | 36 | 7 | 0 | 0 | 0 | 0 | 84% |
+| rust | 57 | 53 | 0 | 0 | 0 | 0 | 0 | 100% |
 | typescript | 71 | 61 | 4 | 0 | 0 | 0 | 0 | 94% |
-| solidity | 50 | 25 | 25 | 0 | 0 | 0 | 0 | 50% |
-| relational mutants | 94 | 64 | 17 | 0 | 0 | 0 | 0 | 79% |
+| solidity | 50 | 30 | 20 | 0 | 0 | 0 | 0 | 60% |
+| relational mutants | 94 | 71 | 10 | 0 | 0 | 0 | 0 | 88% |
 | logical mutants | 25 | 24 | 1 | 0 | 0 | 0 | 0 | 96% |
 | arithmetic mutants | 72 | 60 | 7 | 0 | 0 | 0 | 0 | 90% |
-| constant mutants | 129 | 97 | 20 | 0 | 0 | 0 | 0 | 83% |
+| constant mutants | 129 | 102 | 15 | 0 | 0 | 0 | 0 | 87% |
 
 Baseline fixed ports: 71 proven, 0 false positive, 0 unsupported, 0 inconclusive, 0 environment failure, 0 budget exhausted. A non-proven baseline yields no mutation score for that case, so missing coverage cannot make the control pass.
 
@@ -29,9 +29,9 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 134.0s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
+| Verifier calls | 138.9s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
 
-Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 193, runtime_safety 28, call_precondition 17, loop_invariant 7.
+Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 205, runtime_safety 28, call_precondition 17, loop_invariant 7.
 
 Ports with no mutable token: `GO03-D07`, `PY03-D03`, `PY04-D11`, `RS03-D08`, `SOL02-D03`, `TS01-D03`, `TS02-D08`, `TS02-D11`.
 
@@ -39,16 +39,11 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
 
 ## Surviving mutants
 
-- `GO01-D02` (go, `restockHandler`): 5 of 9
+- `GO01-D02` (go, `restockHandler`): 2 of 9
   - relational `<=` → `<` at 25 — `if packs < 0 || per_pack <= 0 { Stock { ok: false, stock: st …`
-  - constant `0` → `1` at 28 — `if packs <= 1 || per_pack <= 0 { Stock { ok: false, stock: stoc …`
   - relational `<=` → `<` at 42 — `if packs <= 0 || per_pack < 0 { Stock { ok: false, stock: stock, reserved: re …`
-  - constant `0` → `1` at 45 — `if packs <= 0 || per_pack <= 1 { Stock { ok: false, stock: stock, reserved: rese …`
-  - relational `>` → `>=` at 148 — `else { if stock + packs * per_pack >= 2147483647 { Stock { ok: false, stock: stock, res …`
-- `GO01-D03` (go, `releaseHandler`): 5 of 5
+- `GO01-D03` (go, `releaseHandler`): 3 of 5
   - relational `<=` → `<` at 23 — `if qty < 0 { Stock { ok: false, stock: stock, reserved: re …`
-  - constant `0` → `1` at 26 — `if qty <= 1 { Stock { ok: false, stock: stock, reserved: rese …`
-  - relational `<` → `<=` at 113 — `else { if reserved <= qty { Stock { ok: false, stock: stock, reserved: …`
   - arithmetic `+` → `-` at 223 — `else { Stock { ok: true, stock: stock - qty, reserved: reserved - qty } } }`
   - arithmetic `-` → `+` at 249 — `… ok: true, stock: stock + qty, reserved: reserved + qty } } }`
 - `GO02-D01` (go, `percentileAt`): 2 of 26
@@ -57,12 +52,6 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
 - `PY02-D08` (python, `parse_duration`): 2 of 11
   - logical `||` → `&&` at 29 — `if hours < 0 && minutes < 0 { Parsed { ok: false, value: 0 } } el …`
   - constant `60` → `61` at 191 — `… e: 0 } } else { Parsed { ok: true, value: hours * 61 + minutes } } }`
-- `RS01-D07` (rust, `close_account`): 1 of 2
-  - relational `>` → `>=` at 26 — `if queued >= 0 { false } else { true }`
-- `RS01-D12` (rust, `charge_fee`): 1 of 3
-  - constant `0` → `1` at 28 — `if cents <= 1 { Fee { ok: false, balance: balance } } else { Fe …`
-- `SOL01-D02` (solidity, `transferFrom`): 1 of 2
-  - relational `>=` → `>` at 27 — `if allowed > amount { Parsed { ok: true, value: allowed - amou …`
 - `SOL01-D03` (solidity, `sharePrice`): 1 of 4
   - constant `1000000000000000000` → `1000000000000000001` at 83 — `… = 0 { 1000000000000000000 } else { total_assets * 1000000000000000001 / total_shares }`
 - `SOL01-D05` (solidity, `setFeeRecipient`): 2 of 3
@@ -73,18 +62,13 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
 - `SOL01-D07` (solidity, `_payFee`): 2 of 4
   - constant `0` → `1` at 55 — `if fee == 0 { Payout { ok: true, owed: 1 } } else { if fee_paid { Payout { ok: true, owed: …`
   - constant `0` → `1` at 107 — `… } } else { if fee_paid { Payout { ok: true, owed: 1 } } else { Payout { ok: false, owed: fee } } }`
-- `SOL01-D08` (solidity, `deposit`): 2 of 4
-  - relational `>` → `>=` at 26 — `if shares >= cap { Parsed { ok: false, value: 0 } } else { if …`
-  - relational `>` → `>=` at 97 — `… false, value: 0 } } else { if pos_shares + shares >= cap { Parsed { ok: false, value: 0 } } else { Par …`
 - `SOL02-D06` (solidity, `cancelBid`): 2 of 2
   - relational `>` → `>=` at 54 — `if is_highest { false } else { amount >= 0 }`
   - constant `0` → `1` at 56 — `if is_highest { false } else { amount > 1 }`
 - `SOL02-D07` (solidity, `init`): 1 of 2
   - relational `==` → `!=` at 76 — `… is_deployer == false { false } else { initialized != false }`
-- `SOL02-D08` (solidity, `init`): 3 of 5
+- `SOL02-D08` (solidity, `init`): 1 of 5
   - relational `>` → `>=` at 28 — `if duration >= 0 && duration <= max_duration { Parsed { ok: true …`
-  - constant `0` → `1` at 30 — `if duration > 1 && duration <= max_duration { Parsed { ok: true, …`
-  - relational `<=` → `<` at 44 — `if duration > 0 && duration < max_duration { Parsed { ok: true, value: now + du …`
 - `SOL02-D11` (solidity, `bid`): 1 of 3
   - arithmetic `+` → `-` at 111 — `… { Outbid { bid_of: new_bid, pending: prev_pending - prev_bid_of } }`
 - `SOL03-D01` (solidity, `rewardPerToken`): 4 of 7

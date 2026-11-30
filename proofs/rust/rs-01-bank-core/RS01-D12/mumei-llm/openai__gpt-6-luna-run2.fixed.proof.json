@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:07Z",
+  "timestamp": "2026-11-30T05:44:45Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "charge_fee",
       "z3_check_result": "unsat",
-      "content_hash": "0c580a51d2342786ef03fa23cc9f8aacc807bba47681c46eb0f5765ac97d23aa",
+      "content_hash": "646ee606403ba3076fb7a14fb224e1beb366e514dfc3c03cf28d948c4232e20f",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "3b38c8ef9c0b48025ea072a56c07111427d5dd3d1983ba12769e84482a857c3e",
+        "traceability_hash": "69dfbbcf11301df5685c980eb406ca5e2ae46c392b7b0df15054c8e2089701cc",
         "traceability_coverage": 0.5,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "38a04b21f97dedc0ca3ae65939d6f3df89def0b8bfa8624d3795f01f1b33debc",
+      "proof_hash": "fa4ae9cbcc5cf4ff0790a5e57588cc28fcd9bba0968541fd514640de874b2f88",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Fee": "8ce90d227dc2cabbe78f2cb81922d6c08cfbf60dcfa20e7fe4d7f57c8ecf7b56"
       },
       "effects": [],
       "requires": "true",
-      "ensures": "result.ok => result.balance < balance",
+      "ensures": "(result.ok => result.balance < balance) &&((account_exists && cents > 0 && balance >=((0 - 9223372036854775807) - 1 + cents)) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if cents <= 0 { Fee { ok: false, balance: balance } } else { Fee { ok: true, balance: balance - cents } } }",
       "body_summary": "{ if cents <= 0 { Fee { ok: false, balance: balance } } else { Fee { ok: true, balance: balance - cents } } }",
@@ -41,6 +41,7 @@
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
       "binder_mapping": {
+        "account_exists": "account_exists",
         "balance": "balance",
         "cents": "cents",
         "result": "result"
@@ -64,6 +65,13 @@
             "role": "param"
           },
           {
+            "mumei_name": "account_exists",
+            "lean_name": "account_exists",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "Fee",
@@ -71,7 +79,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(true) -> (result.ok => result.balance < balance)",
+        "theorem_goal": "(true) -> ((result.ok => result.balance < balance) &&((account_exists && cents > 0 && balance >=((0 - 9223372036854775807) - 1 + cents)) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -89,16 +97,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "addeccbfde15c0376db0632f15042ccc0d8bf434a58b21ec54fccb0bbf651fe6",
+        "cache_key": "9feff1d4df73a5adc4537348daf1663e9f54ebcdb8613bd403b38eba63ebc1e8",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:07Z"
+        "process_end_time": "2026-11-30T05:44:45Z"
       }
     }
   ],
-  "certificate_hash": "182d5c334ddfe87fa4ed713036d6be5eae8ac76d465837d6eaa4b44247b7d8e2",
+  "certificate_hash": "fb5c1bed3d9615c5b4c279309f1109febff44d07327e196617a6b0d58a3aeb4e",
   "all_verified": true
 }

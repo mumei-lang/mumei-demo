@@ -4,7 +4,7 @@
 
 Each of the 71 specimen defects in a category Mumei targets has a requirement and one contract (requires/ensures) that the buggy and the fixed function are both checked against. The right answer is: buggy version refuted, fixed version proven. Values are medians over runs, with the range in brackets. Arm tables score the fidelity-acceptance projection; committed result JSON keeps raw verifier outcomes separately.
 
-The LLM arms of `PY02-D08`, `PY03-D05`, `PY04-D10`, `RS02-D05`, `RS03-D04`, `SOL03-D02` were not re-sampled. Reason: The six P1x wave 1 contract changes supersede the recorded LLM-arm rows; no LLM calls were made. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
+The LLM arms of `GO01-D02`, `GO01-D03`, `PY02-D08`, `PY03-D05`, `PY04-D10`, `RS01-D07`, `RS01-D12`, `RS02-D05`, `RS03-D04`, `SOL01-D02`, `SOL01-D08`, `SOL02-D08`, `SOL03-D02` were not re-sampled. Reason: The P1x wave 1 and wave 3 contract changes supersede the recorded LLM-arm rows; no LLM calls were made. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
 
 | Arm | Model | Runs | Buggy refuted | Fixed proven | Both right | False acceptance | False positive | Unsupported | Inconclusive | Env failure | Budget exhausted | Cost |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -23,9 +23,9 @@ Fidelity rescore evidence: mumei + LLM (LLM ports, mumei checks) replayed at 202
 
 | Arm | Model | Model time | Verification time | Verification budget |
 |---|---|---:|---:|---:|
-| mumei (reference ports) | — | — | 25.1s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
+| mumei (reference ports) | — | — | 27.7s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
 | LLM only (judges the source) | openai/gpt-6-luna | 1965.6s | — | — |
-| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 2572.4s | 129.6s / 1170 of 1170 calls | 140400.0s / 1170 of 1170 calls |
+| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 2572.4s | 134.6s / 1170 of 1170 calls | 140400.0s / 1170 of 1170 calls |
 | mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 1414.0s | 25.4s / 639 of 639 calls | 76680.0s / 639 of 639 calls |
 
 Verification time and budget are wall seconds and the declared per-attempt timeout aggregated over recorded outcome-determining verifier calls, including vacuity controls, fidelity replay calls, output-equivalence calls and the per-call input/output glue inside `verify_text`. Certificate emission/rechecks, case-level orchestration and provider calls are outside that measurement. Older committed rows show the measured fraction of expected verifier calls, so partial `--only` refreshes cannot look fully instrumented. Model time/cost come only from provider usage metadata.
@@ -44,7 +44,7 @@ Vacuity control (fixed port re-checked with `ensures: false`, must fail): 71 / 7
 
 Proof certificates: 71 / 71 proven fixed ports have one, emitted with `mumei verify --proof-cert` and re-checked with `mumei verify-cert --strict`. Trust: Z3 71. `--check` compares each committed `fixed.proof.json` with its recorded hash and with the current `fixed.mm`.
 
-Lean bridge dual check (mumei-lean `295a25c`): records one outcome per certified obligation. `partial_translation` means the bridge could not state the whole obligation in Lean, so nothing was checked; `stale`, `unsupported`, `timeout`, `no-certificate` and `not-checked` mean no current Lean check completed; a failed dual check does not change the Z3 result. lean_verified 21, partial_translation 48 of 69 recorded obligations (69 bridge outcomes returned).
+Lean bridge dual check (mumei-lean `295a25c`): records one outcome per certified obligation. `partial_translation` means the bridge could not state the whole obligation in Lean, so nothing was checked; `stale`, `unsupported`, `timeout`, `no-certificate` and `not-checked` mean no current Lean check completed; a failed dual check does not change the Z3 result. lean_verified 20, partial_translation 42 of 62 recorded obligations (62 bridge outcomes returned).
 
 Vacuity control for mumei + LLM contract (LLM writes the contract, reference ports) (openai/gpt-6-luna), per run: 65 / 71, 65 / 71, 65 / 71 pass. A raw verifier proof under a weak or vacuous contract still indicates a contract-writing error, but the fidelity gate keeps it out of benchmark acceptance as unsupported/inconclusive evidence.
 

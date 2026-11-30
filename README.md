@@ -73,7 +73,7 @@ This benchmark checks whether one written contract separates each buggy function
 
 Evidence snapshot: recorded 2026-11-30; verifier for mumei-checked rows `mumei 0.7.1` (`f3f4721`).
 
-The LLM arms of `PY02-D08`, `PY03-D05`, `PY04-D10`, `RS02-D05`, `RS03-D04`, `SOL03-D02` were not re-sampled. Reason: The six P1x wave 1 contract changes supersede the recorded LLM-arm rows; no LLM calls were made. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
+The LLM arms of `GO01-D02`, `GO01-D03`, `PY02-D08`, `PY03-D05`, `PY04-D10`, `RS01-D07`, `RS01-D12`, `RS02-D05`, `RS03-D04`, `SOL01-D02`, `SOL01-D08`, `SOL02-D08`, `SOL03-D02` were not re-sampled. Reason: The P1x wave 1 and wave 3 contract changes supersede the recorded LLM-arm rows; no LLM calls were made. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
 
 | Arm | Model | Both right | False acceptance | False positive | Cost |
 |---|---|---:|---:|---:|---:|

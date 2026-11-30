@@ -1,23 +1,62 @@
 func boundaryResult(id string, v map[string]any) (any, string, bool) {
-	if id != "GO01-D07" {
+	switch id {
+	case "GO01-D02", "GO01-D03":
+		inventory = NewStore()
+		sku := "wave3-item"
+		stock, reserved := boundaryInt(v, "stock"), boundaryInt(v, "reserved")
+		if boundaryBool(v, "item_exists") {
+			inventory.Put(&Item{SKU: sku, Stock: int32(stock), Reserved: int32(reserved)})
+		}
+		var body any
+		if id == "GO01-D02" {
+			body = map[string]any{
+				"sku": sku, "packs": boundaryInt(v, "packs"), "perPack": boundaryInt(v, "per_pack"),
+			}
+			if !boundaryBool(v, "request_valid") {
+				body = map[string]any{"sku": sku, "packs": "invalid"}
+			}
+			rec := replayRequest(restockHandler, "POST", "/restock", body, nil)
+			item := inventory.Get(sku)
+			if item == nil {
+				return map[string]any{"ok": false, "stock": stock, "reserved": reserved},
+					fmt.Sprintf("POST /restock -> %d", rec.Code), true
+			}
+			result := map[string]any{"ok": rec.Code == 200, "stock": item.Stock, "reserved": item.Reserved}
+			return result, fmt.Sprintf("POST /restock -> %d", rec.Code), true
+		}
+		qty := boundaryInt(v, "qty")
+		body = map[string]any{"sku": sku, "qty": qty}
+		if !boundaryBool(v, "request_valid") && qty <= 2147483647 {
+			body = map[string]any{"sku": sku, "qty": "invalid"}
+		}
+		rec := replayRequest(releaseHandler, "POST", "/release", body, nil)
+		item := inventory.Get(sku)
+		if item == nil {
+			return map[string]any{"ok": false, "stock": stock, "reserved": reserved},
+				fmt.Sprintf("POST /release -> %d", rec.Code), true
+		}
+		result := map[string]any{"ok": rec.Code == 200, "stock": item.Stock, "reserved": item.Reserved}
+		return result, fmt.Sprintf("POST /release -> %d", rec.Code), true
+	case "GO01-D07":
+		inventory = NewStore()
+		n := boundaryInt(v, "n")
+		for i := int64(0); i < n; i++ {
+			inventory.Put(&Item{SKU: fmt.Sprintf("s%d", i)})
+		}
+		target := "/report"
+		if boundaryBool(v, "has_limit") {
+			target = fmt.Sprintf("/report?limit=%d", boundaryInt(v, "limit"))
+		}
+		rec := replayRequest(reportHandler, "GET", target, nil, nil)
+		if rec.Code != 200 {
+			return map[string]any{"ok": false, "value": 0}, fmt.Sprintf("GET %s -> %d", target, rec.Code), true
+		}
+		var rows []any
+		if err := json.Unmarshal(rec.Body.Bytes(), &rows); err != nil {
+			return map[string]any{"ok": false, "value": 0}, fmt.Sprintf("invalid response: %v", err), true
+		}
+		return map[string]any{"ok": true, "value": len(rows)}, fmt.Sprintf("GET %s -> %d, %d rows", target, rec.Code, len(rows)), true
+	default:
 		return nil, "", false
 	}
-	inventory = NewStore()
-	n := boundaryInt(v, "n")
-	for i := int64(0); i < n; i++ {
-		inventory.Put(&Item{SKU: fmt.Sprintf("s%d", i)})
-	}
-	target := "/report"
-	if boundaryBool(v, "has_limit") {
-		target = fmt.Sprintf("/report?limit=%d", boundaryInt(v, "limit"))
-	}
-	rec := replayRequest(reportHandler, "GET", target, nil, nil)
-	if rec.Code != 200 {
-		return map[string]any{"ok": false, "value": 0}, fmt.Sprintf("GET %s -> %d", target, rec.Code), true
-	}
-	var rows []any
-	if err := json.Unmarshal(rec.Body.Bytes(), &rows); err != nil {
-		return map[string]any{"ok": false, "value": 0}, fmt.Sprintf("invalid response: %v", err), true
-	}
-	return map[string]any{"ok": true, "value": len(rows)}, fmt.Sprintf("GET %s -> %d, %d rows", target, rec.Code, len(rows)), true
 }

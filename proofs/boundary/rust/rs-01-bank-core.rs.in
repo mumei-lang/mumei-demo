@@ -45,3 +45,37 @@ fn rs01_request_transfer(
                 let (model, observed) = rs01_request_transfer(balance, queued, limit, spent, amount);
                 Some((model, observed))
             },
+            "RS01-D07" => {
+                let mut book = Ledger::default();
+                if v["account_exists"] == "true" {
+                    book.open_account("a", 0, 0);
+                }
+                let queued = int(v, "queued");
+                for _ in 0..queued {
+                    book.pending.push(PendingTransfer {
+                        from: "a".into(),
+                        to: "b".into(),
+                        amount_cents: 1,
+                    });
+                }
+                let result = book.close_account("a");
+                Some((
+                    result.is_ok().to_string(),
+                    format!("close_account -> {result:?}, queued {queued}"),
+                ))
+            },
+            "RS01-D12" => {
+                let (balance, cents) = (int(v, "balance"), int(v, "cents"));
+                let mut book = Ledger::default();
+                if v["account_exists"] == "true" {
+                    book.open_account("a", balance, 0);
+                }
+                let result = book.charge_fee("a", cents);
+                let balance_after = book.get_mut("a")
+                    .map(|account| account.balance_cents)
+                    .unwrap_or(balance);
+                Some((
+                    format!("{{\"ok\":{},\"balance\":{balance_after}}}", result.is_ok()),
+                    format!("charge_fee({cents}) -> {result:?}, balance {balance_after}"),
+                ))
+            },

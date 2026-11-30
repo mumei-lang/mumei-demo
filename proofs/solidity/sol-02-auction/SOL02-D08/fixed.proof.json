@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T04:52:04Z",
+  "timestamp": "2026-11-30T05:24:58Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "init",
       "z3_check_result": "unsat",
-      "content_hash": "d83c6ccaee164eff7365872b0294073c1c6e94ae36e09f37f22176b3e3ec021f",
+      "content_hash": "ac06c483516a7084ed7e4caac8f78a1d150fc4194616a6bdc15c5463e66047dd",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "340de7edd29d9e9ac8d889eaaacc7b0462de2ab739c75178257ea0700dc8e0f3",
+        "traceability_hash": "bdbdee1791500cc241dabb8cd1306845fb8a4723179b75cad959f00c94c937e0",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "79b6b2520036aa24980c0fc2d277f107eadd5b4064413a54e6d21df725ed7c84",
+      "proof_hash": "4fc727f3edd0747f3293026517182dfa6ddc949dc49cd90abd2b621e8b3af787",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "cap > 0 && now >= 0 && duration >= 0 && max_duration > 0 && now + max_duration <= cap",
-      "ensures": "result.ok =>(result.value >= now && result.value <= cap)",
+      "ensures": "(result.ok =>(result.value >= now && result.value <= cap)) &&((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if duration > 0 && duration <= max_duration { Parsed { ok: true, value: now + duration } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ if duration > 0 && duration <= max_duration { Parsed { ok: true, value: now + duration } } else { Parsed { ok: false, value: 0 } } }",
@@ -43,7 +43,10 @@
       "binder_mapping": {
         "cap": "cap",
         "duration": "duration",
+        "increment_valid": "increment_valid",
+        "init_state_ok": "init_state_ok",
         "max_duration": "max_duration",
+        "max_duration_valid": "max_duration_valid",
         "now": "now",
         "result": "result"
       },
@@ -80,6 +83,27 @@
             "role": "param"
           },
           {
+            "mumei_name": "init_state_ok",
+            "lean_name": "init_state_ok",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "increment_valid",
+            "lean_name": "increment_valid",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "max_duration_valid",
+            "lean_name": "max_duration_valid",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "Parsed",
@@ -87,7 +111,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(cap > 0 && now >= 0 && duration >= 0 && max_duration > 0 && now + max_duration <= cap) -> (result.ok =>(result.value >= now && result.value <= cap))",
+        "theorem_goal": "(cap > 0 && now >= 0 && duration >= 0 && max_duration > 0 && now + max_duration <= cap) -> ((result.ok =>(result.value >= now && result.value <= cap)) &&((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -105,16 +129,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "3569a57fa05fa20d848940272bdc013458801f2e0333e54c9218351fcd8d6033",
+        "cache_key": "34a805daad06617ebde93bfe38c8ef32389b6c4b5197cba8c92170d2455c59b8",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T04:52:04Z"
+        "process_end_time": "2026-11-30T05:24:58Z"
       }
     }
   ],
-  "certificate_hash": "7aaa284bdad983c416ad544a0ea6c6305ead1a6c5dfad63fe4a685072a5bd1c4",
+  "certificate_hash": "2bb95c76bda895f3fcb581f5d5968ad02ced73f0f1975e2702d518e291346329",
   "all_verified": true
 }

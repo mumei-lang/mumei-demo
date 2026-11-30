@@ -1,0 +1,10 @@
+{
+  "inputs": [
+    {"name": "duration_equals_maximum", "values": {"now": 1700000000, "duration": 31536000, "max_duration": 31536000, "cap": 2147483647, "init_state_ok": true, "increment_valid": true, "max_duration_valid": true}},
+    {"name": "wrong_caller", "values": {"now": 1700000000, "duration": 1, "max_duration": 31536000, "cap": 2147483647, "init_state_ok": false, "increment_valid": true, "max_duration_valid": true}},
+    {"name": "invalid_increment", "values": {"now": 1700000000, "duration": 1, "max_duration": 31536000, "cap": 2147483647, "init_state_ok": true, "increment_valid": false, "max_duration_valid": true}},
+    {"name": "invalid_max_duration", "values": {"now": 1700000000, "duration": 1, "max_duration": 31536000, "cap": 2147483647, "init_state_ok": true, "increment_valid": true, "max_duration_valid": false}},
+    {"name": "duration_exceeds_maximum", "values": {"now": 1700000000, "duration": 31536001, "max_duration": 31536000, "cap": 2147483647, "init_state_ok": true, "increment_valid": true, "max_duration_valid": true}},
+    {"name": "zero_duration", "values": {"now": 1700000000, "duration": 0, "max_duration": 31536000, "cap": 2147483647, "init_state_ok": true, "increment_valid": true, "max_duration_valid": true}}
+  ]
+}

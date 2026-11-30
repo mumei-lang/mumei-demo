@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-11-30T04:55:32+00:00",
+  "recorded_at": "2026-11-30T05:36:09+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -10,12 +10,12 @@
       "id": "GO01-D02",
       "language": "go",
       "function": "restockHandler",
-      "case_hash": "2306c06712ca0b4dd623e63aa68f7ecb2efc606f8341394a2eb7c24c3728ddd2",
+      "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
       "baseline_check": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.213,
+        "seconds": 1.366,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -28,7 +28,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.176,
+          "seconds": 0.674,
           "budget_seconds": 120
         },
         {
@@ -36,11 +36,12 @@
           "at": 28,
           "from": "0",
           "to": "1",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.193,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.483,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -50,7 +51,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.117,
+          "seconds": 0.447,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         },
@@ -62,7 +63,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.197,
+          "seconds": 0.444,
           "budget_seconds": 120
         },
         {
@@ -70,11 +71,12 @@
           "at": 45,
           "from": "0",
           "to": "1",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.112,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.597,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -84,7 +86,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.246,
+          "seconds": 0.464,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         },
@@ -93,11 +95,12 @@
           "at": 148,
           "from": ">",
           "to": ">=",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.199,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.462,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -107,7 +110,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.146,
+          "seconds": 0.62,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         },
@@ -119,7 +122,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.162,
+          "seconds": 0.995,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         }
@@ -129,12 +132,12 @@
       "id": "GO01-D03",
       "language": "go",
       "function": "releaseHandler",
-      "case_hash": "ca764cfea4f2e4af6a75de1f17b25f14eeff670f3268d59eadba6da8c669c73d",
+      "case_hash": "814e36a8540b657e7f23b1584f30232fef15471b6f03f6f7c2cde3ce6b76a439",
       "baseline_check": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.209,
+        "seconds": 0.241,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -147,7 +150,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.114,
+          "seconds": 0.206,
           "budget_seconds": 120
         },
         {
@@ -155,22 +158,24 @@
           "at": 26,
           "from": "0",
           "to": "1",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.128,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.26,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "relational",
           "at": 113,
           "from": "<",
           "to": "<=",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.197,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.165,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -180,7 +185,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.166,
+          "seconds": 0.136,
           "budget_seconds": 120
         },
         {
@@ -191,7 +196,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.157,
+          "seconds": 0.101,
           "budget_seconds": 120
         }
       ]
@@ -2458,12 +2463,12 @@
       "id": "RS01-D07",
       "language": "rust",
       "function": "close_account",
-      "case_hash": "6d2989c963a28678a83132c761364befd512dc078b3fa2582813ee77272b6b22",
+      "case_hash": "1ce9259c461ccd15b49ea3fdafb99e63a0ad54769d666238acfae6d8f9cee98b",
       "baseline_check": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.171,
+        "seconds": 0.219,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2473,11 +2478,12 @@
           "at": 26,
           "from": ">",
           "to": ">=",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.174,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.207,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "constant",
@@ -2487,7 +2493,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.177,
+          "seconds": 0.192,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         }
@@ -2497,12 +2503,12 @@
       "id": "RS01-D12",
       "language": "rust",
       "function": "charge_fee",
-      "case_hash": "c87e469457600dd4ee72dd6b897b3494abf1d2e1f1924717545e50a0414bb9c3",
+      "case_hash": "ed42faa623786e9b45e20df158a2e0dd55297de3c7f9cded500a657ec552b438",
       "baseline_check": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.138,
+        "seconds": 0.233,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -2515,7 +2521,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.198,
+          "seconds": 0.237,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         },
@@ -2524,11 +2530,12 @@
           "at": 28,
           "from": "0",
           "to": "1",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.193,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.177,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -2538,7 +2545,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.082,
+          "seconds": 0.151,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         }
@@ -3022,12 +3029,12 @@
       "id": "SOL01-D02",
       "language": "solidity",
       "function": "transferFrom",
-      "case_hash": "3cc3656cd2cd84aacf3e8c7c04d08abd6f8861fd25d7065e7b9a2c3f557ef9be",
+      "case_hash": "0e9e6e09bf0cc6c7966b9dc3a708618973763a3b2382259b62eaa4ea3f6b2dc5",
       "baseline_check": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.204,
+        "seconds": 0.248,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3037,11 +3044,12 @@
           "at": 27,
           "from": ">=",
           "to": ">",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.178,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.197,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -3051,7 +3059,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.191,
+          "seconds": 0.241,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         }
@@ -3275,12 +3283,12 @@
       "id": "SOL01-D08",
       "language": "solidity",
       "function": "deposit",
-      "case_hash": "fdebb0cfde5f51dd467b8c3aeb4f23b2a02fe3239588cacc2e14765b9ddfa87c",
+      "case_hash": "8e0598a76d7db5be7e3c1aac19757c9fe0cc32972841ca44b500e8578e1bd8e8",
       "baseline_check": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.14,
+        "seconds": 0.272,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3290,11 +3298,12 @@
           "at": 26,
           "from": ">",
           "to": ">=",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.344,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.169,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -3304,7 +3313,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.216,
+          "seconds": 0.239,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         },
@@ -3313,11 +3322,12 @@
           "at": 97,
           "from": ">",
           "to": ">=",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.181,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.159,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -3327,7 +3337,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.235,
+          "seconds": 0.13,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         }
@@ -3457,12 +3467,12 @@
       "id": "SOL02-D08",
       "language": "solidity",
       "function": "init",
-      "case_hash": "f611fef250d2dc60c5af5f40ab4ab2537c6f182e5511e76aa088002e7d46c6d5",
+      "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
       "baseline_check": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.215,
+        "seconds": 0.242,
         "budget_seconds": 120
       },
       "baseline": "proven",
@@ -3475,7 +3485,7 @@
           "outcome": "survived",
           "status": "success",
           "message": "",
-          "seconds": 0.199,
+          "seconds": 0.163,
           "budget_seconds": 120
         },
         {
@@ -3483,11 +3493,12 @@
           "at": 30,
           "from": "0",
           "to": "1",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.213,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.114,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "logical",
@@ -3497,7 +3508,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.144,
+          "seconds": 0.077,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         },
@@ -3506,11 +3517,12 @@
           "at": 44,
           "from": "<=",
           "to": "<",
-          "outcome": "survived",
-          "status": "success",
-          "message": "",
-          "seconds": 0.136,
-          "budget_seconds": 120
+          "outcome": "killed",
+          "status": "failed",
+          "message": "Verification Error: Postcondition (ensures) is not satisfied.",
+          "seconds": 0.076,
+          "budget_seconds": 120,
+          "kill_mechanism": "postcondition"
         },
         {
           "op": "arithmetic",
@@ -3520,7 +3532,7 @@
           "outcome": "killed",
           "status": "failed",
           "message": "Verification Error: Postcondition (ensures) is not satisfied.",
-          "seconds": 0.17,
+          "seconds": 0.075,
           "budget_seconds": 120,
           "kill_mechanism": "postcondition"
         }

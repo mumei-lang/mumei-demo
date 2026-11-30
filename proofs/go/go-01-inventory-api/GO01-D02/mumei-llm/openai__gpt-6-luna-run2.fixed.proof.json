@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:07:52Z",
+  "timestamp": "2026-11-30T05:44:44Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "restockHandler",
       "z3_check_result": "unsat",
-      "content_hash": "a0337f918cfb3334a7a77fa4da49b6b2a43e0e2f2e2763402925a1b096e09aca",
+      "content_hash": "6ff4453e1747d240f1f5b4dd2a6361ecf6b7fc35e8263d111566000d4e9cdaa1",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "0e40b15a3a5e8f9ac0681cdd3ef3dfded2077de4f8e64eeaeb988c3161e17521",
+        "traceability_hash": "a82bd596f674590d4d5a14401875d24c8be7fc794a45a82fcac5a3a37ce0085f",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "5a8b66f04551e2ae768958d29c682ba96245d516d20f1c7a42511364cac72894",
+      "proof_hash": "6a60580d7e7b5c20ae574e3ce444ca1e9fcd9d64d0ceb2f54f36ed9c5503a266",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Stock": "eb45a498cc91873c52169a9faec1f6b938a460f1fd036bd7b9606ac47f181556"
       },
       "effects": [],
       "requires": "stock >= 0 && stock <= 2147483647 && packs >=(0 - 2147483648) && packs <= 2147483647 && per_pack >=(0 - 2147483648) && per_pack <= 2147483647",
-      "ensures": "result.ok =>(result.stock >= stock && result.stock <= 2147483647)",
+      "ensures": "(result.ok =>(result.stock >= stock && result.stock <= 2147483647)) &&((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ let next = stock + packs * per_pack; if packs <= 0 || per_pack <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else if next > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: next, reserved: reserved } } }",
       "body_summary": "{ let next = stock + packs * per_pack; if packs <= 0 || per_pack <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else if next > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: next, reserved: reserved } } }",
@@ -44,8 +44,10 @@
       ],
       "translator_version": "mumei-lean-translator-ir-v2",
       "binder_mapping": {
+        "item_exists": "item_exists",
         "packs": "packs",
         "per_pack": "per_pack",
+        "request_valid": "request_valid",
         "reserved": "reserved",
         "result": "result",
         "stock": "stock"
@@ -83,6 +85,20 @@
             "role": "param"
           },
           {
+            "mumei_name": "request_valid",
+            "lean_name": "request_valid",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
+            "mumei_name": "item_exists",
+            "lean_name": "item_exists",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "Stock",
@@ -90,7 +106,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(stock >= 0 && stock <= 2147483647 && packs >=(0 - 2147483648) && packs <= 2147483647 && per_pack >=(0 - 2147483648) && per_pack <= 2147483647) -> (result.ok =>(result.stock >= stock && result.stock <= 2147483647))",
+        "theorem_goal": "(stock >= 0 && stock <= 2147483647 && packs >=(0 - 2147483648) && packs <= 2147483647 && per_pack >=(0 - 2147483648) && per_pack <= 2147483647) -> ((result.ok =>(result.stock >= stock && result.stock <= 2147483647)) &&((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 7,
@@ -117,16 +133,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "956d6ba3a17c5a96e4cb10b0c8eb5e70b5de0a386a3c2881fdcb28e4a909a6cf",
+        "cache_key": "f3a10a31c5c68c9cb77bb0c178b97e24d0a3414afa67d5df2779132cd2293bdb",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:07:52Z"
+        "process_end_time": "2026-11-30T05:44:44Z"
       }
     }
   ],
-  "certificate_hash": "cfb2b6bcb00607e5b6b939309fa874e710e0e75e606d3e2241685fca50243bb8",
+  "certificate_hash": "1370e685586ddf5f48a25cf896512fb1091477399baa1e722cb7e1019959816d",
   "all_verified": true
 }
