@@ -25,7 +25,7 @@ Fidelity rescore evidence: mumei + LLM (LLM ports, mumei checks) replayed at 202
 |---|---|---:|---:|---:|
 | mumei (reference ports) | — | — | 18.5s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
 | LLM only (judges the source) | openai/gpt-6-luna | 1882.3s | — | — |
-| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 2746.1s | 122.9s / 1162 of 1162 calls | 139440.0s / 1162 of 1162 calls |
+| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 2746.1s | 123.0s / 1162 of 1162 calls | 139440.0s / 1162 of 1162 calls |
 | mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 1394.0s | 23.8s / 639 of 639 calls | 76680.0s / 639 of 639 calls |
 
 Verification time and budget are wall seconds and the declared per-attempt timeout aggregated over recorded outcome-determining verifier calls, including vacuity controls, fidelity replay calls, output-equivalence calls and the per-call input/output glue inside `verify_text`. Certificate emission/rechecks, case-level orchestration and provider calls are outside that measurement. Older committed rows show the measured fraction of expected verifier calls, so partial `--only` refreshes cannot look fully instrumented. Model time/cost come only from provider usage metadata.
@@ -44,7 +44,7 @@ Vacuity control (fixed port re-checked with `ensures: false`, must fail): 71 / 7
 
 Proof certificates: 71 / 71 proven fixed ports have one, emitted with `mumei verify --proof-cert` and re-checked with `mumei verify-cert --strict`. Trust: Z3 71. `--check` compares each committed `fixed.proof.json` with its recorded hash and with the current `fixed.mm`.
 
-Lean bridge dual check (mumei-lean `295a25c`): records one outcome per certified obligation. `partial_translation` means the bridge could not state the whole obligation in Lean, so nothing was checked; `stale`, `unsupported`, `timeout`, `no-certificate` and `not-checked` mean no current Lean check completed; a failed dual check does not change the Z3 result. lean_verified 21, partial_translation 50 of 71 recorded obligations (71 bridge outcomes returned).
+Lean bridge dual check (mumei-lean `295a25c`): records one outcome per certified obligation. `partial_translation` means the bridge could not state the whole obligation in Lean, so nothing was checked; `stale`, `unsupported`, `timeout`, `no-certificate` and `not-checked` mean no current Lean check completed; a failed dual check does not change the Z3 result. lean_verified 21, partial_translation 48 of 69 recorded obligations (69 bridge outcomes returned).
 
 Vacuity control for mumei + LLM contract (LLM writes the contract, reference ports) (openai/gpt-6-luna), per run: 66 / 71, 66 / 71, 65 / 71 pass. A raw verifier proof under a weak or vacuous contract still indicates a contract-writing error, but the fidelity gate keeps it out of benchmark acceptance as unsupported/inconclusive evidence.
 

@@ -29,7 +29,7 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 108.5s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
+| Verifier calls | 120.8s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
 
 Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 173, runtime_safety 28, call_precondition 17, loop_invariant 7.
 

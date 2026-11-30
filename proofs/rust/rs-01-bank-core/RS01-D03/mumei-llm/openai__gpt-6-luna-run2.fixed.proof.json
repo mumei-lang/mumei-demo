@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T03:04:19Z",
+  "timestamp": "2026-11-30T03:30:31Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "request_transfer",
       "z3_check_result": "unsat",
-      "content_hash": "a8319b387e1d417f98a280a4df594f7d5b45d14ba5d14f539aeb262f90ab2506",
+      "content_hash": "71d3e1be3c9ca04aa759f11ab79ad36b3d0a0bfd37ea382ce83149ff8a649a17",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,7 +17,7 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "0aa967978113e2c82ff4078fbf70034da4e60e1145b9b6288467699c1ef22ef3",
+        "traceability_hash": "54c3e5ca9336bb15a4053a9db96b9c4f7f01222392a25691aa939bcd4170b61f",
         "traceability_coverage": 0.75,
         "checked_requires": true,
         "checked_ensures": 2,
@@ -27,14 +27,14 @@
           "ensures clause 2 implies clause 1 under requires"
         ]
       },
-      "proof_hash": "6e2c69649bfdb9c5e9015aca67947c799c58a04296d97652dc9aea6d0a0c379a",
+      "proof_hash": "580efe38c575d1e8e9707702239771c992e8b0f6561a80b2858d61c354142bcd",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Queued": "a4453c464f83eb0aab7f77b28a20dfb9344178793c40291175706d497a90edfb"
       },
       "effects": [],
       "requires": "limit >= 0 && spent >= 0 && queued >= 0",
-      "ensures": "(result.ok => amount > 0) &&((result.ok =>(amount > 0 && balance - queued >= amount && spent + amount <= limit)) &&((amount > 0 && balance - queued >= amount && spent + amount <= limit) => result.ok) &&(result.ok => result.spent == spent + amount) &&(result.ok == false => result.spent == spent))",
+      "ensures": "(result.ok => amount > 0) &&((result.ok =>(amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) &&((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) &&(result.ok => result.spent == spent + amount) &&(result.ok == false => result.spent == spent))",
       "forall_constraints": [],
       "body_expr": "{ if amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else { let allowance = if limit >= spent { limit - spent } else { 0 }; if amount > allowance { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } } }",
       "body_summary": "{ if amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else { let allowance = if limit >= spent { limit - spent } else { 0 }; if amount > allowance { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } } }",
@@ -97,7 +97,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(limit >= 0 && spent >= 0 && queued >= 0) -> ((result.ok => amount > 0) &&((result.ok =>(amount > 0 && balance - queued >= amount && spent + amount <= limit)) &&((amount > 0 && balance - queued >= amount && spent + amount <= limit) => result.ok) &&(result.ok => result.spent == spent + amount) &&(result.ok == false => result.spent == spent)))",
+        "theorem_goal": "(limit >= 0 && spent >= 0 && queued >= 0) -> ((result.ok => amount > 0) &&((result.ok =>(amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) &&((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) &&(result.ok => result.spent == spent + amount) &&(result.ok == false => result.spent == spent)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -115,16 +115,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "5f80d6c357fcc1a9b1bb344111033192fb21afd12b260996d6bf2e652f5c2cc9",
+        "cache_key": "ff9a441baccf834d6f56cd1a00f70d01e7c5faee8af0e7d10370c0866719fb6a",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T03:04:19Z"
+        "process_end_time": "2026-11-30T03:30:31Z"
       }
     }
   ],
-  "certificate_hash": "2f4eeb5a22aa251b38c443254680b95780196c0d25b38b079c0a158cab21b3d1",
+  "certificate_hash": "4c2c810720c9a2790fabefb21f93b00648146f5ccf43afea3d7570e492f89f10",
   "all_verified": true
 }

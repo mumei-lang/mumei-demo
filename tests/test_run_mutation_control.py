@@ -147,8 +147,8 @@ def test_committed_py01_d08_mutants_have_recorded_verdicts():
     ("PY02-D05", "result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold } else { 0 })"),
     ("TS03-D04", "(result.ok => result.value > 0) && (quantity > 0 => result.ok)"),
     ("TS03-D09", "(result.ok => (result.value >= 0 && result.value <= amount)) && ((percent >= 0 && percent <= 100) => result.ok)"),
-    ("RS01-D03", "(result.ok => amount > 0) && ((result.ok => (amount > 0 && balance - queued >= amount && spent + amount <= limit)) && ((amount > 0 && balance - queued >= amount && spent + amount <= limit) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))"),
-    ("RS01-D06", "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent + amount <= limit)) && ((amount > 0 && balance - queued >= amount && spent + amount <= limit) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))"),
+    ("RS01-D03", "(result.ok => amount > 0) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))"),
+    ("RS01-D06", "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))"),
 ])
 def test_strengthened_contracts_pin_each_new_clause(case_id, expected):
     case = next(c for c in CASES if c["id"] == case_id)

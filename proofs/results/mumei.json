@@ -2,7 +2,7 @@
   "arm": "mumei",
   "model": null,
   "prompt_hash": null,
-  "recorded_at": "2026-11-30T02:52:55+00:00",
+  "recorded_at": "2026-11-30T03:27:14+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -1559,7 +1559,7 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "2296901aa85b8666a85c929f4cbb2ce3e219dd5ddad8f893017bd6d6444695dc",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
@@ -1571,27 +1571,24 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.073,
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.074,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a5208e2f7a355df9d4e47bc086803c05a6f9e41cab676f7e51a5de56057fb456",
-            "port_sha256": "dfec0963c1702dab49ea551b41d62dda1b4669cdf566aec70dab142acea9ea3e",
+            "sha256": "31c65ceb9f1fc9b632f7b5be7fadca7142487ec22337bc5793599e2fffd9c6df",
+            "port_sha256": "87a8ed20dbb1b11525dcef9702d789fe8cad28b8d1d37ce40252f7b25c59765f",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.071,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
           }
         },
         "vacuity": "ok",
@@ -1606,7 +1603,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.041,
           "budget_seconds": 120
         }
       },
@@ -1730,7 +1727,7 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "ba15683024061d4b933a5e116a4fcbe9bcb62572d9cccab7a56ac77ae7cbd30c",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
@@ -1742,27 +1739,24 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.076,
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.075,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "48f21a62b287514e3126c25e626b3377f14ca25832969bf91007afa5bd7e8207",
-            "port_sha256": "5e5c1df9696eb140114b0b4b422b98b6397959330ff41716ec44f0e66f2e9697",
+            "sha256": "6766e14d36001cb21c76ec3ff466c657fa0e4b5c020e3ebd27c77c97d66158b2",
+            "port_sha256": "fc6670d90270b28838e121098145f7e4c4b66765891ab42aeff0b15e090c0902",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.072,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
           }
         },
         "vacuity": "ok",
