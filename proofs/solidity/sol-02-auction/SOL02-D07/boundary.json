@@ -1,0 +1,10 @@
+{
+  "inputs": [
+    {"name": "deployer_valid_first_init", "values": {"sender_is_deployer": true, "initialized": false, "seller_valid": true, "duration_valid": true, "increment_valid": true}},
+    {"name": "deployer_second_init", "values": {"sender_is_deployer": true, "initialized": true, "seller_valid": true, "duration_valid": true, "increment_valid": true}},
+    {"name": "invalid_seller", "values": {"sender_is_deployer": true, "initialized": false, "seller_valid": false, "duration_valid": true, "increment_valid": true}},
+    {"name": "invalid_duration", "values": {"sender_is_deployer": true, "initialized": false, "seller_valid": true, "duration_valid": false, "increment_valid": true}},
+    {"name": "invalid_increment", "values": {"sender_is_deployer": true, "initialized": false, "seller_valid": true, "duration_valid": true, "increment_valid": false}},
+    {"name": "nondeployer", "values": {"sender_is_deployer": false, "initialized": false, "seller_valid": true, "duration_valid": true, "increment_valid": true}}
+  ]
+}

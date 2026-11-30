@@ -87,8 +87,9 @@ abstract contract ReplayChecks is SpecTest {
         if (!isOwner && vault.feeRecipient() != address(uint160(current))) violated("a non-owner changed the fee recipient");
     }
 
-    function check_SOL01_D06(bool senderIsOwner, bool originIsOwner, uint256 bps, uint256 maxFee, uint256 current) internal {
+    function check_SOL01_D06(bool senderIsOwner, bool originIsOwner, uint256 bps, uint256 maxFee, uint256 current, bool nativeMaxFee) internal {
         maxFee;
+        nativeMaxFee;
         RewardVault vault = new RewardVault();
         if (current > vault.MAX_FEE_BPS()) unexpressible("current fee is above MAX_FEE_BPS");
         asOwner();

@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T04:52:02Z",
+  "timestamp": "2026-11-30T08:27:38Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "setFeeRecipient",
       "z3_check_result": "unsat",
-      "content_hash": "f806a74fef2781018c4e261cf41d621764c8130ee810490cc83e40cceca71394",
+      "content_hash": "f38f6b7a77cc5c468506acbc2e2744e8366fafc790504b7a07f270bffacfc506",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "ddb29888fbb3812e6bea93162d5d9f015df54c273c91c494cf01234115a456f0",
+        "traceability_hash": "74092506c04c4b2055ad2cb61a4678234fe0f4d1e463f144de38bfdd5fc8d24e",
         "traceability_coverage": 0.5,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "2cbe74723e38e0371789cdcfc44ac6cc0ff0b02ea83b82abc227b88ad28ef716",
+      "proof_hash": "6c6d703b6e0bd191f2bac09f743b93aca8993fe2ac86c65992148e042bdc355d",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "true",
-      "ensures": "is_owner == false => result == current",
+      "ensures": "(is_owner == false => result == current) &&(((is_owner && who == 0) => result == current) &&((is_owner && who != 0) => result == who))",
       "forall_constraints": [],
       "body_expr": "{ if is_owner == false { current } else { if who == 0 { current } else { who } } }",
       "body_summary": "{ if is_owner == false { current } else { if who == 0 { current } else { who } } }",
@@ -77,7 +77,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(true) -> (is_owner == false => result == current)",
+        "theorem_goal": "(true) -> ((is_owner == false => result == current) &&(((is_owner && who == 0) => result == current) &&((is_owner && who != 0) => result == who)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -95,16 +95,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "d49b846c65d425463dfd419de4cc4cc59aa090129e09431cee432782d07c675d",
+        "cache_key": "9cbabd91990924a4ec9cc2b24e0bd17425b78229da75b8d5201018c7fe0a7f46",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T04:52:02Z"
+        "process_end_time": "2026-11-30T08:27:39Z"
       }
     }
   ],
-  "certificate_hash": "43e87c9710684be99c31782f463cb7ab400eab977355a6608f6e943f6574e0fb",
+  "certificate_hash": "17cc587d2cee74f16c4ef951c65559c317d64526e603fc0e16b5a1d17b733d56",
   "all_verified": true
 }

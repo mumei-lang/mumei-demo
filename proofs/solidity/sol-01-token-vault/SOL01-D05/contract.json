@@ -2,7 +2,7 @@
   "id": "SOL01-D05",
   "file": "src/RewardVault.sol",
   "function": "setFeeRecipient",
-  "requirement": "Only the owner can change the fee recipient.",
+  "requirement": "Only the owner can change the fee recipient. More precisely, the owner's call sets the fee recipient to a non-zero address it names, and a zero address leaves it unchanged.",
   "notes": "The caller's role is a boolean parameter; a revert is modelled as the state being left unchanged / ok == false. The result is the fee recipient after the call.",
   "atom": "setFeeRecipient"
 }

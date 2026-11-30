@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:07:48Z",
+  "timestamp": "2026-11-30T08:41:28Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "setWithdrawFeeBps",
       "z3_check_result": "unsat",
-      "content_hash": "17ec2b48a3b399bc8b2370af86dec22c8a52b380a796f34ef5210d4de1f2b139",
+      "content_hash": "cc1ffc4f34b7e359f99f0723f80aa91f88a6366d9c91075dadef8b72b7a151ea",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "0b5aeef09b3faa93ebdbf1260b69af18963b258060e856b1c7a3c364a1af579a",
+        "traceability_hash": "5aee10454376081e195b73bc308ee8798ca033a2c0f35a6c668f3453a8a20618",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "2cb58a804a35bf03c204ac8849fa195e0055a0150e3814e3638659c1ecf3837b",
+      "proof_hash": "fd11a2a817da877f5ec142fed74b0d3c7362c844e7d22aefb2286cad7ff83556",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "max_fee >= 0",
-      "ensures": "sender_is_owner == false => result == current",
+      "ensures": "(sender_is_owner == false => result == current) &&((sender_is_owner && native_max_fee && bps <= max_fee) => result == bps)",
       "forall_constraints": [],
       "body_expr": "{ if sender_is_owner { if bps <= max_fee { bps } else { current } } else { current } }",
       "body_summary": "{ if sender_is_owner { if bps <= max_fee { bps } else { current } } else { current } }",
@@ -42,6 +42,7 @@
         "bps": "bps",
         "current": "current",
         "max_fee": "max_fee",
+        "native_max_fee": "native_max_fee",
         "origin_is_owner": "origin_is_owner",
         "result": "result",
         "sender_is_owner": "sender_is_owner"
@@ -86,6 +87,13 @@
             "role": "param"
           },
           {
+            "mumei_name": "native_max_fee",
+            "lean_name": "native_max_fee",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "i64",
@@ -93,7 +101,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(max_fee >= 0) -> (sender_is_owner == false => result == current)",
+        "theorem_goal": "(max_fee >= 0) -> ((sender_is_owner == false => result == current) &&((sender_is_owner && native_max_fee && bps <= max_fee) => result == bps))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -111,16 +119,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "89ed533f602f3ac54de8e19cd2519077015ce66ef00377d1f31855b74c57ae9f",
+        "cache_key": "81b44c7a264293e5138a1563702da86d15f2e22db6fa21197a82793ae4a850f4",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:07:48Z"
+        "process_end_time": "2026-11-30T08:41:28Z"
       }
     }
   ],
-  "certificate_hash": "c258a7fc0134c7e46cb329dde733b573ba396176f01c37061dc5bafa5e50e316",
+  "certificate_hash": "0cc2ed0434a6b7b527ed12382af5b41a363d2b30f8cdf02a714a32cc8e65322c",
   "all_verified": true
 }

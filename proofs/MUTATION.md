@@ -8,18 +8,18 @@ Verifier: mumei 0.7.1 at `f3f472169412`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all** | 320 | 277 | 13 | 0 | 0 | 0 | 0 | 96% |
+| **all** | 320 | 290 | 0 | 0 | 0 | 0 | 0 | 100% |
 
 30 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
-| python | 84 | 78 | 1 | 0 | 0 | 0 | 0 | 99% |
-| go | 58 | 40 | 3 | 0 | 0 | 0 | 0 | 93% |
+| python | 84 | 79 | 0 | 0 | 0 | 0 | 0 | 100% |
+| go | 58 | 43 | 0 | 0 | 0 | 0 | 0 | 100% |
 | rust | 57 | 53 | 0 | 0 | 0 | 0 | 0 | 100% |
 | typescript | 71 | 65 | 0 | 0 | 0 | 0 | 0 | 100% |
-| solidity | 50 | 41 | 9 | 0 | 0 | 0 | 0 | 82% |
-| relational mutants | 94 | 72 | 9 | 0 | 0 | 0 | 0 | 89% |
-| logical mutants | 25 | 24 | 1 | 0 | 0 | 0 | 0 | 96% |
+| solidity | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 100% |
+| relational mutants | 94 | 81 | 0 | 0 | 0 | 0 | 0 | 100% |
+| logical mutants | 25 | 25 | 0 | 0 | 0 | 0 | 0 | 100% |
 | arithmetic mutants | 72 | 67 | 0 | 0 | 0 | 0 | 0 | 100% |
-| constant mutants | 129 | 114 | 3 | 0 | 0 | 0 | 0 | 97% |
+| constant mutants | 129 | 117 | 0 | 0 | 0 | 0 | 0 | 100% |
 
 Baseline fixed ports: 71 proven, 0 false positive, 0 unsupported, 0 inconclusive, 0 environment failure, 0 budget exhausted. A non-proven baseline yields no mutation score for that case, so missing coverage cannot make the control pass.
 
@@ -29,9 +29,9 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 243.8s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
+| Verifier calls | 219.9s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
 
-Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 225, runtime_safety 28, call_precondition 17, loop_invariant 7.
+Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 238, runtime_safety 28, call_precondition 17, loop_invariant 7.
 
 Ports with no mutable token: `GO03-D07`, `PY03-D03`, `PY04-D11`, `RS03-D08`, `SOL02-D03`, `TS01-D03`, `TS02-D08`, `TS02-D11`.
 
@@ -39,25 +39,4 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
 
 ## Surviving mutants
 
-- `GO01-D02` (go, `restockHandler`): 2 of 9
-  - relational `<=` → `<` at 25 — `if packs < 0 || per_pack <= 0 { Stock { ok: false, stock: st …`
-  - relational `<=` → `<` at 42 — `if packs <= 0 || per_pack < 0 { Stock { ok: false, stock: stock, reserved: re …`
-- `GO01-D03` (go, `releaseHandler`): 1 of 5
-  - relational `<=` → `<` at 23 — `if qty < 0 { Stock { ok: false, stock: stock, reserved: re …`
-- `PY02-D08` (python, `parse_duration`): 1 of 11
-  - logical `||` → `&&` at 29 — `if hours < 0 && minutes < 0 { Parsed { ok: false, value: 0 } } el …`
-- `SOL01-D05` (solidity, `setFeeRecipient`): 2 of 3
-  - relational `==` → `!=` at 63 — `… if is_owner == false { current } else { if who != 0 { current } else { who } }`
-  - constant `0` → `1` at 66 — `… if is_owner == false { current } else { if who == 1 { current } else { who } }`
-- `SOL01-D06` (solidity, `setWithdrawFeeBps`): 1 of 2
-  - relational `<=` → `<` at 42 — `if sender_is_owner && bps < max_fee { bps } else { current }`
-- `SOL02-D06` (solidity, `cancelBid`): 2 of 2
-  - relational `>` → `>=` at 54 — `if is_highest { false } else { amount >= 0 }`
-  - constant `0` → `1` at 56 — `if is_highest { false } else { amount > 1 }`
-- `SOL02-D07` (solidity, `init`): 1 of 2
-  - relational `==` → `!=` at 76 — `… is_deployer == false { false } else { initialized != false }`
-- `SOL02-D08` (solidity, `init`): 1 of 5
-  - relational `>` → `>=` at 28 — `if duration >= 0 && duration <= max_duration { Parsed { ok: true …`
-- `SOL03-D03` (solidity, `notifyRewardAmount`): 2 of 3
-  - relational `>` → `>=` at 63 — `… if is_owner == false { false } else { duration >= 0 }`
-  - constant `0` → `1` at 65 — `… if is_owner == false { false } else { duration > 1 }`
+None.

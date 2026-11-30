@@ -67,7 +67,8 @@ abstract contract ReplayChecks is SpecTest {
         try a.finalize() { violated("finalize succeeded a second time"); } catch {}
     }
 
-    function check_SOL02_D06(bool isHighest, uint256 amount) internal {
+    function check_SOL02_D06(bool isHighest, uint256 amount, bool auctionActive) internal {
+        auctionActive;
         EnglishAuction a = fresh();
         bidAs(a, ALICE, amount);
         if (!isHighest) bidAs(a, BOB, a.minNextBid() > amount ? a.minNextBid() : amount);
@@ -77,7 +78,10 @@ abstract contract ReplayChecks is SpecTest {
         } catch {}
     }
 
-    function check_SOL02_D07(bool senderIsDeployer, bool initialized) internal {
+    function check_SOL02_D07(bool senderIsDeployer, bool initialized, bool sellerValid, bool durationValid, bool incrementValid) internal {
+        sellerValid;
+        durationValid;
+        incrementValid;
         EnglishAuction a = new EnglishAuction();
         if (initialized) a.init(SELLER, 0, 1 days, 100);
         vm.prank(senderIsDeployer ? address(this) : address(0xBAD));

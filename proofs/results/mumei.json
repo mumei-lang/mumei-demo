@@ -2,7 +2,7 @@
   "arm": "mumei",
   "model": null,
   "prompt_hash": null,
-  "recorded_at": "2026-11-30T06:29:28+00:00",
+  "recorded_at": "2026-11-30T08:27:44+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -16,7 +16,7 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
+        "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
@@ -28,25 +28,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.443,
+          "seconds": 1.941,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 2.221,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "8ff9d09d6c820d44104e2d74ab40f88243dcb7297b813c2bb28a211d16fad055",
-            "port_sha256": "d00d120840947edd1e8796135ca6c23a88840432639ac7d0dde2a86d2871fcf4",
+            "sha256": "b14891f51a93e2866d83fa4b3cf1af5c9bd26c23030ae340327e508edbe9c8ea",
+            "port_sha256": "a15611ca58c135b08e49c2365a1cf086493aa954c673060350ad92fe6063aa2c",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.454,
-          "budget_seconds": 120
+          }
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -60,7 +60,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.098,
           "budget_seconds": 120
         }
       },
@@ -70,7 +70,7 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
+        "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
@@ -82,25 +82,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.063,
+          "seconds": 0.269,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.266,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "9e261fc2fb17adbd03968dfe71f406fefde4dfe13515a5ca08dcbfa5715da2b2",
-            "port_sha256": "1199f1b1b7078e5d7123e790a5863e8269881374283a21aaa300654e742f82f0",
+            "sha256": "5b3c08133d7bea1392239dc1b0dd662bb07de6d5be9747216138d2a67284292f",
+            "port_sha256": "a5458d44921f8e374a4ab00ce84db0e38ce1e31125c4bf1ca4972fee1b13b427",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.06,
-          "budget_seconds": 120
+          }
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -114,7 +114,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.035,
+          "seconds": 0.131,
           "budget_seconds": 120
         }
       },
@@ -988,7 +988,7 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
+        "case_hash": "bd7d49a5e9e9b628479e2a72a1876b7736560037d2239533681a010d66ff2ae8",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
@@ -1000,25 +1000,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.063,
+          "seconds": 0.245,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.242,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "514dc3f1453211decfa42e6e91b14b2add713bab633371b54bc92299544bab2e",
-            "port_sha256": "e5640a7327c5d2f314da95d73243cafcb5c5bf9036bf900d97a4f9aca4658305",
+            "sha256": "fb6007e9a0dd856d5cd7eb206bd6502517b1924990bef84d07dd4f28ceaaac06",
+            "port_sha256": "a1315a4638caf7061718de064248c60bce818b2783a228acc37d7a8d3d5ba8b6",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.065,
-          "budget_seconds": 120
+          }
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1032,7 +1032,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.124,
           "budget_seconds": 120
         }
       },
@@ -2338,7 +2338,7 @@
         "specimen": "sol-01-token-vault",
         "category": "access-control",
         "function": "setFeeRecipient",
-        "case_hash": "faf10ad8d6be2f8cacd3574cb8427c0290ae240666ba319b2ec8f3ea0ef9e585",
+        "case_hash": "9b90897833c1937ab5acfed6e665f1177e6085aa76f70b6c5b48fb30a90471fe",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
@@ -2350,25 +2350,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.082,
+          "seconds": 0.182,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.173,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "697657fa8183988e40d15ea17965b3e461cc278a7714c181bc3bef28999e3437",
-            "port_sha256": "f9627ffd6f2f2b510d7b9fdf9159f8889c97285b0e05629934eb15625eb13ef1",
+            "sha256": "31d08daac2d5963c5d59e1394bc646bfd11e354810351c9d6088789c1c1fd521",
+            "port_sha256": "12b60e6bce4b629617839da3774ec82098256fb0cf3820c7f6e6de5c1d2a5c0a",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.295,
-          "budget_seconds": 120
+          }
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2382,7 +2382,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.145,
+          "seconds": 0.126,
           "budget_seconds": 120
         }
       },
@@ -2392,7 +2392,7 @@
         "specimen": "sol-01-token-vault",
         "category": "tx-origin-auth",
         "function": "setWithdrawFeeBps",
-        "case_hash": "7850ab4f16c98a2e6c9f970745f0da1d27a5669f4a18b45f032695120e195b63",
+        "case_hash": "54126c6ab63e5ad00f9bae133902c186ced7209583b2936a62c37d121c54e87c",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
@@ -2404,25 +2404,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.16,
+          "seconds": 0.264,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.239,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a1e383da75cbf9f395161ba21294c62b0cc7086f68b0fd6b4f2582d73e9d5f10",
-            "port_sha256": "1314f5bf35d7b1220e3e4b4b69478ba9cd75c90d2c9482e58b5d0307a74d9e05",
+            "sha256": "aee67637a5080a464d336c32668f8d67399de10d22f14e03ff5bb02f9f88d7f2",
+            "port_sha256": "c08e746ee32280bad210e50e6f2a5e4bdf91753c1cf3a34d90f266c7472222a8",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.066,
-          "budget_seconds": 120
+          }
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2436,7 +2436,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.043,
+          "seconds": 0.156,
           "budget_seconds": 120
         }
       },
@@ -2662,7 +2662,7 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "cancelBid",
-        "case_hash": "c431cbdd2655cc1ed6c9b4f771f98c2d2aa97bdb08e70616cb8ed15df0845571",
+        "case_hash": "cd1bbd3ce5f049fd3c8d939e09eaa21be351747d095a2d97b57bf4eb5a58a414",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -2674,25 +2674,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.053,
+          "seconds": 0.286,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.27,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "7ce56ece5a21d00f440fd600b41470151317a82fc7f109b406929fe6b9d2ba2d",
-            "port_sha256": "d146289280ddf164a658f267669fa2ef57c437eb5f839ec43b0afbb8a8624bb3",
+            "sha256": "a3870d6874db30233ae157196fb36d840f287c688f245699aff10a9326b2c264",
+            "port_sha256": "20945c7896e71343ab04943a6161028404ada28f560caa444b69d297e30ce140",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.055,
-          "budget_seconds": 120
+          }
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2706,7 +2706,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.034,
+          "seconds": 0.141,
           "budget_seconds": 120
         }
       },
@@ -2716,7 +2716,7 @@
         "specimen": "sol-02-auction",
         "category": "access-control",
         "function": "init",
-        "case_hash": "c2c861cb87c61bf0b2cfd7f4d5dfb903f18f60b0efa20442766fc052ec4bfb2f",
+        "case_hash": "fedb7d325cedaf08a9167fa56064ac527f90e2ed7e370eb4d35e79b5131e5ff8",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -2728,25 +2728,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.054,
+          "seconds": 0.255,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.196,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "e7580b86e34cbc274901f968d4e17fe3abd932304465567c5819882c6d863d98",
-            "port_sha256": "8a9672341ee4332888eb124aaedb492feac0ebd8f85f91dead42d408ef4b4064",
+            "sha256": "f118edaddaf986ec0b3cbc47c92216fd635f8b85e5309b97a00a46f317c44bba",
+            "port_sha256": "5edf334c8b6fa53d39742536964913be9dd83fcb5b3f2513b2dfb1072fbf996a",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.049,
-          "budget_seconds": 120
+          }
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2760,7 +2760,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.033,
+          "seconds": 0.096,
           "budget_seconds": 120
         }
       },
@@ -2770,7 +2770,7 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
+        "case_hash": "c0f9ffb77dc2352dc3b468ec17a7bcbde40cc7f6563b1b2b346f25b0984c14bb",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -2782,25 +2782,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.067,
+          "seconds": 0.241,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.258,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "6569ee2fa7c3a2915888bd6b20a56b553f141d587a97a9d27fbbb30623783a00",
-            "port_sha256": "2471ab4fd68905cd8bd53f6d56bf628beb4932c513e020c38e685011a68ca201",
+            "sha256": "e59942d65f7085d6593a5badf3c494fce01280123d8c2e7fa458228eb700401a",
+            "port_sha256": "f83d9c967bd1bc3f85a26db7707107bf616a77b77fc88310703d20d5a409000a",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.068,
-          "budget_seconds": 120
+          }
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2814,7 +2814,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.136,
           "budget_seconds": 120
         }
       },
@@ -2986,7 +2986,7 @@
         "specimen": "sol-03-staking-rewards",
         "category": "access-control",
         "function": "notifyRewardAmount",
-        "case_hash": "4c919d850e52a2ca3480eb628c49ba6cd04646c365f4ff8fab6d59774a1a8c44",
+        "case_hash": "cdb2fe24b83ae5508eb6618e9074f0fb825b4889f4c6f830f42292035653ac3a",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
@@ -2998,25 +2998,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.052,
+          "seconds": 0.24,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.216,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "78ba42370c86ca9563cd2e19c93e09b5f3ab9fede48ae922d909505d3f056fe1",
-            "port_sha256": "429bd0779282c1de7fa85017345baf689aaf001869bbfd73cda95d8a0f6e7839",
+            "sha256": "cd9bdbbd8b44733c89b27d42efa1b1c4ea0bcdda94f8db8a03a7eeb21b75acfe",
+            "port_sha256": "16a1932c3296291bade0c63adeebb803e1c194d0cd0a50cb79ea1cde5879f3b1",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.052,
-          "budget_seconds": 120
+          }
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3030,7 +3030,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.034,
+          "seconds": 0.118,
           "budget_seconds": 120
         }
       },

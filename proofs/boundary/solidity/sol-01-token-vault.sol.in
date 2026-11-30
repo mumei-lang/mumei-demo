@@ -106,6 +106,40 @@ contract BoundaryChecks is SpecTest {
             return (false, fee);
         }
     }
+
+    function boundary_SOL01_D05(bool isOwner, uint256 who, uint256 current)
+        internal
+        returns (bool succeeded, uint256 value)
+    {
+        RewardVault vault = new RewardVault();
+        storeValue(address(vault), bytes32(uint256(1)), current);
+        if (!isOwner) vm.prank(address(0xBAD));
+        try vault.setFeeRecipient(address(uint160(who))) {
+            return (true, uint256(uint160(vault.feeRecipient())));
+        } catch {
+            return (false, current);
+        }
+    }
+
+    function boundary_SOL01_D06(
+        bool senderIsOwner,
+        bool originIsOwner,
+        uint256 bps,
+        uint256,
+        uint256 current,
+        bool
+    ) internal returns (bool succeeded, uint256 value) {
+        RewardVault vault = new RewardVault();
+        storeValue(address(vault), bytes32(uint256(2)), current);
+        address sender = senderIsOwner ? address(this) : address(0xBAD);
+        address origin = originIsOwner ? address(this) : address(0xBAD);
+        vm.prank(sender, origin);
+        try vault.setWithdrawFeeBps(bps) {
+            return (true, vault.withdrawFeeBps());
+        } catch {
+            return (false, current);
+        }
+    }
 }
 
 contract BoundaryFeeVault is RewardVault {

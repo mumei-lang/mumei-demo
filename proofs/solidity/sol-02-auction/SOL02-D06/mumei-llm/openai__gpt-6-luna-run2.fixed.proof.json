@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:09Z",
+  "timestamp": "2026-11-30T08:41:32Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "cancelBid",
       "z3_check_result": "unsat",
-      "content_hash": "a0daf7861e005ea8bfc8ed4de1ed7ea1ac5d671eda76097884f822c013c5eb09",
+      "content_hash": "fe204af8048b3f6cbe02380ff714809ca31c9c1f0354abd9285cebbbe0755792",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "e87770657d107f59b420a8f81fa9bf7ff141b236c32e8de335e0f00c51a74c35",
+        "traceability_hash": "f8958a7cf38b36814b158cfe8c17594b268736e5abeb6688bf2512960d3ff71d",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "2b80d0e6c591aebbd3d6084d6303181f06515b5ffd293ce0cb5414ace613afd5",
+      "proof_hash": "788d708d0dc8575174483b58f3f3ba726ed5a37b34e111b1432d9532ddd75338",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "amount >= 0",
-      "ensures": "is_highest == true => result == false",
+      "ensures": "(is_highest == true => result == false) &&(((is_highest == false && auction_active && amount > 0) => result) &&((is_highest == false && amount <= 0) => result == false))",
       "forall_constraints": [],
       "body_expr": "{ ! is_highest && amount > 0 }",
       "body_summary": "{ ! is_highest && amount > 0 }",
@@ -40,6 +40,7 @@
       "translator_version": "mumei-lean-translator-ir-v2",
       "binder_mapping": {
         "amount": "amount",
+        "auction_active": "auction_active",
         "is_highest": "is_highest",
         "result": "result"
       },
@@ -62,6 +63,13 @@
             "role": "param"
           },
           {
+            "mumei_name": "auction_active",
+            "lean_name": "auction_active",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "bool",
@@ -69,7 +77,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(amount >= 0) -> (is_highest == true => result == false)",
+        "theorem_goal": "(amount >= 0) -> ((is_highest == true => result == false) &&(((is_highest == false && auction_active && amount > 0) => result) &&((is_highest == false && amount <= 0) => result == false)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -87,16 +95,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "aecfc94c30a871a037307346df59fd1a4b00f3c34733c6ddc9d2f5643bb628fb",
+        "cache_key": "1c51bfbb2794eb292c7b981e3c8973fc8cf3d67238cb88995a6a13bbb972517b",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:09Z"
+        "process_end_time": "2026-11-30T08:41:32Z"
       }
     }
   ],
-  "certificate_hash": "1b423272953d0c375f1e2dc8ad00f347b640036b3d76fb509cebcc6c781332ce",
+  "certificate_hash": "6e5ca4653e8af03ec21f54ec9e0adea3a87f99dc58c05b37a79d5d204145f7dd",
   "all_verified": true
 }

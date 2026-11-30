@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T06:28:40Z",
+  "timestamp": "2026-11-30T08:27:38Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "releaseHandler",
       "z3_check_result": "unsat",
-      "content_hash": "eedb615b3bd24de045fbbecb5973c3e54f837ab94a26dcb5e997ab7ed1203b2b",
+      "content_hash": "325fd67675ba6337f588b0aaf479170fe7b53828f532e6bc773e474bb6d0a006",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,7 +17,7 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "922fa15f51f09193fe90065217f872f7cf13ee68771a9708ad2c50d3486ca945",
+        "traceability_hash": "59597724277f33b421314712ec06299c6fe9ae93a1df5cd3b1259d43308f0b81",
         "traceability_coverage": 0.75,
         "checked_requires": true,
         "checked_ensures": 2,
@@ -25,14 +25,14 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "114d05cdea1b6112c309a49fb41f9a24a08536739faded1c9a619a1e19392e23",
+      "proof_hash": "d6838d126a1be47b06f1766b2f85b3b2aa5adf6718dcef4838444c854f269f11",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Stock": "eb45a498cc91873c52169a9faec1f6b938a460f1fd036bd7b9606ac47f181556"
       },
       "effects": [],
       "requires": "stock >= 0 && reserved >= 0",
-      "ensures": "((result.ok => result.reserved >= 0) &&((request_valid && item_exists && stock <= 2147483647 && reserved <= 2147483647 && qty <= 2147483647 && qty > 0 && reserved >= qty) => result.ok)) &&((result.ok && stock + qty <= 2147483647) =>(result.stock == stock + qty && result.reserved == reserved - qty))",
+      "ensures": "(((result.ok => result.reserved >= 0) &&((request_valid && item_exists && stock <= 2147483647 && reserved <= 2147483647 && qty <= 2147483647 && qty > 0 && reserved >= qty) => result.ok)) &&((result.ok && stock + qty <= 2147483647) =>(result.stock == stock + qty && result.reserved == reserved - qty))) &&((request_valid && item_exists && qty == 0) => result.ok == false)",
       "forall_constraints": [],
       "body_expr": "{ if qty <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else { if reserved < qty { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: stock + qty, reserved: reserved - qty } } } }",
       "body_summary": "{ if qty <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else { if reserved < qty { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: stock + qty, reserved: reserved - qty } } } }",
@@ -95,7 +95,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(stock >= 0 && reserved >= 0) -> (((result.ok => result.reserved >= 0) &&((request_valid && item_exists && stock <= 2147483647 && reserved <= 2147483647 && qty <= 2147483647 && qty > 0 && reserved >= qty) => result.ok)) &&((result.ok && stock + qty <= 2147483647) =>(result.stock == stock + qty && result.reserved == reserved - qty)))",
+        "theorem_goal": "(stock >= 0 && reserved >= 0) -> ((((result.ok => result.reserved >= 0) &&((request_valid && item_exists && stock <= 2147483647 && reserved <= 2147483647 && qty <= 2147483647 && qty > 0 && reserved >= qty) => result.ok)) &&((result.ok && stock + qty <= 2147483647) =>(result.stock == stock + qty && result.reserved == reserved - qty))) &&((request_valid && item_exists && qty == 0) => result.ok == false))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 7,
@@ -113,16 +113,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "840a8bad1bc51838438e2c55533ceaad2cf9bdb3a6629bfd221f4a4bc12a4a1e",
+        "cache_key": "99a63cbd362f6197a0e972a258fc3a3810e93b55aec3175d77c2196f82fb8535",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T06:28:40Z"
+        "process_end_time": "2026-11-30T08:27:38Z"
       }
     }
   ],
-  "certificate_hash": "7afa2c0880756df6ed9cf7f7a439b0c445470ce9b4f0a4fad84c42c99f9d2e61",
+  "certificate_hash": "2e1e04b4d7dccd1ddc3b62ee8dde6923fabaa463b0e5d5f8aa6b785aac0adc79",
   "all_verified": true
 }

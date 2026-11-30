@@ -166,6 +166,7 @@ def test_committed_rows_include_current_boundary_cases(committed):
         "RS01-D02", "RS01-D03", "RS01-D06", "TS01-D07", "GO01-D07", "GO02-D03", "RS02-D01",
         "SOL02-D11", "PY01-D08", "PY02-D05", "TS03-D04", "TS03-D09",
         "PY02-D08", "PY03-D05", "PY04-D10", "RS02-D05", "RS03-D04", "SOL03-D02",
+        "SOL01-D05", "SOL01-D06", "SOL02-D06", "SOL02-D07", "SOL03-D03",
     )
     rows = {case: {row["input"]: row["classification"] for row in committed["rows"] if row["case"] == case}
             for case in case_ids}
@@ -173,14 +174,15 @@ def test_committed_rows_include_current_boundary_cases(committed):
         "RS01-D02": 4, "RS01-D03": 10, "RS01-D06": 10, "TS01-D07": 7, "GO01-D07": 6,
         "GO02-D03": 5, "RS02-D01": 4,
         "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3, "TS03-D04": 4, "TS03-D09": 9,
-        "PY02-D08": 6, "PY03-D05": 6, "PY04-D10": 3, "RS02-D05": 4, "RS03-D04": 6, "SOL03-D02": 6,
+        "PY02-D08": 7, "PY03-D05": 6, "PY04-D10": 3, "RS02-D05": 4, "RS03-D04": 6, "SOL03-D02": 6,
+        "SOL01-D05": 3, "SOL01-D06": 5, "SOL02-D06": 4, "SOL02-D07": 6, "SOL03-D03": 6,
     }
     assert all(kind in br.PASS_KINDS for values in rows.values() for kind in values.values())
 
 
 def test_p1x_wave1_boundary_rows_are_native_and_admitted(committed):
     expected = {
-        "PY02-D08": {"zero_duration", "one_minute", "one_hour", "maximum_tokens",
+        "PY02-D08": {"zero_duration", "negative_hours_zero_minutes", "one_minute", "one_hour", "maximum_tokens",
                      "hour_token_too_wide", "minute_token_too_wide"},
         "PY03-D05": {"zero_offset_zero_limit", "offset_zero_limit_one", "offset_at_end",
                      "offset_past_end", "very_large_offset_and_limit", "negative_limit_rejected"},

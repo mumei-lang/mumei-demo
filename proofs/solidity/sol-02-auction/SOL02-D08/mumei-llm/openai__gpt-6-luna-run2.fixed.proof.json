@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T07:08:00Z",
+  "timestamp": "2026-11-30T08:41:33Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "init",
       "z3_check_result": "unsat",
-      "content_hash": "1a2bd75a75946c559232be01b2eb2971e52da4d6f638da9f64da24445aa6726c",
+      "content_hash": "5d57b1a41b1a96df45b1f63228f2f378e433b8857aee62c276f4c12aa5329434",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,7 +17,7 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "bdbdee1791500cc241dabb8cd1306845fb8a4723179b75cad959f00c94c937e0",
+        "traceability_hash": "5958fc41f93288bbd1c2d57f7153cca55660ce0ed49188de1899cbfd134006d3",
         "traceability_coverage": 0.75,
         "checked_requires": true,
         "checked_ensures": 2,
@@ -25,14 +25,14 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "0a30fdf532ab860523d43de88d354c019509154358fd534a6eb64f7aa05fa736",
+      "proof_hash": "cea833d2fd1737ba318801f886b8f8ad218c9da9344dcb227007ae94b20a83df",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "cap > 0 && now >= 0 && duration >= 0 && max_duration > 0 && now + max_duration <= cap",
-      "ensures": "(result.ok =>(result.value >= now && result.value <= cap)) &&((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration) => result.ok)",
+      "ensures": "((result.ok =>(result.value >= now && result.value <= cap)) &&((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration) => result.ok)) &&((init_state_ok && increment_valid && max_duration_valid && duration == 0) => result.ok == false)",
       "forall_constraints": [],
       "body_expr": "{ if init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration { Parsed { ok: true, value: now + duration } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ if init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration { Parsed { ok: true, value: now + duration } } else { Parsed { ok: false, value: 0 } } }",
@@ -111,7 +111,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(cap > 0 && now >= 0 && duration >= 0 && max_duration > 0 && now + max_duration <= cap) -> ((result.ok =>(result.value >= now && result.value <= cap)) &&((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration) => result.ok))",
+        "theorem_goal": "(cap > 0 && now >= 0 && duration >= 0 && max_duration > 0 && now + max_duration <= cap) -> (((result.ok =>(result.value >= now && result.value <= cap)) &&((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration) => result.ok)) &&((init_state_ok && increment_valid && max_duration_valid && duration == 0) => result.ok == false))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -129,16 +129,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "ff994e1d89f12b1723b63fa8449e7296294e441b68e7a1dc4ca37bf2070dcf88",
+        "cache_key": "e84d32cdfbf0655524f2c6b50ba94f1464bd133be217cea1ba50c8a7a3d38734",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T07:08:00Z"
+        "process_end_time": "2026-11-30T08:41:33Z"
       }
     }
   ],
-  "certificate_hash": "37ca9266739e235fe7ad5445af9f1602a733bfdfc92ed971d6cb959ac091c6d5",
+  "certificate_hash": "7d038beb8e281327c7f5bf01d3166525e5193231bf470fe13daf3986a5bfbf48",
   "all_verified": true
 }
