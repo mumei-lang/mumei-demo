@@ -1,5 +1,5 @@
 {
-  "reason": "No LLM calls were made for this task; the PY03 transfer contract rows remain pending re-sampling.",
+  "reason": "No LLM calls were made for this task; the PY03 and RS01 transfer contract rows remain pending re-sampling.",
   "entries": [
     {
       "case": "PY03-D01",
@@ -32,6 +32,34 @@
     {
       "case": "PY03-D06",
       "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
+      "arms": [
+        "llm",
+        "llm-contract",
+        "mumei-llm"
+      ],
+      "runs": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "RS01-D03",
+      "case_hash": "2296901aa85b8666a85c929f4cbb2ce3e219dd5ddad8f893017bd6d6444695dc",
+      "arms": [
+        "llm",
+        "llm-contract",
+        "mumei-llm"
+      ],
+      "runs": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "RS01-D06",
+      "case_hash": "ba15683024061d4b933a5e116a4fcbe9bcb62572d9cccab7a56ac77ae7cbd30c",
       "arms": [
         "llm",
         "llm-contract",

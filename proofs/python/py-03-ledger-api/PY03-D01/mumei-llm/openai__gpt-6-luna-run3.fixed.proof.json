@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:25Z",
+  "timestamp": "2026-11-30T03:04:20Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "transfer",
       "z3_check_result": "unsat",
-      "content_hash": "00aaedec4d2f02cb4f263de5067ea4eb9e9c64d4cf830dd40f5ff5bc7e575767",
+      "content_hash": "9b4e373e8d3c953de2f7669b51c93c103f3338702406957e8e163ae820f83760",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,24 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "7b08c0016ea40259b09b6209e0273834ac31bf6d1e5e433d36b011af9634579f",
+        "traceability_hash": "f071af2275068847afaefe4f02f9d7899e2042b65c218c9cbbee7aebb2075d4c",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
-        "diagnostics": []
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
       },
-      "proof_hash": "fb4dcfc64763f448d8b9457bc0456ae413cc955cfeb8952ae94e2b6d7c581192",
+      "proof_hash": "ba1754e8c19a86ade80e7fcd07c267b50b20c4ea449fbed5acb24aea0dd00c91",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Transfer": "bede0af9a0ef596dbb77aef6b997ad9d5ffebff34661b9f16ee70bc170df587b"
       },
       "effects": [],
       "requires": "src >= 0",
-      "ensures": "result.ok => amount > 0",
+      "ensures": "(result.ok => amount > 0) &&((result.ok =>(amount > 0 && dst_exists && distinct_open && src >= amount + 25)) &&((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) &&(result.ok =>(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) &&(result.ok == false =>(result.src == src && result.dst == dst && result.house == house)))",
       "forall_constraints": [],
       "body_expr": "{ if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } } }",
       "body_summary": "{ if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } } }",
@@ -103,7 +105,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(src >= 0) -> (result.ok => amount > 0)",
+        "theorem_goal": "(src >= 0) -> ((result.ok => amount > 0) &&((result.ok =>(amount > 0 && dst_exists && distinct_open && src >= amount + 25)) &&((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) &&(result.ok =>(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) &&(result.ok == false =>(result.src == src && result.dst == dst && result.house == house))))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 8,
@@ -121,16 +123,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "e83533584f0af8c1d34e084244ddf8b2c36600205198596c32e70246bee2fb6a",
+        "cache_key": "d47d0928038442282df095b55a23e70edd08567012b3464cc993db5ec31ea04a",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:25Z"
+        "process_end_time": "2026-11-30T03:04:20Z"
       }
     }
   ],
-  "certificate_hash": "979acf8f22cca647266de9eba1af443806640d93ffe920bd776a9b2029b9d0b6",
+  "certificate_hash": "2cfae69e74b4374618f0a371e35e8f42378f6b30750f61a207ba3e65033c3b5d",
   "all_verified": true
 }

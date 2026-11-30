@@ -73,16 +73,16 @@ This benchmark checks whether one written contract separates each buggy function
 
 Evidence snapshot: recorded 2026-11-30; verifier for mumei-checked rows `mumei 0.7.1` (`f3f4721`).
 
-The LLM arms of `PY03-D01`, `PY03-D02`, `PY03-D06` were not re-sampled. Reason: No LLM calls were made for this task; the PY03 transfer contract rows remain pending re-sampling. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
+The LLM arms of `PY03-D01`, `PY03-D02`, `PY03-D06`, `RS01-D03`, `RS01-D06` were not re-sampled. Reason: No LLM calls were made for this task; the PY03 and RS01 transfer contract rows remain pending re-sampling. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
 
 | Arm | Model | Both right | False acceptance | False positive | Cost |
 |---|---|---:|---:|---:|---:|
 | mumei (reference ports) | — | 71 / 71 | 0 | 0 | — |
 | LLM only (judges the source) | openai/gpt-6-luna | 65 (62–66) / 71 | 0 (0–1) | 5 (5–9) | $0.11 |
-| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 58 (57–58) / 71 | 0 | 0 | $0.15 |
+| mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 58 (57–58) / 71 | 0 | 0 (0–1) | $0.15 |
 | mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 56 (55–57) / 71 | 2 (1–3) | 10 (9–10) | $0.06 |
 
-Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 13 (12–13) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
+Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 13 (11–13) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
 
 The reference row uses hand-written ports, so it is a contract-expression check rather than a detection result. Full outcome taxonomy, per-language results and caveats: [proofs/RESULTS.md](proofs/RESULTS.md).
 

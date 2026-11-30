@@ -56,6 +56,26 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `RS01-D02` | `equal` | `remaining_daily_allowance -> 0` | 0 | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `under` | `remaining_daily_allowance -> 2` | 2 | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `zero` | `remaining_daily_allowance -> 0` | 0 | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `negative_amount` | `request_transfer(-1) -> Err("transfer amount must be positive"), spent today 0` | {"ok":false,"spent":0} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `zero_amount` | `request_transfer(0) -> Err("transfer amount must be positive"), spent today 0` | {"ok":false,"spent":0} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `one_cent` | `request_transfer(1) -> Ok(()), spent today 1` | {"ok":true,"spent":1} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `balance_exact` | `request_transfer(1) -> Ok(()), spent today 1` | {"ok":true,"spent":1} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `balance_short` | `request_transfer(1) -> Err("insufficient funds"), spent today 0` | {"ok":false,"spent":0} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `limit_exact` | `request_transfer(100) -> Ok(()), spent today 1000` | {"ok":true,"spent":1000} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `limit_exceeded` | `request_transfer(100) -> Err("over daily limit"), spent today 901` | {"ok":false,"spent":901} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `spent_over_limit` | `request_transfer(1) -> Err("over daily limit"), spent today 1001` | {"ok":false,"spent":1001} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `queued_balance` | `request_transfer(100) -> Ok(()), spent today 100` | {"ok":true,"spent":100} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D03` | `large_limit` | `request_transfer(100) -> Ok(()), spent today 4000000000100` | {"ok":true,"spent":4000000000100} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `negative_amount` | `request_transfer(-1) -> Err("transfer amount must be positive"), spent today 0` | {"ok":false,"spent":0} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `zero_amount` | `request_transfer(0) -> Err("transfer amount must be positive"), spent today 0` | {"ok":false,"spent":0} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `one_cent` | `request_transfer(1) -> Ok(()), spent today 1` | {"ok":true,"spent":1} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `balance_exact` | `request_transfer(1) -> Ok(()), spent today 1` | {"ok":true,"spent":1} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `balance_short` | `request_transfer(1) -> Err("insufficient funds"), spent today 0` | {"ok":false,"spent":0} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `limit_exact` | `request_transfer(100) -> Ok(()), spent today 1000` | {"ok":true,"spent":1000} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `limit_exceeded` | `request_transfer(100) -> Err("over daily limit"), spent today 901` | {"ok":false,"spent":901} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `spent_over_limit` | `request_transfer(1) -> Err("over daily limit"), spent today 1001` | {"ok":false,"spent":1001} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `queued_balance` | `request_transfer(100) -> Ok(()), spent today 100` | {"ok":true,"spent":100} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D06` | `large_limit` | `request_transfer(100) -> Ok(()), spent today 4000000000100` | {"ok":true,"spent":4000000000100} | refuted (failed) | proven (success) | **admits** |
 | `RS02-D01` | `empty` | `read_request rejected 0 words: malformed request line` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `RS02-D01` | `one_word` | `read_request rejected 1 words: malformed request line` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `RS02-D01` | `two_words` | `read_request accepted 2 words` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
@@ -82,4 +102,4 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `TS03-D09` | `over_hundred` | `applyDiscount(1000, 101) -> discount must be between 0 and 100` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 
 Verifier: `mumei 0.7.1`.
-Boundary inputs: 76.
+Boundary inputs: 96.

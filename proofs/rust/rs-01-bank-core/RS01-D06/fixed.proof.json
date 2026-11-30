@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:06:38Z",
+  "timestamp": "2026-11-30T02:52:55Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "request_transfer",
       "z3_check_result": "unsat",
-      "content_hash": "a1bd4024a404bdb3957387e117599bea26f76f7aa09e3420f76578a348b8dc18",
+      "content_hash": "b18ae43a2b1b0da858d93dc6a2ee8ebb3c30b6bcdc7b9a1063b3ab8115df0b3e",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,24 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "44bc1f0c4c05c062af8aee13f28b6bfed9af055ee57fa51c46e0285cb037c6b4",
+        "traceability_hash": "2b58f7093ab63980a99f95fc16d94ca8583fab5d5259bd6fcab46caedfedd1ad",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
-        "diagnostics": []
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
       },
-      "proof_hash": "c0514193f8cbc01c9110d3b465d818e78c5828f565ba182f71a7a19abe02e3c6",
+      "proof_hash": "4e671df23f1c852c2c4e8439e0726ffc7984474fc5187d56654c4323113ef374",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Queued": "a4453c464f83eb0aab7f77b28a20dfb9344178793c40291175706d497a90edfb"
       },
       "effects": [],
       "requires": "limit >= 0 && spent >= 0 && queued >= 0",
-      "ensures": "result.ok == false => result.spent == spent",
+      "ensures": "(result.ok == false => result.spent == spent) &&((result.ok =>(amount > 0 && balance - queued >= amount && spent + amount <= limit)) &&((amount > 0 && balance - queued >= amount && spent + amount <= limit) => result.ok) &&(result.ok => result.spent == spent + amount) &&(result.ok == false => result.spent == spent))",
       "forall_constraints": [],
       "body_expr": "{ if amount <= 0 { Queued { ok: false, spent: spent } } else { if balance - queued < amount { Queued { ok: false, spent: spent } } else { if amount >(if spent > limit { 0 } else { limit - spent }) { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } } } }",
       "body_summary": "{ if amount <= 0 { Queued { ok: false, spent: spent } } else { if balance - queued < amount { Queued { ok: false, spent: spent } } else { if amount >(if spent > limit { 0 } else { limit - spent }) { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } } } }",
@@ -95,7 +97,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(limit >= 0 && spent >= 0 && queued >= 0) -> (result.ok == false => result.spent == spent)",
+        "theorem_goal": "(limit >= 0 && spent >= 0 && queued >= 0) -> ((result.ok == false => result.spent == spent) &&((result.ok =>(amount > 0 && balance - queued >= amount && spent + amount <= limit)) &&((amount > 0 && balance - queued >= amount && spent + amount <= limit) => result.ok) &&(result.ok => result.spent == spent + amount) &&(result.ok == false => result.spent == spent)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -113,16 +115,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "e84ddee451981d1d09be2d777de684c25fc2aaf0aaf4abfb2319ac2df843a085",
+        "cache_key": "1a9edccaafb7e069132ccac2c48a07afa8438fb4cb92b9b3d7c4ba7529fc641e",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:06:38Z"
+        "process_end_time": "2026-11-30T02:52:55Z"
       }
     }
   ],
-  "certificate_hash": "5773aadf7ad2adfaf5be1d3856add4e9db0cb115c6700913a73a4bddaa126a21",
+  "certificate_hash": "5393fbfdb38a13978737de6b139d2d6e34998d524bd021f963acb0b441077a37",
   "all_verified": true
 }

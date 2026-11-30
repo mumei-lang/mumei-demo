@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:06:37Z",
+  "timestamp": "2026-11-30T02:52:55Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "request_transfer",
       "z3_check_result": "unsat",
-      "content_hash": "fe8d61ab202e53b4921bda4f59a9e28521311791a26e3b052a3ce2fa5586d404",
+      "content_hash": "43b99961b199deb00d5ee65a32b6492792efce996fc89d960c2985590ccd4d23",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,24 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "e60efdb245eddb97206b4a6d0c2c88c433f3d3f9923249104fa59c226d2b13d2",
+        "traceability_hash": "0aa967978113e2c82ff4078fbf70034da4e60e1145b9b6288467699c1ef22ef3",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
-        "diagnostics": []
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
       },
-      "proof_hash": "574eb557a04c29ea67db3a33c6090afe3c54942018fe5fa55ac747745065a2fd",
+      "proof_hash": "5aa6d133afdcea48187e490ee5020ecd99b059321e462f0d34a592221fe1912e",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Queued": "a4453c464f83eb0aab7f77b28a20dfb9344178793c40291175706d497a90edfb"
       },
       "effects": [],
       "requires": "limit >= 0 && spent >= 0 && queued >= 0",
-      "ensures": "result.ok => amount > 0",
+      "ensures": "(result.ok => amount > 0) &&((result.ok =>(amount > 0 && balance - queued >= amount && spent + amount <= limit)) &&((amount > 0 && balance - queued >= amount && spent + amount <= limit) => result.ok) &&(result.ok => result.spent == spent + amount) &&(result.ok == false => result.spent == spent))",
       "forall_constraints": [],
       "body_expr": "{ if amount <= 0 { Queued { ok: false, spent: spent } } else { if balance - queued < amount { Queued { ok: false, spent: spent } } else { if amount >(if spent > limit { 0 } else { limit - spent }) { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } } } }",
       "body_summary": "{ if amount <= 0 { Queued { ok: false, spent: spent } } else { if balance - queued < amount { Queued { ok: false, spent: spent } } else { if amount >(if spent > limit { 0 } else { limit - spent }) { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } } } }",
@@ -95,7 +97,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(limit >= 0 && spent >= 0 && queued >= 0) -> (result.ok => amount > 0)",
+        "theorem_goal": "(limit >= 0 && spent >= 0 && queued >= 0) -> ((result.ok => amount > 0) &&((result.ok =>(amount > 0 && balance - queued >= amount && spent + amount <= limit)) &&((amount > 0 && balance - queued >= amount && spent + amount <= limit) => result.ok) &&(result.ok => result.spent == spent + amount) &&(result.ok == false => result.spent == spent)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -113,16 +115,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "359be40673d41fb655e48d9aa9e943e3f86b9867f36acbd5187e09baffd66ef1",
+        "cache_key": "b45aafbd59cc78dc453688cdbb4bf67d94d93d2f3eeecd747117633a8542515e",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:06:37Z"
+        "process_end_time": "2026-11-30T02:52:55Z"
       }
     }
   ],
-  "certificate_hash": "cc4569949b3fc30101edae90257efda56426a4259b28b8f36d93c1aaca146e78",
+  "certificate_hash": "eedb3f3e7de76d9d54d1c01ff35c100ab33a4003317333ee984ea737b1c66f72",
   "all_verified": true
 }

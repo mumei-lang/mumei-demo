@@ -2,7 +2,7 @@
   "arm": "mumei",
   "model": null,
   "prompt_hash": null,
-  "recorded_at": "2026-11-30T02:35:29+00:00",
+  "recorded_at": "2026-11-30T02:52:55+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -1559,7 +1559,7 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "2296901aa85b8666a85c929f4cbb2ce3e219dd5ddad8f893017bd6d6444695dc",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
@@ -1571,15 +1571,15 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.036,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "c68d3ab95bb0e94b685337b680e7fcd7f5e9a614022832229931239732f0aad0",
-            "port_sha256": "2d26772e45cdfb5169b88a3d05c98351c7809d7b74bd57c14b5aa9902551e104",
+            "sha256": "a5208e2f7a355df9d4e47bc086803c05a6f9e41cab676f7e51a5de56057fb456",
+            "port_sha256": "dfec0963c1702dab49ea551b41d62dda1b4669cdf566aec70dab142acea9ea3e",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -1588,7 +1588,7 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.035,
+          "seconds": 0.071,
           "budget_seconds": 120,
           "lean_dual_check": {
             "status": "partial_translation"
@@ -1606,7 +1606,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.024,
+          "seconds": 0.04,
           "budget_seconds": 120
         }
       },
@@ -1730,7 +1730,7 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "ba15683024061d4b933a5e116a4fcbe9bcb62572d9cccab7a56ac77ae7cbd30c",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
@@ -1742,15 +1742,15 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.036,
+          "seconds": 0.076,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "00bc6a94486a98b726409cb1df91873012c3dbf3817df71e1b118591db865fae",
-            "port_sha256": "5e18aefb495c572c69bec7d7b028f5fee181692a6ea5edd658ff7ceb0eeca412",
+            "sha256": "48f21a62b287514e3126c25e626b3377f14ca25832969bf91007afa5bd7e8207",
+            "port_sha256": "5e5c1df9696eb140114b0b4b422b98b6397959330ff41716ec44f0e66f2e9697",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -1759,7 +1759,7 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.035,
+          "seconds": 0.072,
           "budget_seconds": 120,
           "lean_dual_check": {
             "status": "partial_translation"
@@ -1777,7 +1777,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.023,
+          "seconds": 0.04,
           "budget_seconds": 120
         }
       },
