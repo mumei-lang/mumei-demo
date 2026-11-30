@@ -102,111 +102,140 @@ def produce(
     agent_python = mumei_agent_python.expanduser().absolute()
     output_path = _prepare_output(output.expanduser().absolute())
 
-    try:
-        shutil.copyfile(source_path, output_path / "chain.mm")
-    except OSError as exc:
-        raise RuntimeError("stage 'copy-source' could not copy the source file") from exc
-    version = _run_stage(binary, output_path, "version", ["--version"]).strip()
-    if not version:
-        raise RuntimeError("stage 'version' produced empty output")
-
-    _run_stage(binary, output_path, "verify", ["verify", "chain.mm", "--json", "--proof-cert"], output_path / "verify.json")
-    log_source = output_path / ".mumei" / "execution-log.jsonl"
-    if not log_source.is_file():
-        raise RuntimeError("stage 'copy-execution-log' could not find .mumei/execution-log.jsonl")
-    try:
-        shutil.copyfile(log_source, output_path / "execution-log.jsonl")
-    except OSError as exc:
-        raise RuntimeError("stage 'copy-execution-log' could not copy the execution log") from exc
-
-    _run_stage(binary, output_path, "native-bundle build", ["native-bundle", "build", "chain.mm", "-o", "bundle"])
-    record_path = output_path / "bundle" / "native-bundle.json"
-    build_id = _sha256(record_path)
-    _run_stage(
-        binary,
-        output_path,
-        "native-bundle recheck-llvm",
-        [
-            "native-bundle",
-            "recheck-llvm",
-            "--expected-build-id",
-            build_id,
-            "--json",
-            "bundle",
-            "chain.mm",
-        ],
-        output_path / "evidence.json",
-    )
-
-    evidence_digest = _sha256(output_path / "evidence.json")
-    manifest_path = output_path / "manifest.json"
-    try:
-        manifest_path.write_bytes(canonical_verify_manifest(build_id, evidence_digest))
-    except OSError as exc:
-        raise RuntimeError("stage 'write-manifest' could not create the verify manifest") from exc
-    _run_stage(
-        binary,
-        output_path,
-        "native-bundle verify",
-        ["native-bundle", "verify", "--json", "manifest.json"],
-        output_path / "verify-result.json",
-    )
-    try:
-        manifest_path.unlink()
-    except OSError as exc:
-        raise RuntimeError("stage 'remove-verify-manifest' could not remove the temporary manifest") from exc
-    _run_stage(
-        binary,
-        output_path,
-        "native-bundle accept-object",
-        ["native-bundle", "accept-object", "--expected-build-id", build_id, "--json", "bundle", "chain.mm"],
-        output_path / "machine-tv.json",
-    )
-
     scenario_dir = Path(__file__).resolve().parents[1] / "scenarios" / "ci_evidence_pack"
     reference_contract = scenario_dir / "reference" / "safe_divide.mm"
-    try:
-        with tempfile.TemporaryDirectory(prefix="chain-evidence-audit-pack-") as temporary_dir:
-            temporary_output = Path(temporary_dir)
-            build_ci_evidence_pack.build_evidence_pack(
-                scenario_dir=scenario_dir,
-                output_dir=temporary_output,
-                agent_repo=agent_repo,
-                agent_python=agent_python,
-                mumei_bin=binary,
-            )
+
+    with tempfile.TemporaryDirectory(prefix="chain-evidence-work-") as temporary_work:
+        work_path = Path(temporary_work)
+        try:
+            shutil.copyfile(source_path, work_path / "chain.mm")
+        except OSError as exc:
+            raise RuntimeError("stage 'copy-source' could not copy the source file") from exc
+        version = _run_stage(binary, work_path, "version", ["--version"]).strip()
+        if not version:
+            raise RuntimeError("stage 'version' produced empty output")
+
+        _run_stage(
+            binary,
+            work_path,
+            "verify",
+            ["verify", "chain.mm", "--json", "--proof-cert"],
+            work_path / "verify.json",
+        )
+        log_source = work_path / ".mumei" / "execution-log.jsonl"
+        if not log_source.is_file():
+            raise RuntimeError("stage 'copy-execution-log' could not find .mumei/execution-log.jsonl")
+        try:
+            shutil.copyfile(log_source, work_path / "execution-log.jsonl")
+        except OSError as exc:
+            raise RuntimeError("stage 'copy-execution-log' could not copy the execution log") from exc
+
+        _run_stage(
+            binary,
+            work_path,
+            "native-bundle build",
+            ["native-bundle", "build", "chain.mm", "-o", "bundle"],
+        )
+        build_id = _sha256(work_path / "bundle" / "native-bundle.json")
+        _run_stage(
+            binary,
+            work_path,
+            "native-bundle recheck-llvm",
+            [
+                "native-bundle",
+                "recheck-llvm",
+                "--expected-build-id",
+                build_id,
+                "--json",
+                "bundle",
+                "chain.mm",
+            ],
+            work_path / "evidence.json",
+        )
+
+        evidence_digest = _sha256(work_path / "evidence.json")
+        manifest_path = work_path / "manifest.json"
+        try:
+            manifest_path.write_bytes(canonical_verify_manifest(build_id, evidence_digest))
+        except OSError as exc:
+            raise RuntimeError("stage 'write-manifest' could not create the verify manifest") from exc
+        _run_stage(
+            binary,
+            work_path,
+            "native-bundle verify",
+            ["native-bundle", "verify", "--json", "manifest.json"],
+            work_path / "verify-result.json",
+        )
+        try:
+            manifest_path.unlink()
+        except OSError as exc:
+            raise RuntimeError("stage 'remove-verify-manifest' could not remove the temporary manifest") from exc
+        _run_stage(
+            binary,
+            work_path,
+            "native-bundle accept-object",
+            ["native-bundle", "accept-object", "--expected-build-id", build_id, "--json", "bundle", "chain.mm"],
+            work_path / "machine-tv.json",
+        )
+
+        try:
+            with tempfile.TemporaryDirectory(prefix="chain-evidence-audit-pack-") as temporary_dir:
+                temporary_output = Path(temporary_dir)
+                build_ci_evidence_pack.build_evidence_pack(
+                    scenario_dir=scenario_dir,
+                    output_dir=temporary_output,
+                    agent_repo=agent_repo,
+                    agent_python=agent_python,
+                    mumei_bin=binary,
+                )
+                shutil.copytree(
+                    temporary_output / "evidence-pack",
+                    work_path / "audit-pack",
+                    symlinks=False,
+                )
+                shutil.copyfile(reference_contract, work_path / "audit-reference.mm")
+        except build_ci_evidence_pack.EvidencePackError as exc:
+            raise RuntimeError(f"stage 'audit-pack' failed ({exc})") from exc
+        except OSError as exc:
+            raise RuntimeError(f"stage 'audit-pack' failed ({type(exc).__name__})") from exc
+
+        try:
+            for relative in REQUIRED_ARTIFACTS:
+                if relative.startswith("audit-pack/"):
+                    continue
+                destination = output_path / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(work_path / relative, destination)
             shutil.copytree(
-                temporary_output / "evidence-pack",
+                work_path / "audit-pack",
                 output_path / "audit-pack",
                 symlinks=False,
             )
-            shutil.copyfile(reference_contract, output_path / "audit-reference.mm")
-    except build_ci_evidence_pack.EvidencePackError as exc:
-        raise RuntimeError(f"stage 'audit-pack' failed ({exc})") from exc
-    except OSError as exc:
-        raise RuntimeError(f"stage 'audit-pack' failed ({type(exc).__name__})") from exc
+        except OSError as exc:
+            raise RuntimeError(f"stage 'copy-artifacts' failed ({type(exc).__name__})") from exc
 
-    external_certificate = _read_json(output_path / "chain.proof.json", "verify")
-    bundle_certificate = _read_json(output_path / "bundle" / "proof-cert.json", "native-bundle build")
-    log_records, load_problems = check_execution_chain.load_chain(output_path / "execution-log.jsonl")
-    head, fold_problems = check_execution_chain.verify_chain(log_records)
-    if load_problems or fold_problems or not log_records or head is None:
-        raise RuntimeError("stage 'execution-chain' produced an invalid or empty execution log")
-    artifacts = {relative: _sha256(output_path / relative) for relative in REQUIRED_ARTIFACTS}
-    chain_evidence = {
-        "schema_version": "mumei-demo.chain-evidence/v3",
-        "producer": {"verifier": version},
-        "artifacts": artifacts,
-        "claims": {
-            "source_sha256": _sha256(output_path / "chain.mm"),
-            "certificate_hash": external_certificate.get("certificate_hash"),
-            "bundle_certificate_hash": bundle_certificate.get("certificate_hash"),
-            "build_id": build_id,
-            "chain_head": log_records[-1].get("chain_digest"),
-        },
-        "links_not_established": LINKS_NOT_ESTABLISHED,
-    }
-    _write_json(output_path / "chain-evidence.json", chain_evidence)
+        external_certificate = _read_json(output_path / "chain.proof.json", "verify")
+        bundle_certificate = _read_json(output_path / "bundle" / "proof-cert.json", "native-bundle build")
+        log_records, load_problems = check_execution_chain.load_chain(output_path / "execution-log.jsonl")
+        head, fold_problems = check_execution_chain.verify_chain(log_records)
+        if load_problems or fold_problems or not log_records or head is None:
+            raise RuntimeError("stage 'execution-chain' produced an invalid or empty execution log")
+        build_id = _sha256(output_path / "bundle" / "native-bundle.json")
+        artifacts = {relative: _sha256(output_path / relative) for relative in REQUIRED_ARTIFACTS}
+        chain_evidence = {
+            "schema_version": "mumei-demo.chain-evidence/v3",
+            "producer": {"verifier": version},
+            "artifacts": artifacts,
+            "claims": {
+                "source_sha256": _sha256(output_path / "chain.mm"),
+                "certificate_hash": external_certificate.get("certificate_hash"),
+                "bundle_certificate_hash": bundle_certificate.get("certificate_hash"),
+                "build_id": build_id,
+                "chain_head": log_records[-1].get("chain_digest"),
+            },
+            "links_not_established": LINKS_NOT_ESTABLISHED,
+        }
+        _write_json(output_path / "chain-evidence.json", chain_evidence)
     return output_path
 
 

@@ -59,10 +59,29 @@ def write_json(path: Path, value: dict) -> bytes:
 
 @pytest.fixture(autouse=True)
 def stub_audit_pack_verifier(monkeypatch):
+    def verify(pack_dir, *_args, **_kwargs):
+        root = Path(pack_dir)
+        actual_files = sorted(
+            path.relative_to(root).as_posix()
+            for path in root.rglob("*")
+            if path.is_file()
+        )
+        expected_files = sorted(
+            {
+                "execution-log.jsonl",
+                "manifest.json",
+                "migration_plan.json",
+                "reference.proof.json",
+            }
+        )
+        if actual_files != expected_files:
+            raise RuntimeError("synthetic pack file set does not match")
+        return {}
+
     monkeypatch.setattr(
         chain_verifier.verify_ci_evidence_pack,
         "verify_evidence_pack",
-        lambda *_args, **_kwargs: {},
+        verify,
     )
 
 
@@ -509,6 +528,52 @@ def test_leftover_verify_manifest_is_an_extra_artifact_file(tmp_path, capsys):
 
     assert exit_code == 1
     assert_failed_links(report, {"artifact_digests"})
+    artifact_link = next(link for link in report["links"] if link["name"] == "artifact_digests")
+    assert artifact_link["detail"] == "unexpected extra file: manifest.json"
+
+
+@pytest.mark.parametrize(
+    ("case", "expected_entries"),
+    [
+        ("root_file", ["unexpected extra file: verify.json"]),
+        ("bundle_file", ["unexpected extra file: bundle/extra.bin"]),
+        (
+            "hidden_log",
+            [
+                "unexpected extra directory: .mumei",
+                "unexpected extra file: .mumei/execution-log.jsonl",
+            ],
+        ),
+        ("empty_cache", ["unexpected extra directory: .mumei_cache"]),
+        ("root_symlink", ["unexpected symlink: stray.mm"]),
+    ],
+)
+def test_directory_closed_world_rejects_unlisted_entries(
+    tmp_path,
+    capsys,
+    case,
+    expected_entries,
+):
+    root = create_evidence_dir(tmp_path / "chain")
+    if case == "root_file":
+        (root / "verify.json").write_bytes(b"unlisted verification report")
+    elif case == "bundle_file":
+        (root / "bundle/extra.bin").write_bytes(b"unlisted bundle member")
+    elif case == "hidden_log":
+        hidden = root / ".mumei"
+        hidden.mkdir()
+        (hidden / "execution-log.jsonl").write_bytes(b"unlisted execution log")
+    elif case == "empty_cache":
+        (root / ".mumei_cache").mkdir()
+    else:
+        (root / "stray.mm").symlink_to("chain.mm")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"artifact_digests"})
+    artifact_link = next(link for link in report["links"] if link["name"] == "artifact_digests")
+    assert artifact_link["detail"].split("; ") == expected_entries
 
 
 def test_machine_tv_build_id_tamper_fails_build_link(tmp_path, capsys):
@@ -573,6 +638,28 @@ def test_audit_pack_verifier_error_fails_only_audit_pack(tmp_path, capsys, monke
     assert_failed_links(report, {"audit_pack"})
     audit_pack = next(link for link in report["links"] if link["name"] == "audit_pack")
     assert audit_pack["detail"] == "synthetic pack validation failure"
+
+
+def test_extra_audit_pack_file_is_rejected_by_pack_link(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    (root / "audit-pack/extra.json").write_text("{}", encoding="utf-8")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert link_status(report)["artifact_digests"] is True
+    assert_failed_links(report, {"audit_pack"})
+
+
+def test_empty_extra_audit_pack_directory_is_accepted(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    (root / "audit-pack/empty").mkdir()
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 0
+    assert report["ok"] is True
+    assert all(link["ok"] for link in report["links"])
 
 
 def test_changed_audit_reference_fails_audit_reference_link(tmp_path, capsys):
