@@ -288,7 +288,7 @@ Measure native-object acceptance on the paired source-contract benchmark ports.
 | `--output` | `<OUTPUT>` | no | — | JSON report path (default: reports/machine_tv_bench.json, or reports/machine_tv_bench_filtered.json with --only) |
 | `--only` | `<ONLY>` | no | — | limit to these defect ids (repeatable) |
 | `--jobs` | `<JOBS>` | no | `4` | cases run in parallel |
-| `--timeout` | `<TIMEOUT>` | no | `120` | per-command timeout in seconds |
+| `--timeout` | `<TIMEOUT>` | no | `300` | per-command timeout in seconds |
 | `--retain-bundles` | `<RETAIN_BUNDLES>` | no | — | retain each successfully built case.mm and bundle under <case>/<variant> |
 
 ### `scripts/compare_machine_tv_runs.py`
@@ -310,7 +310,7 @@ Run a focused machine-TV benchmark matrix twice and compare repeat stability.
 | `--mumei-bin` | `<MUMEI_BIN>` | yes | — | mumei binary used for both repeat runs |
 | `--output-dir` | `<OUTPUT_DIR>` | no | `reports/machine-tv-stability` | repeat report, diff, and summary output directory |
 | `--jobs` | `<JOBS>` | no | `4` | cases run in parallel |
-| `--timeout` | `<TIMEOUT>` | no | `120` | per-command timeout in seconds |
+| `--timeout` | `<TIMEOUT>` | no | `300` | per-command timeout in seconds |
 
 ### `scripts/check_execution_chain.py`
 

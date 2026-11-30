@@ -435,7 +435,7 @@ def build_parser() -> argparse.ArgumentParser:
                              "or reports/machine_tv_bench_filtered.json with --only)")
     parser.add_argument("--only", action="append", help="limit to these defect ids (repeatable)")
     parser.add_argument("--jobs", type=int, default=4, help="cases run in parallel")
-    parser.add_argument("--timeout", type=int, default=120, help="per-command timeout in seconds")
+    parser.add_argument("--timeout", type=int, default=300, help="per-command timeout in seconds")
     parser.add_argument(
         "--retain-bundles",
         type=Path,

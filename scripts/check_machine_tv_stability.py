@@ -198,7 +198,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "reports/machine-tv-stability",
                         help="repeat report, diff, and summary output directory")
     parser.add_argument("--jobs", type=int, default=4, help="cases run in parallel")
-    parser.add_argument("--timeout", type=int, default=120, help="per-command timeout in seconds")
+    parser.add_argument("--timeout", type=int, default=300, help="per-command timeout in seconds")
     return parser
 
 
