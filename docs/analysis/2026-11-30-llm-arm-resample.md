@@ -65,3 +65,14 @@ Notes:
 | mumei + LLM contract | 56 (56–57) | 56 (55–57) | 2 (1–3) | 10 (9–10) |
 
 The "before" figures mixed stale rechecks of old-hash rows. The "after" figures are the first in which every LLM row matches its current case hash. The mumei reference arm (71/71) and the mutation lane are unaffected.
+
+## Derived evidence
+
+`proofs/native_replay.json` was regenerated, because it hashes the LLM result files. All 71 reference records are identical apart from timings. Witness and port records changed only for the ten re-sampled cases:
+
+| | Before | After |
+|---|---:|---:|
+| Witnesses (reproduced / not reproduced / unexpressible) | 25 / 2 / 6 | 27 / 6 / 4 |
+| Ports (behaviour changed / inconclusive / matches) | 7 / 9 / 44 | 8 / 2 / 50 |
+
+The extra "not reproduced" witnesses are the `llm` arm's rejections of fixed RS02-D01 (3) and TS03-D04 (2). Running them natively confirms that they are false positives. `proofs/REGRESSION.md` and `proofs/OUTPUT_EQUIVALENCE_COVERAGE.md` were regenerated from the new results.
