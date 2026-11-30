@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T03:04:18Z",
+  "timestamp": "2026-11-30T04:07:51Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "transfer",
       "z3_check_result": "unsat",
-      "content_hash": "f6cb1239f82fdfd5f109abd173f05fedbf1afaefeede4b55ab08eb51d858436a",
+      "content_hash": "c1c5b135a5cb0e136585ffb3a82ebec81f660386227d81dcf56fe2b99fcb8515",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -27,7 +27,7 @@
           "ensures clause 2 implies clause 1 under requires"
         ]
       },
-      "proof_hash": "8ad31f216ba23995f6df36458133f62403900950350630cc64da1d64f7f724f3",
+      "proof_hash": "f50b48ed2cc2f84819bdc1da876dc01aa1954a3a97129ca520027834e9b31391",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Transfer": "bede0af9a0ef596dbb77aef6b997ad9d5ffebff34661b9f16ee70bc170df587b"
@@ -36,8 +36,8 @@
       "requires": "src >= 0",
       "ensures": "(result.ok == false =>(result.src == src && result.dst == dst && result.house == house)) &&((result.ok =>(amount > 0 && dst_exists && distinct_open && src >= amount + 25)) &&((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) &&(result.ok =>(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) &&(result.ok == false =>(result.src == src && result.dst == dst && result.house == house)))",
       "forall_constraints": [],
-      "body_expr": "{ if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if dst_exists == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if distinct_open == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if src < amount + 25 { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src -(amount + 25), dst: dst + amount, house: house + 25 } } } } } }",
-      "body_summary": "{ if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if dst_exists == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if distinct_open == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if src < amount + 25 { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src -(amount + 25), dst: dst + amount, house: house + 25 } } } } } }",
+      "body_expr": "{ if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } } }",
+      "body_summary": "{ if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -123,16 +123,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "d8d3d296ac6b563dc246fcc54a2d2ab8aa051843cb718c519f32ded3c442278f",
+        "cache_key": "6b80a781cfd111ac9419b6b60b2b72d122699c3bbca5d6ada0d0733c80c0b974",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T03:04:18Z"
+        "process_end_time": "2026-11-30T04:07:51Z"
       }
     }
   ],
-  "certificate_hash": "d8e116db3540782d2869c41b44eacbf6bd553543cafadd89f9da64383fc01728",
+  "certificate_hash": "d1dfa42f1dbc550200cd09f505c07ef6df5102964bb5df87a6f094ae97a87ae3",
   "all_verified": true
 }

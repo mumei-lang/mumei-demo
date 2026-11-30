@@ -2,7 +2,7 @@
   "arm": "llm-contract",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "109d8cebd20439df",
-  "recorded_at": "2026-11-30T01:21:10+00:00",
+  "recorded_at": "2026-11-30T04:07:34+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -1100,18 +1100,18 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 359,
-          "completion_tokens": 360,
-          "cost_usd": 0.0002159,
-          "seconds": 6.93,
+          "prompt_tokens": 435,
+          "completion_tokens": 378,
+          "cost_usd": 0.0002325,
+          "seconds": 5.32,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => amount > 0"
+          "ensures": "(result.ok == ((amount > 0) && dst_exists && distinct_open && (src >= (amount + 25)))) && (result.ok => ((result.src == (src - (amount + 25))) && (result.dst == (dst + amount)) && (result.house == (house + 25)))) && (!result.ok => ((result.src == src) && (result.dst == dst) && (result.house == house)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1123,14 +1123,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.037,
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.038,
+          "seconds": 0.077,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1145,7 +1145,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.021,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -1156,18 +1156,18 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 365,
-          "completion_tokens": 667,
-          "cost_usd": 0.00037,
-          "seconds": 8.11,
+          "prompt_tokens": 441,
+          "completion_tokens": 423,
+          "cost_usd": 0.0002556,
+          "seconds": 4.98,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => result.src >= 0"
+          "ensures": "(result.ok == (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1179,14 +1179,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.036,
+          "seconds": 0.098,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.034,
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1201,7 +1201,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.021,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -1318,18 +1318,18 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 358,
-          "completion_tokens": 153,
-          "cost_usd": 0.0001123,
-          "seconds": 2.61,
+          "prompt_tokens": 434,
+          "completion_tokens": 398,
+          "cost_usd": 0.0002424,
+          "seconds": 4.54,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok || (result.src == src && result.dst == dst && result.house == house)"
+          "ensures": "(result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - (amount + 25) && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1341,14 +1341,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.036,
+          "seconds": 0.125,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.033,
+          "seconds": 0.089,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1363,7 +1363,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.041,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -1543,18 +1543,18 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 333,
-          "completion_tokens": 185,
-          "cost_usd": 0.0001258,
-          "seconds": 2.89,
+          "prompt_tokens": 384,
+          "completion_tokens": 322,
+          "cost_usd": 0.0001994,
+          "seconds": 7.36,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => amount > 0"
+          "ensures": "(result.ok == (amount > 0 && balance - queued >= amount && limit - spent >= amount)) && (result.ok => result.spent == spent + amount) && (!result.ok => result.spent == spent)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1566,14 +1566,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.035,
+          "seconds": 0.107,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.033,
+          "seconds": 0.124,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1588,7 +1588,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.021,
+          "seconds": 0.066,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -1711,40 +1711,48 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 333,
-          "completion_tokens": 102,
-          "cost_usd": 8.43e-05,
-          "seconds": 2.74,
+          "prompt_tokens": 384,
+          "completion_tokens": 517,
+          "cost_usd": 0.0002969,
+          "seconds": 7.62,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok || result.spent == spent"
+          "ensures": "((result.ok => (amount > 0 && balance >= queued + amount && spent + amount <= limit)) && ((amount > 0 && balance >= queued + amount && spent + amount <= limit) => result.ok) && (result.ok => result.spent == spent + amount) && (!result.ok => result.spent == spent)"
         },
         "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
+          "outcome": "inconclusive",
+          "status": "input_error",
           "diagnostics": [
             {
-              "atom": "request_transfer",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 14:1"
             }
           ],
-          "seconds": 0.035,
+          "failure_kind": "unsupported",
+          "seconds": 0.019,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.033,
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 15:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.021,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -1756,7 +1764,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -5136,40 +5144,48 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 359,
-          "completion_tokens": 318,
-          "cost_usd": 0.0001949,
-          "seconds": 5.56,
+          "prompt_tokens": 435,
+          "completion_tokens": 390,
+          "cost_usd": 0.0002385,
+          "seconds": 5.34,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => (0 < amount)"
+          "ensures": "((result.ok => ((amount > 0) && dst_exists && distinct_open && (src >= (amount + 25)))) && ((((amount > 0) && dst_exists && distinct_open && (src >= (amount + 25))) => result.ok) && ((result.ok => ((result.src == (src - (amount + 25))) && (result.dst == (dst + amount)) && (result.house == (house + 25)))) && ((!result.ok) => ((result.src == src) && (result.dst == dst) && (result.house == house))))"
         },
         "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
+          "outcome": "inconclusive",
+          "status": "input_error",
           "diagnostics": [
             {
-              "atom": "transfer",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 16:1"
             }
           ],
-          "seconds": 0.036,
+          "failure_kind": "unsupported",
+          "seconds": 0.025,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.035,
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 17:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.022,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -5181,7 +5197,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.052,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -5192,18 +5208,18 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 365,
-          "completion_tokens": 976,
-          "cost_usd": 0.0005245,
-          "seconds": 12.25,
+          "prompt_tokens": 441,
+          "completion_tokens": 401,
+          "cost_usd": 0.0002446,
+          "seconds": 5.55,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => result.src >= 0"
+          "ensures": "(result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -5215,14 +5231,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.04,
+          "seconds": 0.089,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.038,
+          "seconds": 0.088,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -5237,7 +5253,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.021,
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -5368,18 +5384,18 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 358,
-          "completion_tokens": 198,
-          "cost_usd": 0.0001348,
-          "seconds": 2.9,
+          "prompt_tokens": 434,
+          "completion_tokens": 338,
+          "cost_usd": 0.0002124,
+          "seconds": 4.88,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(!result.ok) => (result.src == src && result.dst == dst && result.house == house)"
+          "ensures": "(result.ok == (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -5391,14 +5407,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.036,
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.035,
+          "seconds": 0.079,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -5413,7 +5429,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -5592,18 +5608,18 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 333,
-          "completion_tokens": 166,
-          "cost_usd": 0.0001163,
-          "seconds": 3.62,
+          "prompt_tokens": 384,
+          "completion_tokens": 301,
+          "cost_usd": 0.0001889,
+          "seconds": 10.34,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => amount > 0"
+          "ensures": "(result.ok => (amount > 0 && balance - queued >= amount && limit - spent >= amount)) && ((amount > 0 && balance - queued >= amount && limit - spent >= amount) => result.ok) && (result.ok => result.spent == spent + amount) && (!result.ok => result.spent == spent)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -5615,14 +5631,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.039,
+          "seconds": 0.111,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.038,
+          "seconds": 0.091,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -5637,7 +5653,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.021,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -5760,18 +5776,18 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 333,
-          "completion_tokens": 103,
-          "cost_usd": 8.48e-05,
-          "seconds": 2.91,
+          "prompt_tokens": 384,
+          "completion_tokens": 361,
+          "cost_usd": 0.0002189,
+          "seconds": 5.27,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok || result.spent == spent"
+          "ensures": "(result.ok => (amount > 0 && balance - queued >= amount && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (!result.ok => result.spent == spent)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -5783,14 +5799,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.036,
+          "seconds": 0.094,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.036,
+          "seconds": 0.083,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -5805,7 +5821,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.02,
+          "seconds": 0.035,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -9202,18 +9218,18 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 359,
-          "completion_tokens": 154,
-          "cost_usd": 0.0001129,
-          "seconds": 3.76,
+          "prompt_tokens": 435,
+          "completion_tokens": 355,
+          "cost_usd": 0.000221,
+          "seconds": 5.77,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => amount > 0"
+          "ensures": "(result.ok == ((amount > 0) && dst_exists && distinct_open && (src >= (amount + 25)))) && (result.ok => ((result.src == (src - amount - 25)) && (result.dst == (dst + amount)) && (result.house == (house + 25)))) && (!result.ok => ((result.src == src) && (result.dst == dst) && (result.house == house)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -9225,14 +9241,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.04,
+          "seconds": 0.079,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.038,
+          "seconds": 0.08,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -9247,7 +9263,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.022,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -9258,18 +9274,18 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 365,
-          "completion_tokens": 976,
-          "cost_usd": 0.0005245,
-          "seconds": 13.32,
+          "prompt_tokens": 441,
+          "completion_tokens": 381,
+          "cost_usd": 0.0002346,
+          "seconds": 6.43,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => result.src >= 0"
+          "ensures": "(result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -9281,14 +9297,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.041,
+          "seconds": 0.092,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.037,
+          "seconds": 0.093,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -9303,7 +9319,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.022,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -9420,18 +9436,18 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 358,
-          "completion_tokens": 140,
-          "cost_usd": 0.0001058,
-          "seconds": 2.17,
+          "prompt_tokens": 434,
+          "completion_tokens": 336,
+          "cost_usd": 0.0002114,
+          "seconds": 8.33,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "!result.ok => (result.src == src && result.dst == dst && result.house == house)"
+          "ensures": "(result.ok == (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -9443,14 +9459,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.039,
+          "seconds": 0.08,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.036,
+          "seconds": 0.077,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -9465,7 +9481,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.023,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -9644,18 +9660,18 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 333,
-          "completion_tokens": 156,
-          "cost_usd": 0.0001113,
-          "seconds": 3.4,
+          "prompt_tokens": 384,
+          "completion_tokens": 335,
+          "cost_usd": 0.0002059,
+          "seconds": 6.79,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "!result.ok || amount > 0"
+          "ensures": "(result.ok => (amount > 0 && balance - queued >= amount && limit - spent >= amount)) && ((amount > 0 && balance - queued >= amount && limit - spent >= amount) => result.ok) && (result.ok => result.spent == spent + amount) && (!result.ok => result.spent == spent)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -9667,14 +9683,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.038,
+          "seconds": 0.094,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.036,
+          "seconds": 0.095,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -9689,7 +9705,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.021,
+          "seconds": 0.035,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -9818,18 +9834,18 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 333,
-          "completion_tokens": 82,
-          "cost_usd": 7.43e-05,
-          "seconds": 2.82,
+          "prompt_tokens": 384,
+          "completion_tokens": 409,
+          "cost_usd": 0.0002429,
+          "seconds": 7.44,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => true && !result.ok => result.spent == spent"
+          "ensures": "(((amount > 0) && ((balance - queued) >= amount) && ((spent + amount) <= limit)) => result.ok) && (result.ok => ((amount > 0) && ((balance - queued) >= amount) && ((spent + amount) <= limit))) && (result.ok => (result.spent == (spent + amount))) && (!result.ok => (result.spent == spent))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -9841,14 +9857,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.04,
+          "seconds": 0.088,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.042,
+          "seconds": 0.084,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -9863,7 +9879,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.022,
+          "seconds": 0.035,
           "budget_seconds": 120
         },
         "contract_lint_findings": []

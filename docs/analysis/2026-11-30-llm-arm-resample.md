@@ -76,3 +76,38 @@ The "before" figures mixed stale rechecks of old-hash rows. The "after" figures 
 | Ports (behaviour changed / inconclusive / matches) | 7 / 9 / 44 | 8 / 2 / 50 |
 
 The extra "not reproduced" witnesses are the `llm` arm's rejections of fixed RS02-D01 (3) and TS03-D04 (2). Running them natively confirms that they are false positives. `proofs/REGRESSION.md` and `proofs/OUTPUT_EQUIVALENCE_COVERAGE.md` were regenerated from the new results.
+
+## P2 transfer re-sample (45 rows)
+
+The #421/#422 transfer changes made five additional case hashes stale. Re-sampled `llm`, `llm-contract` and `mumei-llm`, runs/seeds 1–3, for PY03-D01/D02/D06 and RS01-D03/D06. Only those 45 result rows changed. The model (`openai/gpt-6-luna`), OpenRouter endpoint, prompts, and Mumei verifier (`0.7.1`, `f3f4721`, clean) match the earlier run.
+
+| Arm | Both right before | Both right after | Median delta |
+|---|---:|---:|---:|
+| LLM only | 65 (62–66) | 62 (59–64) | −3 |
+| mumei + LLM | 58 (57–58) | 58 (55–58) | 0 |
+| mumei + LLM contract | 56 (55–57) | 55 (55–56) | −1 |
+
+The before figures include stale re-checks of the P2 rows; after includes their current hashes. The pilot (PY03-D01, 9 rows) took 116.69 s; the remaining 36 rows took 157.56 s, 274.25 s total wall time.
+
+| Arm | Result rows | Recorded cost | Model seconds | Prompt / completion tokens |
+|---|---:|---:|---:|---:|
+| LLM only | 15 | $0.014871 | 215.99 | 50,436 / 24,858 |
+| mumei + LLM | 15 | $0.017290 | 244.66 | 51,762 / 29,567 |
+| mumei + LLM contract | 15 | $0.003446 | 95.96 | 6,234 / 5,645 |
+| **Total** | **45** | **$0.035607** | **556.61** | **108,432 / 60,070** |
+
+The OpenRouter `/key` usage counter was $0.052610 before sampling. An immediate post-run read returned $0.083712; a later read returned $0.08821747, a $0.03560747 delta—within $0.00000047 of the $0.035607 sum of per-row cost metadata.
+
+Notable arm behavior: the LLM-only arm rejected eight of nine fixed PY03 runs. Two LLM-contract rows returned malformed contracts (PY03-D01 run 2 and RS01-D06 run 1), producing `input_error`/inconclusive verifier results; these were model outputs, not request failures. The mumei + LLM arm raw-proved buggy RS01-D03 and RS01-D06 in run 3, but the fidelity gate blocked both after native replay/output comparison found divergence.
+
+Five new witnesses were not reproduced natively:
+
+| Case | Run | Variant | Witness | Native observation |
+|---|---:|---|---|---|
+| PY03-D01 | 1 | fixed | `src=100, dst=10, house=10, amount=50`, destination is `HOUSE_ID` | Transfer succeeds; balances become src 25, house 35, dst 60 |
+| PY03-D02 | 2 | fixed | `src=100, dst=10, house=10, amount=20`, destination is the house account | Transfer succeeds; balances become src 55, house 35, dst 30 |
+| PY03-D06 | 1 | fixed | `src=1000, dst=100, house=100, amount=100`, destination is `HOUSE_ID` | Transfer succeeds; balances become src 875, house 125, dst 200 |
+| PY03-D06 | 2 | buggy | `src=10, dst=0, house=0, amount=1` | Transfer succeeds; balances become src −16, house 25, dst 1 |
+| PY03-D06 | 3 | buggy | `src=100, dst=0, house=0, amount=100` | Transfer succeeds; balances become src −25, house 25, dst 100 |
+
+Native replay still agrees on all 71 references; after removing timing fields, every reference record is unchanged. `proofs/native_replay.json`, `proofs/REPLAY.md`, `proofs/REGRESSION.md`, and `proofs/OUTPUT_EQUIVALENCE_COVERAGE.md` were regenerated.

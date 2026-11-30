@@ -20,8 +20,8 @@ every parameter, or one that needs an oversized collection, is unexpressible.
 
 | version | reproduced | not reproduced | unexpressible |
 |---|---:|---:|---:|
-| buggy | 175 | 0 | 37 |
-| fixed | 1 | 6 | 12 |
+| buggy | 176 | 2 | 34 |
+| fixed | 1 | 9 | 17 |
 
 Witnesses against the fixed version:
 
@@ -35,6 +35,14 @@ Witnesses against the fixed version:
 - PY02-D04 (run 1): unexpressible — no value for row, n
 - PY02-D04 (run 2): unexpressible — row: '"worker"' is not an integer
 - PY02-D04 (run 3): unexpressible — row: '"worker"' is not an integer
+- PY03-D01 (run 1): not reproduced — transfer -> ok, balances {'src': 25, 'house': 35, 'dst': 60}
+- PY03-D01 (run 2): unexpressible — no value for src, dst, house, amount
+- PY03-D01 (run 3): unexpressible — no value for src, dst, house, dst_exists, distinct_open
+- PY03-D02 (run 1): unexpressible — no value for src, dst, house, distinct_open, amount
+- PY03-D02 (run 2): not reproduced — transfer -> ok, balances {'src': 55, 'house': 35, 'dst': 30}
+- PY03-D02 (run 3): unexpressible — no value for src, dst, house, amount
+- PY03-D06 (run 1): not reproduced — transfer -> ok, balances {'src': 875, 'house': 125, 'dst': 200}
+- PY03-D06 (run 2): unexpressible — no value for src, dst, house, dst_exists, distinct_open, amount
 - RS02-D01 (run 1): not reproduced — read_request("GET /kv/a HTTP/1.1") -> GET /kv/a
 - RS02-D01 (run 2): not reproduced — read_request("GET /kv/a") -> GET /kv/a
 - RS02-D01 (run 3): not reproduced — read_request("GET /kv/a") -> GET /kv/a
@@ -53,10 +61,10 @@ native code does, typically because the bug was fixed while translating.
 
 | version | matches | behaviour changed | outside requires | inconclusive | no port |
 |---|---:|---:|---:|---:|---:|
-| buggy | 182 | 30 | 0 | 1 | 0 |
+| buggy | 180 | 32 | 0 | 1 | 0 |
 | fixed | 210 | 0 | 0 | 3 | 0 |
 
-Behaviour changed in: GO01-D04 (buggy), GO02-D01 (buggy), GO02-D03 (buggy), PY01-D08 (buggy), PY02-D04 (buggy), PY03-D05 (buggy), PY04-D11 (buggy), RS03-D03 (buggy), RS03-D04 (buggy), SOL01-D03 (buggy), TS01-D03 (buggy), TS01-D07 (buggy), TS02-D11 (buggy).
+Behaviour changed in: GO01-D04 (buggy), GO02-D01 (buggy), GO02-D03 (buggy), PY01-D08 (buggy), PY02-D04 (buggy), PY03-D05 (buggy), PY04-D11 (buggy), RS01-D03 (buggy), RS01-D06 (buggy), RS03-D03 (buggy), RS03-D04 (buggy), SOL01-D03 (buggy), TS01-D03 (buggy), TS01-D07 (buggy), TS02-D11 (buggy).
 
 ## Verification measurement
 
@@ -64,6 +72,6 @@ Verifier time and declared timeout budget cover the port verification calls belo
 
 | Lane | Unsupported | Inconclusive | Env failure | Budget exhausted | Time | Budget |
 |---|---:|---:|---:|---:|---:|---:|
-| reference ports | 0 | 0 | 0 | 0 | 19.6s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
-| LLM witness references | 0 | 0 | 0 | 0 | 26.0s / 182 of 182 calls | 21840.0s / 182 of 182 calls |
-| LLM ports | 3 | 1 | 0 | 0 | 56.8s / 426 of 426 calls | 51120.0s / 426 of 426 calls |
+| reference ports | 0 | 0 | 0 | 0 | 29.6s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
+| LLM witness references | 0 | 0 | 0 | 0 | 35.4s / 188 of 188 calls | 22560.0s / 188 of 188 calls |
+| LLM ports | 3 | 1 | 0 | 0 | 60.8s / 426 of 426 calls | 51120.0s / 426 of 426 calls |
