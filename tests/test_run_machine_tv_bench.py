@@ -65,6 +65,16 @@ def test_accept_object_nonacceptance_is_classified_by_stage(exit_code, stderr, e
     assert bench.acceptance_verdict(result(exit_code, stderr=stderr), BUILD_ID, "target")[0] == expected
 
 
+def test_bounded_recheck_profile_rejection_is_not_generic_inconclusive():
+    message = "native bundle rejected: source outside bounded module recheck profile"
+    assert bench.acceptance_verdict(result(1, stderr=message), BUILD_ID, "target") == (
+        "source_outside_profile", message,
+    )
+    assert bench.acceptance_verdict(result(1, stderr="unclassified accept-object failure"), BUILD_ID, "target") == (
+        "inconclusive", "accept-object did not establish a verdict",
+    )
+
+
 def test_native_route_uses_same_source_and_pins_the_manifest(monkeypatch):
     seen = []
 

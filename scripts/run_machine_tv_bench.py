@@ -117,6 +117,11 @@ def acceptance_verdict(result: dict, build_id: str, atom: str) -> tuple[str, str
         return "inconclusive", "artifact_needs_llvm_diagnosis"
     if result["exit"] == 1 and diagnostic(result, ("native bundle rejected: source postcondition refuted",)):
         return "source_recheck_refuted", "source postcondition refuted during object acceptance"
+    # Core's bounded recheck encoder deterministically rejects sources outside its profile (e.g. the 256-token
+    # `bounded_source_tokens` cap); this is not solver-unknown.
+    if result["exit"] == 1 and (reason := diagnostic(
+            result, ("native bundle rejected: source outside bounded module recheck profile",))):
+        return "source_outside_profile", reason
     if result["exit"] == 1 and (reason := diagnostic(result, ("native LLVM snapshot outside bounded module profile",))):
         return "source_outside_profile", reason
     if reason := diagnostic(result, TOOLCHAIN_FAILURES):
