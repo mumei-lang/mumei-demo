@@ -388,14 +388,14 @@ def test_committed_pins_file_is_valid_and_complete():
     fixed = pins["aggregate"]["fixed_native"]
     assert sum(fixed.values()) == 71
     assert sum(pins["aggregate"]["buggy_native"].values()) == 71
-    # PY01-D08's Str model and PY02-D05's bounded sum are outside the
-    # machine-TV source profile; the four recertification outcomes are pinned
-    # explicitly while the other case tuples remain unchanged.
-    assert fixed["accepted"] == 55
+    # After the solver-budget-escalation realignment (mumei#1571): PY02-D08
+    # and RS03-D03 are accepted, while GO02-D01 moved from
+    # machine_outside_profile to inconclusive.
+    assert fixed["accepted"] == 57
     assert fixed["source_recheck_refuted"] == 10
     assert fixed["source_outside_profile"] == 2
-    assert fixed["machine_outside_profile"] == 1
-    assert fixed["inconclusive"] == 3
+    assert fixed.get("machine_outside_profile", 0) == 0
+    assert fixed["inconclusive"] == 2
     assert pins["aggregate"]["buggy_native"] == {
         "source_outside_profile": 2, "source_refuted": 69,
     }
