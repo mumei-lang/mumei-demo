@@ -2,7 +2,7 @@
   "id": "GO01-D03",
   "file": "handlers.go",
   "function": "releaseHandler",
-  "requirement": "A release never makes the reserved count negative. More precisely, a decodable release request for an existing SKU, with int32 fields, that releases a positive quantity not exceeding the reserved stock is accepted.",
+  "requirement": "A release never makes the reserved count negative. More precisely, a decodable release request for an existing SKU, with int32 fields, that releases a positive quantity not exceeding the reserved stock is accepted. On success, the stock grows and the reserved count shrinks by the released quantity whenever the new stock stays within the int32 maximum.",
   "notes": "HTTP errors and errConflict are ok == false.",
   "atom": "releaseHandler"
 }

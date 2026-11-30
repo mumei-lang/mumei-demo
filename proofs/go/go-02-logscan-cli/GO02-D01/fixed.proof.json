@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T04:51:28Z",
+  "timestamp": "2026-11-30T06:28:43Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -93,13 +93,13 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T04:51:28Z"
+        "process_end_time": "2026-11-30T06:28:43Z"
       }
     },
     {
       "name": "percentileAt",
       "z3_check_result": "unsat",
-      "content_hash": "5fbe19e5ba8b19c8084cac58d849843fd887a2703ca70e19b9f0dfbd82cf1252",
+      "content_hash": "5452ac76df7bfd9d404fe7d2bdbde0f7e0063e2223198adf870e4ba51996de86",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -108,15 +108,15 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "9eefed4a0611b9a9fd2d76bca2acef8e6dafcb4d0d2b46aa04189271880eed08",
+        "traceability_hash": "2833d9da4f8e69727c972501d38e74f4aca29f320ac5a7a24bd937d790469f85",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "291665dee3d770cadfbe9c9b9a2c571f7db4d8ab70dcd3231719a59a717be118",
+      "proof_hash": "69a22fb5e8c95a2b81baf80b2dbd85f82817d973be779e5acb4a3d5e308e7076",
       "dependencies": [
         "pick"
       ],
@@ -125,7 +125,7 @@
       },
       "effects": [],
       "requires": "n >= 0 && pct >= 0 && pct <= 100",
-      "ensures": "n == 0 => result == 0",
+      "ensures": "(n == 0 => result == 0) &&(((n > 0 && n <= 92233720368547757 && pct >= 1) => result ==(n * pct + 99) / 100 - 1) &&((n > 0 && pct == 0) => result == 0))",
       "forall_constraints": [],
       "body_expr": "{ if n == 0 { 0 } else { pick(n, if(n * pct + 99) / 100 - 1 < 0 { 0 } else { if(n * pct + 99) / 100 - 1 > n - 1 { n - 1 } else {(n * pct + 99) / 100 - 1 } }) } }",
       "body_summary": "{ if n == 0 { 0 } else { pick(n, if(n * pct + 99) / 100 - 1 < 0 { 0 } else { if(n * pct + 99) / 100 - 1 > n - 1 { n - 1 } else {(n * pct + 99) / 100 - 1 } }) } }",
@@ -167,7 +167,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(n >= 0 && pct >= 0 && pct <= 100) -> (n == 0 => result == 0)",
+        "theorem_goal": "(n >= 0 && pct >= 0 && pct <= 100) -> ((n == 0 => result == 0) &&(((n > 0 && n <= 92233720368547757 && pct >= 1) => result ==(n * pct + 99) / 100 - 1) &&((n > 0 && pct == 0) => result == 0)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -194,16 +194,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "707d82c490b7a4131ffd4671f845d00233a85948a695fcb19f68d6715a65bd00",
+        "cache_key": "bc59f2c4d13e2d90214f415d1d749b491442cabfa6f599e5eeb7017ad4a83795",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T04:51:28Z"
+        "process_end_time": "2026-11-30T06:28:44Z"
       }
     }
   ],
-  "certificate_hash": "0db031554eee6e6a5bb399ff9b1603800297d16c2b93068ebdcc2d755741573d",
+  "certificate_hash": "94a598ce4c2d385917e661b9ab13285ffb093e7d719070129ec3ce948482896e",
   "all_verified": true
 }

@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:07:50Z",
+  "timestamp": "2026-11-30T06:31:11Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "getReward",
       "z3_check_result": "unsat",
-      "content_hash": "94bc4cd6e7c01e2880fb9e15ff3324d8a86f7a9ab9875bde3e58e6006c817045",
+      "content_hash": "2fe29a14a8bbf072ca14289ca615eaf064f358f3a75e6553e61428b4f3676197",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "85fdb957c3bf4a8474a7a956fc5714028771ded6be32ff4788daaead85589694",
+        "traceability_hash": "4c2e6c88cd574ab5ad375b2bec3b652058df0ba623d86e934b7057181be18b3f",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "3c46be87d442356b6ec3428c0e51b3f52bec327da884f3f06fd57067701ab6f8",
+      "proof_hash": "e5e84530877c45aeb23a9d01fc73586c9d2562130a0fbe0aec3baff414e723e9",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Payout": "3f887a19539ae2c6234573f1f7e289dc03ec8b24abbf345c78b4efe5a216fd0b"
       },
       "effects": [],
       "requires": "amount >= 0",
-      "ensures": "result.ok => transfer_ok",
+      "ensures": "(result.ok => transfer_ok) &&(result.ok => result.owed == 0)",
       "forall_constraints": [],
       "body_expr": "{ if transfer_ok { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: amount } } }",
       "body_summary": "{ if transfer_ok { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: amount } } }",
@@ -71,7 +71,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(amount >= 0) -> (result.ok => transfer_ok)",
+        "theorem_goal": "(amount >= 0) -> ((result.ok => transfer_ok) &&(result.ok => result.owed == 0))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -89,16 +89,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "a1b52504e925701ac7269470e7218bcc489926e6cd83e9c8eb96e71f40fb7bbe",
+        "cache_key": "8da965a890a7b14dc5e5fa46d282522bcee6b26efcc860ff5ef04d6c80828dc2",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:07:50Z"
+        "process_end_time": "2026-11-30T06:31:11Z"
       }
     }
   ],
-  "certificate_hash": "c01e97929b4165b0ba946a68064d57e267bf2c75c88ca493a2717eab3585d183",
+  "certificate_hash": "6420e0f55956decbd5deef58ae8bcdcd32c99c583b54312c7be18f9a415c8f2f",
   "all_verified": true
 }

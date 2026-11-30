@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T04:52:09Z",
+  "timestamp": "2026-11-30T06:29:26Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "effectiveTaxRate",
       "z3_check_result": "unsat",
-      "content_hash": "d07653f45eb6566679b6affa04628a100333a8347687392e31eaa6052cdc9199",
+      "content_hash": "f8343e9161042da255633b57950f915af7f25cc05b908da52a4e85c769127369",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "efbfa5bbbce7776d32672c9067708445457629fbd8bcee6bd223078498d39322",
+        "traceability_hash": "e5badd4d5df6cdf56a750686de8419e82dbe23158797d3ffb737ddcdd83f121a",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "181d270edd89c46a1d29422f1f1e79d19fd6b3f09a79f8528828f3f6e2b609e6",
+      "proof_hash": "c7e2be60c886edf86675e48cfc0250a3fabbea0d422ac374c86b8158e27d5213",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "tax >= 0 && net >= 0",
-      "ensures": "net == 0 => result == 0",
+      "ensures": "(net == 0 => result == 0) &&((net > 0 &&(tax * 100) % net == 0 && tax * 100 <= 9007199254740991 && tax * 100 >=(0 - 9007199254740991)) => result == tax * 100 / net)",
       "forall_constraints": [],
       "body_expr": "{ if net == 0 { 0 } else { tax * 100 / net } }",
       "body_summary": "{ if net == 0 { 0 } else { tax * 100 / net } }",
@@ -72,7 +72,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(tax >= 0 && net >= 0) -> (net == 0 => result == 0)",
+        "theorem_goal": "(tax >= 0 && net >= 0) -> ((net == 0 => result == 0) &&((net > 0 &&(tax * 100) % net == 0 && tax * 100 <= 9007199254740991 && tax * 100 >=(0 - 9007199254740991)) => result == tax * 100 / net))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -99,16 +99,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "01f6678eaec854b8f3a9cc6aee825b476ccb9aa9a4326a6218ce516642c9c316",
+        "cache_key": "975772df762d5655a7ae0af101e97bf73901bce225512306ca66822aea20de04",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T04:52:09Z"
+        "process_end_time": "2026-11-30T06:29:26Z"
       }
     }
   ],
-  "certificate_hash": "3dffce2a5fd7a58615996af52c74cdb6cf7a02f337e979d13cf52f93dc540939",
+  "certificate_hash": "3f4505093f8f463c4ff3460c0168751658e27d7e5c74357450d586a81bfc5fb3",
   "all_verified": true
 }

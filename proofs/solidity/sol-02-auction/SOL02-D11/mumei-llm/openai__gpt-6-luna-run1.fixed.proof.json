@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T01:21:38Z",
+  "timestamp": "2026-11-30T06:31:10Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "bid",
       "z3_check_result": "unsat",
-      "content_hash": "34841c5b9fbe79672b6bdffd0baaffd42617f2c72d3049fc352953927ce07b7f",
+      "content_hash": "f09fc95b48f56105b410776619832c55a59c08798c22d1e9be8390ca18ec6607",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,7 +17,7 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "e6ad49621f9cd6ffba4781951082b70d44bb14e32e7977c857ac95dc678f837f",
+        "traceability_hash": "d9ac9ae3cdeb8bf32370d1fa6fb568a8552bb5413148b4b449396c380dcc4133",
         "traceability_coverage": 0.75,
         "checked_requires": true,
         "checked_ensures": 2,
@@ -25,14 +25,14 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "866873d32bdb69070aad06451f038dce69b551dd7a90500fa0f16452c5191cc3",
+      "proof_hash": "e47441d74db45243af74426945397c6b92ac7c20ac2eb14a58eae57bd672b56e",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Outbid": "3c02404aa86ad5b65a0ca546e50057fb7bc01af87dddd91b7b173a4828b2a232"
       },
       "effects": [],
       "requires": "prev_bid_of >= 0 && prev_pending >= 0 && new_bid > 0",
-      "ensures": "((has_previous && same_bidder == false) => result.bid_of == 0) &&((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)",
+      "ensures": "(((has_previous && same_bidder == false) => result.bid_of == 0) &&((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)) &&((has_previous && same_bidder) =>(result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of))",
       "forall_constraints": [],
       "body_expr": "{ if has_previous { if same_bidder { Outbid { bid_of: new_bid, pending: prev_pending + prev_bid_of } } else { Outbid { bid_of: 0, pending: prev_pending + prev_bid_of } } } else { Outbid { bid_of: new_bid, pending: prev_pending } } }",
       "body_summary": "{ if has_previous { if same_bidder { Outbid { bid_of: new_bid, pending: prev_pending + prev_bid_of } } else { Outbid { bid_of: 0, pending: prev_pending + prev_bid_of } } } else { Outbid { bid_of: new_bid, pending: prev_pending } } }",
@@ -95,7 +95,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(prev_bid_of >= 0 && prev_pending >= 0 && new_bid > 0) -> (((has_previous && same_bidder == false) => result.bid_of == 0) &&((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of))",
+        "theorem_goal": "(prev_bid_of >= 0 && prev_pending >= 0 && new_bid > 0) -> ((((has_previous && same_bidder == false) => result.bid_of == 0) &&((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)) &&((has_previous && same_bidder) =>(result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of)))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -113,16 +113,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "2aca509eaf822bef01f8ef9cfe1b8f7eafd5ec9461b361560fcd0939d3a4d3a4",
+        "cache_key": "7dff748b792d9c6f76f0a823c0c4ea7a471e36e53e65328f945c684a75a123a6",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T01:21:38Z"
+        "process_end_time": "2026-11-30T06:31:10Z"
       }
     }
   ],
-  "certificate_hash": "5c7e9a4d098b1b174eb0d12ae89c49bb4fa7858a5a356c3b80593812cb0d91dc",
+  "certificate_hash": "17f2d1b2f4bda6d1661b3621009bb970acd400a6eddc3c4c9a1a62317e453770",
   "all_verified": true
 }

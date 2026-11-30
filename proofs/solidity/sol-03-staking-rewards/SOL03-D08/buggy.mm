@@ -5,7 +5,7 @@ struct Payout {
 
 atom getReward(transfer_ok: bool, amount: i64) -> Payout
     requires: amount >= 0;
-    ensures: result.ok => transfer_ok;
+    ensures: (result.ok => transfer_ok) && (result.ok => result.owed == 0);
     body: {
         Payout { ok: true, owed: 0 }
     }

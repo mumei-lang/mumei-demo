@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:31Z",
+  "timestamp": "2026-11-30T06:32:47Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "clicksPerDay",
       "z3_check_result": "unsat",
-      "content_hash": "1e8deff5f3df1d055a302116c1c09ba52af89b2f2a91cec2b74d684a9bc7ffc5",
+      "content_hash": "1d8c492640a18f4fd67df31cfb5a7c9f93d8b039e62639dc6082b3bfb8841411",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,7 +17,7 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "51bd14bf56597c9bd274a27338f02224b4d60804bca90304892f4b4e4ab3e0d4",
+        "traceability_hash": "35e0551ab8c5a8b8700c8b2f35f8cf9994a162cfe13f0c97f81ce874cd532e86",
         "traceability_coverage": 0.75,
         "checked_requires": true,
         "checked_ensures": 2,
@@ -25,12 +25,12 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "bfbddb170feb0a4eceb34cfc5c219fb25bdb67f983fff4276234a58412ec5afa",
+      "proof_hash": "54361852ac25a0a387ee071e53dec461fe4bd74c7c28dc57acab867d49796010",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "clicks >= 0 && now >= created_at",
-      "ensures": "result >= 0 && result <= clicks",
+      "ensures": "(result >= 0 && result <= clicks) &&((now - created_at) < 86400 => result == clicks)",
       "forall_constraints": [],
       "body_expr": "{ let elapsed_days =(now - created_at) / 86400; let days = if elapsed_days < 1 { 1 } else { elapsed_days };(clicks / days * 100) / 100 }",
       "body_summary": "{ let elapsed_days =(now - created_at) / 86400; let days = if elapsed_days < 1 { 1 } else { elapsed_days };(clicks / days * 100) / 100 }",
@@ -80,7 +80,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(clicks >= 0 && now >= created_at) -> (result >= 0 && result <= clicks)",
+        "theorem_goal": "(clicks >= 0 && now >= created_at) -> ((result >= 0 && result <= clicks) &&((now - created_at) < 86400 => result == clicks))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -107,16 +107,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "f3b906ad157b2106fbedb6bbd089612964fb68207249c4ad2dc5a932a06536a0",
+        "cache_key": "cb80666b5597522f17fd38b5df7d53430b92039c158804dea4c3e71664646283",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:31Z"
+        "process_end_time": "2026-11-30T06:32:47Z"
       }
     }
   ],
-  "certificate_hash": "70ad4a7a1dd963de8859c65a1b057f6133d8a7b9e08a4e177d33ce9fcd9ef3d7",
+  "certificate_hash": "5612da6996c63e60081ecd5d7fafbcb10fe31d2beb32671d2f5f6c63607b1197",
   "all_verified": true
 }

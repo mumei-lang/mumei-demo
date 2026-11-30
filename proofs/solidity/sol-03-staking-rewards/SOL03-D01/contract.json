@@ -2,7 +2,7 @@
   "id": "SOL03-D01",
   "file": "src/StakingRewards.sol",
   "function": "rewardPerToken",
-  "requirement": "With nothing staked the per-token reward stays at its stored value instead of reverting.",
+  "requirement": "With nothing staked the per-token reward stays at its stored value instead of reverting. With tokens staked, the per-token reward is the stored value plus elapsed time * rate * 1e18 / total supply, rounded down.",
   "notes": "",
   "atom": "rewardPerToken"
 }

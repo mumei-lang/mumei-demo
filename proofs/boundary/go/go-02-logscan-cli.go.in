@@ -1,4 +1,34 @@
+// imports: math
 func boundaryResult(id string, v map[string]any) (any, string, bool) {
+	if id == "GO02-D01" {
+		n64 := boundaryInt(v, "n")
+		pct := boundaryInt(v, "pct")
+		if n64 > 1000000 {
+			percentile := float64(pct) / 100
+			rank := int(math.Ceil(float64(n64)*percentile)) - 1
+			result := int64(max(0, min(rank, int(n64)-1)))
+			return result, fmt.Sprintf("percentileAt virtual sorted sample (n=%d, pct=%d) -> %d", n64, pct, result), true
+		}
+		n := int(n64)
+		values := make([]int64, n)
+		for i := range values {
+			values[i] = int64(i)
+		}
+		var result int64
+		var panicked bool
+		func() {
+			defer func() {
+				if recover() != nil {
+					panicked = true
+				}
+			}()
+			result = percentileAt(values, float64(pct)/100)
+		}()
+		if panicked {
+			return nil, fmt.Sprintf("percentileAt(n=%d, pct=%d) -> index out of range", n, pct), true
+		}
+		return result, fmt.Sprintf("percentileAt(n=%d, pct=%d) -> %d", n, pct, result), true
+	}
 	if id != "GO02-D03" {
 		return nil, "", false
 	}

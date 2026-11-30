@@ -76,4 +76,46 @@ contract BoundaryChecks is SpecTest {
             return (false, 0);
         }
     }
+
+    function boundary_SOL01_D03(
+        uint256 totalAssets,
+        uint256 totalShares
+    ) internal returns (uint256 value) {
+        RewardVault vault = new RewardVault();
+        storeValue(address(vault), bytes32(uint256(4)), totalShares);
+        vm.deal(address(vault), totalAssets);
+        return vault.sharePrice();
+    }
+
+    function boundary_SOL01_D07(bool feePaid, uint256 fee)
+        internal
+        returns (bool succeeded, uint256 owed)
+    {
+        BoundaryFeeVault vault = new BoundaryFeeVault();
+        if (feePaid) {
+            vault.setFeeRecipient(address(0xCAFE));
+        } else {
+            RejectingFeeRecipient rejector = new RejectingFeeRecipient();
+            vault.setFeeRecipient(address(rejector));
+        }
+        vm.deal(address(vault), fee);
+        try vault.payFee(fee) {
+            succeeded = fee == 0 || address(vault).balance == 0;
+            owed = succeeded ? 0 : fee;
+        } catch {
+            return (false, fee);
+        }
+    }
+}
+
+contract BoundaryFeeVault is RewardVault {
+    function payFee(uint256 fee) external {
+        _payFee(fee);
+    }
+}
+
+contract RejectingFeeRecipient {
+    receive() external payable {
+        revert("reject fee");
+    }
 }

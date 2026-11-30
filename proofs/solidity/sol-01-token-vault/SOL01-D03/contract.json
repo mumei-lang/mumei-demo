@@ -2,7 +2,7 @@
   "id": "SOL01-D03",
   "file": "src/RewardVault.sol",
   "function": "sharePrice",
-  "requirement": "Before any deposit the share price is 1e18 instead of a revert.",
+  "requirement": "Before any deposit the share price is 1e18 instead of a revert. With shares outstanding, the share price is total assets * 1e18 / total shares, rounded down.",
   "notes": "",
   "atom": "sharePrice"
 }
