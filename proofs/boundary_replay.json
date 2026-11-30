@@ -1,6 +1,6 @@
 {
   "schema": "mumei-demo.native-boundary-replay/v1",
-  "recorded_at": "2026-11-30T03:30:13Z",
+  "recorded_at": "2026-11-30T05:10:22Z",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -11,14 +11,20 @@
     "GO02-D03": "60687a523a7e622188a330108c7e847d65a164bd71442c36ae8ec1353f057f5c",
     "PY01-D08": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
     "PY02-D05": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
+    "PY02-D08": "025cbc255915b69fec06ba0b6a0c2e9f2a47ed51169ae89168dfcb1671f515eb",
     "PY03-D01": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
     "PY03-D02": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
+    "PY03-D05": "a5aeaa40ced7ad37ea12ec5a89499c0671c4dabe2abc28f239a5a84a044d546c",
     "PY03-D06": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
+    "PY04-D10": "7977080cd82906ee9e7e6e3e72edc57b05983ceebda1dd84dca447151d29c5eb",
     "RS01-D02": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
     "RS01-D03": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
     "RS01-D06": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
     "RS02-D01": "3858fa0e53a8143078211250f49d4f5fc253ced560ef53fa63bab9b3439e322b",
+    "RS02-D05": "8ac6012e31ee8dbde59cc7a5c4d427a4de651c100625c94de0ca480da23e747e",
+    "RS03-D04": "0ac2dab50e8869cd5036aac1c03340ef3ef3674b899c895817c27a075cc4021a",
     "SOL02-D11": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
+    "SOL03-D02": "61ecaa1f06665128c51a70b9fceb78808bed8047bccdbe82ed167dd90c7cf7a4",
     "TS01-D07": "1f553205296490c35108818b93d6dcdc213955feb742475f5590f811524af473",
     "TS03-D04": "f3f3a6be457804a23931eceed9d1949a3290689c9ca13b531255c21ffae6fe86",
     "TS03-D09": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2"
@@ -28,28 +34,37 @@
     "proofs/go/go-02-logscan-cli/GO02-D03/boundary.json": "e6eb135aa74efde3cc9f7086c24093339a9e50694524cc91908d01cb72fb1986",
     "proofs/python/py-01-expense-tracker/PY01-D08/boundary.json": "c59e05eb049a3ef8ea1c003d7fddba92795409836387a45cb43366f66974d65b",
     "proofs/python/py-02-report-cli/PY02-D05/boundary.json": "bd6667bcc7497c48b2eaa77322cd153f38925d3a73cd906955e7473f087e42e2",
+    "proofs/python/py-02-report-cli/PY02-D08/boundary.json": "26feeef4d4996159e2c81e561aae7b79d8a636742b5fe792d3c52d06393b7b2e",
     "proofs/python/py-03-ledger-api/PY03-D01/boundary.json": "369c00ef3b288110235ce7f16cdbdfb6aee1026166a65d5b9383992ec23fa474",
     "proofs/python/py-03-ledger-api/PY03-D02/boundary.json": "369c00ef3b288110235ce7f16cdbdfb6aee1026166a65d5b9383992ec23fa474",
+    "proofs/python/py-03-ledger-api/PY03-D05/boundary.json": "0298246e87bb051650aba35422dcd74bb1398fcbfa1ffc25f563e0bc7752656d",
     "proofs/python/py-03-ledger-api/PY03-D06/boundary.json": "369c00ef3b288110235ce7f16cdbdfb6aee1026166a65d5b9383992ec23fa474",
+    "proofs/python/py-04-doc-vault/PY04-D10/boundary.json": "2657fdced6695fc16c61ddac6baf0f984c7919154e05e649f3411f8bf855d48b",
     "proofs/rust/rs-01-bank-core/RS01-D02/boundary.json": "c67e67651f261a8caa36230c3476f38cfe0afb619c190f29044105eb0c049673",
     "proofs/rust/rs-01-bank-core/RS01-D03/boundary.json": "845a602d3d0262c6fe481273950bc4379f2f15bca064a8018372ad073e353c6a",
     "proofs/rust/rs-01-bank-core/RS01-D06/boundary.json": "845a602d3d0262c6fe481273950bc4379f2f15bca064a8018372ad073e353c6a",
     "proofs/rust/rs-02-kv-server/RS02-D01/boundary.json": "3f648a41639ed6b9df7504ad5729a63643728ec600da5ed06fe7bd24cfdfb8ad",
+    "proofs/rust/rs-02-kv-server/RS02-D05/boundary.json": "e7ba674156eea013df7c0410f6271bbef35f7cafa08cd3bcb079bce2d6b4f1fe",
+    "proofs/rust/rs-03-matrix-tool/RS03-D04/boundary.json": "6a9cc1566f93a6ca8cdf64f71a9256f084802fa4448df7a9b49ee1273604f688",
     "proofs/solidity/sol-02-auction/SOL02-D11/boundary.json": "20bcc5a5b9437def5d8ce1ac97856eeefb71032bcbc255458349e892cfe4ba00",
+    "proofs/solidity/sol-03-staking-rewards/SOL03-D02/boundary.json": "51fbf4e4a42d2b042b3ebf312b66c01dbce3fa9a2f4152f7904193d5e6591387",
     "proofs/typescript/ts-01-task-board/TS01-D07/boundary.json": "6a8fb31e14f5d3d424079916fdf4e80434081386b064452a6e01a831d11f771d",
     "proofs/typescript/ts-03-invoice-cli/TS03-D04/boundary.json": "9519eb4ed0c059fbe82e1f2b880735707d26488472490a3308a35e6a2bde2eda",
     "proofs/typescript/ts-03-invoice-cli/TS03-D09/boundary.json": "29b38059e1356ea53f02af96e7134331045544303ae48dd7b7886dd64b09aa88"
   },
-  "drivers_hash": "c97d56a94585056e7fe42cc7ef707e0717ef3d41280f1c1b14ec315d15401254",
+  "drivers_hash": "2800cab66926d3406086ec7ea1baf23863afea9bda8177a5dfed48e1d53d948f",
   "specimen_hashes": {
     "go/go-01-inventory-api": "a8d85733bc0c55eaeb21c1758cd638df42831b94e34c338ed4886558434cba02",
     "go/go-02-logscan-cli": "b839ad19aee72ec882852697cd7d87c0c1cb9e2585818a8bf068e9b286321a7f",
     "python/py-01-expense-tracker": "318a8ca1a5b2623f36a5576f325431241dc4191ff5954b889242551df33d0970",
     "python/py-02-report-cli": "d768da3bd64d9624a535129a796de4acd9c7c8106be829a30ac3b6ae03266500",
     "python/py-03-ledger-api": "3f22a50dff99afc0818bbd07363495835e711fcbbea660c6dbf7748dce4e70ba",
+    "python/py-04-doc-vault": "ba907c51ab9799149df009df6dd1864d833a29f82085772a2e3c6c9c1cd7a69f",
     "rust/rs-01-bank-core": "dd9520db0a56cb88cae1c05ff6516215a1a56aa08818a4c9829bc04e2c47f21a",
     "rust/rs-02-kv-server": "e4f616cde4ad6558617d3dcc9ce9502dc3d19e756f09a99ddd0a651457ca755a",
+    "rust/rs-03-matrix-tool": "0a91e78805ffa472be98daf6ee3a2db14a4514d73106da9f92960b311de2b18f",
     "solidity/sol-02-auction": "227859df2564f048de62c9dc646ee561147cf1ec57d052c6318072547bc31326",
+    "solidity/sol-03-staking-rewards": "692e5affba65d07c1763a91b17166b7fdffce8d003babf9a0f540a1595f15bba",
     "typescript/ts-01-task-board": "361fe5dfda7ae85238fd4659d0e636b665f8cfd1fa6494267206ff27c11d7ca4",
     "typescript/ts-03-invoice-cli": "6826a9fee544857d385172a12ce2ce6405e9766291f320fc039cb2ddef57d4a1"
   },
@@ -80,14 +95,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.107,
+        "seconds": 0.089,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.082,
+        "seconds": 0.086,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -118,14 +133,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.081,
+        "seconds": 0.08,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.077,
+        "seconds": 0.078,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -156,14 +171,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.084,
+        "seconds": 0.086,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.079,
+        "seconds": 0.089,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -194,14 +209,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.084,
+        "seconds": 0.085,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.082,
+        "seconds": 0.085,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -232,14 +247,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.086,
+        "seconds": 0.088,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.085,
+        "seconds": 0.082,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -270,14 +285,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.075,
+        "seconds": 0.078,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.071,
+        "seconds": 0.075,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -307,14 +322,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.078,
+        "seconds": 0.077,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.075,
+        "seconds": 0.073,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -344,14 +359,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.074,
+        "seconds": 0.077,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.075,
+        "seconds": 0.076,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -381,14 +396,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.077,
+        "seconds": 0.079,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.071,
+        "seconds": 0.076,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -418,14 +433,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.074,
+        "seconds": 0.079,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.152,
+        "seconds": 0.076,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -455,14 +470,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.077,
+        "seconds": 0.079,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.071,
+        "seconds": 0.076,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -488,14 +503,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.108,
+        "seconds": 0.116,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.119,
+        "seconds": 0.141,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -521,14 +536,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.221,
+        "seconds": 0.219,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.131,
+        "seconds": 0.132,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -554,14 +569,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.269,
+        "seconds": 0.259,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.217,
+        "seconds": 0.256,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -587,14 +602,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.165,
+        "seconds": 0.156,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.178,
+        "seconds": 0.119,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -626,14 +641,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.07,
+        "seconds": 0.073,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.065,
+        "seconds": 0.064,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -665,14 +680,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.07,
+        "seconds": 0.067,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.069,
+        "seconds": 0.064,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -704,14 +719,236 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.104,
+        "seconds": 0.068,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.093,
+        "seconds": 0.065,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY02-D08",
+      "input": "zero_duration",
+      "values": {
+        "hours": 0,
+        "minutes": 0
+      },
+      "ensures": "(result.ok => result.value > 0) && ((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && (hours > 0 || minutes > 0)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "value": 0
+        },
+        "observed": "parse_duration('0h0m') rejected: duration must be positive: '0h0m'"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "parse_duration",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.067,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.066,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY02-D08",
+      "input": "one_minute",
+      "values": {
+        "hours": 0,
+        "minutes": 1
+      },
+      "ensures": "(result.ok => result.value > 0) && ((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && (hours > 0 || minutes > 0)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 1
+        },
+        "observed": "parse_duration('0h1m') -> 1"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "parse_duration",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.068,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.064,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY02-D08",
+      "input": "one_hour",
+      "values": {
+        "hours": 1,
+        "minutes": 0
+      },
+      "ensures": "(result.ok => result.value > 0) && ((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && (hours > 0 || minutes > 0)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 60
+        },
+        "observed": "parse_duration('1h0m') -> 60"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "parse_duration",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.066,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.064,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY02-D08",
+      "input": "maximum_tokens",
+      "values": {
+        "hours": 9999,
+        "minutes": 99999
+      },
+      "ensures": "(result.ok => result.value > 0) && ((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && (hours > 0 || minutes > 0)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 699939
+        },
+        "observed": "parse_duration('9999h99999m') -> 699939"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "parse_duration",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.067,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.064,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY02-D08",
+      "input": "hour_token_too_wide",
+      "values": {
+        "hours": 10000,
+        "minutes": 0
+      },
+      "ensures": "(result.ok => result.value > 0) && ((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && (hours > 0 || minutes > 0)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "value": 0
+        },
+        "observed": "parse_duration('10000h0m') rejected: unrecognised duration: '10000h0m'"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "parse_duration",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.066,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.064,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY02-D08",
+      "input": "minute_token_too_wide",
+      "values": {
+        "hours": 0,
+        "minutes": 100000
+      },
+      "ensures": "(result.ok => result.value > 0) && ((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && (hours > 0 || minutes > 0)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "value": 0
+        },
+        "observed": "parse_duration('0h100000m') rejected: unrecognised duration: '0h100000m'"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "parse_duration",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.066,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.063,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -736,6 +973,780 @@
           "house": 100
         },
         "observed": "transfer(src=1000, dst=500, amount=-1) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.073,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.069,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D01",
+      "input": "zero_amount",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": 0
+      },
+      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.073,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.07,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D01",
+      "input": "one_cent",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": 1
+      },
+      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "src": 974,
+          "dst": 501,
+          "house": 125
+        },
+        "observed": "transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.077,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.067,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D01",
+      "input": "destination_missing",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": false,
+        "distinct_open": true,
+        "amount": 100
+      },
+      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: KeyError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.073,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.066,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D01",
+      "input": "destination_closed",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": false,
+        "amount": 100
+      },
+      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.073,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.068,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D01",
+      "input": "source_closed",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": false,
+        "amount": 100
+      },
+      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.076,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.068,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D01",
+      "input": "same_account",
+      "values": {
+        "src": 1000,
+        "dst": 1000,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": false,
+        "amount": 100
+      },
+      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 1000,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=1000, amount=100) -> {'ok': False, 'src': 1000, 'dst': 1000, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.074,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.067,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D01",
+      "input": "exact_fee_edge",
+      "values": {
+        "src": 125,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": 100
+      },
+      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "src": 0,
+          "dst": 600,
+          "house": 125
+        },
+        "observed": "transfer(src=125, dst=500, amount=100) -> {'ok': True, 'src': 0, 'dst': 600, 'house': 125}"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.073,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.067,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D01",
+      "input": "one_cent_short",
+      "values": {
+        "src": 124,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": 100
+      },
+      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 124,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=124, dst=500, amount=100) -> {'ok': False, 'src': 124, 'dst': 500, 'house': 100}: InsufficientFunds"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.133,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.067,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D01",
+      "input": "large_balance",
+      "values": {
+        "src": 10000,
+        "dst": 5000,
+        "house": 1000,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": 1000
+      },
+      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "src": 8975,
+          "dst": 6000,
+          "house": 1025
+        },
+        "observed": "transfer(src=10000, dst=5000, amount=1000) -> {'ok': True, 'src': 8975, 'dst': 6000, 'house': 1025}"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.074,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.068,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D02",
+      "input": "negative_amount",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": -1
+      },
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=500, amount=-1) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.074,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.067,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D02",
+      "input": "zero_amount",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": 0
+      },
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.076,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.07,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D02",
+      "input": "one_cent",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": 1
+      },
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "src": 974,
+          "dst": 501,
+          "house": 125
+        },
+        "observed": "transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.074,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.135,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D02",
+      "input": "destination_missing",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": false,
+        "distinct_open": true,
+        "amount": 100
+      },
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: KeyError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.073,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.071,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D02",
+      "input": "destination_closed",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": false,
+        "amount": 100
+      },
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.074,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.069,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D02",
+      "input": "source_closed",
+      "values": {
+        "src": 1000,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": false,
+        "amount": 100
+      },
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.081,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.07,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D02",
+      "input": "same_account",
+      "values": {
+        "src": 1000,
+        "dst": 1000,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": false,
+        "amount": 100
+      },
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 1000,
+          "dst": 1000,
+          "house": 100
+        },
+        "observed": "transfer(src=1000, dst=1000, amount=100) -> {'ok': False, 'src': 1000, 'dst': 1000, 'house': 100}: ValueError"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.074,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.069,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D02",
+      "input": "exact_fee_edge",
+      "values": {
+        "src": 125,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": 100
+      },
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "src": 0,
+          "dst": 600,
+          "house": 125
+        },
+        "observed": "transfer(src=125, dst=500, amount=100) -> {'ok': True, 'src': 0, 'dst': 600, 'house': 125}"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.087,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.073,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D02",
+      "input": "one_cent_short",
+      "values": {
+        "src": 124,
+        "dst": 500,
+        "house": 100,
+        "dst_exists": true,
+        "distinct_open": true,
+        "amount": 100
+      },
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "src": 124,
+          "dst": 500,
+          "house": 100
+        },
+        "observed": "transfer(src=124, dst=500, amount=100) -> {'ok': False, 'src': 124, 'dst': 500, 'house': 100}: InsufficientFunds"
       },
       "free_result": {
         "outcome": "refuted",
@@ -760,351 +1771,7 @@
       "classification": "admits"
     },
     {
-      "case": "PY03-D01",
-      "input": "zero_amount",
-      "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": 0
-      },
-      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 500,
-          "house": 100
-        },
-        "observed": "transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.072,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.068,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D01",
-      "input": "one_cent",
-      "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": 1
-      },
-      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": true,
-          "src": 974,
-          "dst": 501,
-          "house": 125
-        },
-        "observed": "transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.127,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.07,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D01",
-      "input": "destination_missing",
-      "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": false,
-        "distinct_open": true,
-        "amount": 100
-      },
-      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 500,
-          "house": 100
-        },
-        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: KeyError"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.077,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.069,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D01",
-      "input": "destination_closed",
-      "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": false,
-        "amount": 100
-      },
-      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 500,
-          "house": 100
-        },
-        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.079,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.067,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D01",
-      "input": "source_closed",
-      "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": false,
-        "amount": 100
-      },
-      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 500,
-          "house": 100
-        },
-        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.078,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.07,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D01",
-      "input": "same_account",
-      "values": {
-        "src": 1000,
-        "dst": 1000,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": false,
-        "amount": 100
-      },
-      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 1000,
-          "house": 100
-        },
-        "observed": "transfer(src=1000, dst=1000, amount=100) -> {'ok': False, 'src': 1000, 'dst': 1000, 'house': 100}: ValueError"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.073,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.069,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D01",
-      "input": "exact_fee_edge",
-      "values": {
-        "src": 125,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": 100
-      },
-      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": true,
-          "src": 0,
-          "dst": 600,
-          "house": 125
-        },
-        "observed": "transfer(src=125, dst=500, amount=100) -> {'ok': True, 'src': 0, 'dst': 600, 'house': 125}"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.091,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.067,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D01",
-      "input": "one_cent_short",
-      "values": {
-        "src": 124,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": 100
-      },
-      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "src": 124,
-          "dst": 500,
-          "house": 100
-        },
-        "observed": "transfer(src=124, dst=500, amount=100) -> {'ok': False, 'src': 124, 'dst': 500, 'house': 100}: InsufficientFunds"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.089,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.069,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D01",
+      "case": "PY03-D02",
       "input": "large_balance",
       "values": {
         "src": 10000,
@@ -1114,7 +1781,7 @@
         "distinct_open": true,
         "amount": 1000
       },
-      "ensures": "(result.ok => amount > 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
       "native": {
         "model_result": {
           "ok": true,
@@ -1123,49 +1790,6 @@
           "house": 1025
         },
         "observed": "transfer(src=10000, dst=5000, amount=1000) -> {'ok': True, 'src': 8975, 'dst': 6000, 'house': 1025}"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.078,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.07,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D02",
-      "input": "negative_amount",
-      "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": -1
-      },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 500,
-          "house": 100
-        },
-        "observed": "transfer(src=1000, dst=500, amount=-1) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
       },
       "free_result": {
         "outcome": "refuted",
@@ -1184,394 +1808,235 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.073,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D02",
-      "input": "zero_amount",
-      "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": 0
-      },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 500,
-          "house": 100
-        },
-        "observed": "transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.077,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.07,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D02",
-      "input": "one_cent",
-      "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": 1
-      },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": true,
-          "src": 974,
-          "dst": 501,
-          "house": 125
-        },
-        "observed": "transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.077,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.072,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D02",
-      "input": "destination_missing",
-      "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": false,
-        "distinct_open": true,
-        "amount": 100
-      },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 500,
-          "house": 100
-        },
-        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: KeyError"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.077,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
         "seconds": 0.071,
         "budget_seconds": 120
       },
       "classification": "admits"
     },
     {
-      "case": "PY03-D02",
-      "input": "destination_closed",
+      "case": "PY03-D05",
+      "input": "zero_offset_zero_limit",
       "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": false,
-        "amount": 100
+        "n": 3,
+        "offset": 0,
+        "limit": 0
       },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "ensures": "(result.ok => (result.start >= 0 && result.start <= n && (offset <= n => result.start == offset))) && ((offset >= 0 && limit >= 0) => result.ok)",
       "native": {
         "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 500,
-          "house": 100
+          "ok": true,
+          "start": 0
         },
-        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+        "observed": "page(n=3, offset=0, limit=0) -> []"
       },
       "free_result": {
         "outcome": "refuted",
         "status": "failed",
         "diagnostics": [
           {
-            "atom": "transfer",
+            "atom": "page",
             "code": "failed",
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.077,
+        "seconds": 0.068,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.073,
+        "seconds": 0.065,
         "budget_seconds": 120
       },
       "classification": "admits"
     },
     {
-      "case": "PY03-D02",
-      "input": "source_closed",
+      "case": "PY03-D05",
+      "input": "offset_zero_limit_one",
       "values": {
-        "src": 1000,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": false,
-        "amount": 100
+        "n": 3,
+        "offset": 0,
+        "limit": 1
       },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "ensures": "(result.ok => (result.start >= 0 && result.start <= n && (offset <= n => result.start == offset))) && ((offset >= 0 && limit >= 0) => result.ok)",
       "native": {
         "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 500,
-          "house": 100
+          "ok": true,
+          "start": 0
         },
-        "observed": "transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError"
+        "observed": "page(n=3, offset=0, limit=1) -> [0]"
       },
       "free_result": {
         "outcome": "refuted",
         "status": "failed",
         "diagnostics": [
           {
-            "atom": "transfer",
+            "atom": "page",
             "code": "failed",
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.077,
+        "seconds": 0.069,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.071,
+        "seconds": 0.066,
         "budget_seconds": 120
       },
       "classification": "admits"
     },
     {
-      "case": "PY03-D02",
-      "input": "same_account",
+      "case": "PY03-D05",
+      "input": "offset_at_end",
       "values": {
-        "src": 1000,
-        "dst": 1000,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": false,
-        "amount": 100
+        "n": 3,
+        "offset": 3,
+        "limit": 1
       },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "ensures": "(result.ok => (result.start >= 0 && result.start <= n && (offset <= n => result.start == offset))) && ((offset >= 0 && limit >= 0) => result.ok)",
       "native": {
         "model_result": {
-          "ok": false,
-          "src": 1000,
-          "dst": 1000,
-          "house": 100
+          "ok": true,
+          "start": 3
         },
-        "observed": "transfer(src=1000, dst=1000, amount=100) -> {'ok': False, 'src': 1000, 'dst': 1000, 'house': 100}: ValueError"
+        "observed": "page(n=3, offset=3, limit=1) -> []"
       },
       "free_result": {
         "outcome": "refuted",
         "status": "failed",
         "diagnostics": [
           {
-            "atom": "transfer",
+            "atom": "page",
             "code": "failed",
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.078,
+        "seconds": 0.068,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
+        "seconds": 0.066,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY03-D05",
+      "input": "offset_past_end",
+      "values": {
+        "n": 3,
+        "offset": 4,
+        "limit": 1
+      },
+      "ensures": "(result.ok => (result.start >= 0 && result.start <= n && (offset <= n => result.start == offset))) && ((offset >= 0 && limit >= 0) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "start": 3
+        },
+        "observed": "page(n=3, offset=4, limit=1) -> []"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "page",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
         "seconds": 0.07,
         "budget_seconds": 120
       },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.067,
+        "budget_seconds": 120
+      },
       "classification": "admits"
     },
     {
-      "case": "PY03-D02",
-      "input": "exact_fee_edge",
+      "case": "PY03-D05",
+      "input": "very_large_offset_and_limit",
       "values": {
-        "src": 125,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": 100
+        "n": 3,
+        "offset": 9223372036854775807,
+        "limit": 9223372036854775807
       },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "ensures": "(result.ok => (result.start >= 0 && result.start <= n && (offset <= n => result.start == offset))) && ((offset >= 0 && limit >= 0) => result.ok)",
       "native": {
         "model_result": {
           "ok": true,
-          "src": 0,
-          "dst": 600,
-          "house": 125
+          "start": 3
         },
-        "observed": "transfer(src=125, dst=500, amount=100) -> {'ok': True, 'src': 0, 'dst': 600, 'house': 125}"
+        "observed": "page(n=3, offset=9223372036854775807, limit=9223372036854775807) -> []"
       },
       "free_result": {
         "outcome": "refuted",
         "status": "failed",
         "diagnostics": [
           {
-            "atom": "transfer",
+            "atom": "page",
             "code": "failed",
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.074,
+        "seconds": 0.07,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.072,
+        "seconds": 0.068,
         "budget_seconds": 120
       },
       "classification": "admits"
     },
     {
-      "case": "PY03-D02",
-      "input": "one_cent_short",
+      "case": "PY03-D05",
+      "input": "negative_limit_rejected",
       "values": {
-        "src": 124,
-        "dst": 500,
-        "house": 100,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": 100
+        "n": 3,
+        "offset": 0,
+        "limit": -1
       },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
+      "ensures": "(result.ok => (result.start >= 0 && result.start <= n && (offset <= n => result.start == offset))) && ((offset >= 0 && limit >= 0) => result.ok)",
       "native": {
         "model_result": {
           "ok": false,
-          "src": 124,
-          "dst": 500,
-          "house": 100
+          "start": 0
         },
-        "observed": "transfer(src=124, dst=500, amount=100) -> {'ok': False, 'src': 124, 'dst': 500, 'house': 100}: InsufficientFunds"
+        "observed": "page(n=3, offset=0, limit=-1) rejected: offset and limit must be non-negative"
       },
       "free_result": {
         "outcome": "refuted",
         "status": "failed",
         "diagnostics": [
           {
-            "atom": "transfer",
+            "atom": "page",
             "code": "failed",
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.074,
+        "seconds": 0.098,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.069,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "PY03-D02",
-      "input": "large_balance",
-      "values": {
-        "src": 10000,
-        "dst": 5000,
-        "house": 1000,
-        "dst_exists": true,
-        "distinct_open": true,
-        "amount": 1000
-      },
-      "ensures": "(result.ok => result.src >= 0) && ((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (result.ok == false => (result.src == src && result.dst == dst && result.house == house)))",
-      "native": {
-        "model_result": {
-          "ok": true,
-          "src": 8975,
-          "dst": 6000,
-          "house": 1025
-        },
-        "observed": "transfer(src=10000, dst=5000, amount=1000) -> {'ok': True, 'src': 8975, 'dst': 6000, 'house': 1025}"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.073,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.069,
+        "seconds": 0.068,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1607,14 +2072,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.073,
+        "seconds": 0.075,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.067,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1650,14 +2115,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.072,
+        "seconds": 0.084,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.068,
+        "seconds": 0.086,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1693,14 +2158,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.072,
+        "seconds": 0.125,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.067,
+        "seconds": 0.07,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1736,14 +2201,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.072,
+        "seconds": 0.073,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.066,
+        "seconds": 0.069,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1779,14 +2244,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.071,
+        "seconds": 0.076,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.067,
+        "seconds": 0.08,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1822,14 +2287,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.067,
+        "seconds": 0.109,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.062,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1865,14 +2330,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.068,
+        "seconds": 0.074,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.066,
+        "seconds": 0.068,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1908,14 +2373,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.073,
+        "seconds": 0.074,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.068,
+        "seconds": 0.072,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1951,14 +2416,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.071,
+        "seconds": 0.072,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.068,
+        "seconds": 0.067,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -1994,14 +2459,125 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.074,
+        "seconds": 0.073,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.07,
+        "seconds": 0.069,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY04-D10",
+      "input": "zero_ttl",
+      "values": {
+        "now": 0,
+        "ttl_seconds": 0
+      },
+      "ensures": "(result.ok => result.value > now) && (ttl_seconds > 0 => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "value": 0
+        },
+        "observed": "share_expiry(0, 0) rejected: ttl_seconds must be positive"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "share_expiry",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.068,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.064,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY04-D10",
+      "input": "one_second_ttl",
+      "values": {
+        "now": 0,
+        "ttl_seconds": 1
+      },
+      "ensures": "(result.ok => result.value > now) && (ttl_seconds > 0 => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 1
+        },
+        "observed": "share_expiry(0, 1) -> 1"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "share_expiry",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.064,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.069,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "PY04-D10",
+      "input": "positive_ttl_at_i64_max",
+      "values": {
+        "now": 9223372036854775807,
+        "ttl_seconds": 1
+      },
+      "ensures": "(result.ok => result.value > now) && (ttl_seconds > 0 => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 9223372036854775808
+        },
+        "observed": "share_expiry(9223372036854775807, 1) -> 9223372036854775808"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "share_expiry",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.065,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.061,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2028,14 +2604,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.073,
+        "seconds": 0.241,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.068,
+        "seconds": 0.223,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2062,7 +2638,7 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.073,
+        "seconds": 0.074,
         "budget_seconds": 120
       },
       "constant_result": {
@@ -2096,14 +2672,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.071,
+        "seconds": 0.075,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.069,
+        "seconds": 0.072,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2130,14 +2706,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.072,
+        "seconds": 0.074,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.07,
+        "seconds": 0.073,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2177,7 +2753,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.118,
+        "seconds": 0.067,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2210,14 +2786,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.07,
+        "seconds": 0.1,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.064,
+        "seconds": 0.091,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2250,14 +2826,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.068,
+        "seconds": 0.072,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.063,
+        "seconds": 0.066,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2290,14 +2866,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.069,
+        "seconds": 0.074,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.091,
+        "seconds": 0.07,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2330,14 +2906,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.068,
+        "seconds": 0.121,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.072,
+        "seconds": 0.092,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2370,14 +2946,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.071,
+        "seconds": 0.074,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.069,
+        "seconds": 0.07,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2410,14 +2986,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.066,
+        "seconds": 0.085,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.06,
+        "seconds": 0.069,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2450,14 +3026,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.068,
+        "seconds": 0.083,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.061,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2490,14 +3066,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.069,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.061,
+        "seconds": 0.067,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2530,14 +3106,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.089,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.112,
+        "seconds": 0.068,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2570,14 +3146,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.07,
+        "seconds": 0.074,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.066,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2610,14 +3186,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.068,
+        "seconds": 0.088,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.062,
+        "seconds": 0.07,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2650,14 +3226,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.068,
+        "seconds": 0.074,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.063,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2679,166 +3255,6 @@
           "spent": 1
         },
         "observed": "request_transfer(1) -> Ok(()), spent today 1"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "request_transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.069,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.064,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "RS01-D06",
-      "input": "balance_short",
-      "values": {
-        "balance": 100,
-        "queued": 100,
-        "limit": 1000,
-        "spent": 0,
-        "amount": 1
-      },
-      "ensures": "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "spent": 0
-        },
-        "observed": "request_transfer(1) -> Err(\"insufficient funds\"), spent today 0"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "request_transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.069,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.066,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "RS01-D06",
-      "input": "limit_exact",
-      "values": {
-        "balance": 1000,
-        "queued": 0,
-        "limit": 1000,
-        "spent": 900,
-        "amount": 100
-      },
-      "ensures": "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))",
-      "native": {
-        "model_result": {
-          "ok": true,
-          "spent": 1000
-        },
-        "observed": "request_transfer(100) -> Ok(()), spent today 1000"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "request_transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.068,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.062,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "RS01-D06",
-      "input": "limit_exceeded",
-      "values": {
-        "balance": 1000,
-        "queued": 0,
-        "limit": 1000,
-        "spent": 901,
-        "amount": 100
-      },
-      "ensures": "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "spent": 901
-        },
-        "observed": "request_transfer(100) -> Err(\"over daily limit\"), spent today 901"
-      },
-      "free_result": {
-        "outcome": "refuted",
-        "status": "failed",
-        "diagnostics": [
-          {
-            "atom": "request_transfer",
-            "code": "failed",
-            "message": "Verification Error: Postcondition (ensures) is not satisfied."
-          }
-        ],
-        "seconds": 0.069,
-        "budget_seconds": 120
-      },
-      "constant_result": {
-        "outcome": "proven",
-        "status": "success",
-        "diagnostics": [],
-        "seconds": 0.075,
-        "budget_seconds": 120
-      },
-      "classification": "admits"
-    },
-    {
-      "case": "RS01-D06",
-      "input": "spent_over_limit",
-      "values": {
-        "balance": 1000,
-        "queued": 0,
-        "limit": 1000,
-        "spent": 1001,
-        "amount": 1
-      },
-      "ensures": "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))",
-      "native": {
-        "model_result": {
-          "ok": false,
-          "spent": 1001
-        },
-        "observed": "request_transfer(1) -> Err(\"over daily limit\"), spent today 1001"
       },
       "free_result": {
         "outcome": "refuted",
@@ -2857,7 +3273,167 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
+        "seconds": 0.119,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS01-D06",
+      "input": "balance_short",
+      "values": {
+        "balance": 100,
+        "queued": 100,
+        "limit": 1000,
+        "spent": 0,
+        "amount": 1
+      },
+      "ensures": "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "spent": 0
+        },
+        "observed": "request_transfer(1) -> Err(\"insufficient funds\"), spent today 0"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "request_transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
         "seconds": 0.071,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.069,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS01-D06",
+      "input": "limit_exact",
+      "values": {
+        "balance": 1000,
+        "queued": 0,
+        "limit": 1000,
+        "spent": 900,
+        "amount": 100
+      },
+      "ensures": "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "spent": 1000
+        },
+        "observed": "request_transfer(100) -> Ok(()), spent today 1000"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "request_transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.08,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.067,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS01-D06",
+      "input": "limit_exceeded",
+      "values": {
+        "balance": 1000,
+        "queued": 0,
+        "limit": 1000,
+        "spent": 901,
+        "amount": 100
+      },
+      "ensures": "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "spent": 901
+        },
+        "observed": "request_transfer(100) -> Err(\"over daily limit\"), spent today 901"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "request_transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.073,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.078,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS01-D06",
+      "input": "spent_over_limit",
+      "values": {
+        "balance": 1000,
+        "queued": 0,
+        "limit": 1000,
+        "spent": 1001,
+        "amount": 1
+      },
+      "ensures": "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "spent": 1001
+        },
+        "observed": "request_transfer(1) -> Err(\"over daily limit\"), spent today 1001"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "request_transfer",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.071,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.066,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2890,14 +3466,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.079,
+        "seconds": 0.072,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.085,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2930,14 +3506,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.146,
+        "seconds": 0.073,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.12,
+        "seconds": 0.075,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -2966,14 +3542,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.083,
+        "seconds": 0.075,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.081,
+        "seconds": 0.091,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3002,14 +3578,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.081,
+        "seconds": 0.075,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.079,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3045,7 +3621,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.077,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3074,14 +3650,384 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.073,
+        "seconds": 0.076,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
+        "seconds": 0.075,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS02-D05",
+      "input": "sum_i32_max",
+      "values": {
+        "current": 2147483646,
+        "delta": 1
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((current + delta <= 2147483647 && current + delta >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 2147483647
+        },
+        "observed": "incr(2147483646, 1) -> 2147483647"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "incr",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
         "seconds": 0.07,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.068,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS02-D05",
+      "input": "sum_i32_min",
+      "values": {
+        "current": -2147483647,
+        "delta": -1
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((current + delta <= 2147483647 && current + delta >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": -2147483648
+        },
+        "observed": "incr(-2147483647, -1) -> -2147483648"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "incr",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.072,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.068,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS02-D05",
+      "input": "sum_above_i32_max",
+      "values": {
+        "current": 2147483647,
+        "delta": 1
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((current + delta <= 2147483647 && current + delta >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "value": 0
+        },
+        "observed": "incr(2147483647, 1) rejected overflow"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "incr",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.068,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.066,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS02-D05",
+      "input": "sum_below_i32_min",
+      "values": {
+        "current": -2147483648,
+        "delta": -1
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((current + delta <= 2147483647 && current + delta >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "value": 0
+        },
+        "observed": "incr(-2147483648, -1) rejected overflow"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "incr",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.07,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.071,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS03-D04",
+      "input": "product_i32_max",
+      "values": {
+        "v": 2147483647,
+        "factor": 1
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((v * factor <= 2147483647 && v * factor >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 2147483647
+        },
+        "observed": "scale(2147483647, 1) -> 2147483647"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "scale",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.084,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.091,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS03-D04",
+      "input": "product_i32_min",
+      "values": {
+        "v": -2147483648,
+        "factor": 1
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((v * factor <= 2147483647 && v * factor >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": -2147483648
+        },
+        "observed": "scale(-2147483648, 1) -> -2147483648"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "scale",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.08,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.085,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS03-D04",
+      "input": "product_i32_min_nontrivial",
+      "values": {
+        "v": -1073741824,
+        "factor": 2
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((v * factor <= 2147483647 && v * factor >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": -2147483648
+        },
+        "observed": "scale(-1073741824, 2) -> -2147483648"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "scale",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.083,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.134,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS03-D04",
+      "input": "product_above_i32_max",
+      "values": {
+        "v": 1073741824,
+        "factor": 2
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((v * factor <= 2147483647 && v * factor >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "value": 0
+        },
+        "observed": "scale(1073741824, 2) rejected: scaled value out of i32 range"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "scale",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.16,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.131,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS03-D04",
+      "input": "product_below_i32_min",
+      "values": {
+        "v": -715827883,
+        "factor": 3
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((v * factor <= 2147483647 && v * factor >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "value": 0
+        },
+        "observed": "scale(-715827883, 3) rejected: scaled value out of i32 range"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "scale",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.087,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.093,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "RS03-D04",
+      "input": "zero_factor",
+      "values": {
+        "v": 2147483647,
+        "factor": 0
+      },
+      "ensures": "(result.ok => (result.value >= (0 - 2147483648) && result.value <= 2147483647)) && ((v * factor <= 2147483647 && v * factor >= (0 - 2147483648)) => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 0
+        },
+        "observed": "scale(2147483647, 0) -> 0"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "scale",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.102,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.105,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3114,14 +4060,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.066,
+        "seconds": 0.105,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.068,
+        "seconds": 0.131,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3148,7 +4094,7 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.068,
+        "seconds": 0.088,
         "budget_seconds": 120
       },
       "classification": "unconstrained"
@@ -3175,10 +4121,127 @@
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.063,
+        "seconds": 0.153,
         "budget_seconds": 120
       },
       "classification": "unconstrained"
+    },
+    {
+      "case": "SOL03-D02",
+      "input": "rpt_equals_paid",
+      "values": {
+        "rpt": 5,
+        "paid": 5,
+        "bal": 1,
+        "rewards": 3
+      },
+      "ensures": "(result.ok => result.value >= rewards) && (rpt >= paid => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 3
+        },
+        "observed": "earned -> accepted, value 3"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "earned",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.119,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.146,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "SOL03-D02",
+      "input": "rpt_one_above_paid",
+      "values": {
+        "rpt": 6,
+        "paid": 5,
+        "bal": 1,
+        "rewards": 3
+      },
+      "ensures": "(result.ok => result.value >= rewards) && (rpt >= paid => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": true,
+          "value": 3
+        },
+        "observed": "earned -> accepted, value 3"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "earned",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.087,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.088,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
+    },
+    {
+      "case": "SOL03-D02",
+      "input": "rpt_one_below_paid",
+      "values": {
+        "rpt": 4,
+        "paid": 5,
+        "bal": 1,
+        "rewards": 3
+      },
+      "ensures": "(result.ok => result.value >= rewards) && (rpt >= paid => result.ok)",
+      "native": {
+        "model_result": {
+          "ok": false,
+          "value": 0
+        },
+        "observed": "earned -> reverted, value 0"
+      },
+      "free_result": {
+        "outcome": "refuted",
+        "status": "failed",
+        "diagnostics": [
+          {
+            "atom": "earned",
+            "code": "failed",
+            "message": "Verification Error: Postcondition (ensures) is not satisfied."
+          }
+        ],
+        "seconds": 0.128,
+        "budget_seconds": 120
+      },
+      "constant_result": {
+        "outcome": "proven",
+        "status": "success",
+        "diagnostics": [],
+        "seconds": 0.141,
+        "budget_seconds": 120
+      },
+      "classification": "admits"
     },
     {
       "case": "TS01-D07",
@@ -3206,14 +4269,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.073,
+        "seconds": 0.118,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.072,
+        "seconds": 0.108,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3244,14 +4307,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.076,
+        "seconds": 0.163,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.07,
+        "seconds": 0.194,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3282,14 +4345,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.082,
+        "seconds": 0.112,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.079,
+        "seconds": 0.15,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3320,14 +4383,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.083,
+        "seconds": 0.143,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.079,
+        "seconds": 0.105,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3358,14 +4421,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.084,
+        "seconds": 0.138,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.08,
+        "seconds": 0.149,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3396,14 +4459,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.075,
+        "seconds": 0.136,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.072,
+        "seconds": 0.13,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3434,14 +4497,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.077,
+        "seconds": 0.191,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.097,
+        "seconds": 0.158,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3470,14 +4533,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.063,
+        "seconds": 0.114,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.066,
+        "seconds": 0.091,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3506,14 +4569,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.062,
+        "seconds": 0.12,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.059,
+        "seconds": 0.077,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3542,14 +4605,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.063,
+        "seconds": 0.085,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.058,
+        "seconds": 0.072,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3578,14 +4641,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.074,
+        "seconds": 0.109,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.065,
+        "seconds": 0.09,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3615,14 +4678,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.065,
+        "seconds": 0.092,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.092,
+        "seconds": 0.088,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3652,14 +4715,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.074,
+        "seconds": 0.105,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.07,
+        "seconds": 0.092,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3689,14 +4752,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.073,
+        "seconds": 0.113,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.069,
+        "seconds": 0.105,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3726,14 +4789,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.072,
+        "seconds": 0.088,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.068,
+        "seconds": 0.124,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3763,14 +4826,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.071,
+        "seconds": 0.089,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.069,
+        "seconds": 0.077,
         "budget_seconds": 120
       },
       "classification": "admits"
@@ -3800,14 +4863,14 @@
             "message": "Verification Error: Postcondition (ensures) is not satisfied."
           }
         ],
-        "seconds": 0.065,
+        "seconds": 0.071,
         "budget_seconds": 120
       },
       "constant_result": {
         "outcome": "proven",
         "status": "success",
         "diagnostics": [],
-        "seconds": 0.06,
+        "seconds": 0.068,
         "budget_seconds": 120
       },
       "classification": "admits"

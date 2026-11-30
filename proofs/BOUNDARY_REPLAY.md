@@ -22,6 +22,12 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `PY02-D05` | `first_day_overtime` | `overtime_minutes([10, 5, 8], 5) -> 8` | 8 | refuted (failed) | proven (success) | **admits** |
 | `PY02-D05` | `at_threshold` | `overtime_minutes([5, 6, 5], 5) -> 1` | 1 | refuted (failed) | proven (success) | **admits** |
 | `PY02-D05` | `negative_minute` | `overtime_minutes([-4, 5, 7], 5) -> 2` | 2 | refuted (failed) | proven (success) | **admits** |
+| `PY02-D08` | `zero_duration` | `parse_duration('0h0m') rejected: duration must be positive: '0h0m'` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `PY02-D08` | `one_minute` | `parse_duration('0h1m') -> 1` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
+| `PY02-D08` | `one_hour` | `parse_duration('1h0m') -> 60` | {"ok":true,"value":60} | refuted (failed) | proven (success) | **admits** |
+| `PY02-D08` | `maximum_tokens` | `parse_duration('9999h99999m') -> 699939` | {"ok":true,"value":699939} | refuted (failed) | proven (success) | **admits** |
+| `PY02-D08` | `hour_token_too_wide` | `parse_duration('10000h0m') rejected: unrecognised duration: '10000h0m'` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `PY02-D08` | `minute_token_too_wide` | `parse_duration('0h100000m') rejected: unrecognised duration: '0h100000m'` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D01` | `negative_amount` | `transfer(src=1000, dst=500, amount=-1) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D01` | `zero_amount` | `transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D01` | `one_cent` | `transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}` | {"ok":true,"src":974,"dst":501,"house":125} | refuted (failed) | proven (success) | **admits** |
@@ -42,6 +48,12 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `PY03-D02` | `exact_fee_edge` | `transfer(src=125, dst=500, amount=100) -> {'ok': True, 'src': 0, 'dst': 600, 'house': 125}` | {"ok":true,"src":0,"dst":600,"house":125} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D02` | `one_cent_short` | `transfer(src=124, dst=500, amount=100) -> {'ok': False, 'src': 124, 'dst': 500, 'house': 100}: InsufficientFunds` | {"ok":false,"src":124,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D02` | `large_balance` | `transfer(src=10000, dst=5000, amount=1000) -> {'ok': True, 'src': 8975, 'dst': 6000, 'house': 1025}` | {"ok":true,"src":8975,"dst":6000,"house":1025} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D05` | `zero_offset_zero_limit` | `page(n=3, offset=0, limit=0) -> []` | {"ok":true,"start":0} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D05` | `offset_zero_limit_one` | `page(n=3, offset=0, limit=1) -> [0]` | {"ok":true,"start":0} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D05` | `offset_at_end` | `page(n=3, offset=3, limit=1) -> []` | {"ok":true,"start":3} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D05` | `offset_past_end` | `page(n=3, offset=4, limit=1) -> []` | {"ok":true,"start":3} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D05` | `very_large_offset_and_limit` | `page(n=3, offset=9223372036854775807, limit=9223372036854775807) -> []` | {"ok":true,"start":3} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D05` | `negative_limit_rejected` | `page(n=3, offset=0, limit=-1) rejected: offset and limit must be non-negative` | {"ok":false,"start":0} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D06` | `negative_amount` | `transfer(src=1000, dst=500, amount=-1) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D06` | `zero_amount` | `transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D06` | `one_cent` | `transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}` | {"ok":true,"src":974,"dst":501,"house":125} | refuted (failed) | proven (success) | **admits** |
@@ -52,6 +64,9 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `PY03-D06` | `exact_fee_edge` | `transfer(src=125, dst=500, amount=100) -> {'ok': True, 'src': 0, 'dst': 600, 'house': 125}` | {"ok":true,"src":0,"dst":600,"house":125} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D06` | `one_cent_short` | `transfer(src=124, dst=500, amount=100) -> {'ok': False, 'src': 124, 'dst': 500, 'house': 100}: InsufficientFunds` | {"ok":false,"src":124,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
 | `PY03-D06` | `large_balance` | `transfer(src=10000, dst=5000, amount=1000) -> {'ok': True, 'src': 8975, 'dst': 6000, 'house': 1025}` | {"ok":true,"src":8975,"dst":6000,"house":1025} | refuted (failed) | proven (success) | **admits** |
+| `PY04-D10` | `zero_ttl` | `share_expiry(0, 0) rejected: ttl_seconds must be positive` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `PY04-D10` | `one_second_ttl` | `share_expiry(0, 1) -> 1` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
+| `PY04-D10` | `positive_ttl_at_i64_max` | `share_expiry(9223372036854775807, 1) -> 9223372036854775808` | {"ok":true,"value":9223372036854775808} | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `over` | `remaining_daily_allowance -> 0` | 0 | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `equal` | `remaining_daily_allowance -> 0` | 0 | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `under` | `remaining_daily_allowance -> 2` | 2 | refuted (failed) | proven (success) | **admits** |
@@ -80,9 +95,22 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `RS02-D01` | `one_word` | `read_request rejected 1 words: malformed request line` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `RS02-D01` | `two_words` | `read_request accepted 2 words` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
 | `RS02-D01` | `three_words` | `read_request accepted 3 words` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
+| `RS02-D05` | `sum_i32_max` | `incr(2147483646, 1) -> 2147483647` | {"ok":true,"value":2147483647} | refuted (failed) | proven (success) | **admits** |
+| `RS02-D05` | `sum_i32_min` | `incr(-2147483647, -1) -> -2147483648` | {"ok":true,"value":-2147483648} | refuted (failed) | proven (success) | **admits** |
+| `RS02-D05` | `sum_above_i32_max` | `incr(2147483647, 1) rejected overflow` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `RS02-D05` | `sum_below_i32_min` | `incr(-2147483648, -1) rejected overflow` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `RS03-D04` | `product_i32_max` | `scale(2147483647, 1) -> 2147483647` | {"ok":true,"value":2147483647} | refuted (failed) | proven (success) | **admits** |
+| `RS03-D04` | `product_i32_min` | `scale(-2147483648, 1) -> -2147483648` | {"ok":true,"value":-2147483648} | refuted (failed) | proven (success) | **admits** |
+| `RS03-D04` | `product_i32_min_nontrivial` | `scale(-1073741824, 2) -> -2147483648` | {"ok":true,"value":-2147483648} | refuted (failed) | proven (success) | **admits** |
+| `RS03-D04` | `product_above_i32_max` | `scale(1073741824, 2) rejected: scaled value out of i32 range` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `RS03-D04` | `product_below_i32_min` | `scale(-715827883, 3) rejected: scaled value out of i32 range` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `RS03-D04` | `zero_factor` | `scale(2147483647, 0) -> 0` | {"ok":true,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `SOL02-D11` | `outbid` | `bid -> bid_of 0, pending 1` | {"bid_of":0,"pending":1} | refuted (failed) | proven (success) | **admits** |
 | `SOL02-D11` | `rebid` | `bid -> bid_of 2, pending 1` | {"bid_of":2,"pending":1} | proven (success) | not needed | **unconstrained** |
 | `SOL02-D11` | `first` | `bid -> bid_of 0, pending 0` | {"bid_of":0,"pending":0} | proven (success) | not needed | **unconstrained** |
+| `SOL03-D02` | `rpt_equals_paid` | `earned -> accepted, value 3` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
+| `SOL03-D02` | `rpt_one_above_paid` | `earned -> accepted, value 3` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
+| `SOL03-D02` | `rpt_one_below_paid` | `earned -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `TS01-D07` | `missing` | `parsePriority(undefined) -> 3` | {"ok":true,"value":3} | refuted (failed) | proven (success) | **admits** |
 | `TS01-D07` | `low` | `parsePriority(0) -> priority must be between 1 and 5` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `TS01-D07` | `one` | `parsePriority(1) -> 1` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
@@ -102,4 +130,4 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `TS03-D09` | `over_hundred` | `applyDiscount(1000, 101) -> discount must be between 0 and 100` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 
 Verifier: `mumei 0.7.1`.
-Boundary inputs: 96.
+Boundary inputs: 124.

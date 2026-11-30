@@ -5,7 +5,7 @@ struct Parsed {
 
 atom earned(rpt: i64, paid: i64, bal: i64, rewards: i64) -> Parsed
     requires: rpt >= 0 && paid >= 0 && bal >= 0 && rewards >= 0;
-    ensures: result.ok => result.value >= rewards;
+    ensures: (result.ok => result.value >= rewards) && (rpt >= paid => result.ok);
     body: {
         Parsed { ok: true, value: rewards + bal * (rpt - paid) / 1000000000000000000 }
     }

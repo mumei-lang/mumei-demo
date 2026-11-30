@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:07:47Z",
+  "timestamp": "2026-11-30T04:55:47Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "incr",
       "z3_check_result": "unsat",
-      "content_hash": "dc4434ff2c2a3085c88ad11646c4940caaf680dab4c7167b8d7edffcc70574fe",
+      "content_hash": "5b4b875646e21daa2c9e31a362d4e5f91d0bcec51b70baa5b14927cf1ecc6d5e",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "8e0105561145354f8ab01f0fedb097457d3f762ea121b66f6c9d2b3444d2283e",
+        "traceability_hash": "e4bf2dbeec964f3d4c34e42f192bc68e6108b31f5a9b80bb267372edb9fc663b",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "5566e7c42a9970f64e6f21315a7cdb291f4ca0d53ba1fd01eec5e5240d51fefe",
+      "proof_hash": "f18cba537b2bacf362254f35eaa0556a3a6db638655d93ef604426f5c68a313b",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "current >=(0 - 2147483648) && current <= 2147483647 && delta >=(0 - 2147483648) && delta <= 2147483647",
-      "ensures": "result.ok =>(result.value >=(0 - 2147483648) && result.value <= 2147483647)",
+      "ensures": "(result.ok =>(result.value >=(0 - 2147483648) && result.value <= 2147483647)) &&((current + delta <= 2147483647 && current + delta >=(0 - 2147483648)) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ let next = current + delta; if next >=(0 - 2147483648) && next <= 2147483647 { Parsed { ok: true, value: next } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ let next = current + delta; if next >=(0 - 2147483648) && next <= 2147483647 { Parsed { ok: true, value: next } } else { Parsed { ok: false, value: 0 } } }",
@@ -71,7 +71,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(current >=(0 - 2147483648) && current <= 2147483647 && delta >=(0 - 2147483648) && delta <= 2147483647) -> (result.ok =>(result.value >=(0 - 2147483648) && result.value <= 2147483647))",
+        "theorem_goal": "(current >=(0 - 2147483648) && current <= 2147483647 && delta >=(0 - 2147483648) && delta <= 2147483647) -> ((result.ok =>(result.value >=(0 - 2147483648) && result.value <= 2147483647)) &&((current + delta <= 2147483647 && current + delta >=(0 - 2147483648)) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -89,16 +89,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "19111b99273853f8f988efcbcbac5a190dea850e6bdbc69ee501c0d389d0ad90",
+        "cache_key": "6aa5b5b69ab0c7399461fe31b7ef8524955acb165707a6db4d978ec6a2b63b50",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:07:47Z"
+        "process_end_time": "2026-11-30T04:55:47Z"
       }
     }
   ],
-  "certificate_hash": "bbe68b5f9b79c04fa3371c6e53c7fbc137f667696933017ed3e73693cc9f62c4",
+  "certificate_hash": "799d83ca9f7aad9200d24c1f33cf23f00370cd3b7988595ea94b3c173be6fd91",
   "all_verified": true
 }

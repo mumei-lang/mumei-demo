@@ -1,0 +1,10 @@
+{
+  "inputs": [
+    {"name": "zero_offset_zero_limit", "values": {"n": 3, "offset": 0, "limit": 0}},
+    {"name": "offset_zero_limit_one", "values": {"n": 3, "offset": 0, "limit": 1}},
+    {"name": "offset_at_end", "values": {"n": 3, "offset": 3, "limit": 1}},
+    {"name": "offset_past_end", "values": {"n": 3, "offset": 4, "limit": 1}},
+    {"name": "very_large_offset_and_limit", "values": {"n": 3, "offset": 9223372036854775807, "limit": 9223372036854775807}},
+    {"name": "negative_limit_rejected", "values": {"n": 3, "offset": 0, "limit": -1}}
+  ]
+}

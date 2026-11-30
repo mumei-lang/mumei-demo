@@ -5,7 +5,7 @@ struct Parsed {
 
 atom share_expiry(now: i64, ttl_seconds: i64) -> Parsed
     requires: true;
-    ensures: result.ok => result.value > now;
+    ensures: (result.ok => result.value > now) && (ttl_seconds > 0 => result.ok);
     body: {
         Parsed { ok: true, value: now + ttl_seconds }
     }

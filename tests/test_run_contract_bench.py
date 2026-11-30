@@ -1029,13 +1029,18 @@ def test_committed_cases_cover_every_target_defect():
     assert all(c["functions"]["buggy"] and c["functions"]["fixed"] for c in cases)
 
 
-def test_committed_results_have_no_pending_contract_rows():
+def test_committed_results_have_expected_pending_contract_rows():
     cases, errors = cb.load_cases()
     manifest, manifest_errors, keys = cb.load_pending_resample_manifest(cases)
     assert errors == []
     assert manifest_errors == []
-    assert manifest is None
-    assert keys == set()
+    assert manifest is not None
+    expected_cases = {"PY02-D08", "PY03-D05", "PY04-D10", "RS02-D05", "RS03-D04", "SOL03-D02"}
+    assert {entry["case"] for entry in manifest["entries"]} == expected_cases
+    assert len(manifest["entries"]) == 6
+    assert all(entry["arms"] == ["llm", "llm-contract", "mumei-llm"] for entry in manifest["entries"])
+    assert all(entry["runs"] == [1, 2, 3] for entry in manifest["entries"])
+    assert len(keys) == 54
 
 
 def test_markdown_lists_wrong_answers_per_case():

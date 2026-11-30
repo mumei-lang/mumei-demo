@@ -229,15 +229,30 @@ def build_constant_result_text(case: dict, values: dict, model_result: object,
     return_type = atom_return_type(header)
     validate_model_result(case, model_result)
     if return_type in {"i64", "bool", "Str"}:
-        body = mm_literal(model_result)
+        body = boundary_result_literal(case, model_result, return_type)
     else:
         fields = struct_field_types(prelude, return_type)
         body = f"{return_type} {{ " + ", ".join(
-            f"{name}: {mm_literal(model_result[name])}" for name, _ in fields) + " }"
+            f"{name}: {boundary_result_literal(case, model_result[name], field_type)}"
+            for name, field_type in fields) + " }"
     return synthetic_text(prelude, header, body)
 
 
-def validate_model_value(value: object, value_type: str, where: str) -> None:
+def native_language_has_unbounded_integers(case: dict) -> bool:
+    return case.get("language") == "python"
+
+
+def boundary_result_literal(case: dict, value: object, value_type: str) -> str:
+    if native_language_has_unbounded_integers(case) and value_type == "i64" and isinstance(value, int):
+        if value > I64[1]:
+            return f"{mm_literal(I64[1])} + {mm_literal(value - I64[1])}"
+        if value < I64[0]:
+            return f"{mm_literal(I64[0])} - {mm_literal(I64[0] - value)}"
+    return mm_literal(value)
+
+
+def validate_model_value(value: object, value_type: str, where: str,
+                         allow_out_of_range: bool = False) -> None:
     if value_type == "Str":
         if not isinstance(value, str):
             raise ValueError(f"{where} must be a string")
@@ -246,7 +261,8 @@ def validate_model_value(value: object, value_type: str, where: str) -> None:
         if not isinstance(value, bool):
             raise ValueError(f"{where} must be a boolean")
     elif value_type == "i64":
-        if isinstance(value, bool) or not isinstance(value, int) or not I64[0] <= value <= I64[1]:
+        if (isinstance(value, bool) or not isinstance(value, int)
+                or (not allow_out_of_range and not I64[0] <= value <= I64[1])):
             raise ValueError(f"{where} must be an i64")
     elif value_type == "[i64]":
         if not isinstance(value, list):
@@ -261,7 +277,8 @@ def validate_model_value(value: object, value_type: str, where: str) -> None:
 def validate_model_result(case: dict, value: object) -> None:
     return_type = atom_return_type(case["header"])
     if return_type in {"i64", "bool", "Str"}:
-        validate_model_value(value, return_type, "model_result")
+        validate_model_value(value, return_type, "model_result",
+                             allow_out_of_range=native_language_has_unbounded_integers(case))
         return
     fields = struct_field_types(case["prelude"], return_type)
     if not isinstance(value, dict):
@@ -270,19 +287,30 @@ def validate_model_result(case: dict, value: object) -> None:
     if set(value) != expected:
         raise ValueError(f"model_result fields for {return_type} must be exactly {sorted(expected)}")
     for name, field_type in fields:
-        validate_model_value(value[name], field_type, f"model_result.{name}")
+        validate_model_value(
+            value[name], field_type, f"model_result.{name}",
+            allow_out_of_range=native_language_has_unbounded_integers(case))
 
 
 def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> dict:
     values = request["values"]
     args = ", ".join(nr.sol_literal(value) for value in values.values())
-    test = (
-        "    function test_0() public {\n"
-        f"        (bool succeeded, uint256 bidOf, uint256 pending) = boundary_SOL02_D11({args});\n"
-        "        if (!succeeded) revert(\"BOUNDARY_UNREPRESENTABLE\");\n"
-        "        revert(string.concat(\"BOUNDARY_RESULT:\", boundaryDecimal(bidOf), \":\", boundaryDecimal(pending)));\n"
-        "    }\n"
-    )
+    if case["id"] == "SOL03-D02":
+        test = (
+            "    function test_0() public {\n"
+            f"        (bool succeeded, uint256 value) = boundary_SOL03_D02({args});\n"
+            "        revert(string.concat(\"BOUNDARY_RESULT:\", succeeded ? \"true\" : \"false\", "
+            "\":\", boundaryDecimal(value)));\n"
+            "    }\n"
+        )
+    else:
+        test = (
+            "    function test_0() public {\n"
+            f"        (bool succeeded, uint256 bidOf, uint256 pending) = boundary_SOL02_D11({args});\n"
+            "        if (!succeeded) revert(\"BOUNDARY_UNREPRESENTABLE\");\n"
+            "        revert(string.concat(\"BOUNDARY_RESULT:\", boundaryDecimal(bidOf), \":\", boundaryDecimal(pending)));\n"
+            "    }\n"
+        )
     results = nr.run_foundry_suite(
         case["specimen"], tree, DRIVER_DIR / "solidity" / f"{case['specimen']}.sol.in",
         "BoundaryChecks", [(0, case["id"], test)], timeout)
@@ -290,6 +318,16 @@ def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> d
     if result is None:
         raise RuntimeError(f"solidity/{case['specimen']}: boundary test failed")
     reason = result.get("reason") or ""
+    if case["id"] == "SOL03-D02":
+        match = re.fullmatch(r"BOUNDARY_RESULT:(true|false):(\d+)", reason)
+        if result.get("status") != "Failure" or not match:
+            raise RuntimeError("Solidity staking boundary driver did not return a recognized result")
+        succeeded, value = match.groups()
+        return {
+            "case": case["id"],
+            "model_result": {"ok": succeeded == "true", "value": int(value)},
+            "observed": f"earned -> {'accepted' if succeeded == 'true' else 'reverted'}, value {value}",
+        }
     if result.get("status") == "Failure" and reason == "BOUNDARY_UNREPRESENTABLE":
         return {"case": case["id"], "model_result": None,
                 "observed": "bid reverted or supported setup was unavailable"}

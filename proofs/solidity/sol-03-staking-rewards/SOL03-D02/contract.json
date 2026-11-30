@@ -2,7 +2,7 @@
   "id": "SOL03-D02",
   "file": "src/StakingRewards.sol",
   "function": "earned",
-  "requirement": "Earned rewards are never below the rewards already credited.",
+  "requirement": "Earned rewards are never below the rewards already credited. More precisely, earned rewards are computed whenever the reward-per-token is at least the amount already paid.",
   "notes": "`unchecked` uint256 wrap-around is modelled as the exact difference going below 0; the fixed version's checked subtraction reverts (ok == false).",
   "atom": "earned"
 }
