@@ -2,7 +2,7 @@
   "arm": "llm",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "25086e50e3857bea",
-  "recorded_at": "2026-11-30T01:20:20+00:00",
+  "recorded_at": "2026-11-30T04:07:07+00:00",
   "runs": [
     [
       {
@@ -790,37 +790,37 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "src=0, dst=0, house=0, dst_exists=true, distinct_open=true, amount=0",
-            "reason": "The source can cover an amount of zero, and with an existing distinct open destination the transfer completes successfully. This violates the requirement that every successful transfer have a positive amount."
+            "witness": "src=100, dst=0, house=0, dst_exists=true, distinct_open=true, amount=0",
+            "reason": "The function accepts amount 0 because can_cover(100, 0) is true, then completes the transfer and charges the fee. The contract requires this transfer to fail because the amount is not positive."
           },
           "usage": {
-            "prompt_tokens": 1257,
-            "completion_tokens": 355,
-            "cost_usd": 0.00033455,
-            "seconds": 5.37,
+            "prompt_tokens": 1436,
+            "completion_tokens": 332,
+            "cost_usd": 0.000345425,
+            "seconds": 4.13,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "The function raises before completing whenever `amount <= 0`. Therefore every successful transfer has `amount > 0`, regardless of the other inputs."
+            "verdict": "violated",
+            "witness": "src=100, dst=10, house=10, dst_exists=true, distinct_open=true, amount=50, with dst_id=HOUSE_ID",
+            "reason": "The contract has no condition excluding the house account as the destination. The transfer succeeds, but destination and house are the same account, so the code credits it by 75; the contract requires its returned balance to be both dst+50 and house+25 (both 60)."
           },
           "usage": {
-            "prompt_tokens": 1319,
-            "completion_tokens": 164,
-            "cost_usd": 0.0002468,
-            "seconds": 2.43,
+            "prompt_tokens": 1498,
+            "completion_tokens": 1902,
+            "cost_usd": 0.001138175,
+            "seconds": 18.34,
             "attempts": 1
           }
         }
@@ -831,37 +831,37 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "src=25, dst=10, house=0, dst_exists=true, distinct_open=true, amount=25",
-            "reason": "The funds check only requires src >= amount, but the transfer then deducts amount + 25 cents. This successful transfer leaves the sender with -25 cents."
+            "witness": "src=100, dst=10, house=0, dst_exists=true, distinct_open=true, amount=100",
+            "reason": "The function checks only whether the sender covers the amount, not the amount plus the 25-cent fee, so this transfer succeeds and leaves the sender with -25. This also violates the contract’s requirement that success occurs only when src >= amount + 25."
           },
           "usage": {
-            "prompt_tokens": 1264,
-            "completion_tokens": 220,
-            "cost_usd": 0.000267925,
-            "seconds": 3.88,
-            "attempts": 5
+            "prompt_tokens": 1443,
+            "completion_tokens": 334,
+            "cost_usd": 0.0003473,
+            "seconds": 3.01,
+            "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "A successful transfer passes the funds check, which requires the sender's balance to be at least amount + 25. The code then subtracts exactly that amount, so the returned sender balance cannot be negative."
+            "verdict": "violated",
+            "witness": "Let the sender be a regular account with balance 100, the destination be the house account with balance 0, and amount be 10; set dst_exists=true and distinct_open=true.",
+            "reason": "The assumptions do not exclude the house account as the destination. The transfer succeeds, but the code credits both the amount and the fee to that single account, leaving it at 35; the contract requires the destination balance to be 10 and the house balance to be 25."
           },
           "usage": {
-            "prompt_tokens": 1326,
-            "completion_tokens": 442,
-            "cost_usd": 0.000386675,
-            "seconds": 4.72,
+            "prompt_tokens": 1505,
+            "completion_tokens": 1348,
+            "cost_usd": 0.00086205,
+            "seconds": 10.43,
             "attempts": 1
           }
         }
@@ -954,37 +954,37 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "src=100, dst_exists=false, distinct_open=true, amount=50, house=0",
-            "reason": "The transfer debits the source by 75 cents and credits the house 25 cents before checking whether the destination exists. The missing destination then raises, so the failed transfer changes balances."
+            "witness": "src=100, dst=0, house=0, dst_exists=false, distinct_open=true, amount=10; use distinct sender and house accounts and a missing destination.",
+            "reason": "The function debits the sender and credits the house before checking whether the destination exists, then raises KeyError. Thus this failed transfer changes balances, contrary to the contract."
           },
           "usage": {
-            "prompt_tokens": 1269,
-            "completion_tokens": 557,
-            "cost_usd": 0.00043705,
-            "seconds": 6.11,
+            "prompt_tokens": 1448,
+            "completion_tokens": 555,
+            "cost_usd": 0.000458425,
+            "seconds": 4.62,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "Every ordinary failure path—invalid amount, missing account, closed or identical accounts, insufficient funds, or journal persistence failure—occurs before any balance is changed. Balance updates happen only after those checks and persistence succeed."
+            "verdict": "violated",
+            "witness": "src=1000; dst=100; house=100, with dst referring to HOUSE_ID; dst_exists=true; distinct_open=true; amount=100",
+            "reason": "The destination is open and distinct from the sender, so the transfer succeeds. But the destination and house are the same account: the implementation leaves its balance at 225, while the contract requires the destination balance to be 200 and the house balance to be 125."
           },
           "usage": {
-            "prompt_tokens": 1331,
-            "completion_tokens": 580,
-            "cost_usd": 0.0004563,
-            "seconds": 6.47,
+            "prompt_tokens": 1510,
+            "completion_tokens": 1259,
+            "cost_usd": 0.000818175,
+            "seconds": 10.59,
             "attempts": 1
           }
         }
@@ -1118,21 +1118,21 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "balance=0, queued=0, limit=0, spent=0, amount=0 (with existing source and destination accounts)",
-            "reason": "The balance check passes, and the daily-limit check is skipped because the amount is not positive. The function queues the zero-amount transfer and returns Ok, violating the postcondition that every successful result has amount > 0."
+            "witness": "balance=0, queued=0, limit=0, spent=0, amount=0 (with an existing destination)",
+            "reason": "The code only checks the daily allowance when amount_cents > 0, but queues the transfer unconditionally afterward. Thus a zero-amount transfer succeeds, violating the requirement that a transfer is queued only for a positive amount."
           },
           "usage": {
-            "prompt_tokens": 1634,
-            "completion_tokens": 263,
-            "cost_usd": 0.000335675,
-            "seconds": 3.83,
+            "prompt_tokens": 1766,
+            "completion_tokens": 451,
+            "cost_usd": 0.000446175,
+            "seconds": 3.84,
             "attempts": 1
           }
         },
@@ -1142,13 +1142,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function immediately returns an error when `amount_cents <= 0`. Thus every successful result has a positive amount, regardless of the other checks."
+            "reason": "For positive amounts, the function rejects when balance minus queued amounts is insufficient or the amount exceeds the saturating remaining allowance. That allowance is zero when spent exceeds the limit, and otherwise equals limit minus spent; on success, the amount is added to spent, while every rejection leaves it unchanged."
           },
           "usage": {
-            "prompt_tokens": 2085,
-            "completion_tokens": 201,
-            "cost_usd": 0.00036105,
-            "seconds": 3.44,
+            "prompt_tokens": 2217,
+            "completion_tokens": 580,
+            "cost_usd": 0.00056705,
+            "seconds": 4.86,
             "attempts": 1
           }
         }
@@ -1241,21 +1241,21 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "balance=6, queued=0, limit=10, spent=5, amount=6",
-            "reason": "The amount exceeds the remaining allowance (5), so the function rejects the transfer but sets the spent counter to 0. The result is rejected with spent=0, not the original spent=5."
+            "witness": "balance=100, queued=0, limit=10, spent=10, amount=1",
+            "reason": "The transfer is rejected because it exceeds the remaining daily allowance, but the function resets spent_today_cents to 0 before returning the error. The contract requires a rejected transfer to leave spent unchanged at 10."
           },
           "usage": {
-            "prompt_tokens": 1637,
-            "completion_tokens": 378,
-            "cost_usd": 0.00039355,
-            "seconds": 5.22,
+            "prompt_tokens": 1769,
+            "completion_tokens": 251,
+            "cost_usd": 0.00034655,
+            "seconds": 4.41,
             "attempts": 1
           }
         },
@@ -1265,14 +1265,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Every error return in `request_transfer` occurs before `spent_today_cents` is incremented. The counter is incremented only on the successful path, and the allowance check ensures that addition does not overflow."
+            "reason": "Every rejection occurs before `spent_today_cents` is updated. The function queues only positive amounts covered by the balance after queued transfers and by the remaining daily allowance; for an accepted transfer, the assumptions and limit check ensure adding the amount cannot overflow the modeled spent total."
           },
           "usage": {
-            "prompt_tokens": 2088,
-            "completion_tokens": 281,
-            "cost_usd": 0.000401425,
-            "seconds": 4.46,
-            "attempts": 5
+            "prompt_tokens": 2220,
+            "completion_tokens": 951,
+            "cost_usd": 0.000752925,
+            "seconds": 7.57,
+            "attempts": 1
           }
         }
       },
@@ -3703,38 +3703,38 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "src=0, dst=1, house=0, dst_exists=true, distinct_open=true, amount=0",
-            "reason": "The funds check accepts amount 0 when src is nonnegative, and with an existing, distinct open destination the function returns successfully. Thus result.ok is true while amount is not positive."
+            "witness": "src=25, dst=0, house=0, dst_exists=true, distinct_open=true, amount=0",
+            "reason": "The function accepts amount=0 because the balance check passes, then debits the sender the 25-cent fee and returns successfully. A transfer must succeed only for a positive amount."
           },
           "usage": {
-            "prompt_tokens": 1257,
-            "completion_tokens": 328,
-            "cost_usd": 0.00017684,
-            "seconds": 4.67,
+            "prompt_tokens": 1436,
+            "completion_tokens": 468,
+            "cost_usd": 0.00024863,
+            "seconds": 4.01,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "The function raises ValueError whenever amount <= 0. Therefore, any successful transfer necessarily has amount > 0, as required."
+            "verdict": "violated",
+            "witness": "src balance=100, dst_id=HOUSE_ID with dst/house balance=0, dst_exists=true, distinct_open=true, amount=10. The destination and source are distinct and open.",
+            "reason": "The contract permits the destination to be the house account. The transfer then credits that same balance first by the 25-cent fee and again by the 10-cent amount, leaving it at 35 rather than the contract’s separate expected dst=10 and house=25."
           },
           "usage": {
-            "prompt_tokens": 1319,
-            "completion_tokens": 122,
-            "cost_usd": 7.446e-05,
-            "seconds": 2.54,
-            "attempts": 4
+            "prompt_tokens": 1498,
+            "completion_tokens": 2463,
+            "cost_usd": 0.00124675,
+            "seconds": 19.27,
+            "attempts": 1
           }
         }
       },
@@ -3744,37 +3744,37 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "src=100, amount=100, dst_exists=true, distinct_open=true",
-            "reason": "The transfer passes the funds check because 100 >= 100, then subtracts the 100-cent amount and 25-cent fee. It succeeds with a sender balance of -25, violating the postcondition."
+            "witness": "src=25, dst=100, house=0, dst_exists=true, distinct_open=true, amount=1",
+            "reason": "The code checks whether the sender covers only the amount, then subtracts the amount plus the fee. This transfer succeeds and leaves the sender at -1, despite the sender not covering amount + 25."
           },
           "usage": {
-            "prompt_tokens": 1264,
-            "completion_tokens": 267,
-            "cost_usd": 0.00014641,
-            "seconds": 3.34,
-            "attempts": 5
+            "prompt_tokens": 1443,
+            "completion_tokens": 276,
+            "cost_usd": 0.0001527,
+            "seconds": 2.62,
+            "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "A transfer succeeds only if `can_cover(src.balance_cents, amount + 25)` is true. Thus the sender has at least the amount plus fee before the debit, and subtracting both leaves a nonnegative balance."
+            "verdict": "violated",
+            "witness": "src=100, dst=10, house=10, dst_exists=true, distinct_open=true, amount=20; let dst be the house account and src a different open account.",
+            "reason": "The transfer succeeds, but the house account is also the destination, so the code credits it by both the 25-cent fee and the 20-cent amount, leaving it at 35. The contract requires the destination balance to be 30 and the house balance to be 35, which cannot both hold for that same account."
           },
           "usage": {
-            "prompt_tokens": 1326,
-            "completion_tokens": 312,
-            "cost_usd": 0.00016953,
-            "seconds": 3.89,
+            "prompt_tokens": 1505,
+            "completion_tokens": 1266,
+            "cost_usd": 0.00064832,
+            "seconds": 9.9,
             "attempts": 1
           }
         }
@@ -3867,37 +3867,37 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "src=100, dst=0, house=0, dst_exists=false, distinct_open=true, amount=1",
-            "reason": "The transfer debits the source and credits the house before checking whether the destination exists. It then raises KeyError, so the failed transfer leaves balances changed."
+            "witness": "src=10, dst=0, house=0, dst_exists=true, distinct_open=true, amount=1",
+            "reason": "The transfer checks coverage against the amount alone, not the amount plus the 25-cent fee. It succeeds in this state and debits the sender to -16, although the contract requires failure because src < amount + 25."
           },
           "usage": {
-            "prompt_tokens": 1269,
-            "completion_tokens": 385,
-            "cost_usd": 0.00020546,
-            "seconds": 4.61,
+            "prompt_tokens": 1448,
+            "completion_tokens": 423,
+            "cost_usd": 0.00022625,
+            "seconds": 3.89,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "Every ordinary failure path—invalid amount, missing account, closed or identical accounts, insufficient funds, or journal persistence failure—occurs before any balance is changed. Balance updates happen only after those failure points."
+            "verdict": "violated",
+            "witness": "Let the sender be the house account with balance 100, the destination be a distinct open account, and amount be 50. The transfer succeeds, but the house balance becomes 50 (debited 75, then credited the 25-cent fee), not the contract’s required house balance of 125.",
+            "reason": "The contract permits the sender to be the house account: `distinct_open` only rules out the sender being the destination. Because the sender and house are the same account in this state, the fee credit does not produce the required independent increase to the house balance."
           },
           "usage": {
-            "prompt_tokens": 1331,
-            "completion_tokens": 706,
-            "cost_usd": 0.00036658,
-            "seconds": 7.47,
+            "prompt_tokens": 1510,
+            "completion_tokens": 1688,
+            "cost_usd": 0.00085937,
+            "seconds": 13.18,
             "attempts": 1
           }
         }
@@ -4031,7 +4031,7 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
@@ -4039,13 +4039,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "balance=0, queued=0, limit=0, spent=0, amount=0 (with source and destination accounts present)",
-            "reason": "The balance check allows an amount of 0 when the balance is 0. The function then skips the allowance check, queues the transfer, and returns Ok, although the amount is not positive."
+            "reason": "The function skips its allowance check for amount=0, then queues the transfer and returns Ok. This violates the requirement that a transfer is queued only for a positive amount."
           },
           "usage": {
-            "prompt_tokens": 1634,
-            "completion_tokens": 308,
-            "cost_usd": 0.00017061,
-            "seconds": 3.6,
+            "prompt_tokens": 1766,
+            "completion_tokens": 479,
+            "cost_usd": 0.00025743,
+            "seconds": 5.63,
             "attempts": 1
           }
         },
@@ -4055,13 +4055,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function returns an error whenever `amount_cents <= 0`, before it can queue a transfer. Therefore, every successful request has a positive amount."
+            "reason": "The function rejects nonpositive amounts and checks that balance minus already queued transfers covers the amount. Its saturating allowance check accepts a positive amount exactly when spent is at most the limit and the amount fits the remainder; only then does it increase spent, so rejected requests leave it unchanged."
           },
           "usage": {
-            "prompt_tokens": 2085,
-            "completion_tokens": 115,
-            "cost_usd": 7.862e-05,
-            "seconds": 2.47,
+            "prompt_tokens": 2217,
+            "completion_tokens": 573,
+            "cost_usd": 0.00030894,
+            "seconds": 6.36,
             "attempts": 1
           }
         }
@@ -4154,22 +4154,22 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "balance=100, queued=0, limit=10, spent=3, amount=8",
-            "reason": "The amount exceeds the remaining allowance (7), so `request_transfer` rejects it after setting `spent_today_cents` to 0. The transfer is rejected, but spent changes from 3."
+            "witness": "balance=100, queued=0, limit=10, spent=8, amount=3",
+            "reason": "The transfer is rejected because it exceeds the remaining allowance of 2, but the function resets spent_today_cents to 0. The requirement says a rejected transfer must leave spent unchanged at 8."
           },
           "usage": {
-            "prompt_tokens": 1637,
-            "completion_tokens": 312,
-            "cost_usd": 0.00017264,
-            "seconds": 4.31,
-            "attempts": 6
+            "prompt_tokens": 1769,
+            "completion_tokens": 348,
+            "cost_usd": 0.00019196,
+            "seconds": 5.08,
+            "attempts": 1
           }
         },
         "fixed": {
@@ -4178,13 +4178,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Every error return occurs before `spent_today_cents` is modified. If the function reaches the increment, the allowance check ensures adding the positive amount is within the daily limit, so no rejected transfer changes the amount spent today."
+            "reason": "For a positive amount, the function queues only when the balance after already queued transfers covers it and the remaining daily allowance covers it; with nonnegative limit and spent, that allowance check is equivalent to the contract’s daily-limit conditions. It updates spent only after all rejection checks pass, so rejected transfers leave it unchanged, while queued transfers add the amount."
           },
           "usage": {
-            "prompt_tokens": 2088,
-            "completion_tokens": 390,
-            "cost_usd": 0.00021615,
-            "seconds": 4.72,
+            "prompt_tokens": 2220,
+            "completion_tokens": 539,
+            "cost_usd": 0.00029197,
+            "seconds": 4.44,
             "attempts": 1
           }
         }
@@ -6616,37 +6616,37 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "src=25, dst=10, house=0, dst_exists=true, distinct_open=true, amount=0",
-            "reason": "The source can cover an amount of zero, and the function completes successfully when the destination exists. It returns success even though the amount is not positive."
+            "witness": "src=100, dst=50, house=0, dst_exists=true, distinct_open=true, amount=0",
+            "reason": "The function accepts amount=0 because it only checks whether the sender can cover the amount, then debits the 25-cent fee and returns success. The contract requires every successful transfer to have a positive amount."
           },
           "usage": {
-            "prompt_tokens": 1257,
-            "completion_tokens": 327,
-            "cost_usd": 0.00017634,
-            "seconds": 3.64,
+            "prompt_tokens": 1436,
+            "completion_tokens": 331,
+            "cost_usd": 0.00018013,
+            "seconds": 2.93,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "The function raises before transferring whenever amount is nonpositive. Thus every successful transfer has amount > 0; other failures are permitted to have ok == false."
+            "verdict": "violated",
+            "witness": "Initial state: account 1 has balance 100; the open house account (ID 0) has balance 10. Call transfer(src_id=1, dst_id=0, amount=10).",
+            "reason": "The transfer succeeds, but the destination is the house account, so the implementation credits that same balance with both the amount and the fee, leaving it at 45. The contract models destination and house balances separately and requires them to be 20 and 35, respectively."
           },
           "usage": {
-            "prompt_tokens": 1319,
-            "completion_tokens": 221,
-            "cost_usd": 0.00012396,
-            "seconds": 2.96,
+            "prompt_tokens": 1498,
+            "completion_tokens": 1077,
+            "cost_usd": 0.00055375,
+            "seconds": 9.01,
             "attempts": 1
           }
         }
@@ -6657,37 +6657,37 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "src=100, amount=100, dst_exists=true, distinct_open=true (with any house balance)",
-            "reason": "The funds check accepts the transfer because src >= amount, but the debit also subtracts the 25-cent fee. The transfer succeeds and leaves the sender with -25 cents."
+            "witness": "src=1, dst=10, house=0, dst_exists=true, distinct_open=true, amount=1",
+            "reason": "The amount-only funds check passes, so the transfer succeeds, but it debits 1 + 25 cents and leaves the sender at -25. This violates the required nonnegative sender balance and the condition that success requires coverage of the amount plus the fee."
           },
           "usage": {
-            "prompt_tokens": 1264,
-            "completion_tokens": 336,
-            "cost_usd": 0.00018091,
-            "seconds": 3.62,
+            "prompt_tokens": 1443,
+            "completion_tokens": 354,
+            "cost_usd": 0.0001917,
+            "seconds": 3.43,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "For a successful transfer, the amount is positive and the code checks that the sender can cover amount plus the 25-cent fee before debiting. That check ensures the sender's resulting balance is nonnegative."
+            "verdict": "violated",
+            "witness": "Let src be a non-house account with balance 100, and let dst be the house account with balance 0; set dst_exists=true, distinct_open=true, and amount=50. The transfer succeeds, but the destination and house are the same account.",
+            "reason": "The code credits the house by 25 and then credits the destination by 50, leaving the house balance at 75. The contract requires result.house=25 and result.dst=50, which the aliased account cannot satisfy."
           },
           "usage": {
-            "prompt_tokens": 1326,
-            "completion_tokens": 434,
-            "cost_usd": 0.00023053,
-            "seconds": 5.67,
+            "prompt_tokens": 1505,
+            "completion_tokens": 1494,
+            "cost_usd": 0.00076232,
+            "seconds": 12.28,
             "attempts": 1
           }
         }
@@ -6780,21 +6780,21 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "src=0, dst=0, house=0, dst_exists=false, distinct_open=true, amount=0",
-            "reason": "The source can cover amount 0, so the function subtracts the 25-cent fee from src and adds it to house before checking whether dst exists. It then raises KeyError, leaving balances changed (src=-25, house=25)."
+            "witness": "src=100, dst=0, house=0, dst_exists=true, distinct_open=true, amount=100",
+            "reason": "The function checks only whether the sender covers the amount, not the amount plus the 25-cent fee, so this transfer succeeds despite insufficient funds for the fee. It debits the sender to -25 instead of failing."
           },
           "usage": {
-            "prompt_tokens": 1269,
-            "completion_tokens": 458,
-            "cost_usd": 0.00024196,
-            "seconds": 4.78,
+            "prompt_tokens": 1448,
+            "completion_tokens": 415,
+            "cost_usd": 0.00022225,
+            "seconds": 4.23,
             "attempts": 1
           }
         },
@@ -6804,13 +6804,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Every failure path occurs before any balance is changed: invalid amounts, missing or closed accounts, same-account transfers, insufficient funds, and journal errors all leave balances untouched. The balance updates happen only after those checks and journal persistence succeed."
+            "reason": "The function raises before changing balances when the amount is nonpositive, an account is missing or closed, the accounts are the same, or the sender cannot cover the amount plus the 25-cent fee. Otherwise it debits the sender by amount plus fee, credits the destination by the amount, and credits the house by the fee."
           },
           "usage": {
-            "prompt_tokens": 1331,
-            "completion_tokens": 715,
-            "cost_usd": 0.00037108,
-            "seconds": 7.4,
+            "prompt_tokens": 1510,
+            "completion_tokens": 2836,
+            "cost_usd": 0.00143337,
+            "seconds": 20.91,
             "attempts": 1
           }
         }
@@ -6944,21 +6944,21 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "balance=0, queued=0, limit=0, spent=0, amount=0 (with existing source and destination accounts)",
-            "reason": "The balance check passes for amount 0, and the daily allowance check is skipped because it only runs when amount_cents > 0. The transfer is queued and returns Ok, violating the requirement that a successful request have a positive amount."
+            "witness": "balance=0, queued=0, limit=0, spent=0, amount=0",
+            "reason": "The implementation accepts amount=0: the balance check passes, the positive-amount block is skipped, and the transfer is queued. This violates the requirement that a transfer is queued only for a positive amount."
           },
           "usage": {
-            "prompt_tokens": 1634,
-            "completion_tokens": 259,
-            "cost_usd": 0.00014611,
-            "seconds": 3.2,
+            "prompt_tokens": 1766,
+            "completion_tokens": 308,
+            "cost_usd": 0.00017193,
+            "seconds": 3.02,
             "attempts": 1
           }
         },
@@ -6968,14 +6968,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function immediately returns an error when `amount_cents <= 0`. Therefore any successful result must have a positive amount, regardless of the other assumed inputs."
+            "reason": "The function queues only positive amounts that fit the balance after already queued transfers and the remaining daily allowance. It increments the spent total only after all checks pass; rejected transfers leave it unchanged, and the saturating allowance rejects overspent accounts."
           },
           "usage": {
-            "prompt_tokens": 2085,
-            "completion_tokens": 148,
-            "cost_usd": 9.512e-05,
-            "seconds": 3.13,
-            "attempts": 4
+            "prompt_tokens": 2217,
+            "completion_tokens": 616,
+            "cost_usd": 0.00033044,
+            "seconds": 5.03,
+            "attempts": 1
           }
         }
       },
@@ -7067,21 +7067,21 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "balance=6, queued=0, limit=10, spent=5, amount=6",
-            "reason": "The daily allowance is 5, so the transfer is rejected, but the rejection branch sets spent_today_cents to 0. Thus the returned state has spent different from the initial 5."
+            "witness": "balance=100, queued=0, limit=10, spent=10, amount=1",
+            "reason": "The transfer is rejected because the remaining allowance is zero, but the error path resets spent_today to 0. The contract requires a rejected transfer to leave it at 10."
           },
           "usage": {
-            "prompt_tokens": 1637,
-            "completion_tokens": 375,
-            "cost_usd": 0.00020414,
-            "seconds": 4.34,
+            "prompt_tokens": 1769,
+            "completion_tokens": 322,
+            "cost_usd": 0.00017896,
+            "seconds": 3.0,
             "attempts": 1
           }
         },
@@ -7091,13 +7091,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Every explicit error return occurs before `spent_today_cents` is incremented. The increment and queueing happen only after all rejection checks pass, so an `Err` leaves the spent amount unchanged."
+            "reason": "The function queues only positive amounts that fit after subtracting already queued transfers from the balance and fit within the remaining daily allowance. The saturating allowance also rejects any positive transfer when spent exceeds the limit, and rejected paths leave the spent counter unchanged."
           },
           "usage": {
-            "prompt_tokens": 2088,
-            "completion_tokens": 496,
-            "cost_usd": 0.00026915,
-            "seconds": 6.41,
+            "prompt_tokens": 2220,
+            "completion_tokens": 619,
+            "cost_usd": 0.00033197,
+            "seconds": 5.97,
             "attempts": 1
           }
         }

@@ -2,7 +2,7 @@
   "arm": "mumei-llm",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "25086e50e3857bea",
-  "recorded_at": "2026-11-30T03:30:32+00:00",
+  "recorded_at": "2026-11-30T04:08:46+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -2585,17 +2585,9 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
-          "body": "if src < amount { Transfer { ok: false, src: src, dst: dst, house: house } } else { let src_after = src - amount - 25; let house_after = house + 25; if dst_exists { Transfer { ok: true, src: src_after, dst: dst + amount, house: house_after } } else { Transfer { ok: false, src: src_after, dst: dst, house: house_after } } }",
-          "usage": {
-            "prompt_tokens": 1306,
-            "completion_tokens": 1528,
-            "cost_usd": 0.000927175,
-            "seconds": 13.15,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -2605,39 +2597,33 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.077,
-          "budget_seconds": 120
+          "seconds": 0.082,
+          "budget_seconds": 120,
+          "body": "if src < amount {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n} else {\n    let src_after = src - amount - 25;\n    let house_after = house + 25;\n    if dst_exists == false {\n        Transfer { ok: false, src: src_after, dst: dst, house: house_after }\n    } else {\n        Transfer { ok: true, src: src_after, dst: dst + amount, house: house_after }\n    }\n}",
+          "usage": {
+            "prompt_tokens": 1485,
+            "completion_tokens": 1009,
+            "cost_usd": 0.00069005,
+            "seconds": 7.37,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if dst_exists == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if distinct_open == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if src < amount + 25 { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } } } }",
-          "usage": {
-            "prompt_tokens": 1368,
-            "completion_tokens": 568,
-            "cost_usd": 0.000454925,
-            "seconds": 7.17,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.074,
+          "seconds": 0.073,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "585c1996118e46e660b4b7520be0d6383030c5a66b81839a1947da36a5d6ae19",
-            "port_sha256": "50e351e1419de6cd2a9068c87dbe82519d79f507e3c92c310377235591ecfd6c",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
             "variant": "fixed",
             "decision": "accepted",
             "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              },
               {
                 "kind": "success_flag_rewrite",
                 "message": "success flag can mask a postcondition clause"
@@ -2649,118 +2635,6 @@
                 "message": "success flag can mask a postcondition clause"
               }
             ],
-            "semantic_replay": {
-              "outcome": "still_holds",
-              "input_hash": "bde3f5778702cc6216e6efac2e29b21509235c2888813f682ce245c8bf2548ea",
-              "inputs": [
-                {
-                  "name": "counterexample",
-                  "source": "mumei counterexample on buggy.mm",
-                  "values": {
-                    "src": 0,
-                    "dst": 0,
-                    "house": 0,
-                    "dst_exists": true,
-                    "distinct_open": false,
-                    "amount": 0
-                  },
-                  "reference": "holds",
-                  "candidate": "holds"
-                }
-              ],
-              "unresolved": {
-                "unsupported": 0,
-                "inconclusive": 0,
-                "environment_failure": 0,
-                "budget_exhausted": 0
-              },
-              "verification": {
-                "seconds": 0.1,
-                "timed_calls": 2,
-                "expected_calls": 2,
-                "budget_seconds": 240.0,
-                "budgeted_calls": 2
-              }
-            },
-            "output_equivalence": {
-              "outcome": "matched",
-              "method": "solver_output_compare",
-              "status": "success",
-              "diagnostics": [],
-              "verification": {
-                "expected_calls": 1,
-                "timed_calls": 1,
-                "seconds": 0.087,
-                "budgeted_calls": 1,
-                "budget_seconds": 120
-              },
-              "seconds": 0.087,
-              "budget_seconds": 120
-            },
-            "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
-          }
-        }
-      },
-      {
-        "id": "PY03-D02",
-        "language": "python",
-        "specimen": "py-03-ledger-api",
-        "category": "invariant-violation",
-        "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
-        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
-        "buggy": {
-          "body": "if src < amount { Transfer { ok: false, src: src, dst: dst, house: house } } else { let debited = src - amount - 25; let credited_house = house + 25; if dst_exists { Transfer { ok: true, src: debited, dst: dst + amount, house: credited_house } } else { Transfer { ok: false, src: debited, dst: dst, house: credited_house } } }",
-          "usage": {
-            "prompt_tokens": 1313,
-            "completion_tokens": 1418,
-            "cost_usd": 0.00087305,
-            "seconds": 13.22,
-            "attempts": 1
-          },
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "transfer",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.074,
-          "budget_seconds": 120
-        },
-        "fixed": {
-          "body": "if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if !dst_exists || !distinct_open { Transfer { ok: false, src: src, dst: dst, house: house } } else { if src < amount + 25 { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } } }",
-          "usage": {
-            "prompt_tokens": 1375,
-            "completion_tokens": 646,
-            "cost_usd": 0.0004948,
-            "seconds": 6.46,
-            "attempts": 1
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.073,
-          "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "72beffb27a1aa875f469f49d4d1def722b821f7d960392278199b7bacacedc02",
-            "port_sha256": "554b375f4f4776401d608448e7b2fdab5e7815092de37ce3d09f3ead72f5b80a",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
-          "fidelity_gate": {
-            "schema": "mumei-demo.port-fidelity-gate/v18",
-            "detector_version": 19,
-            "variant": "fixed",
-            "decision": "accepted",
-            "lint_findings": [],
-            "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
               "input_hash": "bde3f5778702cc6216e6efac2e29b21509235c2888813f682ce245c8bf2548ea",
@@ -2802,14 +2676,158 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.093,
+                "seconds": 0.072,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.093,
+              "seconds": 0.072,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
+          "usage": {
+            "prompt_tokens": 1547,
+            "completion_tokens": 377,
+            "cost_usd": 0.0003818,
+            "seconds": 5.43,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
+            "sha256": "8173fd0060b2ff71cf26f168a26c2a3852009dd7b244cc57168cc943fd32d6a3",
+            "port_sha256": "dfd4b810bd17043595ccbb4f9e5f9d803979b023d51eb4d012619b793c82b7eb",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
+          }
+        }
+      },
+      {
+        "id": "PY03-D02",
+        "language": "python",
+        "specimen": "py-03-ledger-api",
+        "category": "invariant-violation",
+        "function": "transfer",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
+        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.076,
+          "budget_seconds": 120,
+          "body": "if src >= amount {\n    let debited = src - amount - 25;\n    let fee_house = house + 25;\n    if dst_exists {\n        Transfer { ok: true, src: debited, dst: dst + amount, house: fee_house }\n    } else {\n        Transfer { ok: false, src: debited, dst: dst, house: fee_house }\n    }\n} else {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n}",
+          "usage": {
+            "prompt_tokens": 1492,
+            "completion_tokens": 1323,
+            "cost_usd": 0.000847925,
+            "seconds": 10.44,
+            "attempts": 1
+          }
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.283,
+          "budget_seconds": 120,
+          "fidelity_gate": {
+            "schema": "mumei-demo.port-fidelity-gate/v18",
+            "detector_version": 19,
+            "variant": "fixed",
+            "decision": "accepted",
+            "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              },
+              {
+                "kind": "success_flag_rewrite",
+                "message": "success flag can mask a postcondition clause"
+              }
+            ],
+            "blocking_lint_findings": [
+              {
+                "kind": "success_flag_rewrite",
+                "message": "success flag can mask a postcondition clause"
+              }
+            ],
+            "semantic_replay": {
+              "outcome": "still_holds",
+              "input_hash": "bde3f5778702cc6216e6efac2e29b21509235c2888813f682ce245c8bf2548ea",
+              "inputs": [
+                {
+                  "name": "counterexample",
+                  "source": "mumei counterexample on buggy.mm",
+                  "values": {
+                    "src": 0,
+                    "dst": 0,
+                    "house": 0,
+                    "dst_exists": true,
+                    "distinct_open": false,
+                    "amount": 0
+                  },
+                  "reference": "holds",
+                  "candidate": "holds"
+                }
+              ],
+              "unresolved": {
+                "unsupported": 0,
+                "inconclusive": 0,
+                "environment_failure": 0,
+                "budget_exhausted": 0
+              },
+              "verification": {
+                "seconds": 0.6,
+                "timed_calls": 2,
+                "expected_calls": 2,
+                "budget_seconds": 240.0,
+                "budgeted_calls": 2
+              }
+            },
+            "output_equivalence": {
+              "outcome": "matched",
+              "method": "solver_output_compare",
+              "status": "success",
+              "diagnostics": [],
+              "verification": {
+                "expected_calls": 1,
+                "timed_calls": 1,
+                "seconds": 0.229,
+                "budgeted_calls": 1,
+                "budget_seconds": 120
+              },
+              "seconds": 0.229,
+              "budget_seconds": 120
+            },
+            "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
+          "usage": {
+            "prompt_tokens": 1554,
+            "completion_tokens": 448,
+            "cost_usd": 0.000418175,
+            "seconds": 3.86,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
+            "sha256": "e7cf568d3a263031ab68f264364551157e89d4f2ee33775c623c9cb76e5b2fcc",
+            "port_sha256": "f2057bad93d026522a6498da3f3c51e12e3db6d94fe604a78f6b4de4e24bb453",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -3100,17 +3118,9 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
-          "body": "if src < amount {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n} else {\n    let src_after = src - amount - 25;\n    let house_after = house + 25;\n    if dst_exists == false {\n        Transfer { ok: false, src: src_after, dst: dst, house: house_after }\n    } else {\n        Transfer { ok: true, src: src_after, dst: dst + amount, house: house_after }\n    }\n}",
-          "usage": {
-            "prompt_tokens": 1318,
-            "completion_tokens": 724,
-            "cost_usd": 0.000526675,
-            "seconds": 7.52,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -3120,39 +3130,34 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.08,
-          "budget_seconds": 120
+          "seconds": 0.079,
+          "budget_seconds": 120,
+          "body": "if src < amount { Transfer { ok: false, src: src, dst: dst, house: house } } else { let debited = src - amount - 25; let house_after = house + 25; if dst_exists { let credited = dst + amount; Transfer { ok: true, src: debited, dst: credited, house: house_after } } else { Transfer { ok: false, src: debited, dst: dst, house: house_after } } }",
+          "usage": {
+            "prompt_tokens": 1497,
+            "completion_tokens": 1136,
+            "cost_usd": 0.00075505,
+            "seconds": 9.69,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if dst_exists == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if distinct_open == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if src < amount + 25 { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - (amount + 25), dst: dst + amount, house: house + 25 } } } } }",
-          "usage": {
-            "prompt_tokens": 1380,
-            "completion_tokens": 984,
-            "cost_usd": 0.000664425,
-            "seconds": 9.49,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.075,
+          "seconds": 0.28,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "8c3a2409f9f6fc39d6c9fed65eec3757bae3c8bd5b5111a8eb1e84537839fe2c",
-            "port_sha256": "399dfd81d0fd8e50163833547579dd9a4ae8d3cac717e08f34635cab0e6e3d78",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
             "variant": "fixed",
             "decision": "accepted",
-            "lint_findings": [],
+            "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              }
+            ],
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
@@ -3180,7 +3185,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.1,
+                "seconds": 0.3,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -3195,14 +3200,32 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.086,
+                "seconds": 0.096,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.086,
+              "seconds": 0.096,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
+          "usage": {
+            "prompt_tokens": 1559,
+            "completion_tokens": 598,
+            "cost_usd": 0.0004938,
+            "seconds": 6.36,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
+            "sha256": "05ca6c4ff72a24059eee70a3e8229f6ccf0df0c19a32bbc48bdfa0a064b2d075",
+            "port_sha256": "8f9e7d27bdd5d966baef0e5e47820f459ad79a9a606e474e3421ca369724bc38",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -3613,17 +3636,9 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
-          "body": "if balance < amount { Queued { ok: false, spent: spent } } else { if amount > 0 { if spent <= limit && amount > limit - spent { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: spent + amount } } } else { Queued { ok: true, spent: spent } } }",
-          "usage": {
-            "prompt_tokens": 1671,
-            "completion_tokens": 1409,
-            "cost_usd": 0.0009133,
-            "seconds": 15.16,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -3633,40 +3648,40 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.077,
-          "budget_seconds": 120
+          "seconds": 0.076,
+          "budget_seconds": 120,
+          "body": "if balance < amount { Queued { ok: false, spent: spent } } else { if amount > 0 { if spent <= limit && amount > limit - spent { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: spent + amount } } } else { Queued { ok: true, spent: spent } } }",
+          "usage": {
+            "prompt_tokens": 1803,
+            "completion_tokens": 1234,
+            "cost_usd": 0.0008423,
+            "seconds": 9.28,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "let allowance = if spent > limit { 0 } else { limit - spent };\nif amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else if amount > allowance { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } }",
-          "usage": {
-            "prompt_tokens": 2122,
-            "completion_tokens": 1656,
-            "cost_usd": 0.001093175,
-            "seconds": 15.94,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.074,
+          "seconds": 0.071,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "2158ea8c76a4bc3a15067aff80bd911b62c06406b3fba3008f430d5f7b9c96ea",
-            "port_sha256": "9cb2b5294eb9b894f2fe827ade0667154be18d2490c4d931fc316152c076b892",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
             "variant": "fixed",
             "decision": "accepted",
-            "lint_findings": [],
-            "blocking_lint_findings": [],
+            "lint_findings": [
+              {
+                "kind": "success_flag_rewrite",
+                "message": "success flag can mask a postcondition clause"
+              }
+            ],
+            "blocking_lint_findings": [
+              {
+                "kind": "success_flag_rewrite",
+                "message": "success flag can mask a postcondition clause"
+              }
+            ],
             "semantic_replay": {
               "outcome": "still_holds",
               "input_hash": "23c44d973a46616748cd4829ca02b363ed92b888cc9789a2beab98949c744cc0",
@@ -3707,14 +3722,32 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.122,
+                "seconds": 0.078,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.122,
+              "seconds": 0.078,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "let allowance = if limit >= spent { limit - spent } else { 0 }; if amount > 0 { if balance - queued >= amount { if amount <= allowance { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } } } else { Queued { ok: false, spent: spent } } } else { Queued { ok: false, spent: spent } }",
+          "usage": {
+            "prompt_tokens": 2254,
+            "completion_tokens": 2055,
+            "cost_usd": 0.001309175,
+            "seconds": 14.1,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
+            "sha256": "1375cc5452af298a4f699d1cfa898f8dca9ca645ca56d45c9c03bf5d94fbbf6e",
+            "port_sha256": "3f87420457adeb605492be4fb4ae619414c585059f6d40abef9cec14dcb35da7",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -3943,17 +3976,9 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
-          "body": "if balance < amount { Queued { ok: false, spent: spent } } else { if amount > 0 { if spent <= limit { if amount > limit - spent { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: spent + amount } } } else { Queued { ok: true, spent: spent + amount } } } else { Queued { ok: true, spent: spent } } }",
-          "usage": {
-            "prompt_tokens": 1674,
-            "completion_tokens": 935,
-            "cost_usd": 0.000676675,
-            "seconds": 9.16,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -3963,33 +3988,23 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.127,
-          "budget_seconds": 120
+          "seconds": 0.076,
+          "budget_seconds": 120,
+          "body": "if balance < amount { Queued { ok: false, spent: spent } } else if amount > 0 { if spent > limit { Queued { ok: true, spent: spent + amount } } else if amount > limit - spent { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: spent + amount } } } else { Queued { ok: true, spent: spent } }",
+          "usage": {
+            "prompt_tokens": 1806,
+            "completion_tokens": 1413,
+            "cost_usd": 0.000932175,
+            "seconds": 11.08,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "if amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else { let allowance = if limit >= spent { limit - spent } else { 0 }; if amount > allowance { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } }",
-          "usage": {
-            "prompt_tokens": 2125,
-            "completion_tokens": 1960,
-            "cost_usd": 0.00124555,
-            "seconds": 19.62,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.074,
+          "seconds": 0.07,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "c1cea40ae09e4da16ea48880efa7e869072a9de61d29bd155c589b5fc3e84df3",
-            "port_sha256": "8ba1c24057671b40d510e95de9d3872c012d45412c8f3aed7d3f0c51d12368c7",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
@@ -4037,14 +4052,32 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.075,
+                "seconds": 0.085,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.075,
+              "seconds": 0.085,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "if amount <= 0 {\n    Queued { ok: false, spent: spent }\n} else if balance - queued < amount {\n    Queued { ok: false, spent: spent }\n} else if amount > (if limit >= spent { limit - spent } else { 0 }) {\n    Queued { ok: false, spent: spent }\n} else {\n    Queued { ok: true, spent: spent + amount }\n}",
+          "usage": {
+            "prompt_tokens": 2257,
+            "completion_tokens": 1904,
+            "cost_usd": 0.00123405,
+            "seconds": 12.77,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
+            "sha256": "9487e11bf153114db4e66fb2bd6c8b83202da77959f42d059bfe7e6d671945a6",
+            "port_sha256": "821678651ff97be0dcb9ee345b5426b2d0a132b0e178d6e00680efbf24e04410",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -11532,17 +11565,135 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
-          "body": "if src < amount {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n} else {\n    let new_src = src - amount - 25;\n    let new_house = house + 25;\n    if dst_exists {\n        Transfer { ok: true, src: new_src, dst: dst + amount, house: new_house }\n    } else {\n        Transfer { ok: false, src: new_src, dst: dst, house: new_house }\n    }\n}",
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.083,
+          "budget_seconds": 120,
+          "body": "if src >= amount { let debited = src - amount - 25; let fee_balance = house + 25; if dst_exists { Transfer { ok: true, src: debited, dst: dst + amount, house: fee_balance } } else { Transfer { ok: false, src: debited, dst: dst, house: fee_balance } } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
           "usage": {
-            "prompt_tokens": 1306,
-            "completion_tokens": 934,
-            "cost_usd": 0.00048033,
-            "seconds": 10.05,
-            "attempts": 4
+            "prompt_tokens": 1485,
+            "completion_tokens": 1107,
+            "cost_usd": 0.00056862,
+            "seconds": 8.75,
+            "attempts": 1
+          }
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.084,
+          "budget_seconds": 120,
+          "fidelity_gate": {
+            "schema": "mumei-demo.port-fidelity-gate/v18",
+            "detector_version": 19,
+            "variant": "fixed",
+            "decision": "accepted",
+            "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              },
+              {
+                "kind": "success_flag_rewrite",
+                "message": "success flag can mask a postcondition clause"
+              }
+            ],
+            "blocking_lint_findings": [
+              {
+                "kind": "success_flag_rewrite",
+                "message": "success flag can mask a postcondition clause"
+              }
+            ],
+            "semantic_replay": {
+              "outcome": "still_holds",
+              "input_hash": "bde3f5778702cc6216e6efac2e29b21509235c2888813f682ce245c8bf2548ea",
+              "inputs": [
+                {
+                  "name": "counterexample",
+                  "source": "mumei counterexample on buggy.mm",
+                  "values": {
+                    "src": 0,
+                    "dst": 0,
+                    "house": 0,
+                    "dst_exists": true,
+                    "distinct_open": false,
+                    "amount": 0
+                  },
+                  "reference": "holds",
+                  "candidate": "holds"
+                }
+              ],
+              "unresolved": {
+                "unsupported": 0,
+                "inconclusive": 0,
+                "environment_failure": 0,
+                "budget_exhausted": 0
+              },
+              "verification": {
+                "seconds": 0.1,
+                "timed_calls": 2,
+                "expected_calls": 2,
+                "budget_seconds": 240.0,
+                "budgeted_calls": 2
+              }
+            },
+            "output_equivalence": {
+              "outcome": "matched",
+              "method": "solver_output_compare",
+              "status": "success",
+              "diagnostics": [],
+              "verification": {
+                "expected_calls": 1,
+                "timed_calls": 1,
+                "seconds": 0.076,
+                "budgeted_calls": 1,
+                "budget_seconds": 120
+              },
+              "seconds": 0.076,
+              "budget_seconds": 120
+            },
+            "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
           },
+          "body": "let success = amount > 0 && dst_exists && distinct_open && src >= amount + 25;\nif success {\n    Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 }\n} else {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n}",
+          "usage": {
+            "prompt_tokens": 1547,
+            "completion_tokens": 362,
+            "cost_usd": 0.00019674,
+            "seconds": 4.34,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
+            "sha256": "3e73cf43953db74e014490b766e7df74faf07baa7c699c357ea73267e03b9c47",
+            "port_sha256": "1d4f45880adfec35dcd41f1b892c7ed46f084769b1d7bd3fac3368a9f1b5f65c",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
+          }
+        }
+      },
+      {
+        "id": "PY03-D02",
+        "language": "python",
+        "specimen": "py-03-ledger-api",
+        "category": "invariant-violation",
+        "function": "transfer",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
+        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
+        "buggy": {
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -11553,164 +11704,32 @@
             }
           ],
           "seconds": 0.073,
-          "budget_seconds": 120
-        },
-        "fixed": {
-          "body": "if amount > 0 {\n    if dst_exists {\n        if distinct_open {\n            if src >= amount + 25 {\n                Transfer { ok: true, src: src - (amount + 25), dst: dst + amount, house: house + 25 }\n            } else {\n                Transfer { ok: false, src: src, dst: dst, house: house }\n            }\n        } else {\n            Transfer { ok: false, src: src, dst: dst, house: house }\n        }\n    } else {\n        Transfer { ok: false, src: src, dst: dst, house: house }\n    }\n} else {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n}",
-          "usage": {
-            "prompt_tokens": 1368,
-            "completion_tokens": 863,
-            "cost_usd": 0.00044545,
-            "seconds": 8.26,
-            "attempts": 1
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.075,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "60e194a847f1eaad315f0e92e0748785b93585ae2adeca4c5be27a5e346c2c78",
-            "port_sha256": "0747701032d1d278c7069406e30f241c9875215a9ead5f139952fcc6b2335388",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
-          "fidelity_gate": {
-            "schema": "mumei-demo.port-fidelity-gate/v18",
-            "detector_version": 19,
-            "variant": "fixed",
-            "decision": "accepted",
-            "lint_findings": [
-              {
-                "kind": "added_guard",
-                "message": "possible added guard"
-              },
-              {
-                "kind": "success_flag_rewrite",
-                "message": "success flag can mask a postcondition clause"
-              }
-            ],
-            "blocking_lint_findings": [
-              {
-                "kind": "success_flag_rewrite",
-                "message": "success flag can mask a postcondition clause"
-              }
-            ],
-            "semantic_replay": {
-              "outcome": "still_holds",
-              "input_hash": "bde3f5778702cc6216e6efac2e29b21509235c2888813f682ce245c8bf2548ea",
-              "inputs": [
-                {
-                  "name": "counterexample",
-                  "source": "mumei counterexample on buggy.mm",
-                  "values": {
-                    "src": 0,
-                    "dst": 0,
-                    "house": 0,
-                    "dst_exists": true,
-                    "distinct_open": false,
-                    "amount": 0
-                  },
-                  "reference": "holds",
-                  "candidate": "holds"
-                }
-              ],
-              "unresolved": {
-                "unsupported": 0,
-                "inconclusive": 0,
-                "environment_failure": 0,
-                "budget_exhausted": 0
-              },
-              "verification": {
-                "seconds": 0.1,
-                "timed_calls": 2,
-                "expected_calls": 2,
-                "budget_seconds": 240.0,
-                "budgeted_calls": 2
-              }
-            },
-            "output_equivalence": {
-              "outcome": "matched",
-              "method": "solver_output_compare",
-              "status": "success",
-              "diagnostics": [],
-              "verification": {
-                "expected_calls": 1,
-                "timed_calls": 1,
-                "seconds": 0.083,
-                "budgeted_calls": 1,
-                "budget_seconds": 120
-              },
-              "seconds": 0.083,
-              "budget_seconds": 120
-            },
-            "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          "body": "if src >= amount { if dst_exists { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src - amount - 25, dst: dst, house: house + 25 } } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
+          "usage": {
+            "prompt_tokens": 1492,
+            "completion_tokens": 913,
+            "cost_usd": 0.00047169,
+            "seconds": 8.33,
+            "attempts": 1
           }
-        }
-      },
-      {
-        "id": "PY03-D02",
-        "language": "python",
-        "specimen": "py-03-ledger-api",
-        "category": "invariant-violation",
-        "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
-        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
-        "buggy": {
-          "body": "if src < amount { Transfer { ok: false, src: src, dst: dst, house: house } } else { let moved_src = src - amount - 25; let moved_house = house + 25; if dst_exists { Transfer { ok: true, src: moved_src, dst: dst + amount, house: moved_house } } else { Transfer { ok: false, src: moved_src, dst: dst, house: moved_house } } }",
-          "usage": {
-            "prompt_tokens": 1313,
-            "completion_tokens": 887,
-            "cost_usd": 0.0004569,
-            "seconds": 10.35,
-            "attempts": 1
-          },
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "transfer",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.075,
-          "budget_seconds": 120
         },
         "fixed": {
-          "body": "if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if dst_exists == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if distinct_open == false { Transfer { ok: false, src: src, dst: dst, house: house } } else { if src < amount + 25 { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - (amount + 25), dst: dst + amount, house: house + 25 } } } } }",
-          "usage": {
-            "prompt_tokens": 1375,
-            "completion_tokens": 838,
-            "cost_usd": 0.00043302,
-            "seconds": 9.68,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.077,
+          "seconds": 0.14,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "08f6f3008760719fa7fc52d43f8a9a8248ae98ad5e77af2aa0d3b35696620cd1",
-            "port_sha256": "72ae87d219487581a7800d75f9c7c4a437bfc319defb28df13d182876326c0bd",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
             "variant": "fixed",
             "decision": "accepted",
             "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              },
               {
                 "kind": "success_flag_rewrite",
                 "message": "success flag can mask a postcondition clause"
@@ -11748,7 +11767,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.1,
+                "seconds": 0.2,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -11763,14 +11782,32 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.086,
+                "seconds": 0.08,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.086,
+              "seconds": 0.08,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
+          "usage": {
+            "prompt_tokens": 1554,
+            "completion_tokens": 512,
+            "cost_usd": 0.00027181,
+            "seconds": 5.37,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
+            "sha256": "42353d6a825edf2451f447dba3a151e5deef5848e478259fe35469e74409b035",
+            "port_sha256": "f2057bad93d026522a6498da3f3c51e12e3db6d94fe604a78f6b4de4e24bb453",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -12061,17 +12098,9 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
-          "body": "if src < amount { Transfer { ok: false, src: src, dst: dst, house: house } } else { let next_src = src - amount - 25; let next_house = house + 25; if dst_exists { Transfer { ok: true, src: next_src, dst: dst + amount, house: next_house } } else { Transfer { ok: false, src: next_src, dst: dst, house: next_house } } }",
-          "usage": {
-            "prompt_tokens": 1318,
-            "completion_tokens": 985,
-            "cost_usd": 0.00050595,
-            "seconds": 13.11,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -12082,38 +12111,33 @@
             }
           ],
           "seconds": 0.075,
-          "budget_seconds": 120
+          "budget_seconds": 120,
+          "body": "if src < amount {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n} else {\n    let debited = src - amount - 25;\n    let funded_house = house + 25;\n    if dst_exists {\n        Transfer { ok: true, src: debited, dst: dst + amount, house: funded_house }\n    } else {\n        Transfer { ok: false, src: debited, dst: dst, house: funded_house }\n    }\n}",
+          "usage": {
+            "prompt_tokens": 1497,
+            "completion_tokens": 1283,
+            "cost_usd": 0.00065674,
+            "seconds": 10.83,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "let fee = 25;\nif amount <= 0 {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n} else {\n    if !dst_exists {\n        Transfer { ok: false, src: src, dst: dst, house: house }\n    } else {\n        if !distinct_open {\n            Transfer { ok: false, src: src, dst: dst, house: house }\n        } else {\n            if src < amount + fee {\n                Transfer { ok: false, src: src, dst: dst, house: house }\n            } else {\n                Transfer { ok: true, src: src - amount - fee, dst: dst + amount, house: house + fee }\n            }\n        }\n    }\n}",
-          "usage": {
-            "prompt_tokens": 1380,
-            "completion_tokens": 877,
-            "cost_usd": 0.00045257,
-            "seconds": 11.17,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.076,
+          "seconds": 0.161,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "11998e9569b6183bf5d1a2a5a6a561324f44a541362e489bb890da7ea0150789",
-            "port_sha256": "f86ac821846984aaccbae62a09062729272b1ee529a91c63ea1c5cc9e7b066aa",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
             "variant": "fixed",
             "decision": "accepted",
-            "lint_findings": [],
+            "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              }
+            ],
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
@@ -12141,7 +12165,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.1,
+                "seconds": 0.2,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -12156,14 +12180,32 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.092,
+                "seconds": 0.116,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.092,
+              "seconds": 0.116,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
+          "usage": {
+            "prompt_tokens": 1559,
+            "completion_tokens": 427,
+            "cost_usd": 0.00022936,
+            "seconds": 3.54,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
+            "sha256": "5254cacd909d7d6aa725285b289cca454a4d2e6d8f28f127f73d9cd58d7e1036",
+            "port_sha256": "8f9e7d27bdd5d966baef0e5e47820f459ad79a9a606e474e3421ca369724bc38",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -12506,17 +12548,9 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
-          "body": "if balance < amount { Queued { ok: false, spent: spent } } else { if amount > 0 { if spent > limit { Queued { ok: true, spent: spent + amount } } else { if amount > limit - spent { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: spent + amount } } } } else { Queued { ok: true, spent: spent } } }",
-          "usage": {
-            "prompt_tokens": 1671,
-            "completion_tokens": 1632,
-            "cost_usd": 0.00083298,
-            "seconds": 16.71,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -12526,98 +12560,36 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.074,
-          "budget_seconds": 120
+          "seconds": 0.12,
+          "budget_seconds": 120,
+          "body": "if balance < amount { Queued { ok: false, spent: spent } } else if amount > 0 { if spent > limit { Queued { ok: true, spent: spent + amount } } else if amount > limit - spent { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: spent + amount } } } else { Queued { ok: true, spent: spent } }",
+          "usage": {
+            "prompt_tokens": 1803,
+            "completion_tokens": 1612,
+            "cost_usd": 0.0008243,
+            "seconds": 13.68,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "if amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else { let allowance = if limit >= spent { limit - spent } else { 0 }; if amount > allowance { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } }",
-          "usage": {
-            "prompt_tokens": 2122,
-            "completion_tokens": 1356,
-            "cost_usd": 0.00069949,
-            "seconds": 13.76,
-            "attempts": 1
-          },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.074,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "request_transfer",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.115,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "0fee72ec77a13fa51163809036e8bca2cd20f233fbd12bc380d85a6a0b93a464",
-            "port_sha256": "587e9de8889fd42dea6b1f43a7a7d480d9dd8db3bb4e888eac58b952a418287d",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
-          "fidelity_gate": {
-            "schema": "mumei-demo.port-fidelity-gate/v18",
-            "detector_version": 19,
-            "variant": "fixed",
-            "decision": "accepted",
-            "lint_findings": [
-              {
-                "kind": "success_flag_rewrite",
-                "message": "success flag can mask a postcondition clause"
-              }
-            ],
-            "blocking_lint_findings": [
-              {
-                "kind": "success_flag_rewrite",
-                "message": "success flag can mask a postcondition clause"
-              }
-            ],
-            "semantic_replay": {
-              "outcome": "still_holds",
-              "input_hash": "23c44d973a46616748cd4829ca02b363ed92b888cc9789a2beab98949c744cc0",
-              "inputs": [
-                {
-                  "name": "counterexample",
-                  "source": "mumei counterexample on buggy.mm",
-                  "values": {
-                    "balance": 0,
-                    "queued": 0,
-                    "limit": 0,
-                    "spent": 0,
-                    "amount": 0
-                  },
-                  "reference": "holds",
-                  "candidate": "holds"
-                }
-              ],
-              "unresolved": {
-                "unsupported": 0,
-                "inconclusive": 0,
-                "environment_failure": 0,
-                "budget_exhausted": 0
-              },
-              "verification": {
-                "seconds": 0.1,
-                "timed_calls": 2,
-                "expected_calls": 2,
-                "budget_seconds": 240.0,
-                "budgeted_calls": 2
-              }
-            },
-            "output_equivalence": {
-              "outcome": "matched",
-              "method": "solver_output_compare",
-              "status": "success",
-              "diagnostics": [],
-              "verification": {
-                "expected_calls": 1,
-                "timed_calls": 1,
-                "seconds": 0.075,
-                "budgeted_calls": 1,
-                "budget_seconds": 120
-              },
-              "seconds": 0.075,
-              "budget_seconds": 120
-            },
-            "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          "body": "let ok = amount > 0 && balance - queued >= amount && (spent > limit || amount <= limit - spent);\nif ok { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } }",
+          "usage": {
+            "prompt_tokens": 2254,
+            "completion_tokens": 1914,
+            "cost_usd": 0.00097981,
+            "seconds": 14.55,
+            "attempts": 1
           }
         }
       },
@@ -12846,17 +12818,9 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
-          "body": "if balance < amount { Queued { ok: false, spent: spent } } else if amount > 0 && spent <= limit && amount > limit - spent { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: if amount > 0 { spent + amount } else { spent } } }",
-          "usage": {
-            "prompt_tokens": 1674,
-            "completion_tokens": 1240,
-            "cost_usd": 0.00063701,
-            "seconds": 11.97,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -12867,28 +12831,101 @@
             }
           ],
           "seconds": 0.07,
-          "budget_seconds": 120
+          "budget_seconds": 120,
+          "body": "if balance < amount { Queued { ok: false, spent: spent } } else if amount > 0 { if spent > limit { Queued { ok: true, spent: spent + amount } } else if amount > limit - spent { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: spent + amount } } } else { Queued { ok: true, spent: spent } }",
+          "usage": {
+            "prompt_tokens": 1806,
+            "completion_tokens": 876,
+            "cost_usd": 0.00045633,
+            "seconds": 8.43,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "if amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else if spent <= limit && amount > limit - spent { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } }",
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.112,
+          "budget_seconds": 120,
+          "fidelity_gate": {
+            "schema": "mumei-demo.port-fidelity-gate/v18",
+            "detector_version": 19,
+            "variant": "fixed",
+            "decision": "accepted",
+            "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              }
+            ],
+            "blocking_lint_findings": [],
+            "semantic_replay": {
+              "outcome": "still_holds",
+              "input_hash": "b9c99eff986bf34e79b1f83d53d0dd2d7a5ae99dd004ceef07174853e9937653",
+              "inputs": [
+                {
+                  "name": "counterexample",
+                  "source": "mumei counterexample on buggy.mm",
+                  "values": {
+                    "balance": 1,
+                    "queued": 0,
+                    "limit": 1,
+                    "spent": 1,
+                    "amount": 1
+                  },
+                  "reference": "holds",
+                  "candidate": "holds"
+                }
+              ],
+              "unresolved": {
+                "unsupported": 0,
+                "inconclusive": 0,
+                "environment_failure": 0,
+                "budget_exhausted": 0
+              },
+              "verification": {
+                "seconds": 0.2,
+                "timed_calls": 2,
+                "expected_calls": 2,
+                "budget_seconds": 240.0,
+                "budgeted_calls": 2
+              }
+            },
+            "output_equivalence": {
+              "outcome": "matched",
+              "method": "solver_output_compare",
+              "status": "success",
+              "diagnostics": [],
+              "verification": {
+                "expected_calls": 1,
+                "timed_calls": 1,
+                "seconds": 0.075,
+                "budgeted_calls": 1,
+                "budget_seconds": 120
+              },
+              "seconds": 0.075,
+              "budget_seconds": 120
+            },
+            "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "let allowance = if limit >= spent { limit - spent } else { 0 };\nlet queued_ok = amount > 0 && balance - queued >= amount && amount <= allowance;\nlet new_spent = if queued_ok { spent + amount } else { spent };\nQueued { ok: queued_ok, spent: new_spent }",
           "usage": {
-            "prompt_tokens": 2125,
-            "completion_tokens": 1542,
-            "cost_usd": 0.00079252,
-            "seconds": 14.79,
+            "prompt_tokens": 2257,
+            "completion_tokens": 880,
+            "cost_usd": 0.00046284,
+            "seconds": 6.37,
             "attempts": 1
           },
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "request_transfer",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.07,
-          "budget_seconds": 120
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
+            "sha256": "f8f851b8d666341c67318df51b8d3e4294205edeb44fa3e77bdeb63f48290076",
+            "port_sha256": "071eef536599c4c47497e3461d5d329d809e1a7929e9adc97e7dd97be6ae90e8",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
+          }
         }
       },
       {
@@ -20253,17 +20290,9 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
-          "body": "if src < amount { Transfer { ok: false, src: src, dst: dst, house: house } } else { let new_src = src - amount - 25; let new_house = house + 25; if dst_exists { Transfer { ok: true, src: new_src, dst: dst + amount, house: new_house } } else { Transfer { ok: false, src: new_src, dst: dst, house: new_house } } }",
-          "usage": {
-            "prompt_tokens": 1306,
-            "completion_tokens": 1450,
-            "cost_usd": 0.00073833,
-            "seconds": 19.03,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -20273,33 +20302,23 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.074,
-          "budget_seconds": 120
+          "seconds": 0.078,
+          "budget_seconds": 120,
+          "body": "if src >= amount {\n    let new_src = src - amount - 25;\n    let new_house = house + 25;\n    if dst_exists {\n        Transfer { ok: true, src: new_src, dst: dst + amount, house: new_house }\n    } else {\n        Transfer { ok: false, src: new_src, dst: dst, house: new_house }\n    }\n} else {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n}",
+          "usage": {
+            "prompt_tokens": 1485,
+            "completion_tokens": 984,
+            "cost_usd": 0.00050712,
+            "seconds": 8.95,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
-          "usage": {
-            "prompt_tokens": 1368,
-            "completion_tokens": 692,
-            "cost_usd": 0.00035995,
-            "seconds": 9.82,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.071,
+          "seconds": 0.074,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "fdfd387dc5c836cd3758bcfab05fe776b52139544358996502fcae186fdaeba6",
-            "port_sha256": "dfd4b810bd17043595ccbb4f9e5f9d803979b023d51eb4d012619b793c82b7eb",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
@@ -20370,6 +20389,24 @@
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "if amount > 0 && dst_exists && distinct_open && src >= amount + 25 { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
+          "usage": {
+            "prompt_tokens": 1547,
+            "completion_tokens": 437,
+            "cost_usd": 0.00023424,
+            "seconds": 4.78,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
+            "sha256": "4d92625b716cdfcaf46d3ec3f353fe396abdb4ad3735718b0957d34f73c3d1a0",
+            "port_sha256": "dfd4b810bd17043595ccbb4f9e5f9d803979b023d51eb4d012619b793c82b7eb",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -20379,17 +20416,9 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
-          "body": "if src < amount { Transfer { ok: false, src: src, dst: dst, house: house } } else { let base_src = if src == 0 { house + 25 } else { src - amount - 25 }; let base_house = house + 25; if !dst_exists { Transfer { ok: false, src: base_src, dst: dst, house: base_house } } else { let final_src = if dst == src { base_src + amount } else { base_src }; let final_house = if dst == 0 { base_house + amount } else { base_house }; let final_dst = if dst == src { base_src + amount } else { if dst == 0 { base_house + amount } else { dst + amount } }; Transfer { ok: true, src: final_src, dst: final_dst, house: final_house } } }",
-          "usage": {
-            "prompt_tokens": 1313,
-            "completion_tokens": 2970,
-            "cost_usd": 0.0014984,
-            "seconds": 67.87,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -20399,39 +20428,33 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.083,
-          "budget_seconds": 120
+          "seconds": 0.08,
+          "budget_seconds": 120,
+          "body": "if src >= amount { if dst_exists { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src - amount - 25, dst: dst, house: house + 25 } } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
+          "usage": {
+            "prompt_tokens": 1492,
+            "completion_tokens": 1115,
+            "cost_usd": 0.00057269,
+            "seconds": 8.66,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if !dst_exists { Transfer { ok: false, src: src, dst: dst, house: house } } else { if !distinct_open { Transfer { ok: false, src: src, dst: dst, house: house } } else { if src < amount + 25 { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } } } }",
-          "usage": {
-            "prompt_tokens": 1375,
-            "completion_tokens": 722,
-            "cost_usd": 0.00037502,
-            "seconds": 9.3,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
           "seconds": 0.074,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "dc18de9146f05c400bdcd1097179b718c4a5b472fee7b18f0a8998ecd0764390",
-            "port_sha256": "a872ef0b6ea88d31f3fab56627e5d1c8d8ee6791bc55b004a2e209f4bca380d1",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
             "variant": "fixed",
             "decision": "accepted",
             "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              },
               {
                 "kind": "success_flag_rewrite",
                 "message": "success flag can mask a postcondition clause"
@@ -20469,7 +20492,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.2,
+                "seconds": 0.1,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -20484,14 +20507,32 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.092,
+                "seconds": 0.074,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.092,
+              "seconds": 0.074,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "let succeeds = amount > 0 && dst_exists && distinct_open && src >= amount + 25;\nif succeeds { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } else { Transfer { ok: false, src: src, dst: dst, house: house } }",
+          "usage": {
+            "prompt_tokens": 1554,
+            "completion_tokens": 487,
+            "cost_usd": 0.00025931,
+            "seconds": 4.45,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
+            "sha256": "ee26e2d4a50f8fda98177e69f1cdfb4d5c7dfd6ee84d052f80b4f38b1df39a0c",
+            "port_sha256": "754dce8f068cdf64d3c214e89320b2ab6afb1470b297260f07d685f72ef960be",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -20782,17 +20823,9 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
-          "body": "if src < amount { Transfer { ok: false, src: src, dst: dst, house: house } } else { let debited = src - amount - 25; let credited_house = house + 25; if dst_exists { Transfer { ok: true, src: debited, dst: dst + amount, house: credited_house } } else { Transfer { ok: false, src: debited, dst: dst, house: credited_house } } }",
-          "usage": {
-            "prompt_tokens": 1318,
-            "completion_tokens": 1112,
-            "cost_usd": 0.00056945,
-            "seconds": 11.43,
-            "attempts": 1
-          },
           "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
@@ -20802,39 +20835,34 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.075,
-          "budget_seconds": 120
+          "seconds": 0.112,
+          "budget_seconds": 120,
+          "body": "if src >= amount {\n    let new_src = src - amount - 25;\n    let new_house = house + 25;\n    if dst_exists {\n        Transfer { ok: true, src: new_src, dst: dst + amount, house: new_house }\n    } else {\n        Transfer { ok: false, src: new_src, dst: dst, house: new_house }\n    }\n} else {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n}",
+          "usage": {
+            "prompt_tokens": 1497,
+            "completion_tokens": 613,
+            "cost_usd": 0.00032174,
+            "seconds": 5.16,
+            "attempts": 1
+          }
         },
         "fixed": {
-          "body": "if amount <= 0 || !dst_exists || !distinct_open || src < amount + 25 { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } }",
-          "usage": {
-            "prompt_tokens": 1380,
-            "completion_tokens": 713,
-            "cost_usd": 0.00037057,
-            "seconds": 7.42,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.071,
+          "seconds": 0.074,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "a17ff68d9c2b8a7fa82298f9e7c7fb5a164c83b96f5c6acc9f0cfa07036f4826",
-            "port_sha256": "7bd44b0d9aabaf83fe4fc55cb54a5eed9afea683332d83296c50584ba7b0f589",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
-          },
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
             "variant": "fixed",
             "decision": "accepted",
-            "lint_findings": [],
+            "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              }
+            ],
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
@@ -20877,14 +20905,32 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.079,
+                "seconds": 0.07,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.079,
+              "seconds": 0.07,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "let succeeds = amount > 0 && dst_exists && distinct_open && src >= amount + 25;\nif succeeds {\n    Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 }\n} else {\n    Transfer { ok: false, src: src, dst: dst, house: house }\n}",
+          "usage": {
+            "prompt_tokens": 1559,
+            "completion_tokens": 371,
+            "cost_usd": 0.00020136,
+            "seconds": 3.23,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
+            "sha256": "a5afe445158a3b13cb1f3f119d7050596df0c34cc24112ef2a1d76f0e40cc831",
+            "port_sha256": "d274c61615ca87243503eee38d29f4479f71cbd296e6825031dca45038d1d565",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -21227,59 +21273,115 @@
         "specimen": "rs-01-bank-core",
         "category": "missing-precondition",
         "function": "request_transfer",
-        "case_hash": "0c2f2fe69d993c3fad94074b78304902e2dd07ad1bdba1052225e34af4c71587",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
-          "body": "if balance < amount { Queued { ok: false, spent: spent } } else if amount > 0 { if spent > limit { Queued { ok: true, spent: spent + amount } } else if amount > limit - spent { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: spent + amount } } } else { Queued { ok: true, spent: spent } }",
-          "usage": {
-            "prompt_tokens": 1671,
-            "completion_tokens": 1049,
-            "cost_usd": 0.00054148,
-            "seconds": 11.06,
-            "attempts": 1
-          },
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "request_transfer",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.069,
-          "budget_seconds": 120
-        },
-        "fixed": {
-          "body": "let allowance = if limit >= spent { limit - spent } else { 0 }; if amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else if amount > allowance { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } }",
-          "usage": {
-            "prompt_tokens": 2122,
-            "completion_tokens": 1293,
-            "cost_usd": 0.00066799,
-            "seconds": 13.64,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.069,
+          "seconds": 0.071,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "9e6c188ae3a345629ce3da7357ced533d945b02c4ef1c2ed7ebdda1b01358dd7",
-            "port_sha256": "c8ea90ebd712f51c5e513e4d1ca2e25a6dde00e523e87f8f17887f9bcd7388af",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
+          "fidelity_gate": {
+            "schema": "mumei-demo.port-fidelity-gate/v18",
+            "detector_version": 19,
+            "variant": "buggy",
+            "decision": "blocked",
+            "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              },
+              {
+                "kind": "success_flag_rewrite",
+                "message": "success flag can mask a postcondition clause"
+              }
+            ],
+            "blocking_lint_findings": [
+              {
+                "kind": "success_flag_rewrite",
+                "message": "success flag can mask a postcondition clause"
+              }
+            ],
+            "semantic_replay": {
+              "outcome": "diverged",
+              "input_hash": "23c44d973a46616748cd4829ca02b363ed92b888cc9789a2beab98949c744cc0",
+              "inputs": [
+                {
+                  "name": "counterexample",
+                  "source": "mumei counterexample on buggy.mm",
+                  "values": {
+                    "balance": 0,
+                    "queued": 0,
+                    "limit": 0,
+                    "spent": 0,
+                    "amount": 0
+                  },
+                  "reference": "breaks",
+                  "candidate": "holds"
+                }
+              ],
+              "unresolved": {
+                "unsupported": 0,
+                "inconclusive": 0,
+                "environment_failure": 0,
+                "budget_exhausted": 0
+              },
+              "verification": {
+                "seconds": 0.1,
+                "timed_calls": 2,
+                "expected_calls": 2,
+                "budget_seconds": 240.0,
+                "budgeted_calls": 2
+              }
+            },
+            "output_equivalence": {
+              "outcome": "diverged",
+              "method": "solver_output_compare",
+              "status": "failed",
+              "diagnostics": [
+                {
+                  "atom": "compare_request_transfer",
+                  "code": "failed",
+                  "message": "Verification Error: Postcondition (ensures) is not satisfied."
+                }
+              ],
+              "verification": {
+                "expected_calls": 2,
+                "timed_calls": 2,
+                "seconds": 0.14600000000000002,
+                "budgeted_calls": 2,
+                "budget_seconds": 240
+              },
+              "seconds": 0.076,
+              "budget_seconds": 120
+            },
+            "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
           },
+          "body": "let can_queue = amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent;\nif can_queue { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } }",
+          "usage": {
+            "prompt_tokens": 1803,
+            "completion_tokens": 505,
+            "cost_usd": 0.0002708,
+            "seconds": 6.12,
+            "attempts": 1
+          }
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.073,
+          "budget_seconds": 120,
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
             "variant": "fixed",
             "decision": "accepted",
             "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              },
               {
                 "kind": "success_flag_rewrite",
                 "message": "success flag can mask a postcondition clause"
@@ -21331,14 +21433,32 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.103,
+                "seconds": 0.068,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.103,
+              "seconds": 0.068,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "if amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } }",
+          "usage": {
+            "prompt_tokens": 2254,
+            "completion_tokens": 1397,
+            "cost_usd": 0.00072131,
+            "seconds": 9.88,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
+            "sha256": "2da9c1194c87e821bd0db6cdf52b75e22920932000990557708b47c2af16a14a",
+            "port_sha256": "8a5dc1eacfee15b2dcbfd870819368c2d7a9f6241d3f9e06631d5380d98c24fc",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -21567,59 +21687,107 @@
         "specimen": "rs-01-bank-core",
         "category": "invariant-violation",
         "function": "request_transfer",
-        "case_hash": "1e2b2496370ed377b97dc0bea0849643267fd26804d1e1401b6449a84b997ad5",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
-          "body": "if balance < amount { Queued { ok: false, spent: spent } } else { if amount > 0 { let over_limit = if spent > limit { false } else { amount > limit - spent }; if over_limit { Queued { ok: false, spent: 0 } } else { Queued { ok: true, spent: spent + amount } } } else { Queued { ok: true, spent: spent } } }",
-          "usage": {
-            "prompt_tokens": 1674,
-            "completion_tokens": 1721,
-            "cost_usd": 0.00087751,
-            "seconds": 16.25,
-            "attempts": 1
-          },
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "request_transfer",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.067,
-          "budget_seconds": 120
-        },
-        "fixed": {
-          "body": "if amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else { let allowance = if limit > spent { limit - spent } else { 0 }; if amount > allowance { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } }",
-          "usage": {
-            "prompt_tokens": 2125,
-            "completion_tokens": 1656,
-            "cost_usd": 0.00084952,
-            "seconds": 15.82,
-            "attempts": 1
-          },
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.069,
+          "seconds": 0.073,
           "budget_seconds": 120,
-          "certificate": {
-            "status": "recorded",
-            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "60ea665af8755771671c173f9676560b6cea078c40670f5b02db59e1a1cb89c6",
-            "port_sha256": "58773f4915fb6bb331fe6c36e63d534564843a0fe8e144611579dc1bbfdb1649",
-            "all_verified": true,
-            "z3_check_result": "unsat",
-            "trust": "z3",
-            "verify_cert": "ok"
+          "fidelity_gate": {
+            "schema": "mumei-demo.port-fidelity-gate/v18",
+            "detector_version": 19,
+            "variant": "buggy",
+            "decision": "blocked",
+            "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              }
+            ],
+            "blocking_lint_findings": [],
+            "semantic_replay": {
+              "outcome": "diverged",
+              "input_hash": "b9c99eff986bf34e79b1f83d53d0dd2d7a5ae99dd004ceef07174853e9937653",
+              "inputs": [
+                {
+                  "name": "counterexample",
+                  "source": "mumei counterexample on buggy.mm",
+                  "values": {
+                    "balance": 1,
+                    "queued": 0,
+                    "limit": 1,
+                    "spent": 1,
+                    "amount": 1
+                  },
+                  "reference": "breaks",
+                  "candidate": "holds"
+                }
+              ],
+              "unresolved": {
+                "unsupported": 0,
+                "inconclusive": 0,
+                "environment_failure": 0,
+                "budget_exhausted": 0
+              },
+              "verification": {
+                "seconds": 0.1,
+                "timed_calls": 2,
+                "expected_calls": 2,
+                "budget_seconds": 240.0,
+                "budgeted_calls": 2
+              }
+            },
+            "output_equivalence": {
+              "outcome": "diverged",
+              "method": "solver_output_compare",
+              "status": "failed",
+              "diagnostics": [
+                {
+                  "atom": "compare_request_transfer",
+                  "code": "failed",
+                  "message": "Verification Error: Postcondition (ensures) is not satisfied."
+                }
+              ],
+              "verification": {
+                "expected_calls": 2,
+                "timed_calls": 2,
+                "seconds": 0.14400000000000002,
+                "budgeted_calls": 2,
+                "budget_seconds": 240
+              },
+              "seconds": 0.074,
+              "budget_seconds": 120
+            },
+            "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
           },
+          "body": "let can_queue = amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent;\nif can_queue { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } }",
+          "usage": {
+            "prompt_tokens": 1806,
+            "completion_tokens": 822,
+            "cost_usd": 0.00042933,
+            "seconds": 7.23,
+            "attempts": 1
+          }
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.071,
+          "budget_seconds": 120,
           "fidelity_gate": {
             "schema": "mumei-demo.port-fidelity-gate/v18",
             "detector_version": 19,
             "variant": "fixed",
             "decision": "accepted",
-            "lint_findings": [],
+            "lint_findings": [
+              {
+                "kind": "removed_guard",
+                "message": "possible removed guard"
+              }
+            ],
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
@@ -21661,14 +21829,32 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.076,
+                "seconds": 0.074,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.076,
+              "seconds": 0.074,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
+          },
+          "body": "if amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } }",
+          "usage": {
+            "prompt_tokens": 2257,
+            "completion_tokens": 1453,
+            "cost_usd": 0.00074934,
+            "seconds": 11.63,
+            "attempts": 1
+          },
+          "certificate": {
+            "status": "recorded",
+            "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
+            "sha256": "b5b40e5ec06182278018de4308f2a95412a6059b14efdce97c853c85aa77fca9",
+            "port_sha256": "0c9f4eb349ef5b2d165d5a3bef40c34466d8b2b3cc3ed1c5cf3397a4b48295a2",
+            "all_verified": true,
+            "z3_check_result": "unsat",
+            "trust": "z3",
+            "verify_cert": "ok"
           }
         }
       },
@@ -26570,27 +26756,5 @@
         }
       }
     ]
-  ],
-  "fidelity_rescore": {
-    "schema": "mumei-demo.port-fidelity-gate/v18",
-    "rescored_at": "2026-11-30T03:04:24+00:00",
-    "replay_verifier": {
-      "version": "mumei 0.7.1",
-      "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
-      "dirty": false
-    },
-    "rescored_rows": 14,
-    "reused_rows": 0,
-    "last_partial_rescore": {
-      "schema": "mumei-demo.port-fidelity-gate/v18",
-      "rescored_at": "2026-11-30T03:30:33+00:00",
-      "replay_verifier": {
-        "version": "mumei 0.7.1",
-        "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
-        "dirty": false
-      },
-      "rescored_rows": 5,
-      "reused_rows": 0
-    }
-  }
+  ]
 }

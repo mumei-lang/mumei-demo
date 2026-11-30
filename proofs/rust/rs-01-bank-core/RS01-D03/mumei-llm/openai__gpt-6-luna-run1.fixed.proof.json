@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T03:30:30Z",
+  "timestamp": "2026-11-30T04:07:58Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "request_transfer",
       "z3_check_result": "unsat",
-      "content_hash": "d5c47c7e9fc05054ebef53eb0453adce6fa6f1b7e03960a0182396df6047c5c5",
+      "content_hash": "5ef7334529fc60441f9232e0d60a64a6f076ce55d61beb4153207efd2774dfec",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -27,7 +27,7 @@
           "ensures clause 2 implies clause 1 under requires"
         ]
       },
-      "proof_hash": "ce2d5c67a264212bab34db8ff54be7e03c5ec7336c911ee76043b47d7d3d11b4",
+      "proof_hash": "7f68ed79aa2a3c6c767ed7eb5948d8e9c1522d50333159e08533498bb0eb97b3",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Queued": "a4453c464f83eb0aab7f77b28a20dfb9344178793c40291175706d497a90edfb"
@@ -36,8 +36,8 @@
       "requires": "limit >= 0 && spent >= 0 && queued >= 0",
       "ensures": "(result.ok => amount > 0) &&((result.ok =>(amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) &&((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) &&(result.ok => result.spent == spent + amount) &&(result.ok == false => result.spent == spent))",
       "forall_constraints": [],
-      "body_expr": "{ let allowance = if spent > limit { 0 } else { limit - spent }; if amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else if amount > allowance { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } }",
-      "body_summary": "{ let allowance = if spent > limit { 0 } else { limit - spent }; if amount <= 0 { Queued { ok: false, spent: spent } } else if balance - queued < amount { Queued { ok: false, spent: spent } } else if amount > allowance { Queued { ok: false, spent: spent } } else { Queued { ok: true, spent: spent + amount } } }",
+      "body_expr": "{ let allowance = if limit >= spent { limit - spent } else { 0 }; if amount > 0 { if balance - queued >= amount { if amount <= allowance { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } } } else { Queued { ok: false, spent: spent } } } else { Queued { ok: false, spent: spent } } }",
+      "body_summary": "{ let allowance = if limit >= spent { limit - spent } else { 0 }; if amount > 0 { if balance - queued >= amount { if amount <= allowance { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } } } else { Queued { ok: false, spent: spent } } } else { Queued { ok: false, spent: spent } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -115,16 +115,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "fa90356380173974b0bbb292e9b1ebecea8f3cfabd4e8edb56d2cb6372c0df6a",
+        "cache_key": "c52cf7bb4a9cae43741a503c6868e6dff25bda4bbb57f1f60d90ef374c15dfca",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T03:30:30Z"
+        "process_end_time": "2026-11-30T04:07:58Z"
       }
     }
   ],
-  "certificate_hash": "ff999ec73177d87666fb013967938b64ae2503e264b502dfec570f78acce86da",
+  "certificate_hash": "736e48086142412a1877d576d1285a23595cab14275dc2e5d333427039652481",
   "all_verified": true
 }
