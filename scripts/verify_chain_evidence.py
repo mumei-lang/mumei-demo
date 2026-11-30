@@ -15,10 +15,10 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts import check_execution_chain  # noqa: E402
+from scripts import check_execution_chain, verify_ci_evidence_pack  # noqa: E402
 
-CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v2"
-CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v2"
+CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v3"
+CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v3"
 VERIFY_MANIFEST_SCHEMA = "mumei.bundle-verification/v1"
 VERIFY_RESULT_SCHEMA = "mumei.bundle-verification-result/v1"
 MACHINE_TV_SCHEMA = "mumei.native-evidence-acceptance/v1"
@@ -35,6 +35,8 @@ REQUIRED_ARTIFACTS = (
     "evidence.json",
     "verify-result.json",
     "machine-tv.json",
+    "audit-reference.mm",
+    "audit-pack/manifest.json",
 )
 
 LINKS_NOT_ESTABLISHED = [
@@ -44,7 +46,9 @@ LINKS_NOT_ESTABLISHED = [
     "verify_result_descriptor_unsigned_bound_by_digests_and_replay",
     "native_bundle_commands_not_in_execution_log",
     "machine_tv_descriptor_unsigned_in_this_slice",
-    "audit_evidence_and_bench_not_in_this_slice",
+    "bench_not_in_this_slice",
+    "audit_findings_joined_by_function_name_not_host_semantic_equivalence",
+    "audit_pack_carries_no_build_id_joined_by_reference_atom_hash",
     "no_witnessing_or_clock_authenticity",
 ]
 
@@ -65,6 +69,7 @@ _REPLAY_FILES = (
     "bundle/program.o",
     "bundle/program",
     "evidence.json",
+    "audit-reference.mm",
 )
 
 
@@ -539,8 +544,145 @@ def _check_machine_tv(root: Path | None) -> tuple[bool, str]:
     return ok, "accepted machine-TV descriptor matches the bundle object and LLVM digests" if ok else "machine-TV member digests do not match the bundle record"
 
 
+def _check_audit_pack(root: Path | None) -> tuple[bool, str]:
+    if root is None:
+        return False, "evidence directory is unavailable"
+    pack_root = root / "audit-pack"
+    if pack_root.is_symlink():
+        return False, "audit pack root must not be a symlink"
+    try:
+        verify_ci_evidence_pack.verify_evidence_pack(pack_root)
+    except Exception as exc:
+        return False, str(exc) or type(exc).__name__
+    return True, "audit evidence pack passed structural verification"
+
+
+def _check_audit_reference(root: Path | None) -> tuple[bool, str]:
+    reference_bytes, reference_error = _read_bytes(root, "audit-reference.mm")
+    manifest, manifest_error = _read_json(root, "audit-pack/manifest.json")
+    log_path, log_error = _regular_file(root, "audit-pack/execution-log.jsonl")
+    reference_certificate, reference_certificate_error = _read_json(
+        root,
+        "audit-pack/reference.proof.json",
+    )
+    chain_certificate, chain_certificate_error = _read_json(root, "chain.proof.json")
+    bundle_certificate, bundle_certificate_error = _read_json(root, "bundle/proof-cert.json")
+    record, record_error = _read_json(root, "bundle/native-bundle.json")
+    required = (
+        (reference_bytes, reference_error),
+        (manifest, manifest_error),
+        (log_path, log_error),
+        (reference_certificate, reference_certificate_error),
+        (chain_certificate, chain_certificate_error),
+        (bundle_certificate, bundle_certificate_error),
+        (record, record_error),
+    )
+    if any(value is None for value, _ in required):
+        return False, "; ".join(error for value, error in required if value is None and error)
+
+    problems: list[str] = []
+    reference_digest = _sha256(reference_bytes)
+    manifest_inputs = manifest.get("inputs")
+    reference_input = (
+        manifest_inputs.get("reference_contract")
+        if isinstance(manifest_inputs, dict)
+        else None
+    )
+    if not isinstance(reference_input, dict) or reference_input.get("sha256") != reference_digest:
+        problems.append("audit reference digest does not match audit-pack manifest inputs.reference_contract.sha256")
+
+    try:
+        execution_records, load_problems = check_execution_chain.load_chain(log_path)
+        _, fold_problems = check_execution_chain.verify_chain(execution_records)
+    except OSError:
+        execution_records, load_problems, fold_problems = [], ["audit-pack execution log is unreadable"], []
+    if load_problems or fold_problems:
+        problems.append(
+            "audit-pack execution chain is inconsistent: "
+            + "; ".join(load_problems + fold_problems)
+        )
+    if not any(record.get("input_digest") == reference_digest for record in execution_records):
+        problems.append("audit reference digest is not an input_digest in the audit-pack execution log")
+
+    reference_pairs, reference_problems = _certificate_pairs(
+        reference_certificate,
+        "audit reference certificate",
+    )
+    chain_pairs, chain_problems = _certificate_pairs(chain_certificate, "chain certificate")
+    bundle_pairs, bundle_problems = _certificate_pairs(bundle_certificate, "bundle certificate")
+    problems.extend(reference_problems)
+    if not reference_pairs:
+        problems.append("audit reference certificate contains no atom pairs")
+    for label, pairs in (("chain certificate", chain_pairs), ("bundle certificate", bundle_pairs)):
+        if reference_pairs - pairs:
+            problems.append(f"audit reference atom pairs are not a subset of the {label}")
+    problems.extend(chain_problems)
+    problems.extend(bundle_problems)
+
+    source = record.get("source")
+    source_atoms = source.get("atoms") if isinstance(source, dict) else None
+    if not isinstance(source_atoms, dict):
+        problems.append("bundle record source.atoms is not an object")
+    else:
+        for name, content_hash in reference_pairs:
+            atom = source_atoms.get(name)
+            if not isinstance(atom, dict) or atom.get("atom_content_hash") != content_hash:
+                problems.append(f"audit reference atom {name} does not match bundle source.atoms")
+
+    return (
+        not problems,
+        "; ".join(problems)
+        if problems
+        else "audit reference digest, execution chain, certificates, and bundle atoms match",
+    )
+
+
+def _check_audit_candidate(root: Path | None) -> tuple[bool, str]:
+    reference_certificate, certificate_error = _read_json(
+        root,
+        "audit-pack/reference.proof.json",
+    )
+    migration_plan, plan_error = _read_json(root, "audit-pack/migration_plan.json")
+    if reference_certificate is None or migration_plan is None:
+        return False, "; ".join(
+            error
+            for value, error in (
+                (reference_certificate, certificate_error),
+                (migration_plan, plan_error),
+            )
+            if value is None and error
+        )
+
+    atoms = reference_certificate.get("atoms")
+    reference_names = {
+        atom.get("name")
+        for atom in atoms
+        if isinstance(atom, dict) and isinstance(atom.get("name"), str)
+    } if isinstance(atoms, list) else set()
+    entries = migration_plan.get("entries")
+    if not isinstance(entries, list):
+        return False, "audit migration_plan.entries is not a list"
+    candidate = any(
+        isinstance(entry, dict)
+        and entry.get("priority") == "high"
+        and entry.get("function_name") in reference_names
+        for entry in entries
+    )
+    return (
+        candidate,
+        "high-priority audit candidate matches a reference atom name"
+        if candidate
+        else "no high-priority audit candidate matches a reference atom name",
+    )
+
+
 def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
-    names = ("strict_external_certificate", "strict_bundle_certificate", "native_bundle_verify")
+    names = (
+        "strict_external_certificate",
+        "strict_bundle_certificate",
+        "native_bundle_verify",
+        "strict_audit_reference_certificate",
+    )
     binary = mumei_bin.resolve()
     if root is None:
         return [{"name": name, "ok": False, "detail": "evidence directory is unavailable"} for name in names]
@@ -579,7 +721,14 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
             return [
                 {"name": name, "ok": False, "detail": detail}
                 for name in names[:2]
-            ] + [{"name": "native_bundle_verify", "ok": False, "detail": verify_detail}]
+            ] + [
+                {"name": "native_bundle_verify", "ok": False, "detail": verify_detail},
+                {
+                    "name": "strict_audit_reference_certificate",
+                    "ok": False,
+                    "detail": f"could not stage audit reference contract: {detail}",
+                },
+            ]
 
         def run(
             name: str,
@@ -685,7 +834,33 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
                     True,
                     True,
                 )
-        return [first, second, third]
+        try:
+            audit_report = verify_ci_evidence_pack.verify_evidence_pack(
+                root / "audit-pack",
+                mumei_bin=binary,
+                reference_contract=replay_root / "audit-reference.mm",
+            )
+        except Exception as exc:
+            fourth = {
+                "name": "strict_audit_reference_certificate",
+                "ok": False,
+                "detail": str(exc) or type(exc).__name__,
+            }
+        else:
+            performed = (
+                isinstance(audit_report, dict)
+                and audit_report.get("reference_proof_revalidation") == "performed"
+            )
+            fourth = {
+                "name": "strict_audit_reference_certificate",
+                "ok": performed,
+                "detail": (
+                    "audit reference proof certificate revalidated"
+                    if performed
+                    else "audit reference proof certificate revalidation was not performed"
+                ),
+            }
+        return [first, second, third, fourth]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -709,6 +884,9 @@ def main(argv: list[str] | None = None) -> int:
         ("verify_inputs", _check_verify_inputs),
         ("verify_verdict", _check_verify_verdict),
         ("machine_tv", _check_machine_tv),
+        ("audit_pack", _check_audit_pack),
+        ("audit_reference", _check_audit_reference),
+        ("audit_candidate", _check_audit_candidate),
     )
     links: list[dict[str, Any]] = []
     for name, check in checks:

@@ -8,8 +8,11 @@ on:
     paths:
       - scripts/run_chain_evidence.py
       - scripts/verify_chain_evidence.py
+      - scripts/build_ci_evidence_pack.py
+      - scripts/verify_ci_evidence_pack.py
       - scripts/check_execution_chain.py
       - chain-evidence/**
+      - scenarios/ci_evidence_pack/**
       - .github/workflows/chain-evidence.yml
 
 permissions:
@@ -28,6 +31,25 @@ jobs:
           repository: mumei-lang/mumei
           ref: develop
           path: mumei
+      - uses: actions/checkout@v7
+        with:
+          repository: mumei-lang/mumei-agent
+          ref: develop
+          path: mumei-agent
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install mumei-agent dependencies
+        run: |
+          python -m venv "$GITHUB_WORKSPACE/.venv"
+          "$GITHUB_WORKSPACE/.venv/bin/python" -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            "$GITHUB_WORKSPACE/.venv/bin/python" -m pip install -r requirements.txt
+          else
+            "$GITHUB_WORKSPACE/.venv/bin/python" -m pip install -e ".[test]"
+          fi
+        working-directory: mumei-agent
       - name: Set up hash-pinned Z3
         uses: ./mumei/.github/actions/setup-z3
       - name: Use pinned Z3 for native linking
@@ -63,9 +85,13 @@ jobs:
         working-directory: mumei-demo
         env:
           MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+          MUMEI_AGENT_REPO: ${{ github.workspace }}/mumei-agent
+          MUMEI_AGENT_PYTHON: ${{ github.workspace }}/.venv/bin/python
         run: |
           python3 scripts/run_chain_evidence.py \
             --mumei-bin "$MUMEI_BIN" \
+            --mumei-agent-repo "$MUMEI_AGENT_REPO" \
+            --mumei-agent-python "$MUMEI_AGENT_PYTHON" \
             --output reports/chain-evidence
       - name: Independently verify chain evidence
         working-directory: mumei-demo
@@ -117,12 +143,69 @@ jobs:
           assert verify_replay["ok"] is False
           assert "exited with status" in verify_replay["detail"] or "not accepted" in verify_replay["detail"]
           PY
+      - name: Reject tampered audit reference atom
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: |
+          cp -a reports/chain-evidence reports/chain-evidence-audit-tampered
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("reports/chain-evidence-audit-tampered")
+          proof_path = root / "audit-pack/reference.proof.json"
+          proof = json.loads(proof_path.read_text(encoding="utf-8"))
+          divide = next(atom for atom in proof["atoms"] if atom["name"] == "divide")
+          divide["content_hash"] = hashlib.sha256(b"foreign reference atom").hexdigest()
+          proof_path.write_text(json.dumps(proof, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          pack_manifest_path = root / "audit-pack/manifest.json"
+          pack_manifest = json.loads(pack_manifest_path.read_text(encoding="utf-8"))
+          proof_row = next(row for row in pack_manifest["artifacts"] if row["path"] == "reference.proof.json")
+          proof_row["sha256"] = hashlib.sha256(proof_path.read_bytes()).hexdigest()
+          pack_manifest_path.write_text(
+              json.dumps(pack_manifest, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+
+          chain_manifest_path = root / "chain-evidence.json"
+          chain_manifest = json.loads(chain_manifest_path.read_text(encoding="utf-8"))
+          chain_manifest["artifacts"]["audit-pack/manifest.json"] = hashlib.sha256(
+              pack_manifest_path.read_bytes()
+          ).hexdigest()
+          chain_manifest_path.write_text(
+              json.dumps(chain_manifest, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          set +e
+          python3 scripts/verify_chain_evidence.py reports/chain-evidence-audit-tampered \
+            --mumei-bin "$MUMEI_BIN" --json \
+            > reports/chain-evidence-audit-tamper-check.json
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "audit-reference tamper verifier must exit 1, got $status"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("reports/chain-evidence-audit-tamper-check.json").read_text())
+          links = {item["name"]: item for item in report["links"]}
+          assert links["audit_reference"]["ok"] is False
+          PY
       - uses: actions/upload-artifact@v7
         with:
           name: chain-evidence
           path: |
             mumei-demo/reports/chain-evidence/
             mumei-demo/reports/chain-evidence-tampered/
+            mumei-demo/reports/chain-evidence-audit-tampered/
             mumei-demo/reports/chain-evidence-check.json
             mumei-demo/reports/chain-evidence-tamper-check.json
+            mumei-demo/reports/chain-evidence-audit-tamper-check.json
           if-no-files-found: error

@@ -8,12 +8,13 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts import check_execution_chain  # noqa: E402
+from scripts import build_ci_evidence_pack, check_execution_chain  # noqa: E402
 from scripts.verify_chain_evidence import (  # noqa: E402
     LINKS_NOT_ESTABLISHED,
     REQUIRED_ARTIFACTS,
@@ -84,13 +85,21 @@ def _prepare_output(path: Path) -> Path:
     return path.resolve()
 
 
-def produce(mumei_bin: Path, source: Path, output: Path) -> Path:
+def produce(
+    mumei_bin: Path,
+    source: Path,
+    output: Path,
+    mumei_agent_repo: Path,
+    mumei_agent_python: Path,
+) -> Path:
     binary = mumei_bin.expanduser().resolve()
     if not binary.is_file():
         raise RuntimeError("mumei binary is not a regular file")
     source_path = source.expanduser().resolve()
     if not source_path.is_file():
         raise RuntimeError("source file is not a regular file")
+    agent_repo = mumei_agent_repo.expanduser().resolve()
+    agent_python = mumei_agent_python.expanduser().absolute()
     output_path = _prepare_output(output.expanduser().absolute())
 
     try:
@@ -154,6 +163,29 @@ def produce(mumei_bin: Path, source: Path, output: Path) -> Path:
         output_path / "machine-tv.json",
     )
 
+    scenario_dir = Path(__file__).resolve().parents[1] / "scenarios" / "ci_evidence_pack"
+    reference_contract = scenario_dir / "reference" / "safe_divide.mm"
+    try:
+        with tempfile.TemporaryDirectory(prefix="chain-evidence-audit-pack-") as temporary_dir:
+            temporary_output = Path(temporary_dir)
+            build_ci_evidence_pack.build_evidence_pack(
+                scenario_dir=scenario_dir,
+                output_dir=temporary_output,
+                agent_repo=agent_repo,
+                agent_python=agent_python,
+                mumei_bin=binary,
+            )
+            shutil.copytree(
+                temporary_output / "evidence-pack",
+                output_path / "audit-pack",
+                symlinks=False,
+            )
+            shutil.copyfile(reference_contract, output_path / "audit-reference.mm")
+    except build_ci_evidence_pack.EvidencePackError as exc:
+        raise RuntimeError(f"stage 'audit-pack' failed ({exc})") from exc
+    except OSError as exc:
+        raise RuntimeError(f"stage 'audit-pack' failed ({type(exc).__name__})") from exc
+
     external_certificate = _read_json(output_path / "chain.proof.json", "verify")
     bundle_certificate = _read_json(output_path / "bundle" / "proof-cert.json", "native-bundle build")
     log_records, load_problems = check_execution_chain.load_chain(output_path / "execution-log.jsonl")
@@ -162,7 +194,7 @@ def produce(mumei_bin: Path, source: Path, output: Path) -> Path:
         raise RuntimeError("stage 'execution-chain' produced an invalid or empty execution log")
     artifacts = {relative: _sha256(output_path / relative) for relative in REQUIRED_ARTIFACTS}
     chain_evidence = {
-        "schema_version": "mumei-demo.chain-evidence/v2",
+        "schema_version": "mumei-demo.chain-evidence/v3",
         "producer": {"verifier": version},
         "artifacts": artifacts,
         "claims": {
@@ -181,6 +213,8 @@ def produce(mumei_bin: Path, source: Path, output: Path) -> Path:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mumei-bin", required=True, type=Path, help="path to the mumei executable")
+    parser.add_argument("--mumei-agent-repo", required=True, type=Path)
+    parser.add_argument("--mumei-agent-python", required=True, type=Path)
     parser.add_argument("--source", type=Path, default=Path("chain-evidence/chain.mm"))
     parser.add_argument("--output", type=Path, default=Path("reports/chain-evidence"))
     return parser
@@ -189,7 +223,13 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        output = produce(args.mumei_bin, args.source, args.output)
+        output = produce(
+            args.mumei_bin,
+            args.source,
+            args.output,
+            args.mumei_agent_repo,
+            args.mumei_agent_python,
+        )
     except RuntimeError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

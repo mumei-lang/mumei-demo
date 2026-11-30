@@ -367,7 +367,7 @@ Use that advanced reference when the adoption is ready to add `migration_plan.js
 
 ### End-to-end chain-evidence lane
 
-[`chain-evidence.yml`](../.github/workflows/chain-evidence.yml) runs a fixture-safe source → certificate → native-bundle → machine-TV pass on mumei `develop` (including #1600's consumed-input digests), then checks the artifacts with an independent consumer verifier. Its tamper control changes `program.o` and confirms that both the bundle-member and verify-input links, plus a fresh `native-bundle verify` replay, reject it. The uploaded evidence lists the links that remain outside this slice.
+[`chain-evidence.yml`](../.github/workflows/chain-evidence.yml) runs a fixture-safe source → certificate → native-bundle → machine-TV pass on mumei `develop` (including #1600's consumed-input digests) and builds the mumei-agent audit evidence pack from `develop`. The reviewed `divide` reference atom joins the pack's proof certificate to the chain and bundle certificates by content hash; the independent checker recomputes the joins and replays both strict certificate checks, `native-bundle verify`, and strict audit-reference certificate validation. Tamper controls change `program.o` and the reference certificate's `divide` hash. Audit findings join a migration candidate by function name only and do not establish host-code semantic equivalence (the S7 limit).
 
 ## What the evidence pack proves
 

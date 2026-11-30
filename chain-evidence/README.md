@@ -1,24 +1,26 @@
-# Chain-evidence minimal pass
+# Chain-evidence audit-pack lane
 
-This first slice links one `.mm` source through `mumei verify --proof-cert`, a native bundle, a bundle-verification result, an `accept-object` machine-TV descriptor, and an independent consumer check. The consumer recomputes digests and joins from the files; it does not trust the claims in `chain-evidence.json`. The checker requires a mumei `develop` binary with #1600's consumed-input digests. No release tag is required.
+This lane links `chain.mm` through `mumei verify --proof-cert`, a native bundle, the `native-bundle verify` result, and an `accept-object` machine-TV descriptor. It also joins the mumei-agent audit evidence pack through the reviewed `divide` reference atom's content hash. The consumer recomputes digests and joins from the files; it does not trust the claims in `chain-evidence.json`. The checker requires a mumei `develop` binary with #1600's consumed-input digests and a mumei-agent checkout with its audit dependencies installed.
 
-Run from the repository root with a built mumei develop binary:
+Run from the repository root with a built mumei develop binary and the agent virtual environment:
 
 ```bash
 python3 scripts/run_chain_evidence.py \
   --mumei-bin ../mumei/target/debug/mumei \
+  --mumei-agent-repo ../mumei-agent \
+  --mumei-agent-python ../mumei-agent/.venv/bin/python \
   --output /tmp/chain-real
 python3 scripts/verify_chain_evidence.py /tmp/chain-real \
   --mumei-bin ../mumei/target/debug/mumei --json
 ```
 
-The producer refuses a non-empty output directory. It removes the canonical `manifest.json` after `native-bundle verify` consumes it; the checker reconstructs the same manifest from the recomputed build ID and evidence digest. The verifier can run without a mumei binary for independent structural checks; supplying `--mumei-bin` additionally replays both strict certificate checks and `native-bundle verify` in a temporary copy, then compares the replayed `inputs` object with the stored one.
+The producer refuses a non-empty output directory. It removes the canonical `manifest.json` after `native-bundle verify` consumes it; the checker reconstructs that manifest from the recomputed build ID and evidence digest. The evidence-pack builder writes to a temporary directory, then the producer copies its `evidence-pack/` tree to `audit-pack/` and copies the reviewed contract to `audit-reference.mm`. Without `--mumei-bin`, the checker performs independent structural checks. Supplying it replays the strict external and bundle certificate checks, `native-bundle verify`, and strict audit-reference certificate validation; the `inputs` object from the native-bundle replay must exactly match the stored one.
 
-The closed artifact map contains exactly `chain.mm`, `chain.proof.json`, `execution-log.jsonl`, `bundle/native-bundle.json`, `bundle/proof-cert.json`, `bundle/program.ll`, `bundle/program.o`, `bundle/program`, `evidence.json`, `verify-result.json`, and `machine-tv.json`. A leftover `manifest.json` is rejected.
+The outer closed artifact map contains exactly `chain.mm`, `chain.proof.json`, `execution-log.jsonl`, `bundle/native-bundle.json`, `bundle/proof-cert.json`, `bundle/program.ll`, `bundle/program.o`, `bundle/program`, `evidence.json`, `verify-result.json`, `machine-tv.json`, `audit-reference.mm`, and `audit-pack/manifest.json`. The nested manifest hashes the pack's canonical artifacts; the existing pack verifier enforces its closed world and independently validates the execution-chain extra. A leftover chain-level `manifest.json` is rejected.
 
 | Link | Digests or claims equated by the consumer |
 |---|---|
-| `artifact_digests` | Each required artifact-map digest equals the SHA-256 of its regular, non-symlink file; the map is a closed set. |
+| `artifact_digests` | Each required outer artifact digest equals the SHA-256 of its regular, non-symlink file; the outer map is a closed set. |
 | `execution_chain` | Recomputed chain head equals `claims.chain_head`; `sha256(chain.mm)` occurs as an execution-log `input_digest`. |
 | `certificate_source` | External and bundled certificate `(name, content_hash)` sets equal each other and the bundle record's source atom hashes; claimed certificate hashes equal the files' fields. |
 | `bundle_source` | `sha256(chain.mm)` equals both `record.source.source_sha256` and `claims.source_sha256`. |
@@ -27,6 +29,9 @@ The closed artifact map contains exactly `chain.mm`, `chain.proof.json`, `execut
 | `verify_inputs` | The exact `inputs` key set is required; record, components, source, and evidence digests are recomputed, and `manifest_sha256` is recomputed from the canonical manifest containing the recomputed build ID and evidence digest. |
 | `verify_verdict` | The result descriptor is accepted and its source, LLVM, artifact, and evidence layers passed. |
 | `machine_tv` | The accepted descriptor's object and LLVM digests equal both the bundle record and the corresponding member-file digests. |
+| `audit_pack` | The nested pack passes the existing closed-world structural verifier; the pack root must not be a symlink. |
+| `audit_reference` | The copied contract digest matches the pack's declared reference input and occurs in its valid execution chain; every reference certificate atom pair is a subset of both chain certificates and matches `bundle/native-bundle.json` source atoms. |
+| `audit_candidate` | At least one high-priority migration-plan `function_name` matches a reference-certificate atom name. This is a name join only. |
 
 ## Links not established
 
@@ -38,13 +43,17 @@ The verifier emits this fixed list in `links_not_established`; these limits are 
 - `verify_result_descriptor_unsigned_bound_by_digests_and_replay` — mumei #1600 adds consumed-input digests; this checker recomputes them and requires a matching verification replay, but the descriptor itself remains unsigned.
 - `native_bundle_commands_not_in_execution_log` — native build and acceptance commands do not add execution-log entries.
 - `machine_tv_descriptor_unsigned_in_this_slice` — the machine-TV descriptor has no producer signature here.
-- `audit_evidence_and_bench_not_in_this_slice` — audit evidence and machine-TV benchmark retention are outside this first slice.
+- `bench_not_in_this_slice` — machine-TV benchmark retention is outside this lane.
+- `audit_findings_joined_by_function_name_not_host_semantic_equivalence` — the high-priority audit candidate is joined by function name only; it does not prove host-code semantic equivalence (the S7 limit).
+- `audit_pack_carries_no_build_id_joined_by_reference_atom_hash` — the pack has no native build ID; it joins to the chain through the reviewed reference atom's content hash.
 - `no_witnessing_or_clock_authenticity` — the execution chain is internally checked but has no external witness or trusted clock.
 
 ## Findings from implementation
 
+- The `divide` atom in `chain.mm` is copied verbatim from the audit pack's reviewed `safe_divide.mm` contract. Its content hash joins the pack's `reference.proof.json`, `chain.proof.json`, `bundle/proof-cert.json`, and bundle source record. The audit pack itself carries no build ID.
+- Audit findings and migration candidates are not host-code equivalence evidence. The high-priority candidate is connected by `function_name`; only the reviewed `.mm` atom is connected to the chain by content hash.
 - The external `verify --proof-cert` certificate and the bundle's `proof-cert.json` have identical per-atom `content_hash`, but different `proof_hash` and `certificate_hash` values; the bundle certificate labels the file `native-source.mm`. The join is atom `content_hash` plus `source_sha256`, not certificate hash. `verify-cert --strict bundle/proof-cert.json chain.mm` passes against the original source.
-- The `native-bundle verify` result descriptor (`mumei.bundle-verification-result/v1`) now carries additive `inputs` digests through mumei #1600. This checker recomputes those digests and replays verification using its own canonical manifest, closing the prior input-binding gap for this slice. The descriptor remains unsigned: its verdict and digests can be forged together without the independent replay.
-- Correction to #432 seam S4: the `accept-object` descriptor carries `object_sha256` and `llvm_sha256` in addition to `build_id`; it is still unsigned in this slice.
-- `native-bundle build` re-verifies the source but appends nothing to the execution log; there is one entry after `verify` plus `build`, confirming S5.
+- The `native-bundle verify` result descriptor (`mumei.bundle-verification-result/v1`) carries additive `inputs` digests through mumei #1600. This checker recomputes those digests and replays verification using its own canonical manifest. The descriptor remains unsigned: its verdict and digests can be forged together without the independent replay.
+- The `accept-object` descriptor carries `object_sha256` and `llvm_sha256` in addition to `build_id`; it is still unsigned in this slice.
+- `native-bundle build` re-verifies the source but appends nothing to the execution log; there is one entry after `verify` plus `build`.
 - Appending one byte to `program.o` makes `native-bundle verify` reject with all four layers (source, LLVM, artifact, evidence) failed, not only artifact, because the snapshot digest check fails first.
