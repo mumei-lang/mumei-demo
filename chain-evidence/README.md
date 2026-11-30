@@ -47,6 +47,7 @@ The verifier emits this fixed list in `links_not_established`; these limits are 
 - `machine_tv_descriptor_unsigned_in_this_slice` — the machine-TV descriptor has no producer signature here.
 - `bench_build_id_not_reproducible_checked_against_retained_bundle_only` — native build IDs are not reproducible; this lane checks the benchmark ID only against the retained bundle record, not by rebuilding it.
 - `bench_chain_covers_one_retained_case_not_the_full_corpus` — only the reviewed `GO01-D02` fixed variant is retained and checked.
+- `bench_case_independent_of_chain_source_joined_by_artifact_map_only` — `bench/case.mm` is a separate source from `chain.mm`; it is not digest-joined to the chain source and is related to the chain only by co-membership in the closed artifact map and replay with the same binary. The benchmark report's self-reported `verifier` identity is not cross-checked against the chain.
 - `audit_findings_joined_by_function_name_not_host_semantic_equivalence` — the high-priority audit candidate is joined by function name only; it does not prove host-code semantic equivalence (the S7 limit).
 - `audit_pack_carries_no_build_id_joined_by_reference_atom_hash` — the pack has no native build ID; it joins to the chain through the reviewed reference atom's content hash.
 - `no_witnessing_or_clock_authenticity` — the execution chain is internally checked but has no external witness or trusted clock.

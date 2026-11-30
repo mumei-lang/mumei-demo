@@ -204,7 +204,6 @@ def run_native(
             manifest = (work / "bundle/native-bundle.json").read_bytes()
             profile = json.loads(manifest)["profile"]
         except (OSError, ValueError, KeyError, TypeError):
-            retain_bundle(work)
             return record(("inconclusive", "missing or invalid bundle manifest"))
         build_id = hashlib.sha256(manifest).hexdigest()
         pinned = ("--expected-build-id", build_id, "--json", "bundle", "case.mm")

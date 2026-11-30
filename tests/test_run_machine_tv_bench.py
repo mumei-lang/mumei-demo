@@ -126,6 +126,24 @@ def test_native_route_retains_bundle_and_source_after_success(tmp_path, monkeypa
     assert hashlib.sha256(retained_manifest).hexdigest() == measured["build_id"]
 
 
+def test_native_route_does_not_retain_bundle_when_manifest_is_missing(tmp_path, monkeypatch):
+    retain = tmp_path / "retained"
+    monkeypatch.setattr(bench, "command", lambda *_args: result(0))
+
+    measured = bench.run_native(
+        "/bin/mumei",
+        PORT,
+        "target",
+        "proven",
+        10,
+        retain=retain,
+    )
+
+    assert measured["outcome"] == "inconclusive"
+    assert measured["reason"] == "missing or invalid bundle manifest"
+    assert not retain.exists()
+
+
 def test_native_route_does_not_retain_bundle_when_build_fails(tmp_path, monkeypatch):
     retain = tmp_path / "retained"
     monkeypatch.setattr(

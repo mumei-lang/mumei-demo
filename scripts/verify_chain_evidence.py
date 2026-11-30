@@ -63,6 +63,7 @@ LINKS_NOT_ESTABLISHED = [
     "machine_tv_descriptor_unsigned_in_this_slice",
     "bench_build_id_not_reproducible_checked_against_retained_bundle_only",
     "bench_chain_covers_one_retained_case_not_the_full_corpus",
+    "bench_case_independent_of_chain_source_joined_by_artifact_map_only",
     "audit_findings_joined_by_function_name_not_host_semantic_equivalence",
     "audit_pack_carries_no_build_id_joined_by_reference_atom_hash",
     "no_witnessing_or_clock_authenticity",
