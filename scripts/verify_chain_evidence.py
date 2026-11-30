@@ -17,8 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import check_execution_chain  # noqa: E402
 
-CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v1"
-CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v1"
+CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v2"
+CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v2"
 VERIFY_MANIFEST_SCHEMA = "mumei.bundle-verification/v1"
 VERIFY_RESULT_SCHEMA = "mumei.bundle-verification-result/v1"
 MACHINE_TV_SCHEMA = "mumei.native-evidence-acceptance/v1"
@@ -33,7 +33,6 @@ REQUIRED_ARTIFACTS = (
     "bundle/program.o",
     "bundle/program",
     "evidence.json",
-    "manifest.json",
     "verify-result.json",
     "machine-tv.json",
 )
@@ -42,7 +41,7 @@ LINKS_NOT_ESTABLISHED = [
     "execution_log_verdict_not_bound_to_certificate",
     "external_and_bundle_certificate_hashes_differ_join_is_atom_content_hash",
     "build_id_trusted_from_manifest_channel",
-    "verify_result_descriptor_carries_no_input_digests",
+    "verify_result_descriptor_unsigned_bound_by_digests_and_replay",
     "native_bundle_commands_not_in_execution_log",
     "machine_tv_descriptor_unsigned_in_this_slice",
     "audit_evidence_and_bench_not_in_this_slice",
@@ -66,12 +65,29 @@ _REPLAY_FILES = (
     "bundle/program.o",
     "bundle/program",
     "evidence.json",
-    "manifest.json",
 )
 
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def canonical_verify_manifest(build_id: str, evidence_sha256: str) -> bytes:
+    return (
+        json.dumps(
+            {
+                "schema_version": "mumei.bundle-verification/v1",
+                "bundle": "bundle",
+                "source": "chain.mm",
+                "expected_build_id": build_id,
+                "evidence": "evidence.json",
+                "evidence_sha256": evidence_sha256,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n"
+    ).encode("utf-8")
 
 
 def _valid_digest(value: object) -> bool:
@@ -174,6 +190,10 @@ def _check_artifact_digests(root: Path | None) -> tuple[bool, str]:
         return False, "; ".join(problems)
     if set(artifacts) != set(REQUIRED_ARTIFACTS):
         problems.append("artifact path set does not match the required closed-world set")
+    if root is not None:
+        manifest_path = root / "manifest.json"
+        if manifest_path.exists() or manifest_path.is_symlink():
+            problems.append("unexpected extra file: manifest.json")
 
     for relative, expected in artifacts.items():
         if not isinstance(relative, str):
@@ -342,13 +362,13 @@ def _check_build_id(root: Path | None) -> tuple[bool, str]:
     record_bytes, record_error = _read_bytes(root, "bundle/native-bundle.json")
     metadata, metadata_error = _metadata(root)
     evidence, evidence_error = _read_json(root, "evidence.json")
-    manifest, manifest_error = _read_json(root, "manifest.json")
+    verify_result, verify_result_error = _read_json(root, "verify-result.json")
     machine_tv, machine_error = _read_json(root, "machine-tv.json")
     items = (
         (record_bytes, record_error),
         (metadata, metadata_error),
         (evidence, evidence_error),
-        (manifest, manifest_error),
+        (verify_result, verify_result_error),
         (machine_tv, machine_error),
     )
     if any(value is None for value, _ in items):
@@ -356,31 +376,114 @@ def _check_build_id(root: Path | None) -> tuple[bool, str]:
     build_id = _sha256(record_bytes)
     claims = metadata.get("claims")
     claimed = claims.get("build_id") if isinstance(claims, dict) else None
+    inputs = verify_result.get("inputs")
+    verify_record_digest = inputs.get("record_sha256") if isinstance(inputs, dict) else None
     values = {
         "record": build_id,
         "claims": claimed,
-        "manifest": manifest.get("expected_build_id"),
+        "verify-result": verify_record_digest,
         "evidence": evidence.get("build_id"),
         "machine-tv": machine_tv.get("build_id"),
     }
-    ok = all(value == build_id for value in values.values())
-    return ok, "all build_id values match the native-bundle.json digest" if ok else f"build_id mismatch across {', '.join(values)}"
+    mismatches = [name for name, value in values.items() if value != build_id]
+    return (
+        not mismatches,
+        "all build_id values match the native-bundle.json digest"
+        if not mismatches
+        else f"build_id mismatch across {', '.join(mismatches)}",
+    )
 
 
-def _check_evidence_pin(root: Path | None) -> tuple[bool, str]:
-    manifest, manifest_error = _read_json(root, "manifest.json")
-    evidence_bytes, evidence_error = _read_bytes(root, "evidence.json")
-    if manifest is None or evidence_bytes is None:
-        return False, manifest_error or evidence_error or "manifest/evidence is unavailable"
+def _check_verify_inputs(root: Path | None) -> tuple[bool, str]:
+    result, result_error = _read_json(root, "verify-result.json")
+    if result is None:
+        return False, result_error or "verify result is unavailable"
+    if "inputs" not in result:
+        return False, "verify-result.inputs is missing; this is a pre-#1600 verifier without consumed-input digests"
+    inputs = result["inputs"]
+    if not isinstance(inputs, dict):
+        return False, "verify-result.inputs is not an object"
+
     problems: list[str] = []
-    if manifest.get("schema_version") != VERIFY_MANIFEST_SCHEMA:
-        problems.append(f"manifest schema_version must be {VERIFY_MANIFEST_SCHEMA}")
-    for field, expected in (("bundle", "bundle"), ("source", "chain.mm"), ("evidence", "evidence.json")):
-        if manifest.get(field) != expected:
-            problems.append(f"manifest.{field} must be {expected}")
-    if manifest.get("evidence_sha256") != _sha256(evidence_bytes):
-        problems.append("manifest evidence_sha256 does not match evidence.json")
-    return not problems, "; ".join(problems) if problems else "manifest paths and evidence digest match"
+    expected_keys = {
+        "manifest_sha256",
+        "record_sha256",
+        "components",
+        "source_sha256",
+        "evidence_sha256",
+    }
+    if set(inputs) != expected_keys:
+        missing = sorted(expected_keys - set(inputs))
+        extra = sorted(set(inputs) - expected_keys)
+        detail = []
+        if missing:
+            detail.append(f"missing {', '.join(missing)}")
+        if extra:
+            detail.append(f"unexpected {', '.join(extra)}")
+        problems.append(f"verify-result.inputs keys mismatch ({'; '.join(detail)})")
+
+    record_bytes, record_error = _read_bytes(root, "bundle/native-bundle.json")
+    source_bytes, source_error = _read_bytes(root, "chain.mm")
+    evidence_bytes, evidence_error = _read_bytes(root, "evidence.json")
+    record_digest = _sha256(record_bytes) if record_bytes is not None else None
+    source_digest = _sha256(source_bytes) if source_bytes is not None else None
+    evidence_digest = _sha256(evidence_bytes) if evidence_bytes is not None else None
+    if record_error:
+        problems.append(f"cannot recompute inputs.record_sha256: {record_error}")
+    if source_error:
+        problems.append(f"cannot recompute inputs.source_sha256: {source_error}")
+    if evidence_error:
+        problems.append(f"cannot recompute inputs.evidence_sha256: {evidence_error}")
+
+    for field, expected in (
+        ("record_sha256", record_digest),
+        ("source_sha256", source_digest),
+        ("evidence_sha256", evidence_digest),
+    ):
+        if inputs.get(field) != expected:
+            problems.append(f"inputs.{field} does not match the corresponding file digest")
+
+    expected_components: dict[str, str | None] = {}
+    for name, relative in (
+        ("program.ll", "bundle/program.ll"),
+        ("program.o", "bundle/program.o"),
+        ("proof-cert.json", "bundle/proof-cert.json"),
+        ("program", "bundle/program"),
+    ):
+        raw, error = _read_bytes(root, relative)
+        expected_components[name] = _sha256(raw) if raw is not None else None
+        if error:
+            problems.append(f"cannot recompute inputs.components.{name}: {error}")
+
+    components = inputs.get("components")
+    if not isinstance(components, dict):
+        problems.append("inputs.components is not an object")
+    else:
+        if set(components) != set(expected_components):
+            missing = sorted(set(expected_components) - set(components))
+            extra = sorted(set(components) - set(expected_components))
+            detail = []
+            if missing:
+                detail.append(f"missing {', '.join(missing)}")
+            if extra:
+                detail.append(f"unexpected {', '.join(extra)}")
+            problems.append(f"inputs.components keys mismatch ({'; '.join(detail)})")
+        for name, expected in expected_components.items():
+            if components.get(name) != expected:
+                problems.append(f"inputs.components.{name} does not match its bundle file digest")
+
+    manifest_digest = None
+    if record_digest is not None and evidence_digest is not None:
+        manifest_digest = _sha256(canonical_verify_manifest(record_digest, evidence_digest))
+    if inputs.get("manifest_sha256") != manifest_digest:
+        problems.append("inputs.manifest_sha256 does not match the canonical manifest digest")
+
+    return (
+        not problems,
+        "; ".join(problems)
+        if problems
+        else "all verify-result inputs match the consumed files and canonical manifest",
+    )
 
 
 def _check_verify_verdict(root: Path | None) -> tuple[bool, str]:
@@ -444,8 +547,10 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
     if not binary.is_file():
         return [{"name": name, "ok": False, "detail": "mumei binary is not a regular file"} for name in names]
 
-    metadata, _ = _metadata(root)
-    manifest, _ = _read_json(root, "manifest.json")
+    stored_result, _ = _read_json(root, "verify-result.json")
+    stored_inputs = stored_result.get("inputs") if isinstance(stored_result, dict) else None
+    record_bytes, record_error = _read_bytes(root, "bundle/native-bundle.json")
+    evidence_bytes, evidence_error = _read_bytes(root, "evidence.json")
     with tempfile.TemporaryDirectory(prefix="chain-evidence-replay-") as temp:
         replay_root = Path(temp)
         problems: list[str] = []
@@ -463,9 +568,25 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
                 problems.append(f"could not stage replay input: {relative}")
         if problems:
             detail = "; ".join(problems)
-            return [{"name": name, "ok": False, "detail": detail} for name in names]
+            verify_detail = detail
+            if record_bytes is None:
+                verify_detail = f"cannot recompute build_id for native_bundle_verify replay: {record_error}"
+            elif evidence_bytes is None:
+                verify_detail = (
+                    "cannot recompute evidence digest for native_bundle_verify replay: "
+                    f"{evidence_error}"
+                )
+            return [
+                {"name": name, "ok": False, "detail": detail}
+                for name in names[:2]
+            ] + [{"name": "native_bundle_verify", "ok": False, "detail": verify_detail}]
 
-        def run(name: str, argv: list[str], accepted_verdict: bool = False) -> dict[str, Any]:
+        def run(
+            name: str,
+            argv: list[str],
+            accepted_verdict: bool = False,
+            compare_inputs: bool = False,
+        ) -> dict[str, Any]:
             try:
                 result = subprocess.run(
                     [str(binary), *argv],
@@ -499,6 +620,28 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
                     if failed_layers:
                         detail += f"; failed layers: {', '.join(str(layer) for layer in failed_layers)}"
                     return {"name": name, "ok": False, "detail": detail}
+                if compare_inputs:
+                    replay_inputs = verdict.get("inputs")
+                    if not isinstance(stored_inputs, dict) or not isinstance(replay_inputs, dict):
+                        return {
+                            "name": name,
+                            "ok": False,
+                            "detail": "stored or replay verify-result.inputs is not an object",
+                        }
+                    keys = set(stored_inputs) | set(replay_inputs)
+                    differing = sorted(
+                        key
+                        for key in keys
+                        if key not in stored_inputs
+                        or key not in replay_inputs
+                        or stored_inputs[key] != replay_inputs[key]
+                    )
+                    if differing:
+                        return {
+                            "name": name,
+                            "ok": False,
+                            "detail": f"replay verify-result.inputs differs at: {', '.join(differing)}",
+                        }
                 return {"name": name, "ok": True, "detail": "native-bundle verify replay accepted"}
             if result.returncode != 0:
                 return {"name": name, "ok": False, "detail": f"exited with status {result.returncode}"}
@@ -509,20 +652,39 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
             "strict_bundle_certificate",
             ["verify-cert", "--strict", "bundle/proof-cert.json", "chain.mm"],
         )
-        if (
-            not isinstance(metadata, dict)
-            or not isinstance(manifest, dict)
-            or manifest.get("bundle") != "bundle"
-            or manifest.get("source") != "chain.mm"
-            or manifest.get("evidence") != "evidence.json"
-        ):
+        staged_record = replay_root / "bundle/native-bundle.json"
+        staged_evidence = replay_root / "evidence.json"
+        try:
+            replay_record_bytes = staged_record.read_bytes()
+            replay_evidence_bytes = staged_evidence.read_bytes()
+        except OSError as exc:
             third = {
                 "name": "native_bundle_verify",
                 "ok": False,
-                "detail": "manifest paths are not the fixed replay inputs",
+                "detail": f"cannot recompute replay input digests: {type(exc).__name__}",
             }
         else:
-            third = run("native_bundle_verify", ["native-bundle", "verify", "--json", "manifest.json"], True)
+            replay_manifest = replay_root / "manifest.json"
+            try:
+                replay_manifest.write_bytes(
+                    canonical_verify_manifest(
+                        _sha256(replay_record_bytes),
+                        _sha256(replay_evidence_bytes),
+                    )
+                )
+            except OSError as exc:
+                third = {
+                    "name": "native_bundle_verify",
+                    "ok": False,
+                    "detail": f"could not write canonical replay manifest: {type(exc).__name__}",
+                }
+            else:
+                third = run(
+                    "native_bundle_verify",
+                    ["native-bundle", "verify", "--json", "manifest.json"],
+                    True,
+                    True,
+                )
         return [first, second, third]
 
 
@@ -544,7 +706,7 @@ def main(argv: list[str] | None = None) -> int:
         ("bundle_source", _check_bundle_source),
         ("bundle_members", _check_bundle_members),
         ("build_id", _check_build_id),
-        ("evidence_pin", _check_evidence_pin),
+        ("verify_inputs", _check_verify_inputs),
         ("verify_verdict", _check_verify_verdict),
         ("machine_tv", _check_machine_tv),
     )

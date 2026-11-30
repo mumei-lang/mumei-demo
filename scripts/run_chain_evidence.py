@@ -14,7 +14,11 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import check_execution_chain  # noqa: E402
-from scripts.verify_chain_evidence import LINKS_NOT_ESTABLISHED, REQUIRED_ARTIFACTS  # noqa: E402
+from scripts.verify_chain_evidence import (  # noqa: E402
+    LINKS_NOT_ESTABLISHED,
+    REQUIRED_ARTIFACTS,
+    canonical_verify_manifest,
+)
 
 TIMEOUT_SECONDS = 600
 
@@ -125,15 +129,12 @@ def produce(mumei_bin: Path, source: Path, output: Path) -> Path:
         output_path / "evidence.json",
     )
 
-    manifest = {
-        "schema_version": "mumei.bundle-verification/v1",
-        "bundle": "bundle",
-        "source": "chain.mm",
-        "expected_build_id": build_id,
-        "evidence": "evidence.json",
-        "evidence_sha256": _sha256(output_path / "evidence.json"),
-    }
-    _write_json(output_path / "manifest.json", manifest)
+    evidence_digest = _sha256(output_path / "evidence.json")
+    manifest_path = output_path / "manifest.json"
+    try:
+        manifest_path.write_bytes(canonical_verify_manifest(build_id, evidence_digest))
+    except OSError as exc:
+        raise RuntimeError("stage 'write-manifest' could not create the verify manifest") from exc
     _run_stage(
         binary,
         output_path,
@@ -141,6 +142,10 @@ def produce(mumei_bin: Path, source: Path, output: Path) -> Path:
         ["native-bundle", "verify", "--json", "manifest.json"],
         output_path / "verify-result.json",
     )
+    try:
+        manifest_path.unlink()
+    except OSError as exc:
+        raise RuntimeError("stage 'remove-verify-manifest' could not remove the temporary manifest") from exc
     _run_stage(
         binary,
         output_path,
@@ -157,7 +162,7 @@ def produce(mumei_bin: Path, source: Path, output: Path) -> Path:
         raise RuntimeError("stage 'execution-chain' produced an invalid or empty execution log")
     artifacts = {relative: _sha256(output_path / relative) for relative in REQUIRED_ARTIFACTS}
     chain_evidence = {
-        "schema_version": "mumei-demo.chain-evidence/v1",
+        "schema_version": "mumei-demo.chain-evidence/v2",
         "producer": {"verifier": version},
         "artifacts": artifacts,
         "claims": {
