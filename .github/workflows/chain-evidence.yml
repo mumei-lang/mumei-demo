@@ -1,0 +1,127 @@
+name: Chain Evidence
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 * * 1"
+  pull_request:
+    paths:
+      - scripts/run_chain_evidence.py
+      - scripts/verify_chain_evidence.py
+      - scripts/check_execution_chain.py
+      - chain-evidence/**
+      - .github/workflows/chain-evidence.yml
+
+permissions:
+  contents: read
+
+jobs:
+  chain-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: mumei-demo
+      - uses: actions/checkout@v7
+        with:
+          repository: mumei-lang/mumei
+          ref: develop
+          path: mumei
+      - name: Set up hash-pinned Z3
+        uses: ./mumei/.github/actions/setup-z3
+      - name: Use pinned Z3 for native linking
+        run: |
+          test -n "$Z3_SYS_Z3_LIB_DIR"
+          echo "LIBRARY_PATH=$Z3_SYS_Z3_LIB_DIR${LIBRARY_PATH:+:$LIBRARY_PATH}" >> "$GITHUB_ENV"
+      - name: Install LLVM 17
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libssl-dev libzstd-dev
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key \
+            | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
+          codename=$(lsb_release -cs)
+          echo "deb http://apt.llvm.org/${codename}/ llvm-toolchain-${codename}-17 main" \
+            | sudo tee /etc/apt/sources.list.d/llvm-17.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y llvm-17-dev libclang-17-dev libpolly-17-dev
+          echo "LLVM_SYS_170_PREFIX=/usr/lib/llvm-17" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Resolve mumei dependency versions
+        run: cargo generate-lockfile
+        working-directory: mumei
+      - name: Cache mumei cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mumei
+          shared-key: release-z3-4.14.1
+      - name: Build mumei
+        run: cargo build --release --locked
+        working-directory: mumei
+      - name: Produce chain evidence
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: |
+          python3 scripts/run_chain_evidence.py \
+            --mumei-bin "$MUMEI_BIN" \
+            --output reports/chain-evidence
+      - name: Independently verify chain evidence
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: |
+          python3 scripts/verify_chain_evidence.py reports/chain-evidence \
+            --mumei-bin "$MUMEI_BIN" --json \
+            > reports/chain-evidence-check.json
+      - name: Reject tampered bundle object
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: |
+          cp -a reports/chain-evidence reports/chain-evidence-tampered
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("reports/chain-evidence-tampered")
+          object_path = root / "bundle/program.o"
+          object_path.write_bytes(object_path.read_bytes() + b"x")
+          metadata_path = root / "chain-evidence.json"
+          metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+          metadata["artifacts"]["bundle/program.o"] = hashlib.sha256(object_path.read_bytes()).hexdigest()
+          metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+          PY
+          set +e
+          python3 scripts/verify_chain_evidence.py reports/chain-evidence-tampered \
+            --mumei-bin "$MUMEI_BIN" --json \
+            > reports/chain-evidence-tamper-check.json
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "tamper verifier must exit 1, got $status"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("reports/chain-evidence-tamper-check.json").read_text())
+          links = {item["name"]: item for item in report["links"]}
+          replay = {item["name"]: item for item in report["replay"]}
+          assert links["bundle_members"]["ok"] is False
+          verify_replay = replay["native_bundle_verify"]
+          assert verify_replay["ok"] is False
+          assert "exited with status" in verify_replay["detail"] or "not accepted" in verify_replay["detail"]
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chain-evidence
+          path: |
+            mumei-demo/reports/chain-evidence/
+            mumei-demo/reports/chain-evidence-tampered/
+            mumei-demo/reports/chain-evidence-check.json
+            mumei-demo/reports/chain-evidence-tamper-check.json
+          if-no-files-found: error

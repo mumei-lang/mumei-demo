@@ -136,6 +136,8 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/compare_machine_tv_runs.py` | 1 | Compare two machine-TV benchmark reports by case, variant, stage, and diagnostic. |
 | `scripts/check_machine_tv_stability.py` | 4 | Run a focused machine-TV benchmark matrix twice and compare repeat stability. |
 | `scripts/check_execution_chain.py` | 3 | Verify a mumei execution log against the upstream Phase A chain format. |
+| `scripts/run_chain_evidence.py` | 3 | Produce one linked verification-to-native-bundle chain-evidence directory. |
+| `scripts/verify_chain_evidence.py` | 2 | Independently verify links in a mumei-demo chain-evidence directory. |
 | `scripts/run_native_replay.py` | 4 | Replay concrete inputs on the native code and on the .mm ports of the contract benchmark. |
 | `scripts/run_boundary_replay.py` | 6 | Check whether strengthened contracts admit native fixed results at boundary inputs. |
 | `scripts/run_port_divergence.py` | 4 | Replay reference counterexamples on the bench's accepted buggy LLM ports. |
@@ -319,6 +321,26 @@ Verify a mumei execution log against the upstream Phase A chain format.
 | `--expect-head` | `<EXPECT_HEAD>` | no | — | head chain digest the distribution claims; verified against the recomputed fold |
 | `--input` | `<INPUT>` | no | `` | input source file whose sha256 must appear as some entry's input_digest (repeatable) |
 | `--json` | — | no | `false` | machine-readable verdict |
+
+### `scripts/run_chain_evidence.py`
+
+Produce one linked verification-to-native-bundle chain-evidence directory.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--mumei-bin` | `<MUMEI_BIN>` | yes | — | path to the mumei executable |
+| `--source` | `<SOURCE>` | no | `chain-evidence/chain.mm` | — |
+| `--output` | `<OUTPUT>` | no | `reports/chain-evidence` | — |
+
+### `scripts/verify_chain_evidence.py`
+
+Independently verify links in a mumei-demo chain-evidence directory.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `directory` | `<DIRECTORY>` | yes | — | chain-evidence directory to verify |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | optionally replay verification with this mumei binary |
+| `--json` | — | no | `false` | emit machine-readable verification results |
 
 ### `scripts/run_native_replay.py`
 

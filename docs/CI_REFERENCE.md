@@ -365,6 +365,10 @@ This repository carries a working migration/proof evidence-pack implementation i
 
 Use that advanced reference when the adoption is ready to add `migration_plan.json`, a reviewed reference `.mm` certificate, a hash manifest, and explicit evidence-boundary metadata. It intentionally invokes the audit CLI directly rather than the composite action because it owns a custom pack layout; use the composite action quick start for the shorter initial audit gate.
 
+### End-to-end chain-evidence lane
+
+[`chain-evidence.yml`](../.github/workflows/chain-evidence.yml) runs a fixture-safe source → certificate → native-bundle → machine-TV pass on mumei `develop`, then checks the artifacts with an independent consumer verifier. Its tamper control changes `program.o` and confirms that both the bundle-member link and a fresh `native-bundle verify` replay reject it. The uploaded evidence lists the links that remain outside this slice.
+
 ## What the evidence pack proves
 
 | Artifact | Meaning |
