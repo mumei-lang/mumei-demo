@@ -38,7 +38,7 @@ Docs-only preparation for the user's release decision. No release is executed. 7
 **Verdict transitions measured consumer-side** (mumei-demo#411):
 
 - PY02-D08, RS03-D03: inconclusive → accepted (improvement, #1571)
-- GO02-D01: machine_outside_profile → inconclusive (**regression in information precision** — escalation prevents the out-of-profile recheck from concluding; upstream fix assigned, expected to revert). Consumers should not treat this transition as a coverage gain.
+- GO02-D01: machine_outside_profile → inconclusive. Correction: this is **not a regression** — the old label was a fast-tier budget-exhaustion artifact (guard feasibility `unknown` collapsed into `OutsideProfile` without the guard ever being proven input-dependent). The new `inconclusive` is the correct classification: escalation determines the guards and the remainder is genuine equivalence hardness. No consumer action needed.
 - Specimen audit surfaces: byte-identical detection outcomes; audit wall time unchanged within noise.
 
 **Stdlib API changes:**
@@ -56,7 +56,7 @@ Docs-only preparation for the user's release decision. No release is executed. 7
 
 ## 4. Release timing recommendation
 
-**Recommend releasing after the GO02-D01 escalation fix (assigned upstream) merges**, for two reasons: (a) the regression is a direct consequence of #1571 which is in this release window, so shipping both the cause and the fix avoids consumers realigning twice on the same case; (b) it is the only known information-precision regression in the window. The soundness fixes (#1567/#1570/#1575) argue for not delaying beyond that — every week on v0.7.1 is a week where consumers may hold proof certificates whose verdicts were never established (the factorial_step class). If the escalation fix slips, releasing without it is still net-positive: the soundness correction outweighs one inconclusive-precision regression, which is honest-but-vague rather than wrong.
+**Recommend releasing as soon as the release mechanics allow** — there is no outstanding regression to wait for: the GO02-D01 transition was a mislabel corrected, not a regression (see above). The soundness fixes (#1567/#1570/#1575) dominate the timing decision — every week on v0.7.1 is a week where consumers may hold proof certificates whose verdicts were never actually established (the factorial_step class). The optional cost optimization for the escalation path (fast-first with a cumulative cap, verdict-neutral, in progress upstream) is nice-to-have but not a release blocker.
 
 ## 5. Deferred items status (C12/C14)
 
