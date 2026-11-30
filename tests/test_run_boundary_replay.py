@@ -162,12 +162,15 @@ def test_recorded_d08_rows_admit_all_boundaries(committed):
 
 
 def test_committed_rows_include_current_boundary_cases(committed):
-    case_ids = ("RS01-D02", "TS01-D07", "GO01-D07", "SOL02-D11", "PY01-D08", "PY02-D05", "TS03-D09")
+    case_ids = (
+        "RS01-D02", "TS01-D07", "GO01-D07", "GO02-D03", "RS02-D01",
+        "SOL02-D11", "PY01-D08", "PY02-D05", "TS03-D04", "TS03-D09",
+    )
     rows = {case: {row["input"]: row["classification"] for row in committed["rows"] if row["case"] == case}
             for case in case_ids}
     assert {case: len(values) for case, values in rows.items()} == {
-        "RS01-D02": 4, "TS01-D07": 7, "GO01-D07": 5, "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3,
-        "TS03-D09": 6,
+        "RS01-D02": 4, "TS01-D07": 7, "GO01-D07": 6, "GO02-D03": 5, "RS02-D01": 4,
+        "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3, "TS03-D04": 4, "TS03-D09": 6,
     }
     assert all(kind in br.PASS_KINDS for values in rows.values() for kind in values.values())
 
@@ -184,6 +187,24 @@ def test_tier_a_typescript_boundary_inputs(cases):
     ts03 = br.load_boundaries(cases, "TS03-D09")[0]["inputs"]
     assert {item["values"]["percent"] for item in ts03} == {-1, 0, 1, 50, 100, 101}
     assert all(item["values"]["amount"] == 1000 for item in ts03)
+
+
+def test_tier_b_boundary_inputs(cases):
+    go01 = br.load_boundaries(cases, "GO01-D07")[0]["inputs"]
+    assert {(item["values"]["n"], item["values"]["has_limit"], item["values"]["limit"])
+            for item in go01} == {
+        (5, False, 0), (5, True, -1), (5, True, 0), (5, True, 1), (5, True, 5), (5, True, 6),
+    }
+
+    go02 = br.load_boundaries(cases, "GO02-D03")[0]["inputs"]
+    assert {item["values"]["top"] for item in go02} == {-1, 0, 1, 3, 4}
+    assert all(item["values"]["n_paths"] == 3 for item in go02)
+
+    rust = br.load_boundaries(cases, "RS02-D01")[0]["inputs"]
+    assert {item["values"]["words"] for item in rust} == {0, 1, 2, 3}
+
+    ts03 = br.load_boundaries(cases, "TS03-D04")[0]["inputs"]
+    assert {item["values"]["quantity"] for item in ts03} == {-1, 0, 1, 2}
 
 
 def test_python_driver_on_fixed_tree_reports_native_string_results(d08):
@@ -269,7 +290,12 @@ def test_struct_str_field_uses_safe_literal_and_validation():
 @pytest.mark.parametrize("case_id, tool, input_name, expected", [
     ("RS01-D02", "cargo", "over", 0),
     ("TS01-D07", "node", "missing", {"ok": True, "value": 3}),
-    ("GO01-D07", "go", "large", {"ok": True, "value": 3}),
+    ("GO01-D07", "go", "large", {"ok": True, "value": 5}),
+    ("GO02-D03", "go", "large", {"ok": True, "value": 3}),
+    ("RS02-D01", "cargo", "one_word", {"ok": False, "value": 0}),
+    ("RS02-D01", "cargo", "two_words", {"ok": True, "value": 1}),
+    ("TS03-D04", "node", "negative", {"ok": False, "value": 0}),
+    ("TS03-D04", "node", "one", {"ok": True, "value": 1}),
     ("SOL02-D11", "forge", "outbid", {"bid_of": 0, "pending": 1}),
 ])
 def test_language_boundary_driver_on_fixed_tree(cases, case_id, tool, input_name, expected):

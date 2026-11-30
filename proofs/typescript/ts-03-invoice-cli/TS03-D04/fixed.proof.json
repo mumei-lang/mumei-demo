@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T21:45:29Z",
+  "timestamp": "2026-11-29T22:06:44Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "parseItem",
       "z3_check_result": "unsat",
-      "content_hash": "0927e4320972bf56de27138f1ddc1e74b9355f6bb13b2eab0fb16bb743fafd74",
+      "content_hash": "28ec4ba410c2e0b9534ff99109864fae8ba4a63016e42ee3151aa81356629a0e",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "059b5c4f971ec717c4884fbe0be1572228f240eeaf137bb2840752f8840a0780",
+        "traceability_hash": "58ba6bcdc92c5582283507741412a97b8f902026bcedfa395bf68b5250c874fa",
         "traceability_coverage": 0.5,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "8282f5558ad5ed9e1d8e2ca988cd00473f3720ba03a504af09990f6b21feb917",
+      "proof_hash": "0a7de2f3a5114802bde05717154b6a5ce76e656c4b68a79bd0aa9ed2b50e0574",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "true",
-      "ensures": "result.ok => result.value > 0",
+      "ensures": "(result.ok => result.value > 0) &&(quantity > 0 => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if quantity <= 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: quantity } } }",
       "body_summary": "{ if quantity <= 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: quantity } } }",
@@ -63,7 +63,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(true) -> (result.ok => result.value > 0)",
+        "theorem_goal": "(true) -> ((result.ok => result.value > 0) &&(quantity > 0 => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -81,16 +81,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "dfd241b7bf722bfed7728b4d104b24266c6fe1df7efd455563112ed17758158b",
+        "cache_key": "e6e4c1bc2384d891e9dc656bfca9cfdf892ac71ed78886bbd669f5fa973ffe10",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T21:45:29Z"
+        "process_end_time": "2026-11-29T22:06:44Z"
       }
     }
   ],
-  "certificate_hash": "f37a50d1bf49a046b4a0a4a099f21b9492c1ddc3955ee922fe379f1c06048b50",
+  "certificate_hash": "0e147a082cc02eea3ed36421f24f3665aa1e320615881252942fcce2b583b1a3",
   "all_verified": true
 }

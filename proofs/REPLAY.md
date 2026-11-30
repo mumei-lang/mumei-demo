@@ -60,6 +60,6 @@ Verifier time and declared timeout budget cover the port verification calls belo
 
 | Lane | Unsupported | Inconclusive | Env failure | Budget exhausted | Time | Budget |
 |---|---:|---:|---:|---:|---:|---:|
-| reference ports | 0 | 0 | 0 | 0 | 26.9s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
-| LLM witness references | 0 | 0 | 0 | 0 | 33.0s / 176 of 176 calls | 21120.0s / 176 of 176 calls |
-| LLM ports | 4 | 7 | 0 | 0 | 69.2s / 426 of 426 calls | 51120.0s / 426 of 426 calls |
+| reference ports | 0 | 0 | 0 | 0 | 28.0s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
+| LLM witness references | 0 | 0 | 0 | 0 | 33.7s / 176 of 176 calls | 21120.0s / 176 of 176 calls |
+| LLM ports | 4 | 7 | 0 | 0 | 82.1s / 426 of 426 calls | 51120.0s / 426 of 426 calls |

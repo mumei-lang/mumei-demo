@@ -108,9 +108,12 @@ def test_committed_py01_d08_mutants_have_recorded_verdicts():
     ("RS01-D02", "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents) && (spent_cents > limit_cents => result == 0)"),
     ("TS01-D07", "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3)) && ((missing == false && numeric && value >= 1 && value <= 5) => result.ok)"),
     ("SOL02-D11", "((has_previous && same_bidder == false) => result.bid_of == 0) && ((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)"),
-    ("GO01-D07", "(result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))"),
+    ("GO01-D07", "((result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))) && ((has_limit == false || limit >= 0) => result.ok)"),
+    ("GO02-D03", "(result.ok => (result.value >= 0 && result.value <= n_paths)) && (top >= 0 => result.ok)"),
+    ("RS02-D01", "(result.ok => words >= 2) && (words >= 2 => result.ok)"),
     ("PY01-D08", '(index_of(label, ":") < 0 => result == label) && (index_of(label, ":") >= 0 => result == substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1))'),
     ("PY02-D05", "result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold } else { 0 })"),
+    ("TS03-D04", "(result.ok => result.value > 0) && (quantity > 0 => result.ok)"),
     ("TS03-D09", "(result.ok => (result.value >= 0 && result.value <= amount)) && ((percent >= 0 && percent <= 100) => result.ok)"),
 ])
 def test_strengthened_contracts_pin_each_new_clause(case_id, expected):

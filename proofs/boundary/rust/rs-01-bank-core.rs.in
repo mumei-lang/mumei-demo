@@ -1,1 +1,10 @@
 use crate::bank::*;
+
+// boundary cases
+            "RS01-D02" => {
+                let limit = int(v, "limit_cents") as u64;
+                let spent = int(v, "spent_cents") as u64;
+                let result = remaining_daily_allowance(limit, spent);
+                let model = if result <= i64::MAX as u64 { result.to_string() } else { "null".into() };
+                Some((model, format!("remaining_daily_allowance -> {result}")))
+            },
