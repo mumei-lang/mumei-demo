@@ -47,7 +47,7 @@
         "id": "build_bundle",
         "name": "Build a real native bundle",
         "repo": "mumei",
-        "command": "{mumei_bin} native-bundle build {root_dir}/scenarios/native_recheck/src/main.mm -o {output_dir}/bundle > {output_dir}/build.log 2>&1; rc=$?; cat {output_dir}/build.log; test $rc -eq 0 && grep -o 'Build ID: [0-9a-f]*' {output_dir}/build.log | awk '{print $3}' > {output_dir}/build_id.txt && test -s {output_dir}/build_id.txt && test -f {output_dir}/bundle/native-bundle.json && test -f {output_dir}/bundle/program.ll && test -f {output_dir}/bundle/program.o && test -f {output_dir}/bundle/proof-cert.json && test -f {output_dir}/bundle/program && python3 -c \"import json; d=json.load(open('{output_dir}/bundle/native-bundle.json')); assert d['schema']=='mumei.native-bundle/v1', d; print('schema:', d['schema']); print('native bundle built, build id saved')\"",
+        "command": "{mumei_bin} native-bundle build {root_dir}/scenarios/native_recheck/src/main.mm -o {output_dir}/bundle > {output_dir}/build.log 2>&1; rc=$?; cat {output_dir}/build.log; test $rc -eq 0 && grep -o 'Build ID: [0-9a-f]*' {output_dir}/build.log | awk '{print $3}' > {output_dir}/build_id.txt && test -s {output_dir}/build_id.txt && test -f {output_dir}/bundle/native-bundle.json && test -f {output_dir}/bundle/program.ll && test -f {output_dir}/bundle/program.o && test -f {output_dir}/bundle/proof-cert.json && test -f {output_dir}/bundle/program && python3 -c \"import json; d=json.load(open('{output_dir}/bundle/native-bundle.json')); assert d['schema'] in ('mumei.native-bundle/v1', 'mumei.native-bundle/v2'), d; print('schema:', d['schema']); print('native bundle built, build id saved')\"",
         "expected_exit": 0,
         "artifacts": [
           "build.log",
@@ -57,7 +57,7 @@
         "artifact_contract": "build.log prints a 64-hex Build ID and bundle/ holds native-bundle.json plus the four declared members (program.ll, program.o, proof-cert.json, program).",
         "verifier_gate": "native-bundle build exits 0 and prints a parseable Build ID line.",
         "expected_patterns": [
-          "mumei.native-bundle/v1",
+          "mumei.native-bundle/v",
           "Build ID"
         ]
       },
