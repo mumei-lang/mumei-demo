@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:29Z",
+  "timestamp": "2026-11-30T04:55:55Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "earned",
       "z3_check_result": "unsat",
-      "content_hash": "4764d0b954285cb31aaad5a1166bdd3a6a49c25d72a1ecb61a04c78b84cc8ea1",
+      "content_hash": "92ba588eea31244db976d7b2b483cd8560313787d92eff959acaaaea936b2105",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "604194254b8c3ac1469b1226e233f7c97b99f4cf8bccad7e3d17ffa6b607eb26",
+        "traceability_hash": "9197f7ebdeecbf96d32fda1f9e196f22c11b709b2c2d2f4de83c150ebd41a17d",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "e86fbc5a2673b20852e9a0ec64afcdd2e47b401866c785cc35e4ee2424fa944b",
+      "proof_hash": "71af3c463999a283c783472ad63d2e8bc74aa1182831c9223ade0b936e6bd00a",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "rpt >= 0 && paid >= 0 && bal >= 0 && rewards >= 0",
-      "ensures": "result.ok => result.value >= rewards",
+      "ensures": "(result.ok => result.value >= rewards) &&(rpt >= paid => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if paid > rpt { Parsed { ok: false, value: 0 } } else { let delta = rpt - paid; let accrued = bal * delta / 1000000000000000000; Parsed { ok: true, value: rewards + accrued } } }",
       "body_summary": "{ if paid > rpt { Parsed { ok: false, value: 0 } } else { let delta = rpt - paid; let accrued = bal * delta / 1000000000000000000; Parsed { ok: true, value: rewards + accrued } } }",
@@ -90,7 +90,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(rpt >= 0 && paid >= 0 && bal >= 0 && rewards >= 0) -> (result.ok => result.value >= rewards)",
+        "theorem_goal": "(rpt >= 0 && paid >= 0 && bal >= 0 && rewards >= 0) -> ((result.ok => result.value >= rewards) &&(rpt >= paid => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -117,16 +117,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "cbe4a50db0fb0b497431ed30f8e8483f52564ca1081afbe05d62861e085abc3b",
+        "cache_key": "6592d800f2c9f3afb369a42b54659041dda68743e3e785a0e625787852c81a08",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:29Z"
+        "process_end_time": "2026-11-30T04:55:55Z"
       }
     }
   ],
-  "certificate_hash": "1aec14d330a515c574e2710c06e06fc8ee62e2b0c7f755e134001710b6b615e4",
+  "certificate_hash": "9c17ceb8e4e57380606c985e1a7b6ea916fe40f4d6a639057f888f9267375324",
   "all_verified": true
 }

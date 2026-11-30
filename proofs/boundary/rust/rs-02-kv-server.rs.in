@@ -30,3 +30,22 @@ use std::net::{TcpListener, TcpStream};
                     )),
                 }
             },
+            "RS02-D05" => {
+                let current = int(v, "current") as i32;
+                let delta = int(v, "delta") as i32;
+                let state = State {
+                    kv: std::sync::Mutex::new(BoundaryMap::new()),
+                    counters: std::sync::Mutex::new(BoundaryMap::new()),
+                };
+                state.counters.lock().unwrap().insert("p1x".into(), current);
+                match incr(&state, "p1x", delta) {
+                    Some(value) => Some((
+                        format!("{{\"ok\":true,\"value\":{value}}}"),
+                        format!("incr({current}, {delta}) -> {value}"),
+                    )),
+                    None => Some((
+                        "{\"ok\":false,\"value\":0}".into(),
+                        format!("incr({current}, {delta}) rejected overflow"),
+                    )),
+                }
+            },

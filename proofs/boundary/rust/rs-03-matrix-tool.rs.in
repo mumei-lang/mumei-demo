@@ -1,0 +1,20 @@
+// boundary cases
+            "RS03-D04" => {
+                let value = int(v, "v") as i32;
+                let factor = int(v, "factor") as i32;
+                let matrix = Matrix {
+                    rows: 1,
+                    cols: 1,
+                    data: vec![value],
+                };
+                match matrix.scale(factor) {
+                    Ok(scaled) => Some((
+                        format!("{{\"ok\":true,\"value\":{}}}", scaled.data[0]),
+                        format!("scale({value}, {factor}) -> {}", scaled.data[0]),
+                    )),
+                    Err(error) => Some((
+                        "{\"ok\":false,\"value\":0}".into(),
+                        format!("scale({value}, {factor}) rejected: {error}"),
+                    )),
+                }
+            },

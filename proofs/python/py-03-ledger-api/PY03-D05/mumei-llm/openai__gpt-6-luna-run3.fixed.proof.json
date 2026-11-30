@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:26Z",
+  "timestamp": "2026-11-30T04:55:52Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "page",
       "z3_check_result": "unsat",
-      "content_hash": "7ed0ce69bd78e001acd2aad8273c92f8fe40dcc7a5414afc6d611c466ed57850",
+      "content_hash": "f83499845caeea2c0e8bd9ac4fb1e4b43f0727b8f04f089deb8a8ec22c236eeb",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "909cadc7616fc8cea1b7ea5fce8703330df3fee7c10095ef5547277c47492029",
+        "traceability_hash": "4ae4749fe2afb521c010e7f1eebf3a5971b6dde9a468706582525cd7f5f4726b",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "dd561163e8e8fd4b50826453233edfe01188ddcc36a6dd20412999e2755e0b39",
+      "proof_hash": "e95040552d9c1662d05edbbce37078acc9fa6f6b28dd74c7d3f76829850f1dfb",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Window": "fe315ddea235f241378f9a0b2ad41fddb189138d4851feaf3053337a0ec92b25"
       },
       "effects": [],
       "requires": "n >= 0",
-      "ensures": "result.ok =>(result.start >= 0 && result.start <= n &&(offset <= n => result.start == offset))",
+      "ensures": "(result.ok =>(result.start >= 0 && result.start <= n &&(offset <= n => result.start == offset))) &&((offset >= 0 && limit >= 0) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if offset < 0 || limit < 0 { Window { ok: false, start: 0 } } else { if offset <= n { Window { ok: true, start: offset } } else { Window { ok: true, start: n } } } }",
       "body_summary": "{ if offset < 0 || limit < 0 { Window { ok: false, start: 0 } } else { if offset <= n { Window { ok: true, start: offset } } else { Window { ok: true, start: n } } } }",
@@ -79,7 +79,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(n >= 0) -> (result.ok =>(result.start >= 0 && result.start <= n &&(offset <= n => result.start == offset)))",
+        "theorem_goal": "(n >= 0) -> ((result.ok =>(result.start >= 0 && result.start <= n &&(offset <= n => result.start == offset))) &&((offset >= 0 && limit >= 0) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -97,16 +97,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "82210dacdcecdece6ccd139de422fcd47f814a636a47a97239e159dbd27cf138",
+        "cache_key": "3f9645625e260c6788b577cc0592e14dc58ef7ed03c957635d402b3b6b3c9c6b",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:26Z"
+        "process_end_time": "2026-11-30T04:55:52Z"
       }
     }
   ],
-  "certificate_hash": "9444a017bb3c8768a63f4fbb63ce7efcc93daf1dd1df22a000f4e2792d9b5fa0",
+  "certificate_hash": "194e48000fecec1041580f1768d5bbeec4e4bf4518c4bc9cd964d9cb3acf7f0a",
   "all_verified": true
 }

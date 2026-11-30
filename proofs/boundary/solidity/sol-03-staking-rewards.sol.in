@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "./TestBase.sol";
+import "../src/StakeToken.sol";
+import "../src/StakingRewards.sol";
+
+interface VmStorage {
+    function store(address target, bytes32 slot, bytes32 value) external;
+}
+
+contract BoundaryChecks is SpecTest {
+    address constant USER = address(0xA11CE);
+
+    function boundaryDecimal(uint256 value) internal pure returns (string memory) {
+        if (value == 0) return "0";
+        uint256 length;
+        for (uint256 remaining = value; remaining != 0; remaining /= 10) length++;
+        bytes memory digits = new bytes(length);
+        while (value != 0) {
+            digits[--length] = bytes1(uint8(48 + value % 10));
+            value /= 10;
+        }
+        return string(digits);
+    }
+
+    function storeValue(address target, uint256 slot, uint256 value) internal {
+        VmStorage(address(vm)).store(target, bytes32(slot), bytes32(value));
+    }
+
+    function storeMappingValue(address target, address account, uint256 slot, uint256 value) internal {
+        bytes32 location = keccak256(abi.encode(account, slot));
+        VmStorage(address(vm)).store(target, location, bytes32(value));
+    }
+
+    function boundary_SOL03_D02(
+        uint256 rpt,
+        uint256 paid,
+        uint256 bal,
+        uint256 rewards
+    ) internal returns (bool succeeded, uint256 value) {
+        StakeToken stakeToken = new StakeToken();
+        StakeToken rewardToken = new StakeToken();
+        StakingRewards pool = new StakingRewards(
+            address(stakeToken),
+            address(rewardToken),
+            address(this)
+        );
+        uint256 now_ = block.timestamp;
+
+        storeValue(address(pool), 1, 1);
+        storeValue(address(pool), 3, 0);
+        storeValue(address(pool), 4, now_);
+        storeValue(address(pool), 5, now_);
+        storeValue(address(pool), 6, rpt);
+        storeMappingValue(address(pool), USER, 2, bal);
+        storeMappingValue(address(pool), USER, 7, paid);
+        storeMappingValue(address(pool), USER, 8, rewards);
+
+        try pool.earned(USER) returns (uint256 earned_) {
+            return (true, earned_);
+        } catch {
+            return (false, 0);
+        }
+    }
+}

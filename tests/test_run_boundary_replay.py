@@ -165,6 +165,7 @@ def test_committed_rows_include_current_boundary_cases(committed):
     case_ids = (
         "RS01-D02", "RS01-D03", "RS01-D06", "TS01-D07", "GO01-D07", "GO02-D03", "RS02-D01",
         "SOL02-D11", "PY01-D08", "PY02-D05", "TS03-D04", "TS03-D09",
+        "PY02-D08", "PY03-D05", "PY04-D10", "RS02-D05", "RS03-D04", "SOL03-D02",
     )
     rows = {case: {row["input"]: row["classification"] for row in committed["rows"] if row["case"] == case}
             for case in case_ids}
@@ -172,8 +173,28 @@ def test_committed_rows_include_current_boundary_cases(committed):
         "RS01-D02": 4, "RS01-D03": 10, "RS01-D06": 10, "TS01-D07": 7, "GO01-D07": 6,
         "GO02-D03": 5, "RS02-D01": 4,
         "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3, "TS03-D04": 4, "TS03-D09": 6,
+        "PY02-D08": 6, "PY03-D05": 6, "PY04-D10": 3, "RS02-D05": 4, "RS03-D04": 6, "SOL03-D02": 3,
     }
     assert all(kind in br.PASS_KINDS for values in rows.values() for kind in values.values())
+
+
+def test_p1x_wave1_boundary_rows_are_native_and_admitted(committed):
+    expected = {
+        "PY02-D08": {"zero_duration", "one_minute", "one_hour", "maximum_tokens",
+                     "hour_token_too_wide", "minute_token_too_wide"},
+        "PY03-D05": {"zero_offset_zero_limit", "offset_zero_limit_one", "offset_at_end",
+                     "offset_past_end", "very_large_offset_and_limit", "negative_limit_still_slices"},
+        "PY04-D10": {"zero_ttl", "one_second_ttl", "positive_ttl_at_i64_max"},
+        "RS02-D05": {"sum_i32_max", "sum_i32_min", "sum_above_i32_max", "sum_below_i32_min"},
+        "RS03-D04": {"product_i32_max", "product_i32_min", "product_i32_min_nontrivial",
+                     "product_above_i32_max", "product_below_i32_min", "zero_factor"},
+        "SOL03-D02": {"rpt_equals_paid", "rpt_one_above_paid", "rpt_one_below_paid"},
+    }
+    rows = {case: [row for row in committed["rows"] if row["case"] == case] for case in expected}
+    for case, names in expected.items():
+        assert {row["input"] for row in rows[case]} == names
+        assert all(row["classification"] == "admits" for row in rows[case])
+        assert all(row["native"]["model_result"] is not None for row in rows[case])
 
 
 def test_transfer_boundary_setup_is_forwarded_outside_model_values(cases, monkeypatch, tmp_path):
@@ -302,6 +323,16 @@ def test_struct_result_synthetic_text_and_model_validation(cases):
         br.validate_model_result(case, {"ok": 1, "value": 3})
     with pytest.raises(ValueError, match="must be an i64"):
         br.validate_model_result(case, {"ok": True, "value": True})
+
+
+def test_python_unbounded_integer_boundary_result_is_expressed_arithmetically(cases):
+    case = next(case for case in cases if case["id"] == "PY04-D10")
+    text = br.build_constant_result_text(
+        case,
+        {"now": 9223372036854775807, "ttl_seconds": 1},
+        {"ok": True, "value": 9223372036854775808},
+    )
+    assert "value: 9223372036854775807 + 1" in text
 
 
 def test_str_result_uses_safe_mumei_literal():

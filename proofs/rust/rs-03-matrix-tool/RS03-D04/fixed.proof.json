@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:06:39Z",
+  "timestamp": "2026-11-30T04:52:00Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "scale",
       "z3_check_result": "unsat",
-      "content_hash": "813adf992272623bf775591213325dbbab0a95105117065b78d7d1493222369a",
+      "content_hash": "e925c8c96738259e4081d02fe719aa18e4b5f1f65340aee81b57095a45589fdc",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "4cda06d77e054e70408e08c9664d60177c5df4aad2c1a98079a0c049f34bd6b2",
+        "traceability_hash": "819506d2638ad58988fdbac87bdb7f96f7331e53b9afd658e8a108379e0800f7",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "acb47382cdc4acea94cbcd40e2db7d4fe48e1715e4c051d5803e090376859338",
+      "proof_hash": "56bdf606e70510c508ab741846cc34e48b64d1fadd0a75123e91fc7971b476ec",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "v >=(0 - 2147483648) && v <= 2147483647 && factor >=(0 - 2147483648) && factor <= 2147483647",
-      "ensures": "result.ok =>(result.value >=(0 - 2147483648) && result.value <= 2147483647)",
+      "ensures": "(result.ok =>(result.value >=(0 - 2147483648) && result.value <= 2147483647)) &&((v * factor <= 2147483647 && v * factor >=(0 - 2147483648)) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if v * factor > 2147483647 || v * factor <(0 - 2147483648) { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: v * factor } } }",
       "body_summary": "{ if v * factor > 2147483647 || v * factor <(0 - 2147483648) { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: v * factor } } }",
@@ -74,7 +74,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(v >=(0 - 2147483648) && v <= 2147483647 && factor >=(0 - 2147483648) && factor <= 2147483647) -> (result.ok =>(result.value >=(0 - 2147483648) && result.value <= 2147483647))",
+        "theorem_goal": "(v >=(0 - 2147483648) && v <= 2147483647 && factor >=(0 - 2147483648) && factor <= 2147483647) -> ((result.ok =>(result.value >=(0 - 2147483648) && result.value <= 2147483647)) &&((v * factor <= 2147483647 && v * factor >=(0 - 2147483648)) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -101,16 +101,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "5a64ffd65116aac3999f06a5fa3c63cfe6c93bf0d3039342fad53db9d27abd3d",
+        "cache_key": "1057a9e4af5e01052b0e0e4c23f292ebed7eb069ca2d4dd079c212209f2cb31e",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:06:39Z"
+        "process_end_time": "2026-11-30T04:52:01Z"
       }
     }
   ],
-  "certificate_hash": "848ff0cbe9f0d4baf0093aee827002de3132e392e01b653b46d3513cb514718a",
+  "certificate_hash": "2a57007dbd41e13e10e2f41dd7b1d815d398333a02a30b5eac3e7d8b0bcac32a",
   "all_verified": true
 }
