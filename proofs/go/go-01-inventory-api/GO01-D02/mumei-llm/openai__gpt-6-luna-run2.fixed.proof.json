@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T08:41:31Z",
+  "timestamp": "2026-11-30T09:01:48Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "restockHandler",
       "z3_check_result": "unsat",
-      "content_hash": "130729e1128f7f087d53215f0ef13e8cc5f6176be4ae72ea3c8f9fc2873d206b",
+      "content_hash": "d013a80cfeaa3fb0049f58679333167e99da2b9129c941e60f17e06f09f1d1fa",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "0adaeda6ee05b94b1eeb8e7e07a23100023129b25f4c91299d94a9495b28518f",
+      "proof_hash": "e5533637d0794b5922e153f00081f5fc4f5f75e93b266106d04c6de10cb6f4e4",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Stock": "eb45a498cc91873c52169a9faec1f6b938a460f1fd036bd7b9606ac47f181556"
@@ -34,8 +34,8 @@
       "requires": "stock >= 0 && stock <= 2147483647 && packs >=(0 - 2147483648) && packs <= 2147483647 && per_pack >=(0 - 2147483648) && per_pack <= 2147483647",
       "ensures": "((result.ok =>(result.stock >= stock && result.stock <= 2147483647)) &&((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647) => result.ok)) &&(((request_valid && item_exists && packs == 0) => result.ok == false) &&((request_valid && item_exists && per_pack == 0) => result.ok == false))",
       "forall_constraints": [],
-      "body_expr": "{ let next = stock + packs * per_pack; if ! request_valid { Stock { ok: false, stock: stock, reserved: reserved } } else { if packs <= 0 || per_pack <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else { if ! item_exists { Stock { ok: false, stock: stock, reserved: reserved } } else { if next > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: next, reserved: reserved } } } } } }",
-      "body_summary": "{ let next = stock + packs * per_pack; if ! request_valid { Stock { ok: false, stock: stock, reserved: reserved } } else { if packs <= 0 || per_pack <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else { if ! item_exists { Stock { ok: false, stock: stock, reserved: reserved } } else { if next > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: next, reserved: reserved } } } } } }",
+      "body_expr": "{ if ! request_valid { Stock { ok: false, stock: stock, reserved: reserved } } else if packs <= 0 || per_pack <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else if ! item_exists { Stock { ok: false, stock: stock, reserved: reserved } } else if stock + packs * per_pack > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: stock + packs * per_pack, reserved: reserved } } }",
+      "body_summary": "{ if ! request_valid { Stock { ok: false, stock: stock, reserved: reserved } } else if packs <= 0 || per_pack <= 0 { Stock { ok: false, stock: stock, reserved: reserved } } else if ! item_exists { Stock { ok: false, stock: stock, reserved: reserved } } else if stock + packs * per_pack > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: stock + packs * per_pack, reserved: reserved } } }",
       "z3_result_class": "unsat",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
@@ -133,16 +133,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "280a450f2c7e1e4d2ac2808eb87bff65b13de99369630cb52863b915c0727a35",
+        "cache_key": "d31206f2fe49d61e2ce76d44b4f0f6920440b75721ae39203dca2c2ce5368c55",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T08:41:31Z"
+        "process_end_time": "2026-11-30T09:01:48Z"
       }
     }
   ],
-  "certificate_hash": "89618491b58e81e315637319f16343b098efccf0745b7cdde717dabf5b0d10de",
+  "certificate_hash": "8de0d35cfb3c6fdb39811c4411aaa0aaa5ad18ad2efa2e00f3869676035e9837",
   "all_verified": true
 }

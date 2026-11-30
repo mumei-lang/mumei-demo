@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T08:41:28Z",
+  "timestamp": "2026-11-30T09:05:15Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "setWithdrawFeeBps",
       "z3_check_result": "unsat",
-      "content_hash": "cc1ffc4f34b7e359f99f0723f80aa91f88a6366d9c91075dadef8b72b7a151ea",
+      "content_hash": "d930b549cd6d2eb7cf28b4c2e664889b3083d75078d3d909ed2cf0a16a9803d0",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,15 +25,15 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "fd11a2a817da877f5ec142fed74b0d3c7362c844e7d22aefb2286cad7ff83556",
+      "proof_hash": "c1b831443c3ce1f682daea0282ef0d595f2c243fb997d652b751d98008f33bda",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "max_fee >= 0",
       "ensures": "(sender_is_owner == false => result == current) &&((sender_is_owner && native_max_fee && bps <= max_fee) => result == bps)",
       "forall_constraints": [],
-      "body_expr": "{ if sender_is_owner { if bps <= max_fee { bps } else { current } } else { current } }",
-      "body_summary": "{ if sender_is_owner { if bps <= max_fee { bps } else { current } } else { current } }",
+      "body_expr": "{ if sender_is_owner && native_max_fee && bps <= max_fee { bps } else { current } }",
+      "body_summary": "{ if sender_is_owner && native_max_fee && bps <= max_fee { bps } else { current } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -119,16 +119,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "81b44c7a264293e5138a1563702da86d15f2e22db6fa21197a82793ae4a850f4",
+        "cache_key": "7f0394941bde50bef010e2a0812f7f251d8b82953dc1da51d835a4b668316542",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T08:41:28Z"
+        "process_end_time": "2026-11-30T09:05:15Z"
       }
     }
   ],
-  "certificate_hash": "0cc2ed0434a6b7b527ed12382af5b41a363d2b30f8cdf02a714a32cc8e65322c",
+  "certificate_hash": "4f17a6da8cffcc0e2e47a692cd6e9f84ffaa3b49bc17863c0555948be5a8f595",
   "all_verified": true
 }

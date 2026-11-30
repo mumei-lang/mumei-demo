@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T08:41:35Z",
+  "timestamp": "2026-11-30T09:06:05Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "parse_duration",
       "z3_check_result": "unsat",
-      "content_hash": "639b19edab7ced1692403663b1a462647e8e14442593b60b76e1690fba487bda",
+      "content_hash": "36f12bcb8db498f4a5d2a4b6236aedb95faa0241ade0fc58a3537f6638198851",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "0534fd4da9d5efbb3d6e083d7b6ae4d42ece8d07e593ee8cfeabd57775eeda41",
+      "proof_hash": "75a66666a7cb08c3f8a669f26772d0a98c5b1ede3954e25a56a8d1b4a4852a43",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -34,8 +34,8 @@
       "requires": "true",
       "ensures": "(((result.ok => result.value > 0) &&((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 &&(hours > 0 || minutes > 0)) => result.ok)) &&(result.ok => result.value == hours * 60 + minutes)) &&((hours < 0 || minutes < 0) => result.ok == false)",
       "forall_constraints": [],
-      "body_expr": "{ let total = hours * 60 + minutes; Parsed { ok: hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && total > 0, value: total } }",
-      "body_summary": "{ let total = hours * 60 + minutes; Parsed { ok: hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && total > 0, value: total } }",
+      "body_expr": "{ let valid = hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 &&(hours > 0 || minutes > 0); if valid { Parsed { ok: true, value: hours * 60 + minutes } } else { Parsed { ok: false, value: 0 } } }",
+      "body_summary": "{ let valid = hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 &&(hours > 0 || minutes > 0); if valid { Parsed { ok: true, value: hours * 60 + minutes } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -89,16 +89,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "cd9c8a34f9e89bb9016ebd4852e39b2e0af0c24e524c50bb5edbfcd4f07b7718",
+        "cache_key": "db1cdf194e82c9ef1a0c6d99ad74d679a75549f2038a2f50022c24f5a33a1942",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T08:41:35Z"
+        "process_end_time": "2026-11-30T09:06:05Z"
       }
     }
   ],
-  "certificate_hash": "0a1372876bbcf8e928651cec022078687341cac0415b89f33d6a8d1af679cbdc",
+  "certificate_hash": "4a4bbff75118d9dea228ead10ead99683dbcf354e3df613476ec318ad11b288a",
   "all_verified": true
 }

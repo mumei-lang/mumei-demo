@@ -147,3 +147,41 @@ Native replay grew from 239 to 244 witness rows. Classifications changed from 16
 | TS03-D03 | 3 | fixed | `tax=1, net=100` | `effectiveTaxRate` returned `1`. |
 
 The 12 wave-3 buggy witnesses previously marked `unexpressible` because their text omitted the new ghost parameters were re-expressed in all three sampled runs. GO01-D03 now supplies `request_valid=true` and `item_exists=true` in all three witnesses; RS01-D07 and RS01-D12 supply `account_exists=true` in all three; and SOL01-D02 supplies `balance=1` and `recipient_room=true` in all three. **All 12 now reproduce natively.** Other wave-3 witness rows remain separately classified by native replay; none of those 12 needed inferred values.
+
+## ACT + ceiling re-sample (81 rows)
+
+After PR #430, the nine pending ACT and ceiling cases were sampled on `devin/1796029140-llm-resample-81`, based on `9965f64`. The model was `openai/gpt-6-luna`, the OpenRouter endpoint and prompts were unchanged, and the verifier was f3 (`f3f4721`). The auth/key endpoint returned HTTP 200. Exactly the 81 manifest result rows changed; no non-manifest result row changed, and the prompt hashes remained unchanged. The manifest was removed after sampling, and the regenerated README and RESULTS no longer disclose pending rows.
+
+The GO01-D02 pilot covered 9 rows in 132.087 seconds; the remaining 72 rows took 234.794 seconds. Total wall time was **366.881 seconds**.
+
+| Arm | Rows | Recorded cost |
+|---|---:|---:|
+| LLM only | 27 | $0.01815756 |
+| mumei + LLM | 27 | $0.02004125 |
+| LLM contract | 27 | $0.01453500 |
+| **Total** | **81** | **$0.05273381** |
+
+The immediate OpenRouter key-usage delta was **$0.04534744**, $0.00738637 below the sum of row-level recorded costs.
+
+The per-run counts use the saved pre-sample rows and the completed rows for these nine cases; tuples are runs 1–3. “Both right” means buggy refuted and fixed proven after the fidelity projection.
+
+| Arm | Both right before → after | False acceptances after |
+|---|---:|---:|
+| LLM only | 8 / 9 / 9 → 8 / 9 / 7 | 0 / 0 / 0 |
+| mumei + LLM | 5 / 5 / 5 → 1 / 1 / 1 | 0 / 0 / 0 |
+| LLM contract | 4 / 2 / 3 → 3 / 5 / 3 | 0 / 0 / 0 |
+
+The mumei + LLM fidelity gate blocked 7 / 7 / 8 candidate variants (22 total). There were no malformed model outputs or request errors. One LLM-contract buggy row, SOL01-D05 run 3, was inconclusive because the verifier reported a spurious counterexample; this was not a malformed response.
+
+Native replay still agrees on all 71 reference inputs. There are 24 not-reproduced witnesses after sampling: eight new and one previously recorded PY02-D08 fixed witness (run 1, `hours=-1, minutes=0`) no longer appears.
+
+| Case | Run(s) | Variant | Witness | Native observation |
+|---|---:|---|---|---|
+| GO01-D03 | 1, 3 | buggy | `qty=0`, stock and reserved both zero | `release` returns 200 with reserved 0 |
+| SOL01-D06 | 1, 3 | fixed | `bps=1001`, `max_fee=1001`, `native_max_fee=true`, non-owner origin | Native requirement held |
+| SOL02-D06 | 3 | fixed | non-highest bidder, amount 1, auction inactive | Native requirement held |
+| SOL02-D08 | 1–3 | buggy | `duration=0` with initialization and validity ghosts true | Native requirement held |
+
+A fresh full mutation-control run measured 320 unchanged identities: **290 killed, 0 survived, 30 equivalent** (290/290 non-equivalent). Its outcome map matched the committed `proofs/mutation.json`; the raw run is retained separately so timing-only changes to unrelated mutants are not committed.
+
+Machine-TV used a rebuilt `mumei develop` binary at **`0cc398e83960c76cfce3ee960fff2535b5df98d5`**. Both runs compared all 71 pinned cases and had no false acceptances. The only pin deviation was the allowed TS02-D05 fixed result (`source=proven/native=inconclusive`, pinned `source=proven/native=accepted`); run 2 showed no other pin drift. Both runs were inconclusive for TS02-D05, so this pair did not alternate between accepted and inconclusive. The repeat comparison recorded one diagnostic and one stage-result change, with 49 timing-only stage differences. Pins were not edited.

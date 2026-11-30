@@ -2,7 +2,7 @@
   "arm": "llm",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "25086e50e3857bea",
-  "recorded_at": "2026-11-30T07:03:11+00:00",
+  "recorded_at": "2026-11-30T09:04:56+00:00",
   "runs": [
     [
       {
@@ -11,21 +11,21 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
+        "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=2147483647, packs=1, per_pack=1, request_valid=true, item_exists=true",
-            "reason": "The handler accepts the request, but adding 1 overflows int32 and sets stock to -2147483648. This is lower than the original stock, violating the ensures clause."
+            "witness": "stock=1, packs=-1, perPack=1, request_valid=true, item_exists=true",
+            "reason": "The handler accepts this decodable request and updates stock to 0, lowering it from 1. It also accepts zero packs or a zero per-pack count with HTTP success, contrary to the requirement."
           },
           "usage": {
-            "prompt_tokens": 1655,
-            "completion_tokens": 459,
-            "cost_usd": 0.00024632,
-            "seconds": 4.07,
+            "prompt_tokens": 1709,
+            "completion_tokens": 370,
+            "cost_usd": 0.00039855,
+            "seconds": 5.47,
             "attempts": 1
           }
         },
@@ -35,13 +35,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For positive packs and perPack, their int64 product and the sum with nonnegative stock are computed without int64 overflow. The handler rejects sums above MaxInt32 and otherwise stores the exact sum, so successful restocks do not lower stock or exceed the limit; every valid request for an existing item whose sum is within the limit is accepted."
+            "reason": "For positive int32 packs and per-pack counts, the int64 calculation safely represents the sum; the handler rejects sums above MaxInt32 and assigns the result only when it is within range, so successful restocks cannot lower stock or exceed the limit. It also rejects zero packs or per-pack counts, and accepts an existing SKU when the request is valid and the resulting stock is within the limit."
           },
           "usage": {
-            "prompt_tokens": 2095,
-            "completion_tokens": 306,
-            "cost_usd": 0.00017422,
-            "seconds": 2.9,
+            "prompt_tokens": 2149,
+            "completion_tokens": 466,
+            "cost_usd": 0.00050155,
+            "seconds": 5.82,
             "attempts": 1
           }
         }
@@ -52,21 +52,21 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
+        "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "request_valid=true, item_exists=true, stock=0, reserved=0, qty=1",
-            "reason": "The handler accepts this request and subtracts 1 from the reserved count, producing reserved=-1. That violates the contract’s requirement that every successful result have a nonnegative reserved count."
+            "witness": "stock=0, reserved=0, qty=0, request_valid=true, item_exists=true",
+            "reason": "The handler accepts a decodable request for an existing item without checking whether qty is zero, and returns success. This violates the contract’s requirement that such a zero-quantity release be rejected."
           },
           "usage": {
-            "prompt_tokens": 1627,
-            "completion_tokens": 666,
-            "cost_usd": 0.0005363,
-            "seconds": 5.5,
+            "prompt_tokens": 1654,
+            "completion_tokens": 414,
+            "cost_usd": 0.000413675,
+            "seconds": 4.23,
             "attempts": 1
           }
         },
@@ -76,13 +76,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For a decodable positive quantity, the handler rejects only when reserved stock is insufficient; otherwise it subtracts the quantity from reserved stock, so the result stays nonnegative. When stock plus quantity is within the int32 maximum, the stock addition also produces the required exact value."
+            "reason": "For a positive quantity, the handler succeeds only when reserved stock is at least that quantity, so subtracting it cannot make the reserved count negative; it also rejects zero. Whenever the released stock remains within the int32 maximum, the updates produce stock + qty and reserved - qty, and the stated acceptance conditions are met."
           },
           "usage": {
-            "prompt_tokens": 2067,
-            "completion_tokens": 1015,
-            "cost_usd": 0.0007658,
-            "seconds": 11.84,
+            "prompt_tokens": 2094,
+            "completion_tokens": 762,
+            "cost_usd": 0.000642675,
+            "seconds": 6.92,
             "attempts": 1
           }
         }
@@ -749,37 +749,37 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
+        "case_hash": "bd7d49a5e9e9b628479e2a72a1876b7736560037d2239533681a010d66ff2ae8",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "text=\"0h0m\" (hours=0, minutes=0)",
-            "reason": "The function accepts this input and returns 0. The contract requires every accepted duration to have a value greater than 0."
+            "witness": "hours = -1, minutes = 0 (text: \"-1h\")",
+            "reason": "The pattern accepts \"-1h\", and `parse_duration` returns -60 rather than raising `ValueError`. This accepts a negative duration, contrary to the requirement and contract."
           },
           "usage": {
-            "prompt_tokens": 681,
-            "completion_tokens": 319,
-            "cost_usd": 0.0002276,
-            "seconds": 3.67,
+            "prompt_tokens": 706,
+            "completion_tokens": 296,
+            "cost_usd": 0.0002186,
+            "seconds": 3.24,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "violated",
+          "outcome": "proven",
+          "status": "holds",
           "reply": {
-            "verdict": "violated",
-            "witness": "hours = -1, minutes = 0 (text: \"-1h\")",
-            "reason": "The modeled input pattern lets the minus sign through, but the numeric extraction captures the magnitude, so the parser accepts this as 60 minutes. The contract requires the accepted value to equal -60."
+            "verdict": "holds",
+            "witness": "",
+            "reason": "The parser accepts nonzero durations with nonnegative hour and minute tokens within the specified digit limits, and returns their hours-to-minutes conversion plus the minute token. Zero totals and negative tokens are rejected; the regex also prevents tokens above the stated limits."
           },
           "usage": {
-            "prompt_tokens": 725,
-            "completion_tokens": 1550,
-            "cost_usd": 0.0008475,
-            "seconds": 13.41,
+            "prompt_tokens": 750,
+            "completion_tokens": 1378,
+            "cost_usd": 0.000764,
+            "seconds": 13.79,
             "attempts": 1
           }
         }
@@ -1774,21 +1774,21 @@
         "specimen": "sol-01-token-vault",
         "category": "access-control",
         "function": "setFeeRecipient",
-        "case_hash": "faf10ad8d6be2f8cacd3574cb8427c0290ae240666ba319b2ec8f3ea0ef9e585",
+        "case_hash": "9b90897833c1937ab5acfed6e665f1177e6085aa76f70b6c5b48fb30a90471fe",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "is_owner=false, current=1, who=2",
-            "reason": "setFeeRecipient has no owner check, so a non-owner call sets feeRecipient to who. The result is 2 rather than the required unchanged value 1."
+            "witness": "is_owner=false, who=1, current=2",
+            "reason": "The function has no owner check and unconditionally assigns `feeRecipient = who`. A non-owner can change the recipient, contrary to the contract."
           },
           "usage": {
-            "prompt_tokens": 1515,
-            "completion_tokens": 141,
-            "cost_usd": 0.0002598,
-            "seconds": 2.72,
+            "prompt_tokens": 1572,
+            "completion_tokens": 137,
+            "cost_usd": 0.000264925,
+            "seconds": 1.68,
             "attempts": 1
           }
         },
@@ -1798,13 +1798,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "A non-owner call fails the `onlyOwner` check before `feeRecipient` can be changed. The revert leaves the fee recipient unchanged, as required."
+            "reason": "Only the owner can call the function. A zero address reverts before changing `feeRecipient`, while an owner naming a non-zero address sets it to that address."
           },
           "usage": {
-            "prompt_tokens": 2071,
-            "completion_tokens": 115,
-            "cost_usd": 0.0003163,
-            "seconds": 2.31,
+            "prompt_tokens": 2128,
+            "completion_tokens": 130,
+            "cost_usd": 0.000330925,
+            "seconds": 4.86,
             "attempts": 1
           }
         }
@@ -1815,37 +1815,37 @@
         "specimen": "sol-01-token-vault",
         "category": "tx-origin-auth",
         "function": "setWithdrawFeeBps",
-        "case_hash": "7850ab4f16c98a2e6c9f970745f0da1d27a5669f4a18b45f032695120e195b63",
+        "case_hash": "54126c6ab63e5ad00f9bae133902c186ced7209583b2936a62c37d121c54e87c",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "sender_is_owner=false, origin_is_owner=true, bps=1, max_fee=1000, current=0",
-            "reason": "The function checks `tx.origin == owner` rather than requiring `msg.sender == owner`. A non-owner contract called by the owner can therefore set the fee, changing the result despite `sender_is_owner` being false."
+            "witness": "sender_is_owner=false, origin_is_owner=true, bps=0, max_fee=1000, current=1, native_max_fee=true",
+            "reason": "The function checks `tx.origin == owner` rather than `msg.sender == owner`, so an indirect call originating from the owner can change the fee. In this witness it sets the fee to 0, violating the requirement that a non-owner caller leave it unchanged."
           },
           "usage": {
-            "prompt_tokens": 1574,
-            "completion_tokens": 199,
-            "cost_usd": 0.000296175,
-            "seconds": 2.45,
+            "prompt_tokens": 1622,
+            "completion_tokens": 265,
+            "cost_usd": 0.000335175,
+            "seconds": 2.65,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "The onlyOwner modifier checks msg.sender == owner and reverts otherwise, leaving the fee unchanged. tx.origin is not used for authorization, so being the transaction's origin alone is insufficient."
+            "verdict": "violated",
+            "witness": "sender_is_owner=true, origin_is_owner=false, bps=1001, max_fee=1001, current=0, native_max_fee=true",
+            "reason": "The contract assumptions do not constrain max_fee to the code’s hardcoded limit of 1,000. This call satisfies the contract’s expected-update condition, but Solidity reverts because 1,001 exceeds MAX_FEE_BPS, leaving the fee unchanged."
           },
           "usage": {
-            "prompt_tokens": 2130,
-            "completion_tokens": 200,
-            "cost_usd": 0.000366175,
-            "seconds": 2.77,
+            "prompt_tokens": 2178,
+            "completion_tokens": 1465,
+            "cost_usd": 0.001004675,
+            "seconds": 10.92,
             "attempts": 1
           }
         }
@@ -2020,21 +2020,21 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "cancelBid",
-        "case_hash": "c431cbdd2655cc1ed6c9b4f771f98c2d2aa97bdb08e70616cb8ed15df0845571",
+        "case_hash": "cd1bbd3ce5f049fd3c8d939e09eaa21be351747d095a2d97b57bf4eb5a58a414",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "is_highest=true, amount=1, with the auction not ended and the caller's bidOf equal to 1",
-            "reason": "cancelBid does not check whether the caller is the highest bidder. In this state it clears the bid and records a pending return, so cancellation succeeds."
+            "witness": "is_highest=true, amount=1, auction_active=true",
+            "reason": "A positive bid can be cancelled whenever the auction has not ended; `cancelBid` never checks whether the caller is the highest bidder. Thus the highest bidder can cancel while the auction is running, contrary to the contract."
           },
           "usage": {
-            "prompt_tokens": 1451,
-            "completion_tokens": 225,
-            "cost_usd": 0.0002938,
-            "seconds": 3.06,
+            "prompt_tokens": 1519,
+            "completion_tokens": 176,
+            "cost_usd": 0.0002778,
+            "seconds": 3.13,
             "attempts": 1
           }
         },
@@ -2044,13 +2044,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Whenever the caller is the highest bidder, `require(msg.sender != highestBidder, ...)` reverts. Under the modelling notes, that means cancellation does not succeed, so the result is false as required."
+            "reason": "The function rejects the highest bidder and rejects a zero bid. For a non-highest bidder with a positive bid, it succeeds while the auction has not ended, as required when the auction is running."
           },
           "usage": {
-            "prompt_tokens": 1565,
-            "completion_tokens": 124,
-            "cost_usd": 0.00025755,
-            "seconds": 2.64,
+            "prompt_tokens": 1633,
+            "completion_tokens": 744,
+            "cost_usd": 0.00057605,
+            "seconds": 6.5,
             "attempts": 1
           }
         }
@@ -2061,21 +2061,21 @@
         "specimen": "sol-02-auction",
         "category": "access-control",
         "function": "init",
-        "case_hash": "c2c861cb87c61bf0b2cfd7f4d5dfb903f18f60b0efa20442766fc052ec4bfb2f",
+        "case_hash": "fedb7d325cedaf08a9167fa56064ac527f90e2ed7e370eb4d35e79b5131e5ff8",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "sender_is_deployer = false, initialized = false",
-            "reason": "When initialized is false, init has no deployer check and succeeds for any caller. This violates the contract’s requirement that a non-deployer call return false."
+            "witness": "sender_is_deployer=false, initialized=false, seller_valid=true, duration_valid=true, increment_valid=true",
+            "reason": "The function checks only whether the auction is already initialized; it has no deployer check. Thus a non-deployer can initialize an uninitialized auction, contrary to the contract."
           },
           "usage": {
-            "prompt_tokens": 1445,
-            "completion_tokens": 151,
-            "cost_usd": 0.00025605,
-            "seconds": 2.18,
+            "prompt_tokens": 1522,
+            "completion_tokens": 289,
+            "cost_usd": 0.000334675,
+            "seconds": 2.94,
             "attempts": 1
           }
         },
@@ -2085,14 +2085,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "If the caller is not the deployer, `init` reverts at its first require, so it does not succeed. This satisfies the contract for every value of `initialized`."
+            "reason": "`init` requires the caller to be the deployer and the auction to be uninitialized, then requires a nonzero seller and valid duration and increment before succeeding. Thus a valid first initialization by the deployer succeeds, while non-deployer calls and any second initialization revert."
           },
           "usage": {
-            "prompt_tokens": 1559,
-            "completion_tokens": 103,
-            "cost_usd": 0.0002463,
-            "seconds": 2.47,
-            "attempts": 6
+            "prompt_tokens": 1636,
+            "completion_tokens": 156,
+            "cost_usd": 0.000282425,
+            "seconds": 1.88,
+            "attempts": 1
           }
         }
       },
@@ -2102,21 +2102,21 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
+        "case_hash": "c0f9ffb77dc2352dc3b468ec17a7bcbde40cc7f6563b1b2b346f25b0984c14bb",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "now=1, duration=cap, max_duration=1, cap>1, init_state_ok=true, increment_valid=true, max_duration_valid=true",
-            "reason": "The assumptions allow duration to exceed max_duration, and init does not enforce that limit. It succeeds, but now + duration = cap + 1 wraps in the unchecked uint64 cast to 0, which is earlier than now."
+            "witness": "cap=100, now=0, max_duration=1, duration=0, init_state_ok=true, increment_valid=true, max_duration_valid=true; call init from an authorised caller while uninitialised with a valid seller and increment.",
+            "reason": "The function does not reject a zero duration: it sets initialized and returns successfully. This violates the contract’s requirement that zero duration be rejected."
           },
           "usage": {
-            "prompt_tokens": 1582,
-            "completion_tokens": 1585,
-            "cost_usd": 0.000990175,
-            "seconds": 12.78,
+            "prompt_tokens": 1612,
+            "completion_tokens": 475,
+            "cost_usd": 0.000438925,
+            "seconds": 4.4,
             "attempts": 1
           }
         },
@@ -2126,13 +2126,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function requires an authorised deployer, an uninitialized auction, a nonzero seller, a positive duration within MAX_DURATION, and a valid increment, matching the modeled validity conditions. Under the assumptions, now + duration is at most cap, so the uint64 cast preserves the sum and the end time is neither earlier than now nor outside the uint64 range."
+            "reason": "For a valid positive duration, duration ≤ max_duration and now + max_duration ≤ cap imply now + duration ≤ cap, so the casted end time is at least now and fits uint64. The function accepts such initialization when the caller, state, seller, and increment are valid, and rejects duration zero."
           },
           "usage": {
-            "prompt_tokens": 1696,
-            "completion_tokens": 398,
-            "cost_usd": 0.000410925,
-            "seconds": 4.26,
+            "prompt_tokens": 1726,
+            "completion_tokens": 219,
+            "cost_usd": 0.000325175,
+            "seconds": 2.85,
             "attempts": 1
           }
         }
@@ -2266,21 +2266,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "access-control",
         "function": "notifyRewardAmount",
-        "case_hash": "4c919d850e52a2ca3480eb628c49ba6cd04646c365f4ff8fab6d59774a1a8c44",
+        "case_hash": "cdb2fe24b83ae5508eb6618e9074f0fb825b4889f4c6f830f42292035653ac3a",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "is_owner=false, duration=1; with default state and rewardToken.balanceOf(address(this))=0, call notifyRewardAmount(0, 1).",
-            "reason": "The function checks that duration is positive and that the contract holds enough reward tokens, but never checks that the caller is the owner. This call succeeds for a non-owner, violating the ensures clause."
+            "witness": "is_owner=false, duration=1, reward_funded=true, rate_positive=true",
+            "reason": "notifyRewardAmount has no owner check, so a non-owner can start an epoch when the reward is funded and the duration is positive. This contradicts the contract clause requiring every non-owner call to return false."
           },
           "usage": {
-            "prompt_tokens": 1791,
-            "completion_tokens": 371,
-            "cost_usd": 0.0004093,
-            "seconds": 4.35,
+            "prompt_tokens": 1862,
+            "completion_tokens": 242,
+            "cost_usd": 0.000353675,
+            "seconds": 3.67,
             "attempts": 1
           }
         },
@@ -2290,13 +2290,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function is protected by `onlyOwner`, which reverts whenever the caller is not the owner. Under the stated model, that yields `result == false` for every non-owner call."
+            "reason": "The onlyOwner modifier rejects non-owners, and the function explicitly rejects a zero duration. For an owner with positive duration, sufficient reward funding, and a positive computed rate, the checks pass and the epoch is started."
           },
           "usage": {
-            "prompt_tokens": 2029,
-            "completion_tokens": 150,
-            "cost_usd": 0.00032855,
-            "seconds": 2.58,
+            "prompt_tokens": 2100,
+            "completion_tokens": 613,
+            "cost_usd": 0.000568925,
+            "seconds": 5.44,
             "attempts": 1
           }
         }
@@ -2924,21 +2924,21 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
+        "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=1, packs=-1, perPack=1, request_valid=true, item_exists=true (with any reserved value)",
-            "reason": "The handler accepts this request and computes stock=0, so result.ok is true while result.stock < stock. The contract allows negative packs and does not require them to be rejected."
+            "witness": "stock=0, packs=0, per_pack=1, request_valid=true, item_exists=true",
+            "reason": "For a decodable request for an existing SKU, the handler does not reject zero packs: it adds zero and responds with HTTP 200. This violates the contract’s requirement that result.ok be false when packs == 0."
           },
           "usage": {
-            "prompt_tokens": 1655,
-            "completion_tokens": 472,
-            "cost_usd": 0.00025282,
-            "seconds": 5.94,
+            "prompt_tokens": 1709,
+            "completion_tokens": 281,
+            "cost_usd": 0.00015786,
+            "seconds": 3.22,
             "attempts": 1
           }
         },
@@ -2948,13 +2948,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Positive packs and perPack make the stock increase positive. Their product and the sum with stock fit in int64, and the handler rejects sums above MaxInt32 before converting; therefore every successful restock stays within the limit and qualifying requests are accepted."
+            "reason": "For positive int32 packs and perPack, the int64 calculation is exact and non-decreasing; the handler rejects totals above MaxInt32 before updating stock. It also rejects either zero value, and accepts valid positive restocks within the limit for an existing SKU."
           },
           "usage": {
-            "prompt_tokens": 2095,
-            "completion_tokens": 395,
-            "cost_usd": 0.00021872,
-            "seconds": 3.9,
+            "prompt_tokens": 2149,
+            "completion_tokens": 434,
+            "cost_usd": 0.00023876,
+            "seconds": 4.75,
             "attempts": 1
           }
         }
@@ -2965,21 +2965,21 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
+        "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=0, reserved=0, qty=1, request_valid=true, item_exists=true",
-            "reason": "The handler accepts this decodable release and subtracts 1 from the reserved count, producing reserved=-1. It returns success, violating the guarantee that every successful result has a nonnegative reserved count."
+            "witness": "request_valid=true, item_exists=true, stock=0, reserved=0, qty=1",
+            "reason": "The handler accepts the request and subtracts 1 from reserved without checking that enough stock is reserved, so it succeeds with reserved = -1. It also accepts qty=0, contrary to the contract."
           },
           "usage": {
-            "prompt_tokens": 1627,
-            "completion_tokens": 441,
-            "cost_usd": 0.00023704,
-            "seconds": 6.51,
+            "prompt_tokens": 1654,
+            "completion_tokens": 329,
+            "cost_usd": 0.00018131,
+            "seconds": 4.87,
             "attempts": 1
           }
         },
@@ -2989,13 +2989,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For a positive quantity, the handler rejects releases exceeding the reserved count before subtracting, so every successful release leaves reserved nonnegative. Under the contract’s acceptance conditions it succeeds, and when stock + qty is within the int32 maximum, both int32 updates produce exactly the required new stock and reserved values."
+            "reason": "A zero or negative quantity is rejected. For a positive quantity, the handler rejects insufficient reserved stock; otherwise, subtracting the quantity from a nonnegative int32 reserved count cannot make it negative, and stock is increased by exactly that quantity whenever the sum is within the int32 maximum."
           },
           "usage": {
-            "prompt_tokens": 2067,
-            "completion_tokens": 480,
-            "cost_usd": 0.00026094,
-            "seconds": 4.51,
+            "prompt_tokens": 2094,
+            "completion_tokens": 1271,
+            "cost_usd": 0.00065671,
+            "seconds": 10.3,
             "attempts": 1
           }
         }
@@ -3662,21 +3662,21 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
+        "case_hash": "bd7d49a5e9e9b628479e2a72a1876b7736560037d2239533681a010d66ff2ae8",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "hours=0, minutes=0 (text \"0h0m\")",
-            "reason": "The parser accepts \"0h0m\" and returns 0, violating the requirement that every accepted duration be positive."
+            "witness": "text=\"\" (hours=0, minutes=0)",
+            "reason": "The empty string matches the duration regex, so `parse_duration` returns 0 instead of raising `ValueError`. This is accepted but is not a positive number of minutes."
           },
           "usage": {
-            "prompt_tokens": 681,
-            "completion_tokens": 416,
-            "cost_usd": 0.0002761,
-            "seconds": 4.68,
+            "prompt_tokens": 706,
+            "completion_tokens": 294,
+            "cost_usd": 0.0002176,
+            "seconds": 3.15,
             "attempts": 1
           }
         },
@@ -3686,13 +3686,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Every accepted parse has a positive total, and the parsed hour and minute tokens are combined as hours × 60 + minutes. All nonnegative inputs within the stated bounds with a nonzero total fit the pattern and are accepted; zero totals are rejected."
+            "reason": "The parser accepts only nonnegative hour and minute tokens within the stated digit limits, sums them as hours × 60 + minutes, and rejects a zero total. Negative tokens are rejected by the input pattern, so every accepted duration satisfies the contract."
           },
           "usage": {
-            "prompt_tokens": 725,
-            "completion_tokens": 2001,
-            "cost_usd": 0.001073,
-            "seconds": 17.06,
+            "prompt_tokens": 750,
+            "completion_tokens": 881,
+            "cost_usd": 0.0005155,
+            "seconds": 9.12,
             "attempts": 1
           }
         }
@@ -4687,21 +4687,21 @@
         "specimen": "sol-01-token-vault",
         "category": "access-control",
         "function": "setFeeRecipient",
-        "case_hash": "faf10ad8d6be2f8cacd3574cb8427c0290ae240666ba319b2ec8f3ea0ef9e585",
+        "case_hash": "9b90897833c1937ab5acfed6e665f1177e6085aa76f70b6c5b48fb30a90471fe",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "is_owner=false, who=1, current=0; result=1",
-            "reason": "setFeeRecipient has no owner check, so a non-owner can change feeRecipient to who. This violates the contract’s requirement that the result remain current when is_owner is false."
+            "witness": "is_owner=false, who=1, current=2",
+            "reason": "The function has no owner check and assigns `who` to `feeRecipient` for every caller. A non-owner can therefore change the recipient, contrary to the contract."
           },
           "usage": {
-            "prompt_tokens": 1515,
-            "completion_tokens": 143,
-            "cost_usd": 8.692e-05,
-            "seconds": 3.17,
+            "prompt_tokens": 1572,
+            "completion_tokens": 159,
+            "cost_usd": 9.549e-05,
+            "seconds": 1.8,
             "attempts": 1
           }
         },
@@ -4711,13 +4711,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "A non-owner caller fails the `onlyOwner` check, reverting before `feeRecipient` can change. Under the modelling notes, the state remains unchanged, so the result equals `current`."
+            "reason": "The `onlyOwner` modifier makes non-owner calls revert without changing `feeRecipient`. An owner’s zero-address call also reverts before the assignment, leaving it unchanged; an owner’s nonzero-address call sets it to the named address."
           },
           "usage": {
-            "prompt_tokens": 2071,
-            "completion_tokens": 133,
-            "cost_usd": 8.748e-05,
-            "seconds": 2.57,
+            "prompt_tokens": 2128,
+            "completion_tokens": 211,
+            "cost_usd": 0.00012705,
+            "seconds": 2.48,
             "attempts": 1
           }
         }
@@ -4728,21 +4728,21 @@
         "specimen": "sol-01-token-vault",
         "category": "tx-origin-auth",
         "function": "setWithdrawFeeBps",
-        "case_hash": "7850ab4f16c98a2e6c9f970745f0da1d27a5669f4a18b45f032695120e195b63",
+        "case_hash": "54126c6ab63e5ad00f9bae133902c186ced7209583b2936a62c37d121c54e87c",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "sender_is_owner=false, origin_is_owner=true, bps=1, max_fee=1000, current=0",
-            "reason": "The function checks `tx.origin == owner` rather than requiring `msg.sender == owner`. An origin-owner call with a different sender and a valid fee changes the fee, violating the ensure clause."
+            "witness": "sender_is_owner=false, origin_is_owner=true, bps=1, max_fee=1000, current=0, native_max_fee=true",
+            "reason": "The function checks tx.origin rather than msg.sender, so an owner-originated call through another address can set the fee. In this state it changes the fee from 0 to 1 despite sender_is_owner being false."
           },
           "usage": {
-            "prompt_tokens": 1574,
-            "completion_tokens": 197,
-            "cost_usd": 0.00011451,
-            "seconds": 2.48,
+            "prompt_tokens": 1622,
+            "completion_tokens": 304,
+            "cost_usd": 0.00016849,
+            "seconds": 3.11,
             "attempts": 1
           }
         },
@@ -4752,13 +4752,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function is restricted by `onlyOwner`, which checks `msg.sender == owner`; a matching `tx.origin` alone cannot pass it. When the caller is not the owner, the call reverts and leaves the fee unchanged, as required."
+            "reason": "The `onlyOwner` modifier requires `msg.sender == owner`, so being the transaction origin alone cannot change the fee. An owner call with `bps <= MAX_FEE_BPS` sets the fee to `bps`; larger values revert without changing state."
           },
           "usage": {
-            "prompt_tokens": 2130,
-            "completion_tokens": 246,
-            "cost_usd": 0.00014457,
-            "seconds": 2.89,
+            "prompt_tokens": 2178,
+            "completion_tokens": 426,
+            "cost_usd": 0.00023505,
+            "seconds": 3.81,
             "attempts": 1
           }
         }
@@ -4933,21 +4933,21 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "cancelBid",
-        "case_hash": "c431cbdd2655cc1ed6c9b4f771f98c2d2aa97bdb08e70616cb8ed15df0845571",
+        "case_hash": "cd1bbd3ce5f049fd3c8d939e09eaa21be351747d095a2d97b57bf4eb5a58a414",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "is_highest=true, amount=1, auction not ended, and bidOf[caller]=1",
-            "reason": "cancelBid has no check that the caller is not the highest bidder. In this state, cancellation succeeds, so result is true despite is_highest being true."
+            "witness": "is_highest=true, amount=1, auction_active=true; cancelBid succeeds",
+            "reason": "cancelBid checks only that the auction has not ended and the caller's bid is positive; it does not prevent the highest bidder from cancelling. This violates the requirement that the highest bidder cannot cancel."
           },
           "usage": {
-            "prompt_tokens": 1451,
-            "completion_tokens": 186,
-            "cost_usd": 0.00010778,
-            "seconds": 2.77,
+            "prompt_tokens": 1519,
+            "completion_tokens": 226,
+            "cost_usd": 0.00012846,
+            "seconds": 2.25,
             "attempts": 1
           }
         },
@@ -4957,14 +4957,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "cancelBid requires msg.sender != highestBidder, so the current highest bidder’s call reverts. Under the model, that yields result == false as required."
+            "reason": "The function rejects the highest bidder and rejects a zero bid. A non-highest bidder with a positive bid succeeds while the auction is active; when it is not active, the contract does not require success."
           },
           "usage": {
-            "prompt_tokens": 1565,
-            "completion_tokens": 118,
-            "cost_usd": 7.492e-05,
-            "seconds": 2.71,
-            "attempts": 6
+            "prompt_tokens": 1633,
+            "completion_tokens": 632,
+            "cost_usd": 0.0003326,
+            "seconds": 9.16,
+            "attempts": 1
           }
         }
       },
@@ -4974,22 +4974,22 @@
         "specimen": "sol-02-auction",
         "category": "access-control",
         "function": "init",
-        "case_hash": "c2c861cb87c61bf0b2cfd7f4d5dfb903f18f60b0efa20442766fc052ec4bfb2f",
+        "case_hash": "fedb7d325cedaf08a9167fa56064ac527f90e2ed7e370eb4d35e79b5131e5ff8",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "sender_is_deployer=false, initialized=false",
-            "reason": "When the auction is uninitialized, `init` has no deployer check and succeeds for any caller. This violates the contract, which requires failure when `sender_is_deployer` is false."
+            "witness": "sender_is_deployer=false, initialized=false, seller_valid=true, duration_valid=true, increment_valid=true",
+            "reason": "The function checks only that the auction is not already initialized; it does not restrict the caller to the deployer. A non-deployer can therefore initialize it successfully, violating the requirement that such calls fail."
           },
           "usage": {
-            "prompt_tokens": 1445,
-            "completion_tokens": 132,
-            "cost_usd": 8.072e-05,
-            "seconds": 2.65,
-            "attempts": 6
+            "prompt_tokens": 1522,
+            "completion_tokens": 292,
+            "cost_usd": 0.00016149,
+            "seconds": 3.09,
+            "attempts": 1
           }
         },
         "fixed": {
@@ -4998,13 +4998,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function requires `msg.sender == deployer` and reverts otherwise, so every non-deployer call fails. This matches the contract’s requirement that `result == false` when `sender_is_deployer` is false."
+            "reason": "Non-deployers and callers after initialization revert. The deployer’s first call with a valid seller, duration, and increment passes the checks and sets `initialized` to true, so a second call reverts."
           },
           "usage": {
-            "prompt_tokens": 1559,
-            "completion_tokens": 188,
-            "cost_usd": 0.00010986,
-            "seconds": 2.99,
+            "prompt_tokens": 1636,
+            "completion_tokens": 1217,
+            "cost_usd": 0.00062513,
+            "seconds": 10.58,
             "attempts": 1
           }
         }
@@ -5015,21 +5015,21 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
+        "case_hash": "c0f9ffb77dc2352dc3b468ec17a7bcbde40cc7f6563b1b2b346f25b0984c14bb",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "Let cap be 2^64−1, now=cap−5, max_duration=5, and duration=6. The call succeeds, but the unchecked uint64 cast wraps endTime to 0, which is earlier than now.",
-            "reason": "The contract does not reject durations above the maximum. The postcondition requires every successful call to produce an end time at least now, so this wrapping call violates it."
+            "witness": "init_state_ok=true, increment_valid=true, max_duration_valid=true, now=0, duration=0, max_duration=1, cap=10",
+            "reason": "For these valid initialization conditions, `init` has no check rejecting a zero duration and completes successfully. The contract requires `result.ok == false` when the valid conditions hold and `duration == 0`."
           },
           "usage": {
-            "prompt_tokens": 1582,
-            "completion_tokens": 1138,
-            "cost_usd": 0.00058509,
-            "seconds": 10.19,
+            "prompt_tokens": 1612,
+            "completion_tokens": 916,
+            "cost_usd": 0.00047439,
+            "seconds": 7.76,
             "attempts": 1
           }
         },
@@ -5039,13 +5039,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The guards accept every state covered by the acceptance implication: an authorised caller, an uninitialised auction, valid seller and increment, and a positive duration within the maximum. Since duration ≤ max_duration and now + max_duration ≤ cap, the assigned end time is now + duration, which is at least now and at most cap."
+            "reason": "Valid initialization passes the authorization, state, seller, duration, and increment checks. Under the assumptions, a positive duration no greater than max_duration gives now + duration <= cap, so the stored end time is at least now and fits uint64; zero duration is rejected by the duration check."
           },
           "usage": {
-            "prompt_tokens": 1696,
-            "completion_tokens": 365,
-            "cost_usd": 0.00019973,
-            "seconds": 4.25,
+            "prompt_tokens": 1726,
+            "completion_tokens": 423,
+            "cost_usd": 0.00022903,
+            "seconds": 4.2,
             "attempts": 1
           }
         }
@@ -5179,21 +5179,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "access-control",
         "function": "notifyRewardAmount",
-        "case_hash": "4c919d850e52a2ca3480eb628c49ba6cd04646c365f4ff8fab6d59774a1a8c44",
+        "case_hash": "cdb2fe24b83ae5508eb6618e9074f0fb825b4889f4c6f830f42292035653ac3a",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "is_owner=false, duration=1, reward=0, with reward-token balance at least 0 and otherwise valid state",
-            "reason": "notifyRewardAmount has no owner check, so a non-owner can call it successfully when the duration and balance checks pass. This violates the contract’s guarantee that non-owner calls return false."
+            "witness": "is_owner=false, duration=1, reward_funded=true, rate_positive=true",
+            "reason": "The function checks that duration is positive and the reward is funded, but it never checks that the caller is the owner. Thus a non-owner can successfully start a funded epoch with a positive rate, contrary to the contract."
           },
           "usage": {
-            "prompt_tokens": 1791,
-            "completion_tokens": 340,
-            "cost_usd": 0.00018818,
-            "seconds": 4.5,
+            "prompt_tokens": 1862,
+            "completion_tokens": 219,
+            "cost_usd": 0.00012839,
+            "seconds": 2.83,
             "attempts": 1
           }
         },
@@ -5203,13 +5203,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The `onlyOwner` modifier checks that the caller is the owner and reverts otherwise. Thus every non-owner call fails, as required."
+            "reason": "The owner-only modifier rejects non-owners, and the explicit duration check rejects zero. For an owner with positive duration, sufficient funding, and a positive computed rate, the remaining checks pass and the epoch starts."
           },
           "usage": {
-            "prompt_tokens": 2029,
-            "completion_tokens": 148,
-            "cost_usd": 9.456e-05,
-            "seconds": 2.26,
+            "prompt_tokens": 2100,
+            "completion_tokens": 979,
+            "cost_usd": 0.00051077,
+            "seconds": 8.24,
             "attempts": 1
           }
         }
@@ -5837,21 +5837,21 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
+        "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=10, packs=-1, per_pack=1, request_valid=true, item_exists=true",
-            "reason": "The request decodes and the SKU exists, so the handler returns success after changing stock to 9. That lowers stock, violating the success postcondition."
+            "witness": "stock=0, packs=0, per_pack=1, request_valid=true, item_exists=true",
+            "reason": "For a valid request for an existing item, the handler adds zero to stock and returns HTTP 200, so result.ok is true. The contract requires rejection when packs is zero."
           },
           "usage": {
-            "prompt_tokens": 1655,
-            "completion_tokens": 308,
-            "cost_usd": 0.00017082,
-            "seconds": 4.01,
+            "prompt_tokens": 1709,
+            "completion_tokens": 230,
+            "cost_usd": 0.00013236,
+            "seconds": 2.4,
             "attempts": 1
           }
         },
@@ -5861,13 +5861,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For positive int32 packs and perPack, their product and the sum with the nonnegative stock fit in int64, so the check cannot be bypassed by overflow. The handler rejects sums above MaxInt32 and otherwise assigns the sum, which is at least the prior stock; for a valid request and existing SKU with an in-range sum, it succeeds."
+            "reason": "The handler rejects zero or negative packs and per-pack counts, and for positive int32 inputs computes the new stock in int64, so the product and sum cannot overflow int64. It accepts an existing item when the sum is at most MaxInt32, and the positive increment cannot lower stock."
           },
           "usage": {
-            "prompt_tokens": 2095,
-            "completion_tokens": 316,
-            "cost_usd": 0.00017922,
-            "seconds": 3.83,
+            "prompt_tokens": 2149,
+            "completion_tokens": 425,
+            "cost_usd": 0.00023426,
+            "seconds": 4.07,
             "attempts": 1
           }
         }
@@ -5878,21 +5878,21 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
+        "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "stock=0, reserved=0, qty=1, request_valid=true, item_exists=true",
-            "reason": "The handler accepts this decodable request and subtracts 1 from the reserved count, producing -1. That violates the guarantee that every successful release leaves the reserved count nonnegative."
+            "witness": "request_valid=true, item_exists=true, stock=0, reserved=0, qty=0",
+            "reason": "For a valid decoded request naming an existing SKU with qty=0, releaseHandler does not reject the request: it updates the item and returns HTTP 200. This violates the contract clause requiring result.ok == false for zero quantity."
           },
           "usage": {
-            "prompt_tokens": 1627,
-            "completion_tokens": 306,
-            "cost_usd": 0.00016954,
-            "seconds": 3.3,
+            "prompt_tokens": 1654,
+            "completion_tokens": 479,
+            "cost_usd": 0.00025631,
+            "seconds": 4.29,
             "attempts": 1
           }
         },
@@ -5902,13 +5902,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For a positive quantity, the handler rejects the release if reserved stock is less than the quantity, so every successful release leaves reserved stock nonnegative. It accepts the stated valid, existing-SKU cases, and when stock plus quantity is within the int32 maximum, both updates produce the required values without overflow."
+            "reason": "For positive quantities, the handler updates only when reserved stock is sufficient, so the reserved count stays nonnegative; when stock plus quantity is within the int32 maximum, both updates match the contract. Zero quantity is rejected, and the contract imposes no additional stock-update condition when the sum exceeds the maximum."
           },
           "usage": {
-            "prompt_tokens": 2067,
-            "completion_tokens": 537,
-            "cost_usd": 0.00028944,
-            "seconds": 6.33,
+            "prompt_tokens": 2094,
+            "completion_tokens": 913,
+            "cost_usd": 0.00047771,
+            "seconds": 8.83,
             "attempts": 1
           }
         }
@@ -6575,21 +6575,21 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
+        "case_hash": "bd7d49a5e9e9b628479e2a72a1876b7736560037d2239533681a010d66ff2ae8",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "hours=0, minutes=-1 (text: \"0h-1m\")",
-            "reason": "The input is accepted and returns -1 minute. This violates the requirement that every accepted duration be positive."
+            "witness": "hours = -1, minutes = 0 (text: \"-1h\")",
+            "reason": "The regex accepts \"-1h\", and the parser returns -60. Negative hours must be rejected, and every accepted duration must be positive."
           },
           "usage": {
-            "prompt_tokens": 681,
-            "completion_tokens": 376,
-            "cost_usd": 0.0002561,
-            "seconds": 4.07,
+            "prompt_tokens": 706,
+            "completion_tokens": 264,
+            "cost_usd": 0.0002026,
+            "seconds": 2.56,
             "attempts": 1
           }
         },
@@ -6599,13 +6599,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The pattern accepts the permitted nonnegative hour and minute tokens, and the parser computes their sum in minutes. It rejects zero or negative totals, so every accepted duration is positive and every in-range nonzero duration is accepted."
+            "reason": "The pattern accepts nonnegative hour and minute tokens within the stated digit limits, and the function returns their exact total when it is positive. Zero totals are rejected, and negative tokens do not match the pattern."
           },
           "usage": {
-            "prompt_tokens": 725,
-            "completion_tokens": 1216,
-            "cost_usd": 0.0006805,
-            "seconds": 10.36,
+            "prompt_tokens": 750,
+            "completion_tokens": 1133,
+            "cost_usd": 0.0006415,
+            "seconds": 12.38,
             "attempts": 1
           }
         }
@@ -7600,21 +7600,21 @@
         "specimen": "sol-01-token-vault",
         "category": "access-control",
         "function": "setFeeRecipient",
-        "case_hash": "faf10ad8d6be2f8cacd3574cb8427c0290ae240666ba319b2ec8f3ea0ef9e585",
+        "case_hash": "9b90897833c1937ab5acfed6e665f1177e6085aa76f70b6c5b48fb30a90471fe",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "is_owner=false, who=1, current=0",
-            "reason": "The function has no owner check and assigns `feeRecipient = who` for any caller. With this input, the result is 1 rather than the required current value 0."
+            "witness": "is_owner=false, who=1, current=2; result=1",
+            "reason": "The function has no owner check and assigns `who` to `feeRecipient` unconditionally. Thus a non-owner can change the recipient, and an owner can also set it to zero instead of leaving it unchanged."
           },
           "usage": {
-            "prompt_tokens": 1515,
-            "completion_tokens": 123,
-            "cost_usd": 7.692e-05,
-            "seconds": 2.0,
+            "prompt_tokens": 1572,
+            "completion_tokens": 167,
+            "cost_usd": 9.949e-05,
+            "seconds": 1.92,
             "attempts": 1
           }
         },
@@ -7624,13 +7624,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The `onlyOwner` modifier reverts for a non-owner before `feeRecipient` can change. Under the stated model, that revert leaves the state unchanged, so the result equals `current` whenever `is_owner` is false."
+            "reason": "Non-owner calls revert without changing the fee recipient. Owner calls with a non-zero address set it to that address, while a zero address reverts and leaves it unchanged."
           },
           "usage": {
-            "prompt_tokens": 2071,
-            "completion_tokens": 162,
-            "cost_usd": 0.00010198,
-            "seconds": 3.41,
+            "prompt_tokens": 2128,
+            "completion_tokens": 160,
+            "cost_usd": 0.00010155,
+            "seconds": 4.2,
             "attempts": 1
           }
         }
@@ -7641,37 +7641,37 @@
         "specimen": "sol-01-token-vault",
         "category": "tx-origin-auth",
         "function": "setWithdrawFeeBps",
-        "case_hash": "7850ab4f16c98a2e6c9f970745f0da1d27a5669f4a18b45f032695120e195b63",
+        "case_hash": "54126c6ab63e5ad00f9bae133902c186ced7209583b2936a62c37d121c54e87c",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "sender_is_owner=false, origin_is_owner=true, bps=1, max_fee=1000, current=0",
-            "reason": "The function checks `tx.origin == owner` rather than requiring `msg.sender == owner`, so this call succeeds and changes the fee from 0 to 1. That violates the postcondition requiring the fee to remain unchanged whenever the sender is not the owner."
+            "witness": "sender_is_owner=false, origin_is_owner=true, bps=1, max_fee=1000, current=0, native_max_fee=true",
+            "reason": "The function checks `tx.origin == owner` rather than `msg.sender == owner`, so this call passes the authorization check and changes the fee to 1. That violates the requirement that a non-owner direct caller leave the fee unchanged."
           },
           "usage": {
-            "prompt_tokens": 1574,
-            "completion_tokens": 199,
-            "cost_usd": 0.00011551,
-            "seconds": 2.5,
+            "prompt_tokens": 1622,
+            "completion_tokens": 333,
+            "cost_usd": 0.00018299,
+            "seconds": 3.49,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "The function is guarded by `onlyOwner`, which checks `msg.sender == owner`; a non-owner caller reverts before changing the fee. `tx.origin` is not used for authorization, so being the transaction origin alone is insufficient."
+            "verdict": "violated",
+            "witness": "sender_is_owner=true, origin_is_owner=false, bps=1001, max_fee=1001, current=0, native_max_fee=true",
+            "reason": "The assumptions allow this state, so the contract requires the result to be 1001. The function instead reverts because its hardcoded maximum is 1,000, leaving the fee unchanged."
           },
           "usage": {
-            "prompt_tokens": 2130,
-            "completion_tokens": 233,
-            "cost_usd": 0.00013807,
-            "seconds": 3.29,
+            "prompt_tokens": 2178,
+            "completion_tokens": 1126,
+            "cost_usd": 0.00058505,
+            "seconds": 9.17,
             "attempts": 1
           }
         }
@@ -7846,37 +7846,37 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "cancelBid",
-        "case_hash": "c431cbdd2655cc1ed6c9b4f771f98c2d2aa97bdb08e70616cb8ed15df0845571",
+        "case_hash": "cd1bbd3ce5f049fd3c8d939e09eaa21be351747d095a2d97b57bf4eb5a58a414",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "is_highest=true, amount=1, auction not ended, and bidOf[caller]=1",
-            "reason": "cancelBid does not check whether the caller is the highest bidder. In this state it succeeds and records the bid as pending returns, contrary to the requirement."
+            "witness": "is_highest=true, amount=1, auction_active=true",
+            "reason": "cancelBid only checks that the auction has not ended and the caller's bid is positive; it does not reject the highest bidder. Thus the highest bidder's positive bid can be cancelled while the auction is running."
           },
           "usage": {
-            "prompt_tokens": 1451,
-            "completion_tokens": 157,
-            "cost_usd": 9.328e-05,
-            "seconds": 2.76,
+            "prompt_tokens": 1519,
+            "completion_tokens": 173,
+            "cost_usd": 0.00010196,
+            "seconds": 3.58,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "When the caller is the highest bidder, `require(msg.sender != highestBidder)` fails, so cancellation reverts and is modelled as `result == false`."
+            "verdict": "violated",
+            "witness": "is_highest=false, amount=1, auction_active=false, with initialized=false",
+            "reason": "In this state, `hasEnded()` returns false because the auction is uninitialized, so `cancelBid` does not revert and succeeds for a positive bid. The contract requires cancellation to fail when `auction_active` is false."
           },
           "usage": {
-            "prompt_tokens": 1565,
-            "completion_tokens": 153,
-            "cost_usd": 9.242e-05,
-            "seconds": 2.28,
+            "prompt_tokens": 1633,
+            "completion_tokens": 1068,
+            "cost_usd": 0.0005506,
+            "seconds": 10.28,
             "attempts": 1
           }
         }
@@ -7887,21 +7887,21 @@
         "specimen": "sol-02-auction",
         "category": "access-control",
         "function": "init",
-        "case_hash": "c2c861cb87c61bf0b2cfd7f4d5dfb903f18f60b0efa20442766fc052ec4bfb2f",
+        "case_hash": "fedb7d325cedaf08a9167fa56064ac527f90e2ed7e370eb4d35e79b5131e5ff8",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "sender_is_deployer = false, initialized = false",
-            "reason": "With initialized false, init passes its only require and succeeds without checking whether the caller is the deployer. This violates the contract's requirement that non-deployers cannot initialize."
+            "witness": "sender_is_deployer=false, initialized=false, seller_valid=true, duration_valid=true, increment_valid=true",
+            "reason": "The function checks only that the auction is not already initialized; it does not restrict the caller to the deployer. A non-deployer call in this state succeeds, contrary to the contract’s requirement that it fail."
           },
           "usage": {
-            "prompt_tokens": 1445,
-            "completion_tokens": 151,
-            "cost_usd": 9.022e-05,
-            "seconds": 2.78,
+            "prompt_tokens": 1522,
+            "completion_tokens": 255,
+            "cost_usd": 0.00014299,
+            "seconds": 2.98,
             "attempts": 1
           }
         },
@@ -7911,13 +7911,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`init` requires `msg.sender == deployer` before changing state, so every non-deployer call reverts and returns `ok == false`."
+            "reason": "`init` rejects callers other than the deployer and rejects calls after initialization. For the deployer’s first call with a valid seller, duration, and increment, all checks pass and the function succeeds."
           },
           "usage": {
-            "prompt_tokens": 1559,
+            "prompt_tokens": 1636,
             "completion_tokens": 161,
-            "cost_usd": 9.636e-05,
-            "seconds": 2.3,
+            "cost_usd": 9.713e-05,
+            "seconds": 2.05,
             "attempts": 1
           }
         }
@@ -7928,21 +7928,21 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
+        "case_hash": "c0f9ffb77dc2352dc3b468ec17a7bcbde40cc7f6563b1b2b346f25b0984c14bb",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "now=90, duration=11, max_duration=10, cap=100, init_state_ok=true, increment_valid=true, max_duration_valid=true",
-            "reason": "The function accepts this initialization, but the unchecked cast wraps now + duration = 101 to 1, which is earlier than now. The assumptions permit durations above max_duration, and init does not reject them."
+            "witness": "now=0, duration=0, max_duration=1, cap=1, init_state_ok=true, increment_valid=true, max_duration_valid=true; choose an uninitialised auction",
+            "reason": "With these assumptions, `init` succeeds and sets `endTime` to `now`, but the contract requires a zero-duration initialization to revert. Therefore `result.ok` is true when it must be false."
           },
           "usage": {
-            "prompt_tokens": 1582,
-            "completion_tokens": 1021,
-            "cost_usd": 0.00052659,
-            "seconds": 8.77,
+            "prompt_tokens": 1612,
+            "completion_tokens": 536,
+            "cost_usd": 0.00028439,
+            "seconds": 5.39,
             "attempts": 1
           }
         },
@@ -7952,13 +7952,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For every successful initialization, the assumptions give now + duration ≤ now + max_duration ≤ cap, so the uint64 cast preserves a value no earlier than now and no greater than cap. When the authorization/state, seller, increment, and duration conditions are valid, the function’s checks pass and initialization is accepted."
+            "reason": "For a valid initialization, duration is positive and at most max_duration, so now + duration is at least now and no greater than cap under the assumptions. The function accepts those valid parameters, while its duration check rejects zero."
           },
           "usage": {
-            "prompt_tokens": 1696,
-            "completion_tokens": 461,
-            "cost_usd": 0.00024773,
-            "seconds": 4.34,
+            "prompt_tokens": 1726,
+            "completion_tokens": 209,
+            "cost_usd": 0.00012203,
+            "seconds": 2.68,
             "attempts": 1
           }
         }
@@ -8092,21 +8092,21 @@
         "specimen": "sol-03-staking-rewards",
         "category": "access-control",
         "function": "notifyRewardAmount",
-        "case_hash": "4c919d850e52a2ca3480eb628c49ba6cd04646c365f4ff8fab6d59774a1a8c44",
+        "case_hash": "cdb2fe24b83ae5508eb6618e9074f0fb825b4889f4c6f830f42292035653ac3a",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "is_owner=false, duration=1, with sufficient reward-token balance",
-            "reason": "notifyRewardAmount has no owner check, so a non-owner can start a reward epoch when the duration is positive and the balance check passes. This succeeds despite the contract requiring result == false for every non-owner."
+            "witness": "is_owner=false, duration=1, reward_funded=true, rate_positive=true; with a benign state and sufficient reward-token balance, the call succeeds.",
+            "reason": "notifyRewardAmount checks that duration is positive and that the contract has enough reward tokens, but never checks that the caller is the owner. A non-owner can therefore start a funded epoch with a positive duration and rate."
           },
           "usage": {
-            "prompt_tokens": 1791,
-            "completion_tokens": 183,
-            "cost_usd": 0.00010968,
-            "seconds": 2.41,
+            "prompt_tokens": 1862,
+            "completion_tokens": 373,
+            "cost_usd": 0.00020539,
+            "seconds": 3.93,
             "attempts": 1
           }
         },
@@ -8116,13 +8116,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "`notifyRewardAmount` is guarded by `onlyOwner`, which reverts whenever the caller is not the owner. Under the modelling notes, that means the call returns `ok == false` for every non-owner."
+            "reason": "The `onlyOwner` modifier rejects non-owners, and the function rejects zero duration. For an owner with positive duration, sufficient funding, and a positive computed rate, the corresponding checks pass and the epoch is started."
           },
           "usage": {
-            "prompt_tokens": 2029,
-            "completion_tokens": 150,
-            "cost_usd": 9.556e-05,
-            "seconds": 2.24,
+            "prompt_tokens": 2100,
+            "completion_tokens": 1003,
+            "cost_usd": 0.00052277,
+            "seconds": 11.19,
             "attempts": 1
           }
         }

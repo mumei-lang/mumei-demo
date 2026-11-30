@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T08:41:33Z",
+  "timestamp": "2026-11-30T09:05:42Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "init",
       "z3_check_result": "unsat",
-      "content_hash": "bf28404945c176306329d5eec240f3bffc901131ad08a0745f161769e27907fe",
+      "content_hash": "4a64cbebbb23cd652a6a81228ab766256a2d48d625590e5274600166deab9888",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,15 +25,15 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "0f27b34a710ae862a9244b00cc80199ff19a656330177e770dd56fb75cd09658",
+      "proof_hash": "afaa4b1b30ec5d539c9b80467d47ac2c08e648c1c8fbd1376f43de67418fae38",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "true",
       "ensures": "(sender_is_deployer == false => result == false) &&(((sender_is_deployer && initialized == false && seller_valid && duration_valid && increment_valid) => result) &&((sender_is_deployer && initialized) => result == false))",
       "forall_constraints": [],
-      "body_expr": "{ if sender_is_deployer { ! initialized } else { false } }",
-      "body_summary": "{ if sender_is_deployer { ! initialized } else { false } }",
+      "body_expr": "{ sender_is_deployer &&(initialized == false) && seller_valid && duration_valid && increment_valid }",
+      "body_summary": "{ sender_is_deployer &&(initialized == false) && seller_valid && duration_valid && increment_valid }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -111,16 +111,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "09135faed6e177a333221b6199715982f390e021b92fe41a095c04c3af71dedf",
+        "cache_key": "1d739e371b935deb87899b111998861eaad0cdf50c68fff0d8bc13d9a3eda9f8",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T08:41:33Z"
+        "process_end_time": "2026-11-30T09:05:42Z"
       }
     }
   ],
-  "certificate_hash": "0e2facaefbcea29c0dc9c6658a31508d68e19914bc84d89bfb4dd6680006f9bc",
+  "certificate_hash": "6dd3b0de851a35635e3efaa94c0f07f8f4101ef2b6819905e14a1e078a66deb2",
   "all_verified": true
 }

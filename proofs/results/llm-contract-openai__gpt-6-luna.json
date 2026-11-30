@@ -2,7 +2,7 @@
   "arm": "llm-contract",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "109d8cebd20439df",
-  "recorded_at": "2026-11-30T07:05:50+00:00",
+  "recorded_at": "2026-11-30T09:07:28+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -16,18 +16,18 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
+        "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 395,
-          "completion_tokens": 1711,
-          "cost_usd": 0.000895,
-          "seconds": 12.46,
+          "prompt_tokens": 410,
+          "completion_tokens": 2241,
+          "cost_usd": 0.0011615,
+          "seconds": 18.48,
           "attempts": 1
         },
         "contract": {
-          "requires": "((stock >= (0 - 2147483648)) && (stock <= 2147483647) && (reserved >= (0 - 2147483648)) && (reserved <= 2147483647) && (packs >= (0 - 2147483648)) && (packs <= 2147483647) && (per_pack >= (0 - 2147483648)) && (per_pack <= 2147483647))",
-          "ensures": "(result.ok => ((result.stock >= stock) && (result.stock <= 2147483647))) && ((request_valid && item_exists && (packs > 0) && (per_pack > 0) && ((stock + (packs * per_pack)) <= 2147483647)) => (result.ok && (result.stock == (stock + (packs * per_pack)))) )"
+          "requires": "stock >= (0 - 2147483648) && stock <= 2147483647 && packs >= (0 - 2147483648) && packs <= 2147483647 && per_pack >= (0 - 2147483648) && per_pack <= 2147483647",
+          "ensures": "(request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647 => result.ok) && ((packs == 0 || per_pack == 0) => !result.ok) && (result.ok => request_valid && item_exists && packs > 0 && per_pack > 0 && result.stock == stock + packs * per_pack && result.stock >= stock && result.stock <= 2147483647)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -39,14 +39,20 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.36,
+          "seconds": 0.83,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.388,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "restockHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.814,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -61,7 +67,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -72,34 +78,40 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
+        "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 380,
-          "completion_tokens": 1380,
-          "cost_usd": 0.000728,
-          "seconds": 10.69,
+          "prompt_tokens": 388,
+          "completion_tokens": 1461,
+          "cost_usd": 0.0007693,
+          "seconds": 11.11,
           "attempts": 1
         },
         "contract": {
-          "requires": "request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647 && qty > 0 && qty <= reserved",
-          "ensures": "result.ok && result.reserved >= 0 && (stock + qty <= 2147483647 => (result.stock == stock + qty && result.reserved == reserved - qty))"
+          "requires": "request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647",
+          "ensures": "((qty > 0 && qty <= reserved && stock + qty <= 2147483647) => (result.ok && result.stock == stock + qty && result.reserved == reserved - qty)) && ((qty == 0) => !result.ok)"
         },
         "buggy": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.082,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "releaseHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.115,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.084,
+          "seconds": 0.079,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -111,7 +123,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.045,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -1038,18 +1050,18 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
+        "case_hash": "bd7d49a5e9e9b628479e2a72a1876b7736560037d2239533681a010d66ff2ae8",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "usage": {
-          "prompt_tokens": 359,
-          "completion_tokens": 1576,
-          "cost_usd": 0.0008239,
-          "seconds": 13.83,
+          "prompt_tokens": 366,
+          "completion_tokens": 457,
+          "cost_usd": 0.0002651,
+          "seconds": 3.63,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "((hours <= 9999 && minutes <= 99999 && hours * 60 + minutes > 0) => (result.ok && result.value == hours * 60 + minutes)) && (!(hours <= 9999 && minutes <= 99999 && hours * 60 + minutes > 0) => !result.ok)"
+          "ensures": "(result.ok => (hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && hours * 60 + minutes > 0)) && ((hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && hours * 60 + minutes > 0) => result.ok) && (result.ok => result.value == hours * 60 + minutes)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1061,7 +1073,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.105,
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "fixed": {
@@ -1074,7 +1086,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.078,
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1089,7 +1101,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.043,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -2457,18 +2469,18 @@
         "specimen": "sol-01-token-vault",
         "category": "access-control",
         "function": "setFeeRecipient",
-        "case_hash": "faf10ad8d6be2f8cacd3574cb8427c0290ae240666ba319b2ec8f3ea0ef9e585",
+        "case_hash": "9b90897833c1937ab5acfed6e665f1177e6085aa76f70b6c5b48fb30a90471fe",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 322,
-          "completion_tokens": 149,
-          "cost_usd": 0.0001067,
-          "seconds": 2.91,
+          "prompt_tokens": 348,
+          "completion_tokens": 177,
+          "cost_usd": 0.0001233,
+          "seconds": 2.13,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(is_owner => result == who) && (!is_owner => result == current)"
+          "ensures": "(is_owner && who != 0) => result == who && (!(is_owner && who != 0)) => result == current"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2480,20 +2492,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.06,
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "setFeeRecipient",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.063,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2508,7 +2514,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.034,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -2519,18 +2525,18 @@
         "specimen": "sol-01-token-vault",
         "category": "tx-origin-auth",
         "function": "setWithdrawFeeBps",
-        "case_hash": "7850ab4f16c98a2e6c9f970745f0da1d27a5669f4a18b45f032695120e195b63",
+        "case_hash": "54126c6ab63e5ad00f9bae133902c186ced7209583b2936a62c37d121c54e87c",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 374,
-          "completion_tokens": 554,
-          "cost_usd": 0.0003144,
-          "seconds": 6.41,
+          "prompt_tokens": 399,
+          "completion_tokens": 1003,
+          "cost_usd": 0.0005414,
+          "seconds": 7.75,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(sender_is_owner => result == bps) && (!sender_is_owner => result == current)"
+          "ensures": "((sender_is_owner && bps >= 0 && bps <= max_fee) => result == bps) && ((!sender_is_owner || bps < 0 || bps > max_fee) => result == current)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2542,7 +2548,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.06,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
@@ -2555,7 +2561,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.061,
+          "seconds": 0.072,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2570,7 +2576,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -2811,18 +2817,18 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "cancelBid",
-        "case_hash": "c431cbdd2655cc1ed6c9b4f771f98c2d2aa97bdb08e70616cb8ed15df0845571",
+        "case_hash": "cd1bbd3ce5f049fd3c8d939e09eaa21be351747d095a2d97b57bf4eb5a58a414",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 313,
-          "completion_tokens": 154,
-          "cost_usd": 0.0001083,
-          "seconds": 2.76,
+          "prompt_tokens": 343,
+          "completion_tokens": 225,
+          "cost_usd": 0.0001468,
+          "seconds": 2.89,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "is_highest => !result"
+          "ensures": "result == (!is_highest && amount > 0 && auction_active)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2834,14 +2840,20 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.052,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.055,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "cancelBid",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.06,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2856,7 +2868,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.033,
+          "seconds": 0.036,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -2867,18 +2879,18 @@
         "specimen": "sol-02-auction",
         "category": "access-control",
         "function": "init",
-        "case_hash": "c2c861cb87c61bf0b2cfd7f4d5dfb903f18f60b0efa20442766fc052ec4bfb2f",
+        "case_hash": "fedb7d325cedaf08a9167fa56064ac527f90e2ed7e370eb4d35e79b5131e5ff8",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 310,
-          "completion_tokens": 418,
-          "cost_usd": 0.00024,
-          "seconds": 5.66,
+          "prompt_tokens": 349,
+          "completion_tokens": 310,
+          "cost_usd": 0.0001899,
+          "seconds": 5.61,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result => sender_is_deployer"
+          "ensures": "((sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid) => result) && (result => (sender_is_deployer && !initialized))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2890,14 +2902,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.059,
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.059,
+          "seconds": 0.075,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2912,7 +2924,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.045,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -2923,34 +2935,46 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
+        "case_hash": "c0f9ffb77dc2352dc3b468ec17a7bcbde40cc7f6563b1b2b346f25b0984c14bb",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 402,
-          "completion_tokens": 1951,
-          "cost_usd": 0.0010157,
-          "seconds": 14.05,
+          "prompt_tokens": 408,
+          "completion_tokens": 2481,
+          "cost_usd": 0.0012813,
+          "seconds": 18.58,
           "attempts": 1
         },
         "contract": {
-          "requires": "init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now >= 0 && now <= cap && now + duration <= cap",
-          "ensures": "result.ok && result.value == now + duration && result.value >= now && result.value <= cap"
+          "requires": "true",
+          "ensures": "(result.ok => (result.value >= now && result.value >= 0 && result.value <= cap)) && ((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration) => (result.ok && result.value == now + duration)) && (duration == 0 => !result.ok)"
         },
         "buggy": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.093,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "init",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.138,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "init",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.115,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -2962,7 +2986,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.05,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -3135,18 +3159,18 @@
         "specimen": "sol-03-staking-rewards",
         "category": "access-control",
         "function": "notifyRewardAmount",
-        "case_hash": "4c919d850e52a2ca3480eb628c49ba6cd04646c365f4ff8fab6d59774a1a8c44",
+        "case_hash": "cdb2fe24b83ae5508eb6618e9074f0fb825b4889f4c6f830f42292035653ac3a",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "usage": {
-          "prompt_tokens": 314,
-          "completion_tokens": 213,
-          "cost_usd": 0.0001379,
-          "seconds": 4.06,
+          "prompt_tokens": 349,
+          "completion_tokens": 394,
+          "cost_usd": 0.0002319,
+          "seconds": 3.71,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result => is_owner"
+          "ensures": "(is_owner && reward_funded && duration > 0 && rate_positive => result) && (result => is_owner && reward_funded && duration > 0 && rate_positive)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3158,14 +3182,20 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.054,
+          "seconds": 0.074,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.106,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "notifyRewardAmount",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3180,7 +3210,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.045,
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -4044,34 +4074,40 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
+        "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 395,
-          "completion_tokens": 1701,
-          "cost_usd": 0.00089,
-          "seconds": 14.11,
+          "prompt_tokens": 410,
+          "completion_tokens": 2046,
+          "cost_usd": 0.001064,
+          "seconds": 15.35,
           "attempts": 1
         },
         "contract": {
-          "requires": "request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && packs > 0 && packs <= 2147483647 && per_pack > 0 && per_pack <= 2147483647 && stock + packs * per_pack <= 2147483647",
-          "ensures": "result.ok && result.stock == stock + packs * per_pack && result.stock >= stock && result.stock <= 2147483647"
+          "requires": "stock >= (0 - 2147483648) && stock <= 2147483647 && packs >= (0 - 2147483648) && packs <= 2147483647 && per_pack >= (0 - 2147483648) && per_pack <= 2147483647",
+          "ensures": "(request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647) => (result.ok && result.stock == stock + packs * per_pack) && (packs == 0 || per_pack == 0) => !result.ok && (result.ok => (result.stock >= stock && result.stock <= 2147483647 && result.stock == stock + packs * per_pack))"
         },
         "buggy": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 1.686,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "restockHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 1.073,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 1.687,
+          "seconds": 1.069,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -4083,7 +4119,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.156,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -4094,34 +4130,40 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
+        "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 380,
-          "completion_tokens": 1278,
-          "cost_usd": 0.000677,
-          "seconds": 10.01,
+          "prompt_tokens": 388,
+          "completion_tokens": 2072,
+          "cost_usd": 0.0010748,
+          "seconds": 15.86,
           "attempts": 1
         },
         "contract": {
-          "requires": "request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647 && qty > 0 && qty <= reserved",
-          "ensures": "stock + qty <= 2147483647 => result.ok && result.stock == stock + qty && result.reserved == reserved - qty"
+          "requires": "stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647",
+          "ensures": "(request_valid && item_exists && qty > 0 && qty <= reserved && stock + qty <= 2147483647) => (result.ok && result.stock == stock + qty && result.reserved == reserved - qty) && (qty == 0 => !result.ok)"
         },
         "buggy": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.084,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "releaseHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.102,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.084,
+          "seconds": 0.077,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -5070,18 +5112,18 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
+        "case_hash": "bd7d49a5e9e9b628479e2a72a1876b7736560037d2239533681a010d66ff2ae8",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "usage": {
-          "prompt_tokens": 359,
-          "completion_tokens": 1092,
-          "cost_usd": 0.0005819,
-          "seconds": 11.28,
+          "prompt_tokens": 366,
+          "completion_tokens": 505,
+          "cost_usd": 0.0002891,
+          "seconds": 5.47,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "((hours <= 9999 && minutes <= 99999 && (60 * hours + minutes) > 0) => (result.ok && result.value == 60 * hours + minutes)) && (!(hours <= 9999 && minutes <= 99999 && (60 * hours + minutes) > 0) => !result.ok)"
+          "ensures": "(result.ok == ((hours >= 0) && (minutes >= 0) && (hours <= 9999) && (minutes <= 99999) && ((hours > 0) || (minutes > 0)))) && (result.ok => (result.value == ((hours * 60) + minutes)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -5093,7 +5135,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.07,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "fixed": {
@@ -5106,7 +5148,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.07,
+          "seconds": 0.12,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -5121,7 +5163,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.055,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -6486,18 +6528,18 @@
         "specimen": "sol-01-token-vault",
         "category": "access-control",
         "function": "setFeeRecipient",
-        "case_hash": "faf10ad8d6be2f8cacd3574cb8427c0290ae240666ba319b2ec8f3ea0ef9e585",
+        "case_hash": "9b90897833c1937ab5acfed6e665f1177e6085aa76f70b6c5b48fb30a90471fe",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 322,
-          "completion_tokens": 165,
-          "cost_usd": 0.0001147,
-          "seconds": 2.48,
+          "prompt_tokens": 348,
+          "completion_tokens": 194,
+          "cost_usd": 0.0001318,
+          "seconds": 2.27,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(is_owner => result == who) && (!is_owner => result == current)"
+          "ensures": "(is_owner && who != 0) => result == who && (!is_owner || who == 0) => result == current"
         },
         "buggy": {
           "outcome": "refuted",
@@ -6509,20 +6551,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.058,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "setFeeRecipient",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.06,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.072,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -6537,7 +6573,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.034,
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -6548,18 +6584,18 @@
         "specimen": "sol-01-token-vault",
         "category": "tx-origin-auth",
         "function": "setWithdrawFeeBps",
-        "case_hash": "7850ab4f16c98a2e6c9f970745f0da1d27a5669f4a18b45f032695120e195b63",
+        "case_hash": "54126c6ab63e5ad00f9bae133902c186ced7209583b2936a62c37d121c54e87c",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 374,
-          "completion_tokens": 237,
-          "cost_usd": 0.0001559,
-          "seconds": 3.44,
+          "prompt_tokens": 399,
+          "completion_tokens": 966,
+          "cost_usd": 0.0005229,
+          "seconds": 8.09,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(sender_is_owner => result == bps) && (!sender_is_owner => result == current)"
+          "ensures": "(sender_is_owner && bps <= max_fee) => result == bps && (!(sender_is_owner && bps <= max_fee) => result == current)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -6571,20 +6607,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.059,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "setWithdrawFeeBps",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.06,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -6599,7 +6629,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.035,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -6840,18 +6870,18 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "cancelBid",
-        "case_hash": "c431cbdd2655cc1ed6c9b4f771f98c2d2aa97bdb08e70616cb8ed15df0845571",
+        "case_hash": "cd1bbd3ce5f049fd3c8d939e09eaa21be351747d095a2d97b57bf4eb5a58a414",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 313,
-          "completion_tokens": 235,
-          "cost_usd": 0.0001488,
-          "seconds": 5.25,
+          "prompt_tokens": 343,
+          "completion_tokens": 621,
+          "cost_usd": 0.0003448,
+          "seconds": 6.43,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "!is_highest => !result"
+          "ensures": "result == (!is_highest && amount > 0 && auction_active)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -6863,7 +6893,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.051,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "fixed": {
@@ -6876,7 +6906,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.051,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -6891,7 +6921,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.032,
+          "seconds": 0.041,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -6902,18 +6932,18 @@
         "specimen": "sol-02-auction",
         "category": "access-control",
         "function": "init",
-        "case_hash": "c2c861cb87c61bf0b2cfd7f4d5dfb903f18f60b0efa20442766fc052ec4bfb2f",
+        "case_hash": "fedb7d325cedaf08a9167fa56064ac527f90e2ed7e370eb4d35e79b5131e5ff8",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 310,
-          "completion_tokens": 540,
-          "cost_usd": 0.000301,
-          "seconds": 6.55,
+          "prompt_tokens": 349,
+          "completion_tokens": 355,
+          "cost_usd": 0.0002124,
+          "seconds": 3.23,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result => sender_is_deployer"
+          "ensures": "((sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid) => result) && (!sender_is_deployer => !result) && (initialized => !result)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -6925,14 +6955,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.05,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.05,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -6947,7 +6977,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.031,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -6958,18 +6988,18 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
+        "case_hash": "c0f9ffb77dc2352dc3b468ec17a7bcbde40cc7f6563b1b2b346f25b0984c14bb",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 402,
-          "completion_tokens": 1638,
-          "cost_usd": 0.0008592,
-          "seconds": 12.81,
+          "prompt_tokens": 408,
+          "completion_tokens": 2436,
+          "cost_usd": 0.0012588,
+          "seconds": 19.26,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap) => result.ok) && (result.ok => (result.value == now + duration && result.value >= now && result.value >= 0 && result.value <= cap))"
+          "ensures": "(init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration <= cap) => (result.ok && result.value == now + duration) && (duration == 0 => !result.ok) && (result.ok => result.value >= now && result.value >= 0 && result.value <= cap)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -6981,7 +7011,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.068,
+          "seconds": 0.082,
           "budget_seconds": 120
         },
         "fixed": {
@@ -6994,7 +7024,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.07,
+          "seconds": 0.083,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -7009,7 +7039,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -7182,18 +7212,18 @@
         "specimen": "sol-03-staking-rewards",
         "category": "access-control",
         "function": "notifyRewardAmount",
-        "case_hash": "4c919d850e52a2ca3480eb628c49ba6cd04646c365f4ff8fab6d59774a1a8c44",
+        "case_hash": "cdb2fe24b83ae5508eb6618e9074f0fb825b4889f4c6f830f42292035653ac3a",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "usage": {
-          "prompt_tokens": 314,
-          "completion_tokens": 288,
-          "cost_usd": 0.0001754,
-          "seconds": 4.0,
+          "prompt_tokens": 349,
+          "completion_tokens": 397,
+          "cost_usd": 0.0002334,
+          "seconds": 3.53,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "!result || is_owner"
+          "ensures": "(result => (is_owner && reward_funded && (duration > 0) && rate_positive)) && ((is_owner && reward_funded && (duration > 0) && rate_positive) => result)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -7205,14 +7235,20 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.053,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.053,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "notifyRewardAmount",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.075,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -7227,7 +7263,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -8100,34 +8136,46 @@
         "specimen": "go-01-inventory-api",
         "category": "integer-overflow",
         "function": "restockHandler",
-        "case_hash": "ef82a546fc68bd6d389f53735ea31e0f25b9ed2148d562b3245594a5935939be",
+        "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 395,
-          "completion_tokens": 1167,
-          "cost_usd": 0.000623,
-          "seconds": 10.87,
+          "prompt_tokens": 410,
+          "completion_tokens": 2466,
+          "cost_usd": 0.001274,
+          "seconds": 20.29,
           "attempts": 1
         },
         "contract": {
-          "requires": "stock >= (0 - 2147483648) && stock <= 2147483647 && packs >= (0 - 2147483648) && packs <= 2147483647 && per_pack >= (0 - 2147483648) && per_pack <= 2147483647 && request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647",
-          "ensures": "result.ok && result.stock == stock + packs * per_pack && result.stock >= stock && result.stock <= 2147483647"
+          "requires": "stock >= (0 - 2147483648) && stock <= 2147483647 && packs >= (0 - 2147483648) && packs <= 2147483647 && per_pack >= (0 - 2147483648) && per_pack <= 2147483647",
+          "ensures": "(request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647) => (result.ok && result.stock == stock + packs * per_pack) && (result.ok => (request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647 && result.stock >= stock && result.stock <= 2147483647)) && ((packs == 0 || per_pack == 0) => !result.ok)"
         },
         "buggy": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 1.224,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "restockHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.823,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 1.261,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "restockHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.838,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -8139,7 +8187,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.068,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -8150,34 +8198,40 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
+        "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 380,
-          "completion_tokens": 2187,
-          "cost_usd": 0.0011315,
-          "seconds": 16.61,
+          "prompt_tokens": 388,
+          "completion_tokens": 1563,
+          "cost_usd": 0.0008203,
+          "seconds": 12.05,
           "attempts": 1
         },
         "contract": {
-          "requires": "request_valid && item_exists && qty > 0 && qty <= reserved && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647",
-          "ensures": "result.ok && result.reserved >= 0 && (stock + qty <= 2147483647 => result.stock == stock + qty && result.reserved == reserved - qty)"
+          "requires": "request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647",
+          "ensures": "(qty > 0 && qty <= reserved => result.ok) && (qty == 0 => !result.ok) && (result.ok && qty > 0 && qty <= reserved && stock + qty <= 2147483647 => result.stock == stock + qty && result.reserved == reserved - qty)"
         },
         "buggy": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.084,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "releaseHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.125,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.085,
+          "seconds": 0.12,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -8189,7 +8243,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.045,
+          "seconds": 0.048,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -9126,18 +9180,18 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
+        "case_hash": "bd7d49a5e9e9b628479e2a72a1876b7736560037d2239533681a010d66ff2ae8",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "usage": {
-          "prompt_tokens": 359,
-          "completion_tokens": 1383,
-          "cost_usd": 0.0007274,
-          "seconds": 13.81,
+          "prompt_tokens": 366,
+          "completion_tokens": 468,
+          "cost_usd": 0.0002706,
+          "seconds": 3.92,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok == (hours <= 9999 && minutes <= 99999 && hours * 60 + minutes > 0)) && (result.ok => result.value == hours * 60 + minutes)"
+          "ensures": "(result.ok => ((hours >= 0) && (hours <= 9999) && (minutes >= 0) && (minutes <= 99999) && (hours * 60 + minutes > 0) && (result.value == hours * 60 + minutes))) && (((hours >= 0) && (hours <= 9999) && (minutes >= 0) && (minutes <= 99999) && (hours * 60 + minutes > 0)) => result.ok)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -9149,7 +9203,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.066,
+          "seconds": 0.078,
           "budget_seconds": 120
         },
         "fixed": {
@@ -9162,7 +9216,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.068,
+          "seconds": 0.078,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -9177,7 +9231,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -10540,46 +10594,41 @@
         "specimen": "sol-01-token-vault",
         "category": "access-control",
         "function": "setFeeRecipient",
-        "case_hash": "faf10ad8d6be2f8cacd3574cb8427c0290ae240666ba319b2ec8f3ea0ef9e585",
+        "case_hash": "9b90897833c1937ab5acfed6e665f1177e6085aa76f70b6c5b48fb30a90471fe",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 322,
-          "completion_tokens": 170,
-          "cost_usd": 0.0001172,
-          "seconds": 2.93,
+          "prompt_tokens": 348,
+          "completion_tokens": 155,
+          "cost_usd": 0.0001123,
+          "seconds": 2.29,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(is_owner => result == who) && (!is_owner => result == current)"
+          "ensures": "(is_owner && who != 0) => result == who && ((!is_owner || who == 0) => result == current)"
         },
         "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
+          "outcome": "inconclusive",
+          "status": "inconclusive",
           "diagnostics": [
             {
               "atom": "setFeeRecipient",
               "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              "message": "Verification Error: Spurious counterexample detected for atom 'setFeeRecipient'. Spurious counterexample candidate for atom 'setFeeRecipient'"
             }
           ],
-          "seconds": 0.051,
+          "failure_kind": "inconclusive",
+          "seconds": 0.08,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "setFeeRecipient",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.054,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.08,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -10591,7 +10640,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.03,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -10602,18 +10651,18 @@
         "specimen": "sol-01-token-vault",
         "category": "tx-origin-auth",
         "function": "setWithdrawFeeBps",
-        "case_hash": "7850ab4f16c98a2e6c9f970745f0da1d27a5669f4a18b45f032695120e195b63",
+        "case_hash": "54126c6ab63e5ad00f9bae133902c186ced7209583b2936a62c37d121c54e87c",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 374,
-          "completion_tokens": 222,
-          "cost_usd": 0.0001484,
-          "seconds": 3.21,
+          "prompt_tokens": 399,
+          "completion_tokens": 1086,
+          "cost_usd": 0.0005829,
+          "seconds": 8.98,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(sender_is_owner => result == bps) && (!sender_is_owner => result == current)"
+          "ensures": "((sender_is_owner && bps <= max_fee) => result == bps) && (!(sender_is_owner && bps <= max_fee) => result == current)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -10625,20 +10674,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.056,
+          "seconds": 0.074,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "setWithdrawFeeBps",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.057,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.072,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -10653,7 +10696,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.032,
+          "seconds": 0.049,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -10894,18 +10937,18 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "cancelBid",
-        "case_hash": "c431cbdd2655cc1ed6c9b4f771f98c2d2aa97bdb08e70616cb8ed15df0845571",
+        "case_hash": "cd1bbd3ce5f049fd3c8d939e09eaa21be351747d095a2d97b57bf4eb5a58a414",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 313,
-          "completion_tokens": 174,
-          "cost_usd": 0.0001183,
-          "seconds": 2.58,
+          "prompt_tokens": 343,
+          "completion_tokens": 185,
+          "cost_usd": 0.0001268,
+          "seconds": 2.31,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "is_highest => !result"
+          "ensures": "result == (!is_highest && amount > 0 && auction_active)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -10917,14 +10960,20 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.048,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.049,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "cancelBid",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.072,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -10939,7 +10988,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.031,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -10950,18 +10999,18 @@
         "specimen": "sol-02-auction",
         "category": "access-control",
         "function": "init",
-        "case_hash": "c2c861cb87c61bf0b2cfd7f4d5dfb903f18f60b0efa20442766fc052ec4bfb2f",
+        "case_hash": "fedb7d325cedaf08a9167fa56064ac527f90e2ed7e370eb4d35e79b5131e5ff8",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 310,
-          "completion_tokens": 288,
-          "cost_usd": 0.000175,
-          "seconds": 3.57,
+          "prompt_tokens": 349,
+          "completion_tokens": 366,
+          "cost_usd": 0.0002179,
+          "seconds": 3.7,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result => sender_is_deployer"
+          "ensures": "(sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid) => result && (!sender_is_deployer || initialized) => !result"
         },
         "buggy": {
           "outcome": "refuted",
@@ -10973,14 +11022,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.047,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.048,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -10995,7 +11044,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.032,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -11006,18 +11055,18 @@
         "specimen": "sol-02-auction",
         "category": "integer-overflow",
         "function": "init",
-        "case_hash": "249fdf19a789287d5bd14322a765df430a26571980b325a83cf00d64779c3953",
+        "case_hash": "c0f9ffb77dc2352dc3b468ec17a7bcbde40cc7f6563b1b2b346f25b0984c14bb",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 402,
-          "completion_tokens": 2491,
-          "cost_usd": 0.0012857,
-          "seconds": 18.45,
+          "prompt_tokens": 408,
+          "completion_tokens": 1517,
+          "cost_usd": 0.0007993,
+          "seconds": 10.91,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok => (result.value == now + duration && result.value >= now && result.value >= 0 && result.value <= cap)) && ((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap) => result.ok)"
+          "ensures": "(result.ok == (init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap)) && (result.ok => (result.value == now + duration && result.value >= now))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -11029,7 +11078,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.07,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
@@ -11042,7 +11091,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.079,
+          "seconds": 0.082,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -11057,7 +11106,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
@@ -11230,18 +11279,18 @@
         "specimen": "sol-03-staking-rewards",
         "category": "access-control",
         "function": "notifyRewardAmount",
-        "case_hash": "4c919d850e52a2ca3480eb628c49ba6cd04646c365f4ff8fab6d59774a1a8c44",
+        "case_hash": "cdb2fe24b83ae5508eb6618e9074f0fb825b4889f4c6f830f42292035653ac3a",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "usage": {
-          "prompt_tokens": 314,
-          "completion_tokens": 219,
-          "cost_usd": 0.0001409,
-          "seconds": 3.26,
+          "prompt_tokens": 349,
+          "completion_tokens": 907,
+          "cost_usd": 0.0004884,
+          "seconds": 8.17,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result => is_owner"
+          "ensures": "(result => (is_owner && reward_funded && (duration > 0) && rate_positive)) && ((is_owner && reward_funded && (duration > 0) && rate_positive) => result)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -11253,14 +11302,20 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.048,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.048,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "notifyRewardAmount",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.074,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -11275,7 +11330,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.033,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": []
