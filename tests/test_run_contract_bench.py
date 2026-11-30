@@ -1035,12 +1035,16 @@ def test_committed_results_have_expected_pending_contract_rows():
     assert errors == []
     assert manifest_errors == []
     assert manifest is not None
-    expected_cases = {"PY02-D08", "PY03-D05", "PY04-D10", "RS02-D05", "RS03-D04", "SOL03-D02"}
+    expected_cases = {
+        "GO01-D02", "GO01-D03", "PY02-D08", "PY03-D05", "PY04-D10",
+        "RS01-D07", "RS01-D12", "RS02-D05", "RS03-D04",
+        "SOL01-D02", "SOL01-D08", "SOL02-D08", "SOL03-D02",
+    }
     assert {entry["case"] for entry in manifest["entries"]} == expected_cases
-    assert len(manifest["entries"]) == 6
+    assert len(manifest["entries"]) == 13
     assert all(entry["arms"] == ["llm", "llm-contract", "mumei-llm"] for entry in manifest["entries"])
     assert all(entry["runs"] == [1, 2, 3] for entry in manifest["entries"])
-    assert len(keys) == 54
+    assert len(keys) == 117
 
 
 def test_markdown_lists_wrong_answers_per_case():

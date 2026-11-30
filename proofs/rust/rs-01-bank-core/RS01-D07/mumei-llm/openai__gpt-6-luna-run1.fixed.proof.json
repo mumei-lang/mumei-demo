@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:07:46Z",
+  "timestamp": "2026-11-30T05:44:41Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "close_account",
       "z3_check_result": "unsat",
-      "content_hash": "c66e872ddad6f16b553ff60e11685eb8de56c45a28ca4e0341a4ab468a2b127b",
+      "content_hash": "8c64283cc8f9f0f021dd823542c1949ae857767516c62d85b2fe109af86c7bd6",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "434d335dd4c083af0c3cedd26199749972b0b6c9e8f5379a5fced3503b017380",
+        "traceability_hash": "531de48eec9454ae9a11e89618007142bb8b81df5d626e0bd69fcb9981846dfe",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "1ae30b728d6d771371dd8436ae97ef1fd6a2682fb6504374a27a8c73a5d79f30",
+      "proof_hash": "2bf6e081b8e35001b50c31843b6e3b1f00616a3017ae4f0e4340fdb91a666d58",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "queued >= 0",
-      "ensures": "result => queued == 0",
+      "ensures": "(result => queued == 0) &&((account_exists && queued == 0) => result)",
       "forall_constraints": [],
       "body_expr": "{ queued == 0 }",
       "body_summary": "{ queued == 0 }",
@@ -39,6 +39,7 @@
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
       "binder_mapping": {
+        "account_exists": "account_exists",
         "queued": "queued",
         "result": "result"
       },
@@ -54,6 +55,13 @@
             "role": "param"
           },
           {
+            "mumei_name": "account_exists",
+            "lean_name": "account_exists",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "bool",
@@ -61,7 +69,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(queued >= 0) -> (result => queued == 0)",
+        "theorem_goal": "(queued >= 0) -> ((result => queued == 0) &&((account_exists && queued == 0) => result))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -79,16 +87,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "71a6824404c81dfd8a84f7553634b3c36e3a80bf4613a9ceeb26ba15d96dfca2",
+        "cache_key": "0518bd899aa5f76ddaf5f6776286cc552bc8070c501fad893076c43ea7e1ff8b",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:07:46Z"
+        "process_end_time": "2026-11-30T05:44:41Z"
       }
     }
   ],
-  "certificate_hash": "4dc9a180b89252d4477faa37ed246cde02b04110fe4c5675b29e2ef9673a2b06",
+  "certificate_hash": "97310bcbe6203956f2f9cb18c083956dfc6e5b131b921f6f89af5a3309445fbb",
   "all_verified": true
 }

@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:08Z",
+  "timestamp": "2026-11-30T05:44:45Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "transferFrom",
       "z3_check_result": "unsat",
-      "content_hash": "e17cbb3d26b71e6f5ee032882d0919743d2b3040e113d4906234b9957a869e6e",
+      "content_hash": "8f62fc79e6285cf6a33644b209ccb076995d9a2526f6da32dc63f6b7c1b6df56",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,22 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "1ad7599003fec32d73ed3c646a8975f4ab7b499e67264a64409addf75422b7f2",
+        "traceability_hash": "fb20693fae5cd1898b2dea8c5ee2b6e4fc988a42c42d4b82306b5388d4c33b44",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "34c956f3e7d05d34d60cfe4e4da241a04bacb56cea420e00f965f888a42d4e5e",
+      "proof_hash": "0008c10758384451f78669038e51a39eef504a066963e0eff0a20ae223e52899",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
       },
       "effects": [],
       "requires": "allowed >= 0 && amount >= 0",
-      "ensures": "result.ok =>(result.value >= 0 && result.value == allowed - amount)",
+      "ensures": "(result.ok =>(result.value >= 0 && result.value == allowed - amount)) &&((allowed >= amount && balance >= amount && recipient_room) => result.ok)",
       "forall_constraints": [],
       "body_expr": "{ if allowed >= amount { Parsed { ok: true, value: allowed - amount } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ if allowed >= amount { Parsed { ok: true, value: allowed - amount } } else { Parsed { ok: false, value: 0 } } }",
@@ -43,6 +43,8 @@
       "binder_mapping": {
         "allowed": "allowed",
         "amount": "amount",
+        "balance": "balance",
+        "recipient_room": "recipient_room",
         "result": "result"
       },
       "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
@@ -64,6 +66,20 @@
             "role": "param"
           },
           {
+            "mumei_name": "balance",
+            "lean_name": "balance",
+            "mumei_type": "i64",
+            "lean_type": "Int",
+            "role": "param"
+          },
+          {
+            "mumei_name": "recipient_room",
+            "lean_name": "recipient_room",
+            "mumei_type": "bool",
+            "lean_type": "Bool",
+            "role": "param"
+          },
+          {
             "mumei_name": "result",
             "lean_name": "result",
             "mumei_type": "Parsed",
@@ -71,7 +87,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(allowed >= 0 && amount >= 0) -> (result.ok =>(result.value >= 0 && result.value == allowed - amount))",
+        "theorem_goal": "(allowed >= 0 && amount >= 0) -> ((result.ok =>(result.value >= 0 && result.value == allowed - amount)) &&((allowed >= amount && balance >= amount && recipient_room) => result.ok))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 6,
@@ -89,16 +105,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "4ad21673ea5249a73e46ce7cb179dd9f01385f30b0c9c2d61d874c9298567593",
+        "cache_key": "eaf475cbed9c140395accff90b2a43a8efc61ec90aabdd1796c494a9a7765246",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:08Z"
+        "process_end_time": "2026-11-30T05:44:45Z"
       }
     }
   ],
-  "certificate_hash": "29dadef307f9a3dfdaadd76afeb6ba3b11ac78e0c803d3c306ec7ab818fded9c",
+  "certificate_hash": "5efada85ba0566809589dd287bbcbc2e7ed409abc3e0635d033d5d775e4aa9ec",
   "all_verified": true
 }

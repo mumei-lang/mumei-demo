@@ -4,6 +4,18 @@ For each pinned input, a free result checks whether the contract constrains the 
 
 | Case | Input | Native fixed observation | Model result | Free-result check | Native-result check | Classification |
 |---|---|---|---:|---|---|---|
+| `GO01-D02` | `exact_int32_max` | `POST /restock -> 200` | {"ok":true,"reserved":0,"stock":2147483647} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D02` | `invalid_request` | `POST /restock -> 400` | {"ok":false,"reserved":0,"stock":100} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D02` | `missing_sku` | `POST /restock -> 404` | {"ok":false,"reserved":0,"stock":100} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D02` | `zero_packs` | `POST /restock -> 400` | {"ok":false,"reserved":0,"stock":100} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D02` | `zero_per_pack` | `POST /restock -> 400` | {"ok":false,"reserved":0,"stock":100} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D02` | `one_above_int32_max` | `POST /restock -> 409` | {"ok":false,"reserved":0,"stock":2147483647} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D03` | `reserved_equals_qty` | `POST /release -> 200` | {"ok":true,"reserved":0,"stock":-2147483648} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D03` | `invalid_request` | `POST /release -> 400` | {"ok":false,"reserved":5,"stock":1} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D03` | `missing_sku` | `POST /release -> 404` | {"ok":false,"reserved":5,"stock":1} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D03` | `zero_qty` | `POST /release -> 400` | {"ok":false,"reserved":1,"stock":1} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D03` | `reserved_one_below_qty` | `POST /release -> 409` | {"ok":false,"reserved":1,"stock":1} | refuted (failed) | proven (success) | **admits** |
+| `GO01-D03` | `qty_above_int32` | `POST /release -> 400` | {"ok":false,"reserved":2147483647,"stock":1} | refuted (failed) | proven (success) | **admits** |
 | `GO01-D07` | `nolimit` | `GET /report -> 200, 5 rows` | {"ok":true,"value":5} | refuted (failed) | proven (success) | **admits** |
 | `GO01-D07` | `negative` | `GET /report?limit=-1 -> 400` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `GO01-D07` | `zero` | `GET /report?limit=0 -> 200, 0 rows` | {"ok":true,"value":0} | refuted (failed) | proven (success) | **admits** |
@@ -91,6 +103,14 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `RS01-D06` | `spent_over_limit` | `request_transfer(1) -> Err("over daily limit"), spent today 1001` | {"ok":false,"spent":1001} | refuted (failed) | proven (success) | **admits** |
 | `RS01-D06` | `queued_balance` | `request_transfer(100) -> Ok(()), spent today 100` | {"ok":true,"spent":100} | refuted (failed) | proven (success) | **admits** |
 | `RS01-D06` | `large_limit` | `request_transfer(100) -> Ok(()), spent today 4000000000100` | {"ok":true,"spent":4000000000100} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D07` | `existing_account_no_queue` | `close_account -> Ok(()), queued 0` | true | refuted (failed) | proven (success) | **admits** |
+| `RS01-D07` | `queued_transfer` | `close_account -> Err("account has queued transfers; settle them first"), queued 1` | false | refuted (failed) | proven (success) | **admits** |
+| `RS01-D07` | `missing_account` | `close_account -> Err("no such account"), queued 0` | false | proven (success) | not needed | **unconstrained** |
+| `RS01-D12` | `exact_i64_min_result` | `charge_fee(1) -> Ok(()), balance -9223372036854775808` | {"ok":true,"balance":-9223372036854775808} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D12` | `exact_i64_min_from_max_fee` | `charge_fee(9223372036854775807) -> Ok(()), balance -9223372036854775808` | {"ok":true,"balance":-9223372036854775808} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D12` | `underflow_by_one` | `charge_fee(1) -> Err("balance out of range"), balance -9223372036854775808` | {"ok":false,"balance":-9223372036854775808} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D12` | `zero_fee` | `charge_fee(0) -> Err("fee must be positive"), balance 10` | {"ok":false,"balance":10} | refuted (failed) | proven (success) | **admits** |
+| `RS01-D12` | `missing_account` | `charge_fee(1) -> Err("no such account"), balance 10` | {"ok":false,"balance":10} | refuted (failed) | proven (success) | **admits** |
 | `RS02-D01` | `empty` | `read_request rejected 0 words: malformed request line` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `RS02-D01` | `one_word` | `read_request rejected 1 words: malformed request line` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `RS02-D01` | `two_words` | `read_request accepted 2 words` | {"ok":true,"value":1} | refuted (failed) | proven (success) | **admits** |
@@ -105,6 +125,19 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `RS03-D04` | `product_above_i32_max` | `scale(1073741824, 2) rejected: scaled value out of i32 range` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `RS03-D04` | `product_below_i32_min` | `scale(-715827883, 3) rejected: scaled value out of i32 range` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `RS03-D04` | `zero_factor` | `scale(2147483647, 0) -> 0` | {"ok":true,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D02` | `allowance_and_balance_equal_amount` | `SOL01-D02 -> accepted, value 0` | {"ok":true,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D02` | `allowance_one_below` | `SOL01-D02 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D02` | `source_balance_one_below` | `SOL01-D02 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D02` | `recipient_has_no_room` | `SOL01-D02 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D08` | `position_at_model_cap` | `SOL01-D08 -> accepted, value 10` | {"ok":true,"value":10} | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D08` | `paused_vault` | `SOL01-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL01-D08` | `zero_shares` | `SOL01-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D08` | `duration_equals_maximum` | `SOL02-D08 -> accepted, value 1731536000` | {"ok":true,"value":1731536000} | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D08` | `wrong_caller` | `SOL02-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D08` | `invalid_increment` | `SOL02-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D08` | `invalid_max_duration` | `SOL02-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D08` | `duration_exceeds_maximum` | `SOL02-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
+| `SOL02-D08` | `zero_duration` | `SOL02-D08 -> reverted, value 0` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 | `SOL02-D11` | `outbid` | `bid -> bid_of 0, pending 1` | {"bid_of":0,"pending":1} | refuted (failed) | proven (success) | **admits** |
 | `SOL02-D11` | `rebid` | `bid -> bid_of 2, pending 1` | {"bid_of":2,"pending":1} | proven (success) | not needed | **unconstrained** |
 | `SOL02-D11` | `first` | `bid -> bid_of 0, pending 0` | {"bid_of":0,"pending":0} | proven (success) | not needed | **unconstrained** |
@@ -130,4 +163,4 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `TS03-D09` | `over_hundred` | `applyDiscount(1000, 101) -> discount must be between 0 and 100` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 
 Verifier: `mumei 0.7.1`.
-Boundary inputs: 124.
+Boundary inputs: 157.

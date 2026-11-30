@@ -396,7 +396,7 @@ def test_main_writes_result_and_report_that_check_accepts(results, monkeypatch, 
 
 
 def test_report_lists_survivors_with_their_line(results, monkeypatch):
-    run_all(monkeypatch, lambda t: "proven" if "<=" not in t else "refuted")
+    run_all(monkeypatch, lambda t: "proven" if "qty < 0" in t else "refuted")
     md = mc.REPORT.read_text()
     assert "## Surviving mutants" in md and "relational `<=` → `<`" in md and "None." not in md
 

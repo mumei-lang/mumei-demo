@@ -86,7 +86,18 @@ abstract contract ReplayChecks is SpecTest {
         } catch {}
     }
 
-    function check_SOL02_D08(uint256 start, uint256 duration, uint256 maxDuration, uint256 cap) internal {
+    function check_SOL02_D08(
+        uint256 start,
+        uint256 duration,
+        uint256 maxDuration,
+        uint256 cap,
+        bool initStateOk,
+        bool incrementValid,
+        bool maxDurationValid
+    ) internal {
+        if (!initStateOk || !incrementValid || !maxDurationValid) {
+            unexpressible("this replay only constructs a valid initialization context");
+        }
         // `cap` stands for type(uint64).max and `max_duration` for MAX_DURATION (365 days in the fixed version).
         // Shift the start and the duration so both boundaries (duration cap and uint64 overflow) are kept.
         uint256 shifted = start + (uint256(type(uint64).max) - cap) + maxDuration;

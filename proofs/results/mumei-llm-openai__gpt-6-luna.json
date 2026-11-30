@@ -2,7 +2,7 @@
   "arm": "mumei-llm",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "25086e50e3857bea",
-  "recorded_at": "2026-11-30T04:55:55+00:00",
+  "recorded_at": "2026-11-30T05:44:49+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -36,7 +36,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.038,
+          "seconds": 0.476,
           "budget_seconds": 120
         },
         "fixed": {
@@ -51,13 +51,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.038,
+          "seconds": 0.478,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "facf5633165c6e9c06722aa086a09e2c405e1ef0768a24845b010df6020840e7",
-            "port_sha256": "65f6928eb5778bc7fbc459612b00299d871a412a86f7a7733a49f1a4500105fa",
+            "sha256": "a32f6492d5ec711e38dd661b3a30d8c1583ba0daee750970eb3f0a0eaa561684",
+            "port_sha256": "7272b31eed73d09a2a3b48431c21fdc53eec27d17abde64c8be0aece98ae2165",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -72,7 +72,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "c5e8d05d14bf439f33cb8d0a31dff56af93733b45a50e575103a8c50c9369db1",
+              "input_hash": "4b8a4868bc062dbb5c4f1dcdc318be0be10fa599f27e3d266e875892b427b10d",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -81,7 +81,9 @@
                     "stock": 0,
                     "reserved": 5,
                     "packs": 3,
-                    "per_pack": 715827883
+                    "per_pack": 715827883,
+                    "request_valid": true,
+                    "item_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -94,7 +96,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.1,
+                "seconds": 0.2,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -109,11 +111,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.043,
+                "seconds": 0.076,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.043,
+              "seconds": 0.076,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -146,7 +148,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.034,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "fixed": {
@@ -161,13 +163,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.038,
+          "seconds": 0.063,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "19ec9c29f6eded97fbb9fa92b92483f74f936df0839380afb5b56b9468e057af",
-            "port_sha256": "914af64781533fb72e361616f23d04bcbd4bb14a16cd6b8ec20804b9996e952e",
+            "sha256": "2036a3f2fc4af9a78b7c1a0b9bd554b486e3130d071f93e80475b2f3a3605be9",
+            "port_sha256": "238372e9b0f8becf6045bad226f442aa6f1a915db83a930b718e4c8d0f72bc58",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -182,7 +184,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "802b7f1a54c788ffa69265e507d71a5fc64d8df8e3083daeecacf0f12513003f",
+              "input_hash": "380bf9b2846b830c1b4ff2f7885417c858a1fca643e51479eb0a02d1c8c874aa",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -190,7 +192,9 @@
                   "values": {
                     "stock": 0,
                     "reserved": 0,
-                    "qty": 1
+                    "qty": 1,
+                    "request_valid": true,
+                    "item_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -218,11 +222,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.039,
+                "seconds": 0.072,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.039,
+              "seconds": 0.072,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -4107,7 +4111,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.034,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "fixed": {
@@ -4122,13 +4126,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.035,
+          "seconds": 0.059,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "b7ffd5c61665722274e710f31d074104073d51a406084655b3df2550c3641b53",
-            "port_sha256": "02fa51a376d4f2c9c3f5bf0e48e53b0f7f40b03c9057366cddba7c6eeda691ef",
+            "sha256": "0325bd9cc03c97e132446f9c6c1a93ba111df8fee3e612b98526b36ffbd3be49",
+            "port_sha256": "278a0e9d86b310ed7aefe8367064da7bbd808ebab533203ded58c370224f2b1d",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -4148,13 +4152,14 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "fdf2ac24667d30b095860ef5f6901030ddd7f7a0f8fd2a25ce1e6df78d2c2f17",
+              "input_hash": "5d75e9da7a1bd2ee859a291ced3c8a0a8b9a9b33961f0827bdd9283f9701df1e",
               "inputs": [
                 {
                   "name": "counterexample",
                   "source": "mumei counterexample on buggy.mm",
                   "values": {
-                    "queued": 1
+                    "queued": 1,
+                    "account_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -4182,11 +4187,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.033,
+                "seconds": 0.057,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.033,
+              "seconds": 0.057,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -4219,7 +4224,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.034,
+          "seconds": 0.066,
           "budget_seconds": 120
         },
         "fixed": {
@@ -4234,13 +4239,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.032,
+          "seconds": 0.065,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "4ce914d2ac83f47cdb3dd4aea4e36a579d44d873f3bc82606b50bf202e9da7b2",
-            "port_sha256": "71e6e2d9dc504dbcaf3f23959b004c4ea00172eaf97a6293baabf482f4eb89f4",
+            "sha256": "40a1e95399f825af73dfecb12bd39e2b9aca66a09df6cb75a8c1dd2045d7c32e",
+            "port_sha256": "cf472567533035f1836ef9c2c649fc1008d36728e352ee9e9e136d4a33ab8af3",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -4255,14 +4260,15 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "fb5c41f132640fe2e5c4e5da7507545e0a40d7ca1f16c388dee045cbb59725c6",
+              "input_hash": "7b210a548c3d167d625ff5cb0a2785d50f536e1735b50124d27a7cbbd5e8df75",
               "inputs": [
                 {
                   "name": "counterexample",
                   "source": "mumei counterexample on buggy.mm",
                   "values": {
                     "balance": 0,
-                    "cents": 0
+                    "cents": 0,
+                    "account_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -4290,11 +4296,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.03,
+                "seconds": 0.068,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.03,
+              "seconds": 0.068,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -5356,7 +5362,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.039,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "fixed": {
@@ -5371,13 +5377,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.036,
+          "seconds": 0.061,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "25884faa3abb68086b6e146a0af526b8be7a86990709b39ee0c62e41a24da0ca",
-            "port_sha256": "a1c7bd26906b9e0d986a696e4cc65ecf2501fba86391a443c0aaf206d9d6fe14",
+            "sha256": "ce4a8eb72a178f431febd252a0a32c76ebbe117ded2711b8eeeb025123b1c8fa",
+            "port_sha256": "78bf19254600b03923435ac2d7994454c6f68905d94370cc778eed1dbbc01219",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -5392,14 +5398,16 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "2c39ee660ce3691334837c65ee2aafeb44f5a23f2d7fb213fdbc237b949f3aa8",
+              "input_hash": "f7d10f1b68bd4b7da7bb5ae9e9d991bfabdf325a8017f11a535f4a162c1e1e13",
               "inputs": [
                 {
                   "name": "counterexample",
                   "source": "mumei counterexample on buggy.mm",
                   "values": {
                     "allowed": 0,
-                    "amount": 1
+                    "amount": 1,
+                    "balance": 1,
+                    "recipient_room": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -5412,7 +5420,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.1,
+                "seconds": 0.2,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -5427,11 +5435,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.036,
+                "seconds": 0.098,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.036,
+              "seconds": 0.098,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -6040,7 +6048,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.043,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
@@ -6055,13 +6063,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.037,
+          "seconds": 0.068,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "a3d74fd497773e8f825856dc9d03ec192d55a050616e6654c3066ee26495b110",
-            "port_sha256": "b19c81ede05dfec84ffe47379a62fd29cae4e3887f1dbafd8e02ea14b90156ce",
+            "sha256": "49eeb7015c52027e75c94e582ed2ca71b7704493c786e619d0cd031b76ab719b",
+            "port_sha256": "dbe84b7d2d787ef2ba7234b2c274e315ce3a2715b67a325f6650a76a13f48f27",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -6090,7 +6098,7 @@
             ],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "a5883b1feaece8ca94c1b3347f6f5f3d4ac4eb0de04d577ed9058e2b8c364d6d",
+              "input_hash": "21cd4f9bed9c31f661a6698e312455c44e5999865146fe49f883803aa40433e0",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -6098,7 +6106,8 @@
                   "values": {
                     "pos_shares": 0,
                     "shares": 2,
-                    "cap": 1
+                    "cap": 1,
+                    "deposit_state_ok": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -6111,7 +6120,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.1,
+                "seconds": 0.2,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -6126,11 +6135,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.037,
+                "seconds": 0.097,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.037,
+              "seconds": 0.097,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -6598,7 +6607,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.038,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "fixed": {
@@ -6613,13 +6622,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.036,
+          "seconds": 0.064,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run1.fixed.proof.json",
-            "sha256": "ca1db51eaa9d4414c729777133163fba0a909738b5b868c9e7db8efd8612187c",
-            "port_sha256": "e3a773c40f019d2bb2ee171ca30863804597442df465f5eb89b7a36614a01717",
+            "sha256": "95a1fe96f397588ce90862d910409526a12677fa49c8849c029372a5b3ef4230",
+            "port_sha256": "0313b3698a25ca0d849b92e00ace4ce70fe8a5f9df2ed6ebd169003f5382206b",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -6634,7 +6643,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "78c2a6f14c15f82bad4f2af65b71dc480cd85641b08c3fefd2071eb503685ed5",
+              "input_hash": "e3ae3974c0016c506f4836a9cd64d19cb0cefba300a972580a2cff5b08e387bd",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -6643,7 +6652,10 @@
                     "now": 0,
                     "duration": 2,
                     "max_duration": 1,
-                    "cap": 1
+                    "cap": 1,
+                    "init_state_ok": true,
+                    "increment_valid": true,
+                    "max_duration_valid": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -6656,7 +6668,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.1,
+                "seconds": 0.2,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -6671,11 +6683,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.037,
+                "seconds": 0.099,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.037,
+              "seconds": 0.099,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -9011,7 +9023,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.038,
+          "seconds": 0.456,
           "budget_seconds": 120
         },
         "fixed": {
@@ -9026,13 +9038,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.041,
+          "seconds": 0.469,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "3f610b3481268d308f93fa28e186af264178d4b841a17606b70f77f3ab6f4b68",
-            "port_sha256": "0d743e2b3be0e7d05c666e71564fd4f5587a9b9c4e500426777c78e425b6ece4",
+            "sha256": "c4668298456543a375926415fadfb8941da29fada0b66c3154c8c1f1db473908",
+            "port_sha256": "19c65953d046d073112f24f021306a4e89118941cb85de567df731c2a75a1fc2",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -9047,7 +9059,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "c5e8d05d14bf439f33cb8d0a31dff56af93733b45a50e575103a8c50c9369db1",
+              "input_hash": "4b8a4868bc062dbb5c4f1dcdc318be0be10fa599f27e3d266e875892b427b10d",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -9056,7 +9068,9 @@
                     "stock": 0,
                     "reserved": 5,
                     "packs": 3,
-                    "per_pack": 715827883
+                    "per_pack": 715827883,
+                    "request_valid": true,
+                    "item_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -9069,7 +9083,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.1,
+                "seconds": 0.2,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -9084,11 +9098,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.042,
+                "seconds": 0.075,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.042,
+              "seconds": 0.075,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -9121,7 +9135,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.035,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "fixed": {
@@ -9136,13 +9150,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.034,
+          "seconds": 0.065,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "31bec19eafe8fd353ff8a0b4a1a99ea5e8fa599998e5821e24bba9dd9e3e5f4b",
-            "port_sha256": "914af64781533fb72e361616f23d04bcbd4bb14a16cd6b8ec20804b9996e952e",
+            "sha256": "ec41cb8709135c8f1c6acd148c44601035c73d67e00e947e1bea074b61e76697",
+            "port_sha256": "238372e9b0f8becf6045bad226f442aa6f1a915db83a930b718e4c8d0f72bc58",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -9157,7 +9171,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "802b7f1a54c788ffa69265e507d71a5fc64d8df8e3083daeecacf0f12513003f",
+              "input_hash": "380bf9b2846b830c1b4ff2f7885417c858a1fca643e51479eb0a02d1c8c874aa",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -9165,7 +9179,9 @@
                   "values": {
                     "stock": 0,
                     "reserved": 0,
-                    "qty": 1
+                    "qty": 1,
+                    "request_valid": true,
+                    "item_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -9193,11 +9209,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.038,
+                "seconds": 0.068,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.038,
+              "seconds": 0.068,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -12954,7 +12970,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.033,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "fixed": {
@@ -12969,13 +12985,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.031,
+          "seconds": 0.057,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "6831baac9e09e49056929ce47168d7af3bcd451ebe01829758b07cab7b755658",
-            "port_sha256": "02fa51a376d4f2c9c3f5bf0e48e53b0f7f40b03c9057366cddba7c6eeda691ef",
+            "sha256": "8fb54168ba5e39bb1b712cd307ed47ef96dafadd49ce945a9f92e7e79b996920",
+            "port_sha256": "278a0e9d86b310ed7aefe8367064da7bbd808ebab533203ded58c370224f2b1d",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -12995,13 +13011,14 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "fdf2ac24667d30b095860ef5f6901030ddd7f7a0f8fd2a25ce1e6df78d2c2f17",
+              "input_hash": "5d75e9da7a1bd2ee859a291ced3c8a0a8b9a9b33961f0827bdd9283f9701df1e",
               "inputs": [
                 {
                   "name": "counterexample",
                   "source": "mumei counterexample on buggy.mm",
                   "values": {
-                    "queued": 1
+                    "queued": 1,
+                    "account_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -13029,11 +13046,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.031,
+                "seconds": 0.061,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.031,
+              "seconds": 0.061,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -13066,7 +13083,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.032,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
@@ -13081,13 +13098,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.031,
+          "seconds": 0.067,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "bbe000fd6898ba8bfbca634f9b941191334f450e482fffd77a7a5fbaf754ab3e",
-            "port_sha256": "71e6e2d9dc504dbcaf3f23959b004c4ea00172eaf97a6293baabf482f4eb89f4",
+            "sha256": "448a5be763b6da9f8ebc7bc743b099ab7c82c8846ec49a8751b8333638456c09",
+            "port_sha256": "cf472567533035f1836ef9c2c649fc1008d36728e352ee9e9e136d4a33ab8af3",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -13102,14 +13119,15 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "fb5c41f132640fe2e5c4e5da7507545e0a40d7ca1f16c388dee045cbb59725c6",
+              "input_hash": "7b210a548c3d167d625ff5cb0a2785d50f536e1735b50124d27a7cbbd5e8df75",
               "inputs": [
                 {
                   "name": "counterexample",
                   "source": "mumei counterexample on buggy.mm",
                   "values": {
                     "balance": 0,
-                    "cents": 0
+                    "cents": 0,
+                    "account_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -13137,11 +13155,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.03,
+                "seconds": 0.054,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.03,
+              "seconds": 0.054,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -14203,7 +14221,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.034,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "fixed": {
@@ -14218,13 +14236,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.034,
+          "seconds": 0.065,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "2092fd6d3aad5bde3dd3740a8121c2aff75e23ad9624460e424a7a1c6fdb995c",
-            "port_sha256": "a1c7bd26906b9e0d986a696e4cc65ecf2501fba86391a443c0aaf206d9d6fe14",
+            "sha256": "b4d905300687e7cb46ed627bd32de86200af863e1a3455842b771158c414c18e",
+            "port_sha256": "78bf19254600b03923435ac2d7994454c6f68905d94370cc778eed1dbbc01219",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -14239,14 +14257,16 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "2c39ee660ce3691334837c65ee2aafeb44f5a23f2d7fb213fdbc237b949f3aa8",
+              "input_hash": "f7d10f1b68bd4b7da7bb5ae9e9d991bfabdf325a8017f11a535f4a162c1e1e13",
               "inputs": [
                 {
                   "name": "counterexample",
                   "source": "mumei counterexample on buggy.mm",
                   "values": {
                     "allowed": 0,
-                    "amount": 1
+                    "amount": 1,
+                    "balance": 1,
+                    "recipient_room": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -14274,11 +14294,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.035,
+                "seconds": 0.058,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.035,
+              "seconds": 0.058,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -14771,7 +14791,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.044,
+          "seconds": 0.074,
           "budget_seconds": 120
         },
         "fixed": {
@@ -14786,13 +14806,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.034,
+          "seconds": 0.065,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "26be3426f0d6b2d80bde9937ee04fd2d5adaa29ab05ceac747e79d9fcb8bae98",
-            "port_sha256": "740ce433a53fdb9371b543606b661cc87f4f116f678f6372f3e57beeb844c17c",
+            "sha256": "10c9679f1f8b9618d26ba5a302b1b01e6f0fcb1382b5a64f7a82bc59dcfc0b08",
+            "port_sha256": "cb681bbb05128d3e051bf0b7b09d4f3bc421c86297eee7d0e4304f0061f0e601",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -14821,7 +14841,7 @@
             ],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "a5883b1feaece8ca94c1b3347f6f5f3d4ac4eb0de04d577ed9058e2b8c364d6d",
+              "input_hash": "21cd4f9bed9c31f661a6698e312455c44e5999865146fe49f883803aa40433e0",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -14829,7 +14849,8 @@
                   "values": {
                     "pos_shares": 0,
                     "shares": 2,
-                    "cap": 1
+                    "cap": 1,
+                    "deposit_state_ok": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -14857,11 +14878,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.039,
+                "seconds": 0.065,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.039,
+              "seconds": 0.065,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -15329,7 +15350,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.036,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "fixed": {
@@ -15344,13 +15365,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.037,
+          "seconds": 0.075,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run2.fixed.proof.json",
-            "sha256": "d21e31faf48b678b9762984412a34bb9352265c1e54c923ce54d4b3f645133a5",
-            "port_sha256": "e3a773c40f019d2bb2ee171ca30863804597442df465f5eb89b7a36614a01717",
+            "sha256": "7d97f6fd9171f381bb09fff3cbe11295503ccbbc9809b0617eb088f30efe06bb",
+            "port_sha256": "0313b3698a25ca0d849b92e00ace4ce70fe8a5f9df2ed6ebd169003f5382206b",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -15365,7 +15386,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "78c2a6f14c15f82bad4f2af65b71dc480cd85641b08c3fefd2071eb503685ed5",
+              "input_hash": "e3ae3974c0016c506f4836a9cd64d19cb0cefba300a972580a2cff5b08e387bd",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -15374,7 +15395,10 @@
                     "now": 0,
                     "duration": 2,
                     "max_duration": 1,
-                    "cap": 1
+                    "cap": 1,
+                    "init_state_ok": true,
+                    "increment_valid": true,
+                    "max_duration_valid": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -15402,11 +15426,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.036,
+                "seconds": 0.069,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.036,
+              "seconds": 0.069,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -17729,7 +17753,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.05,
+          "seconds": 0.506,
           "budget_seconds": 120
         },
         "fixed": {
@@ -17744,13 +17768,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.037,
+          "seconds": 0.475,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "51c581f25b6f982d674c74411d22cd5594d12afea904137f9a4701eeb8326954",
-            "port_sha256": "8826d77231435a434ccebdca5b2317aa556ec18f9c8abd04fc5e03ef1710e52e",
+            "sha256": "de20f176f77418890a9597e88fd21da3a9649d9955af104595e64da30012a75f",
+            "port_sha256": "2f3335c85e8941c0233c6dcc9fc34668916a1332249f0fa1f04dbb91d55d037f",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -17765,7 +17789,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "c5e8d05d14bf439f33cb8d0a31dff56af93733b45a50e575103a8c50c9369db1",
+              "input_hash": "4b8a4868bc062dbb5c4f1dcdc318be0be10fa599f27e3d266e875892b427b10d",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -17774,7 +17798,9 @@
                     "stock": 0,
                     "reserved": 5,
                     "packs": 3,
-                    "per_pack": 715827883
+                    "per_pack": 715827883,
+                    "request_valid": true,
+                    "item_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -17787,7 +17813,7 @@
                 "budget_exhausted": 0
               },
               "verification": {
-                "seconds": 0.1,
+                "seconds": 0.2,
                 "timed_calls": 2,
                 "expected_calls": 2,
                 "budget_seconds": 240.0,
@@ -17802,11 +17828,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.042,
+                "seconds": 0.07,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.042,
+              "seconds": 0.07,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -17839,7 +17865,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.035,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "fixed": {
@@ -17854,13 +17880,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.033,
+          "seconds": 0.071,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "d7442e9c91e2ab2c4c61f5880661a54b238b01ecc9a3d1e3e842a7263891e409",
-            "port_sha256": "914af64781533fb72e361616f23d04bcbd4bb14a16cd6b8ec20804b9996e952e",
+            "sha256": "389c7fe12dc0be417022ef8fb99e40ac444fcb980647251f34841dac4e3945cd",
+            "port_sha256": "238372e9b0f8becf6045bad226f442aa6f1a915db83a930b718e4c8d0f72bc58",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -17875,7 +17901,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "802b7f1a54c788ffa69265e507d71a5fc64d8df8e3083daeecacf0f12513003f",
+              "input_hash": "380bf9b2846b830c1b4ff2f7885417c858a1fca643e51479eb0a02d1c8c874aa",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -17883,7 +17909,9 @@
                   "values": {
                     "stock": 0,
                     "reserved": 0,
-                    "qty": 1
+                    "qty": 1,
+                    "request_valid": true,
+                    "item_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -17911,11 +17939,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.038,
+                "seconds": 0.067,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.038,
+              "seconds": 0.067,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -21884,7 +21912,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.033,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "fixed": {
@@ -21899,13 +21927,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.031,
+          "seconds": 0.06,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "4c8ed75c3d3ec59b75fc4232a315b1ed24d6a459ed7e0ca714d52a6c4e03573f",
-            "port_sha256": "02fa51a376d4f2c9c3f5bf0e48e53b0f7f40b03c9057366cddba7c6eeda691ef",
+            "sha256": "d202d44a3a9975762165bc80b7654d79f99e9a39d58b6de019e34d4391ba0ed2",
+            "port_sha256": "278a0e9d86b310ed7aefe8367064da7bbd808ebab533203ded58c370224f2b1d",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -21925,13 +21953,14 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "fdf2ac24667d30b095860ef5f6901030ddd7f7a0f8fd2a25ce1e6df78d2c2f17",
+              "input_hash": "5d75e9da7a1bd2ee859a291ced3c8a0a8b9a9b33961f0827bdd9283f9701df1e",
               "inputs": [
                 {
                   "name": "counterexample",
                   "source": "mumei counterexample on buggy.mm",
                   "values": {
-                    "queued": 1
+                    "queued": 1,
+                    "account_exists": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -21959,11 +21988,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.032,
+                "seconds": 0.062,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.032,
+              "seconds": 0.062,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -21996,7 +22025,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.033,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
@@ -22018,7 +22047,7 @@
             }
           ],
           "failure_kind": "unsupported",
-          "seconds": 0.009,
+          "seconds": 0.015,
           "budget_seconds": 120
         }
       },
@@ -23077,7 +23106,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.034,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "fixed": {
@@ -23092,13 +23121,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.035,
+          "seconds": 0.064,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "790876e1b5e0fbcae29ce9291208be12c16a176262f89cb8050612ccd4835d2d",
-            "port_sha256": "a1c7bd26906b9e0d986a696e4cc65ecf2501fba86391a443c0aaf206d9d6fe14",
+            "sha256": "09095f3738e3d90d3d9439bbe8c755558f39c7ed7936d26ad2895018d33a1be9",
+            "port_sha256": "78bf19254600b03923435ac2d7994454c6f68905d94370cc778eed1dbbc01219",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -23113,14 +23142,16 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "2c39ee660ce3691334837c65ee2aafeb44f5a23f2d7fb213fdbc237b949f3aa8",
+              "input_hash": "f7d10f1b68bd4b7da7bb5ae9e9d991bfabdf325a8017f11a535f4a162c1e1e13",
               "inputs": [
                 {
                   "name": "counterexample",
                   "source": "mumei counterexample on buggy.mm",
                   "values": {
                     "allowed": 0,
-                    "amount": 1
+                    "amount": 1,
+                    "balance": 1,
+                    "recipient_room": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -23148,11 +23179,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.034,
+                "seconds": 0.059,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.034,
+              "seconds": 0.059,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -23761,7 +23792,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.043,
+          "seconds": 0.074,
           "budget_seconds": 120
         },
         "fixed": {
@@ -23776,13 +23807,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.037,
+          "seconds": 0.065,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "d2fb1981debee05f3783d71eb20e93e78a385670b27d24e42f2af387775c530a",
-            "port_sha256": "ececd61033b6d22ef6dc7f3b86539cdc18576317dec599e64a85b57685aadcaa",
+            "sha256": "c706d182685fa3a81e0193d980ec79daae2a6f4a09e3f76af80a9462d207783e",
+            "port_sha256": "38a4e17595b71c3ec084c4f970a4064dd484d27eacefce04bbb3f4e400efe26c",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -23797,7 +23828,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "a5883b1feaece8ca94c1b3347f6f5f3d4ac4eb0de04d577ed9058e2b8c364d6d",
+              "input_hash": "21cd4f9bed9c31f661a6698e312455c44e5999865146fe49f883803aa40433e0",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -23805,7 +23836,8 @@
                   "values": {
                     "pos_shares": 0,
                     "shares": 2,
-                    "cap": 1
+                    "cap": 1,
+                    "deposit_state_ok": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -23833,11 +23865,11 @@
               "verification": {
                 "expected_calls": 1,
                 "timed_calls": 1,
-                "seconds": 0.039,
+                "seconds": 0.066,
                 "budgeted_calls": 1,
                 "budget_seconds": 120
               },
-              "seconds": 0.039,
+              "seconds": 0.066,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -24305,7 +24337,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.037,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         "fixed": {
@@ -24320,13 +24352,13 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.038,
+          "seconds": 0.072,
           "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "mumei-llm/openai__gpt-6-luna-run3.fixed.proof.json",
-            "sha256": "bae8ac3015b9a13883f237e41a1cd34aea34282d729276e1d3015d19260dceeb",
-            "port_sha256": "b9b1800d9a480beacc0adb0cb406a46a1b9050f454661403d6837647f1a9e015",
+            "sha256": "b742fe0e385a56cf442dba4c23f6c0f6fe2f8fee017404b4a96458a5429a2a20",
+            "port_sha256": "764ef2b7f3c93b1b1d82b5d2f8df2c999d6665bab4bdb74a2bf130601a94d4f6",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -24341,7 +24373,7 @@
             "blocking_lint_findings": [],
             "semantic_replay": {
               "outcome": "still_holds",
-              "input_hash": "78c2a6f14c15f82bad4f2af65b71dc480cd85641b08c3fefd2071eb503685ed5",
+              "input_hash": "e3ae3974c0016c506f4836a9cd64d19cb0cefba300a972580a2cff5b08e387bd",
               "inputs": [
                 {
                   "name": "counterexample",
@@ -24350,7 +24382,10 @@
                     "now": 0,
                     "duration": 2,
                     "max_duration": 1,
-                    "cap": 1
+                    "cap": 1,
+                    "init_state_ok": true,
+                    "increment_valid": true,
+                    "max_duration_valid": true
                   },
                   "reference": "holds",
                   "candidate": "holds"
@@ -24390,11 +24425,11 @@
               "verification": {
                 "expected_calls": 2,
                 "timed_calls": 2,
-                "seconds": 0.075,
+                "seconds": 0.136,
                 "budgeted_calls": 2,
                 "budget_seconds": 240
               },
-              "seconds": 0.037,
+              "seconds": 0.064,
               "budget_seconds": 120
             },
             "output_policy_hash": "252185ca4c8ad1f7b760ac24ac543958d96636ace3a8ca00d43b01d99d14dba1"
@@ -26766,6 +26801,17 @@
       "dirty": false
     },
     "rescored_rows": 24,
-    "reused_rows": 0
+    "reused_rows": 0,
+    "last_partial_rescore": {
+      "schema": "mumei-demo.port-fidelity-gate/v18",
+      "rescored_at": "2026-11-30T05:44:53+00:00",
+      "replay_verifier": {
+        "version": "mumei 0.7.1",
+        "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
+        "dirty": false
+      },
+      "rescored_rows": 20,
+      "reused_rows": 0
+    }
   }
 }

@@ -1,0 +1,10 @@
+{
+  "inputs": [
+    {"name": "reserved_equals_qty", "values": {"stock": 1, "reserved": 2147483647, "qty": 2147483647, "request_valid": true, "item_exists": true}},
+    {"name": "invalid_request", "values": {"stock": 1, "reserved": 5, "qty": 2, "request_valid": false, "item_exists": true}},
+    {"name": "missing_sku", "values": {"stock": 1, "reserved": 5, "qty": 2, "request_valid": true, "item_exists": false}},
+    {"name": "zero_qty", "values": {"stock": 1, "reserved": 1, "qty": 0, "request_valid": true, "item_exists": true}},
+    {"name": "reserved_one_below_qty", "values": {"stock": 1, "reserved": 1, "qty": 2, "request_valid": true, "item_exists": true}},
+    {"name": "qty_above_int32", "values": {"stock": 1, "reserved": 2147483647, "qty": 2147483648, "request_valid": false, "item_exists": true}}
+  ]
+}

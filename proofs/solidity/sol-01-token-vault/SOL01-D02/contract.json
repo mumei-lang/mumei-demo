@@ -2,7 +2,7 @@
   "id": "SOL01-D02",
   "file": "src/VaultToken.sol",
   "function": "transferFrom",
-  "requirement": "transferFrom only succeeds when the allowance covers the amount, and the new allowance is the old one minus the amount.",
+  "requirement": "transferFrom only succeeds when the allowance covers the amount, and the new allowance is the old one minus the amount. More precisely, a transferFrom whose allowance and source balance both cover the amount, and whose recipient balance has room for it, succeeds.",
   "notes": "`unchecked` uint256 wrap-around is modelled as the exact difference going below 0; a revert is ok == false.",
   "atom": "transferFrom"
 }

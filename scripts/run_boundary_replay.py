@@ -295,7 +295,15 @@ def validate_model_result(case: dict, value: object) -> None:
 def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> dict:
     values = request["values"]
     args = ", ".join(nr.sol_literal(value) for value in values.values())
-    if case["id"] == "SOL03-D02":
+    if case["id"] in {"SOL01-D02", "SOL01-D08", "SOL02-D08"}:
+        test = (
+            "    function test_0() public {\n"
+            f"        (bool succeeded, uint256 value) = boundary_{case['id'].replace('-', '_')}({args});\n"
+            "        revert(string.concat(\"BOUNDARY_RESULT:\", succeeded ? \"true\" : \"false\", "
+            "\":\", boundaryDecimal(value)));\n"
+            "    }\n"
+        )
+    elif case["id"] == "SOL03-D02":
         test = (
             "    function test_0() public {\n"
             f"        (bool succeeded, uint256 value) = boundary_SOL03_D02({args});\n"
@@ -311,13 +319,28 @@ def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> d
             "        revert(string.concat(\"BOUNDARY_RESULT:\", boundaryDecimal(bidOf), \":\", boundaryDecimal(pending)));\n"
             "    }\n"
         )
+    driver = (DRIVER_DIR / "solidity" / "sol-01-token-vault.sol.in"
+              if case["id"] in {"SOL01-D02", "SOL01-D08"}
+              else DRIVER_DIR / "solidity" / "sol-02-auction-wave3.sol.in"
+              if case["id"] == "SOL02-D08"
+              else DRIVER_DIR / "solidity" / f"{case['specimen']}.sol.in")
     results = nr.run_foundry_suite(
-        case["specimen"], tree, DRIVER_DIR / "solidity" / f"{case['specimen']}.sol.in",
+        case["specimen"], tree, driver,
         "BoundaryChecks", [(0, case["id"], test)], timeout)
     result = results.get("test_0()")
     if result is None:
         raise RuntimeError(f"solidity/{case['specimen']}: boundary test failed")
     reason = result.get("reason") or ""
+    if case["id"] in {"SOL01-D02", "SOL01-D08", "SOL02-D08"}:
+        match = re.fullmatch(r"BOUNDARY_RESULT:(true|false):(\d+)", reason)
+        if result.get("status") != "Failure" or not match:
+            raise RuntimeError(f"Solidity {case['id']} boundary driver did not return a recognized result")
+        succeeded, value = match.groups()
+        return {
+            "case": case["id"],
+            "model_result": {"ok": succeeded == "true", "value": int(value)},
+            "observed": f"{case['id']} -> {'accepted' if succeeded == 'true' else 'reverted'}, value {value}",
+        }
     if case["id"] == "SOL03-D02":
         match = re.fullmatch(r"BOUNDARY_RESULT:(true|false):(\d+)", reason)
         if result.get("status") != "Failure" or not match:

@@ -1,0 +1,9 @@
+{
+  "inputs": [
+    {"name": "exact_i64_min_result", "values": {"balance": -9223372036854775807, "cents": 1, "account_exists": true}},
+    {"name": "exact_i64_min_from_max_fee", "values": {"balance": -1, "cents": 9223372036854775807, "account_exists": true}},
+    {"name": "underflow_by_one", "values": {"balance": -9223372036854775808, "cents": 1, "account_exists": true}},
+    {"name": "zero_fee", "values": {"balance": 10, "cents": 0, "account_exists": true}},
+    {"name": "missing_account", "values": {"balance": 10, "cents": 1, "account_exists": false}}
+  ]
+}

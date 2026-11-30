@@ -49,7 +49,13 @@ abstract contract ReplayChecks is SpecTest {
         if (probe.called() && probe.seen() != before - out) violated("the payout call saw the withdrawn shares still recorded");
     }
 
-    function check_SOL01_D02(uint256 allowed, uint256 amount) internal {
+    function check_SOL01_D02(
+        uint256 allowed,
+        uint256 amount,
+        uint256 balance,
+        bool recipientRoom
+    ) internal {
+        if (balance != amount || !recipientRoom) unexpressible("ghost values do not match the replay setup");
         VaultToken token = new VaultToken();
         token.mint(ALICE, amount);
         vm.prank(ALICE);
@@ -112,7 +118,8 @@ abstract contract ReplayChecks is SpecTest {
         } catch {}
     }
 
-    function check_SOL01_D08(uint256 posShares, uint256 shares, uint256 cap) internal {
+    function check_SOL01_D08(uint256 posShares, uint256 shares, uint256 cap, bool depositStateOk) internal {
+        if (!depositStateOk) unexpressible("this replay only constructs an active vault");
         // `cap` stands for type(uint128).max: move the input by the same distance so the overflow boundary is kept.
         uint256 offset = uint256(type(uint128).max) - cap;
         uint256 pos = posShares == 0 ? 0 : posShares + offset;
