@@ -82,15 +82,130 @@ def kill_mechanism(row: dict) -> str | None:
     return "other_refutation"
 
 
+def _skip_string_or_comment(body: str, index: int, end: int) -> int | None:
+    if body.startswith("//", index):
+        newline = body.find("\n", index, end)
+        return end if newline < 0 else newline + 1
+    if body[index] not in ("'", '"'):
+        return None
+    quote = body[index]
+    index += 1
+    while index < end:
+        if body[index] == "\\":
+            index += 2
+        elif body[index] == quote:
+            return index + 1
+        else:
+            index += 1
+    return end
+
+
+def _top_level_separators(body: str, start: int, end: int, separator: str) -> list[int]:
+    opening = {"{": "}", "[": "]", "(": ")"}
+    stack = []
+    positions = []
+    i = start
+    while i < end:
+        skipped = _skip_string_or_comment(body, i, end)
+        if skipped is not None:
+            i = skipped
+            continue
+        char = body[i]
+        if char in opening:
+            stack.append(opening[char])
+        elif stack and char == stack[-1]:
+            stack.pop()
+        elif char == separator and not stack:
+            positions.append(i)
+        i += 1
+    return positions
+
+
+def _brace_spans(body: str) -> list[tuple[int, int]]:
+    stack = []
+    spans = []
+    i = 0
+    while i < len(body):
+        skipped = _skip_string_or_comment(body, i, len(body))
+        if skipped is not None:
+            i = skipped
+            continue
+        if body[i] == "{":
+            stack.append(i)
+        elif body[i] == "}" and stack:
+            spans.append((stack.pop(), i))
+        i += 1
+    return spans
+
+
+def _skip_trivia(body: str, start: int, end: int) -> int:
+    i = start
+    while i < end:
+        if body[i].isspace():
+            i += 1
+        elif body.startswith("//", i):
+            newline = body.find("\n", i, end)
+            i = end if newline < 0 else newline + 1
+        else:
+            break
+    return i
+
+
+def _is_false_literal(body: str, start: int, end: int) -> bool:
+    i = _skip_trivia(body, start, end)
+    if not body.startswith("false", i):
+        return False
+    i += len("false")
+    if i < end and (body[i].isalnum() or body[i] == "_"):
+        return False
+    return _skip_trivia(body, i, end) == end
+
+
+def _error_payload_value_spans(body: str) -> list[tuple[int, int]]:
+    value_spans = []
+    for brace_start, brace_end in _brace_spans(body):
+        if not re.search(r"[A-Za-z_]\w*\s*$", body[:brace_start]):
+            continue
+        separators = _top_level_separators(body, brace_start + 1, brace_end, ",")
+        field_ranges = []
+        start = brace_start + 1
+        for separator in separators:
+            field_ranges.append((start, separator))
+            start = separator + 1
+        field_ranges.append((start, brace_end))
+
+        fields = []
+        has_error_flag = False
+        for field_start, field_end in field_ranges:
+            colons = _top_level_separators(body, field_start, field_end, ":")
+            if not colons:
+                continue
+            colon = colons[0]
+            name = body[field_start:colon].strip()
+            if not re.fullmatch(r"[A-Za-z_]\w*", name):
+                continue
+            value_start = colon + 1
+            fields.append((value_start, field_end))
+            if name == "ok" and _is_false_literal(body, value_start, field_end):
+                has_error_flag = True
+        if has_error_flag:
+            value_spans.extend(fields)
+    return value_spans
+
+
 def mutants(body: str) -> list[dict]:
     """First-order mutants of a body, in source order, without duplicates or no-ops."""
     out, seen = [], {body}
     proof_only = [a.span() for a in ANNOTATION.finditer(body)]
+    # Native functions raise or return an error with no payload, so these mutants test the port encoding, not the specimen.
+    error_payload_values = _error_payload_value_spans(body)
     for m in TOKEN.finditer(body):
         tok = m.group(0)
         if tok.startswith("//") or tok in ("=>", "->") or any(lo <= m.start() < hi for lo, hi in proof_only):
             continue
         if tok.isdigit():
+            if any(lo <= m.start() < hi for lo, hi in error_payload_values):
+                continue
             op, new = "constant", str(int(tok) + 1)
         else:
             op, new = OPERATOR[tok], SWAPS[tok]

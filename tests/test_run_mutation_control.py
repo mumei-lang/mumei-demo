@@ -69,6 +69,38 @@ def test_mutation_operators(body, expected):
     assert ops(body) == expected
 
 
+def test_false_struct_payload_constant_is_skipped():
+    assert ops("body: { Parsed { ok: false, value: 0 } }") == []
+
+
+def test_true_struct_payload_constant_is_kept():
+    assert ops("body: { Parsed { ok: true, value: 0 } }") == [("constant", "0", "1")]
+
+
+def test_guard_constant_on_same_line_as_false_payload_is_kept():
+    body = "body: { if n < 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: n } } }"
+    assert ops(body) == [("relational", "<", "<="), ("constant", "0", "1")]
+
+
+def test_nested_if_constants_in_false_payload_are_skipped():
+    body = "body: { Parsed { ok: false, value: if n < 2 { 0 } else { 1 } } }"
+    assert ops(body) == [("relational", "<", "<=")]
+
+
+def test_real_case_loses_exactly_its_false_payload_constants():
+    case = next(c for c in CASES if c["id"] == "SOL01-D08")
+    body = mc.split_fixed(case)[1]
+    payload_constants = sum(
+        1
+        for token in mc.TOKEN.finditer(body)
+        if token.group().isdigit()
+        and any(start <= token.start() < end for start, end in mc._error_payload_value_spans(body))
+    )
+
+    assert payload_constants == 2
+    assert len(mc.mutants(body)) == 6 - payload_constants
+
+
 def test_mutants_drop_duplicates_and_keep_source_order():
     got = mc.mutants("a < b && a < b")
     assert [m["at"] for m in got] == [2, 6, 11]
