@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T08:41:36Z",
+  "timestamp": "2026-11-30T09:06:13Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "cancelBid",
       "z3_check_result": "unsat",
-      "content_hash": "cb7c564cc9774dce019aa95583abaa90bedfe0c2cde28e776861fab96b763fe9",
+      "content_hash": "35fdb0e031259bbbea357782f30c331d51c36f6580cc004b112974188a622ead",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,15 +25,15 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "7487b2c1a79281ce70b4a648c653e1a72691d3ad45c03f54b205b16b7fadeaff",
+      "proof_hash": "c4d774c953bd929e46f3c4b8a40594265f9cae8694bab5baf6492f3583488f7e",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "amount >= 0",
       "ensures": "(is_highest == true => result == false) &&(((is_highest == false && auction_active && amount > 0) => result) &&((is_highest == false && amount <= 0) => result == false))",
       "forall_constraints": [],
-      "body_expr": "{ if is_highest { false } else { amount > 0 } }",
-      "body_summary": "{ if is_highest { false } else { amount > 0 } }",
+      "body_expr": "{ ! is_highest && auction_active && amount > 0 }",
+      "body_summary": "{ ! is_highest && auction_active && amount > 0 }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -95,16 +95,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "6e04a9dd15e69c7202044485f56f6a5a85d98d76049bd99d5d85dfda6c35f210",
+        "cache_key": "8ffa57e6c5d1bb14139755a9e15adff3a671d711aafad1971fa96755d1bb71ec",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T08:41:36Z"
+        "process_end_time": "2026-11-30T09:06:13Z"
       }
     }
   ],
-  "certificate_hash": "6516d1b0dbcd7b9103a014d677d3ebd63da7d71c53ce1245e22de032953eecdc",
+  "certificate_hash": "a9ab26117956a797d6e02676ef96a1b811057e355ba260443a79db9ee7431c49",
   "all_verified": true
 }

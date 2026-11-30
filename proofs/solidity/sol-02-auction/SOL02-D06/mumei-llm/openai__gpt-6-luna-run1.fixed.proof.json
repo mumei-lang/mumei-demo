@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T08:41:29Z",
+  "timestamp": "2026-11-30T09:05:05Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "cancelBid",
       "z3_check_result": "unsat",
-      "content_hash": "cb7c564cc9774dce019aa95583abaa90bedfe0c2cde28e776861fab96b763fe9",
+      "content_hash": "533695f0c9859652504d9038a5f143fbdac2398a46f52da15027e440e3def280",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,15 +25,15 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "7487b2c1a79281ce70b4a648c653e1a72691d3ad45c03f54b205b16b7fadeaff",
+      "proof_hash": "a1139bbc0f6504f97164cdfb45afbfe1cfe62be85448ea731a09e5c34e7581f9",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "amount >= 0",
       "ensures": "(is_highest == true => result == false) &&(((is_highest == false && auction_active && amount > 0) => result) &&((is_highest == false && amount <= 0) => result == false))",
       "forall_constraints": [],
-      "body_expr": "{ if is_highest { false } else { amount > 0 } }",
-      "body_summary": "{ if is_highest { false } else { amount > 0 } }",
+      "body_expr": "{ if is_highest { false } else { if auction_active { amount > 0 } else { false } } }",
+      "body_summary": "{ if is_highest { false } else { if auction_active { amount > 0 } else { false } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -95,16 +95,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "6e04a9dd15e69c7202044485f56f6a5a85d98d76049bd99d5d85dfda6c35f210",
+        "cache_key": "e3ea1b3df36129f5f72e708e118962f7cd50c6b48832b2479d232d35b82fadc0",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T08:41:29Z"
+        "process_end_time": "2026-11-30T09:05:05Z"
       }
     }
   ],
-  "certificate_hash": "06282a0e47f679ca3c92d53d7198eb7eeb28fc77a8d07ca1ad49a00f0a45ab1f",
+  "certificate_hash": "3a30681cb4b3e39346bb51586b5f1465141d64175c2d0ec207118c8274e4ac3f",
   "all_verified": true
 }

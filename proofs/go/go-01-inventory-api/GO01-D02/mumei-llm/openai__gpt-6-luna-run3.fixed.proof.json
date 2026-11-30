@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T08:41:34Z",
+  "timestamp": "2026-11-30T09:02:04Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "restockHandler",
       "z3_check_result": "unsat",
-      "content_hash": "bc4dbc8d355136f75815a30f268417a302fa4db1eb16b4866230a5ba1d3b926e",
+      "content_hash": "ca0848a0fe954b2854738534fecda0d957a6f9e35d04e3571fec013605374da4",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "5dd82cac419282ec0d325516033c952649ceec0f4f16e983631c04b64c5a6123",
+      "proof_hash": "47bd770cb0a031edbd091c8d0a3553c322b6966d47d07841597ebf47690eb8a6",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Stock": "eb45a498cc91873c52169a9faec1f6b938a460f1fd036bd7b9606ac47f181556"
@@ -34,8 +34,8 @@
       "requires": "stock >= 0 && stock <= 2147483647 && packs >=(0 - 2147483648) && packs <= 2147483647 && per_pack >=(0 - 2147483648) && per_pack <= 2147483647",
       "ensures": "((result.ok =>(result.stock >= stock && result.stock <= 2147483647)) &&((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647) => result.ok)) &&(((request_valid && item_exists && packs == 0) => result.ok == false) &&((request_valid && item_exists && per_pack == 0) => result.ok == false))",
       "forall_constraints": [],
-      "body_expr": "{ let accepted = request_valid && packs > 0 && per_pack > 0 && item_exists && stock + packs * per_pack <= 2147483647; Stock { ok: accepted, stock: if accepted { stock + packs * per_pack } else { stock }, reserved: reserved } }",
-      "body_summary": "{ let accepted = request_valid && packs > 0 && per_pack > 0 && item_exists && stock + packs * per_pack <= 2147483647; Stock { ok: accepted, stock: if accepted { stock + packs * per_pack } else { stock }, reserved: reserved } }",
+      "body_expr": "{ if request_valid && item_exists && packs > 0 && per_pack > 0 { let next = stock + packs * per_pack; if next > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: next, reserved: reserved } } } else { Stock { ok: false, stock: stock, reserved: reserved } } }",
+      "body_summary": "{ if request_valid && item_exists && packs > 0 && per_pack > 0 { let next = stock + packs * per_pack; if next > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } } else { Stock { ok: true, stock: next, reserved: reserved } } } else { Stock { ok: false, stock: stock, reserved: reserved } } }",
       "z3_result_class": "unsat",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
@@ -133,16 +133,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "f43fbc0bf4fa26602cfa463781e1304eaadd3bc3098e3c5d60777f4394dbce2c",
+        "cache_key": "884bd2047562001bbbe54a4999e254226a8849708335cce34c8c9e66aa9ce53d",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T08:41:35Z"
+        "process_end_time": "2026-11-30T09:02:04Z"
       }
     }
   ],
-  "certificate_hash": "b0ff05038b01cb596ee1b86e5d8c61ba7f61d4838b9d28a88f51e1f8f98fa5a4",
+  "certificate_hash": "eb3a4b76a9c6b15b4eeaf94d6e5c61f8220aa996db5a59610c4b9f8dad2fc9f2",
   "all_verified": true
 }

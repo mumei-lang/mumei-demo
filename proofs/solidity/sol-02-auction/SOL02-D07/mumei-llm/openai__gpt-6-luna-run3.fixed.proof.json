@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T08:41:36Z",
+  "timestamp": "2026-11-30T09:06:14Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "init",
       "z3_check_result": "unsat",
-      "content_hash": "c14917b49ca231dd882c06ff0211a7eb192aaf1ad2ae4ac32c54423ab03fd377",
+      "content_hash": "37997471d28315d8f0c7be5c3543300952f0a60dd7131eeebf7dba156614a280",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,15 +25,15 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "c2b719d0ba96f51bcee1682d9b6ba2a615e3a83ab51286e7fda7ff64262129e1",
+      "proof_hash": "030b06203ee621d103dce90ca6310615f7cbd418610b5998935a95ef35e102f1",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "true",
       "ensures": "(sender_is_deployer == false => result == false) &&(((sender_is_deployer && initialized == false && seller_valid && duration_valid && increment_valid) => result) &&((sender_is_deployer && initialized) => result == false))",
       "forall_constraints": [],
-      "body_expr": "{ sender_is_deployer && ! initialized }",
-      "body_summary": "{ sender_is_deployer && ! initialized }",
+      "body_expr": "{ sender_is_deployer && ! initialized && seller_valid && duration_valid && increment_valid }",
+      "body_summary": "{ sender_is_deployer && ! initialized && seller_valid && duration_valid && increment_valid }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -111,16 +111,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "d14aecbff9e118dbeeebd23fb6cad4c9ae5c9438bea3a1f9c41c370ade9bdee3",
+        "cache_key": "5935acb04a7c474b549922fe2e74df632e86d713357f7b5969a884adb47faa3a",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T08:41:36Z"
+        "process_end_time": "2026-11-30T09:06:14Z"
       }
     }
   ],
-  "certificate_hash": "3c803a3d1c36941fabc5288dcfda9d9c7b72bcffa753b2d857de639225133ca7",
+  "certificate_hash": "3f4fe1e40281a5a8e1e78b06c98797674cc5618510647746e1c8b24c2b85f224",
   "all_verified": true
 }
