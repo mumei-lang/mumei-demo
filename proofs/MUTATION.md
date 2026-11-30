@@ -8,18 +8,18 @@ Verifier: mumei 0.7.1 at `f3f472169412`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all** | 320 | 177 | 113 | 0 | 0 | 0 | 0 | 61% |
+| **all** | 320 | 225 | 65 | 0 | 0 | 0 | 0 | 78% |
 
 30 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
-| python | 84 | 33 | 46 | 0 | 0 | 0 | 0 | 42% |
+| python | 84 | 66 | 13 | 0 | 0 | 0 | 0 | 84% |
 | go | 58 | 31 | 12 | 0 | 0 | 0 | 0 | 72% |
-| rust | 57 | 28 | 25 | 0 | 0 | 0 | 0 | 53% |
+| rust | 57 | 43 | 10 | 0 | 0 | 0 | 0 | 81% |
 | typescript | 71 | 61 | 4 | 0 | 0 | 0 | 0 | 94% |
 | solidity | 50 | 24 | 26 | 0 | 0 | 0 | 0 | 48% |
-| relational mutants | 94 | 45 | 36 | 0 | 0 | 0 | 0 | 56% |
-| logical mutants | 25 | 21 | 4 | 0 | 0 | 0 | 0 | 84% |
-| arithmetic mutants | 72 | 37 | 30 | 0 | 0 | 0 | 0 | 55% |
-| constant mutants | 129 | 74 | 43 | 0 | 0 | 0 | 0 | 63% |
+| relational mutants | 94 | 55 | 26 | 0 | 0 | 0 | 0 | 68% |
+| logical mutants | 25 | 24 | 1 | 0 | 0 | 0 | 0 | 96% |
+| arithmetic mutants | 72 | 57 | 10 | 0 | 0 | 0 | 0 | 85% |
+| constant mutants | 129 | 89 | 28 | 0 | 0 | 0 | 0 | 76% |
 
 Baseline fixed ports: 71 proven, 0 false positive, 0 unsupported, 0 inconclusive, 0 environment failure, 0 budget exhausted. A non-proven baseline yields no mutation score for that case, so missing coverage cannot make the control pass.
 
@@ -29,9 +29,9 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 110.4s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
+| Verifier calls | 120.8s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
 
-Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 125, runtime_safety 28, call_precondition 17, loop_invariant 7.
+Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 173, runtime_safety 28, call_precondition 17, loop_invariant 7.
 
 Ports with no mutable token: `GO03-D07`, `PY03-D03`, `PY04-D11`, `RS03-D08`, `SOL02-D03`, `TS01-D03`, `TS02-D08`, `TS02-D11`.
 
@@ -63,66 +63,13 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - arithmetic `+` → `-` at 100 — `… ed { ok: false, value: 0 } } else { if hours * 60 - minutes <= 0 { Parsed { ok: false, value: 0 } } e …`
   - constant `0` → `1` at 113 — `… e, value: 0 } } else { if hours * 60 + minutes <= 1 { Parsed { ok: false, value: 0 } } else { Parsed …`
   - constant `60` → `61` at 191 — `… e: 0 } } else { Parsed { ok: true, value: hours * 61 + minutes } } }`
-- `PY03-D01` (python, `transfer`): 11 of 12
-  - constant `0` → `1` at 29 — `if amount <= 1 { Transfer { ok: false, src: src, dst: dst, house …`
-  - logical `||` → `&&` at 122 — `else { if !dst_exists && !distinct_open { Transfer { ok: false, src: src, …`
-  - relational `>=` → `>` at 225 — `else { if !(src > amount + 25) { Transfer { ok: false, src: src, ds …`
-  - arithmetic `+` → `-` at 235 — `else { if !(src >= amount - 25) { Transfer { ok: false, src: src, dst: dst, h …`
-  - constant `25` → `26` at 237 — `else { if !(src >= amount + 26) { Transfer { ok: false, src: src, dst: dst, hous …`
-  - arithmetic `-` → `+` at 347 — `else { Transfer { ok: true, src: src + amount - 25, dst: dst + amount, house: house + 25 …`
-  - arithmetic `-` → `+` at 356 — `… else { Transfer { ok: true, src: src - amount + 25, dst: dst + amount, house: house + 25 } } } }`
-  - constant `25` → `26` at 358 — `… else { Transfer { ok: true, src: src - amount - 26, dst: dst + amount, house: house + 25 } } } }`
-  - arithmetic `+` → `-` at 371 — `… sfer { ok: true, src: src - amount - 25, dst: dst - amount, house: house + 25 } } } }`
-  - arithmetic `+` → `-` at 394 — `… rc - amount - 25, dst: dst + amount, house: house - 25 } } } }`
-  - constant `25` → `26` at 396 — `… - amount - 25, dst: dst + amount, house: house + 26 } } } }`
-- `PY03-D02` (python, `transfer`): 10 of 12
-  - relational `<=` → `<` at 26 — `if amount < 0 { Transfer { ok: false, src: src, dst: dst, hou …`
-  - constant `0` → `1` at 29 — `if amount <= 1 { Transfer { ok: false, src: src, dst: dst, house …`
-  - logical `||` → `&&` at 122 — `else { if !dst_exists && !distinct_open { Transfer { ok: false, src: src, …`
-  - relational `>=` → `>` at 225 — `else { if !(src > amount + 25) { Transfer { ok: false, src: src, ds …`
-  - constant `25` → `26` at 237 — `else { if !(src >= amount + 26) { Transfer { ok: false, src: src, dst: dst, hous …`
-  - arithmetic `-` → `+` at 347 — `else { Transfer { ok: true, src: src + amount - 25, dst: dst + amount, house: house + 25 …`
-  - arithmetic `-` → `+` at 356 — `… else { Transfer { ok: true, src: src - amount + 25, dst: dst + amount, house: house + 25 } } } }`
-  - arithmetic `+` → `-` at 371 — `… sfer { ok: true, src: src - amount - 25, dst: dst - amount, house: house + 25 } } } }`
-  - arithmetic `+` → `-` at 394 — `… rc - amount - 25, dst: dst + amount, house: house - 25 } } } }`
-  - constant `25` → `26` at 396 — `… - amount - 25, dst: dst + amount, house: house + 26 } } } }`
 - `PY03-D05` (python, `page`): 4 of 6
   - relational `<` → `<=` at 26 — `if offset <= 0 || limit < 0 { Window { ok: false, start: 0 } }`
   - constant `0` → `1` at 28 — `if offset < 1 || limit < 0 { Window { ok: false, start: 0 } }`
   - relational `<` → `<=` at 39 — `if offset < 0 || limit <= 0 { Window { ok: false, start: 0 } }`
   - constant `0` → `1` at 41 — `if offset < 0 || limit < 1 { Window { ok: false, start: 0 } }`
-- `PY03-D06` (python, `transfer`): 12 of 12
-  - relational `<=` → `<` at 26 — `if amount < 0 { Transfer { ok: false, src: src, dst: dst, hou …`
-  - constant `0` → `1` at 29 — `if amount <= 1 { Transfer { ok: false, src: src, dst: dst, house …`
-  - logical `||` → `&&` at 122 — `else { if !dst_exists && !distinct_open { Transfer { ok: false, src: src, …`
-  - relational `>=` → `>` at 225 — `else { if !(src > amount + 25) { Transfer { ok: false, src: src, ds …`
-  - arithmetic `+` → `-` at 235 — `else { if !(src >= amount - 25) { Transfer { ok: false, src: src, dst: dst, h …`
-  - constant `25` → `26` at 237 — `else { if !(src >= amount + 26) { Transfer { ok: false, src: src, dst: dst, hous …`
-  - arithmetic `-` → `+` at 347 — `else { Transfer { ok: true, src: src + amount - 25, dst: dst + amount, house: house + 25 …`
-  - arithmetic `-` → `+` at 356 — `… else { Transfer { ok: true, src: src - amount + 25, dst: dst + amount, house: house + 25 } } } }`
-  - constant `25` → `26` at 358 — `… else { Transfer { ok: true, src: src - amount - 26, dst: dst + amount, house: house + 25 } } } }`
-  - arithmetic `+` → `-` at 371 — `… sfer { ok: true, src: src - amount - 25, dst: dst - amount, house: house + 25 } } } }`
-  - arithmetic `+` → `-` at 394 — `… rc - amount - 25, dst: dst + amount, house: house - 25 } } } }`
-  - constant `25` → `26` at 396 — `… - amount - 25, dst: dst + amount, house: house + 26 } } } }`
 - `PY04-D10` (python, `share_expiry`): 1 of 3
   - constant `0` → `1` at 34 — `if ttl_seconds <= 1 { Parsed { ok: false, value: 0 } } else { Parsed …`
-- `RS01-D03` (rust, `request_transfer`): 7 of 9
-  - constant `0` → `1` at 29 — `if amount <= 1 { Queued { ok: false, spent: spent } }`
-  - arithmetic `-` → `+` at 96 — `else { if balance + queued < amount { Queued { ok: false, spent: spen …`
-  - relational `<` → `<=` at 105 — `else { if balance - queued <= amount { Queued { ok: false, spent: spent } }`
-  - relational `>` → `>=` at 178 — `else { if amount >= (if spent > limit { 0 } else { limit - spent }) { …`
-  - constant `0` → `1` at 200 — `else { if amount > (if spent > limit { 1 } else { limit - spent }) { Queued { ok: false, s …`
-  - arithmetic `-` → `+` at 217 — `… if amount > (if spent > limit { 0 } else { limit + spent }) { Queued { ok: false, spent: spent } }`
-  - arithmetic `+` → `-` at 314 — `else { Queued { ok: true, spent: spent - amount } } } }`
-- `RS01-D06` (rust, `request_transfer`): 8 of 9
-  - relational `<=` → `<` at 26 — `if amount < 0 { Queued { ok: false, spent: spent } }`
-  - constant `0` → `1` at 29 — `if amount <= 1 { Queued { ok: false, spent: spent } }`
-  - arithmetic `-` → `+` at 96 — `else { if balance + queued < amount { Queued { ok: false, spent: spen …`
-  - relational `<` → `<=` at 105 — `else { if balance - queued <= amount { Queued { ok: false, spent: spent } }`
-  - relational `>` → `>=` at 178 — `else { if amount >= (if spent > limit { 0 } else { limit - spent }) { …`
-  - constant `0` → `1` at 200 — `else { if amount > (if spent > limit { 1 } else { limit - spent }) { Queued { ok: false, s …`
-  - arithmetic `-` → `+` at 217 — `… if amount > (if spent > limit { 0 } else { limit + spent }) { Queued { ok: false, spent: spent } }`
-  - arithmetic `+` → `-` at 314 — `else { Queued { ok: true, spent: spent - amount } } } }`
 - `RS01-D07` (rust, `close_account`): 1 of 2
   - relational `>` → `>=` at 26 — `if queued >= 0 { false } else { true }`
 - `RS01-D12` (rust, `charge_fee`): 1 of 3

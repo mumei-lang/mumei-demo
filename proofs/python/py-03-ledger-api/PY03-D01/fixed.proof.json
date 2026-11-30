@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:06:36Z",
+  "timestamp": "2026-11-30T02:35:28Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "transfer",
       "z3_check_result": "unsat",
-      "content_hash": "41e9c97a5654a01f9a2131d74ecb39ddc9cf74ae117fafedd89d145cbcf58c8a",
+      "content_hash": "d73c1d23c3983e43dda34f13d661094e3c208cbfe0ec27dd8eb80eebed662778",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,22 +17,24 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "7b08c0016ea40259b09b6209e0273834ac31bf6d1e5e433d36b011af9634579f",
+        "traceability_hash": "f071af2275068847afaefe4f02f9d7899e2042b65c218c9cbbee7aebb2075d4c",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
-        "diagnostics": []
+        "ensures_implication_checks": 2,
+        "diagnostics": [
+          "ensures clause 2 implies clause 1 under requires"
+        ]
       },
-      "proof_hash": "168c300353b4a97e46ea0cab68d741ddd8f9f8da2a2929dd6eaa469bfd6e7cae",
+      "proof_hash": "235ea0faa54e3eb0cd27c37782b25eb20128a831e944f6c62b359576df652db6",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Transfer": "bede0af9a0ef596dbb77aef6b997ad9d5ffebff34661b9f16ee70bc170df587b"
       },
       "effects": [],
       "requires": "src >= 0",
-      "ensures": "result.ok => amount > 0",
+      "ensures": "(result.ok => amount > 0) &&((result.ok =>(amount > 0 && dst_exists && distinct_open && src >= amount + 25)) &&((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) &&(result.ok =>(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) &&(result.ok == false =>(result.src == src && result.dst == dst && result.house == house)))",
       "forall_constraints": [],
       "body_expr": "{ if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if ! dst_exists || ! distinct_open { Transfer { ok: false, src: src, dst: dst, house: house } } else { if !(src >= amount + 25) { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } } } }",
       "body_summary": "{ if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if ! dst_exists || ! distinct_open { Transfer { ok: false, src: src, dst: dst, house: house } } else { if !(src >= amount + 25) { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } } } }",
@@ -103,7 +105,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(src >= 0) -> (result.ok => amount > 0)",
+        "theorem_goal": "(src >= 0) -> ((result.ok => amount > 0) &&((result.ok =>(amount > 0 && dst_exists && distinct_open && src >= amount + 25)) &&((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) &&(result.ok =>(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) &&(result.ok == false =>(result.src == src && result.dst == dst && result.house == house))))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 8,
@@ -121,16 +123,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "e750a9ee2ec20e9c910a94ae0730e74fad9d444d5705713e6be6214fb1e29e52",
+        "cache_key": "c4ab0152c1ebffcdf392e4eae1646ebe56cef0cb2043c61e52761e9f0c290856",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:06:36Z"
+        "process_end_time": "2026-11-30T02:35:28Z"
       }
     }
   ],
-  "certificate_hash": "fe811c60a4dcae73184f9dcabdea2b1765a38c2e5afbe34476f496b2650c12a0",
+  "certificate_hash": "86ed64c614b3f6f493d0323c9bee068b556fd5c459ca3ea81e5235f90dd6f882",
   "all_verified": true
 }

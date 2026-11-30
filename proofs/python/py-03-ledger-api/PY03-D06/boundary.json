@@ -1,0 +1,14 @@
+{
+  "inputs": [
+    {"name": "negative_amount", "values": {"src": 1000, "dst": 500, "house": 100, "dst_exists": true, "distinct_open": true, "amount": -1}},
+    {"name": "zero_amount", "values": {"src": 1000, "dst": 500, "house": 100, "dst_exists": true, "distinct_open": true, "amount": 0}},
+    {"name": "one_cent", "values": {"src": 1000, "dst": 500, "house": 100, "dst_exists": true, "distinct_open": true, "amount": 1}},
+    {"name": "destination_missing", "values": {"src": 1000, "dst": 500, "house": 100, "dst_exists": false, "distinct_open": true, "amount": 100}},
+    {"name": "destination_closed", "values": {"src": 1000, "dst": 500, "house": 100, "dst_exists": true, "distinct_open": false, "amount": 100}, "setup": {"dst_closed": true}},
+    {"name": "source_closed", "values": {"src": 1000, "dst": 500, "house": 100, "dst_exists": true, "distinct_open": false, "amount": 100}, "setup": {"src_closed": true}},
+    {"name": "same_account", "values": {"src": 1000, "dst": 1000, "house": 100, "dst_exists": true, "distinct_open": false, "amount": 100}, "setup": {"same_account": true}},
+    {"name": "exact_fee_edge", "values": {"src": 125, "dst": 500, "house": 100, "dst_exists": true, "distinct_open": true, "amount": 100}},
+    {"name": "one_cent_short", "values": {"src": 124, "dst": 500, "house": 100, "dst_exists": true, "distinct_open": true, "amount": 100}},
+    {"name": "large_balance", "values": {"src": 10000, "dst": 5000, "house": 1000, "dst_exists": true, "distinct_open": true, "amount": 1000}}
+  ]
+}

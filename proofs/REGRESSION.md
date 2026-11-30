@@ -7,7 +7,7 @@ The 71 contract-benchmark cases read as a pull-request gate. The contract was pi
 | Gate | Model | Runs | Regressions blocked | Regressions let through | Regressions unresolved | Good changes blocked | Good changes unresolved | Flaky cases | Model cost per gate pass |
 |---|---|---|---|---|---|---|---|---|---|
 | mumei (hand-written ports) | — | 1 | 71 | 0 | 0 | 0 | 0 | — | $0 (no model) |
-| mumei + LLM port | openai/gpt-6-luna | 3 | 61 (60–61) | 0 | 10 (10–11) | 0 | 5 (4–6) | 8 | $0.05 |
+| mumei + LLM port | openai/gpt-6-luna | 3 | 61 (60–61) | 0 | 10 (10–11) | 0 (0–1) | 4 (4–6) | 8 | $0.05 |
 | LLM review | openai/gpt-6-luna | 3 | 71 (70–71) | 0 (0–1) | 0 | 5 (5–9) | 0 | 8 | $0.04 |
 
 ## Unresolved outcome taxonomy
@@ -19,7 +19,7 @@ Regressions let through are false acceptance and good changes blocked are false 
 | mumei (hand-written ports) | — | regression | 0 | 0 | 0 | 0 |
 | mumei (hand-written ports) | — | keep fix | 0 | 0 | 0 | 0 |
 | mumei + LLM port | openai/gpt-6-luna | regression | 9 (8–10) | 1 (1–2) | 0 | 0 |
-| mumei + LLM port | openai/gpt-6-luna | keep fix | 5 (4–5) | 0 (0–1) | 0 | 0 |
+| mumei + LLM port | openai/gpt-6-luna | keep fix | 4 (4–5) | 0 (0–1) | 0 | 0 |
 | LLM review | openai/gpt-6-luna | regression | 0 | 0 | 0 | 0 |
 | LLM review | openai/gpt-6-luna | keep fix | 0 | 0 | 0 | 0 |
 
@@ -29,14 +29,14 @@ Model and verifier measurements are totals over the recorded runs. Model time su
 
 | Gate | Model | Model time | Verification time | Verification budget |
 |---|---|---:|---:|---:|
-| mumei (hand-written ports) | — | — | 18.1s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
-| mumei + LLM port | openai/gpt-6-luna | 2746.1s | 121.3s / 1166 of 1166 calls | 139920.0s / 1166 of 1166 calls |
+| mumei (hand-written ports) | — | — | 18.5s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
+| mumei + LLM port | openai/gpt-6-luna | 2746.1s | 123.0s / 1162 of 1162 calls | 139440.0s / 1162 of 1162 calls |
 | LLM review | openai/gpt-6-luna | 1882.3s | — | — |
 
 How to read it:
 
 - **mumei (hand-written ports)** is the gate once a port exists for the function. The ports were written with knowledge of the defects, so this row shows what the pinned contracts can enforce, not detection. mumei is deterministic, so one run is enough; a block comes with a counterexample and a pass with a proof certificate.
-- **mumei + LLM port** is the gate without hand-written ports. The LLM only writes the `.mm` body of the changed function; mumei decides. A regression let through here is a translation that dropped the defect, a flaky case is a port that differs between runs. Output-equivalence evidence reports fixed-side output differences in `GO01-D04`, `PY02-D08`, `RS01-D06`, `SOL03-D08`, `TS03-D03`; exact fixed-reference copies and adjudicated abstraction-boundary controls are pinned as negative controls, so these rows should not be read as correct-port overblocking without case review.
+- **mumei + LLM port** is the gate without hand-written ports. The LLM only writes the `.mm` body of the changed function; mumei decides. A regression let through here is a translation that dropped the defect, a flaky case is a port that differs between runs. Output-equivalence evidence reports fixed-side output differences in `GO01-D04`, `PY02-D08`, `SOL03-D08`, `TS03-D03`; exact fixed-reference copies and adjudicated abstraction-boundary controls are pinned as negative controls, so these rows should not be read as correct-port overblocking without case review.
 - **LLM review** answers holds/violated itself. A pass is the model's opinion, not a proof, and the same change can get a different answer on another run.
 
 Flaky under mumei + LLM port: `PY04-D11`, `RS01-D06`, `RS01-D12`, `SOL01-D03`, `SOL03-D07`, `SOL03-D08`, `TS01-D03`, `TS02-D11`.
@@ -45,4 +45,4 @@ Flaky under LLM review: `GO01-D07`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY03-D0
 
 ## Beyond the planted defect
 
-[MUTATION.md](MUTATION.md) makes first-order mutants of the fixed ports (relational, logical, arithmetic and constant changes) and verifies them under the pinned contracts. mumei blocks 177 of 290 scored mutants (61%); 113 pass, either because the contract does not constrain that part of the body or because the mutant is equivalent. 0 do not verify either way: 0 unsupported, 0 residual inconclusive, 0 environment failure and 0 budget exhaustion. A pinned contract only gates what it states: the planted-defect rows above are an upper bound for an arbitrary later change.
+[MUTATION.md](MUTATION.md) makes first-order mutants of the fixed ports (relational, logical, arithmetic and constant changes) and verifies them under the pinned contracts. mumei blocks 225 of 290 scored mutants (78%); 65 pass, either because the contract does not constrain that part of the body or because the mutant is equivalent. 0 do not verify either way: 0 unsupported, 0 residual inconclusive, 0 environment failure and 0 budget exhaustion. A pinned contract only gates what it states: the planted-defect rows above are an upper bound for an arbitrary later change.

@@ -1,5 +1,31 @@
 use crate::bank::*;
 
+fn rs01_request_transfer(
+    balance: i64,
+    queued: i64,
+    limit: i64,
+    spent: i64,
+    amount: i64,
+) -> (String, String) {
+    let mut book = Ledger::default();
+    book.open_account("a", balance, limit as u64);
+    book.open_account("b", 0, 0);
+    book.get_mut("a").unwrap().spent_today_cents = spent as u64;
+    if queued > 0 {
+        book.pending.push(PendingTransfer {
+            from: "a".into(),
+            to: "b".into(),
+            amount_cents: queued,
+        });
+    }
+    let result = book.request_transfer("a", "b", amount);
+    let spent_after = book.get_mut("a").unwrap().spent_today_cents;
+    (
+        format!("{{\"ok\":{},\"spent\":{spent_after}}}", result.is_ok()),
+        format!("request_transfer({amount}) -> {result:?}, spent today {spent_after}"),
+    )
+}
+
 // boundary cases
             "RS01-D02" => {
                 let limit = int(v, "limit_cents") as u64;
@@ -7,4 +33,15 @@ use crate::bank::*;
                 let result = remaining_daily_allowance(limit, spent);
                 let model = if result <= i64::MAX as u64 { result.to_string() } else { "null".into() };
                 Some((model, format!("remaining_daily_allowance -> {result}")))
+            },
+            "RS01-D03" | "RS01-D06" => {
+                let (balance, queued, limit, spent, amount) = (
+                    int(v, "balance"),
+                    int(v, "queued"),
+                    int(v, "limit"),
+                    int(v, "spent"),
+                    int(v, "amount"),
+                );
+                let (model, observed) = rs01_request_transfer(balance, queued, limit, spent, amount);
+                Some((model, observed))
             },

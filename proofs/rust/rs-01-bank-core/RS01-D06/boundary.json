@@ -1,0 +1,14 @@
+{
+  "inputs": [
+    {"name": "negative_amount", "values": {"balance": 1000, "queued": 0, "limit": 1000, "spent": 0, "amount": -1}},
+    {"name": "zero_amount", "values": {"balance": 1000, "queued": 0, "limit": 1000, "spent": 0, "amount": 0}},
+    {"name": "one_cent", "values": {"balance": 1000, "queued": 0, "limit": 1000, "spent": 0, "amount": 1}},
+    {"name": "balance_exact", "values": {"balance": 101, "queued": 100, "limit": 1000, "spent": 0, "amount": 1}},
+    {"name": "balance_short", "values": {"balance": 100, "queued": 100, "limit": 1000, "spent": 0, "amount": 1}},
+    {"name": "limit_exact", "values": {"balance": 1000, "queued": 0, "limit": 1000, "spent": 900, "amount": 100}},
+    {"name": "limit_exceeded", "values": {"balance": 1000, "queued": 0, "limit": 1000, "spent": 901, "amount": 100}},
+    {"name": "spent_over_limit", "values": {"balance": 1000, "queued": 0, "limit": 1000, "spent": 1001, "amount": 1}},
+    {"name": "queued_balance", "values": {"balance": 1000, "queued": 200, "limit": 1000, "spent": 0, "amount": 100}},
+    {"name": "large_limit", "values": {"balance": 1000000, "queued": 0, "limit": 9000000000000, "spent": 4000000000000, "amount": 100}}
+  ]
+}

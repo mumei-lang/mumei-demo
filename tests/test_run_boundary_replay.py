@@ -163,16 +163,39 @@ def test_recorded_d08_rows_admit_all_boundaries(committed):
 
 def test_committed_rows_include_current_boundary_cases(committed):
     case_ids = (
-        "RS01-D02", "TS01-D07", "GO01-D07", "GO02-D03", "RS02-D01",
+        "RS01-D02", "RS01-D03", "RS01-D06", "TS01-D07", "GO01-D07", "GO02-D03", "RS02-D01",
         "SOL02-D11", "PY01-D08", "PY02-D05", "TS03-D04", "TS03-D09",
     )
     rows = {case: {row["input"]: row["classification"] for row in committed["rows"] if row["case"] == case}
             for case in case_ids}
     assert {case: len(values) for case, values in rows.items()} == {
-        "RS01-D02": 4, "TS01-D07": 7, "GO01-D07": 6, "GO02-D03": 5, "RS02-D01": 4,
+        "RS01-D02": 4, "RS01-D03": 10, "RS01-D06": 10, "TS01-D07": 7, "GO01-D07": 6,
+        "GO02-D03": 5, "RS02-D01": 4,
         "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3, "TS03-D04": 4, "TS03-D09": 6,
     }
     assert all(kind in br.PASS_KINDS for values in rows.values() for kind in values.values())
+
+
+def test_transfer_boundary_setup_is_forwarded_outside_model_values(cases, monkeypatch, tmp_path):
+    case = next(case for case in cases if case["id"] == "PY03-D01")
+    entry = br.load_boundaries(cases, case["id"])[0]
+    source_closed = next(item for item in entry["inputs"] if item["name"] == "source_closed")
+    seen = {}
+
+    def run_driver(_language, _specimen, _tree, requests, **_kwargs):
+        seen["request"] = requests[0]
+        return {case["id"]: {
+            "case": case["id"],
+            "model_result": {"ok": False, "src": 1000, "dst": 500, "house": 100},
+            "observed": "transfer raised",
+        }}
+
+    monkeypatch.setattr(br.nr, "run_native_driver", run_driver)
+    result = br.run_native_model(case, tmp_path, source_closed, 30)
+
+    assert set(source_closed["values"]) == {"src", "dst", "house", "dst_exists", "distinct_open", "amount"}
+    assert seen["request"]["setup"] == {"src_closed": True}
+    assert result["model_result"] == {"ok": False, "src": 1000, "dst": 500, "house": 100}
 
 
 def test_tier_a_typescript_boundary_inputs(cases):
@@ -205,6 +228,24 @@ def test_tier_b_boundary_inputs(cases):
 
     ts03 = br.load_boundaries(cases, "TS03-D04")[0]["inputs"]
     assert {item["values"]["quantity"] for item in ts03} == {-1, 0, 1, 2}
+
+
+def test_rs01_transfer_boundary_inputs(cases):
+    for case_id in ("RS01-D03", "RS01-D06"):
+        inputs = br.load_boundaries(cases, case_id)[0]["inputs"]
+        by_name = {item["name"]: item["values"] for item in inputs}
+        assert set(by_name) == {
+            "negative_amount", "zero_amount", "one_cent", "balance_exact", "balance_short",
+            "limit_exact", "limit_exceeded", "spent_over_limit", "queued_balance", "large_limit",
+        }
+        assert {by_name[name]["amount"] for name in ("negative_amount", "zero_amount", "one_cent")} == {-1, 0, 1}
+        assert by_name["balance_exact"]["balance"] - by_name["balance_exact"]["queued"] == by_name["balance_exact"]["amount"]
+        assert by_name["balance_short"]["balance"] - by_name["balance_short"]["queued"] == by_name["balance_short"]["amount"] - 1
+        assert by_name["limit_exact"]["spent"] + by_name["limit_exact"]["amount"] == by_name["limit_exact"]["limit"]
+        assert by_name["limit_exceeded"]["spent"] + by_name["limit_exceeded"]["amount"] == by_name["limit_exceeded"]["limit"] + 1
+        assert by_name["spent_over_limit"]["spent"] > by_name["spent_over_limit"]["limit"]
+        assert by_name["queued_balance"]["queued"] > 0
+        assert by_name["large_limit"]["limit"] > 1_000_000_000
 
 
 def test_python_driver_on_fixed_tree_reports_native_string_results(d08):
