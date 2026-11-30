@@ -29,7 +29,7 @@ on:
       - "scripts/compare_machine_tv_runs.py"
   schedule:
     # Weekly Monday 03:00 UTC probe against moving upstream develop branches.
-    - cron: "0 3 * * 1"
+    - cron: "47 5 * * 1"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && format('pr-{0}-a{1}', github.event.pull_request.number, github.run_attempt) || github.run_id }}
