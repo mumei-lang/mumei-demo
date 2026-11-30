@@ -1,0 +1,586 @@
+#!/usr/bin/env python3
+"""Independently verify links in a mumei-demo chain-evidence directory."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts import check_execution_chain  # noqa: E402
+
+CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v1"
+CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v1"
+VERIFY_MANIFEST_SCHEMA = "mumei.bundle-verification/v1"
+VERIFY_RESULT_SCHEMA = "mumei.bundle-verification-result/v1"
+MACHINE_TV_SCHEMA = "mumei.native-evidence-acceptance/v1"
+
+REQUIRED_ARTIFACTS = (
+    "chain.mm",
+    "chain.proof.json",
+    "execution-log.jsonl",
+    "bundle/native-bundle.json",
+    "bundle/proof-cert.json",
+    "bundle/program.ll",
+    "bundle/program.o",
+    "bundle/program",
+    "evidence.json",
+    "manifest.json",
+    "verify-result.json",
+    "machine-tv.json",
+)
+
+LINKS_NOT_ESTABLISHED = [
+    "execution_log_verdict_not_bound_to_certificate",
+    "external_and_bundle_certificate_hashes_differ_join_is_atom_content_hash",
+    "build_id_trusted_from_manifest_channel",
+    "verify_result_descriptor_carries_no_input_digests",
+    "native_bundle_commands_not_in_execution_log",
+    "machine_tv_descriptor_unsigned_in_this_slice",
+    "audit_evidence_and_bench_not_in_this_slice",
+    "no_witnessing_or_clock_authenticity",
+]
+
+_META_KEYS = {"schema_version", "producer", "artifacts", "claims", "links_not_established"}
+_CLAIM_KEYS = {
+    "source_sha256",
+    "certificate_hash",
+    "bundle_certificate_hash",
+    "build_id",
+    "chain_head",
+}
+_REPLAY_FILES = (
+    "chain.mm",
+    "chain.proof.json",
+    "bundle/native-bundle.json",
+    "bundle/proof-cert.json",
+    "bundle/program.ll",
+    "bundle/program.o",
+    "bundle/program",
+    "evidence.json",
+    "manifest.json",
+)
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _valid_digest(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(char in "0123456789abcdef" for char in value)
+    )
+
+
+def _resolve_root(value: Path) -> tuple[Path | None, str | None]:
+    if value.is_symlink() or not value.is_dir():
+        return None, "directory is missing, symlinked, or not a directory"
+    return value.resolve(), None
+
+
+def _regular_file(root: Path | None, relative: object) -> tuple[Path | None, str | None]:
+    if root is None:
+        return None, "evidence directory is unavailable"
+    if not isinstance(relative, str) or not relative or "\\" in relative:
+        return None, "path is not a canonical relative path"
+    pure = PurePosixPath(relative)
+    if (
+        pure.is_absolute()
+        or pure.as_posix() != relative
+        or not pure.parts
+        or any(part in {"", ".", ".."} for part in pure.parts)
+    ):
+        return None, "path is not a canonical relative path"
+
+    path = root
+    for index, part in enumerate(pure.parts):
+        path = path / part
+        try:
+            mode = path.lstat().st_mode
+        except OSError:
+            return None, f"file is missing or unreadable: {relative}"
+        if stat.S_ISLNK(mode):
+            return None, f"path contains a symlink: {relative}"
+        if index < len(pure.parts) - 1 and not stat.S_ISDIR(mode):
+            return None, f"path component is not a directory: {relative}"
+        if index == len(pure.parts) - 1 and not stat.S_ISREG(mode):
+            return None, f"path is not a regular file: {relative}"
+    return path, None
+
+
+def _read_bytes(root: Path | None, relative: str) -> tuple[bytes | None, str | None]:
+    path, error = _regular_file(root, relative)
+    if path is None:
+        return None, error
+    try:
+        return path.read_bytes(), None
+    except OSError:
+        return None, f"file is unreadable: {relative}"
+
+
+def _read_json(root: Path | None, relative: str) -> tuple[dict[str, Any] | None, str | None]:
+    raw, error = _read_bytes(root, relative)
+    if raw is None:
+        return None, error
+    try:
+        value = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None, f"file is not valid JSON: {relative}"
+    if not isinstance(value, dict):
+        return None, f"JSON value is not an object: {relative}"
+    return value, None
+
+
+def _metadata(root: Path | None) -> tuple[dict[str, Any] | None, str | None]:
+    return _read_json(root, "chain-evidence.json")
+
+
+def _check_artifact_digests(root: Path | None) -> tuple[bool, str]:
+    metadata, error = _metadata(root)
+    if metadata is None:
+        return False, error or "chain-evidence.json is unavailable"
+
+    problems: list[str] = []
+    if set(metadata) != _META_KEYS:
+        problems.append("chain-evidence.json has unexpected or missing fields")
+    if metadata.get("schema_version") != CHAIN_EVIDENCE_SCHEMA:
+        problems.append(f"schema_version must be {CHAIN_EVIDENCE_SCHEMA}")
+    producer = metadata.get("producer")
+    if not isinstance(producer, dict) or set(producer) != {"verifier"} or not isinstance(
+        producer.get("verifier"), str
+    ) or not producer["verifier"]:
+        problems.append("producer must contain only a non-empty verifier string")
+    claims = metadata.get("claims")
+    if not isinstance(claims, dict) or set(claims) != _CLAIM_KEYS:
+        problems.append("claims has unexpected or missing fields")
+    elif any(not _valid_digest(claims.get(key)) for key in _CLAIM_KEYS):
+        problems.append("claims contains a value that is not a lowercase SHA-256 digest")
+    if metadata.get("links_not_established") != LINKS_NOT_ESTABLISHED:
+        problems.append("links_not_established does not match the verifier's fixed list")
+
+    artifacts = metadata.get("artifacts")
+    if not isinstance(artifacts, dict):
+        problems.append("artifacts must be an object")
+        return False, "; ".join(problems)
+    if set(artifacts) != set(REQUIRED_ARTIFACTS):
+        problems.append("artifact path set does not match the required closed-world set")
+
+    for relative, expected in artifacts.items():
+        if not isinstance(relative, str):
+            problems.append("artifact path is not a string")
+            continue
+        path, path_error = _regular_file(root, relative)
+        if path is None:
+            problems.append(path_error or f"invalid artifact path: {relative}")
+            continue
+        if not _valid_digest(expected):
+            problems.append(f"artifact digest is not lowercase SHA-256: {relative}")
+            continue
+        try:
+            actual = _sha256(path.read_bytes())
+        except OSError:
+            problems.append(f"artifact is unreadable: {relative}")
+            continue
+        if actual != expected:
+            problems.append(f"artifact digest mismatch: {relative}")
+
+    return not problems, "; ".join(problems) if problems else "all required artifact digests match"
+
+
+def _check_execution_chain(root: Path | None) -> tuple[bool, str]:
+    metadata, meta_error = _metadata(root)
+    if metadata is None:
+        return False, meta_error or "chain-evidence.json is unavailable"
+    chain_path, chain_error = _regular_file(root, "execution-log.jsonl")
+    source_bytes, source_error = _read_bytes(root, "chain.mm")
+    if chain_path is None or source_bytes is None:
+        return False, chain_error or source_error or "execution-chain inputs are unavailable"
+    try:
+        records, load_problems = check_execution_chain.load_chain(chain_path)
+    except OSError:
+        return False, "execution log is unreadable"
+    head, fold_problems = check_execution_chain.verify_chain(records)
+    problems = load_problems + fold_problems
+    claims = metadata.get("claims")
+    claimed_head = claims.get("chain_head") if isinstance(claims, dict) else None
+    if head != claimed_head:
+        problems.append("recomputed chain head does not match claims.chain_head")
+    source_digest = _sha256(source_bytes)
+    if source_digest not in {record.get("input_digest") for record in records}:
+        problems.append("chain.mm digest is not a member of the execution log")
+    return not problems, "; ".join(problems) if problems else "execution chain is consistent and contains chain.mm"
+
+
+def _certificate_pairs(certificate: dict[str, Any], label: str) -> tuple[set[tuple[str, str]], list[str]]:
+    problems: list[str] = []
+    if certificate.get("all_verified") is not True:
+        problems.append(f"{label} all_verified is not true")
+    atoms = certificate.get("atoms")
+    if not isinstance(atoms, list):
+        return set(), problems + [f"{label} atoms is not a list"]
+    pairs: set[tuple[str, str]] = set()
+    for index, atom in enumerate(atoms):
+        if not isinstance(atom, dict):
+            problems.append(f"{label} atom {index} is not an object")
+            continue
+        if atom.get("status") != "verified" or atom.get("z3_check_result") != "unsat":
+            problems.append(f"{label} atom {index} is not verified with an unsat result")
+        name, content_hash = atom.get("name"), atom.get("content_hash")
+        if not isinstance(name, str) or not isinstance(content_hash, str):
+            problems.append(f"{label} atom {index} lacks name/content_hash")
+            continue
+        pairs.add((name, content_hash))
+    return pairs, problems
+
+
+def _check_certificate_source(root: Path | None) -> tuple[bool, str]:
+    external, external_error = _read_json(root, "chain.proof.json")
+    bundled, bundled_error = _read_json(root, "bundle/proof-cert.json")
+    record, record_error = _read_json(root, "bundle/native-bundle.json")
+    metadata, metadata_error = _metadata(root)
+    if any(value is None for value in (external, bundled, record, metadata)):
+        return False, "; ".join(
+            error
+            for value, error in (
+                (external, external_error),
+                (bundled, bundled_error),
+                (record, record_error),
+                (metadata, metadata_error),
+            )
+            if value is None and error
+        )
+
+    external_pairs, problems = _certificate_pairs(external, "external certificate")
+    bundle_pairs, bundle_problems = _certificate_pairs(bundled, "bundle certificate")
+    problems.extend(bundle_problems)
+    source = record.get("source")
+    atoms = source.get("atoms") if isinstance(source, dict) else None
+    if not isinstance(atoms, dict):
+        source_pairs: set[tuple[str, str]] = set()
+        problems.append("bundle record source.atoms is not an object")
+    else:
+        source_pairs = set()
+        for name, atom in atoms.items():
+            if not isinstance(name, str) or not isinstance(atom, dict) or not isinstance(
+                atom.get("atom_content_hash"), str
+            ):
+                problems.append("bundle record contains a malformed source atom")
+                continue
+            source_pairs.add((name, atom["atom_content_hash"]))
+    if external_pairs != bundle_pairs or bundle_pairs != source_pairs:
+        problems.append("certificate and bundle source atom content hashes do not match")
+
+    claims = metadata.get("claims")
+    if not isinstance(claims, dict):
+        problems.append("chain-evidence claims are unavailable")
+    else:
+        if claims.get("certificate_hash") != external.get("certificate_hash"):
+            problems.append("claims.certificate_hash does not match chain.proof.json")
+        if claims.get("bundle_certificate_hash") != bundled.get("certificate_hash"):
+            problems.append("claims.bundle_certificate_hash does not match bundle/proof-cert.json")
+    return not problems, "; ".join(problems) if problems else "both certificates and bundle source share atom content hashes"
+
+
+def _check_bundle_source(root: Path | None) -> tuple[bool, str]:
+    source_bytes, source_error = _read_bytes(root, "chain.mm")
+    record, record_error = _read_json(root, "bundle/native-bundle.json")
+    metadata, metadata_error = _metadata(root)
+    if source_bytes is None or record is None or metadata is None:
+        return False, "; ".join(
+            error
+            for value, error in (
+                (source_bytes, source_error),
+                (record, record_error),
+                (metadata, metadata_error),
+            )
+            if value is None and error
+        )
+    source_record = record.get("source")
+    record_digest = source_record.get("source_sha256") if isinstance(source_record, dict) else None
+    actual = _sha256(source_bytes)
+    claims = metadata.get("claims")
+    claimed = claims.get("source_sha256") if isinstance(claims, dict) else None
+    ok = record_digest == actual and claimed == actual
+    return ok, "source bytes match the bundle record and claimed source digest" if ok else "source digest does not match the bundle record/claim"
+
+
+def _check_bundle_members(root: Path | None) -> tuple[bool, str]:
+    record, error = _read_json(root, "bundle/native-bundle.json")
+    if record is None:
+        return False, error or "bundle record is unavailable"
+    files = record.get("files")
+    if not isinstance(files, dict):
+        return False, "bundle record files is not an object"
+    mapping = {
+        "llvm_ir": "bundle/program.ll",
+        "object": "bundle/program.o",
+        "certificate": "bundle/proof-cert.json",
+        "executable": "bundle/program",
+    }
+    problems: list[str] = []
+    for field, relative in mapping.items():
+        entry = files.get(field)
+        raw, file_error = _read_bytes(root, relative)
+        if not isinstance(entry, dict) or raw is None:
+            problems.append(file_error or f"record.files.{field} is malformed")
+        elif entry.get("sha256") != _sha256(raw):
+            problems.append(f"record.files.{field}.sha256 does not match {relative}")
+    return not problems, "; ".join(problems) if problems else "all bundle member digests match the record"
+
+
+def _check_build_id(root: Path | None) -> tuple[bool, str]:
+    record_bytes, record_error = _read_bytes(root, "bundle/native-bundle.json")
+    metadata, metadata_error = _metadata(root)
+    evidence, evidence_error = _read_json(root, "evidence.json")
+    manifest, manifest_error = _read_json(root, "manifest.json")
+    machine_tv, machine_error = _read_json(root, "machine-tv.json")
+    items = (
+        (record_bytes, record_error),
+        (metadata, metadata_error),
+        (evidence, evidence_error),
+        (manifest, manifest_error),
+        (machine_tv, machine_error),
+    )
+    if any(value is None for value, _ in items):
+        return False, "; ".join(error for value, error in items if value is None and error)
+    build_id = _sha256(record_bytes)
+    claims = metadata.get("claims")
+    claimed = claims.get("build_id") if isinstance(claims, dict) else None
+    values = {
+        "record": build_id,
+        "claims": claimed,
+        "manifest": manifest.get("expected_build_id"),
+        "evidence": evidence.get("build_id"),
+        "machine-tv": machine_tv.get("build_id"),
+    }
+    ok = all(value == build_id for value in values.values())
+    return ok, "all build_id values match the native-bundle.json digest" if ok else f"build_id mismatch across {', '.join(values)}"
+
+
+def _check_evidence_pin(root: Path | None) -> tuple[bool, str]:
+    manifest, manifest_error = _read_json(root, "manifest.json")
+    evidence_bytes, evidence_error = _read_bytes(root, "evidence.json")
+    if manifest is None or evidence_bytes is None:
+        return False, manifest_error or evidence_error or "manifest/evidence is unavailable"
+    problems: list[str] = []
+    if manifest.get("schema_version") != VERIFY_MANIFEST_SCHEMA:
+        problems.append(f"manifest schema_version must be {VERIFY_MANIFEST_SCHEMA}")
+    for field, expected in (("bundle", "bundle"), ("source", "chain.mm"), ("evidence", "evidence.json")):
+        if manifest.get(field) != expected:
+            problems.append(f"manifest.{field} must be {expected}")
+    if manifest.get("evidence_sha256") != _sha256(evidence_bytes):
+        problems.append("manifest evidence_sha256 does not match evidence.json")
+    return not problems, "; ".join(problems) if problems else "manifest paths and evidence digest match"
+
+
+def _check_verify_verdict(root: Path | None) -> tuple[bool, str]:
+    result, error = _read_json(root, "verify-result.json")
+    if result is None:
+        return False, error or "verify result is unavailable"
+    if result.get("schema_version") != VERIFY_RESULT_SCHEMA or result.get("verdict") != "accepted":
+        return False, "verify result schema or verdict is not accepted"
+    layers = result.get("layers")
+    if not isinstance(layers, list):
+        return False, "verify result layers is not a list"
+    statuses: dict[str, str] = {}
+    for layer in layers:
+        if isinstance(layer, dict) and isinstance(layer.get("layer"), str):
+            statuses[layer["layer"]] = layer.get("status")
+    required = {"source", "llvm", "artifact", "evidence"}
+    if not required.issubset(statuses) or any(statuses.get(name) != "passed" for name in required):
+        return False, "source, llvm, artifact, and evidence layers are not all passed"
+    return True, "accepted verify result has all four required layers passed"
+
+
+def _check_machine_tv(root: Path | None) -> tuple[bool, str]:
+    machine_tv, machine_error = _read_json(root, "machine-tv.json")
+    record, record_error = _read_json(root, "bundle/native-bundle.json")
+    object_bytes, object_error = _read_bytes(root, "bundle/program.o")
+    llvm_bytes, llvm_error = _read_bytes(root, "bundle/program.ll")
+    if any(value is None for value in (machine_tv, record, object_bytes, llvm_bytes)):
+        return False, "; ".join(
+            error
+            for value, error in (
+                (machine_tv, machine_error),
+                (record, record_error),
+                (object_bytes, object_error),
+                (llvm_bytes, llvm_error),
+            )
+            if value is None and error
+        )
+    files = record.get("files")
+    if (
+        machine_tv.get("schema_version") != MACHINE_TV_SCHEMA
+        or machine_tv.get("accepted") is not True
+        or not isinstance(files, dict)
+        or not isinstance(files.get("object"), dict)
+        or not isinstance(files.get("llvm_ir"), dict)
+    ):
+        return False, "machine-TV schema/acceptance or bundle member entries are invalid"
+    ok = (
+        machine_tv.get("object_sha256") == files["object"].get("sha256")
+        and machine_tv.get("llvm_sha256") == files["llvm_ir"].get("sha256")
+        and machine_tv.get("object_sha256") == _sha256(object_bytes)
+        and machine_tv.get("llvm_sha256") == _sha256(llvm_bytes)
+    )
+    return ok, "accepted machine-TV descriptor matches the bundle object and LLVM digests" if ok else "machine-TV member digests do not match the bundle record"
+
+
+def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
+    names = ("strict_external_certificate", "strict_bundle_certificate", "native_bundle_verify")
+    binary = mumei_bin.resolve()
+    if root is None:
+        return [{"name": name, "ok": False, "detail": "evidence directory is unavailable"} for name in names]
+    if not binary.is_file():
+        return [{"name": name, "ok": False, "detail": "mumei binary is not a regular file"} for name in names]
+
+    metadata, _ = _metadata(root)
+    manifest, _ = _read_json(root, "manifest.json")
+    with tempfile.TemporaryDirectory(prefix="chain-evidence-replay-") as temp:
+        replay_root = Path(temp)
+        problems: list[str] = []
+        for relative in _REPLAY_FILES:
+            source, error = _regular_file(root, relative)
+            if source is None:
+                problems.append(error or f"replay input is unavailable: {relative}")
+                continue
+            destination = replay_root / relative
+            try:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
+                destination.chmod(stat.S_IMODE(source.stat().st_mode))
+            except OSError:
+                problems.append(f"could not stage replay input: {relative}")
+        if problems:
+            detail = "; ".join(problems)
+            return [{"name": name, "ok": False, "detail": detail} for name in names]
+
+        def run(name: str, argv: list[str], accepted_verdict: bool = False) -> dict[str, Any]:
+            try:
+                result = subprocess.run(
+                    [str(binary), *argv],
+                    cwd=replay_root,
+                    capture_output=True,
+                    text=True,
+                    timeout=600,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                return {"name": name, "ok": False, "detail": f"could not complete replay: {type(exc).__name__}"}
+            if accepted_verdict:
+                try:
+                    verdict = json.loads(result.stdout)
+                except json.JSONDecodeError:
+                    detail = f"exited with status {result.returncode}; replay output is not valid JSON"
+                    return {"name": name, "ok": False, "detail": detail}
+                if not isinstance(verdict, dict):
+                    return {
+                        "name": name,
+                        "ok": False,
+                        "detail": f"exited with status {result.returncode}; replay output is not an object",
+                    }
+                if result.returncode != 0 or verdict.get("verdict") != "accepted":
+                    failed_layers = [
+                        item.get("layer")
+                        for item in verdict.get("layers", [])
+                        if isinstance(item, dict) and item.get("status") == "failed"
+                    ]
+                    detail = f"exited with status {result.returncode}; verdict {verdict.get('verdict')!r}"
+                    if failed_layers:
+                        detail += f"; failed layers: {', '.join(str(layer) for layer in failed_layers)}"
+                    return {"name": name, "ok": False, "detail": detail}
+                return {"name": name, "ok": True, "detail": "native-bundle verify replay accepted"}
+            if result.returncode != 0:
+                return {"name": name, "ok": False, "detail": f"exited with status {result.returncode}"}
+            return {"name": name, "ok": True, "detail": "command exited with status 0"}
+
+        first = run("strict_external_certificate", ["verify-cert", "--strict", "chain.proof.json", "chain.mm"])
+        second = run(
+            "strict_bundle_certificate",
+            ["verify-cert", "--strict", "bundle/proof-cert.json", "chain.mm"],
+        )
+        if (
+            not isinstance(metadata, dict)
+            or not isinstance(manifest, dict)
+            or manifest.get("bundle") != "bundle"
+            or manifest.get("source") != "chain.mm"
+            or manifest.get("evidence") != "evidence.json"
+        ):
+            third = {
+                "name": "native_bundle_verify",
+                "ok": False,
+                "detail": "manifest paths are not the fixed replay inputs",
+            }
+        else:
+            third = run("native_bundle_verify", ["native-bundle", "verify", "--json", "manifest.json"], True)
+        return [first, second, third]
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, help="chain-evidence directory to verify")
+    parser.add_argument("--mumei-bin", type=Path, help="optionally replay verification with this mumei binary")
+    parser.add_argument("--json", action="store_true", help="emit machine-readable verification results")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    root, root_error = _resolve_root(args.directory)
+    checks = (
+        ("artifact_digests", _check_artifact_digests),
+        ("execution_chain", _check_execution_chain),
+        ("certificate_source", _check_certificate_source),
+        ("bundle_source", _check_bundle_source),
+        ("bundle_members", _check_bundle_members),
+        ("build_id", _check_build_id),
+        ("evidence_pin", _check_evidence_pin),
+        ("verify_verdict", _check_verify_verdict),
+        ("machine_tv", _check_machine_tv),
+    )
+    links: list[dict[str, Any]] = []
+    for name, check in checks:
+        if root is None:
+            ok, detail = False, root_error or "evidence directory is unavailable"
+        else:
+            try:
+                ok, detail = check(root)
+            except (OSError, TypeError, ValueError, KeyError) as exc:
+                ok, detail = False, f"malformed input: {type(exc).__name__}"
+        links.append({"name": name, "ok": ok, "detail": detail})
+
+    replay = _replay(root, args.mumei_bin) if args.mumei_bin else []
+    ok = all(link["ok"] for link in links) and all(item["ok"] for item in replay)
+    report = {
+        "schema_version": CHECK_SCHEMA,
+        "ok": ok,
+        "links": links,
+        "replay": replay,
+        "links_not_established": LINKS_NOT_ESTABLISHED,
+    }
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        for item in links:
+            print(f"{'PASS' if item['ok'] else 'FAIL'} {item['name']}: {item['detail']}")
+        for item in replay:
+            print(f"{'PASS' if item['ok'] else 'FAIL'} replay {item['name']}: {item['detail']}")
+        print(f"overall: {'PASS' if ok else 'FAIL'}")
+        print("links not established:")
+        for link in LINKS_NOT_ESTABLISHED:
+            print(f"- {link}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
