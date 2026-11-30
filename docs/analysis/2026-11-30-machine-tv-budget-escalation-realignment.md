@@ -1,5 +1,8 @@
 # machine-TV solver budget escalation realignment (mumei#1570/#1571/#1573)
 
+> **Correction (same-day, upstream root-cause by 8889)**: the analysis below misread the direction of the error. The OLD binary's `machine_outside_profile` was itself a mislabel — fast-tier budget exhaustion left guard feasibility `unknown`, which collapsed to `OutsideProfile("conditional_call")` without the guard ever being shown input-dependent. The NEW binary's `inconclusive` is the *correct* classification: escalation determines all guards (the call is not conditional), and the remaining inconclusive is genuine equivalence hardness. There is no structural problem of escalation interfering with profile-boundary determination, and no information-precision regression — the transition is a mislabel corrected, plus a real per-case cost increase. Sections below are retained for the measurement record; read them with this correction.
+
+
 Measurement of consumer-surface impact for three upstream merges, measured together with the final develop binary (`7e9b954`, POLICY 55). Separation attribution uses per-case observation plus a pre-merge backup binary comparison. All measurement sequential; no concurrent load.
 
 ## machine-TV stability harness (71 pins)
