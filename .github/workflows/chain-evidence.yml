@@ -112,6 +112,7 @@ jobs:
           links = {item["name"]: item for item in report["links"]}
           replay = {item["name"]: item for item in report["replay"]}
           assert links["bundle_members"]["ok"] is False
+          assert links["verify_inputs"]["ok"] is False
           verify_replay = replay["native_bundle_verify"]
           assert verify_replay["ok"] is False
           assert "exited with status" in verify_replay["detail"] or "not accepted" in verify_replay["detail"]

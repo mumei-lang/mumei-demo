@@ -11,7 +11,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.check_execution_chain import GENESIS, SCHEMA, entry_digest  # noqa: E402
-from scripts.verify_chain_evidence import LINKS_NOT_ESTABLISHED, REQUIRED_ARTIFACTS, main  # noqa: E402
+from scripts.verify_chain_evidence import (  # noqa: E402
+    LINKS_NOT_ESTABLISHED,
+    REQUIRED_ARTIFACTS,
+    canonical_verify_manifest,
+    main,
+)
 
 
 SOURCE = b"atom main() -> i64\n    requires: true;\n    ensures: result == 1;\n    body: { 1 };\n"
@@ -70,20 +75,29 @@ def create_evidence_dir(root: Path) -> Path:
     build_id = sha(record_bytes)
     evidence = {"schema_version": "mumei.native-module-consumer-evidence/v1", "build_id": build_id}
     evidence_bytes = write_json(root / "evidence.json", evidence)
-    manifest = {
-        "schema_version": "mumei.bundle-verification/v1",
-        "bundle": "bundle",
-        "source": "chain.mm",
-        "expected_build_id": build_id,
-        "evidence": "evidence.json",
-        "evidence_sha256": sha(evidence_bytes),
+    evidence_digest = sha(evidence_bytes)
+    components = {
+        name: sha((root / relative).read_bytes())
+        for name, relative in (
+            ("program.ll", "bundle/program.ll"),
+            ("program.o", "bundle/program.o"),
+            ("proof-cert.json", "bundle/proof-cert.json"),
+            ("program", "bundle/program"),
+        )
     }
-    write_json(root / "manifest.json", manifest)
+    verify_inputs = {
+        "manifest_sha256": sha(canonical_verify_manifest(build_id, evidence_digest)),
+        "record_sha256": build_id,
+        "components": components,
+        "source_sha256": sha(SOURCE),
+        "evidence_sha256": evidence_digest,
+    }
     write_json(
         root / "verify-result.json",
         {
             "schema_version": "mumei.bundle-verification-result/v1",
             "verdict": "accepted",
+            "inputs": verify_inputs,
             "layers": [
                 {"layer": name, "status": "passed"}
                 for name in ("source", "llvm", "artifact", "evidence")
@@ -115,7 +129,7 @@ def create_evidence_dir(root: Path) -> Path:
     write_json(
         root / "chain-evidence.json",
         {
-            "schema_version": "mumei-demo.chain-evidence/v1",
+            "schema_version": "mumei-demo.chain-evidence/v2",
             "producer": {"verifier": "mumei 0.7.2 test-fixture"},
             "artifacts": {
                 relative: sha((root / relative).read_bytes())
@@ -203,11 +217,17 @@ def test_artifact_path_closed_world_controls(tmp_path, capsys, case):
     statuses = link_status(report)
     assert statuses["artifact_digests"] is False
     if case == "missing":
-        assert_failed_links(report, {"artifact_digests", "bundle_members", "machine_tv"})
+        assert_failed_links(
+            report,
+            {"artifact_digests", "bundle_members", "machine_tv", "verify_inputs"},
+        )
         assert statuses["bundle_members"] is False
         assert statuses["machine_tv"] is False
     elif case == "symlink":
-        assert_failed_links(report, {"artifact_digests", "bundle_members", "machine_tv"})
+        assert_failed_links(
+            report,
+            {"artifact_digests", "bundle_members", "machine_tv", "verify_inputs"},
+        )
     else:
         assert_failed_links(report, {"artifact_digests"})
 
@@ -222,7 +242,7 @@ def test_changed_source_with_updated_artifact_digest_fails_source_links(tmp_path
     statuses = link_status(report)
     assert exit_code == 1
     assert statuses["artifact_digests"] is True
-    assert_failed_links(report, {"execution_chain", "bundle_source"})
+    assert_failed_links(report, {"execution_chain", "bundle_source", "verify_inputs"})
 
 
 def test_changed_object_with_updated_artifact_digest_fails_member_links(tmp_path, capsys):
@@ -236,7 +256,7 @@ def test_changed_object_with_updated_artifact_digest_fails_member_links(tmp_path
     statuses = link_status(report)
     assert exit_code == 1
     assert statuses["artifact_digests"] is True
-    assert_failed_links(report, {"bundle_members", "machine_tv"})
+    assert_failed_links(report, {"bundle_members", "machine_tv", "verify_inputs"})
 
 
 def test_external_certificate_content_hash_tamper_is_detected(tmp_path, capsys):
@@ -268,7 +288,105 @@ def test_evidence_build_id_tamper_fails_build_and_pin_links(tmp_path, capsys):
     statuses = link_status(report)
     assert exit_code == 1
     assert statuses["artifact_digests"] is True
-    assert_failed_links(report, {"build_id", "evidence_pin"})
+    assert_failed_links(report, {"build_id", "verify_inputs"})
+
+
+def test_missing_verify_inputs_is_pre_1600_and_fails_build_link(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    result_path = root / "verify-result.json"
+    result = json.loads(result_path.read_text())
+    result.pop("inputs")
+    write_json(result_path, result)
+    rewrite_artifact_digests(root, "verify-result.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"build_id", "verify_inputs"})
+    verify_inputs = next(link for link in report["links"] if link["name"] == "verify_inputs")
+    assert "pre-#1600" in verify_inputs["detail"]
+
+
+def test_foreign_verify_component_digest_fails_verify_inputs(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    result_path = root / "verify-result.json"
+    result = json.loads(result_path.read_text())
+    result["inputs"]["components"]["program.o"] = sha(b"foreign object")
+    write_json(result_path, result)
+    rewrite_artifact_digests(root, "verify-result.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"verify_inputs"})
+
+
+def test_foreign_verify_record_digest_fails_build_and_verify_inputs(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    result_path = root / "verify-result.json"
+    result = json.loads(result_path.read_text())
+    result["inputs"]["record_sha256"] = sha(b"foreign record")
+    write_json(result_path, result)
+    rewrite_artifact_digests(root, "verify-result.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"build_id", "verify_inputs"})
+
+
+def test_foreign_verify_evidence_digest_fails_verify_inputs(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    result_path = root / "verify-result.json"
+    result = json.loads(result_path.read_text())
+    result["inputs"]["evidence_sha256"] = sha(b"foreign evidence")
+    write_json(result_path, result)
+    rewrite_artifact_digests(root, "verify-result.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"verify_inputs"})
+
+
+def test_foreign_canonical_manifest_digest_fails_verify_inputs(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    result_path = root / "verify-result.json"
+    result = json.loads(result_path.read_text())
+    result["inputs"]["manifest_sha256"] = sha(
+        canonical_verify_manifest(sha(b"foreign build"), result["inputs"]["evidence_sha256"])
+    )
+    write_json(result_path, result)
+    rewrite_artifact_digests(root, "verify-result.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"verify_inputs"})
+
+
+def test_extra_verify_input_key_fails_closed_world_check(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    result_path = root / "verify-result.json"
+    result = json.loads(result_path.read_text())
+    result["inputs"]["signature"] = {"envelope_sha256": sha(b"envelope")}
+    write_json(result_path, result)
+    rewrite_artifact_digests(root, "verify-result.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"verify_inputs"})
+
+
+def test_leftover_verify_manifest_is_an_extra_artifact_file(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    (root / "manifest.json").write_bytes(b"leftover producer manifest")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"artifact_digests"})
 
 
 def test_machine_tv_build_id_tamper_fails_build_link(tmp_path, capsys):

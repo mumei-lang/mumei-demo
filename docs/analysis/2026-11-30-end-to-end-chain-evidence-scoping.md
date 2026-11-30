@@ -64,7 +64,7 @@ One fixture-safe pipeline, run in CI from a single `.mm` source, that ends in on
 
 ### Lane 4 — chain manifest and consumer verifier (mumei-demo)
 
-- New artifact `mumei-demo.chain-evidence/v1` listing each link as an equality the consumer recomputes:
+- New artifact `mumei-demo.chain-evidence/v2` listing each link as an equality the consumer recomputes:
   - `source_sha256` (A.input_digest = B atoms' source = C.source.source_sha256; and the H reference contract once Lane 3 supplies the Lane 1 source in place of the fixed `reference/safe_divide.mm`)
   - `certificate_hash` (B) and `files["proof-cert.json"].sha256` (C)
   - `build_id` (C = D = E = F)
