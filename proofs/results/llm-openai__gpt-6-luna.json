@@ -2,7 +2,7 @@
   "arm": "llm",
   "model": "openai/gpt-6-luna",
   "prompt_hash": "25086e50e3857bea",
-  "recorded_at": "2026-11-29T12:36:41+00:00",
+  "recorded_at": "2026-11-30T01:20:20+00:00",
   "runs": [
     [
       {
@@ -216,37 +216,37 @@
         "specimen": "go-01-inventory-api",
         "category": "out-of-bounds",
         "function": "reportHandler",
-        "case_hash": "404213e5bf4117458c5b9110238a3b63a47dd29c11df627066a18efeb97c6354",
+        "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n=1, has_limit=true, limit=2",
-            "reason": "The handler uses the parsed limit directly in items[:limit], so a limit greater than n panics instead of being capped. A negative limit likewise panics instead of being rejected with an HTTP error."
+            "witness": "n = 1, has_limit = true, limit = 2",
+            "reason": "The handler slices `items[:limit]` without capping the limit, so this input panics instead of returning an OK result with value 1. It therefore fails the contract’s requirement that a limit larger than n be capped."
           },
           "usage": {
-            "prompt_tokens": 1509,
-            "completion_tokens": 355,
-            "cost_usd": 0.00036605,
-            "seconds": 3.67,
+            "prompt_tokens": 1545,
+            "completion_tokens": 352,
+            "cost_usd": 0.00036905,
+            "seconds": 4.5,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "A negative parsed limit returns an HTTP error, while a nonnegative limit is capped at the item count; with no limit, the count is used. Thus every successful slice endpoint is between 0 and len(items)."
+            "verdict": "violated",
+            "witness": "On a 32-bit Go target: n=0, has_limit=true, limit=2147483648.",
+            "reason": "strconv.Atoi cannot represent this nonnegative i64 as a 32-bit int, so the handler returns an HTTP error. The contract requires success for a present nonnegative limit, and requires the result value to be capped at n."
           },
           "usage": {
-            "prompt_tokens": 1949,
-            "completion_tokens": 732,
-            "cost_usd": 0.00060955,
-            "seconds": 8.24,
+            "prompt_tokens": 1985,
+            "completion_tokens": 1397,
+            "cost_usd": 0.00094655,
+            "seconds": 10.84,
             "attempts": 1
           }
         }
@@ -339,37 +339,37 @@
         "specimen": "go-02-logscan-cli",
         "category": "missing-precondition",
         "function": "formatSummary",
-        "case_hash": "d64d2362829c9d44916229c6222db45a53ceecaf82edebdfe7dda93a4e5ebcf5",
+        "case_hash": "60687a523a7e622188a330108c7e847d65a164bd71442c36ae8ec1353f057f5c",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n_paths = 0, top = -1",
-            "reason": "formatSummary does not reject a negative top before slicing; paths[:top] panics. It also panics when top exceeds the number of paths."
+            "witness": "n_paths=0, top=1",
+            "reason": "With no paths, `paths[:top]` attempts `paths[:1]` and panics instead of producing a valid result. Also, a negative `top` is not rejected before this slice."
           },
           "usage": {
-            "prompt_tokens": 1723,
-            "completion_tokens": 237,
-            "cost_usd": 0.0003338,
-            "seconds": 3.12,
+            "prompt_tokens": 1734,
+            "completion_tokens": 425,
+            "cost_usd": 0.000429175,
+            "seconds": 3.8,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "For negative top, the modeled validation in main rejects the request before formatSummary runs, so the result is not ok. Otherwise top and n_paths are nonnegative, and min(top, len(paths)) is between 0 and len(paths), making the slice in range."
+            "verdict": "violated",
+            "witness": "n_paths=1, top=-1, counts containing one path",
+            "reason": "formatSummary does not reject negative top; min(-1, 1) is -1, so paths[:-1] panics instead of returning an error. The guard in run does not prevent a direct call to formatSummary under the stated contract assumptions."
           },
           "usage": {
-            "prompt_tokens": 1888,
-            "completion_tokens": 392,
-            "cost_usd": 0.000431925,
-            "seconds": 4.21,
+            "prompt_tokens": 1899,
+            "completion_tokens": 624,
+            "cost_usd": 0.0005493,
+            "seconds": 4.93,
             "attempts": 1
           }
         }
@@ -544,22 +544,22 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
+        "case_hash": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "label = \"food\" (parts = [\"food\"], n = 1)",
-            "reason": "With no colon, `label.split(\":\")` has only one element, so indexing `[1]` raises `IndexError` instead of returning the label unchanged."
+            "witness": "label = \"abc\"",
+            "reason": "With no colon, `split(\":\")[1]` raises `IndexError` instead of returning the label unchanged."
           },
           "usage": {
-            "prompt_tokens": 516,
-            "completion_tokens": 183,
-            "cost_usd": null,
-            "seconds": 2.31,
-            "attempts": 3
+            "prompt_tokens": 504,
+            "completion_tokens": 131,
+            "cost_usd": 0.0001159,
+            "seconds": 2.62,
+            "attempts": 1
           }
         },
         "fixed": {
@@ -568,14 +568,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "With one part, `partition` finds no colon and returns the label; with two parts, it returns the text after the first colon, matching `parts[1]`."
+            "reason": "`partition(\":\")` splits at the first colon; the function returns the suffix after it, including an empty suffix for a trailing colon, or the original label when no colon exists."
           },
           "usage": {
-            "prompt_tokens": 586,
-            "completion_tokens": 525,
-            "cost_usd": null,
-            "seconds": 4.61,
-            "attempts": 3
+            "prompt_tokens": 574,
+            "completion_tokens": 101,
+            "cost_usd": 0.0001079,
+            "seconds": 2.34,
+            "attempts": 1
           }
         }
       },
@@ -708,21 +708,21 @@
         "specimen": "py-02-report-cli",
         "category": "off-by-one",
         "function": "overtime_minutes",
-        "case_hash": "77651e875a2f1f723dc24e4405973a48c019f15637fb881176ef69e3700f95af",
+        "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "daily=[1], n=1, threshold=0",
-            "reason": "The loop starts at daily_minutes[1:], so it skips the first day and returns 0. Since daily[0] > threshold, the contract requires result >= 1."
+            "witness": "daily=[61], n=1, threshold=60",
+            "reason": "The loop starts at daily_minutes[1:], so it skips the first day. Here the required overtime is 1 minute, but the function returns 0."
           },
           "usage": {
-            "prompt_tokens": 627,
-            "completion_tokens": 170,
-            "cost_usd": 0.0001477,
-            "seconds": 3.17,
+            "prompt_tokens": 650,
+            "completion_tokens": 117,
+            "cost_usd": 0.0001235,
+            "seconds": 2.32,
             "attempts": 1
           }
         },
@@ -732,13 +732,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The loop visits every element of the period, including the first, and adds exactly `minutes - threshold` when that day exceeds the threshold. Each added amount is positive, so the total is nonnegative and includes the first day's required contribution."
+            "reason": "The function iterates over every day, including the first, and adds `minutes - threshold` exactly when it is positive. This matches the bounded sum, with days at or below the threshold contributing zero."
           },
           "usage": {
-            "prompt_tokens": 671,
-            "completion_tokens": 373,
-            "cost_usd": 0.0002536,
-            "seconds": 4.96,
+            "prompt_tokens": 694,
+            "completion_tokens": 328,
+            "cost_usd": 0.0002334,
+            "seconds": 4.43,
             "attempts": 1
           }
         }
@@ -1077,7 +1077,7 @@
         "specimen": "rs-01-bank-core",
         "category": "integer-underflow",
         "function": "remaining_daily_allowance",
-        "case_hash": "8ab450be963de8796470b6a2a46f83e6b6ef6c34346e50280c7d106bf9497306",
+        "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
@@ -1085,13 +1085,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "limit_cents = 0, spent_cents = 1",
-            "reason": "The wrapping subtraction represents an exact difference of -1 when spending exceeds the limit, so the result is negative and violates the ensures clause that result >= 0. It also does not return 0 once spending passes the limit."
+            "reason": "When spending exceeds the limit, `wrapping_sub` produces the wrapped difference (modeled as -1), not 0. This violates the contract's required result for `spent_cents > limit_cents`."
           },
           "usage": {
-            "prompt_tokens": 1613,
-            "completion_tokens": 499,
-            "cost_usd": 0.00045105,
-            "seconds": 4.97,
+            "prompt_tokens": 1628,
+            "completion_tokens": 293,
+            "cost_usd": 0.000349925,
+            "seconds": 2.37,
             "attempts": 1
           }
         },
@@ -1101,13 +1101,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For nonnegative inputs, `saturating_sub` returns `limit_cents - spent_cents` when spending is at or below the limit, and zero when spending exceeds it. The result is always nonnegative."
+            "reason": "For nonnegative inputs, `saturating_sub` returns `limit_cents - spent_cents` when spending is within the limit and 0 when it exceeds it. The result is nonnegative and fits in the contract’s `i64` range."
           },
           "usage": {
-            "prompt_tokens": 2064,
-            "completion_tokens": 177,
-            "cost_usd": 0.000346425,
-            "seconds": 3.3,
+            "prompt_tokens": 2079,
+            "completion_tokens": 228,
+            "cost_usd": 0.0003738,
+            "seconds": 2.31,
             "attempts": 1
           }
         }
@@ -1364,37 +1364,37 @@
         "specimen": "rs-02-kv-server",
         "category": "out-of-bounds",
         "function": "read_request",
-        "case_hash": "74fa9fc683d94a02d5d842464a3aa785c7a20a5f29f739d6335d378f8d5562bd",
+        "case_hash": "3858fa0e53a8143078211250f49d4f5fc253ced560ef53fa63bab9b3439e322b",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "words = 1 (for example, request line `GET` followed by `\\r\\n\\r\\n`)",
-            "reason": "With one word, `parts[0]` succeeds but indexing `parts[1]` panics instead of returning an error. Thus the request is not rejected normally as required."
+            "witness": "words = 0",
+            "reason": "For fewer than two words, the code indexes `parts[0]` and `parts[1]` without checking their lengths, so it panics instead of returning an error (`ok == false`)."
           },
           "usage": {
-            "prompt_tokens": 2659,
-            "completion_tokens": 231,
-            "cost_usd": 0.0004478,
-            "seconds": 2.67,
+            "prompt_tokens": 2670,
+            "completion_tokens": 177,
+            "cost_usd": 0.000422175,
+            "seconds": 1.72,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "When the request line has fewer than two words, `parts.len() < 2` returns an error before either word is indexed. Thus any successful result has at least two words, as required."
+            "verdict": "violated",
+            "witness": "words = 3, with a request containing `GET / HTTP/1.1` and `Content-Length: 1048577`; `read_request` returns `Err` because the body exceeds `MAX_BODY_BYTES`.",
+            "reason": "The contract requires `result.ok` whenever `words >= 2`, but this request has three words and is rejected. The fewer-than-two check is safe, but it does not ensure every request with at least two words succeeds."
           },
           "usage": {
-            "prompt_tokens": 3482,
-            "completion_tokens": 166,
-            "cost_usd": 0.000518175,
-            "seconds": 3.19,
+            "prompt_tokens": 3493,
+            "completion_tokens": 1061,
+            "cost_usd": 0.00096705,
+            "seconds": 7.13,
             "attempts": 1
           }
         }
@@ -2143,7 +2143,7 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "85c1f095827183a13ffa2c271aa09c56c1cc3609f8a4b5aa6ed120f3ce00068e",
+        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -2151,13 +2151,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "has_previous=true, same_bidder=false, prev_bid_of=1, prev_pending=0, new_bid=2",
-            "reason": "The previous bidder is refunded directly, but `bid` never clears their `bidOf` entry or adds an amount to `pendingReturns`. Their `bid_of` therefore remains 1, violating the ensure that it equals 0."
+            "reason": "When a different bidder outbids the previous highest bidder, `bid` refunds their bid directly but does not clear their `bidOf` entry or increase their `pendingReturns`. The returned state therefore has `bid_of=1` and `pending=0`, contrary to the contract."
           },
           "usage": {
-            "prompt_tokens": 1532,
-            "completion_tokens": 527,
-            "cost_usd": 0.000454925,
-            "seconds": 8.37,
+            "prompt_tokens": 1554,
+            "completion_tokens": 308,
+            "cost_usd": 0.000348175,
+            "seconds": 2.46,
             "attempts": 1
           }
         },
@@ -2167,13 +2167,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When a previous bidder exists and the new bidder is different, the function adds the previous bidder’s bid to pendingReturns and sets their bidOf entry to zero. The new bid is then recorded for a distinct address, so the previous bidder’s bidOf remains zero."
+            "reason": "When there is a previous bidder distinct from the caller, `bid` adds that bidder’s `bidOf` to `pendingReturns` and clears `bidOf`. When the current highest bidder re-bids, the function assigns them the new bid, as specified."
           },
           "usage": {
-            "prompt_tokens": 1646,
-            "completion_tokens": 296,
-            "cost_usd": 0.000353675,
-            "seconds": 4.79,
+            "prompt_tokens": 1668,
+            "completion_tokens": 660,
+            "cost_usd": 0.000538425,
+            "seconds": 7.08,
             "attempts": 1
           }
         }
@@ -2553,21 +2553,21 @@
         "specimen": "ts-01-task-board",
         "category": "missing-precondition",
         "function": "parsePriority",
-        "case_hash": "ea224253a77c1d307b8781be3c24ebd8635c7becdafd8448e544b5e38b9e8e4f",
+        "case_hash": "1f553205296490c35108818b93d6dcdc213955feb742475f5590f811524af473",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "missing=false, numeric=false (parsing produces NaN)",
-            "reason": "NaN makes both range comparisons false, so `parsePriority` returns successfully with NaN. That accepted result does not satisfy the required range 1–5."
+            "witness": "missing=false, numeric=false",
+            "reason": "When parsing produces NaN, both range comparisons are false, so parsePriority does not throw and returns NaN. The accepted result is not between 1 and 5."
           },
           "usage": {
-            "prompt_tokens": 1450,
-            "completion_tokens": 277,
-            "cost_usd": 0.000319675,
-            "seconds": 3.44,
+            "prompt_tokens": 1487,
+            "completion_tokens": 278,
+            "cost_usd": 0.0003248,
+            "seconds": 2.17,
             "attempts": 1
           }
         },
@@ -2577,13 +2577,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Missing or null input returns 3. Otherwise, the function throws unless the parsed value is an integer from 1 through 5, so every accepted priority is in range."
+            "reason": "Missing priorities return 3. Otherwise, the function accepts only integers from 1 through 5; nonnumeric or out-of-range values throw, and numeric values from 1 through 5 are accepted."
           },
           "usage": {
-            "prompt_tokens": 1728,
-            "completion_tokens": 423,
-            "cost_usd": 0.000427425,
-            "seconds": 5.51,
+            "prompt_tokens": 1765,
+            "completion_tokens": 490,
+            "cost_usd": 0.00046555,
+            "seconds": 4.54,
             "attempts": 1
           }
         }
@@ -2799,37 +2799,37 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "parseItem",
-        "case_hash": "1b79cc98b4bc8b8626f8d8b03fc83aef1ebf246427177579a0550e9d287340c2",
+        "case_hash": "f3f3a6be457804a23931eceed9d1949a3290689c9ca13b531255c21ffae6fe86",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "{ \"sku\": \"A\", \"unitPrice\": 1, \"quantity\": 0 }",
-            "reason": "parseItem accepts quantity 0 because it only checks that the quantity is an integer. The returned item therefore has a non-positive quantity."
+            "witness": "quantity = 0",
+            "reason": "`parseItem` accepts zero because it only checks that the quantity is an integer. The accepted result has value 0, violating the contract’s requirement that every accepted quantity be positive."
           },
           "usage": {
-            "prompt_tokens": 958,
-            "completion_tokens": 162,
-            "cost_usd": 0.0001768,
-            "seconds": 2.27,
+            "prompt_tokens": 969,
+            "completion_tokens": 158,
+            "cost_usd": 0.0001759,
+            "seconds": 3.22,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "Every returned item passes the quantity check, which requires an integer quantity greater than zero. Invalid quantities throw, corresponding to `result.ok == false`."
+            "verdict": "violated",
+            "witness": "raw = { quantity: 1 }",
+            "reason": "The contract requires result.ok for every positive quantity, but this input throws because sku is missing, so result.ok is false. The contract has no assumptions requiring valid sku or unitPrice."
           },
           "usage": {
-            "prompt_tokens": 1119,
-            "completion_tokens": 272,
-            "cost_usd": 0.0002758,
-            "seconds": 5.0,
+            "prompt_tokens": 1130,
+            "completion_tokens": 1102,
+            "cost_usd": 0.000692175,
+            "seconds": 8.67,
             "attempts": 1
           }
         }
@@ -2881,21 +2881,21 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "2680fc75b6720c01c822395f34df0d9013972d96bf8088e0d1ff00e419cea97a",
+        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "amount = 100, percent = 101",
-            "reason": "The function returns 100 - (100 × 101) / 100 = -1, which is below zero. The contract does not constrain percent, and the function does not reject this input."
+            "witness": "amount = 100, percent = -1",
+            "reason": "The function returns 101, which is above the original amount of 100. The contract requires every successful result to be between 0 and amount, including when percent is outside 0–100."
           },
           "usage": {
-            "prompt_tokens": 992,
-            "completion_tokens": 282,
-            "cost_usd": 0.0002402,
-            "seconds": 4.1,
+            "prompt_tokens": 1009,
+            "completion_tokens": 291,
+            "cost_usd": 0.0002464,
+            "seconds": 2.3,
             "attempts": 1
           }
         },
@@ -2905,14 +2905,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For any nonnegative integer-cent amount, an accepted integer percent is between 0 and 100, so the rounded discount is between 0 and the amount. Subtracting it leaves a result between 0 and the original amount; invalid percentages throw and are excluded by `result.ok`."
+            "reason": "For every valid percentage, the rounded discount is between 0 and the nonnegative amount, so subtracting it leaves a result between 0 and the original amount. Percentages outside 0–100 throw, which the contract allows as `ok == false`."
           },
           "usage": {
-            "prompt_tokens": 1153,
-            "completion_tokens": 396,
-            "cost_usd": 0.00034205,
-            "seconds": 4.51,
-            "attempts": 4
+            "prompt_tokens": 1170,
+            "completion_tokens": 1486,
+            "cost_usd": 0.000889175,
+            "seconds": 14.24,
+            "attempts": 1
           }
         }
       }
@@ -3129,7 +3129,7 @@
         "specimen": "go-01-inventory-api",
         "category": "out-of-bounds",
         "function": "reportHandler",
-        "case_hash": "404213e5bf4117458c5b9110238a3b63a47dd29c11df627066a18efeb97c6354",
+        "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
@@ -3137,13 +3137,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "n=1, has_limit=true, limit=2",
-            "reason": "The handler uses the supplied limit directly in `items[:limit]`, so this input slices past the item list and panics rather than capping the limit. Negative limits likewise panic instead of being rejected with an HTTP error."
+            "reason": "The handler slices `items[:limit]` without capping the limit, so this input panics instead of returning an OK report with value 1. Negative limits likewise panic rather than being rejected with an HTTP error."
           },
           "usage": {
-            "prompt_tokens": 1509,
-            "completion_tokens": 437,
-            "cost_usd": 0.00023386,
-            "seconds": 4.98,
+            "prompt_tokens": 1545,
+            "completion_tokens": 334,
+            "cost_usd": 0.00018272,
+            "seconds": 4.87,
             "attempts": 1
           }
         },
@@ -3153,13 +3153,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Without a limit, the slice endpoint is the item count n. With a limit, negative or invalid values return an HTTP error; otherwise the endpoint is min(limit, n), so it is between 0 and n and cannot slice past the list."
+            "reason": "The handler rejects negative or unparsable limits, defaults to the item count when no limit is supplied, and caps nonnegative limits at `len(items)`. Therefore the slice endpoint is always within bounds, and a limit greater than `n` yields `n` items."
           },
           "usage": {
-            "prompt_tokens": 1949,
-            "completion_tokens": 306,
-            "cost_usd": 0.00017276,
-            "seconds": 4.13,
+            "prompt_tokens": 1985,
+            "completion_tokens": 1022,
+            "cost_usd": 0.00053112,
+            "seconds": 9.24,
             "attempts": 1
           }
         }
@@ -3252,38 +3252,38 @@
         "specimen": "go-02-logscan-cli",
         "category": "missing-precondition",
         "function": "formatSummary",
-        "case_hash": "d64d2362829c9d44916229c6222db45a53ceecaf82edebdfe7dda93a4e5ebcf5",
+        "case_hash": "60687a523a7e622188a330108c7e847d65a164bd71442c36ae8ec1353f057f5c",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n_paths=0, top=-1",
-            "reason": "formatSummary slices `paths[:top]` without checking `top`, so a negative -top panics instead of being rejected. A top greater than the number of paths also causes an out-of-range slice."
+            "witness": "n_paths=1, top=2, with one path in counts and at least one record; paths[:top] panics because top exceeds the slice length.",
+            "reason": "The top-N slice is not bounded by the number of paths, so a nonnegative top can cause an out-of-range slice instead of returning a result. A negative top is also not rejected before slicing; it likewise panics."
           },
           "usage": {
-            "prompt_tokens": 1723,
-            "completion_tokens": 297,
-            "cost_usd": 0.000166,
-            "seconds": 5.15,
+            "prompt_tokens": 1734,
+            "completion_tokens": 659,
+            "cost_usd": 0.00034711,
+            "seconds": 6.29,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "violated",
+          "outcome": "proven",
+          "status": "holds",
           "reply": {
-            "verdict": "violated",
-            "witness": "n_paths = 0, top = -1, counts = {}",
-            "reason": "The contract allows a negative top. With no paths, formatSummary computes an end of -1 and panics at paths[:end] instead of rejecting the value. The check in main protects that caller path but is not an assumption in this contract."
+            "verdict": "holds",
+            "witness": "",
+            "reason": "The main function rejects negative -top values before calling formatSummary. For nonnegative top, min(top, len(paths)) is between 0 and len(paths), so the slice stays in range."
           },
           "usage": {
-            "prompt_tokens": 1888,
-            "completion_tokens": 1360,
-            "cost_usd": 0.00069915,
-            "seconds": 13.53,
-            "attempts": 5
+            "prompt_tokens": 1899,
+            "completion_tokens": 648,
+            "cost_usd": 0.00034326,
+            "seconds": 4.46,
+            "attempts": 1
           }
         }
       },
@@ -3457,22 +3457,22 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
+        "case_hash": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "parts=[7], n=1, label=7",
-            "reason": "With no ':' in the label, `label.split(\":\")` has only one element, so indexing `[1]` raises `IndexError` instead of returning the label."
+            "witness": "label = \"abc\"",
+            "reason": "When the label has no colon, `split(\":\")[1]` raises `IndexError` instead of returning the label unchanged."
           },
           "usage": {
-            "prompt_tokens": 516,
-            "completion_tokens": 169,
-            "cost_usd": null,
-            "seconds": 1.93,
-            "attempts": 3
+            "prompt_tokens": 504,
+            "completion_tokens": 121,
+            "cost_usd": 0.0001109,
+            "seconds": 2.53,
+            "attempts": 1
           }
         },
         "fixed": {
@@ -3481,14 +3481,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When n == 1, the label has no colon and the function returns it unchanged. When n == 2, partition returns the part after the first colon, matching parts[1]; the contract imposes no further condition for n > 2."
+            "reason": "`partition(\":\")` splits at the first colon. The function returns the suffix when a colon exists (including an empty suffix for a trailing colon), and otherwise returns the original label."
           },
           "usage": {
-            "prompt_tokens": 586,
-            "completion_tokens": 254,
-            "cost_usd": null,
-            "seconds": 2.34,
-            "attempts": 3
+            "prompt_tokens": 574,
+            "completion_tokens": 97,
+            "cost_usd": 0.0001059,
+            "seconds": 2.78,
+            "attempts": 1
           }
         }
       },
@@ -3621,21 +3621,21 @@
         "specimen": "py-02-report-cli",
         "category": "off-by-one",
         "function": "overtime_minutes",
-        "case_hash": "77651e875a2f1f723dc24e4405973a48c019f15637fb881176ef69e3700f95af",
+        "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "daily=[1], n=1, threshold=0",
-            "reason": "The loop starts at daily_minutes[1:], so it skips the first day's contribution and returns 0. Since daily[0] > threshold, the contract requires result >= 1."
+            "witness": "daily_minutes=[1], threshold=0 (n=1)",
+            "reason": "The loop starts at daily_minutes[1:], so it omits the first day. The required sum is 1 for this input, but the function returns 0."
           },
           "usage": {
-            "prompt_tokens": 627,
-            "completion_tokens": 142,
-            "cost_usd": 0.0001337,
-            "seconds": 2.64,
+            "prompt_tokens": 650,
+            "completion_tokens": 133,
+            "cost_usd": 0.0001315,
+            "seconds": 2.67,
             "attempts": 1
           }
         },
@@ -3645,13 +3645,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function sums a nonnegative contribution for each day, so the result is nonnegative. When the first day's minutes exceed the threshold, its contribution is included in the sum, making the result at least `daily[0] - threshold`."
+            "reason": "The function examines every day, including the first, and adds minutes minus the threshold only when minutes exceed it. Thus each day contributes exactly the specified nonnegative amount, and the total is nonnegative."
           },
           "usage": {
-            "prompt_tokens": 671,
-            "completion_tokens": 187,
-            "cost_usd": 0.0001606,
-            "seconds": 2.71,
+            "prompt_tokens": 694,
+            "completion_tokens": 147,
+            "cost_usd": 0.0001429,
+            "seconds": 2.5,
             "attempts": 1
           }
         }
@@ -3990,7 +3990,7 @@
         "specimen": "rs-01-bank-core",
         "category": "integer-underflow",
         "function": "remaining_daily_allowance",
-        "case_hash": "8ab450be963de8796470b6a2a46f83e6b6ef6c34346e50280c7d106bf9497306",
+        "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
@@ -3998,13 +3998,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "limit_cents = 0, spent_cents = 1",
-            "reason": "`wrapping_sub` underflows, which the modelling notes treat as the exact difference -1. That violates `result >= 0`; the requirement also calls for 0 after spending passes the limit."
+            "reason": "Spending exceeds the limit, so the requirement says the result must be 0. The implementation uses wrapping subtraction and returns u64::MAX instead."
           },
           "usage": {
-            "prompt_tokens": 1613,
-            "completion_tokens": 646,
-            "cost_usd": 0.0003394,
-            "seconds": 7.07,
+            "prompt_tokens": 1628,
+            "completion_tokens": 204,
+            "cost_usd": 0.00011855,
+            "seconds": 3.14,
             "attempts": 1
           }
         },
@@ -4014,13 +4014,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For nonnegative inputs, `saturating_sub` returns `limit_cents - spent_cents` when spending is within the limit and zero when spending exceeds it. The result is therefore always nonnegative and satisfies both contract clauses."
+            "reason": "For all nonnegative modeled inputs, `saturating_sub` returns `limit_cents - spent_cents` when spending is within the limit, and 0 when it exceeds the limit. The result is nonnegative, as required."
           },
           "usage": {
-            "prompt_tokens": 2064,
-            "completion_tokens": 191,
-            "cost_usd": 0.00011641,
-            "seconds": 3.63,
+            "prompt_tokens": 2079,
+            "completion_tokens": 319,
+            "cost_usd": 0.00018056,
+            "seconds": 3.57,
             "attempts": 1
           }
         }
@@ -4277,37 +4277,37 @@
         "specimen": "rs-02-kv-server",
         "category": "out-of-bounds",
         "function": "read_request",
-        "case_hash": "74fa9fc683d94a02d5d842464a3aa785c7a20a5f29f739d6335d378f8d5562bd",
+        "case_hash": "3858fa0e53a8143078211250f49d4f5fc253ced560ef53fa63bab9b3439e322b",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "words = 1",
-            "reason": "With one word, `parts[1]` is out of bounds, so `read_request` panics instead of rejecting the request with an error."
+            "witness": "words = 1 (for example, request line `GET`)",
+            "reason": "`read_request` indexes `parts[1]` without checking the word count, so a one-word request line panics instead of being rejected. This also fails the contract’s requirement that `result.ok` be false when `words < 2`."
           },
           "usage": {
-            "prompt_tokens": 2659,
-            "completion_tokens": 177,
-            "cost_usd": 0.00011536,
-            "seconds": 2.43,
+            "prompt_tokens": 2670,
+            "completion_tokens": 189,
+            "cost_usd": 0.00012147,
+            "seconds": 1.71,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "When the request line has fewer than two words, `parts.len() < 2` returns an error before indexing `parts`. Thus any successful result requires at least two words, as the contract states."
+            "verdict": "violated",
+            "witness": "words = 2; the request has a Content-Length greater than MAX_BODY_BYTES",
+            "reason": "The request line passes the two-word check, but read_request returns Err for the oversized body. Thus result.ok is false when words >= 2, violating the contract’s second implication."
           },
           "usage": {
-            "prompt_tokens": 3482,
-            "completion_tokens": 244,
-            "cost_usd": 0.00015709,
-            "seconds": 3.29,
+            "prompt_tokens": 3493,
+            "completion_tokens": 832,
+            "cost_usd": 0.0004512,
+            "seconds": 6.75,
             "attempts": 1
           }
         }
@@ -5056,7 +5056,7 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "85c1f095827183a13ffa2c271aa09c56c1cc3609f8a4b5aa6ed120f3ce00068e",
+        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -5064,13 +5064,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "has_previous=true, same_bidder=false, prev_bid_of=1, prev_pending=0, new_bid=2",
-            "reason": "When a different bidder outbids the previous bidder, `bid` refunds the previous bid but never clears that bidder’s `bidOf` entry or adds the funds to `pendingReturns`. Thus the previous bidder’s `bid_of` remains 1, violating the ensure clause."
+            "reason": "When outbid, `bid` refunds the previous bidder directly but never clears their `bidOf` entry or increases `pendingReturns`. The resulting values remain `bid_of=1` and `pending=0`, violating both ensures clauses."
           },
           "usage": {
-            "prompt_tokens": 1532,
-            "completion_tokens": 333,
-            "cost_usd": 0.00018209,
-            "seconds": 4.27,
+            "prompt_tokens": 1554,
+            "completion_tokens": 324,
+            "cost_usd": 0.00017781,
+            "seconds": 2.4,
             "attempts": 1
           }
         },
@@ -5080,13 +5080,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When there is a previous bidder distinct from the caller, `bid` adds their `bidOf` amount to `pendingReturns` and sets their `bidOf` to zero. The caller’s new bid is stored under a different address, so it does not restore the previous bidder’s record."
+            "reason": "When there is a previous bidder distinct from the caller, `bid` adds that bidder’s `bidOf` to `pendingReturns` and sets `bidOf` to zero. This satisfies both postconditions; the same-bidder case is not an outbid and is not constrained by them."
           },
           "usage": {
-            "prompt_tokens": 1646,
-            "completion_tokens": 239,
-            "cost_usd": 0.00013623,
-            "seconds": 3.55,
+            "prompt_tokens": 1668,
+            "completion_tokens": 801,
+            "cost_usd": 0.00041745,
+            "seconds": 5.58,
             "attempts": 1
           }
         }
@@ -5466,7 +5466,7 @@
         "specimen": "ts-01-task-board",
         "category": "missing-precondition",
         "function": "parsePriority",
-        "case_hash": "ea224253a77c1d307b8781be3c24ebd8635c7becdafd8448e544b5e38b9e8e4f",
+        "case_hash": "1f553205296490c35108818b93d6dcdc213955feb742475f5590f811524af473",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "buggy": {
           "outcome": "refuted",
@@ -5474,13 +5474,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "missing=false, numeric=false, value=0",
-            "reason": "When parsing produces NaN, both range comparisons are false, so parsePriority returns NaN without throwing. The result is accepted but is not a number from 1 to 5."
+            "reason": "Parsing produces NaN, and both range comparisons are false, so the function returns instead of throwing. The returned priority is accepted but is not between 1 and 5."
           },
           "usage": {
-            "prompt_tokens": 1450,
-            "completion_tokens": 227,
-            "cost_usd": 0.00012827,
-            "seconds": 4.34,
+            "prompt_tokens": 1487,
+            "completion_tokens": 333,
+            "cost_usd": 0.00018164,
+            "seconds": 3.65,
             "attempts": 1
           }
         },
@@ -5490,13 +5490,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Missing or null input returns 3. Otherwise, parsing rejects non-integers and values outside 1–5, so every accepted priority is within the required range."
+            "reason": "Missing priorities return 3. Otherwise, values that parse to a number in the range 1–5 are integers and are accepted, while values that are nonnumeric or outside that range throw; every accepted priority is therefore within the required range."
           },
           "usage": {
-            "prompt_tokens": 1728,
-            "completion_tokens": 398,
-            "cost_usd": 0.00021655,
-            "seconds": 5.57,
+            "prompt_tokens": 1765,
+            "completion_tokens": 278,
+            "cost_usd": 0.00015692,
+            "seconds": 2.53,
             "attempts": 1
           }
         }
@@ -5712,37 +5712,37 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "parseItem",
-        "case_hash": "1b79cc98b4bc8b8626f8d8b03fc83aef1ebf246427177579a0550e9d287340c2",
+        "case_hash": "f3f3a6be457804a23931eceed9d1949a3290689c9ca13b531255c21ffae6fe86",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "{sku: \"A\", unitPrice: 1, quantity: 0}",
-            "reason": "The quantity passes Number.isInteger, so parseItem returns successfully with quantity 0. The contract requires every successful result to have a value greater than 0."
+            "witness": "quantity = 0 (with valid sku and unitPrice)",
+            "reason": "The function accepts zero because it is an integer, returning an item with quantity 0. This violates the contract clause that every successful result has a positive value."
           },
           "usage": {
-            "prompt_tokens": 958,
-            "completion_tokens": 161,
-            "cost_usd": 0.0001763,
-            "seconds": 2.08,
+            "prompt_tokens": 969,
+            "completion_tokens": 166,
+            "cost_usd": 0.0001799,
+            "seconds": 1.53,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "Every returned item passes the check that its quantity is an integer greater than zero. All other quantities throw, which is permitted by the modelling notes."
+            "verdict": "violated",
+            "witness": "{ quantity: 1 }",
+            "reason": "The quantity is positive, but parseItem throws because sku is missing, so result.ok is false. This violates the contract clause that quantity > 0 implies result.ok."
           },
           "usage": {
-            "prompt_tokens": 1119,
-            "completion_tokens": 193,
-            "cost_usd": 0.00010796,
-            "seconds": 2.7,
+            "prompt_tokens": 1130,
+            "completion_tokens": 876,
+            "cost_usd": 0.00044957,
+            "seconds": 5.96,
             "attempts": 1
           }
         }
@@ -5794,21 +5794,21 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "2680fc75b6720c01c822395f34df0d9013972d96bf8088e0d1ff00e419cea97a",
+        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "amount = 100, percent = 200",
-            "reason": "The function returns 100 - (100 * 200) / 100 = -100. The assumptions do not restrict percent, so this result is negative while result.ok is true."
+            "witness": "amount = 100, percent = 101",
+            "reason": "The function returns -1, and it does not throw, so result.ok is true while result.value is below zero. The contract requires the value to be within [0, amount] whenever the function succeeds, even when percent is outside 0–100."
           },
           "usage": {
-            "prompt_tokens": 992,
-            "completion_tokens": 153,
-            "cost_usd": 0.0001757,
-            "seconds": 3.02,
+            "prompt_tokens": 1009,
+            "completion_tokens": 362,
+            "cost_usd": 0.0002819,
+            "seconds": 5.48,
             "attempts": 1
           }
         },
@@ -5818,13 +5818,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For any nonnegative amount, percentages outside 0–100 throw, which is allowed. For percentages within that range, the rounded discount is between zero and the amount in cents, so the returned amount is between zero and the original."
+            "reason": "For every amount ≥ 0 and percent in [0,100], the rounded discount is between 0 and the amount, so the result is between 0 and the original amount. The function returns normally for every such percent; out-of-range percentages may throw, as allowed."
           },
           "usage": {
-            "prompt_tokens": 1153,
-            "completion_tokens": 517,
-            "cost_usd": 0.0002703,
-            "seconds": 6.33,
+            "prompt_tokens": 1170,
+            "completion_tokens": 883,
+            "cost_usd": 0.00045347,
+            "seconds": 6.22,
             "attempts": 1
           }
         }
@@ -6042,7 +6042,7 @@
         "specimen": "go-01-inventory-api",
         "category": "out-of-bounds",
         "function": "reportHandler",
-        "case_hash": "404213e5bf4117458c5b9110238a3b63a47dd29c11df627066a18efeb97c6354",
+        "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
@@ -6050,13 +6050,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "n=1, has_limit=true, limit=2",
-            "reason": "The handler uses the supplied limit directly in `items[:limit]` without capping it. With one item and limit 2, slicing panics instead of returning a valid result or an HTTP error; negative limits likewise panic rather than being rejected."
+            "reason": "The handler uses the supplied limit directly in `items[:limit]` instead of capping it at the item count. With these values, the slice panics rather than returning a successful report of length 1."
           },
           "usage": {
-            "prompt_tokens": 1509,
-            "completion_tokens": 369,
-            "cost_usd": 0.00019986,
-            "seconds": 4.45,
+            "prompt_tokens": 1545,
+            "completion_tokens": 325,
+            "cost_usd": 0.00017822,
+            "seconds": 2.52,
             "attempts": 1
           }
         },
@@ -6066,13 +6066,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "With no limit, the handler uses the item count. A parsed negative limit returns an HTTP error; otherwise it uses min(limit, len(items)), so the slice endpoint is between 0 and the item count."
+            "reason": "A negative parsed limit returns an HTTP error, while nonnegative limits are capped with `min(parsed, len(items))` before slicing. With no limit, the endpoint uses the full item count, so the slice endpoint stays within the list bounds."
           },
           "usage": {
-            "prompt_tokens": 1949,
-            "completion_tokens": 256,
-            "cost_usd": 0.00014776,
-            "seconds": 4.42,
+            "prompt_tokens": 1985,
+            "completion_tokens": 1225,
+            "cost_usd": 0.00063262,
+            "seconds": 9.01,
             "attempts": 1
           }
         }
@@ -6165,37 +6165,37 @@
         "specimen": "go-02-logscan-cli",
         "category": "missing-precondition",
         "function": "formatSummary",
-        "case_hash": "d64d2362829c9d44916229c6222db45a53ceecaf82edebdfe7dda93a4e5ebcf5",
+        "case_hash": "60687a523a7e622188a330108c7e847d65a164bd71442c36ae8ec1353f057f5c",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "n_paths = 1, top = -1",
-            "reason": "The code does not reject negative `top`; it reaches `paths = paths[:top]`, which panics for this input instead of rejecting it. A `top` greater than the number of paths can likewise panic."
+            "witness": "n_paths=0, top=-1",
+            "reason": "The negative `top` is not rejected before `formatSummary`; `paths[:top]` panics instead of returning an error. Also, any nonnegative `top` greater than `n_paths` can panic on the same slice."
           },
           "usage": {
-            "prompt_tokens": 1723,
-            "completion_tokens": 424,
-            "cost_usd": 0.0002295,
-            "seconds": 4.58,
+            "prompt_tokens": 1734,
+            "completion_tokens": 388,
+            "cost_usd": 0.00021161,
+            "seconds": 3.02,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "violated",
+          "outcome": "proven",
+          "status": "holds",
           "reply": {
-            "verdict": "violated",
-            "witness": "n_paths = 1, top = -1",
-            "reason": "The contract permits a negative top, but formatSummary computes min(top, len(paths)) and slices paths to that negative index, causing a panic instead of rejecting the input. The guard in run does not protect a direct call to formatSummary under the stated assumptions."
+            "verdict": "holds",
+            "witness": "",
+            "reason": "`run` rejects a negative `-top` before calling `formatSummary`. For nonnegative `top`, `min(top, len(paths))` is between zero and the path count, so the slice is in range."
           },
           "usage": {
-            "prompt_tokens": 1888,
-            "completion_tokens": 601,
-            "cost_usd": 0.00031965,
-            "seconds": 6.51,
+            "prompt_tokens": 1899,
+            "completion_tokens": 1098,
+            "cost_usd": 0.00056826,
+            "seconds": 7.45,
             "attempts": 1
           }
         }
@@ -6370,38 +6370,38 @@
         "specimen": "py-01-expense-tracker",
         "category": "out-of-bounds",
         "function": "subcategory",
-        "case_hash": "ea022970bc7c800f2c40e9e3fa7cab634e14032d5edb8ea65e838ed111997768",
+        "case_hash": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "parts=[0], n=1, label=0",
-            "reason": "With no ':' in the label, `label.split(':')[1]` raises `IndexError` instead of returning the label unchanged."
+            "witness": "label = \"a:b:c\"; result = \"b\" instead of \"b:c\"",
+            "reason": "`split(\":\")[1]` returns only the segment between the first and second colons. The requirement calls for the entire suffix after the first colon."
           },
           "usage": {
-            "prompt_tokens": 516,
-            "completion_tokens": 195,
-            "cost_usd": null,
-            "seconds": 2.41,
-            "attempts": 3
+            "prompt_tokens": 504,
+            "completion_tokens": 120,
+            "cost_usd": 0.0001104,
+            "seconds": 2.16,
+            "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "violated",
+          "outcome": "proven",
+          "status": "holds",
           "reply": {
-            "verdict": "violated",
-            "witness": "parts=[1,2,3], n=3, label=1 (label string \"1:2:3\")",
-            "reason": "The model defines the part after the first colon as parts[1], which is 2. The function returns the entire suffix, \"2:3\", so it does not return that part."
+            "verdict": "holds",
+            "witness": "",
+            "reason": "`partition(\":\")` splits at the first colon and returns the remaining suffix, including an empty suffix for a trailing colon. If no colon exists, the function returns the original label."
           },
           "usage": {
-            "prompt_tokens": 586,
-            "completion_tokens": 686,
-            "cost_usd": null,
-            "seconds": 5.34,
-            "attempts": 3
+            "prompt_tokens": 574,
+            "completion_tokens": 86,
+            "cost_usd": 0.0001004,
+            "seconds": 1.87,
+            "attempts": 1
           }
         }
       },
@@ -6534,21 +6534,21 @@
         "specimen": "py-02-report-cli",
         "category": "off-by-one",
         "function": "overtime_minutes",
-        "case_hash": "77651e875a2f1f723dc24e4405973a48c019f15637fb881176ef69e3700f95af",
+        "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "daily=[1], n=1, threshold=0",
-            "reason": "The loop starts at daily_minutes[1:], so it skips the first day and returns 0 for this input. The contract requires result >= 1 when the first day exceeds the threshold, and the requirement also says to include that day's overtime."
+            "witness": "daily_minutes = [1], threshold = 0 (n = 1)",
+            "reason": "The loop starts at daily_minutes[1:], so it skips the first day. The contract requires the first day's 1 minute above the threshold to be included, but the function returns 0."
           },
           "usage": {
-            "prompt_tokens": 627,
-            "completion_tokens": 222,
-            "cost_usd": 0.0001737,
-            "seconds": 2.85,
+            "prompt_tokens": 650,
+            "completion_tokens": 146,
+            "cost_usd": 0.000138,
+            "seconds": 2.28,
             "attempts": 1
           }
         },
@@ -6558,14 +6558,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "The function processes every day, including the first, and adds exactly `minutes - threshold` when that value is positive. Thus the total is nonnegative and includes the first day’s excess whenever `daily[0] > threshold`."
+            "reason": "The function visits every day, including the first, and adds `minutes - threshold` only when `minutes > threshold`. Thus each day contributes exactly the specified nonnegative amount, and the accumulator equals the required sum."
           },
           "usage": {
-            "prompt_tokens": 671,
-            "completion_tokens": 207,
-            "cost_usd": 0.0001706,
-            "seconds": 3.33,
-            "attempts": 6
+            "prompt_tokens": 694,
+            "completion_tokens": 337,
+            "cost_usd": 0.0002379,
+            "seconds": 3.99,
+            "attempts": 1
           }
         }
       },
@@ -6903,7 +6903,7 @@
         "specimen": "rs-01-bank-core",
         "category": "integer-underflow",
         "function": "remaining_daily_allowance",
-        "case_hash": "8ab450be963de8796470b6a2a46f83e6b6ef6c34346e50280c7d106bf9497306",
+        "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "buggy": {
           "outcome": "refuted",
@@ -6911,13 +6911,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "limit_cents = 0, spent_cents = 1",
-            "reason": "The subtraction wraps below zero; under the modelling notes, the result is the exact difference, -1. This violates the contract’s requirement that the result be nonnegative."
+            "reason": "Spending exceeds the limit, so the requirement says the result is 0. `wrapping_sub` instead wraps the subtraction to the maximum `u64` value."
           },
           "usage": {
-            "prompt_tokens": 1613,
-            "completion_tokens": 345,
-            "cost_usd": 0.0001889,
-            "seconds": 4.89,
+            "prompt_tokens": 1628,
+            "completion_tokens": 227,
+            "cost_usd": 0.00013005,
+            "seconds": 1.99,
             "attempts": 1
           }
         },
@@ -6927,14 +6927,14 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For limit_cents >= spent_cents, saturating_sub returns their exact difference, and the result is nonnegative. When spending exceeds the limit, it returns 0, so the stated requirement also holds."
+            "reason": "For nonnegative inputs, `saturating_sub` returns `limit_cents - spent_cents` when spending is at or below the limit, and 0 when spending exceeds it. The result is always nonnegative, as required."
           },
           "usage": {
-            "prompt_tokens": 2064,
-            "completion_tokens": 322,
-            "cost_usd": 0.00018191,
-            "seconds": 4.86,
-            "attempts": 4
+            "prompt_tokens": 2079,
+            "completion_tokens": 311,
+            "cost_usd": 0.00017656,
+            "seconds": 3.15,
+            "attempts": 1
           }
         }
       },
@@ -7190,37 +7190,37 @@
         "specimen": "rs-02-kv-server",
         "category": "out-of-bounds",
         "function": "read_request",
-        "case_hash": "74fa9fc683d94a02d5d842464a3aa785c7a20a5f29f739d6335d378f8d5562bd",
+        "case_hash": "3858fa0e53a8143078211250f49d4f5fc253ced560ef53fa63bab9b3439e322b",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "words = 0",
-            "reason": "With fewer than two words, `parts[0]` or `parts[1]` panics instead of rejecting the request. The function does not safely return an error for this input."
+            "witness": "words = 1",
+            "reason": "With one word, `parts[1]` is out of bounds and panics instead of rejecting the request. The contract requires `result.ok == false` for this input."
           },
           "usage": {
-            "prompt_tokens": 2659,
-            "completion_tokens": 242,
-            "cost_usd": 0.00014786,
-            "seconds": 2.84,
+            "prompt_tokens": 2670,
+            "completion_tokens": 153,
+            "cost_usd": 0.00010347,
+            "seconds": 1.39,
             "attempts": 1
           }
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "holds",
+          "outcome": "refuted",
+          "status": "violated",
           "reply": {
-            "verdict": "holds",
-            "witness": "",
-            "reason": "When the request line has fewer than two words, `parts.len() < 2` is true and `read_request` returns an error. Thus it rejects those lines without panicking, and any successful result satisfies the contract’s `words >= 2` condition."
+            "verdict": "violated",
+            "witness": "words=2; request line `GET /` followed by a `Content-Length` header greater than MAX_BODY_BYTES",
+            "reason": "The fewer-than-two-words check returns an error without indexing missing parts, so that case is rejected rather than panicking. But the contract also requires success whenever words >= 2; this request returns an error for the oversized body, violating that implication."
           },
           "usage": {
-            "prompt_tokens": 3482,
-            "completion_tokens": 243,
-            "cost_usd": 0.00015659,
-            "seconds": 2.94,
+            "prompt_tokens": 3493,
+            "completion_tokens": 863,
+            "cost_usd": 0.0004667,
+            "seconds": 6.88,
             "attempts": 1
           }
         }
@@ -7969,7 +7969,7 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "85c1f095827183a13ffa2c271aa09c56c1cc3609f8a4b5aa6ed120f3ce00068e",
+        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -7977,13 +7977,13 @@
           "reply": {
             "verdict": "violated",
             "witness": "has_previous=true, same_bidder=false, prev_bid_of=1, prev_pending=0, new_bid=2",
-            "reason": "When a different bidder outbids the previous highest bidder, `bid` refunds `highestBid` but never clears the previous bidder’s `bidOf` entry or adds funds to `pendingReturns`. Thus the previous bidder’s returned `bid_of` remains 1, violating the contract’s required value of 0."
+            "reason": "When a different bidder outbids the previous highest bidder, `bid` refunds them directly but does not clear their `bidOf` entry or add the amount to `pendingReturns`. Their resulting `bid_of` remains 1 and `pending` remains 0, violating both ensures clauses."
           },
           "usage": {
-            "prompt_tokens": 1532,
-            "completion_tokens": 365,
-            "cost_usd": 0.00019809,
-            "seconds": 5.15,
+            "prompt_tokens": 1554,
+            "completion_tokens": 286,
+            "cost_usd": 0.00015881,
+            "seconds": 3.35,
             "attempts": 1
           }
         },
@@ -7993,13 +7993,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "When a previous bidder exists and is not the caller, `bid` adds their recorded bid to `pendingReturns` and sets their `bidOf` to zero. The caller’s new bid cannot restore that entry because the caller is a different bidder."
+            "reason": "When there is a previous highest bidder who is not the caller, `bid` adds that bidder’s `bidOf` to `pendingReturns` and then sets their `bidOf` to zero. The caller receives the new bid record; the same-bidder case is excluded from the outbid condition."
           },
           "usage": {
-            "prompt_tokens": 1646,
-            "completion_tokens": 297,
-            "cost_usd": 0.00016523,
-            "seconds": 4.44,
+            "prompt_tokens": 1668,
+            "completion_tokens": 581,
+            "cost_usd": 0.00030745,
+            "seconds": 4.28,
             "attempts": 1
           }
         }
@@ -8379,21 +8379,21 @@
         "specimen": "ts-01-task-board",
         "category": "missing-precondition",
         "function": "parsePriority",
-        "case_hash": "ea224253a77c1d307b8781be3c24ebd8635c7becdafd8448e544b5e38b9e8e4f",
+        "case_hash": "1f553205296490c35108818b93d6dcdc213955feb742475f5590f811524af473",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "missing=false, numeric=false (for example, raw=\"abc\")",
-            "reason": "Parsing produces NaN, so both range comparisons are false and parsePriority returns instead of throwing. The accepted result is not a number from 1 to 5."
+            "witness": "missing=false, numeric=false, value=0",
+            "reason": "When parsing produces NaN, both range comparisons are false, so `parsePriority` returns NaN instead of throwing. The result is accepted but is not a number from 1 to 5."
           },
           "usage": {
-            "prompt_tokens": 1450,
-            "completion_tokens": 346,
-            "cost_usd": 0.00018777,
-            "seconds": 3.85,
+            "prompt_tokens": 1487,
+            "completion_tokens": 320,
+            "cost_usd": 0.00017514,
+            "seconds": 3.79,
             "attempts": 1
           }
         },
@@ -8403,13 +8403,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "Missing or null input returns 3. Otherwise, the function accepts only integer priorities from 1 through 5 and throws for invalid values, so every successful result is in range."
+            "reason": "Missing priorities return 3. Otherwise, the function returns only an integer from 1 to 5 and throws for values that fail those checks; every non-missing numeric value from 1 to 5 is accepted."
           },
           "usage": {
-            "prompt_tokens": 1728,
-            "completion_tokens": 330,
-            "cost_usd": 0.00018255,
-            "seconds": 4.88,
+            "prompt_tokens": 1765,
+            "completion_tokens": 209,
+            "cost_usd": 0.00012242,
+            "seconds": 3.05,
             "attempts": 1
           }
         }
@@ -8625,21 +8625,21 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "parseItem",
-        "case_hash": "1b79cc98b4bc8b8626f8d8b03fc83aef1ebf246427177579a0550e9d287340c2",
+        "case_hash": "f3f3a6be457804a23931eceed9d1949a3290689c9ca13b531255c21ffae6fe86",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "{sku: \"A\", unitPrice: 1, quantity: 0}",
-            "reason": "The quantity check accepts any integer, including zero. This input passes the other checks and returns an item with quantity 0, violating the requirement that accepted quantities be positive."
+            "witness": "quantity = 0",
+            "reason": "Zero is an integer, so `parseItem` accepts it. The returned quantity is not positive, violating the requirement that every accepted line item has a positive quantity."
           },
           "usage": {
-            "prompt_tokens": 958,
-            "completion_tokens": 152,
-            "cost_usd": 0.0001718,
-            "seconds": 2.96,
+            "prompt_tokens": 969,
+            "completion_tokens": 160,
+            "cost_usd": 0.0001769,
+            "seconds": 5.36,
             "attempts": 1
           }
         },
@@ -8649,13 +8649,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For any modeled i64 quantity, parseItem returns only when Number.isInteger(quantity) is true and quantity > 0. Otherwise it throws, which corresponds to ok == false."
+            "reason": "The modeled i64 quantity is an integer: nonpositive quantities throw, and any quantity that returns is positive. Thus both contract clauses hold for the quantity check being modeled."
           },
           "usage": {
-            "prompt_tokens": 1119,
-            "completion_tokens": 187,
-            "cost_usd": 0.00010496,
-            "seconds": 2.64,
+            "prompt_tokens": 1130,
+            "completion_tokens": 645,
+            "cost_usd": 0.00033407,
+            "seconds": 6.12,
             "attempts": 1
           }
         }
@@ -8707,21 +8707,21 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "2680fc75b6720c01c822395f34df0d9013972d96bf8088e0d1ff00e419cea97a",
+        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
           "status": "violated",
           "reply": {
             "verdict": "violated",
-            "witness": "amount = 100, percent = 101",
-            "reason": "The function returns 100 - (100 × 101) / 100 = -1, violating the requirement that a successful result be nonnegative. The contract permits this input because it constrains only amount."
+            "witness": "amount = 100, percent = -1",
+            "reason": "The function returns 101 cents, which is greater than the original 100 cents. The contract requires every successful result to be between 0 and the amount, even when the percent is outside 0–100."
           },
           "usage": {
-            "prompt_tokens": 992,
-            "completion_tokens": 253,
-            "cost_usd": 0.0002257,
-            "seconds": 4.04,
+            "prompt_tokens": 1009,
+            "completion_tokens": 307,
+            "cost_usd": 0.0002544,
+            "seconds": 2.44,
             "attempts": 1
           }
         },
@@ -8731,13 +8731,13 @@
           "reply": {
             "verdict": "holds",
             "witness": "",
-            "reason": "For any nonnegative amount, an out-of-range percent throws, which is allowed. Otherwise the rounded discount is between zero and the amount, so subtracting it leaves a result between zero and the original amount."
+            "reason": "For nonnegative integer cents and a percent from 0 through 100, the rounded discount is between zero and the amount, so the result remains within those bounds. For an invalid percent the function throws, which is permitted."
           },
           "usage": {
-            "prompt_tokens": 1153,
-            "completion_tokens": 521,
-            "cost_usd": 0.0002723,
-            "seconds": 6.4,
+            "prompt_tokens": 1170,
+            "completion_tokens": 871,
+            "cost_usd": 0.00044747,
+            "seconds": 8.84,
             "attempts": 1
           }
         }

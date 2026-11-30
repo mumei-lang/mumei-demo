@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:32Z",
+  "timestamp": "2026-11-30T01:22:42Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "applyDiscount",
       "z3_check_result": "unsat",
-      "content_hash": "f802daa76b7e76676ac24b514b3f68002b5ed6d9a24271abac289b68f3f89325",
+      "content_hash": "6e3bcc4795b482be845d2cf05e79fcd8ef5c50d209d9e93b2ae11b16778eb3b3",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "f468d17fe8a8a8151d2f7ba94683136c6b61be70e6db50220eac1e22c45e1c8c",
+      "proof_hash": "0d03dbee13e2160122be4c9e033c22eebe3e7e811f84159b780c7dc0d45f7fde",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -34,8 +34,8 @@
       "requires": "amount >= 0",
       "ensures": "(result.ok =>(result.value >= 0 && result.value <= amount)) &&((percent >= 0 && percent <= 100) => result.ok)",
       "forall_constraints": [],
-      "body_expr": "{ if percent >= 0 && percent <= 100 { let discount = amount * percent / 100; Parsed { ok: true, value: amount - discount } } else { Parsed { ok: false, value: 0 } } }",
-      "body_summary": "{ if percent >= 0 && percent <= 100 { let discount = amount * percent / 100; Parsed { ok: true, value: amount - discount } } else { Parsed { ok: false, value: 0 } } }",
+      "body_expr": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount -(amount * percent + 50) / 100 } } else { Parsed { ok: false, value: 0 } } }",
+      "body_summary": "{ if percent >= 0 && percent <= 100 { Parsed { ok: true, value: amount -(amount * percent + 50) / 100 } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
@@ -101,16 +101,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "c3cb326d2be4f7d05858865871645c83f2c10108839e170baffaa645407431ba",
+        "cache_key": "55154812aa16fa0ec8ab0ff082013e1beedc30355f1cd14ea5015f6f1e5364fe",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:32Z"
+        "process_end_time": "2026-11-30T01:22:42Z"
       }
     }
   ],
-  "certificate_hash": "a697acc439b5e9d18330e0bbd9ac8e4c44cdde3a8bc6b83788bdb83c2c52ada8",
+  "certificate_hash": "3ada9d1ee2a163eb6ab5d2e48eec4513a466cf32bef9f22ec6e0e8bcf53546d2",
   "all_verified": true
 }

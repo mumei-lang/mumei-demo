@@ -62,7 +62,7 @@ def test_recorded_corpus_requests_every_reference_and_accepted_port(monkeypatch)
     accepted = {(run, record["id"]): record["buggy"]["body"]
                 for run, records in enumerate(doc["runs"], 1) for record in records
                 if pd.raw_verifier_outcome(record["buggy"]) == "proven"}
-    assert len(accepted) == 25
+    assert len(accepted) == 27
     reference = {}
     candidates = []
     for (_, case_id), body in accepted.items():
@@ -84,7 +84,7 @@ def test_recorded_corpus_requests_every_reference_and_accepted_port(monkeypatch)
     monkeypatch.setattr(pd.bench, "verify_text", verify)
     report = pd.collect(cases, doc, "/bin/mumei", 7)
     assert {(row["run"], row["case"]) for row in report["misaccepts"]} == set(accepted)
-    assert report["outcomes"] == {"diverged": 25}
+    assert report["outcomes"] == {"diverged": 27}
     assert calls == Counter(reference.values()) + Counter(candidates)
     assert report["lint_counts"]["silent_repair"] == 3
     silent_rows = {

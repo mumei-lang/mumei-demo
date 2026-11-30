@@ -20,26 +20,30 @@ every parameter, or one that needs an oversized collection, is unexpressible.
 
 | version | reproduced | not reproduced | unexpressible |
 |---|---:|---:|---:|
-| buggy | 173 | 0 | 39 |
-| fixed | 1 | 2 | 12 |
+| buggy | 175 | 0 | 37 |
+| fixed | 1 | 6 | 12 |
 
 Witnesses against the fixed version:
 
 - GO01-D05 (run 1): unexpressible — no value for locations
 - GO01-D05 (run 2): unexpressible — no value for locations
 - GO01-D05 (run 3): unexpressible — no value for locations
-- GO02-D03 (run 2): not reproduced — run -top -1 -> -top must not be negative
-- GO02-D03 (run 3): not reproduced — run -top -1 -> -top must not be negative
+- GO01-D07 (run 1): unexpressible — no value for limit
+- GO02-D03 (run 1): not reproduced — run -top -1 -> -top must not be negative
 - GO03-D06 (run 1): reproduced — rotate -> 204, 0 sessions left, epoch -9223372036854775808
 - GO03-D07 (run 1): unexpressible — no value for password_matches
-- PY01-D08 (run 3): unexpressible — label: '1' is not a quoted string
 - PY02-D04 (run 1): unexpressible — no value for row, n
 - PY02-D04 (run 2): unexpressible — row: '"worker"' is not an integer
 - PY02-D04 (run 3): unexpressible — row: '"worker"' is not an integer
+- RS02-D01 (run 1): not reproduced — read_request("GET /kv/a HTTP/1.1") -> GET /kv/a
+- RS02-D01 (run 2): not reproduced — read_request("GET /kv/a") -> GET /kv/a
+- RS02-D01 (run 3): not reproduced — read_request("GET /kv/a") -> GET /kv/a
 - RS03-D08 (run 1): unexpressible — rows = 9223372036854775807 needs a collection larger than 100000
 - RS03-D08 (run 3): unexpressible — cols = 9223372036854775807 needs a collection larger than 100000
 - TS01-D12 (run 2): unexpressible — n = 9007199254740994 needs a collection larger than 100000
 - TS01-D12 (run 3): unexpressible — n = 9007199254740994 needs a collection larger than 100000
+- TS03-D04 (run 1): not reproduced — accepted quantity 1
+- TS03-D04 (run 2): not reproduced — accepted quantity 1
 
 ## LLM ports (mumei + LLM arm)
 
@@ -49,10 +53,10 @@ native code does, typically because the bug was fixed while translating.
 
 | version | matches | behaviour changed | outside requires | inconclusive | no port |
 |---|---:|---:|---:|---:|---:|
-| buggy | 179 | 27 | 0 | 7 | 0 |
-| fixed | 206 | 3 | 0 | 4 | 0 |
+| buggy | 181 | 31 | 0 | 1 | 0 |
+| fixed | 210 | 0 | 0 | 3 | 0 |
 
-Behaviour changed in: GO01-D04 (buggy), GO02-D01 (buggy), GO02-D03 (buggy), PY02-D04 (buggy), PY02-D05 (fixed), PY03-D02 (buggy), PY03-D05 (buggy), PY04-D11 (buggy), RS03-D03 (buggy), RS03-D04 (buggy), SOL01-D03 (buggy), TS01-D03 (buggy), TS01-D07 (buggy), TS02-D11 (buggy).
+Behaviour changed in: GO01-D04 (buggy), GO02-D01 (buggy), GO02-D03 (buggy), PY01-D08 (buggy), PY02-D04 (buggy), PY03-D02 (buggy), PY03-D05 (buggy), PY04-D11 (buggy), RS03-D03 (buggy), RS03-D04 (buggy), SOL01-D03 (buggy), TS01-D03 (buggy), TS01-D07 (buggy), TS02-D11 (buggy).
 
 ## Verification measurement
 
@@ -60,6 +64,6 @@ Verifier time and declared timeout budget cover the port verification calls belo
 
 | Lane | Unsupported | Inconclusive | Env failure | Budget exhausted | Time | Budget |
 |---|---:|---:|---:|---:|---:|---:|
-| reference ports | 0 | 0 | 0 | 0 | 28.0s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
-| LLM witness references | 0 | 0 | 0 | 0 | 33.7s / 176 of 176 calls | 21120.0s / 176 of 176 calls |
-| LLM ports | 4 | 7 | 0 | 0 | 82.1s / 426 of 426 calls | 51120.0s / 426 of 426 calls |
+| reference ports | 0 | 0 | 0 | 0 | 23.1s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
+| LLM witness references | 0 | 0 | 0 | 0 | 27.3s / 182 of 182 calls | 21840.0s / 182 of 182 calls |
+| LLM ports | 3 | 1 | 0 | 0 | 59.0s / 426 of 426 calls | 51120.0s / 426 of 426 calls |

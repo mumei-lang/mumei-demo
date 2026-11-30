@@ -6,38 +6,41 @@ Coverage is counted over every recorded benchmark row. `not_applicable_not_prove
 
 | Variant | Run | Rows | Matched | Diverged | Boundary-only | Bounded finite agreement | Helper valid-domain agreement | Other inconclusive | Loop unavailable | Other unavailable | Timeout | Operational | Not applicable |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| fixed | 1 | 71 | 63 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
-| fixed | 2 | 71 | 61 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
-| fixed | 3 | 71 | 60 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
+| fixed | 1 | 71 | 61 | 3 | 5 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| fixed | 2 | 71 | 62 | 4 | 3 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| fixed | 3 | 71 | 58 | 4 | 6 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 2 |
 | buggy | 1 | 71 | 0 | 7 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 61 |
-| buggy | 2 | 71 | 0 | 5 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 64 |
-| buggy | 3 | 71 | 0 | 6 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 63 |
+| buggy | 2 | 71 | 0 | 6 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 63 |
+| buggy | 3 | 71 | 0 | 7 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 62 |
 
 ## Representative cases
 
 ### fixed run 1
-- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D07`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`
+- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`
 - `diverged`: `GO01-D04`, `PY02-D08`, `TS03-D03`
-- `boundary_only`: `PY01-D10`, `TS03-D04`, `TS03-D09`
-- `not_applicable_not_proven`: `PY01-D08`, `PY02-D05`
+- `boundary_only`: `PY01-D10`, `SOL02-D11`, `TS01-D07`, `TS03-D04`, `TS03-D09`
+- `other_inconclusive`: `PY01-D08`
+- `not_applicable_not_proven`: `PY02-D05`
 - opaque helper atoms present in comparison: `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D03`, `GO03-D07`, `PY04-D11`, `RS01-D05`, `RS02-D01`, `RS03-D01`, `TS01-D03`, `TS02-D11`, `TS03-D05`
-- evidence methods: `solver_output_compare` × 69
+- evidence methods: `solver_output_compare` × 70
 
 ### fixed run 2
-- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`, `TS03-D09`
+- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D07`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`, `TS03-D09`
 - `diverged`: `GO01-D04`, `PY02-D08`, `RS01-D06`, `TS03-D03`
-- `boundary_only`: `PY01-D10`, `SOL02-D11`, `TS01-D07`, `TS03-D04`
-- `not_applicable_not_proven`: `PY01-D08`, `PY02-D05`
+- `boundary_only`: `PY01-D10`, `SOL02-D11`, `TS03-D04`
+- `other_inconclusive`: `PY01-D08`
+- `not_applicable_not_proven`: `PY02-D05`
 - opaque helper atoms present in comparison: `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D03`, `GO03-D07`, `PY04-D11`, `RS01-D05`, `RS02-D01`, `RS03-D01`, `TS01-D03`, `TS02-D11`, `TS03-D05`
-- evidence methods: `solver_output_compare` × 69
+- evidence methods: `solver_output_compare` × 70
 
 ### fixed run 3
-- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`, `TS03-D09`
+- `matched`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY02-D02`, `PY02-D04`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D05`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D03`, `RS03-D04`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D05`
 - `diverged`: `GO01-D04`, `PY02-D08`, `SOL03-D08`, `TS03-D03`
-- `boundary_only`: `PY01-D10`, `SOL02-D08`, `TS01-D07`, `TS03-D04`
-- `not_applicable_not_proven`: `PY01-D08`, `PY02-D05`, `RS01-D12`
+- `boundary_only`: `PY01-D10`, `SOL02-D08`, `SOL02-D11`, `TS01-D07`, `TS03-D04`, `TS03-D09`
+- `other_inconclusive`: `PY01-D08`
+- `not_applicable_not_proven`: `PY02-D05`, `RS01-D12`
 - opaque helper atoms present in comparison: `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D03`, `GO03-D07`, `PY04-D11`, `RS01-D05`, `RS02-D01`, `RS03-D01`, `TS01-D03`, `TS02-D11`, `TS03-D05`
-- evidence methods: `solver_output_compare` × 68
+- evidence methods: `solver_output_compare` × 69
 
 ### buggy run 1
 - `diverged`: `GO01-D04`, `GO02-D03`, `PY02-D04`, `PY03-D05`, `RS03-D04`, `SOL01-D03`, `TS01-D07`
@@ -48,20 +51,20 @@ Coverage is counted over every recorded benchmark row. `not_applicable_not_prove
 - evidence methods: `bounded_native_interaction` × 4, `solver_output_compare` × 6
 
 ### buggy run 2
-- `diverged`: `GO01-D04`, `GO02-D03`, `PY02-D04`, `PY03-D05`, `RS03-D04`
+- `diverged`: `GO01-D04`, `GO02-D03`, `PY02-D04`, `PY03-D05`, `RS03-D04`, `TS01-D07`
 - `other_inconclusive`: `RS03-D03`
 - `helper_valid_domain_agreement`: `TS02-D11`
-- `not_applicable_not_proven`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY01-D08`, `PY01-D10`, `PY02-D02`, `PY02-D05`, `PY02-D08`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D07`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS03-D03`, `TS03-D04`, `TS03-D05`, `TS03-D09`
+- `not_applicable_not_proven`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY01-D08`, `PY01-D10`, `PY02-D02`, `PY02-D05`, `PY02-D08`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D03`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D03`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS03-D03`, `TS03-D04`, `TS03-D05`, `TS03-D09`
 - opaque helper atoms present in comparison: `GO02-D03`, `TS02-D11`
-- evidence methods: `bounded_native_interaction` × 3, `solver_output_compare` × 4
+- evidence methods: `bounded_native_interaction` × 3, `solver_output_compare` × 5
 
 ### buggy run 3
-- `diverged`: `GO01-D04`, `GO02-D03`, `PY02-D04`, `PY03-D05`, `RS03-D04`, `SOL01-D03`
+- `diverged`: `GO01-D04`, `GO02-D03`, `PY02-D04`, `PY03-D05`, `RS03-D04`, `SOL01-D03`, `TS01-D07`
 - `other_inconclusive`: `RS03-D03`
 - `helper_valid_domain_agreement`: `TS01-D03`
-- `not_applicable_not_proven`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY01-D08`, `PY01-D10`, `PY02-D02`, `PY02-D05`, `PY02-D08`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D04`, `TS01-D07`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D03`, `TS03-D04`, `TS03-D05`, `TS03-D09`
+- `not_applicable_not_proven`: `GO01-D02`, `GO01-D03`, `GO01-D05`, `GO01-D06`, `GO01-D07`, `GO02-D01`, `GO02-D02`, `GO03-D06`, `GO03-D07`, `PY01-D03`, `PY01-D05`, `PY01-D08`, `PY01-D10`, `PY02-D02`, `PY02-D05`, `PY02-D08`, `PY03-D01`, `PY03-D02`, `PY03-D03`, `PY03-D06`, `PY04-D10`, `PY04-D11`, `RS01-D02`, `RS01-D03`, `RS01-D04`, `RS01-D05`, `RS01-D06`, `RS01-D07`, `RS01-D12`, `RS02-D01`, `RS02-D05`, `RS03-D01`, `RS03-D02`, `RS03-D08`, `SOL01-D01`, `SOL01-D02`, `SOL01-D05`, `SOL01-D06`, `SOL01-D07`, `SOL01-D08`, `SOL02-D02`, `SOL02-D03`, `SOL02-D06`, `SOL02-D07`, `SOL02-D08`, `SOL02-D11`, `SOL03-D01`, `SOL03-D02`, `SOL03-D03`, `SOL03-D05`, `SOL03-D07`, `SOL03-D08`, `TS01-D01`, `TS01-D04`, `TS01-D12`, `TS02-D05`, `TS02-D08`, `TS02-D11`, `TS03-D03`, `TS03-D04`, `TS03-D05`, `TS03-D09`
 - opaque helper atoms present in comparison: `GO02-D03`, `TS01-D03`
-- evidence methods: `bounded_native_interaction` × 4, `solver_output_compare` × 4
+- evidence methods: `bounded_native_interaction` × 4, `solver_output_compare` × 5
 
 
 ## Helper atom coverage

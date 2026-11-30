@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:07:50Z",
+  "timestamp": "2026-11-30T01:21:37Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "parsePriority",
       "z3_check_result": "unsat",
-      "content_hash": "221bcb314eaa9b0b48e0befb6d8f89446e1c59126ab55e29bed13ce1f704679b",
+      "content_hash": "738b894a1ef6f011e2943b03aeb916a4ee55ca4d32fbfc02f04aa55b9022e006",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 6,
         "diagnostics": []
       },
-      "proof_hash": "0993bb6d16c187eea14c672708a199abaa61564144ac0c1a10d78a49801c8110",
+      "proof_hash": "2efdc72a5489b680b3703881db55a1cda8cae1d9dfc63a5132005e35cbef6e75",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -34,8 +34,8 @@
       "requires": "true",
       "ensures": "(result.ok =>(result.value >= 1 && result.value <= 5)) &&(missing =>(result.ok && result.value == 3)) &&((missing == false && numeric && value >= 1 && value <= 5) => result.ok)",
       "forall_constraints": [],
-      "body_expr": "{ if missing { Parsed { ok: true, value: 3 } } else if numeric && value >= 1 && value <= 5 { Parsed { ok: true, value: value } } else { Parsed { ok: false, value: 0 } } }",
-      "body_summary": "{ if missing { Parsed { ok: true, value: 3 } } else if numeric && value >= 1 && value <= 5 { Parsed { ok: true, value: value } } else { Parsed { ok: false, value: 0 } } }",
+      "body_expr": "{ if missing { Parsed { ok: true, value: 3 } } else if numeric && value >= 1 && value <= 5 { Parsed { ok: true, value: value } } else { Parsed { ok: false, value: value } } }",
+      "body_summary": "{ if missing { Parsed { ok: true, value: 3 } } else if numeric && value >= 1 && value <= 5 { Parsed { ok: true, value: value } } else { Parsed { ok: false, value: value } } }",
       "z3_result_class": "unsat",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
@@ -97,16 +97,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "413680a02b8408d5dad2a9e496270e51776fa65dba1b7e9b84a4cd39380b59f7",
+        "cache_key": "a0d868bfa2b23c98a1ae0e4c290925c82678276f9834b27e9d7bd362523ec12d",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:07:50Z"
+        "process_end_time": "2026-11-30T01:21:37Z"
       }
     }
   ],
-  "certificate_hash": "6661cc24e6d27434e0dd23feb3a0c996ce3d380d96a439087e40621866c993e4",
+  "certificate_hash": "832c2a5b9ab6d7b3150eadeab95547b4005f977c525335d594bd71917ab90afe",
   "all_verified": true
 }

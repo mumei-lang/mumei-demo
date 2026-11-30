@@ -1029,23 +1029,13 @@ def test_committed_cases_cover_every_target_defect():
     assert all(c["functions"]["buggy"] and c["functions"]["fixed"] for c in cases)
 
 
-def test_committed_pending_resample_manifest_matches_current_cases():
+def test_committed_results_have_no_pending_resample_manifest():
     cases, errors = cb.load_cases()
     manifest, manifest_errors, keys = cb.load_pending_resample_manifest(cases)
     assert errors == []
     assert manifest_errors == []
-    assert manifest["reason"] == (
-        "No valid API key was available (HTTP 401) after the 2026-11-30 six-case contract change; "
-        "no substitute model was used."
-    )
-    assert {entry["case"] for entry in manifest["entries"]} == {
-        "RS01-D02", "TS01-D07", "SOL02-D11", "GO01-D07", "PY01-D08", "PY02-D05", "TS03-D09",
-        "GO02-D03", "RS02-D01", "TS03-D04",
-    }
-    assert len(manifest["entries"]) == 10
-    assert all(entry["arms"] == ["llm", "llm-contract", "mumei-llm"] for entry in manifest["entries"])
-    assert all(entry["runs"] == [1, 2, 3] for entry in manifest["entries"])
-    assert len(keys) == 90
+    assert manifest is None
+    assert keys == set()
 
 
 def test_markdown_lists_wrong_answers_per_case():
