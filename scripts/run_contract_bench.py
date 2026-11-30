@@ -1145,7 +1145,13 @@ def render_markdown(
            "inconclusive means no evidence either way; environment failure means tool/transport failure; budget "
            "exhausted means the declared timeout was consumed. These categories are mutually exclusive per-variant "
            "outcomes, not proof grades; one shared LLM request failure can therefore produce two environment-failure "
-           "outcomes.", ""]
+           "outcomes.", "",
+           "Re-verification without an LLM: `--reverify` re-runs every recorded verifier check keylessly and rewrites "
+           "the result files in place (`proofs/results/*.json`, this file, and the README block) — its output is the "
+           "commit candidate, not a report copy. The mumei arm's recorded Lean dual checks require `--lean-bridge` "
+           "pointing at a mumei-lean checkout, and `lake` on PATH (elan installs it under `~/.elan/bin`); without them "
+           "the reverify refuses to run rather than silently skipping the dual check. A first run includes the Lean "
+           "build and takes roughly an hour; later runs reuse the build cache.", ""]
     gated = [r for r in rows if r.get("fidelity_blocked")]
     if gated:
         out += ["Fidelity acceptance gate: " + "; ".join(
