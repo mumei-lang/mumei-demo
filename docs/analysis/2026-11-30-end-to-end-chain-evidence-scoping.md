@@ -58,14 +58,14 @@ One fixture-safe pipeline, run in CI from a single `.mm` source, that ends in on
 
 ### Lane 3 — audit evidence
 
-- `mumei-agent audit --auto-migrate --migration-execution-output` on a host fixture whose generated `.mm` is the Lane 1 source, or (simpler, deterministic) feed the Lane 1 `.mm` directly as the reviewed reference contract the pack already carries.
+- `mumei-agent audit --auto-migrate --migration-execution-output` on a host fixture whose generated `.mm` is the Lane 1 source, or (simpler, deterministic) feed the Lane 1 `.mm` as the pack's reviewed reference contract. Today the pack hard-codes `reference/safe_divide.mm`, so this needs a small mumei-demo parameter.
 - Consumer checks: `verify_ci_evidence_pack.py --mumei-bin` (hash, certificate, chain stages).
 - The claim stops at the generated `.mm` (S7).
 
 ### Lane 4 — chain manifest and consumer verifier (mumei-demo)
 
 - New artifact `mumei-demo.chain-evidence/v1` listing each link as an equality the consumer recomputes:
-  - `source_sha256` (A.input_digest = B atoms' source = C.source.source_sha256 = H reference source)
+  - `source_sha256` (A.input_digest = B atoms' source = C.source.source_sha256; and the H reference contract once Lane 3 supplies the Lane 1 source in place of the fixed `reference/safe_divide.mm`)
   - `certificate_hash` (B) and `files["proof-cert.json"].sha256` (C)
   - `build_id` (C = D = E = F)
   - execution-chain head (A, pinned as in H)
