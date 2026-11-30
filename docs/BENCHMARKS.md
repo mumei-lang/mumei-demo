@@ -170,8 +170,11 @@ budget exhaustion. `measurement.source_verification` covers the Z3 variant
 checks and vacuity control; `measurement.native_pipeline` covers the executed
 native build, acceptance and diagnostic-recheck commands. Both report measured
 seconds and declared per-command timeout budget with measured-versus-expected
-call coverage, so older or partial rows do not look fully instrumented. Use a
-separate output path for the repeat so the first report is preserved:
+call coverage, so older or partial rows do not look fully instrumented. Use
+`--retain-bundles DIR` to preserve each successfully built case's source and
+bundle so consumers can check its `build_id`, since native-bundle builds are not
+reproducible. Use a separate output path for the repeat so the first report is
+preserved:
 
 ```sh
 python3 scripts/run_machine_tv_bench.py --mumei-bin ../mumei/target/debug/mumei \

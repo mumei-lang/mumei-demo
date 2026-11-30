@@ -7,11 +7,16 @@ on:
   pull_request:
     paths:
       - scripts/run_chain_evidence.py
+      - scripts/run_machine_tv_bench.py
+      - scripts/run_contract_bench.py
       - scripts/verify_chain_evidence.py
       - scripts/build_ci_evidence_pack.py
       - scripts/verify_ci_evidence_pack.py
       - scripts/check_execution_chain.py
+      - scripts/machine_tv_stability_pins.json
       - chain-evidence/**
+      - proofs/**
+      - specimens/**
       - scenarios/ci_evidence_pack/**
       - .github/workflows/chain-evidence.yml
 
@@ -221,6 +226,54 @@ jobs:
           links = {item["name"]: item for item in report["links"]}
           assert links["audit_reference"]["ok"] is False
           PY
+      - name: Reject foreign retained benchmark build ID
+        working-directory: mumei-demo
+        run: |
+          cp -a reports/chain-evidence reports/chain-evidence-bench-tampered
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("reports/chain-evidence-bench-tampered")
+          report_path = root / "bench/machine_tv_bench.json"
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          report["cases"][0]["fixed"]["native"]["build_id"] = hashlib.sha256(
+              b"foreign retained benchmark build"
+          ).hexdigest()
+          report_path.write_text(
+              json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+
+          metadata_path = root / "chain-evidence.json"
+          metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+          metadata["artifacts"]["bench/machine_tv_bench.json"] = hashlib.sha256(
+              report_path.read_bytes()
+          ).hexdigest()
+          metadata_path.write_text(
+              json.dumps(metadata, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          set +e
+          python3 scripts/verify_chain_evidence.py reports/chain-evidence-bench-tampered \
+            --json > reports/chain-evidence-bench-tamper-check.json
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "benchmark build-ID tamper verifier must exit 1, got $status"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("reports/chain-evidence-bench-tamper-check.json").read_text())
+          links = {item["name"]: item for item in report["links"]}
+          assert links["bench_row"]["ok"] is False
+          assert {name for name, item in links.items() if not item["ok"]} == {"bench_row"}
+          PY
       - uses: actions/upload-artifact@v7
         with:
           name: chain-evidence
@@ -229,8 +282,10 @@ jobs:
             mumei-demo/reports/chain-evidence-stray-tampered/
             mumei-demo/reports/chain-evidence-tampered/
             mumei-demo/reports/chain-evidence-audit-tampered/
+            mumei-demo/reports/chain-evidence-bench-tampered/
             mumei-demo/reports/chain-evidence-check.json
             mumei-demo/reports/chain-evidence-stray-check.json
             mumei-demo/reports/chain-evidence-tamper-check.json
             mumei-demo/reports/chain-evidence-audit-tamper-check.json
+            mumei-demo/reports/chain-evidence-bench-tamper-check.json
           if-no-files-found: error

@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import build_ci_evidence_pack, check_execution_chain  # noqa: E402
 from scripts.verify_chain_evidence import (  # noqa: E402
+    BENCH_CASE,
     LINKS_NOT_ESTABLISHED,
     REQUIRED_ARTIFACTS,
     canonical_verify_manifest,
@@ -67,6 +69,48 @@ def _run_stage(
     if stdout_path is not None:
         stdout_path.write_text(result.stdout, encoding="utf-8")
     return result.stdout
+
+
+def _run_bench_stage(
+    repository: Path,
+    mumei_bin: Path,
+    report_path: Path,
+    retained_root: Path,
+) -> float:
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    arguments = [
+        sys.executable,
+        "scripts/run_machine_tv_bench.py",
+        "--mumei-bin",
+        str(mumei_bin),
+        "--only",
+        BENCH_CASE,
+        "--jobs",
+        "1",
+        "--output",
+        str(report_path),
+        "--retain-bundles",
+        str(retained_root),
+    ]
+    started = time.monotonic()
+    try:
+        result = subprocess.run(
+            arguments,
+            cwd=repository,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"stage 'bench' timed out after {TIMEOUT_SECONDS} seconds") from exc
+    except OSError as exc:
+        raise RuntimeError(f"stage 'bench' could not start ({type(exc).__name__})") from exc
+    if result.returncode != 0:
+        raise RuntimeError(f"stage 'bench' exited with status {result.returncode}")
+    elapsed = time.monotonic() - started
+    print(f"stage 'bench' completed in {elapsed:.3f} seconds", file=sys.stderr)
+    return elapsed
 
 
 def _prepare_output(path: Path) -> Path:
@@ -199,6 +243,30 @@ def produce(
         except OSError as exc:
             raise RuntimeError(f"stage 'audit-pack' failed ({type(exc).__name__})") from exc
 
+        repository = Path(__file__).resolve().parents[1]
+        retained_root = work_path / "bench-retained"
+        _run_bench_stage(
+            repository,
+            binary,
+            work_path / "bench" / "machine_tv_bench.json",
+            retained_root,
+        )
+        retained_fixed = retained_root / BENCH_CASE / "fixed"
+        try:
+            shutil.copyfile(retained_fixed / "case.mm", work_path / "bench" / "case.mm")
+            for name in (
+                "native-bundle.json",
+                "proof-cert.json",
+                "program.ll",
+                "program.o",
+                "program",
+            ):
+                destination = work_path / "bench" / "bundle" / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(retained_fixed / "bundle" / name, destination)
+        except OSError as exc:
+            raise RuntimeError(f"stage 'bench' could not retain fixed bundle ({type(exc).__name__})") from exc
+
         try:
             for relative in REQUIRED_ARTIFACTS:
                 if relative.startswith("audit-pack/"):
@@ -223,7 +291,7 @@ def produce(
         build_id = _sha256(output_path / "bundle" / "native-bundle.json")
         artifacts = {relative: _sha256(output_path / relative) for relative in REQUIRED_ARTIFACTS}
         chain_evidence = {
-            "schema_version": "mumei-demo.chain-evidence/v3",
+            "schema_version": "mumei-demo.chain-evidence/v4",
             "producer": {"verifier": version},
             "artifacts": artifacts,
             "claims": {

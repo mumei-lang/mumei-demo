@@ -32,7 +32,7 @@ Code references are to `mumei` develop, `mumei-agent` develop and `mumei-demo` m
 | S5 | Native layers ↔ execution log | **Not logged.** Only `mumei verify` appends to the execution log; `native-bundle build/verify/recheck-*` do not. | The chain records source verification history but not native build/acceptance history. |
 | S6 | Audit evidence ↔ native bundle / machine-TV | **No link.** The audit pack (H) carries audit JSON, SARIF, migration execution, a reference certificate and the execution log, but no bundle, build_id or machine-TV descriptor. | The audit lane and the native lane run on different inputs; there is no artifact today that spans both. |
 | S7 | Audit host code ↔ generated `.mm` | **Not a semantic link by design.** Migration execution and body ports are explicitly not host semantic-equivalence proof (`AUDIT_CONTRACT.md`). | The chain claim must start at the `.mm` the audit emits, not at the host code. |
-| S8 | Bench report ↔ evidence | **Recorded, not verified.** I stores `build_id` and source hashes but not descriptors, certificates or log entries; cases run in temp directories, so bundles are discarded. | Bench results are reproducible by re-run (stability pins), not by re-checking retained evidence. |
+| S8 | Bench report ↔ evidence | **Checked against one retained bundle, not reproducible.** `GO01-D02`'s fixed row is checked against the reviewed corpus, stability pin, source and retained bundle record. | Native build IDs are not reproducible: `program.ll` embeds a random `.mumei-native-*` temporary ModuleID path, the proof certificate includes a timestamp, and `link_build.arguments_sha256` covers raw arguments. Lane 3b retains one case so its build ID can be checked against the retained bundle, not a rebuild. |
 | S9 | Verifier identity | **Weak.** `verifier_build` and certificate `mumei_version` are self-reported; pre-release develop binaries report `0.7.1` (release-preparation pack, friction finding 2). | Cross-checking verifier identity across A/B/E is a consistency check, not an authenticity check. |
 | S10 | Witnessing / clock | **Known Phase A limit.** Wholesale regenerated history and `declared_at` are unwitnessed (`2026-11-30-execution-chain-phase-a-value.md`, `CLOCK_AUTHENTICITY_POLICY.md`). | Out of scope here; the demo must say so rather than imply forgery resistance. |
 | S11 | Pilot consumer | **Tag-dependent.** The pilot's v0.7.1 pin predates the execution log (release-preparation pack §1). | Excluded from this scoping per the parent's instruction. |
@@ -64,7 +64,7 @@ One fixture-safe pipeline, run in CI from a single `.mm` source, that ends in on
 
 ### Lane 4 — chain manifest and consumer verifier (mumei-demo)
 
-- The `mumei-demo.chain-evidence/v3` artifact lists each link as an equality the consumer recomputes:
+- The `mumei-demo.chain-evidence/v4` artifact lists each link as an equality the consumer recomputes:
   - `source_sha256` (A.input_digest = B atoms' source = C.source.source_sha256)
   - the reviewed reference atom's `content_hash` (H reference certificate = B chain certificate = C bundle certificate and source atom)
   - `certificate_hash` (B) and `files["proof-cert.json"].sha256` (C)
