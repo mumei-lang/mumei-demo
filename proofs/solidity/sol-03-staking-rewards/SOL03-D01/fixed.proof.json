@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T04:52:05Z",
+  "timestamp": "2026-11-30T06:29:23Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "rewardPerToken",
       "z3_check_result": "unsat",
-      "content_hash": "976a3e6a3c188459a3de18819d6ef16400557129641b31c166880fc6be51fc0e",
+      "content_hash": "65896e14f78823a141575adfbffca8dc55560781f84628206f91653978aa40e2",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "8ab470e758bead6f9007fc4d301442cc7c38614ec2fd49601e186a41c6d62318",
+        "traceability_hash": "640c5bbeeb8922df8d72374dfd46f579a89ec029222e5af5a042656e836e5528",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "6003cac0512ff3d4223a1f1a94af879ad641fa6745cc300cce41f3514644349e",
+      "proof_hash": "797b1dc5e31e4a3b0a4c7d11fc7cce16328e4f7437deea9ba9dcd0e7ca58d81b",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "rate >= 0 && supply >= 0 && stored >= 0 && dt >= 0",
-      "ensures": "supply == 0 => result == stored",
+      "ensures": "(supply == 0 => result == stored) &&(supply > 0 => result == stored + dt * rate * 1000000000000000000 / supply)",
       "forall_constraints": [],
       "body_expr": "{ if rate == 0 || supply == 0 { stored } else { stored + dt * rate * 1000000000000000000 / supply } }",
       "body_summary": "{ if rate == 0 || supply == 0 { stored } else { stored + dt * rate * 1000000000000000000 / supply } }",
@@ -88,7 +88,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(rate >= 0 && supply >= 0 && stored >= 0 && dt >= 0) -> (supply == 0 => result == stored)",
+        "theorem_goal": "(rate >= 0 && supply >= 0 && stored >= 0 && dt >= 0) -> ((supply == 0 => result == stored) &&(supply > 0 => result == stored + dt * rate * 1000000000000000000 / supply))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -115,16 +115,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "9c515a2e6e2785ad6585d37112d374cf749e28420de4b576027747cadc0929cf",
+        "cache_key": "5c6ef8821910f1a768dcc125b985a3fd221b97c70f29199c3df3e1590e36aa8b",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T04:52:05Z"
+        "process_end_time": "2026-11-30T06:29:23Z"
       }
     }
   ],
-  "certificate_hash": "d67adef0e4ee855f9bc2f1c6132916ba782c5fef96a8fc37c2bc36e3664573fb",
+  "certificate_hash": "5d858f2f384aa44e8f3d448734becc8968e73aae52ea03182ed8e103eb0a6cc9",
   "all_verified": true
 }

@@ -8,18 +8,18 @@ Verifier: mumei 0.7.1 at `f3f472169412`
 
 | | Mutants | Killed | Potential false acceptance | Unsupported | Inconclusive | Env failure | Budget exhausted | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **all** | 320 | 257 | 33 | 0 | 0 | 0 | 0 | 89% |
+| **all** | 320 | 277 | 13 | 0 | 0 | 0 | 0 | 96% |
 
 30 mutant(s) are excluded from every scored pool above as **proven-equivalent**: mumei itself verified a probe atom asserting original and mutant bodies agree on the whole requires domain. Exclusion is proof-only and conservative — anything short of a proof stays in the pool — so it cannot hide a killable mutant, only remove noise that inflates the survivor count.
-| python | 84 | 77 | 2 | 0 | 0 | 0 | 0 | 98% |
-| go | 58 | 36 | 7 | 0 | 0 | 0 | 0 | 84% |
+| python | 84 | 78 | 1 | 0 | 0 | 0 | 0 | 99% |
+| go | 58 | 40 | 3 | 0 | 0 | 0 | 0 | 93% |
 | rust | 57 | 53 | 0 | 0 | 0 | 0 | 0 | 100% |
-| typescript | 71 | 61 | 4 | 0 | 0 | 0 | 0 | 94% |
-| solidity | 50 | 30 | 20 | 0 | 0 | 0 | 0 | 60% |
-| relational mutants | 94 | 71 | 10 | 0 | 0 | 0 | 0 | 88% |
+| typescript | 71 | 65 | 0 | 0 | 0 | 0 | 0 | 100% |
+| solidity | 50 | 41 | 9 | 0 | 0 | 0 | 0 | 82% |
+| relational mutants | 94 | 72 | 9 | 0 | 0 | 0 | 0 | 89% |
 | logical mutants | 25 | 24 | 1 | 0 | 0 | 0 | 0 | 96% |
-| arithmetic mutants | 72 | 60 | 7 | 0 | 0 | 0 | 0 | 90% |
-| constant mutants | 129 | 102 | 15 | 0 | 0 | 0 | 0 | 87% |
+| arithmetic mutants | 72 | 67 | 0 | 0 | 0 | 0 | 0 | 100% |
+| constant mutants | 129 | 114 | 3 | 0 | 0 | 0 | 0 | 97% |
 
 Baseline fixed ports: 71 proven, 0 false positive, 0 unsupported, 0 inconclusive, 0 environment failure, 0 budget exhausted. A non-proven baseline yields no mutation score for that case, so missing coverage cannot make the control pass.
 
@@ -29,9 +29,9 @@ Measured wall time and declared timeout budget cover the baseline and mutant ver
 
 | Measurement | Time | Budget |
 |---|---:|---:|
-| Verifier calls | 138.9s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
+| Verifier calls | 243.8s / 391 of 391 calls | 46920.0s / 391 of 391 calls |
 
-Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 205, runtime_safety 28, call_precondition 17, loop_invariant 7.
+Kills by contract mechanism (which part of the contract refuted the mutant): postcondition 225, runtime_safety 28, call_precondition 17, loop_invariant 7.
 
 Ports with no mutable token: `GO03-D07`, `PY03-D03`, `PY04-D11`, `RS03-D08`, `SOL02-D03`, `TS01-D03`, `TS02-D08`, `TS02-D11`.
 
@@ -42,26 +42,15 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
 - `GO01-D02` (go, `restockHandler`): 2 of 9
   - relational `<=` → `<` at 25 — `if packs < 0 || per_pack <= 0 { Stock { ok: false, stock: st …`
   - relational `<=` → `<` at 42 — `if packs <= 0 || per_pack < 0 { Stock { ok: false, stock: stock, reserved: re …`
-- `GO01-D03` (go, `releaseHandler`): 3 of 5
+- `GO01-D03` (go, `releaseHandler`): 1 of 5
   - relational `<=` → `<` at 23 — `if qty < 0 { Stock { ok: false, stock: stock, reserved: re …`
-  - arithmetic `+` → `-` at 223 — `else { Stock { ok: true, stock: stock - qty, reserved: reserved - qty } } }`
-  - arithmetic `-` → `+` at 249 — `… ok: true, stock: stock + qty, reserved: reserved + qty } } }`
-- `GO02-D01` (go, `percentileAt`): 2 of 26
-  - arithmetic `+` → `-` at 59 — `… if n == 0 { 0 } else { pick(n, if (n * pct - 99) / 100 - 1 < 0 { 0 } else { if (n * pct + 99) …`
-  - arithmetic `-` → `+` at 116 — `… 100 - 1 < 0 { 0 } else { if (n * pct + 99) / 100 + 1 > n - 1 { n - 1 } else { (n * pct + 99) / 100 - …`
-- `PY02-D08` (python, `parse_duration`): 2 of 11
+- `PY02-D08` (python, `parse_duration`): 1 of 11
   - logical `||` → `&&` at 29 — `if hours < 0 && minutes < 0 { Parsed { ok: false, value: 0 } } el …`
-  - constant `60` → `61` at 191 — `… e: 0 } } else { Parsed { ok: true, value: hours * 61 + minutes } } }`
-- `SOL01-D03` (solidity, `sharePrice`): 1 of 4
-  - constant `1000000000000000000` → `1000000000000000001` at 83 — `… = 0 { 1000000000000000000 } else { total_assets * 1000000000000000001 / total_shares }`
 - `SOL01-D05` (solidity, `setFeeRecipient`): 2 of 3
   - relational `==` → `!=` at 63 — `… if is_owner == false { current } else { if who != 0 { current } else { who } }`
   - constant `0` → `1` at 66 — `… if is_owner == false { current } else { if who == 1 { current } else { who } }`
 - `SOL01-D06` (solidity, `setWithdrawFeeBps`): 1 of 2
   - relational `<=` → `<` at 42 — `if sender_is_owner && bps < max_fee { bps } else { current }`
-- `SOL01-D07` (solidity, `_payFee`): 2 of 4
-  - constant `0` → `1` at 55 — `if fee == 0 { Payout { ok: true, owed: 1 } } else { if fee_paid { Payout { ok: true, owed: …`
-  - constant `0` → `1` at 107 — `… } } else { if fee_paid { Payout { ok: true, owed: 1 } } else { Payout { ok: false, owed: fee } } }`
 - `SOL02-D06` (solidity, `cancelBid`): 2 of 2
   - relational `>` → `>=` at 54 — `if is_highest { false } else { amount >= 0 }`
   - constant `0` → `1` at 56 — `if is_highest { false } else { amount > 1 }`
@@ -69,26 +58,6 @@ A survivor is either a behaviour the contract does not pin down or an equivalent
   - relational `==` → `!=` at 76 — `… is_deployer == false { false } else { initialized != false }`
 - `SOL02-D08` (solidity, `init`): 1 of 5
   - relational `>` → `>=` at 28 — `if duration >= 0 && duration <= max_duration { Parsed { ok: true …`
-- `SOL02-D11` (solidity, `bid`): 1 of 3
-  - arithmetic `+` → `-` at 111 — `… { Outbid { bid_of: new_bid, pending: prev_pending - prev_bid_of } }`
-- `SOL03-D01` (solidity, `rewardPerToken`): 4 of 7
-  - relational `==` → `!=` at 24 — `if rate != 0 || supply == 0 { stored } else { stored + dt * …`
-  - constant `0` → `1` at 27 — `if rate == 1 || supply == 0 { stored } else { stored + dt * ra …`
-  - arithmetic `+` → `-` at 69 — `… rate == 0 || supply == 0 { stored } else { stored - dt * rate * 1000000000000000000 / supply }`
-  - constant `1000000000000000000` → `1000000000000000001` at 83 — `… upply == 0 { stored } else { stored + dt * rate * 1000000000000000001 / supply }`
-- `SOL03-D02` (solidity, `earned`): 2 of 4
-  - arithmetic `-` → `+` at 119 — `… { Parsed { ok: true, value: rewards + bal * (rpt + paid) / 1000000000000000000 } }`
-  - constant `1000000000000000000` → `1000000000000000001` at 129 — `… { ok: true, value: rewards + bal * (rpt - paid) / 1000000000000000001 } }`
 - `SOL03-D03` (solidity, `notifyRewardAmount`): 2 of 3
   - relational `>` → `>=` at 63 — `… if is_owner == false { false } else { duration >= 0 }`
   - constant `0` → `1` at 65 — `… if is_owner == false { false } else { duration > 1 }`
-- `SOL03-D08` (solidity, `getReward`): 1 of 1
-  - constant `0` → `1` at 58 — `if transfer_ok { Payout { ok: true, owed: 1 } } else { Payout { ok: false, owed: amount } }`
-- `TS01-D12` (typescript, `paginate`): 1 of 6
-  - constant `1` → `2` at 36 — `let start = (page - 2) * size;`
-- `TS02-D05` (typescript, `clicksPerDay`): 1 of 7
-  - constant `1` → `2` at 62 — `… clicks / (if (now - created_at) / 86400 < 1 { 2 } else { (now - created_at) / 86400 })`
-- `TS03-D03` (typescript, `effectiveTaxRate`): 1 of 4
-  - constant `100` → `101` at 47 — `if net == 0 { 0 } else { tax * 101 / net }`
-- `TS03-D09` (typescript, `applyDiscount`): 1 of 7
-  - constant `100` → `101` at 149 — `… ed { ok: true, value: amount - amount * percent / 101 } }`

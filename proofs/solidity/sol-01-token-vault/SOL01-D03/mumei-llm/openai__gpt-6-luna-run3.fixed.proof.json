@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:28Z",
+  "timestamp": "2026-11-30T06:32:42Z",
   "mumei_version": "0.7.1",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
@@ -8,7 +8,7 @@
     {
       "name": "sharePrice",
       "z3_check_result": "unsat",
-      "content_hash": "4568d24e9876b576c412e11caaa90c206181dac689529d189f42013eed6702af",
+      "content_hash": "f35db85b0adf247d95546eba8bf6121912b9cf0fcfe89227811c78a6b5050d95",
       "status": "verified",
       "spec_validation_result": {
         "status": "satisfiable",
@@ -17,20 +17,20 @@
         "spec_metadata": {
           "source_file": "fixed.mm"
         },
-        "traceability_hash": "d1ba9f9815f29de4639033cf81a0300d439e004b69e1a3693d0acf702f5138dd",
+        "traceability_hash": "f38aa343f4da2e583f187c5fe2aa35a4f7c517520db9232dd3a5de9b98c85260",
         "traceability_coverage": 0.75,
         "checked_requires": true,
-        "checked_ensures": 1,
+        "checked_ensures": 2,
         "checked_refinements": 0,
-        "ensures_implication_checks": 0,
+        "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "7643059769d7845e1b8354683c7496116a2fa3d25417ec5113ca5800aca4fc47",
+      "proof_hash": "7e02b85ed7922ffff6acc90e1bdf7f901e894596e7435066222e01b43fa97dda",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
       "requires": "total_assets >= 0 && total_shares >= 0",
-      "ensures": "total_shares == 0 => result == 1000000000000000000",
+      "ensures": "(total_shares == 0 => result == 1000000000000000000) &&(total_shares > 0 => result == total_assets * 1000000000000000000 / total_shares)",
       "forall_constraints": [],
       "body_expr": "{ if total_shares == 0 { 1000000000000000000 } else { total_assets * 1000000000000000000 / total_shares } }",
       "body_summary": "{ if total_shares == 0 { 1000000000000000000 } else { total_assets * 1000000000000000000 / total_shares } }",
@@ -72,7 +72,7 @@
             "role": "result"
           }
         ],
-        "theorem_goal": "(total_assets >= 0 && total_shares >= 0) -> (total_shares == 0 => result == 1000000000000000000)",
+        "theorem_goal": "(total_assets >= 0 && total_shares >= 0) -> ((total_shares == 0 => result == 1000000000000000000) &&(total_shares > 0 => result == total_assets * 1000000000000000000 / total_shares))",
         "provenance_span": {
           "file": "fixed.mm",
           "line": 1,
@@ -99,16 +99,16 @@
       "symbol_provenance": [],
       "solver_process_metadata": {
         "task_id": null,
-        "cache_key": "b767525457cfcb0fb3e4ba4ecb24f3f4fecdd891beca844a7f54cb2acd914a34",
+        "cache_key": "f47c05877c0e21edf7d3f2598564c399627417d91defa2d59b69ea3bc518bc9d",
         "generation_id": "",
         "solver_config_fingerprint": "4eb8092c0cb08dd4c8d6494173a480c7fae3ce88feef61311d32f80092aad8dc",
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:28Z"
+        "process_end_time": "2026-11-30T06:32:42Z"
       }
     }
   ],
-  "certificate_hash": "e307d1018b8d9e6b85e1ff9223d2e0938089b59a6b1697de8db051816c785abb",
+  "certificate_hash": "ca2409be7cbdd8a7f207dcd0c1b9a8aa9891e6fd7f425372b6665f8068d69968",
   "all_verified": true
 }

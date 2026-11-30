@@ -2,7 +2,7 @@
   "id": "TS03-D09",
   "file": "pricing.ts",
   "function": "applyDiscount",
-  "requirement": "A discount is between 0% and 100%, so a discounted amount is never negative or above the original.",
+  "requirement": "A discount is between 0% and 100%, so a discounted amount is never negative or above the original. When the discount comes to a whole amount, the discounted amount is the original minus amount * percent / 100.",
   "notes": "Amounts are integer cents and integer division stands in for Math.round; throwing is ok == false.",
   "atom": "applyDiscount"
 }

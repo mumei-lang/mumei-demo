@@ -46,6 +46,7 @@ contract BoundaryChecks is SpecTest {
             address(rewardToken),
             address(this)
         );
+        vm.warp(1000000);
         uint256 now_ = block.timestamp;
 
         storeValue(address(pool), 1, 1);
@@ -62,5 +63,73 @@ contract BoundaryChecks is SpecTest {
         } catch {
             return (false, 0);
         }
+    }
+
+    function boundary_SOL03_D01(
+        uint256 rate,
+        uint256 supply,
+        uint256 stored,
+        uint256 dt
+    ) internal returns (uint256 value) {
+        StakeToken stakeToken = new StakeToken();
+        StakeToken rewardToken = new StakeToken();
+        StakingRewards pool = new StakingRewards(
+            address(stakeToken),
+            address(rewardToken),
+            address(this)
+        );
+        vm.warp(1000000);
+        uint256 now_ = block.timestamp;
+        storeValue(address(pool), 1, supply);
+        storeValue(address(pool), 3, rate);
+        storeValue(address(pool), 4, now_);
+        storeValue(address(pool), 5, now_ - dt);
+        storeValue(address(pool), 6, stored);
+        return pool.rewardPerToken();
+    }
+
+    function boundary_SOL03_D08(bool transferOk, uint256 amount)
+        internal
+        returns (bool succeeded, uint256 owed)
+    {
+        StakeToken stakeToken = new StakeToken();
+        IERC20Like rewardToken;
+        StakeToken fundedToken;
+        if (transferOk) {
+            fundedToken = new StakeToken();
+            fundedToken.mint(amount);
+            rewardToken = IERC20Like(address(fundedToken));
+        } else {
+            rewardToken = IERC20Like(address(new RevertingRewardToken()));
+        }
+        StakingRewards pool = new StakingRewards(
+            address(stakeToken),
+            address(rewardToken),
+            address(this)
+        );
+        if (transferOk) {
+            fundedToken.transfer(address(pool), amount);
+        }
+        storeMappingValue(address(pool), USER, 8, amount);
+        vm.prank(USER);
+        try pool.getReward() {
+            return (true, pool.rewards(USER));
+        } catch {
+            return (false, pool.rewards(USER));
+        }
+    }
+}
+
+contract RevertingRewardToken {
+    function balanceOf(address) external pure returns (uint256) {
+        return 0;
+    }
+
+    function transfer(address, uint256) external pure returns (bool) {
+        revert("transfer reverted");
+    }
+
+    function transferFrom(address, address, uint256) external pure returns (bool) {
+        revert("transfer reverted");
     }
 }

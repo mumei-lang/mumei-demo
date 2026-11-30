@@ -172,8 +172,8 @@ def test_committed_rows_include_current_boundary_cases(committed):
     assert {case: len(values) for case, values in rows.items()} == {
         "RS01-D02": 4, "RS01-D03": 10, "RS01-D06": 10, "TS01-D07": 7, "GO01-D07": 6,
         "GO02-D03": 5, "RS02-D01": 4,
-        "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3, "TS03-D04": 4, "TS03-D09": 6,
-        "PY02-D08": 6, "PY03-D05": 6, "PY04-D10": 3, "RS02-D05": 4, "RS03-D04": 6, "SOL03-D02": 3,
+        "SOL02-D11": 3, "PY01-D08": 4, "PY02-D05": 3, "TS03-D04": 4, "TS03-D09": 9,
+        "PY02-D08": 6, "PY03-D05": 6, "PY04-D10": 3, "RS02-D05": 4, "RS03-D04": 6, "SOL03-D02": 6,
     }
     assert all(kind in br.PASS_KINDS for values in rows.values() for kind in values.values())
 
@@ -192,9 +192,10 @@ def test_p1x_wave1_boundary_rows_are_native_and_admitted(committed):
     }
     rows = {case: [row for row in committed["rows"] if row["case"] == case] for case in expected}
     for case, names in expected.items():
-        assert {row["input"] for row in rows[case]} == names
-        assert all(row["classification"] == "admits" for row in rows[case])
-        assert all(row["native"]["model_result"] is not None for row in rows[case])
+        selected = [row for row in rows[case] if row["input"] in names]
+        assert {row["input"] for row in selected} == names
+        assert all(row["classification"] == "admits" for row in selected)
+        assert all(row["native"]["model_result"] is not None for row in selected)
 
 
 def test_transfer_boundary_setup_is_forwarded_outside_model_values(cases, monkeypatch, tmp_path):
@@ -230,7 +231,10 @@ def test_tier_a_typescript_boundary_inputs(cases):
 
     ts03 = br.load_boundaries(cases, "TS03-D09")[0]["inputs"]
     assert {item["values"]["percent"] for item in ts03} == {-1, 0, 1, 50, 100, 101}
-    assert all(item["values"]["amount"] == 1000 for item in ts03)
+    assert all(item["values"]["amount"] == 1000 for item in ts03
+               if item["name"] not in {"safe_integer_edge", "over_safe_integer_edge"})
+    assert next(item["values"]["amount"] for item in ts03 if item["name"] == "safe_integer_edge") == 90071992547409
+    assert next(item["values"]["amount"] for item in ts03 if item["name"] == "over_safe_integer_edge") == 90071992547410
 
 
 def test_tier_b_boundary_inputs(cases):

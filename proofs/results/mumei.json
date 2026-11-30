@@ -2,14 +2,10 @@
   "arm": "mumei",
   "model": null,
   "prompt_hash": null,
-  "recorded_at": "2026-11-30T05:24:59+00:00",
+  "recorded_at": "2026-11-30T06:29:28+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
-    "dirty": false
-  },
-  "lean_bridge": {
-    "commit": "295a25c9f194352d9ba1ce7d23eebb013eb57fb8",
     "dirty": false
   },
   "runs": [
@@ -32,25 +28,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 1.037,
+          "seconds": 0.443,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.51,
-          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "8ff9d09d6c820d44104e2d74ab40f88243dcb7297b813c2bb28a211d16fad055",
+            "sha256": "a49fb9cdfda2b538364afbe4a4572d9a60775c70e13c897bd7030933fcab8285",
             "port_sha256": "d00d120840947edd1e8796135ca6c23a88840432639ac7d0dde2a86d2871fcf4",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.454,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -64,7 +60,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.038,
           "budget_seconds": 120
         }
       },
@@ -74,7 +70,7 @@
         "specimen": "go-01-inventory-api",
         "category": "invariant-violation",
         "function": "releaseHandler",
-        "case_hash": "814e36a8540b657e7f23b1584f30232fef15471b6f03f6f7c2cde3ce6b76a439",
+        "case_hash": "4ce9285cc897b43d8bfa1812c04f4bb891c26adf08caedbf6f85770a0ea59c67",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "buggy": {
           "outcome": "refuted",
@@ -86,25 +82,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.143,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.128,
-          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "600fb358b59146b89f0643595118acc149cd3476999dd4aeed766bb4ab6079ca",
-            "port_sha256": "75d60e5ad86e71a831d90387c2aa111bbccc16161f9d782f22eefbcad6b448b8",
+            "sha256": "9e261fc2fb17adbd03968dfe71f406fefde4dfe13515a5ca08dcbfa5715da2b2",
+            "port_sha256": "1199f1b1b7078e5d7123e790a5863e8269881374283a21aaa300654e742f82f0",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.06,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -118,7 +114,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.093,
+          "seconds": 0.035,
           "budget_seconds": 120
         }
       },
@@ -140,14 +136,14 @@
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
           ],
-          "seconds": 0.055,
+          "seconds": 0.049,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "619c80bb1d83696662fcefdec8d246601d3b98391bffb742ac4211176292c00a",
+            "sha256": "64b970e168d63b675a47d3beb67f04d4e8ab657d308b69ad2fefc7326a62a1b5",
             "port_sha256": "e808bf927abbfecd3587689c64adbd8de5f61324e6377780e854e6d69a585718",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -157,11 +153,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.055,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.047,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -175,7 +168,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.032,
           "budget_seconds": 120
         }
       },
@@ -197,14 +190,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.071,
+          "seconds": 0.066,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "3d441a2c3de3b01c202f0ad00219b1715835de65dd5a7d68448496d50f194cdf",
+            "sha256": "b67086ad084ae5456df079a897cf7e228a78bb4c317fd5d8b6b458c51a84d619",
             "port_sha256": "310b51b608958240af543219e1775bb253c720ccb80297f1be940f28873f7cb3",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -214,11 +207,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.071,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.065,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -232,7 +222,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.032,
           "budget_seconds": 120
         }
       },
@@ -254,14 +244,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.063,
+          "seconds": 0.053,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "63f8fc1ad242186f22dad679affcfd485ded1ecb09dee60875f3fd57f056e2a0",
+            "sha256": "9b5dbf55fb3d70136a07e813f211963cb55753f2a52c19786c0b8ebc9dadbe2d",
             "port_sha256": "03f4e8c01b72da71b0e5abe5b6e6b58ca4d8b8f97ef01673a468686f614959a5",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -271,11 +261,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.063,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.051,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -289,7 +276,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.055,
+          "seconds": 0.047,
           "budget_seconds": 120
         }
       },
@@ -311,14 +298,14 @@
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.076,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "61bd3925716d9c54a79aa98e0d3e666b85ea14c6d35adbaad2c196796d24cbec",
+            "sha256": "94349e4c1cce7320545211a17c84984bfe94543f48e5d73356ce6cc8d136497c",
             "port_sha256": "6c9a483fc441aecd288f2f80d18b1ab8fc85b0a2b90653e0e077c23f79fdfab1",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -328,11 +315,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.082,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.071,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -346,7 +330,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.061,
+          "seconds": 0.053,
           "budget_seconds": 120
         }
       },
@@ -356,7 +340,7 @@
         "specimen": "go-02-logscan-cli",
         "category": "off-by-one",
         "function": "percentileAt",
-        "case_hash": "33ea0873d25a892307f6caa034ee8b41ca2d3b84604cf17009c75920c19e7f99",
+        "case_hash": "d48a85d0a82e1e9ab702d621f678e7220a15bf6f1d0a18741ace3b579b9dfdfa",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "buggy": {
           "outcome": "refuted",
@@ -368,15 +352,15 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.095,
+          "seconds": 0.623,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "e5af76887414b21808eb8c56510ade7ee91a7a60d5bfe40c5b640641efc7be1a",
-            "port_sha256": "15cce346187877c0982e7949f49beb25d9e45cd643d496b21586d13eb913b272",
+            "sha256": "302fad156656d225c954db9dddd43ef5dc8ca1991ba563004addf90e9c7403ff",
+            "port_sha256": "84012287945f0014603dfb54516cc828c7b97fd8b5497802b2472519427fa781",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -385,11 +369,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.095,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.635,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -403,7 +384,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.069,
+          "seconds": 0.061,
           "budget_seconds": 120
         }
       },
@@ -425,14 +406,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.068,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "4b711b1ee8497969f8a2420abef928ba567a0230728360c9d69afa0f62b97147",
+            "sha256": "2e7401179f253cd22b017c946baac79a44fc7afe872a9eaa72b2cafb1465141f",
             "port_sha256": "eb174b1c9671cb09a5e3d34700c88dd5fdf3d4783338524cc787b69ab150bfc9",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -442,11 +423,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.071,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.063,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -460,7 +438,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.035,
+          "seconds": 0.032,
           "budget_seconds": 120
         }
       },
@@ -482,14 +460,14 @@
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.074,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "0f96eb29860927b04a351e37d590baa696f5cfc41591abefd6766129a7230b22",
+            "sha256": "6e72fb446e9484c7af9eaee4638c37c18da90990417ffa1cb7d9a864ee9bcdec",
             "port_sha256": "c8211c280a577aaa1d4a1a85ce8104da5ba7e83a308c1c73e3366e7a52bddc83",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -499,11 +477,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.077,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.064,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -517,7 +492,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.058,
+          "seconds": 0.052,
           "budget_seconds": 120
         }
       },
@@ -539,14 +514,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.061,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "fc6cbe35f3dfc4290e1200bca0b6dcd0e108e4f31c1a2943b03a27f408a2ccb5",
+            "sha256": "f171977e69de6677c19cab2b1cd56120958534cabfc71ea0d3e65e0315a572ed",
             "port_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -556,11 +531,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.059,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.056,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -574,7 +546,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.033,
           "budget_seconds": 120
         }
       },
@@ -596,14 +568,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.056,
+          "seconds": 0.055,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "f7516fe6765773150645ad5872cce25d367745ae6e507675dfaca3d43172efad",
+            "sha256": "627c7f675b0541c712315f0534c53d785f48802c59e1cf8c20830597860b8489",
             "port_sha256": "55249b8dfbcb4f7dc9db861bde2ac9a31589a08b83f78e9d10670f20c5fcbdcb",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -613,11 +585,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.057,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.058,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -631,7 +600,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.055,
+          "seconds": 0.049,
           "budget_seconds": 120
         }
       },
@@ -653,14 +622,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.082,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "fe1ff61ea7f0e4ab9e3510242b9a4a579ba8de0d834d66de7219b9a0b6b1b5c3",
+            "sha256": "011fdfa7cb22b2a54553b417ba4d8ee632bdd5185eddac5de62be08d99d3eb85",
             "port_sha256": "a2ca86b48f4be7968235fb9f9267138f8759a28428d73140629de413ddeb4e8d",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -670,11 +639,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.069,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.073,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -710,14 +676,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.053,
+          "seconds": 0.05,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "dfd92cb09229add404971c01457430b323f375ba6fb2cf984440aeeba24c3564",
+            "sha256": "ced4b7bae035fdb21e543e0ed48fa822d2196cc6903f7e4bde9f82412048a0b5",
             "port_sha256": "9b511af95d2b4f92147deb63b2ea8dcdc4b1ab44a7c426906f0277fbe44dde60",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -727,11 +693,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.052,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.049,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -745,7 +708,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.034,
+          "seconds": 0.031,
           "budget_seconds": 120
         }
       },
@@ -767,14 +730,14 @@
               "message": "Verification Error: Call to 'split_second': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.114,
+          "seconds": 0.128,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "6a6526f4cb5beec19808f5f74b69400fdeba5804fda546bec076e7c49432da4e",
+            "sha256": "551598be27baa6883a6483daae0d470769b671a1de9024164af60edc506ffa71",
             "port_sha256": "5c4c1fdc28970df837b6c4225b683ebbeac2c41b412a45ba8a9cc16e4d6f322b",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -784,11 +747,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.122,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.11,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -802,7 +762,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.098,
+          "seconds": 0.09,
           "budget_seconds": 120
         }
       },
@@ -824,14 +784,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.065,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "bb275f72598e69ed71e05feb27fd6de88ddff730b1a8fa35dd3d02c7a029190d",
+            "sha256": "96ad0825c2b6c8674dea7015561b41d8561baae49fc58cc2f89e6d7002b3e7be",
             "port_sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -841,11 +801,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.066,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.063,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -881,14 +838,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.055,
+          "seconds": 0.05,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "0a2220d37f6e4214e71d67ee8f1e59512231422e2cf3995229ede8d52c6e4d8a",
+            "sha256": "7acb52bde795582a130878d4bea4b9dd04e3258d0cbe0901f23e8421909c3fcb",
             "port_sha256": "00d427b5fefacb5535b13444941a23d1b8c9bc9f7ac16db51919439bb005b4d4",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -898,11 +855,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.079,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.054,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -916,7 +870,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.079,
+          "seconds": 0.033,
           "budget_seconds": 120
         }
       },
@@ -938,14 +892,14 @@
               "message": "Verification Error: Potential Out-of-Bounds on 'row' (index may be < 0 or >= len_row)"
             }
           ],
-          "seconds": 0.059,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a0272ca659fe992c8cd94625ecd6802d550a3f51cc872a21a92555cf87eae007",
+            "sha256": "a84f261049fe653a2e6f0abfd8dcd9ddf5f0671478f40a18686282b0c64dc749",
             "port_sha256": "d457f482a6b1b1462a64d8459bf911daeed18dfd82b213ab73ff059b51507f64",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -955,11 +909,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.062,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.06,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -973,7 +924,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.036,
           "budget_seconds": 120
         }
       },
@@ -995,14 +946,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 5.606,
+          "seconds": 5.59,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "6c1b3f8cf81913d3b8530df44d8a763d71fc50760fa212dfcd45b838b46adc6d",
+            "sha256": "cbb9043f4e3839b6047a700a5067839dfb8c88ebaa40c7eb457241a5617e547b",
             "port_sha256": "d83fd5793643ee30dd29d0e3b2d126dd8d1b490d434c2c959e1071efb8203ab0",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1012,11 +963,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 5.699,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 5.632,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1030,7 +978,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.036,
           "budget_seconds": 120
         }
       },
@@ -1040,7 +988,7 @@
         "specimen": "py-02-report-cli",
         "category": "missing-precondition",
         "function": "parse_duration",
-        "case_hash": "025cbc255915b69fec06ba0b6a0c2e9f2a47ed51169ae89168dfcb1671f515eb",
+        "case_hash": "c34f1532b2fd318616c9fa6c7e176ce7d7a913ae9cf590a9db73dd3f02ea4cb6",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "buggy": {
           "outcome": "refuted",
@@ -1052,15 +1000,15 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.062,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "18d5057a57ba6362b36375bb1d5d3adfeebf594f16ec9d371bc04944880138b4",
-            "port_sha256": "c1ca0752ec27bdc59bff12620399082fa10322155ed7798e637d165e0446a85a",
+            "sha256": "514dc3f1453211decfa42e6e91b14b2add713bab633371b54bc92299544bab2e",
+            "port_sha256": "e5640a7327c5d2f314da95d73243cafcb5c5bf9036bf900d97a4f9aca4658305",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -1069,11 +1017,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.063,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.065,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1087,7 +1032,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.035,
+          "seconds": 0.037,
           "budget_seconds": 120
         }
       },
@@ -1109,14 +1054,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.141,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "88221f5a61d908da06e72979444033124783ec3659c3edb36b0ec1a1ed9bf966",
+            "sha256": "97e84bcc8095948331bca6c7e31ba13051a7da423f8f8c236b8835afa080c64f",
             "port_sha256": "82f45c419980c54f742fc490d083dadf68e3b38cbebe5de14f99c1547c0faa68",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1126,11 +1071,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.073,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.071,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1144,7 +1086,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.038,
           "budget_seconds": 120
         }
       },
@@ -1166,14 +1108,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.074,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "35b04624200dde867035929b5314acb2f6ddaf7127e5b8c5b106aa71b69f69db",
+            "sha256": "25718f330d51c62cd0e18e22a96b7e49ca3aee149f42ab97a52dbea26ec31633",
             "port_sha256": "532ef937992f4fb9c695547a0c1df0e6eb58238fd2df3eb22c4fe3ea45e0a3b1",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1183,11 +1125,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.074,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.072,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1201,7 +1140,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.037,
           "budget_seconds": 120
         }
       },
@@ -1223,14 +1162,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.058,
+          "seconds": 0.054,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "e10c146fed32fbbd2842f0f986b859736d8dc62d958ecfc962760ea1c7387acb",
+            "sha256": "6d5001146b5b6a6af94ad23a721e498c280c398c6088863c7571d8f798571c2b",
             "port_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1240,11 +1179,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.057,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.055,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1258,7 +1194,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.035,
           "budget_seconds": 120
         }
       },
@@ -1280,14 +1216,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.068,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "0beaca6bbd3b5a86bcb9c7c6e0a6821ad87c5bde26a7c78c0a5a20aae1df7a77",
+            "sha256": "f018ea38c914d5b96441866ddfe24c3b1bf8faf8621b580089232d92c7d5d6f5",
             "port_sha256": "30f8f7731e105f050410b04928d6bc45739c8a8a9b0d4ccda31869b5f987f094",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1297,11 +1233,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.068,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.066,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1315,7 +1248,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.036,
           "budget_seconds": 120
         }
       },
@@ -1337,14 +1270,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.114,
+          "seconds": 0.072,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "afb297f38b2007ba1cf28c4a8e2887f7a14477a74abcd16d8b13b8ea2c27937a",
+            "sha256": "43767387c2dcafefe2629614655693c3a900d1ddb8eff30e32fb61cc45731f43",
             "port_sha256": "4668803d8bc81acb51bb42aff5710af89e7758784e6475634c95c8e20d615e93",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1354,11 +1287,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.076,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.072,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1372,7 +1302,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.038,
           "budget_seconds": 120
         }
       },
@@ -1394,14 +1324,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.068,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "7f9187032e3b89baea2412bbba592a085e8b3bdf2c0d2f58bfaa21b247de411e",
+            "sha256": "b84eccedf7abd9e636e9b6009af1ea1f0d879c96e618d31c8a8bfc6e2a7392ba",
             "port_sha256": "1ee8b851d02b6b02c215335188c3064efb85fc585a2450d1e696e35a05433f65",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1411,11 +1341,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.067,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.068,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1429,7 +1356,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.038,
           "budget_seconds": 120
         }
       },
@@ -1451,14 +1378,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.06,
+          "seconds": 0.099,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "e958ad3c14020cb8019c9d5b20b38f5e6ef4538f71e9ba069c1ca823a803a339",
+            "sha256": "1531959f88501659708af6c073f17c4d3be8d0c63e1ca2dba731cc311ab531d7",
             "port_sha256": "edfba5d19403bf5dfa8d0f3bb5424b0d1829a3f98f8a5874dd8dd7a5c476d57b",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1469,10 +1396,7 @@
           "status": "success",
           "diagnostics": [],
           "seconds": 0.061,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1486,7 +1410,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.055,
+          "seconds": 0.065,
           "budget_seconds": 120
         }
       },
@@ -1508,14 +1432,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.072,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "24dfef79d085cbf56a05aa9ab113cd1292c171aa632200d8cf6af64cf580aa01",
+            "sha256": "de8322e20bd9b30f686268b217f10db34be02547af243a69cb32ac515dce3a48",
             "port_sha256": "87ea16af794780ed7d466869da7fb4a36327f3b1c8a781e5956b568f4b266d2e",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1525,11 +1449,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.072,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.068,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1543,7 +1464,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.034,
           "budget_seconds": 120
         }
       },
@@ -1565,14 +1486,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.075,
+          "seconds": 0.277,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "9ad27f8594e0a4067b8481caec35bfa4b917a890ace83570d4f87373a6adefaf",
+            "sha256": "5a6a7895bb85452424e218afa71509db3e0885c229eb896347b2e95d880a127b",
             "port_sha256": "87a8ed20dbb1b11525dcef9702d789fe8cad28b8d1d37ce40252f7b25c59765f",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1597,7 +1518,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.041,
+          "seconds": 0.038,
           "budget_seconds": 120
         }
       },
@@ -1626,7 +1547,7 @@
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "f38713710188929b222211dbd46d62d32fc411f7cc5c4ef9a0a3ffe113ffa5de",
+            "sha256": "90c0d3ccf955e6eed018c7f9cf090f2128e0b4ff5c68eb07138746ed567f4174",
             "port_sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1636,11 +1557,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.057,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.06,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1654,7 +1572,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.039,
           "budget_seconds": 120
         }
       },
@@ -1676,14 +1594,14 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.095,
+          "seconds": 0.076,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a96143bf1f293e075f0b86c3c146efaea568f162cbd7a0245ad8802b27ba4085",
+            "sha256": "e68295b3f1d2f996c3faf5fd1f27a2c38a1ed4592be5f65bf630d8f1ae9002b0",
             "port_sha256": "b7d71541503dcafb6e3f8e9cb07fd40126a0849b1f3e595a3993433cbdc8e165",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1693,11 +1611,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.072,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.084,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1711,7 +1626,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.059,
+          "seconds": 0.146,
           "budget_seconds": 120
         }
       },
@@ -1733,14 +1648,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.069,
+          "seconds": 0.077,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "b6b74d48681aa84639476fa735798fb13ce5143210583ac880fe3d6f8666ad60",
+            "sha256": "905624f3e1a5c9abbc84f6453552bda6fd6d671a29d239e13aef58796d1bd549",
             "port_sha256": "fc6670d90270b28838e121098145f7e4c4b66765891ab42aeff0b15e090c0902",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1750,7 +1665,7 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.068,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1765,7 +1680,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.04,
           "budget_seconds": 120
         }
       },
@@ -1787,25 +1702,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.129,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.113,
-          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "3e15a938ee64372a63a5d4001640fd74f08baef6a68a7a4b8825277563e8cd94",
+            "sha256": "2648c2ca54035e3e04c9d341013d5b15fd3ea3b606aa99f03bfe3a271c6b68d1",
             "port_sha256": "c9829d0c0f1d206a1e5106115cab9adf3b9fb94a6319725f636a008e81d4ed67",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.06,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1819,7 +1734,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.064,
+          "seconds": 0.035,
           "budget_seconds": 120
         }
       },
@@ -1841,25 +1756,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.151,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.147,
-          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "e45abb54c7268d4f236d71c9f8df1982b91efdd30d9858944e1dd417c017198c",
+            "sha256": "17a95589d8691300193bbb35b560eaa86876adb962c8c3bca341f86f5a295b23",
             "port_sha256": "38da398c55f09e5c6cb23c31ff5713ba2a4a6133858a9be03535b90579d3e6b2",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.07,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1873,7 +1788,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.076,
+          "seconds": 0.034,
           "budget_seconds": 120
         }
       },
@@ -1895,14 +1810,14 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.074,
+          "seconds": 0.075,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "cf73b38fe901928fe82b0a8cf6460e6ab9a873dce6fd27b8047e994a22056a8a",
+            "sha256": "5401bbb6dee8b8928da1beb6cdc2918c1ff167f2c804d1ba5a782c8e73edf192",
             "port_sha256": "67b14ba9b04e21735ff85d7cec8af9f865ed7cc5d389d3bb59e8bcf1b5f68df0",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1912,11 +1827,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.083,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.077,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1930,7 +1842,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.066,
+          "seconds": 0.061,
           "budget_seconds": 120
         }
       },
@@ -1959,7 +1871,7 @@
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "3b0a68a14c747783fcd61663b1b084acfc8187dfef6e478130f0339a28c8e26a",
+            "sha256": "8ec2b5d0d3f83b5e084db5ecd190f5ddfb84e869957e572ec9a683dce7afcdd5",
             "port_sha256": "d58034b2a2217f5907211cacbafd9deeeac7310fc8fa75b0f2bb2ec0069bf0d7",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -1970,10 +1882,7 @@
           "status": "success",
           "diagnostics": [],
           "seconds": 0.072,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -1987,7 +1896,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.041,
+          "seconds": 0.039,
           "budget_seconds": 120
         }
       },
@@ -2009,14 +1918,14 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.087,
+          "seconds": 0.084,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "7f7e86b5e3b9fc84e5412105b539dca542d9ec9385df88a359390380e3e6ca1f",
+            "sha256": "e86e554573dcc1e99ab74da05893edc5ed30626fde0d091b47db7f48ce137a11",
             "port_sha256": "543d8505dd67d21244581fd824c1c56f58dccba1bf1ba6a0850baa311c8431cd",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2026,11 +1935,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.089,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.09,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2044,7 +1950,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.084,
+          "seconds": 0.064,
           "budget_seconds": 120
         }
       },
@@ -2066,14 +1972,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.054,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "f851c04c5bb2afa37806f5582e23289446f04db02ab57b6c3fea53ca42588b48",
+            "sha256": "5fb82a89c93c6b03048bbe3bfefda005cc96af4d365385316d123e760eaca418",
             "port_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2084,10 +1990,7 @@
           "status": "success",
           "diagnostics": [],
           "seconds": 0.056,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2101,7 +2004,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.035,
+          "seconds": 0.036,
           "budget_seconds": 120
         }
       },
@@ -2123,14 +2026,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.06,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "ddaf61b4349e57c0db5d5da0df6b192606b35e6563446d66805ae8cc88fea3f1",
+            "sha256": "f04615699f5dbcfc129110583d4af397953547c716a3958d6460f96c0c630337",
             "port_sha256": "b2f870ea331ae28f997cbd94d86116a99af3631d6a379e88b47557a28f17f8e1",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2140,11 +2043,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.063,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.064,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2158,7 +2058,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.034,
+          "seconds": 0.037,
           "budget_seconds": 120
         }
       },
@@ -2180,14 +2080,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.45,
+          "seconds": 0.487,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "1c80b98a847671b959daf87a94dab7e4340c3306aeea712686f5634c12bdef41",
+            "sha256": "3601b992f811ca08afe730e95cb92d31799223129d222b71378e4d169714041c",
             "port_sha256": "fd8e2d50b1fe2dc827f6247b4ec25a17f1d062417554465a11644c93fdb5f50e",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2197,11 +2097,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.47,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.444,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2215,7 +2112,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.041,
+          "seconds": 0.042,
           "budget_seconds": 120
         }
       },
@@ -2237,14 +2134,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.09,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "d7e9c0c7db4a71a02d2031e49dc271675266d7431eb9080ea7a094843345d6c1",
+            "sha256": "ed8e7a01bee4b725a6cf04ceb58c47ae8dc9e7da7513e49f0e9310fde31bfe5a",
             "port_sha256": "0547d550954dacd91866c01e42f72488c6532c1e8ba098deb0cc35cabfaed057",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2254,11 +2151,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.093,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.059,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2294,14 +2188,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.064,
+          "seconds": 0.054,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "af1adb5d35b3e61bb182e3526ce432a420a4711b138f94f95b3585be42c6df13",
+            "sha256": "7ce4576b1aeb1bbd5d0b611384c0b3c02c124b135520c81a56294ced7648cd98",
             "port_sha256": "26e1b3b7d62b536707bf0a595383ee836f6218859df4bccf78e99de1afca6296",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2311,11 +2205,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.064,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.051,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2329,7 +2220,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.034,
           "budget_seconds": 120
         }
       },
@@ -2351,25 +2242,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.137,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.11,
-          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "395c43c4bc01b7021587adf0b9d847b4fbff0f46ff2690d1eb5ea61b50f8ab2f",
+            "sha256": "aaaf20e8f26eb35fd0958ae46474aceb1dd6a6b71fe39bbfd34741a9f2488361",
             "port_sha256": "90fae362b44eb5b1a792b42835ffaecca916fced08a85416b51f27e39203e72b",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.062,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2383,7 +2274,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.061,
+          "seconds": 0.036,
           "budget_seconds": 120
         }
       },
@@ -2393,7 +2284,7 @@
         "specimen": "sol-01-token-vault",
         "category": "division-by-zero",
         "function": "sharePrice",
-        "case_hash": "334214a9f96028114d109aeaea58562a18a7385f4d38305369279e77e3f12e73",
+        "case_hash": "52632a29db1405c1a6db9790c1b1ca5f41374cd9a8ef0013fa32c21e4cfa35db",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
@@ -2405,15 +2296,15 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.053,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "07504e655719aae53286cea9697b71df2ade9f492d1bcbfc640d54f537432280",
-            "port_sha256": "f3dd6aaec1313fb85516c1eb2772096d7da70e11c35c35c4dace3390f5d02fb5",
+            "sha256": "5011650b42afc3440cb350a5adc25307ae0c1e7f3cf3688c8e1e89851b09e0cc",
+            "port_sha256": "c534b3432b9746d633a1c0db088718f12a5f8486da7abc1ed5048687be6be06f",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -2422,11 +2313,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.059,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.072,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2440,7 +2328,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.042,
+          "seconds": 0.036,
           "budget_seconds": 120
         }
       },
@@ -2462,14 +2350,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.055,
+          "seconds": 0.082,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "697657fa8183988e40d15ea17965b3e461cc278a7714c181bc3bef28999e3437",
+            "sha256": "ebb5ba8495e95ccef10551a00498f4bd44805f118f21f43acf84d2e2e8164a7f",
             "port_sha256": "f9627ffd6f2f2b510d7b9fdf9159f8889c97285b0e05629934eb15625eb13ef1",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2479,11 +2367,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.056,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.295,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2497,7 +2382,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.145,
           "budget_seconds": 120
         }
       },
@@ -2519,14 +2404,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.07,
+          "seconds": 0.16,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a1e383da75cbf9f395161ba21294c62b0cc7086f68b0fd6b4f2582d73e9d5f10",
+            "sha256": "53432c9afca9b39996b9f9bccea3d4869a1f5d807b13dde63e288fab14b9d111",
             "port_sha256": "1314f5bf35d7b1220e3e4b4b69478ba9cd75c90d2c9482e58b5d0307a74d9e05",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2536,11 +2421,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.055,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.066,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2554,7 +2436,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.043,
           "budget_seconds": 120
         }
       },
@@ -2564,7 +2446,7 @@
         "specimen": "sol-01-token-vault",
         "category": "unchecked-call",
         "function": "_payFee",
-        "case_hash": "6262cfe867aa37ea2a96e3550b7a69cca94f52ff094b6e2005e75ff04bb9c0a5",
+        "case_hash": "d351fe8c5ce5cd45ecd43c59830d3a6ec6f0eac6be73625d5f2afa62689dc415",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "buggy": {
           "outcome": "refuted",
@@ -2576,15 +2458,15 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.075,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a50f1fe7a1adff3f00e68da85fced8e36d2a70ac33c0beb6909eb5933f72eee1",
-            "port_sha256": "c14de18243c9c0f51df7149dddeced03cf821db1839c35ea2e12b9dc417c1033",
+            "sha256": "f0665ca85604ea7facc156af792a8e0b44d4ce392a9a90be20851c338c2b2460",
+            "port_sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -2593,11 +2475,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.06,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.072,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2611,7 +2490,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.04,
           "budget_seconds": 120
         }
       },
@@ -2633,25 +2512,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.184,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.145,
-          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "192e479fe39fc265e252b57985ece89d50faeddf29d64cb506e6a238d7fd5925",
+            "sha256": "8f1e025965d887be90c337d189e395b9424cdb7eb8d6ae422616170b19c8054a",
             "port_sha256": "161c1e7e5aa943df281d11c011723f3df8a0bc556c0b5c18afb84247735a44f7",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.08,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2665,7 +2544,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.073,
+          "seconds": 0.054,
           "budget_seconds": 120
         }
       },
@@ -2687,14 +2566,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.057,
+          "seconds": 0.054,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "615c2e80cf5b015e1ded504d52dae746ff12972e25a978c21b8f536acb975925",
+            "sha256": "f67e419136ffa565276463ad9a145cc05ebd9dbd3498390523d644017f9b77e9",
             "port_sha256": "74eb7cc1fda2abeeb7def01a75f4d3bea9b24e365c93cf3e0344260f98089acb",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2704,11 +2583,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.054,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.057,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2722,7 +2598,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.035,
           "budget_seconds": 120
         }
       },
@@ -2744,14 +2620,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.058,
+          "seconds": 0.051,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "2858a380a392ff460bc52c9cfb7dc48322bbc3390ba8366135fcdcfdbe2d3770",
+            "sha256": "fa999a02b3041eaeb09edc52ad14aee55c3311ae4f4855b70d72e596e6191ea0",
             "port_sha256": "e5ca7bc46ff903de4a9dc263f8276383cdc95befe0d666b357d00d05d7bbbb36",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2761,11 +2637,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.097,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.049,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2779,7 +2652,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.077,
+          "seconds": 0.032,
           "budget_seconds": 120
         }
       },
@@ -2801,14 +2674,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.118,
+          "seconds": 0.053,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "7ce56ece5a21d00f440fd600b41470151317a82fc7f109b406929fe6b9d2ba2d",
+            "sha256": "14168b65f04738b8a048adea4035e0ed32c770945729aa74e3b35081125cc36c",
             "port_sha256": "d146289280ddf164a658f267669fa2ef57c437eb5f839ec43b0afbb8a8624bb3",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2818,11 +2691,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.103,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.055,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2836,7 +2706,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.034,
           "budget_seconds": 120
         }
       },
@@ -2858,14 +2728,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.052,
+          "seconds": 0.054,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "e7580b86e34cbc274901f968d4e17fe3abd932304465567c5819882c6d863d98",
+            "sha256": "15527aa029f7bdc520a60d2250582623165dd6bb2fa8723e99517f412e33bc88",
             "port_sha256": "8a9672341ee4332888eb124aaedb492feac0ebd8f85f91dead42d408ef4b4064",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -2875,11 +2745,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.051,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.049,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2893,7 +2760,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.033,
           "budget_seconds": 120
         }
       },
@@ -2915,25 +2782,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.123,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.175,
-          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "6569ee2fa7c3a2915888bd6b20a56b553f141d587a97a9d27fbbb30623783a00",
+            "sha256": "3e5354f49e896b6bbc129d9f00f5c6b438a9d6e0c4d7c473d683f8f7019f931a",
             "port_sha256": "2471ab4fd68905cd8bd53f6d56bf628beb4932c513e020c38e685011a68ca201",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
-          }
+          },
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.068,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -2947,7 +2814,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.086,
+          "seconds": 0.04,
           "budget_seconds": 120
         }
       },
@@ -2957,7 +2824,7 @@
         "specimen": "sol-02-auction",
         "category": "invariant-violation",
         "function": "bid",
-        "case_hash": "c671bc5ab1b60f0d282abc86d5cec23aaa1e11dd1836c9d3afde43e5e33bb9b1",
+        "case_hash": "d3d8dbda3f34254cfdf239ac6e42ffed2050c80381af5eab03e3d6e4d02dc380",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "buggy": {
           "outcome": "refuted",
@@ -2969,15 +2836,15 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.067,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "e84dd0a0b544bff1436f77149d3937101d6b82981a03f4d6dd048dfa766b5eb1",
-            "port_sha256": "8b8e7482598a32aefd04c132188d7acd0630e35e4315ac51a1e27dad95e23397",
+            "sha256": "4e571770f5ab55fe2f4a791128c384b6b8a213e301a33f0add8de242b95418b8",
+            "port_sha256": "f566e24538a7720d1fb78a72eabfaa5f5395b5b0833bb73bae8d947ff2589a08",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -2986,11 +2853,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.065,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.064,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3004,7 +2868,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.041,
+          "seconds": 0.038,
           "budget_seconds": 120
         }
       },
@@ -3014,7 +2878,7 @@
         "specimen": "sol-03-staking-rewards",
         "category": "division-by-zero",
         "function": "rewardPerToken",
-        "case_hash": "3ee43df65c75cb3e4d92ecd278442e4a92697380d5a2886cc5ed23f0dc67379b",
+        "case_hash": "e9872f5dbf198aa692ff7140b85195503a29f57cedebf3234a12650a5b9d8224",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
@@ -3026,15 +2890,15 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.062,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "1c94c49d0a8e1d833257ac663bb9e7210e8421d9feb654052ab2eede0118c70a",
-            "port_sha256": "4cb601019ea0a4defc48f50867609a433c9815dfc0f897bd27a7e9f79b7f4fc8",
+            "sha256": "019b7043bde0e86c2fc412c710e8ae20b2cdbb04caa226cac0f14a396779065e",
+            "port_sha256": "8ea01b3c18e470577d1727b0c44b9f5a61c1c1bc47b387221a230fca2273d768",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -3043,11 +2907,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.061,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.072,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3061,7 +2922,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.036,
           "budget_seconds": 120
         }
       },
@@ -3071,7 +2932,7 @@
         "specimen": "sol-03-staking-rewards",
         "category": "integer-underflow",
         "function": "earned",
-        "case_hash": "61ecaa1f06665128c51a70b9fceb78808bed8047bccdbe82ed167dd90c7cf7a4",
+        "case_hash": "6854192b2d3694a89ea4250ea3f985c58f366a878c0b5024411bf5913ebca3a3",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
@@ -3083,15 +2944,15 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.07,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "e7a9caaeed5451c2e622e6db98dc197821ab0ab4ccd7ff6a3e1e3a40c491fe18",
-            "port_sha256": "3e855bc06b77cfff15f33aa77940d6dac464e377bb33d05113643f991d2e1776",
+            "sha256": "7c6e5099e3e398b1070eca458d84457e12a6e2c9b8b3fd38d914533def6ecd51",
+            "port_sha256": "434c6b96daf313e939132015fdd3b2b1b2dfbf15d1716f4deb56e47729b428b1",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -3100,11 +2961,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.077,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.073,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3118,7 +2976,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.041,
+          "seconds": 0.038,
           "budget_seconds": 120
         }
       },
@@ -3140,14 +2998,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.055,
+          "seconds": 0.052,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "78ba42370c86ca9563cd2e19c93e09b5f3ab9fede48ae922d909505d3f056fe1",
+            "sha256": "e261c425f1b17f9eb8a43f63a6f0f4e25240ba4f706d407d62a395db1ddd2c98",
             "port_sha256": "429bd0779282c1de7fa85017345baf689aaf001869bbfd73cda95d8a0f6e7839",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3157,11 +3015,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.076,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.052,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3175,7 +3030,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.034,
           "budget_seconds": 120
         }
       },
@@ -3197,14 +3052,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.055,
+          "seconds": 0.052,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "0b79b89089c450fe0f6e1d6bfd411645c2e04873e8209a9683ca1adaf8c9f26f",
+            "sha256": "64c745f85d06fe703f353d49308579f5e1e45a9606c63291cf1efc3be454dafe",
             "port_sha256": "f7b7ba96951ed7694e67148c822e61e06998fb4f16f20c5be4f03fef20fc8f2c",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3214,11 +3069,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.06,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.049,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3232,7 +3084,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.033,
           "budget_seconds": 120
         }
       },
@@ -3254,14 +3106,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.051,
+          "seconds": 0.047,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "7051db77962bed16d81b48aa447d475e29fdf9033b86f581a27540180f866a5e",
+            "sha256": "f38bb59c36ac25fd87e66c69f57ee4f65b4f910951431faa6e4327bcc7d41a93",
             "port_sha256": "ef69669415b3c1a24a121175e59c5b5092f375704b63900728dc148bef26c79f",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3271,11 +3123,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.056,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.047,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3289,7 +3138,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.035,
+          "seconds": 0.03,
           "budget_seconds": 120
         }
       },
@@ -3299,7 +3148,7 @@
         "specimen": "sol-03-staking-rewards",
         "category": "unchecked-call",
         "function": "getReward",
-        "case_hash": "8e310de296b98fda640dbe90c38a32a5e72995eca2ca55f7dc9f2303025ec2db",
+        "case_hash": "ba049ebef0f46342a37f12c83a209916dfed769d127da86ddf4808106c99257b",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "buggy": {
           "outcome": "refuted",
@@ -3311,15 +3160,15 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.069,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "d84bbf4b388cd21463f95e09004a5188788835d3bb433b43c1207393f8a4cc83",
-            "port_sha256": "d8d4be291dcf815406ad5231a625680d10c6358825749758781782891c8c6e71",
+            "sha256": "cdfbf1cf05c5f8e31a91da16566301679c0a2bea5e3d006e1178d3adac0c7a37",
+            "port_sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -3328,11 +3177,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.057,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.063,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3346,7 +3192,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.039,
           "budget_seconds": 120
         }
       },
@@ -3368,14 +3214,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.065,
+          "seconds": 0.076,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "f9abc14f47effb0ef8acad762181efe17bb9c69e249b0326c162188aaf8d15c1",
+            "sha256": "d23350ebfae1122033fdc15981521b24bf07a700af849f4990470a750ad8ac43",
             "port_sha256": "af12e600a6c4eb797ea372e42cb21f96ce04f108c832527ade7b5f3fd2155a4a",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3385,11 +3231,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.077,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.103,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3403,7 +3246,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.055,
+          "seconds": 0.049,
           "budget_seconds": 120
         }
       },
@@ -3425,14 +3268,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.06,
+          "seconds": 0.101,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "225b7e66f3a64cae631e38da46ee753d8c0e6c310e53ecca5fc32c5c3df42495",
+            "sha256": "4b13bc89c0cb17cb09e676b507fca58ebae275345fc24242dbf44278775e25c7",
             "port_sha256": "46a041bfcd8e2b6f4cc19e1ea84ede9c261f2e3d8d4d937748bf70168e399a6f",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3442,11 +3285,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.06,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.101,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3460,7 +3300,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.054,
+          "seconds": 0.078,
           "budget_seconds": 120
         }
       },
@@ -3482,14 +3322,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.071,
+          "seconds": 0.074,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "e3db124f476e4fbd3ab6cb5b6fd24f8399667b0919c072d8816eabd996c7ca6d",
+            "sha256": "98f3f914ff1915b80d7afbb834896c60aaaaedd90eb4c336134967a0665a5f34",
             "port_sha256": "ec1ee0ec52ff344a1baa57904130435cc724c2f46ec189713fa63180bf841d66",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3500,10 +3340,7 @@
           "status": "success",
           "diagnostics": [],
           "seconds": 0.077,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3517,7 +3354,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.037,
           "budget_seconds": 120
         }
       },
@@ -3539,14 +3376,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.081,
+          "seconds": 0.083,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "b6efa2404b671ba5e3e3dc3c1d1b596fbc720ffec7e0bab926ca4f7495475d62",
+            "sha256": "d257851811257873de4f151b1554c440280d290630ebc0182b8a15921f61b344",
             "port_sha256": "0218c2c6215a4d7b3d7cc4de41f14d50dfdb3aeff962c220de5c3be1efa44706",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3556,11 +3393,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.081,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.089,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3574,7 +3408,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.034,
           "budget_seconds": 120
         }
       },
@@ -3584,7 +3418,7 @@
         "specimen": "ts-01-task-board",
         "category": "off-by-one",
         "function": "paginate",
-        "case_hash": "7d2514310384e10e52e5ad0db7f2881b839a1f0f38bb72897a6dbeea12cfd7bb",
+        "case_hash": "e0ca6648bf6a6395b15ed17a6b1532d762c15947f7fafd9a1b260776e82c1da2",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "buggy": {
           "outcome": "refuted",
@@ -3596,15 +3430,15 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.069,
+          "seconds": 0.093,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "ea84b934d52115640f6bf8d2987b26f3bc61ad4fa282f5da32dca5899585b25c",
-            "port_sha256": "99fb723612d5dac8c87c84c1b3370a2cf55f6726fef0973245cdbb47b50fccb2",
+            "sha256": "a0c0d5c9aacffe8f46ac033d0a8acebf9fc007ce498cf3449c7e1a3cb6e3ecaf",
+            "port_sha256": "d6304620e6d0581d2a4e0aa2cbe222c0831eed2345a1b567bb7e931b473a241d",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -3613,11 +3447,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.066,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.087,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3631,7 +3462,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.037,
           "budget_seconds": 120
         }
       },
@@ -3641,7 +3472,7 @@
         "specimen": "ts-02-url-shortener",
         "category": "division-by-zero",
         "function": "clicksPerDay",
-        "case_hash": "4f5115e360d5cad0c8e8681a03ffcd73431ada0d71c0971dab85b01024f58840",
+        "case_hash": "140e8f7b1eca2cb94165807f3b2b1e44c811b49353a2da324e2719a988c9d400",
         "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
         "buggy": {
           "outcome": "refuted",
@@ -3653,15 +3484,15 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.06,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "a91f461b93f9f0e71120808b243421f6e0598867b29ed7c57be0304ee6b24c56",
-            "port_sha256": "f22d5c512d0403fd11298d7d17ae4318f8dfff340fa43419e6cdcef70070bd95",
+            "sha256": "4547a20f79d63079a4a1169db8c3e1065cefa2929d538cdc6761f85e97765b7e",
+            "port_sha256": "51cabc9edf08dbe6f6d672d9fdb62936b535ed4a9e22ed184421fb2b66db0381",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -3670,11 +3501,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.065,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.063,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3688,7 +3516,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.033,
           "budget_seconds": 120
         }
       },
@@ -3710,14 +3538,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.055,
+          "seconds": 0.052,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "d589e6bcc1fff76061cb17c0dd11af1741597ef9315d94c0accef9d99a28a03d",
+            "sha256": "ab723c690f1f37fb0870483a36bd7c333a8ff5d3911e8c2c6b694de50b60b3c2",
             "port_sha256": "e4c70a6c15a605bf7210d307a7171a9092217ec2cc048db69ac0ff4a7be762fe",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3727,11 +3555,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.054,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.046,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3745,7 +3570,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.033,
           "budget_seconds": 120
         }
       },
@@ -3767,14 +3592,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.06,
+          "seconds": 0.057,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "ae8e0160703934fe6866958fb748a8360c9bfbeb38d4557ba4fba3c8f874c7df",
+            "sha256": "e40ca362ef0907304321b80a0195c080d1e8b068d43742b6ea75037419da6004",
             "port_sha256": "c667ba0c5c5189888ae6667379bf4f8d17c5dbe09fa7419e0f03cfab2ecc5019",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3784,11 +3609,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.062,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.055,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3802,7 +3624,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.058,
+          "seconds": 0.048,
           "budget_seconds": 120
         }
       },
@@ -3812,7 +3634,7 @@
         "specimen": "ts-03-invoice-cli",
         "category": "division-by-zero",
         "function": "effectiveTaxRate",
-        "case_hash": "3c66a0399df8035b4d83ae2b6cad4a8e6c2f91920db46de0038daa91d1d9cc25",
+        "case_hash": "2b9654c89d8fdb60e60162cc2c10d6aa664578fc7e683562db647dbed0e37380",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
@@ -3824,15 +3646,15 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.055,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "9983f0cc62e31726cf11938b1a863dae622c66ba5c9dcb9d4b5e6d6869e088da",
-            "port_sha256": "e1fe30c10dd9dc8595ed4471ecc80bd4fc24e624a483b362bedb9a96f2f7348a",
+            "sha256": "6bc838963b11b6f4c50216e3d74e42e39b7632f67b7582d09425ea82243b853f",
+            "port_sha256": "e24d9d08969d8754ac95657ba316491cd6a292db05f75fdb336a1c514ac8424d",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -3841,11 +3663,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.057,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "lean_verified"
-          }
+          "seconds": 0.068,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3859,7 +3678,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.046,
+          "seconds": 0.034,
           "budget_seconds": 120
         }
       },
@@ -3881,14 +3700,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.069,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "7fee942229f5911f844792850b16051aa3338db6e0742c1c99d0584d9b920245",
+            "sha256": "585d0c21b218860f5525bdc719c982f01cbb59a5a75f31913ae7cab47af3601d",
             "port_sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3898,11 +3717,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.114,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.069,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3916,7 +3732,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.076,
+          "seconds": 0.049,
           "budget_seconds": 120
         }
       },
@@ -3938,14 +3754,14 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.141,
+          "seconds": 0.094,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "62e102e8aebd248f72021d3c3032afe600d7bb093cbd38d0b2f44480145d9b32",
+            "sha256": "2af2be6bf09dcf61f89971a37717b83ef73b138cc10ac38bfe90c44b15bb2d74",
             "port_sha256": "55c9a383f1edb292814e8147d12841da4787146e23f01496aa54b534e49b9aa9",
             "all_verified": true,
             "z3_check_result": "unsat",
@@ -3955,11 +3771,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.133,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.095,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -3973,7 +3786,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.146,
+          "seconds": 0.072,
           "budget_seconds": 120
         }
       },
@@ -3983,7 +3796,7 @@
         "specimen": "ts-03-invoice-cli",
         "category": "missing-precondition",
         "function": "applyDiscount",
-        "case_hash": "3661ea1ced0225b207f68f3c3f9c0c09f6b48cf54297360f8bc4c2f1649ce5f2",
+        "case_hash": "22db113d4cd22015dfefc7be1ac16e9302e2259b034fe3c4869c4fa58fc76a9c",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "buggy": {
           "outcome": "refuted",
@@ -3995,15 +3808,15 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.074,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         "fixed": {
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "508948991883e5a5d94f006b82cb3396fec308886e73bf0f7491936bc916fbfe",
-            "port_sha256": "d5f65c0ccd95084b56f63c7019cdbc385f1970200a8a9107888aae8d3928b85f",
+            "sha256": "d562f01702b7b9355e9223118d713b4dfc7f7ffffdee8b742bbf635a1498b689",
+            "port_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
@@ -4012,11 +3825,8 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.075,
-          "budget_seconds": 120,
-          "lean_dual_check": {
-            "status": "partial_translation"
-          }
+          "seconds": 0.068,
+          "budget_seconds": 120
         },
         "vacuity": "ok",
         "vacuity_control": {
@@ -4030,7 +3840,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.034,
           "budget_seconds": 120
         }
       }

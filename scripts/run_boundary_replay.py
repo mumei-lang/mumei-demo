@@ -311,6 +311,21 @@ def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> d
             "\":\", boundaryDecimal(value)));\n"
             "    }\n"
         )
+    elif case["id"] in {"SOL01-D03", "SOL03-D01"}:
+        test = (
+            "    function test_0() public {\n"
+            f"        uint256 value = boundary_{case['id'].replace('-', '_')}({args});\n"
+            "        revert(string.concat(\"BOUNDARY_RESULT:\", boundaryDecimal(value)));\n"
+            "    }\n"
+        )
+    elif case["id"] in {"SOL01-D07", "SOL03-D08"}:
+        test = (
+            "    function test_0() public {\n"
+            f"        (bool succeeded, uint256 owed) = boundary_{case['id'].replace('-', '_')}({args});\n"
+            "        revert(string.concat(\"BOUNDARY_RESULT:\", succeeded ? \"true\" : \"false\", "
+            "\":\", boundaryDecimal(owed)));\n"
+            "    }\n"
+        )
     else:
         test = (
             "    function test_0() public {\n"
@@ -340,6 +355,26 @@ def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> d
             "case": case["id"],
             "model_result": {"ok": succeeded == "true", "value": int(value)},
             "observed": f"{case['id']} -> {'accepted' if succeeded == 'true' else 'reverted'}, value {value}",
+        }
+    if case["id"] in {"SOL01-D03", "SOL03-D01"}:
+        match = re.fullmatch(r"BOUNDARY_RESULT:(\d+)", reason)
+        if result.get("status") != "Failure" or not match:
+            raise RuntimeError(f"Solidity {case['id']} boundary driver did not return a recognized result")
+        value = int(match.group(1))
+        return {
+            "case": case["id"],
+            "model_result": value,
+            "observed": f"{case['id']} -> value {value}",
+        }
+    if case["id"] in {"SOL01-D07", "SOL03-D08"}:
+        match = re.fullmatch(r"BOUNDARY_RESULT:(true|false):(\d+)", reason)
+        if result.get("status") != "Failure" or not match:
+            raise RuntimeError(f"Solidity {case['id']} boundary driver did not return a recognized result")
+        succeeded, owed = match.groups()
+        return {
+            "case": case["id"],
+            "model_result": {"ok": succeeded == "true", "owed": int(owed)},
+            "observed": f"{case['id']} -> {'accepted' if succeeded == 'true' else 'reverted'}, owed {owed}",
         }
     if case["id"] == "SOL03-D02":
         match = re.fullmatch(r"BOUNDARY_RESULT:(true|false):(\d+)", reason)

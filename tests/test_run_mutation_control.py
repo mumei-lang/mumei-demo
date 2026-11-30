@@ -139,14 +139,14 @@ def test_committed_py01_d08_mutants_have_recorded_verdicts():
 @pytest.mark.parametrize(("case_id", "expected"), [
     ("RS01-D02", "result >= 0 && (spent_cents <= limit_cents => result == limit_cents - spent_cents) && (spent_cents > limit_cents => result == 0)"),
     ("TS01-D07", "(result.ok => (result.value >= 1 && result.value <= 5)) && (missing => (result.ok && result.value == 3)) && ((missing == false && numeric && value >= 1 && value <= 5) => result.ok)"),
-    ("SOL02-D11", "((has_previous && same_bidder == false) => result.bid_of == 0) && ((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)"),
+    ("SOL02-D11", "(((has_previous && same_bidder == false) => result.bid_of == 0) && ((has_previous && same_bidder == false) => result.pending == prev_pending + prev_bid_of)) && ((has_previous && same_bidder) => (result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of))"),
     ("GO01-D07", "((result.ok => (result.value >= 0 && result.value <= n)) && ((has_limit && limit > n) => (result.ok && result.value == n))) && ((has_limit == false || limit >= 0) => result.ok)"),
     ("GO02-D03", "(result.ok => (result.value >= 0 && result.value <= n_paths)) && (top >= 0 => result.ok)"),
     ("RS02-D01", "(result.ok => words >= 2) && (words >= 2 => result.ok)"),
     ("PY01-D08", '(index_of(label, ":") < 0 => result == label) && (index_of(label, ":") >= 0 => result == substr(label, index_of(label, ":") + 1, len(label) - index_of(label, ":") - 1))'),
     ("PY02-D05", "result >= 0 && result == sum(k, 0, n, if daily[k] > threshold { daily[k] - threshold } else { 0 })"),
     ("TS03-D04", "(result.ok => result.value > 0) && (quantity > 0 => result.ok)"),
-    ("TS03-D09", "(result.ok => (result.value >= 0 && result.value <= amount)) && ((percent >= 0 && percent <= 100) => result.ok)"),
+    ("TS03-D09", "((result.ok => (result.value >= 0 && result.value <= amount)) && ((percent >= 0 && percent <= 100) => result.ok)) && ((result.ok && (amount * percent) % 100 == 0 && amount * percent <= 9007199254740991 && amount * percent >= (0 - 9007199254740991)) => result.value == amount - amount * percent / 100)"),
     ("RS01-D03", "(result.ok => amount > 0) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))"),
     ("RS01-D06", "(result.ok == false => result.spent == spent) && ((result.ok => (amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent)) && ((amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent) => result.ok) && (result.ok => result.spent == spent + amount) && (result.ok == false => result.spent == spent))"),
 ])
