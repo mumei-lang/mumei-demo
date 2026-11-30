@@ -54,6 +54,16 @@ Docs-only preparation for the user's release decision. No release is executed. 7
 4. Re-verify any locally committed `.mm` files against stdlib signature changes (`fold_min_index`/`fold_max_index`); expect certificate invalidation across the board from POLICY 56 — re-certify, don't carry over.
 5. Fixture smoke expectations are unchanged (audit exit 1 positive control is independent of these changes).
 
+### Rehearsal verification (same-day, clone-only — production pin untouched)
+
+The four steps above were rehearsed on a pilot clone against the current develop binary:
+
+- verify produces the execution log; the bundled checker verifies the chain as consistent; head-pin adoption and extension continuity (pin-in-chain) both behave as designed. **End-to-end path confirmed working.**
+- Proof-certificate flow: `--proof-cert` emission plus `verify-cert --strict` pass cleanly.
+- **Friction finding 1 — no committed certificates in the pilot**: the POLICY 45→56 invalidation has zero migration cost for the pilot itself; re-certification guidance matters only for consumers who commit `.proof.json` files.
+- **Friction finding 2 — version string lag**: the develop binary still self-reports `mumei 0.7.1`, so freshly emitted certificates record `mumei_version: 0.7.1` even though they carry post-window semantics. After release this resolves itself, but rehearsal-era certs are indistinguishable from true v0.7.1 certs by version string alone — consumers should treat the cert's version field as a lower bound, not proof of the producing policy.
+
+
 ## 4. Release timing recommendation
 
 **Recommend releasing as soon as the release mechanics allow** — there is no outstanding regression to wait for: the GO02-D01 transition was a mislabel corrected, not a regression (see above). The soundness fixes (#1567/#1570/#1575) dominate the timing decision — every week on v0.7.1 is a week where consumers may hold proof certificates whose verdicts were never actually established (the factorial_step class). The optional cost optimization for the escalation path (fast-first with a cumulative cap, verdict-neutral, in progress upstream) is nice-to-have but not a release blocker.
