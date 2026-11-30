@@ -53,10 +53,10 @@ native code does, typically because the bug was fixed while translating.
 
 | version | matches | behaviour changed | outside requires | inconclusive | no port |
 |---|---:|---:|---:|---:|---:|
-| buggy | 181 | 31 | 0 | 1 | 0 |
+| buggy | 182 | 30 | 0 | 1 | 0 |
 | fixed | 210 | 0 | 0 | 3 | 0 |
 
-Behaviour changed in: GO01-D04 (buggy), GO02-D01 (buggy), GO02-D03 (buggy), PY01-D08 (buggy), PY02-D04 (buggy), PY03-D02 (buggy), PY03-D05 (buggy), PY04-D11 (buggy), RS03-D03 (buggy), RS03-D04 (buggy), SOL01-D03 (buggy), TS01-D03 (buggy), TS01-D07 (buggy), TS02-D11 (buggy).
+Behaviour changed in: GO01-D04 (buggy), GO02-D01 (buggy), GO02-D03 (buggy), PY01-D08 (buggy), PY02-D04 (buggy), PY03-D05 (buggy), PY04-D11 (buggy), RS03-D03 (buggy), RS03-D04 (buggy), SOL01-D03 (buggy), TS01-D03 (buggy), TS01-D07 (buggy), TS02-D11 (buggy).
 
 ## Verification measurement
 
@@ -64,6 +64,6 @@ Verifier time and declared timeout budget cover the port verification calls belo
 
 | Lane | Unsupported | Inconclusive | Env failure | Budget exhausted | Time | Budget |
 |---|---:|---:|---:|---:|---:|---:|
-| reference ports | 0 | 0 | 0 | 0 | 23.1s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
-| LLM witness references | 0 | 0 | 0 | 0 | 27.3s / 182 of 182 calls | 21840.0s / 182 of 182 calls |
-| LLM ports | 3 | 1 | 0 | 0 | 59.0s / 426 of 426 calls | 51120.0s / 426 of 426 calls |
+| reference ports | 0 | 0 | 0 | 0 | 19.1s / 142 of 142 calls | 17040.0s / 142 of 142 calls |
+| LLM witness references | 0 | 0 | 0 | 0 | 24.1s / 182 of 182 calls | 21840.0s / 182 of 182 calls |
+| LLM ports | 3 | 1 | 0 | 0 | 57.0s / 426 of 426 calls | 51120.0s / 426 of 426 calls |

@@ -175,6 +175,28 @@ def test_committed_rows_include_current_boundary_cases(committed):
     assert all(kind in br.PASS_KINDS for values in rows.values() for kind in values.values())
 
 
+def test_transfer_boundary_setup_is_forwarded_outside_model_values(cases, monkeypatch, tmp_path):
+    case = next(case for case in cases if case["id"] == "PY03-D01")
+    entry = br.load_boundaries(cases, case["id"])[0]
+    source_closed = next(item for item in entry["inputs"] if item["name"] == "source_closed")
+    seen = {}
+
+    def run_driver(_language, _specimen, _tree, requests, **_kwargs):
+        seen["request"] = requests[0]
+        return {case["id"]: {
+            "case": case["id"],
+            "model_result": {"ok": False, "src": 1000, "dst": 500, "house": 100},
+            "observed": "transfer raised",
+        }}
+
+    monkeypatch.setattr(br.nr, "run_native_driver", run_driver)
+    result = br.run_native_model(case, tmp_path, source_closed, 30)
+
+    assert set(source_closed["values"]) == {"src", "dst", "house", "dst_exists", "distinct_open", "amount"}
+    assert seen["request"]["setup"] == {"src_closed": True}
+    assert result["model_result"] == {"ok": False, "src": 1000, "dst": 500, "house": 100}
+
+
 def test_tier_a_typescript_boundary_inputs(cases):
     ts01 = br.load_boundaries(cases, "TS01-D07")[0]["inputs"]
     ts01_values = {tuple(item["values"][key] for key in ("missing", "numeric", "value"))

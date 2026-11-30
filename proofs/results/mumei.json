@@ -2,7 +2,7 @@
   "arm": "mumei",
   "model": null,
   "prompt_hash": null,
-  "recorded_at": "2026-11-29T22:06:44+00:00",
+  "recorded_at": "2026-11-30T02:35:29+00:00",
   "verifier": {
     "version": "mumei 0.7.1",
     "commit": "f3f47216941255d1b67f262dead7b3c5a3a12684",
@@ -1103,7 +1103,7 @@
         "specimen": "py-03-ledger-api",
         "category": "missing-precondition",
         "function": "transfer",
-        "case_hash": "1c52fbd091d0d4a61f9be13e4c8a22f157510f4120bbe237b969321022742768",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
@@ -1115,25 +1115,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.038,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.07,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "cf6695c783352dfb0aa6291266a9823e42699c8fa6592c953beb18a43e99c8ff",
-            "port_sha256": "6593c2f0aaa509ede98d85dfcb38cfefc8509d019de77e24ab204d35d4d00947",
+            "sha256": "dcade997b1d0231de60d1dc51e8ed8cf6b6b078044feb6d9c2465c75c4d01340",
+            "port_sha256": "82f45c419980c54f742fc490d083dadf68e3b38cbebe5de14f99c1547c0faa68",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
           },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.039,
-          "budget_seconds": 120,
           "lean_dual_check": {
             "status": "partial_translation"
           }
@@ -1150,7 +1150,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.022,
+          "seconds": 0.035,
           "budget_seconds": 120
         }
       },
@@ -1160,7 +1160,7 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "b78fd0f211ccfedb2b2f5ed66b2f7bc59b32abc3cec0796dd70d81e233b08b36",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
@@ -1172,25 +1172,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.037,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.073,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "49f5775e82861c7d7ea3a619656873ce7a219fa8be69bb5d85629ef41410fd17",
-            "port_sha256": "7605f878e6fbe23b6a04a5a9b0f04e96770a5386f59f09a0872ef9d15a10c6e3",
+            "sha256": "9c097623cf8155f37afd91c3554ec5dd8a6f84b66a74902aea646366ddcb0517",
+            "port_sha256": "532ef937992f4fb9c695547a0c1df0e6eb58238fd2df3eb22c4fe3ea45e0a3b1",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
           },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.038,
-          "budget_seconds": 120,
           "lean_dual_check": {
             "status": "partial_translation"
           }
@@ -1207,7 +1207,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.023,
+          "seconds": 0.038,
           "budget_seconds": 120
         }
       },
@@ -1331,7 +1331,7 @@
         "specimen": "py-03-ledger-api",
         "category": "invariant-violation",
         "function": "transfer",
-        "case_hash": "4d9a6b869262783e991db8f87096b9751a2db2c42b0704d1de9a96f97b5f5d83",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "buggy": {
           "outcome": "refuted",
@@ -1343,25 +1343,25 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.041,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.069,
+          "budget_seconds": 120,
           "certificate": {
             "status": "recorded",
             "file": "fixed.proof.json",
-            "sha256": "de223b50f0c3e88c1edf7fb1b3af51620405a8e5c8de9e645698120a712d9aff",
-            "port_sha256": "c79a19e30ba35486d4638be870524e9b539c355f548becf8b0cf085cadbf7bd5",
+            "sha256": "e4b077e54a68923bea65c00c1be42e64752f5d61bb403f80c14647e547bae1ea",
+            "port_sha256": "4668803d8bc81acb51bb42aff5710af89e7758784e6475634c95c8e20d615e93",
             "all_verified": true,
             "z3_check_result": "unsat",
             "trust": "z3",
             "verify_cert": "ok"
           },
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.052,
-          "budget_seconds": 120,
           "lean_dual_check": {
             "status": "partial_translation"
           }
@@ -1378,7 +1378,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.023,
+          "seconds": 0.036,
           "budget_seconds": 120
         }
       },

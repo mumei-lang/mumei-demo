@@ -4,6 +4,8 @@
 
 Each of the 71 specimen defects in a category Mumei targets has a requirement and one contract (requires/ensures) that the buggy and the fixed function are both checked against. The right answer is: buggy version refuted, fixed version proven. Values are medians over runs, with the range in brackets. Arm tables score the fidelity-acceptance projection; committed result JSON keeps raw verifier outcomes separately.
 
+The LLM arms of `PY03-D01`, `PY03-D02`, `PY03-D06` were not re-sampled. Reason: No LLM calls were made for this task; the PY03 transfer contract rows remain pending re-sampling. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
+
 | Arm | Model | Runs | Buggy refuted | Fixed proven | Both right | False acceptance | False positive | Unsupported | Inconclusive | Env failure | Budget exhausted | Cost |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mumei (reference ports) | — | 1 | 71 / 71 | 71 / 71 | 71 | 0 | 0 | 0 | 0 | 0 | 0 | — |
@@ -19,7 +21,7 @@ Fidelity acceptance gate: mumei + LLM (LLM ports, mumei checks) blocks 13 (12–
 
 | Arm | Model | Model time | Verification time | Verification budget |
 |---|---|---:|---:|---:|
-| mumei (reference ports) | — | — | 18.1s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
+| mumei (reference ports) | — | — | 18.3s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
 | LLM only (judges the source) | openai/gpt-6-luna | 1882.3s | — | — |
 | mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 2746.1s | 121.3s / 1166 of 1166 calls | 139920.0s / 1166 of 1166 calls |
 | mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 1394.0s | 23.8s / 639 of 639 calls | 76680.0s / 639 of 639 calls |

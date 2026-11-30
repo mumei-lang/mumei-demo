@@ -71,7 +71,9 @@ This benchmark checks whether one written contract separates each buggy function
 
 <!-- contract-bench:start -->
 
-Evidence snapshot: recorded 2026-11-29 and 2026-11-30; verifier for mumei-checked rows `mumei 0.7.1` (`f3f4721`).
+Evidence snapshot: recorded 2026-11-30; verifier for mumei-checked rows `mumei 0.7.1` (`f3f4721`).
+
+The LLM arms of `PY03-D01`, `PY03-D02`, `PY03-D06` were not re-sampled. Reason: No LLM calls were made for this task; the PY03 transfer contract rows remain pending re-sampling. LLM-arm figures include stale re-checks of those cases; they will be re-sampled once a key is available (proofs/contract_bench_pending_resample.json).
 
 | Arm | Model | Both right | False acceptance | False positive | Cost |
 |---|---|---:|---:|---:|---:|

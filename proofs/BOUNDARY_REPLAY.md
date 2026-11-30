@@ -22,6 +22,36 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `PY02-D05` | `first_day_overtime` | `overtime_minutes([10, 5, 8], 5) -> 8` | 8 | refuted (failed) | proven (success) | **admits** |
 | `PY02-D05` | `at_threshold` | `overtime_minutes([5, 6, 5], 5) -> 1` | 1 | refuted (failed) | proven (success) | **admits** |
 | `PY02-D05` | `negative_minute` | `overtime_minutes([-4, 5, 7], 5) -> 2` | 2 | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `negative_amount` | `transfer(src=1000, dst=500, amount=-1) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `zero_amount` | `transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `one_cent` | `transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}` | {"ok":true,"src":974,"dst":501,"house":125} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `destination_missing` | `transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: KeyError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `destination_closed` | `transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `source_closed` | `transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `same_account` | `transfer(src=1000, dst=1000, amount=100) -> {'ok': False, 'src': 1000, 'dst': 1000, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":1000,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `exact_fee_edge` | `transfer(src=125, dst=500, amount=100) -> {'ok': True, 'src': 0, 'dst': 600, 'house': 125}` | {"ok":true,"src":0,"dst":600,"house":125} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `one_cent_short` | `transfer(src=124, dst=500, amount=100) -> {'ok': False, 'src': 124, 'dst': 500, 'house': 100}: InsufficientFunds` | {"ok":false,"src":124,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D01` | `large_balance` | `transfer(src=10000, dst=5000, amount=1000) -> {'ok': True, 'src': 8975, 'dst': 6000, 'house': 1025}` | {"ok":true,"src":8975,"dst":6000,"house":1025} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `negative_amount` | `transfer(src=1000, dst=500, amount=-1) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `zero_amount` | `transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `one_cent` | `transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}` | {"ok":true,"src":974,"dst":501,"house":125} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `destination_missing` | `transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: KeyError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `destination_closed` | `transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `source_closed` | `transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `same_account` | `transfer(src=1000, dst=1000, amount=100) -> {'ok': False, 'src': 1000, 'dst': 1000, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":1000,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `exact_fee_edge` | `transfer(src=125, dst=500, amount=100) -> {'ok': True, 'src': 0, 'dst': 600, 'house': 125}` | {"ok":true,"src":0,"dst":600,"house":125} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `one_cent_short` | `transfer(src=124, dst=500, amount=100) -> {'ok': False, 'src': 124, 'dst': 500, 'house': 100}: InsufficientFunds` | {"ok":false,"src":124,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D02` | `large_balance` | `transfer(src=10000, dst=5000, amount=1000) -> {'ok': True, 'src': 8975, 'dst': 6000, 'house': 1025}` | {"ok":true,"src":8975,"dst":6000,"house":1025} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `negative_amount` | `transfer(src=1000, dst=500, amount=-1) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `zero_amount` | `transfer(src=1000, dst=500, amount=0) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `one_cent` | `transfer(src=1000, dst=500, amount=1) -> {'ok': True, 'src': 974, 'dst': 501, 'house': 125}` | {"ok":true,"src":974,"dst":501,"house":125} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `destination_missing` | `transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: KeyError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `destination_closed` | `transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `source_closed` | `transfer(src=1000, dst=500, amount=100) -> {'ok': False, 'src': 1000, 'dst': 500, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `same_account` | `transfer(src=1000, dst=1000, amount=100) -> {'ok': False, 'src': 1000, 'dst': 1000, 'house': 100}: ValueError` | {"ok":false,"src":1000,"dst":1000,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `exact_fee_edge` | `transfer(src=125, dst=500, amount=100) -> {'ok': True, 'src': 0, 'dst': 600, 'house': 125}` | {"ok":true,"src":0,"dst":600,"house":125} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `one_cent_short` | `transfer(src=124, dst=500, amount=100) -> {'ok': False, 'src': 124, 'dst': 500, 'house': 100}: InsufficientFunds` | {"ok":false,"src":124,"dst":500,"house":100} | refuted (failed) | proven (success) | **admits** |
+| `PY03-D06` | `large_balance` | `transfer(src=10000, dst=5000, amount=1000) -> {'ok': True, 'src': 8975, 'dst': 6000, 'house': 1025}` | {"ok":true,"src":8975,"dst":6000,"house":1025} | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `over` | `remaining_daily_allowance -> 0` | 0 | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `equal` | `remaining_daily_allowance -> 0` | 0 | refuted (failed) | proven (success) | **admits** |
 | `RS01-D02` | `under` | `remaining_daily_allowance -> 2` | 2 | refuted (failed) | proven (success) | **admits** |
@@ -52,4 +82,4 @@ For each pinned input, a free result checks whether the contract constrains the 
 | `TS03-D09` | `over_hundred` | `applyDiscount(1000, 101) -> discount must be between 0 and 100` | {"ok":false,"value":0} | refuted (failed) | proven (success) | **admits** |
 
 Verifier: `mumei 0.7.1`.
-Boundary inputs: 46.
+Boundary inputs: 76.

@@ -25,6 +25,8 @@ RESULT_PATH = PROOFS_ROOT / "boundary_replay.json"
 MARKDOWN_PATH = PROOFS_ROOT / "BOUNDARY_REPLAY.md"
 I64 = (-(2**63), 2**63 - 1)
 PASS_KINDS = {"unconstrained", "admits"}
+TRANSFER_BOUNDARY_CASES = {"PY03-D01", "PY03-D02", "PY03-D06"}
+TRANSFER_SETUP_FIELDS = {"src_closed", "dst_closed", "same_account"}
 
 
 def relative(path: Path) -> str:
@@ -62,8 +64,8 @@ def read_boundary_inputs(path: Path, case: dict) -> list[dict]:
     names = set()
     inputs = []
     for item in doc["inputs"]:
-        if not isinstance(item, dict) or set(item) != {"name", "values"}:
-            raise ValueError("each boundary input must contain only name and values")
+        if not isinstance(item, dict) or set(item) not in ({"name", "values"}, {"name", "values", "setup"}):
+            raise ValueError("each boundary input must contain name and values, with optional setup")
         name, values = item["name"], item["values"]
         if not isinstance(name, str) or not name.strip():
             raise ValueError("boundary input name must be a non-empty string")
@@ -72,8 +74,22 @@ def read_boundary_inputs(path: Path, case: dict) -> list[dict]:
         if not isinstance(values, dict):
             raise ValueError(f"{name}: values must be an object")
         validate_values(case, values)
+        setup = item.get("setup", {})
+        if not isinstance(setup, dict):
+            raise ValueError(f"{name}: setup must be an object")
+        if setup:
+            if case["id"] not in TRANSFER_BOUNDARY_CASES:
+                raise ValueError(f"{name}: setup is supported only for PY03 transfer cases")
+            unknown = set(setup) - TRANSFER_SETUP_FIELDS
+            if unknown:
+                raise ValueError(f"{name}: unknown setup fields: {sorted(unknown)}")
+            if any(not isinstance(value, bool) for value in setup.values()):
+                raise ValueError(f"{name}: setup values must be booleans")
         names.add(name)
-        inputs.append({"name": name, "values": values})
+        parsed = {"name": name, "values": values}
+        if setup:
+            parsed["setup"] = setup
+        inputs.append(parsed)
     return inputs
 
 
@@ -290,6 +306,8 @@ def run_solidity_model(case: dict, tree: Path, request: dict, timeout: int) -> d
 
 def run_native_model(case: dict, tree: Path, item: dict, timeout: int) -> dict:
     request = {"case": case["id"], "values": item["values"]}
+    if item.get("setup"):
+        request["setup"] = item["setup"]
     if case["language"] == "solidity":
         row = run_solidity_model(case, tree, request, timeout)
     else:

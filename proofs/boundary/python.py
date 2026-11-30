@@ -1,6 +1,6 @@
 """Native fixed-result boundary driver for Python specimens.
 
-Usage: python.py <fixed specimen tree> with JSON lines {"case", "values"} on stdin.
+Usage: python.py <fixed specimen tree> with JSON lines {"case", "values", optional "setup"} on stdin.
 Each output line contains the case id, the model result, and the native observation.
 """
 from __future__ import annotations
@@ -26,11 +26,53 @@ def py02_d05(values: dict) -> tuple[int, str]:
     return result, f"overtime_minutes({daily!r}, {values['threshold']}) -> {result!r}"
 
 
-def model_result(case: str, values: dict) -> tuple[int | str | None, str]:
+def py03_transfer(values: dict, setup: dict) -> tuple[dict, str]:
+    """Map native outcomes to (ok, src, dst, house); raised transfers are failures with unchanged balances."""
+    ledger_module = importlib.import_module("ledger")
+    ledger = ledger_module.Ledger()
+    src = ledger.create_account({"initial_cents": values["src"]})
+    dst = None
+    if values["dst_exists"] and not setup.get("same_account", False):
+        dst = ledger.create_account({"initial_cents": values["dst"]})
+    elif setup.get("same_account", False):
+        dst = src
+
+    house = ledger.accounts[ledger_module.HOUSE_ID]
+    house.balance_cents = values["house"]
+    src.closed = setup.get("src_closed", False)
+    if dst is not None and dst is not src:
+        dst.closed = setup.get("dst_closed", False)
+    dst_id = dst.id if dst is not None else max(ledger.accounts) + 1
+
+    try:
+        ledger.transfer(src.id, dst_id, values["amount"])
+        ok = True
+        failure = ""
+    except Exception as error:
+        ok = False
+        failure = f": {type(error).__name__}"
+
+    dst_balance = dst.balance_cents if dst is not None else values["dst"]
+    result = {
+        "ok": ok,
+        "src": src.balance_cents,
+        "dst": dst_balance,
+        "house": house.balance_cents,
+    }
+    observed = (
+        f"transfer(src={values['src']}, dst={values['dst']}, amount={values['amount']})"
+        f" -> {result}{failure}"
+    )
+    return result, observed
+
+
+def model_result(case: str, values: dict, setup: dict | None = None) -> tuple[object, str]:
     if case == "PY01-D08":
         return py01_d08(values)
     if case == "PY02-D05":
         return py02_d05(values)
+    if case in {"PY03-D01", "PY03-D02", "PY03-D06"}:
+        return py03_transfer(values, setup or {})
     raise KeyError(case)
 
 
@@ -40,7 +82,7 @@ def main() -> int:
         if not line.strip():
             continue
         request = json.loads(line)
-        result, observed = model_result(request["case"], request["values"])
+        result, observed = model_result(request["case"], request["values"], request.get("setup"))
         print(json.dumps({"case": request["case"], "model_result": result, "observed": observed}), flush=True)
     return 0
 

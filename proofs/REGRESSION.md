@@ -29,7 +29,7 @@ Model and verifier measurements are totals over the recorded runs. Model time su
 
 | Gate | Model | Model time | Verification time | Verification budget |
 |---|---|---:|---:|---:|
-| mumei (hand-written ports) | — | — | 18.1s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
+| mumei (hand-written ports) | — | — | 18.3s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
 | mumei + LLM port | openai/gpt-6-luna | 2746.1s | 121.3s / 1166 of 1166 calls | 139920.0s / 1166 of 1166 calls |
 | LLM review | openai/gpt-6-luna | 1882.3s | — | — |
 
@@ -45,4 +45,4 @@ Flaky under LLM review: `GO01-D07`, `GO02-D03`, `GO03-D06`, `GO03-D07`, `PY03-D0
 
 ## Beyond the planted defect
 
-[MUTATION.md](MUTATION.md) makes first-order mutants of the fixed ports (relational, logical, arithmetic and constant changes) and verifies them under the pinned contracts. mumei blocks 177 of 290 scored mutants (61%); 113 pass, either because the contract does not constrain that part of the body or because the mutant is equivalent. 0 do not verify either way: 0 unsupported, 0 residual inconclusive, 0 environment failure and 0 budget exhaustion. A pinned contract only gates what it states: the planted-defect rows above are an upper bound for an arbitrary later change.
+[MUTATION.md](MUTATION.md) makes first-order mutants of the fixed ports (relational, logical, arithmetic and constant changes) and verifies them under the pinned contracts. mumei blocks 210 of 290 scored mutants (72%); 80 pass, either because the contract does not constrain that part of the body or because the mutant is equivalent. 0 do not verify either way: 0 unsupported, 0 residual inconclusive, 0 environment failure and 0 budget exhaustion. A pinned contract only gates what it states: the planted-defect rows above are an upper bound for an arbitrary later change.
