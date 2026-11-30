@@ -165,7 +165,15 @@ def profile_verdict(result: dict, build_id: str) -> tuple[str, str]:
     return "inconclusive", "machine-TV recheck did not establish an out-of-profile function"
 
 
-def run_native(mumei_bin: str, source: str, atom: str, z3: str, timeout: int) -> dict:
+def run_native(
+    mumei_bin: str,
+    source: str,
+    atom: str,
+    z3: str,
+    timeout: int,
+    *,
+    retain: Path | None = None,
+) -> dict:
     stages = {}
 
     def call(stage: str, *args: str) -> dict:
@@ -179,6 +187,13 @@ def run_native(mumei_bin: str, source: str, atom: str, z3: str, timeout: int) ->
         measured = {"failure_kind": failure_kind} if failure_kind else {}
         return {"outcome": verdict[0], "reason": verdict[1], "stages": stages, **measured, **details}
 
+    def retain_bundle(work: Path) -> None:
+        if retain is None:
+            return
+        retain.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(work / "case.mm", retain / "case.mm")
+        shutil.copytree(work / "bundle", retain / "bundle", symlinks=False)
+
     with tempfile.TemporaryDirectory(prefix="machine-tv-bench-") as directory:
         work = Path(directory)
         (work / "case.mm").write_text(source + ENTRY, encoding="utf-8")
@@ -189,6 +204,7 @@ def run_native(mumei_bin: str, source: str, atom: str, z3: str, timeout: int) ->
             manifest = (work / "bundle/native-bundle.json").read_bytes()
             profile = json.loads(manifest)["profile"]
         except (OSError, ValueError, KeyError, TypeError):
+            retain_bundle(work)
             return record(("inconclusive", "missing or invalid bundle manifest"))
         build_id = hashlib.sha256(manifest).hexdigest()
         pinned = ("--expected-build-id", build_id, "--json", "bundle", "case.mm")
@@ -199,19 +215,43 @@ def run_native(mumei_bin: str, source: str, atom: str, z3: str, timeout: int) ->
         elif verdict[1] == "artifact_needs_llvm_diagnosis":
             verdict = llvm_verdict(call("recheck_llvm", "recheck-llvm", "--expected-build-id", build_id,
                                         "bundle", "case.mm"))
-        return record(verdict, build_id=build_id, profile=profile)
+        measured = record(verdict, build_id=build_id, profile=profile)
+        retain_bundle(work)
+        return measured
 
 
-def run_case(case: dict, mumei_bin: str, timeout: int) -> dict:
+def run_case(
+    case: dict,
+    mumei_bin: str,
+    timeout: int,
+    retain_bundles: Path | None = None,
+) -> dict:
     result = {k: case[k] for k in ("id", "atom", "language", "case_hash", "source_hash")}
     result["port_hashes"] = {variant: cb.sha256(case["ports"][variant]) for variant in cb.VARIANTS}
     source_verdicts = {}
     for variant in cb.VARIANTS:
         source = case["ports"][variant]
         z3 = source_verdicts[variant] = cb.verify_text(mumei_bin, source, timeout)
+        retained = (
+            retain_bundles / case["id"] / variant
+            if retain_bundles is not None
+            else None
+        )
+        native = (
+            run_native(mumei_bin, source, case["atom"], z3["outcome"], timeout)
+            if retained is None
+            else run_native(
+                mumei_bin,
+                source,
+                case["atom"],
+                z3["outcome"],
+                timeout,
+                retain=retained,
+            )
+        )
         result[variant] = {
             "z3": {k: z3[k] for k in ("outcome", "status", "failure_kind", "seconds", "budget_seconds") if k in z3},
-            "native": run_native(mumei_bin, source, case["atom"], z3["outcome"], timeout),
+            "native": native,
         }
     result["vacuity"], control = cb.vacuity_result(case, source_verdicts, mumei_bin, timeout)
     result["vacuity_control"] = {k: control[k]
@@ -397,6 +437,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--only", action="append", help="limit to these defect ids (repeatable)")
     parser.add_argument("--jobs", type=int, default=4, help="cases run in parallel")
     parser.add_argument("--timeout", type=int, default=120, help="per-command timeout in seconds")
+    parser.add_argument(
+        "--retain-bundles",
+        type=Path,
+        help="retain each successfully built case.mm and bundle under <case>/<variant>",
+    )
     return parser
 
 
@@ -424,8 +469,14 @@ def main(argv: list[str]) -> int:
     environment_start = host_environment()
     toolchain = toolchain_observation(mumei_bin, args.timeout)
     clock = time.monotonic()
+
+    def run_selected_case(case: dict) -> dict:
+        if args.retain_bundles is None:
+            return run_case(case, mumei_bin, args.timeout)
+        return run_case(case, mumei_bin, args.timeout, args.retain_bundles)
+
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        records = list(pool.map(lambda case: run_case(case, mumei_bin, args.timeout), cases))
+        records = list(pool.map(run_selected_case, cases))
     summary = summarize(records)
     doc = {
         "schema_version": "mumei-demo.machine-tv-bench/v1",

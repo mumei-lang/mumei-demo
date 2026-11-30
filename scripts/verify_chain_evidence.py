@@ -11,18 +11,25 @@ import stat
 import subprocess
 import sys
 import tempfile
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts import check_execution_chain, verify_ci_evidence_pack  # noqa: E402
+from scripts import (  # noqa: E402
+    check_execution_chain,
+    run_contract_bench,
+    run_machine_tv_bench,
+    verify_ci_evidence_pack,
+)
 
-CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v3"
-CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v3"
+CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v4"
+CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v4"
 VERIFY_MANIFEST_SCHEMA = "mumei.bundle-verification/v1"
 VERIFY_RESULT_SCHEMA = "mumei.bundle-verification-result/v1"
 MACHINE_TV_SCHEMA = "mumei.native-evidence-acceptance/v1"
+BENCH_CASE = "GO01-D02"
 
 REQUIRED_ARTIFACTS = (
     "chain.mm",
@@ -38,6 +45,13 @@ REQUIRED_ARTIFACTS = (
     "machine-tv.json",
     "audit-reference.mm",
     "audit-pack/manifest.json",
+    "bench/machine_tv_bench.json",
+    "bench/case.mm",
+    "bench/bundle/native-bundle.json",
+    "bench/bundle/proof-cert.json",
+    "bench/bundle/program.ll",
+    "bench/bundle/program.o",
+    "bench/bundle/program",
 )
 
 LINKS_NOT_ESTABLISHED = [
@@ -47,7 +61,8 @@ LINKS_NOT_ESTABLISHED = [
     "verify_result_descriptor_unsigned_bound_by_digests_and_replay",
     "native_bundle_commands_not_in_execution_log",
     "machine_tv_descriptor_unsigned_in_this_slice",
-    "bench_not_in_this_slice",
+    "bench_build_id_not_reproducible_checked_against_retained_bundle_only",
+    "bench_chain_covers_one_retained_case_not_the_full_corpus",
     "audit_findings_joined_by_function_name_not_host_semantic_equivalence",
     "audit_pack_carries_no_build_id_joined_by_reference_atom_hash",
     "no_witnessing_or_clock_authenticity",
@@ -71,6 +86,12 @@ _REPLAY_FILES = (
     "bundle/program",
     "evidence.json",
     "audit-reference.mm",
+    "bench/case.mm",
+    "bench/bundle/native-bundle.json",
+    "bench/bundle/proof-cert.json",
+    "bench/bundle/program.ll",
+    "bench/bundle/program.o",
+    "bench/bundle/program",
 )
 
 
@@ -409,27 +430,39 @@ def _check_bundle_source(root: Path | None) -> tuple[bool, str]:
     return ok, "source bytes match the bundle record and claimed source digest" if ok else "source digest does not match the bundle record/claim"
 
 
-def _check_bundle_members(root: Path | None) -> tuple[bool, str]:
-    record, error = _read_json(root, "bundle/native-bundle.json")
-    if record is None:
-        return False, error or "bundle record is unavailable"
+def _record_member_problems(
+    root: Path | None,
+    record: dict[str, Any],
+    bundle_directory: str,
+) -> list[str]:
     files = record.get("files")
     if not isinstance(files, dict):
-        return False, "bundle record files is not an object"
+        return ["bundle record files is not an object"]
     mapping = {
-        "llvm_ir": "bundle/program.ll",
-        "object": "bundle/program.o",
-        "certificate": "bundle/proof-cert.json",
-        "executable": "bundle/program",
+        "llvm_ir": "program.ll",
+        "object": "program.o",
+        "certificate": "proof-cert.json",
+        "executable": "program",
     }
     problems: list[str] = []
-    for field, relative in mapping.items():
+    if set(files) != set(mapping):
+        problems.append("bundle record files keys do not match the bundle members")
+    for field, member in mapping.items():
+        relative = (PurePosixPath(bundle_directory) / member).as_posix()
         entry = files.get(field)
         raw, file_error = _read_bytes(root, relative)
         if not isinstance(entry, dict) or raw is None:
             problems.append(file_error or f"record.files.{field} is malformed")
         elif entry.get("sha256") != _sha256(raw):
             problems.append(f"record.files.{field}.sha256 does not match {relative}")
+    return problems
+
+
+def _check_bundle_members(root: Path | None) -> tuple[bool, str]:
+    record, error = _read_json(root, "bundle/native-bundle.json")
+    if record is None:
+        return False, error or "bundle record is unavailable"
+    problems = _record_member_problems(root, record, "bundle")
     return not problems, "; ".join(problems) if problems else "all bundle member digests match the record"
 
 
@@ -746,12 +779,157 @@ def _check_audit_candidate(root: Path | None) -> tuple[bool, str]:
     )
 
 
+@lru_cache(maxsize=1)
+def _reviewed_bench_case() -> tuple[dict[str, Any] | None, str | None]:
+    cases, errors = run_contract_bench.load_cases()
+    if errors:
+        return None, f"reviewed contract benchmark corpus has {len(errors)} load errors"
+    matches = [case for case in cases if case.get("id") == BENCH_CASE]
+    if len(matches) != 1:
+        return None, f"reviewed contract benchmark corpus must contain one {BENCH_CASE} case"
+    case = matches[0]
+    if not isinstance(case.get("ports"), dict):
+        return None, f"reviewed {BENCH_CASE} case ports are unavailable"
+    return case, None
+
+
+def _reviewed_bench_pin() -> tuple[dict[str, Any] | None, str | None]:
+    path = Path(__file__).resolve().with_name("machine_tv_stability_pins.json")
+    try:
+        pins = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None, "reviewed machine-TV stability pins are unavailable or invalid"
+    cases = pins.get("cases") if isinstance(pins, dict) else None
+    pin = cases.get(BENCH_CASE) if isinstance(cases, dict) else None
+    if (
+        not isinstance(pin, dict)
+        or set(pin) != {"buggy", "fixed"}
+        or any(
+            not isinstance(pin.get(variant), list)
+            or len(pin[variant]) != 2
+            or any(not isinstance(outcome, str) for outcome in pin[variant])
+            for variant in ("buggy", "fixed")
+        )
+    ):
+        return None, f"reviewed machine-TV stability pin for {BENCH_CASE} has an unexpected shape"
+    return pin, None
+
+
+def _check_bench_row(root: Path | None) -> tuple[bool, str]:
+    report, report_error = _read_json(root, "bench/machine_tv_bench.json")
+    case_bytes, case_error = _read_bytes(root, "bench/case.mm")
+    if report is None or case_bytes is None:
+        return False, "; ".join(
+            error
+            for value, error in ((report, report_error), (case_bytes, case_error))
+            if value is None and error
+        )
+    if not isinstance(report, dict):
+        return False, "machine-TV bench report is not an object"
+
+    problems: list[str] = []
+    if report.get("schema_version") != "mumei-demo.machine-tv-bench/v1":
+        problems.append("machine-TV bench report schema_version is invalid")
+    rows = report.get("cases")
+    if not isinstance(rows, list):
+        return False, "; ".join(problems + ["machine-TV bench cases is not a list"])
+    if len(rows) != 1:
+        problems.append("machine-TV bench report must contain exactly one case row")
+    if len(rows) != 1 or not isinstance(rows[0], dict):
+        return False, "; ".join(problems or ["machine-TV bench row is not an object"])
+    row = rows[0]
+    if row.get("id") != BENCH_CASE:
+        problems.append(f"machine-TV bench row id does not equal {BENCH_CASE}")
+
+    case, corpus_error = _reviewed_bench_case()
+    if case is None:
+        problems.append(corpus_error or "reviewed contract benchmark case is unavailable")
+    else:
+        for field in ("case_hash", "source_hash", "atom", "language"):
+            if row.get(field) != case.get(field):
+                problems.append(f"machine-TV bench row {field} does not match the reviewed corpus")
+        ports = case["ports"]
+        try:
+            expected_source = (ports["fixed"] + run_machine_tv_bench.ENTRY).encode("utf-8")
+            expected_port_hashes = {
+                variant: _sha256(ports[variant].encode("utf-8"))
+                for variant in ("buggy", "fixed")
+            }
+        except (KeyError, TypeError, AttributeError):
+            problems.append("reviewed contract benchmark ports are malformed")
+        else:
+            if case_bytes != expected_source:
+                problems.append("bench/case.mm does not equal the reviewed fixed port plus benchmark entry")
+            if row.get("port_hashes") != expected_port_hashes:
+                problems.append("machine-TV bench row port_hashes do not match the reviewed corpus")
+
+    actual_pins: dict[str, list[Any]] = {}
+    for variant in ("buggy", "fixed"):
+        variant_row = row.get(variant)
+        z3 = variant_row.get("z3") if isinstance(variant_row, dict) else None
+        native = variant_row.get("native") if isinstance(variant_row, dict) else None
+        actual_pins[variant] = [
+            z3.get("outcome") if isinstance(z3, dict) else None,
+            native.get("outcome") if isinstance(native, dict) else None,
+        ]
+    pin, pin_error = _reviewed_bench_pin()
+    if pin is None:
+        problems.append(pin_error or "reviewed machine-TV stability pin is unavailable")
+    elif actual_pins != pin:
+        problems.append("machine-TV bench outcomes do not match the reviewed stability pin")
+
+    fixed = row.get("fixed")
+    fixed_native = fixed.get("native") if isinstance(fixed, dict) else None
+    if not isinstance(fixed_native, dict) or fixed_native.get("outcome") != "accepted":
+        problems.append("fixed native benchmark outcome is not accepted")
+    record_bytes, record_error = _read_bytes(root, "bench/bundle/native-bundle.json")
+    if record_bytes is None:
+        problems.append(record_error or "retained benchmark bundle record is unavailable")
+    elif (
+        not isinstance(fixed_native, dict)
+        or fixed_native.get("build_id") != _sha256(record_bytes)
+    ):
+        problems.append("fixed native benchmark build_id does not match the retained bundle record")
+
+    return (
+        not problems,
+        "; ".join(problems)
+        if problems
+        else "single benchmark row matches the reviewed corpus, stability pin, and retained build_id",
+    )
+
+
+def _check_bench_bundle(root: Path | None) -> tuple[bool, str]:
+    record, error = _read_json(root, "bench/bundle/native-bundle.json")
+    case_bytes, case_error = _read_bytes(root, "bench/case.mm")
+    if record is None or case_bytes is None:
+        return False, "; ".join(
+            item
+            for value, item in ((record, error), (case_bytes, case_error))
+            if value is None and item
+        )
+    if not isinstance(record, dict):
+        return False, "retained benchmark bundle record is not an object"
+    problems = _record_member_problems(root, record, "bench/bundle")
+    source = record.get("source")
+    source_digest = source.get("source_sha256") if isinstance(source, dict) else None
+    if source_digest != _sha256(case_bytes):
+        problems.append("retained benchmark record source.source_sha256 does not match bench/case.mm")
+    return (
+        not problems,
+        "; ".join(problems)
+        if problems
+        else "retained benchmark bundle members and source digest match their files",
+    )
+
+
 def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
     names = (
         "strict_external_certificate",
         "strict_bundle_certificate",
         "native_bundle_verify",
         "strict_audit_reference_certificate",
+        "bench_accept_object",
     )
     binary = mumei_bin.resolve()
     if root is None:
@@ -798,6 +976,11 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
                     "ok": False,
                     "detail": f"could not stage audit reference contract: {detail}",
                 },
+                {
+                    "name": "bench_accept_object",
+                    "ok": False,
+                    "detail": f"could not stage retained benchmark inputs: {detail}",
+                },
             ]
 
         def run(
@@ -805,11 +988,12 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
             argv: list[str],
             accepted_verdict: bool = False,
             compare_inputs: bool = False,
+            working_directory: Path | None = None,
         ) -> dict[str, Any]:
             try:
                 result = subprocess.run(
                     [str(binary), *argv],
-                    cwd=replay_root,
+                    cwd=working_directory or replay_root,
                     capture_output=True,
                     text=True,
                     timeout=600,
@@ -930,7 +1114,69 @@ def _replay(root: Path | None, mumei_bin: Path) -> list[dict[str, Any]]:
                     else "audit reference proof certificate revalidation was not performed"
                 ),
             }
-        return [first, second, third, fourth]
+        staged_bench_record = replay_root / "bench/bundle/native-bundle.json"
+        bench_case, bench_case_error = _reviewed_bench_case()
+        try:
+            bench_record_bytes = staged_bench_record.read_bytes()
+        except OSError as exc:
+            fifth = {
+                "name": "bench_accept_object",
+                "ok": False,
+                "detail": f"cannot recompute retained benchmark build_id: {type(exc).__name__}",
+            }
+        else:
+            if bench_case is None:
+                fifth = {
+                    "name": "bench_accept_object",
+                    "ok": False,
+                    "detail": bench_case_error or "reviewed benchmark case is unavailable",
+                }
+            else:
+                bench_work = replay_root / "bench"
+                try:
+                    result = subprocess.run(
+                        [
+                            str(binary),
+                            "native-bundle",
+                            "accept-object",
+                            "--expected-build-id",
+                            _sha256(bench_record_bytes),
+                            "--json",
+                            "bundle",
+                            "case.mm",
+                        ],
+                        cwd=bench_work,
+                        capture_output=True,
+                        text=True,
+                        timeout=600,
+                        check=False,
+                    )
+                except (OSError, subprocess.TimeoutExpired) as exc:
+                    fifth = {
+                        "name": "bench_accept_object",
+                        "ok": False,
+                        "detail": f"could not complete replay: {type(exc).__name__}",
+                    }
+                else:
+                    outcome, reason = run_machine_tv_bench.acceptance_verdict(
+                        {
+                            "exit": result.returncode,
+                            "stdout": result.stdout,
+                            "stderr": result.stderr,
+                        },
+                        _sha256(bench_record_bytes),
+                        bench_case["atom"],
+                    )
+                    fifth = {
+                        "name": "bench_accept_object",
+                        "ok": outcome == "accepted",
+                        "detail": (
+                            "retained benchmark bundle acceptance replay accepted"
+                            if outcome == "accepted"
+                            else f"retained benchmark bundle replay {outcome}: {reason}"
+                        ),
+                    }
+        return [first, second, third, fourth, fifth]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -957,6 +1203,8 @@ def main(argv: list[str] | None = None) -> int:
         ("audit_pack", _check_audit_pack),
         ("audit_reference", _check_audit_reference),
         ("audit_candidate", _check_audit_candidate),
+        ("bench_row", _check_bench_row),
+        ("bench_bundle", _check_bench_bundle),
     )
     links: list[dict[str, Any]] = []
     for name, check in checks:

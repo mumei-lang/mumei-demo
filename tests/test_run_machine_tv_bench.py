@@ -99,6 +99,54 @@ def test_native_route_uses_same_source_and_pins_the_manifest(monkeypatch):
     ]
 
 
+def test_native_route_retains_bundle_and_source_after_success(tmp_path, monkeypatch):
+    retain = tmp_path / "retained"
+
+    def command(args, cwd, timeout):
+        if args[2] == "build":
+            bundle = cwd / "bundle"
+            bundle.mkdir()
+            (bundle / "native-bundle.json").write_bytes(MANIFEST)
+            return result(0)
+        return result(0, data=acceptance())
+
+    monkeypatch.setattr(bench, "command", command)
+    measured = bench.run_native(
+        "/bin/mumei",
+        PORT,
+        "target",
+        "proven",
+        10,
+        retain=retain,
+    )
+
+    assert measured["outcome"] == "accepted"
+    assert (retain / "case.mm").read_text(encoding="utf-8") == PORT + bench.ENTRY
+    retained_manifest = (retain / "bundle/native-bundle.json").read_bytes()
+    assert hashlib.sha256(retained_manifest).hexdigest() == measured["build_id"]
+
+
+def test_native_route_does_not_retain_bundle_when_build_fails(tmp_path, monkeypatch):
+    retain = tmp_path / "retained"
+    monkeypatch.setattr(
+        bench,
+        "command",
+        lambda *_args: result(1, stderr="unrelated build error"),
+    )
+
+    measured = bench.run_native(
+        "/bin/mumei",
+        PORT,
+        "target",
+        "proven",
+        10,
+        retain=retain,
+    )
+
+    assert measured["outcome"] == "inconclusive"
+    assert not retain.exists()
+
+
 @pytest.mark.parametrize(("recheck", "expected"), [
     (result(1, stderr="native bundle rejected: native LLVM body differs from source"), "llvm_different"),
     (result(0), "object_different"),

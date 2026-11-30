@@ -170,6 +170,63 @@ def create_evidence_dir(root: Path) -> Path:
         },
     )
 
+    bench_case, bench_case_error = chain_verifier._reviewed_bench_case()
+    bench_pin, bench_pin_error = chain_verifier._reviewed_bench_pin()
+    assert bench_case is not None, bench_case_error
+    assert bench_pin is not None, bench_pin_error
+    bench_source = (
+        bench_case["ports"]["fixed"] + chain_verifier.run_machine_tv_bench.ENTRY
+    ).encode("utf-8")
+    (root / "bench/case.mm").parent.mkdir(parents=True, exist_ok=True)
+    (root / "bench/case.mm").write_bytes(bench_source)
+    bench_bundle = root / "bench/bundle"
+    bench_bundle.mkdir(parents=True)
+    bench_members = {
+        "proof-cert.json": b"synthetic retained benchmark certificate",
+        "program.ll": b"synthetic retained benchmark llvm",
+        "program.o": b"synthetic retained benchmark object",
+        "program": b"synthetic retained benchmark executable",
+    }
+    for name, contents in bench_members.items():
+        (bench_bundle / name).write_bytes(contents)
+    bench_record = {
+        "source": {"source_sha256": sha(bench_source)},
+        "files": {
+            "llvm_ir": {"sha256": sha(bench_members["program.ll"])},
+            "object": {"sha256": sha(bench_members["program.o"])},
+            "certificate": {"sha256": sha(bench_members["proof-cert.json"])},
+            "executable": {"sha256": sha(bench_members["program"])},
+        },
+    }
+    bench_record_bytes = write_json(
+        bench_bundle / "native-bundle.json",
+        bench_record,
+    )
+    bench_row = {
+        "id": chain_verifier.BENCH_CASE,
+        "case_hash": bench_case["case_hash"],
+        "source_hash": bench_case["source_hash"],
+        "atom": bench_case["atom"],
+        "language": bench_case["language"],
+        "port_hashes": {
+            variant: sha(bench_case["ports"][variant].encode("utf-8"))
+            for variant in ("buggy", "fixed")
+        },
+    }
+    for variant in ("buggy", "fixed"):
+        bench_row[variant] = {
+            "z3": {"outcome": bench_pin[variant][0]},
+            "native": {"outcome": bench_pin[variant][1]},
+        }
+    bench_row["fixed"]["native"]["build_id"] = sha(bench_record_bytes)
+    write_json(
+        root / "bench/machine_tv_bench.json",
+        {
+            "schema_version": "mumei-demo.machine-tv-bench/v1",
+            "cases": [bench_row],
+        },
+    )
+
     audit_reference_digest = sha(AUDIT_REFERENCE)
     (root / "audit-reference.mm").write_bytes(AUDIT_REFERENCE)
     audit_pack = root / "audit-pack"
@@ -243,7 +300,7 @@ def create_evidence_dir(root: Path) -> Path:
     write_json(
         root / "chain-evidence.json",
         {
-            "schema_version": "mumei-demo.chain-evidence/v3",
+            "schema_version": "mumei-demo.chain-evidence/v4",
             "producer": {"verifier": "mumei 0.7.2 test-fixture"},
             "artifacts": {
                 relative: sha((root / relative).read_bytes())
@@ -574,6 +631,63 @@ def test_directory_closed_world_rejects_unlisted_entries(
     assert_failed_links(report, {"artifact_digests"})
     artifact_link = next(link for link in report["links"] if link["name"] == "artifact_digests")
     assert artifact_link["detail"].split("; ") == expected_entries
+
+
+@pytest.mark.parametrize(
+    ("case", "expected_links"),
+    [
+        ("foreign_build_id", {"bench_row"}),
+        ("changed_case", {"bench_row", "bench_bundle"}),
+        ("changed_object", {"bench_bundle"}),
+        ("fixed_outcome", {"bench_row"}),
+        ("foreign_port_hash", {"bench_row"}),
+        ("second_row", {"bench_row"}),
+        ("wrong_row_id", {"bench_row"}),
+    ],
+)
+def test_bench_evidence_tampering_fails_expected_links(
+    tmp_path,
+    capsys,
+    case,
+    expected_links,
+):
+    root = create_evidence_dir(tmp_path / "chain")
+    report_path = root / "bench/machine_tv_bench.json"
+    report = json.loads(report_path.read_text())
+    row = report["cases"][0]
+    if case == "foreign_build_id":
+        row["fixed"]["native"]["build_id"] = sha(b"foreign benchmark build")
+        write_json(report_path, report)
+        rewrite_artifact_digests(root, "bench/machine_tv_bench.json")
+    elif case == "changed_case":
+        with (root / "bench/case.mm").open("ab") as file:
+            file.write(b"\n")
+        rewrite_artifact_digests(root, "bench/case.mm")
+    elif case == "changed_object":
+        with (root / "bench/bundle/program.o").open("ab") as file:
+            file.write(b"tampered")
+        rewrite_artifact_digests(root, "bench/bundle/program.o")
+    elif case == "fixed_outcome":
+        row["fixed"]["native"]["outcome"] = "source_refuted"
+        write_json(report_path, report)
+        rewrite_artifact_digests(root, "bench/machine_tv_bench.json")
+    elif case == "foreign_port_hash":
+        row["port_hashes"]["fixed"] = sha(b"foreign fixed port")
+        write_json(report_path, report)
+        rewrite_artifact_digests(root, "bench/machine_tv_bench.json")
+    elif case == "second_row":
+        report["cases"].append(json.loads(json.dumps(row)))
+        write_json(report_path, report)
+        rewrite_artifact_digests(root, "bench/machine_tv_bench.json")
+    else:
+        row["id"] = "FOREIGN-CASE"
+        write_json(report_path, report)
+        rewrite_artifact_digests(root, "bench/machine_tv_bench.json")
+
+    exit_code, result = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(result, expected_links)
 
 
 def test_machine_tv_build_id_tamper_fails_build_link(tmp_path, capsys):
