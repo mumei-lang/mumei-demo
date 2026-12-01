@@ -74,7 +74,7 @@ Producers **must**:
 |---|---|---|
 | Execution-log declared-time monotonicity vs chain order | `mumei execution-log verify-chain` (`time_inversions`, `time_unparseable`, `time_monotonicity_valid` in the chain report) | implemented (W1) |
 | Cross-artifact time consistency (certificate within key validity window, pack/certificate ordering) | `scripts/verify_chain_evidence.py` time-consistency links | implemented (W1) |
-| External witnessing of chain heads (weak, CI-anchored) | witness record schema + checker links | planned (W2) |
+| External witnessing of chain heads (weak, CI-anchored) | `witness.json` (schema `mumei-demo.chain-witness/v1`) binding the chain head to the producing GitHub Actions run; checker links `witness_record` (offline consistency, always) and `witness_external` (online run confirmation, `--online` only); the binding is printed into the CI run log, which GitHub keeps server-side | implemented (W2) |
 | Trusted timestamping / transparency-log witnessing | separate trust decision | out of scope (W3) |
 
 Monotonicity and consistency results are reported as **separate evidence
@@ -91,6 +91,30 @@ time-authenticity grade of the evidence pack, and the degradation is
 surfaced in the checker output. Consumers that need witnessed time must
 treat its absence as a reason to discount time claims, not as a reason to
 reject verdicts — verdicts never depend on time.
+
+## 5a. The W2 weak witness: exact strength and limits
+
+The witness record binds a chain head to the GitHub Actions run that
+produced it. Its strength and its limits are exactly these:
+
+- **What it proves when externally confirmed**: the witnessed run existed
+  with the named commit, and the chain head was computed no later than
+  the run's server-recorded lifetime — because the binding is printed
+  into the run log during the run itself, and GitHub keeps run logs
+  server-side. A producer regenerating history after the fact cannot
+  backdate the binding into an already-finished run's log.
+- **Limit — retention**: run logs and artifacts expire (GitHub retention
+  policy). An expired witness degrades back to producer-declared; the
+  degradation is honest and automatic.
+- **Limit — deletion and force-push**: a producer with repository admin
+  rights can delete runs or rewrite branches. The external anchor is
+  only as strong as the platform's append-only-ness, which is weak.
+  This is the accepted residual recorded in the chain checker's fixed
+  `links_not_established` entry
+  `witnessing_weak_ci_anchored_retention_and_force_push_limited`.
+- **What it never affects**: verdicts, grades of correctness, cache
+  keys. Witness absence or expiry degrades only the time-authenticity
+  grade, per section 5.
 
 ## 6. Non-goals
 

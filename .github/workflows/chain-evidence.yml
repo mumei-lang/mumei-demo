@@ -106,6 +106,21 @@ jobs:
           python3 scripts/verify_chain_evidence.py reports/chain-evidence \
             --mumei-bin "$MUMEI_BIN" --json \
             > reports/chain-evidence-check.json
+      - name: Publish witness binding in the run log
+        working-directory: mumei-demo
+        run: |
+          # The witness binds the chain head to this CI run. Printing it
+          # into the run log publishes the binding into a record GitHub
+          # keeps server-side with the run — the weak external anchor of
+          # docs/CLOCK_AUTHENTICITY_POLICY.md (retention/deletion limits
+          # documented there).
+          if [ -f reports/chain-evidence/witness.json ]; then
+            echo "chain witness binding (mumei-demo.chain-witness/v1):"
+            cat reports/chain-evidence/witness.json
+          else
+            echo "no witness produced (not a GitHub Actions environment?)"
+            exit 1
+          fi
       - name: Reject extra chain-evidence directory entries
         working-directory: mumei-demo
         run: |
