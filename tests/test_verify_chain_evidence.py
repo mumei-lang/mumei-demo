@@ -783,17 +783,6 @@ def test_extra_audit_pack_file_is_rejected_by_pack_link(tmp_path, capsys):
     assert_failed_links(report, {"audit_pack"})
 
 
-def test_empty_extra_audit_pack_directory_is_accepted(tmp_path, capsys):
-    root = create_evidence_dir(tmp_path / "chain")
-    (root / "audit-pack/empty").mkdir()
-
-    exit_code, report = run_verifier(root, capsys)
-
-    assert exit_code == 0
-    assert report["ok"] is True
-    assert all(link["ok"] for link in report["links"])
-
-
 def test_changed_audit_reference_fails_audit_reference_link(tmp_path, capsys):
     root = create_evidence_dir(tmp_path / "chain")
     (root / "audit-reference.mm").write_bytes(AUDIT_REFERENCE + b"\n")

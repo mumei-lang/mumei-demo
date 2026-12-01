@@ -1297,3 +1297,44 @@ def test_real_source_adoption_evidence_documents_measurement_boundary() -> None:
         "not blanket baseline adoption",
     ):
         assert fragment in doc
+
+
+def test_scan_regular_files_rejects_empty_directory(tmp_path: Path) -> None:
+    from scripts import verify_ci_evidence_pack as verifier
+
+    (tmp_path / "real").mkdir()
+    (tmp_path / "real" / "file.txt").write_text("x", encoding="utf-8")
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(verifier.EvidencePackVerificationError, match="empty directory"):
+        verifier._scan_regular_files(tmp_path)
+
+
+def test_scan_regular_files_rejects_directory_of_empty_directories(tmp_path: Path) -> None:
+    from scripts import verify_ci_evidence_pack as verifier
+
+    (tmp_path / "real").mkdir()
+    (tmp_path / "real" / "file.txt").write_text("x", encoding="utf-8")
+    (tmp_path / "outer" / "inner").mkdir(parents=True)
+    with pytest.raises(verifier.EvidencePackVerificationError, match="empty directory"):
+        verifier._scan_regular_files(tmp_path)
+
+
+def test_scan_regular_files_accepts_ancestor_directories(tmp_path: Path) -> None:
+    from scripts import verify_ci_evidence_pack as verifier
+
+    nested = tmp_path / "a" / "b"
+    nested.mkdir(parents=True)
+    (nested / "file.txt").write_text("x", encoding="utf-8")
+    assert verifier._scan_regular_files(tmp_path) == ["a/b/file.txt"]
+
+
+def test_scan_regular_files_accepts_empty_dirs_in_migration_companion_tree(tmp_path: Path) -> None:
+    from scripts import verify_ci_evidence_pack as verifier
+
+    companion = tmp_path / "migration_execution.migration-execution"
+    cache = companion / ".mumei" / "cache"
+    cache.mkdir(parents=True)
+    (companion / "file.mm").write_text("atom x\n", encoding="utf-8")
+    assert verifier._scan_regular_files(tmp_path) == [
+        "migration_execution.migration-execution/file.mm",
+    ]
