@@ -825,7 +825,9 @@ def _check_time_consistency(root: Path | None) -> tuple[bool, str]:
     Producer-declared timestamps are claims, not evidence — but inconsistency
     is positive evidence of manipulation. Checks: execution-log monotonicity
     against chain order, strict RFC 3339 parseability everywhere, and the
-    chain certificate not predating the execution that produced it.
+    chain certificate not postdating the last execution that could have
+    produced it (generation happens during the execution, the log entry is
+    appended when it ends).
     """
     problems: list[str] = []
     chain_path, chain_error = _regular_file(root, "execution-log.jsonl")
@@ -865,10 +867,16 @@ def _check_time_consistency(root: Path | None) -> tuple[bool, str]:
         if cert_time is None:
             problems.append("chain.proof.json timestamp does not parse as strict RFC 3339")
         elif chain_mm_times:
-            earliest = min(moment for _, moment in chain_mm_times)
-            if cert_time < earliest:
+            # Certificate generation happens during the verify execution;
+            # the log entry is appended when that execution ends, so in
+            # honest evidence cert_time <= the producing entry's declared
+            # time. The certificate postdating the last execution that
+            # could have produced it is inconsistent — the reverse
+            # (an older cert with later re-verifications) is not.
+            latest = max(moment for _, moment in chain_mm_times)
+            if cert_time > latest:
                 problems.append(
-                    "chain.proof.json timestamp predates the execution-log entry that produced it"
+                    "chain.proof.json timestamp postdates the last execution that could have produced it"
                 )
     return not problems, "; ".join(problems) if problems else "declared times are consistent across artifacts"
 

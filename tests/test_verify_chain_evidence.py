@@ -92,9 +92,9 @@ def create_evidence_dir(root: Path) -> Path:
     external_cert = {
         "all_verified": True,
         "certificate_hash": sha(b"external-certificate"),
-        # Produced by the execution logged at 2026-11-30T00:00:00Z — the
-        # certificate must not predate its own production (time consistency).
-        "timestamp": "2026-11-30T00:00:01Z",
+        # Generated during the execution logged at 2026-11-30T00:00:00Z — the
+        # certificate is written before the log entry it belongs to closes.
+        "timestamp": "2026-11-29T23:59:59Z",
         "atoms": [
             {"name": name, "content_hash": content_hash, "status": "verified", "z3_check_result": "unsat"}
             for name, content_hash in atom_pairs
@@ -918,11 +918,11 @@ def test_unparseable_declared_time_fails_time_consistency(tmp_path, capsys):
     assert_failed_links(report, {"time_consistency"})
 
 
-def test_certificate_predating_production_fails_time_consistency(tmp_path, capsys):
+def test_certificate_postdating_production_fails_time_consistency(tmp_path, capsys):
     root = create_evidence_dir(tmp_path / "chain")
     cert_path = root / "chain.proof.json"
     cert = json.loads(cert_path.read_text())
-    cert["timestamp"] = "2026-11-29T00:00:00Z"
+    cert["timestamp"] = "2026-12-01T00:00:00Z"
     write_json(cert_path, cert)
     rewrite_artifact_digests(root, "chain.proof.json")
 

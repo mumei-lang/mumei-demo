@@ -36,7 +36,7 @@ Consumers **may** rely on:
 
 - **Internal consistency checks** as forgery-cost raisers: monotonicity of
   execution-log declared times against chain order, cross-artifact ordering
-  (a certificate not predating the execution that produced it), key
+  (a certificate not postdating the last execution that could have produced it), key
   validity windows (`not_before`/`not_after` in the key registry),
   freshness envelopes. A violation is positive evidence of manipulation or
   corruption and must be surfaced, never silently tolerated.
