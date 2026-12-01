@@ -29,7 +29,7 @@ from scripts import (  # noqa: E402
 )
 
 CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v4"
-CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v6"
+CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v7"
 VERIFY_MANIFEST_SCHEMA = "mumei.bundle-verification/v1"
 VERIFY_RESULT_SCHEMA = "mumei.bundle-verification-result/v1"
 MACHINE_TV_SCHEMAS = {
@@ -72,7 +72,6 @@ LINKS_NOT_ESTABLISHED = [
     "bench_chain_covers_one_retained_case_not_the_full_corpus",
     "bench_case_independent_of_chain_source_joined_by_artifact_map_only",
     "audit_findings_joined_by_function_name_not_host_semantic_equivalence",
-    "audit_pack_carries_no_build_id_joined_by_reference_atom_hash",
     "witnessing_weak_ci_anchored_retention_and_force_push_limited",
     "tsa_witness_time_only_no_fork_resistance",
 ]
@@ -690,6 +689,29 @@ def _check_audit_pack(root: Path | None) -> tuple[bool, str]:
     except Exception as exc:
         return False, str(exc) or type(exc).__name__
     return True, "audit evidence pack passed structural verification"
+
+
+def _check_audit_build_id(root: Path | None) -> tuple[bool, str]:
+    """Audit pack ↔ native bundle build join.
+
+    The pack carries a copy of the pipeline's native-bundle record as a
+    closed-world exception. Byte equality with the chain's own digest-covered
+    bundle record is the join: the audit evidence and the machine-verified
+    bundle are bound to the same build context. Absence of the copy is a
+    failure in the chain-evidence context — the producer always includes it
+    — even though the generic pack verifier tolerates absence elsewhere.
+    """
+    pack_copy, pack_error = _read_bytes(root, "audit-pack/native-bundle.json")
+    chain_record, chain_error = _read_bytes(root, "bundle/native-bundle.json")
+    if pack_copy is None or chain_record is None:
+        return False, "; ".join(
+            error
+            for value, error in ((pack_copy, pack_error), (chain_record, chain_error))
+            if value is None and error
+        )
+    if pack_copy != chain_record:
+        return False, "audit pack bundle record copy does not match the chain bundle record"
+    return True, "audit pack bundle record copy matches the chain bundle record"
 
 
 def _check_audit_reference(root: Path | None) -> tuple[bool, str]:
@@ -1498,6 +1520,7 @@ def main(argv: list[str] | None = None) -> int:
         ("machine_tv", _check_machine_tv),
         ("audit_pack", _check_audit_pack),
         ("audit_reference", _check_audit_reference),
+        ("audit_build_id", _check_audit_build_id),
         ("audit_candidate", _check_audit_candidate),
         ("bench_row", _check_bench_row),
         ("bench_bundle", _check_bench_bundle),

@@ -462,6 +462,20 @@ def verify_evidence_pack(
                         f"({pinned_head}, {pinned_records})")
             chain_report = {"records": len(records), "chain_head": head, "head_pinned": pinned_head is not None}
             chain_extra = ["execution-log.jsonl", "execution-chain-head.json"] if pin_file.is_file() else ["execution-log.jsonl"]
+        # Native bundle record copy (chain-evidence build_id join):
+        # additive-optional closed-world exception.  The copy is not evidence
+        # by itself — its only meaning is byte equality against the pipeline
+        # bundle record, checked by the chain verifier — so validation here
+        # is structural only: a JSON object carrying the record's core keys.
+        bundle_copy = root / "native-bundle.json"
+        if bundle_copy.is_file():
+            try:
+                record = json.loads(bundle_copy.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise EvidencePackVerificationError("native-bundle.json copy is not readable JSON") from exc
+            if not isinstance(record, dict) or not isinstance(record.get("source"), dict) or not isinstance(record.get("files"), dict):
+                raise EvidencePackVerificationError("native-bundle.json copy is not a well-formed bundle record")
+            chain_extra = chain_extra + ["native-bundle.json"]
         _validate_closed_world(actual_files, canonical_paths + chain_extra, companions)
         _validate_structural_artifacts(root, manifest)
         proof_revalidation = _revalidate_reference_proof(

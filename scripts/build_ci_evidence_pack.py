@@ -613,6 +613,7 @@ def build_evidence_pack(
     agent_python: Path,
     mumei_bin: Path,
     env: dict[str, str] | None = None,
+    native_bundle_record: Path | None = None,
 ) -> dict[str, Any]:
     output_dir = output_dir.resolve()
     source = scenario_dir / "src" / "ledger.py"
@@ -699,6 +700,17 @@ def build_evidence_pack(
             "records": len(records),
             "chain_head": head,
         })
+    # Native bundle record (chain-evidence build_id join): when the pack is
+    # built inside a pipeline that produced a native bundle, a copy of the
+    # record travels as a closed-world exception outside the canonical rows
+    # — the same mechanism as the execution log.  The consumer-side join is
+    # byte equality against the pipeline's own bundle record, so the copy
+    # needs no digest row of its own.  The `native_bundle` role stays
+    # empty: the copy is a join artifact, not native-bundle evidence.
+    if native_bundle_record is not None:
+        if not native_bundle_record.is_file():
+            raise EvidencePackError(f"native bundle record is missing: {native_bundle_record}")
+        shutil.copyfile(native_bundle_record, pack_dir / "native-bundle.json")
     migration_status = "emitted_by_audit_cli" if migration_supported else "not_available_in_current_cli"
     write_summary(pack_dir / "summary.md", audit, plan, verification, migration_status)
 
