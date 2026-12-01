@@ -41,7 +41,7 @@ jobs:
         uses: mumei-lang/mumei/.github/actions/contract-vocabulary@c696632f19cbadb81a9faf6c2cb8b9780e5fa28f
         with:
           python_version: '3.12'
-          install_command: python3 -m pip install --quiet pytest
+          install_command: python3 -m pip install --quiet pytest cryptography
           check_command: |
             python3 scripts/check_scenario_contracts.py
             python3 -m pytest tests/test_check_scenario_contracts.py -v

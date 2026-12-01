@@ -132,7 +132,7 @@ jobs:
         env:
           MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
         run: |
-          python3 -m pip install pytest
+          python3 -m pip install pytest cryptography
           python3 -m pytest tests/test_output_equivalence.py -q
       - name: Install mumei-agent deps
         run: |
