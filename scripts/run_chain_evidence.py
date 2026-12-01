@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -289,7 +290,32 @@ def produce(
         if load_problems or fold_problems or not log_records or head is None:
             raise RuntimeError("stage 'execution-chain' produced an invalid or empty execution log")
         build_id = _sha256(output_path / "bundle" / "native-bundle.json")
+        chain_head = log_records[-1].get("chain_digest")
+        # W2 weak external witness: inside a GitHub Actions run, bind the
+        # chain head to the run identity. The binding is externally
+        # confirmable because GitHub records runs server-side; its honest
+        # limits (retention, force-push, deletion) are documented in
+        # docs/CLOCK_AUTHENTICITY_POLICY.md. Outside CI no witness is
+        # produced and the time-authenticity grade degrades — never fails.
+        if os.environ.get("GITHUB_RUN_ID") and os.environ.get("GITHUB_REPOSITORY"):
+            witness = {
+                "schema": "mumei-demo.chain-witness/v1",
+                "chain_head": chain_head,
+                "produced_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "publication": {
+                    "kind": "github-actions-run",
+                    "repository": os.environ["GITHUB_REPOSITORY"],
+                    "run_id": os.environ["GITHUB_RUN_ID"],
+                    "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
+                    "commit_sha": os.environ.get("GITHUB_SHA", ""),
+                    "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
+                    "server_url": os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+                },
+            }
+            _write_json(output_path / "witness.json", witness)
         artifacts = {relative: _sha256(output_path / relative) for relative in REQUIRED_ARTIFACTS}
+        if (output_path / "witness.json").is_file():
+            artifacts["witness.json"] = _sha256(output_path / "witness.json")
         chain_evidence = {
             "schema_version": "mumei-demo.chain-evidence/v4",
             "producer": {"verifier": version},
@@ -299,7 +325,7 @@ def produce(
                 "certificate_hash": external_certificate.get("certificate_hash"),
                 "bundle_certificate_hash": bundle_certificate.get("certificate_hash"),
                 "build_id": build_id,
-                "chain_head": log_records[-1].get("chain_digest"),
+                "chain_head": chain_head,
             },
             "links_not_established": LINKS_NOT_ESTABLISHED,
         }

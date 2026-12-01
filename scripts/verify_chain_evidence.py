@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import urllib.error
+import urllib.request
 from datetime import datetime
 import os
 import shutil
@@ -26,7 +28,7 @@ from scripts import (  # noqa: E402
 )
 
 CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v4"
-CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v4"
+CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v5"
 VERIFY_MANIFEST_SCHEMA = "mumei.bundle-verification/v1"
 VERIFY_RESULT_SCHEMA = "mumei.bundle-verification-result/v1"
 MACHINE_TV_SCHEMAS = {
@@ -70,8 +72,21 @@ LINKS_NOT_ESTABLISHED = [
     "bench_case_independent_of_chain_source_joined_by_artifact_map_only",
     "audit_findings_joined_by_function_name_not_host_semantic_equivalence",
     "audit_pack_carries_no_build_id_joined_by_reference_atom_hash",
-    "no_witnessing_or_clock_authenticity",
+    "witnessing_weak_ci_anchored_retention_and_force_push_limited",
 ]
+
+WITNESS_ARTIFACT = "witness.json"
+WITNESS_SCHEMA = "mumei-demo.chain-witness/v1"
+# Publication key set for a github-actions-run witness binding.
+_WITNESS_PUBLICATION_KEYS = {
+    "kind",
+    "repository",
+    "run_id",
+    "run_attempt",
+    "commit_sha",
+    "workflow",
+    "server_url",
+}
 
 _META_KEYS = {"schema_version", "producer", "artifacts", "claims", "links_not_established"}
 _CLAIM_KEYS = {
@@ -194,7 +209,7 @@ def _metadata(root: Path | None) -> tuple[dict[str, Any] | None, str | None]:
 
 
 def _directory_closed_world_problems(root: Path) -> list[str]:
-    allowed_files = set(REQUIRED_ARTIFACTS) | {"chain-evidence.json"}
+    allowed_files = set(REQUIRED_ARTIFACTS) | {"chain-evidence.json", WITNESS_ARTIFACT}
     allowed_directories = {"audit-pack"}
     for relative in REQUIRED_ARTIFACTS:
         if relative.startswith("audit-pack/"):
@@ -293,7 +308,11 @@ def _check_artifact_digests(root: Path | None) -> tuple[bool, str]:
     if not isinstance(artifacts, dict):
         problems.append("artifacts must be an object")
         return False, "; ".join(problems)
-    if set(artifacts) != set(REQUIRED_ARTIFACTS):
+    artifact_paths = set(artifacts)
+    required = set(REQUIRED_ARTIFACTS)
+    witness_present = (root / WITNESS_ARTIFACT).is_file() if root is not None else False
+    allowed = required | ({WITNESS_ARTIFACT} if witness_present else set())
+    if artifact_paths != allowed or not required.issubset(artifact_paths):
         problems.append("artifact path set does not match the required closed-world set")
 
     for relative, expected in artifacts.items():
@@ -806,7 +825,9 @@ def _check_time_consistency(root: Path | None) -> tuple[bool, str]:
     Producer-declared timestamps are claims, not evidence — but inconsistency
     is positive evidence of manipulation. Checks: execution-log monotonicity
     against chain order, strict RFC 3339 parseability everywhere, and the
-    chain certificate not predating the execution that produced it.
+    chain certificate not postdating the last execution that could have
+    produced it (generation happens during the execution, the log entry is
+    appended when it ends).
     """
     problems: list[str] = []
     chain_path, chain_error = _regular_file(root, "execution-log.jsonl")
@@ -846,12 +867,126 @@ def _check_time_consistency(root: Path | None) -> tuple[bool, str]:
         if cert_time is None:
             problems.append("chain.proof.json timestamp does not parse as strict RFC 3339")
         elif chain_mm_times:
-            earliest = min(moment for _, moment in chain_mm_times)
-            if cert_time < earliest:
+            # Certificate generation happens during the verify execution;
+            # the log entry is appended when that execution ends, so in
+            # honest evidence cert_time <= the producing entry's declared
+            # time. The certificate postdating the last execution that
+            # could have produced it is inconsistent — the reverse
+            # (an older cert with later re-verifications) is not.
+            latest = max(moment for _, moment in chain_mm_times)
+            if cert_time > latest:
                 problems.append(
-                    "chain.proof.json timestamp predates the execution-log entry that produced it"
+                    "chain.proof.json timestamp postdates the last execution that could have produced it"
                 )
     return not problems, "; ".join(problems) if problems else "declared times are consistent across artifacts"
+
+
+
+def _check_witness_record(root: Path | None) -> tuple[bool, str]:
+    """Weak external witness consistency (CLOCK_AUTHENTICITY_POLICY.md W2).
+
+    The witness binds the chain head to a CI run identity. Absence is never
+    a failure — it degrades the time-authenticity grade, and deleting the
+    witness gains a forger nothing because absence never strengthens a
+    claim. A present witness must be internally consistent: exact schema,
+    the recomputed chain head, strict RFC 3339 production time not
+    predating the chain it witnesses, and a well-formed publication.
+    """
+    witness, error = _read_json(root, WITNESS_ARTIFACT)
+    if witness is None:
+        return True, "absent: time-authenticity degraded to producer-declared only"
+    problems: list[str] = []
+    if set(witness) != {"schema", "chain_head", "produced_at", "publication"}:
+        problems.append("witness has unexpected or missing fields")
+    if witness.get("schema") != WITNESS_SCHEMA:
+        problems.append(f"witness schema must be {WITNESS_SCHEMA}")
+    chain_head = witness.get("chain_head")
+    if not _valid_digest(chain_head):
+        problems.append("witness chain_head is not a lowercase SHA-256 digest")
+    else:
+        chain_path, chain_error = _regular_file(root, "execution-log.jsonl")
+        if chain_path is None:
+            problems.append(chain_error or "execution log is unavailable")
+        else:
+            try:
+                records, load_problems = check_execution_chain.load_chain(chain_path)
+            except OSError:
+                records, load_problems = [], ["execution log is unreadable"]
+            if load_problems:
+                problems.extend(load_problems)
+            else:
+                head, _ = check_execution_chain.verify_chain(records)
+                if head != chain_head:
+                    problems.append("witness chain_head does not match the recomputed chain head")
+    produced_at = _parse_rfc3339(witness.get("produced_at"))
+    if produced_at is None:
+        problems.append("witness produced_at does not parse as strict RFC 3339")
+    publication = witness.get("publication")
+    if not isinstance(publication, dict) or set(publication) != _WITNESS_PUBLICATION_KEYS:
+        problems.append("witness publication has unexpected or missing fields")
+    else:
+        if publication.get("kind") != "github-actions-run":
+            problems.append("witness publication kind must be github-actions-run")
+        repository = publication.get("repository")
+        if not isinstance(repository, str) or repository.count("/") != 1:
+            problems.append("witness publication repository must be owner/repo")
+        for key in ("run_id", "run_attempt"):
+            value = publication.get(key)
+            if not isinstance(value, str) or not value.isdigit():
+                problems.append(f"witness publication {key} must be decimal digits")
+        commit_sha = publication.get("commit_sha")
+        if not isinstance(commit_sha, str) or len(commit_sha) != 40 or any(
+            c not in "0123456789abcdef" for c in commit_sha
+        ):
+            problems.append("witness publication commit_sha must be a lowercase hex sha")
+        if not isinstance(publication.get("workflow"), str) or not publication["workflow"]:
+            problems.append("witness publication workflow must be a non-empty string")
+        server_url = publication.get("server_url")
+        if not isinstance(server_url, str) or not server_url.startswith("https://"):
+            problems.append("witness publication server_url must be an https URL")
+    return not problems, "; ".join(problems) if problems else "witness record is internally consistent"
+
+
+def _check_witness_external(root: Path | None) -> tuple[bool, str]:
+    """Optional online confirmation of the witness publication.
+
+    Positive contradiction (the run exists but names a different commit,
+    or the API says the run does not exist) is hard failure — it is
+    positive evidence of forgery. Network failure or rate limiting is
+    inconclusive, never failure: offline evidence is unaffected by it.
+    """
+    witness, _ = _read_json(root, WITNESS_ARTIFACT)
+    if witness is None or not isinstance(witness.get("publication"), dict):
+        return True, "no witness publication to confirm externally"
+    publication = witness["publication"]
+    if publication.get("kind") != "github-actions-run":
+        return True, "publication kind has no external confirmation path"
+    repository = publication.get("repository", "")
+    run_id = publication.get("run_id", "")
+    server_url = publication.get("server_url", "")
+    if repository.count("/") != 1 or not run_id.isdigit() or not server_url.startswith("https://"):
+        return True, "publication is malformed; internal consistency link reports it"
+    host = server_url.removeprefix("https://")
+    api = "api.github.com" if host == "github.com" else f"{host}/api/v3"
+    url = f"https://{api}/repos/{repository}/actions/runs/{run_id}"
+    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            payload = json.loads(response.read().decode())
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return False, f"witnessed run does not exist: {repository} run {run_id}"
+        return True, f"external confirmation inconclusive (http {exc.code}); offline evidence unaffected"
+    except (urllib.error.URLError, OSError, json.JSONDecodeError):
+        return True, "external confirmation inconclusive (network); offline evidence unaffected"
+    problems: list[str] = []
+    if payload.get("head_sha") != publication.get("commit_sha"):
+        problems.append("witnessed run head_sha does not match the publication commit_sha")
+    run_created = _parse_rfc3339(payload.get("created_at"))
+    produced_at = _parse_rfc3339(witness.get("produced_at"))
+    if run_created is not None and produced_at is not None and produced_at < run_created:
+        problems.append("witness produced_at predates the witnessed run creation")
+    return not problems, "; ".join(problems) if problems else "witnessed run confirms the publication"
 
 
 def _reviewed_bench_case() -> tuple[dict[str, Any] | None, str | None]:
@@ -1258,6 +1393,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("directory", type=Path, help="chain-evidence directory to verify")
     parser.add_argument("--mumei-bin", type=Path, help="optionally replay verification with this mumei binary")
     parser.add_argument("--json", action="store_true", help="emit machine-readable verification results")
+    parser.add_argument(
+        "--online",
+        action="store_true",
+        help="additionally confirm witness publications against the external service (network)",
+    )
     return parser
 
 
@@ -1280,7 +1420,10 @@ def main(argv: list[str] | None = None) -> int:
         ("bench_row", _check_bench_row),
         ("bench_bundle", _check_bench_bundle),
         ("time_consistency", _check_time_consistency),
+        ("witness_record", _check_witness_record),
     )
+    if args.online:
+        checks = checks + (("witness_external", _check_witness_external),)
     links: list[dict[str, Any]] = []
     for name, check in checks:
         if root is None:

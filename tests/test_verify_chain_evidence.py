@@ -92,9 +92,9 @@ def create_evidence_dir(root: Path) -> Path:
     external_cert = {
         "all_verified": True,
         "certificate_hash": sha(b"external-certificate"),
-        # Produced by the execution logged at 2026-11-30T00:00:00Z — the
-        # certificate must not predate its own production (time consistency).
-        "timestamp": "2026-11-30T00:00:01Z",
+        # Generated during the execution logged at 2026-11-30T00:00:00Z — the
+        # certificate is written before the log entry it belongs to closes.
+        "timestamp": "2026-11-29T23:59:59Z",
         "atoms": [
             {"name": name, "content_hash": content_hash, "status": "verified", "z3_check_result": "unsat"}
             for name, content_hash in atom_pairs
@@ -918,11 +918,11 @@ def test_unparseable_declared_time_fails_time_consistency(tmp_path, capsys):
     assert_failed_links(report, {"time_consistency"})
 
 
-def test_certificate_predating_production_fails_time_consistency(tmp_path, capsys):
+def test_certificate_postdating_production_fails_time_consistency(tmp_path, capsys):
     root = create_evidence_dir(tmp_path / "chain")
     cert_path = root / "chain.proof.json"
     cert = json.loads(cert_path.read_text())
-    cert["timestamp"] = "2026-11-29T00:00:00Z"
+    cert["timestamp"] = "2026-12-01T00:00:00Z"
     write_json(cert_path, cert)
     rewrite_artifact_digests(root, "chain.proof.json")
 
@@ -930,3 +930,83 @@ def test_certificate_predating_production_fails_time_consistency(tmp_path, capsy
 
     assert exit_code == 1
     assert_failed_links(report, {"time_consistency"})
+def write_witness(root: Path, chain_head: str, **overrides) -> None:
+    witness = {
+        "schema": "mumei-demo.chain-witness/v1",
+        "chain_head": chain_head,
+        "produced_at": "2026-11-30T00:00:02Z",
+        "publication": {
+            "kind": "github-actions-run",
+            "repository": "mumei-lang/mumei-demo",
+            "run_id": "12345678901",
+            "run_attempt": "1",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "workflow": "chain-evidence",
+            "server_url": "https://github.com",
+        },
+    }
+    witness.update(overrides)
+    write_json(root / "witness.json", witness)
+    rewrite_artifact_digests(root, "witness.json")
+    metadata_path = root / "chain-evidence.json"
+    metadata = json.loads(metadata_path.read_text())
+    metadata["artifacts"]["witness.json"] = sha((root / "witness.json").read_bytes())
+    write_json(metadata_path, metadata)
+
+
+def fixture_chain_head(root: Path) -> str:
+    entry = json.loads((root / "execution-log.jsonl").read_text().strip())
+    return entry["chain_digest"]
+
+
+def test_present_consistent_witness_passes(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    write_witness(root, fixture_chain_head(root))
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 0
+    link = {item["name"]: item for item in report["links"]}["witness_record"]
+    assert link["ok"] is True
+    assert "internally consistent" in link["detail"]
+
+
+def test_absent_witness_degrades_but_passes(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 0
+    link = {item["name"]: item for item in report["links"]}["witness_record"]
+    assert link["ok"] is True
+    assert "absent" in link["detail"]
+
+
+def test_witness_with_foreign_chain_head_fails(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    write_witness(root, sha(b"foreign-head"))
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"witness_record"})
+
+
+def test_witness_with_malformed_publication_fails(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    head = fixture_chain_head(root)
+    write_witness(root, head)
+    witness_path = root / "witness.json"
+    witness = json.loads(witness_path.read_text())
+    witness["publication"]["run_id"] = "not-digits"
+    write_json(witness_path, witness)
+    rewrite_artifact_digests(root, "witness.json")
+    metadata_path = root / "chain-evidence.json"
+    metadata = json.loads(metadata_path.read_text())
+    metadata["artifacts"]["witness.json"] = sha(witness_path.read_bytes())
+    write_json(metadata_path, metadata)
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"witness_record"})

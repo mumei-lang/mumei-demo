@@ -270,7 +270,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--source",
             "--output",
         ],
-        "scripts/verify_chain_evidence.py": ["--mumei-bin", "--json"],
+        "scripts/verify_chain_evidence.py": ["--mumei-bin", "--json", "--online"],
         "scripts/publish_execution_chain_head.py": ["--lane"],
         "scripts/check_execution_chain_continuity.py": ["--lane", "--json"],
         "scripts/run_native_replay.py": ["--check", "--mumei-bin", "--jobs", "--timeout"],
