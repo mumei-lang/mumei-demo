@@ -121,6 +121,21 @@ jobs:
             echo "no witness produced (not a GitHub Actions environment?)"
             exit 1
           fi
+      - name: Publish TSA witness metadata in the run log
+        working-directory: mumei-demo
+        run: |
+          # The RFC 3161 token is self-contained evidence verified offline —
+          # unlike the CI witness it does not need the run log as an anchor.
+          # This print makes acquisition externally visible in the
+          # server-recorded run log: genTime, the imprinted chain head and
+          # the named authority can be audited without downloading artifacts.
+          # Absence is a degraded grade, never a failure (policy section 5).
+          if [ -f reports/chain-evidence/tsa-witness.json ]; then
+            echo "TSA witness binding (mumei-demo.tsa-witness/v1):"
+            cat reports/chain-evidence/tsa-witness.json
+          else
+            echo "no TSA witness acquired (best-effort acquisition degraded)"
+          fi
       - name: Reject extra chain-evidence directory entries
         working-directory: mumei-demo
         run: |
