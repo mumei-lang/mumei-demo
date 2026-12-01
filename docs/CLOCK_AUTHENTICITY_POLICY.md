@@ -132,10 +132,10 @@ exactly these:
   self-contained evidence: verification needs no network, no TSA
   availability, no platform state.
 - **Limit — no fork resistance**: the token says nothing about whether a
-  different history was published elsewhere. A transparency-log witness
-  (sigsum-style) would close this and is the documented upgrade path; the
-  schema is extensible (`tsa_url` names the authority, further witness
-  kinds can be added alongside).
+  different history was published elsewhere. The sigsum transparency
+  witness (section 5c) closes this when configured; the TSA witness
+  remains the always-available time anchor that needs no operator key
+  management.
 - **Limit — transport is unauthenticated**: the request may travel over
   plain HTTP. This affects only availability and privacy of the request,
   never integrity — the token itself is signed, and a forged or
@@ -150,6 +150,59 @@ exactly these:
   (positive evidence of forgery or corruption).
 - **What it never affects**: verdicts, grades of correctness, cache keys —
   same as every witness grade.
+
+## 5c. The sigsum transparency witness: fork resistance, exactly
+
+When the operator configures `MUMEI_DEMO_SIGSUM_KEY` /
+`MUMEI_DEMO_SIGSUM_LOG_KEY` (and optionally `MUMEI_DEMO_SIGSUM_LOG_URL`,
+default `https://seasalp.glasklar.is`), the evidence carries
+`sigsum-witness.json` + `sigsum-proof.txt`: a sigsum proof of public
+logging binding the chain head to a witness-cosigned append-only
+transparency log. Its strength and its limits are exactly these:
+
+- **What it proves beyond the TSA witness — fork resistance**: the chain
+  head is a leaf in a public append-only Merkle tree whose tree head is
+  cosigned by a quorum of independent witnesses. A producer maintaining
+  two divergent evidence chains must either log both publicly (visible
+  to monitors — detection) or leave one fork without quorum backing
+  (rejected by verifiers). This is the closer for the "no fork
+  resistance" limit documented for W3, within the stated trust
+  assumptions.
+- **Trust is T2 named and verifier-owned**: the trusted log and witness
+  keys, and the quorum, are verifier input supplied via `--sigsum-policy`
+  (schema `mumei-demo.sigsum-policy/v1`) — never producer output, never
+  an embedded default. Without a policy the checker runs structural
+  checks only and says so explicitly; the trusted key set is never
+  silently assumed. The producer-side log key is pinned by the operator,
+  never discovered online.
+- **Verification is fully offline**: the proof document (inclusion proof
+  + cosigned tree head) travels with the evidence. No outbound
+  connections, no log availability, no witness availability are needed
+  at verify time — stronger in this respect than W2 and identical in
+  shape to W3.
+- **Limit — witness quorum compromise**: fork resistance holds only if
+  fewer than the quorum threshold of trusted witnesses are compromised
+  or colluding. Witnesses verify freshness and append-only-ness before
+  cosigning; their failure modes are documented in the sigsum design,
+  not reinvented here.
+- **Limit — submission without monitoring is weaker than it looks**:
+  transparency detects rather than prevents. The dual-fork attack is
+  only *visible* if someone watches the log for unexpected submissions
+  under the submitter key. A monitor workflow is the planned completion
+  of this lane; until then the guarantee is "forks cannot satisfy the
+  verifier", plus "forks are detectable in principle".
+- **Limit — availability at acquisition time**: submission and
+  cosignature collection are online operations with a bounded budget
+  (5 minutes). Log downtime, network failure or budget expiry degrades
+  to `submission-only` or no witness at all — the grade degrades,
+  never fails, exactly as in section 5.
+- **Limit — submitter key custody**: the signing key proves the operator
+  submitted this chain head; it does not prove the operator is honest.
+  Key compromise lets an attacker submit fabricated chain heads
+  publicly — visible to monitors, but valid to verifiers. Custody is an
+  operator decision (S0), outside the evidence format.
+- **What it never affects**: verdicts, grades of correctness, cache
+  keys — same as every witness grade.
 
 ## 6. Non-goals
 
