@@ -55,6 +55,8 @@ jobs:
             "$GITHUB_WORKSPACE/.venv/bin/python" -m pip install -e ".[test]"
           fi
         working-directory: mumei-agent
+      - name: Install mumei-demo script dependencies
+        run: python3 -m pip install cryptography
       - name: Set up hash-pinned Z3
         uses: ./mumei/.github/actions/setup-z3
       - name: Use pinned Z3 for native linking
