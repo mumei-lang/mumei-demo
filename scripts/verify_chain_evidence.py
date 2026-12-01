@@ -25,10 +25,11 @@ from scripts import (  # noqa: E402
     run_contract_bench,
     run_machine_tv_bench,
     verify_ci_evidence_pack,
+    tsa_witness,
 )
 
 CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v4"
-CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v5"
+CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v6"
 VERIFY_MANIFEST_SCHEMA = "mumei.bundle-verification/v1"
 VERIFY_RESULT_SCHEMA = "mumei.bundle-verification-result/v1"
 MACHINE_TV_SCHEMAS = {
@@ -73,9 +74,12 @@ LINKS_NOT_ESTABLISHED = [
     "audit_findings_joined_by_function_name_not_host_semantic_equivalence",
     "audit_pack_carries_no_build_id_joined_by_reference_atom_hash",
     "witnessing_weak_ci_anchored_retention_and_force_push_limited",
+    "tsa_witness_time_only_no_fork_resistance",
 ]
 
 WITNESS_ARTIFACT = "witness.json"
+TSA_METADATA_ARTIFACT = tsa_witness.TSA_METADATA_FILE
+TSA_TOKEN_ARTIFACT = tsa_witness.TSA_TOKEN_FILE
 WITNESS_SCHEMA = "mumei-demo.chain-witness/v1"
 # Publication key set for a github-actions-run witness binding.
 _WITNESS_PUBLICATION_KEYS = {
@@ -209,7 +213,8 @@ def _metadata(root: Path | None) -> tuple[dict[str, Any] | None, str | None]:
 
 
 def _directory_closed_world_problems(root: Path) -> list[str]:
-    allowed_files = set(REQUIRED_ARTIFACTS) | {"chain-evidence.json", WITNESS_ARTIFACT}
+    optional = {"chain-evidence.json", WITNESS_ARTIFACT, TSA_METADATA_ARTIFACT, TSA_TOKEN_ARTIFACT}
+    allowed_files = set(REQUIRED_ARTIFACTS) | optional
     allowed_directories = {"audit-pack"}
     for relative in REQUIRED_ARTIFACTS:
         if relative.startswith("audit-pack/"):
@@ -311,7 +316,10 @@ def _check_artifact_digests(root: Path | None) -> tuple[bool, str]:
     artifact_paths = set(artifacts)
     required = set(REQUIRED_ARTIFACTS)
     witness_present = (root / WITNESS_ARTIFACT).is_file() if root is not None else False
+    tsa_present = (root / TSA_METADATA_ARTIFACT).is_file() if root is not None else False
     allowed = required | ({WITNESS_ARTIFACT} if witness_present else set())
+    if tsa_present:
+        allowed |= {TSA_METADATA_ARTIFACT, TSA_TOKEN_ARTIFACT}
     if artifact_paths != allowed or not required.issubset(artifact_paths):
         problems.append("artifact path set does not match the required closed-world set")
 
@@ -989,6 +997,74 @@ def _check_witness_external(root: Path | None) -> tuple[bool, str]:
     return not problems, "; ".join(problems) if problems else "witnessed run confirms the publication"
 
 
+def _check_witness_tsa(root: Path | None, ca_bundle: Path | None = None) -> tuple[bool, str]:
+    """RFC 3161 TSA witness verification (CLOCK_AUTHENTICITY_POLICY.md W3).
+
+    The token binds the chain head to the named TSA's claimed time. Absence
+    degrades the time-authenticity grade — never fails. A present witness
+    must be internally consistent (exact schema, recomputed chain head,
+    strict RFC 3339 times, token digest) AND cryptographically verify
+    offline: openssl validates the TSA signature chain against the CA
+    bundle and the message imprint against the chain head. genTime is the
+    TSA's time claim — covered by the signature, extracted best-effort for
+    the report. No fork resistance: the token is silent about other
+    histories; the limit is documented, not enforced.
+    """
+    metadata, error = _read_json(root, TSA_METADATA_ARTIFACT)
+    if metadata is None:
+        return True, "absent: time-authenticity degraded to weak/declared grades only"
+    problems: list[str] = []
+    if set(metadata) != {"schema", "chain_head", "tsa_url", "token_file", "produced_at", "gentime", "token_sha256"}:
+        problems.append("tsa witness has unexpected or missing fields")
+    if metadata.get("schema") != tsa_witness.TSA_WITNESS_SCHEMA:
+        problems.append(f"tsa witness schema must be {tsa_witness.TSA_WITNESS_SCHEMA}")
+    chain_head = metadata.get("chain_head")
+    if not _valid_digest(chain_head):
+        problems.append("tsa witness chain_head is not a lowercase SHA-256 digest")
+    else:
+        chain_path, chain_error = _regular_file(root, "execution-log.jsonl")
+        if chain_path is None:
+            problems.append(chain_error or "execution log is unavailable")
+        else:
+            try:
+                records, load_problems = check_execution_chain.load_chain(chain_path)
+            except OSError:
+                records, load_problems = [], ["execution log is unreadable"]
+            if load_problems:
+                problems.extend(load_problems)
+            else:
+                head, _ = check_execution_chain.verify_chain(records)
+                if head != chain_head:
+                    problems.append("tsa witness chain_head does not match the recomputed chain head")
+    tsa_url = metadata.get("tsa_url")
+    if not isinstance(tsa_url, str) or not tsa_url.startswith(("http://", "https://")):
+        problems.append("tsa witness tsa_url must be an http(s) URL naming the authority")
+    if metadata.get("token_file") != TSA_TOKEN_ARTIFACT:
+        problems.append(f"tsa witness token_file must be {TSA_TOKEN_ARTIFACT}")
+    if _parse_rfc3339(metadata.get("produced_at")) is None:
+        problems.append("tsa witness produced_at does not parse as strict RFC 3339")
+    gentime = metadata.get("gentime")
+    if gentime is not None and _parse_rfc3339(gentime) is None:
+        problems.append("tsa witness gentime is present but does not parse as strict RFC 3339")
+    token_digest = metadata.get("token_sha256")
+    token_path, token_error = _regular_file(root, TSA_TOKEN_ARTIFACT)
+    if token_path is None:
+        problems.append(token_error or "tsa token file is unavailable")
+    elif not _valid_digest(token_digest):
+        problems.append("tsa witness token_sha256 is not a lowercase SHA-256 digest")
+    elif _sha256(token_path.read_bytes()) != token_digest:
+        problems.append("tsa token digest does not match the metadata")
+    elif not problems and _valid_digest(chain_head):
+        bundle = ca_bundle if ca_bundle is not None else Path(tsa_witness.DEFAULT_CA_BUNDLE)
+        try:
+            verified, detail = tsa_witness.verify_token(chain_head, token_path, bundle)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            verified, detail = False, f"openssl unavailable: {type(exc).__name__}"
+        if not verified:
+            problems.append(f"tsa token cryptographic verification failed: {detail}")
+    return not problems, "; ".join(problems) if problems else "tsa token verifies offline against the chain head"
+
+
 def _reviewed_bench_case() -> tuple[dict[str, Any] | None, str | None]:
     cases, errors = run_contract_bench.load_cases()
     if errors:
@@ -1394,6 +1470,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mumei-bin", type=Path, help="optionally replay verification with this mumei binary")
     parser.add_argument("--json", action="store_true", help="emit machine-readable verification results")
     parser.add_argument(
+        "--tsa-ca-bundle",
+        type=Path,
+        default=None,
+        help="CA bundle for offline TSA token verification (default: host system bundle)",
+    )
+    parser.add_argument(
         "--online",
         action="store_true",
         help="additionally confirm witness publications against the external service (network)",
@@ -1421,6 +1503,7 @@ def main(argv: list[str] | None = None) -> int:
         ("bench_bundle", _check_bench_bundle),
         ("time_consistency", _check_time_consistency),
         ("witness_record", _check_witness_record),
+        ("witness_tsa", lambda root: _check_witness_tsa(root, args.tsa_ca_bundle)),
     )
     if args.online:
         checks = checks + (("witness_external", _check_witness_external),)

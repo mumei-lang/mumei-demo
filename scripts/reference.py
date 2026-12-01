@@ -94,6 +94,12 @@ ENVIRONMENT_VARIABLES = (
         "that `scripts/compare_arms.py` reads.",
     ),
     (
+        "MUMEI_DEMO_TSA_URL",
+        "`http://timestamp.digicert.com`",
+        "RFC 3161 timestamp authority queried for the chain-evidence strong witness; "
+        "acquisition is best-effort and absence degrades the time-authenticity grade only.",
+    ),
+    (
         "NL_REQUIREMENTS_FILE",
         "`spec_text.md`",
         "Read from repos.env, then the process environment; selects the natural-language requirements input.",
