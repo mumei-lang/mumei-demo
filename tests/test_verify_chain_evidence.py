@@ -92,6 +92,9 @@ def create_evidence_dir(root: Path) -> Path:
     external_cert = {
         "all_verified": True,
         "certificate_hash": sha(b"external-certificate"),
+        # Produced by the execution logged at 2026-11-30T00:00:00Z — the
+        # certificate must not predate its own production (time consistency).
+        "timestamp": "2026-11-30T00:00:01Z",
         "atoms": [
             {"name": name, "content_hash": content_hash, "status": "verified", "z3_check_result": "unsat"}
             for name, content_hash in atom_pairs
@@ -873,3 +876,57 @@ def test_symlinked_audit_pack_fails_pack_and_nested_artifact_links(tmp_path, cap
         report,
         {"artifact_digests", "audit_pack", "audit_reference", "audit_candidate"},
     )
+def test_inverted_declared_times_fail_time_consistency(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    log_path = root / "execution-log.jsonl"
+    entry = json.loads(log_path.read_text().strip())
+    second = dict(entry)
+    second["declared_at"] = "2026-11-29T00:00:00Z"
+    second["prev_chain_digest"] = entry["chain_digest"]
+    second.pop("chain_digest", None)
+    second["chain_digest"] = entry_digest(second)
+    log_path.write_text(json.dumps(entry) + "\n" + json.dumps(second) + "\n", encoding="utf-8")
+    rewrite_artifact_digests(root, "execution-log.jsonl")
+    metadata_path = root / "chain-evidence.json"
+    metadata = json.loads(metadata_path.read_text())
+    metadata["claims"]["chain_head"] = second["chain_digest"]
+    write_json(metadata_path, metadata)
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"time_consistency"})
+
+
+def test_unparseable_declared_time_fails_time_consistency(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    log_path = root / "execution-log.jsonl"
+    entry = json.loads(log_path.read_text().strip())
+    entry["declared_at"] = "not-a-timestamp"
+    entry.pop("chain_digest", None)
+    entry["chain_digest"] = entry_digest(entry)
+    log_path.write_text(json.dumps(entry) + "\n", encoding="utf-8")
+    rewrite_artifact_digests(root, "execution-log.jsonl")
+    metadata_path = root / "chain-evidence.json"
+    metadata = json.loads(metadata_path.read_text())
+    metadata["claims"]["chain_head"] = entry["chain_digest"]
+    write_json(metadata_path, metadata)
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"time_consistency"})
+
+
+def test_certificate_predating_production_fails_time_consistency(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    cert_path = root / "chain.proof.json"
+    cert = json.loads(cert_path.read_text())
+    cert["timestamp"] = "2026-11-29T00:00:00Z"
+    write_json(cert_path, cert)
+    rewrite_artifact_digests(root, "chain.proof.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    assert_failed_links(report, {"time_consistency"})
