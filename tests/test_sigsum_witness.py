@@ -266,10 +266,10 @@ class TestVerifySideStructural:
         from scripts.verify_chain_evidence import _load_sigsum_policy
 
         policy_path = tmp_path / "policy.json"
-        policy_path.write_text(json.dumps({"log_public_key": "zz", "witnesses": [], "quorum": 0}))
+        policy_path.write_text(json.dumps({"schema": "mumei-demo.sigsum-policy/v1", "log": {"name": "x", "url": "https://x", "public_key": "zz"}, "witnesses": [], "quorum": 0}))
         policy, error = _load_sigsum_policy(policy_path)
         assert policy is None
-        assert error is not None and "log_public_key" in error
+        assert error is not None and "public_key" in error
 
     def test_wellformed_policy_loads(self, tmp_path):
         from scripts.verify_chain_evidence import _load_sigsum_policy
@@ -277,13 +277,155 @@ class TestVerifySideStructural:
         log_key = _raw(_key()).hex()
         witness = _raw(_key()).hex()
         policy_path = tmp_path / "policy.json"
-        policy_path.write_text(json.dumps({"log_public_key": log_key, "witnesses": [witness], "quorum": 1}))
+        policy_path.write_text(json.dumps({
+            "schema": "mumei-demo.sigsum-policy/v1",
+            "log": {"name": "seasalp", "url": "https://seasalp.glasklar.is", "public_key": log_key},
+            "witnesses": [{"name": "w1", "public_key": witness}],
+            "quorum": 1,
+        }))
         policy, error = _load_sigsum_policy(policy_path)
         assert error is None
         assert policy["quorum"] == 1 and len(policy["witness_keys"]) == 1
+        assert policy["log_url"] == "https://seasalp.glasklar.is"
 
     def test_absent_policy_means_structural_only(self, tmp_path):
         from scripts.verify_chain_evidence import _load_sigsum_policy
 
         policy, error = _load_sigsum_policy(None)
         assert policy is None and error == "no policy supplied"
+
+
+class TestPolicySchemaV1:
+    def _write(self, tmp_path, obj):
+        from scripts.verify_chain_evidence import _load_sigsum_policy
+        policy_path = tmp_path / "policy.json"
+        policy_path.write_text(json.dumps(obj))
+        return _load_sigsum_policy(policy_path)
+
+    def _valid(self):
+        return {
+            "schema": "mumei-demo.sigsum-policy/v1",
+            "log": {"name": "seasalp", "url": "https://seasalp.glasklar.is", "public_key": "ab" * 32},
+            "witnesses": [{"name": "w1", "public_key": "cd" * 32}],
+            "quorum": 1,
+        }
+
+    def test_wrong_schema_version_rejected(self, tmp_path):
+        obj = self._valid()
+        obj["schema"] = "mumei-demo.sigsum-policy/v0"
+        policy, error = self._write(tmp_path, obj)
+        assert policy is None and "schema" in error
+
+    def test_unknown_field_rejected_fail_closed(self, tmp_path):
+        obj = self._valid()
+        obj["extra"] = True
+        policy, error = self._write(tmp_path, obj)
+        assert policy is None and "exactly" in error
+
+    def test_witness_without_name_rejected(self, tmp_path):
+        obj = self._valid()
+        obj["witnesses"] = [{"public_key": "cd" * 32}]
+        policy, error = self._write(tmp_path, obj)
+        assert policy is None and "witness" in error
+
+    def test_quorum_exceeding_witnesses_rejected(self, tmp_path):
+        obj = self._valid()
+        obj["quorum"] = 5
+        policy, error = self._write(tmp_path, obj)
+        assert policy is None and "exceed" in error
+
+    def test_boolean_quorum_rejected(self, tmp_path):
+        obj = self._valid()
+        obj["quorum"] = True
+        policy, error = self._write(tmp_path, obj)
+        assert policy is None and "quorum" in error
+
+
+class TestVerifierCryptoEndToEnd:
+    """Full crypto path through _check_witness_sigsum with a consistent chain fixture."""
+
+    def _build(self, tmp_path):
+        from scripts.check_execution_chain import entry_digest, GENESIS
+        import hashlib as hl
+
+        def sha(b):
+            return hl.sha256(b).hexdigest()
+
+        entry = {
+            "schema": "mumei.execution-log-entry/v1",
+            "prev_chain_digest": GENESIS,
+            "input_digest": sha(b"source"),
+            "verdict_digest": sha(b"verified"),
+            "verifier_build": "mumei 0.7.2 test-fixture",
+            "declared_at": "2026-12-02T00:00:00Z",
+        }
+        entry["chain_digest"] = entry_digest(entry)
+        (tmp_path / "execution-log.jsonl").write_text(json.dumps(entry) + "\n")
+        chain_head = entry["chain_digest"]
+
+        # build a self-consistent sigsum ecosystem over the chain head
+        mock = MockLog(cosign_count=2)
+        signer = _key()
+        digest = bytes.fromhex(chain_head)
+        status, proof_text = sigsum_witness.submit_and_collect(
+            digest, mock.url, _raw(mock.log_key), signer, quorum_hint=2, poll_interval_seconds=0
+        )
+        (tmp_path / sigsum_witness.SIGSUM_PROOF_FILE).write_text(proof_text)
+        signer_pub = _raw(signer)
+        log_pub = _raw(mock.log_key)
+        metadata = {
+            "schema": sigsum_witness.SIGSUM_WITNESS_SCHEMA,
+            "chain_head": chain_head,
+            "log_url": mock.url,
+            "log_keyhash": key_hash(log_pub).hex(),
+            "submitter_keyhash": key_hash(signer_pub).hex(),
+            "submitter_public_key": signer_pub.hex(),
+            "proof_file": sigsum_witness.SIGSUM_PROOF_FILE,
+            "collection_status": "complete",
+            "submitted_at": "2026-12-02T00:00:00Z",
+        }
+        (tmp_path / sigsum_witness.SIGSUM_METADATA_FILE).write_text(json.dumps(metadata))
+        policy = {
+            "schema": "mumei-demo.sigsum-policy/v1",
+            "log": {"name": "mock", "url": mock.url, "public_key": log_pub.hex()},
+            "witnesses": [{"name": f"w{i}", "public_key": _raw(w).hex()} for i, w in enumerate(mock.witnesses)],
+            "quorum": 2,
+        }
+        policy_path = tmp_path / "policy.json"
+        policy_path.write_text(json.dumps(policy))
+        return policy_path, mock
+
+    def test_valid_witness_verifies_cryptographically(self, tmp_path):
+        policy_path, mock = self._build(tmp_path)
+        try:
+            ok, detail = _check_witness_sigsum(tmp_path, policy_path)
+            assert ok, detail
+            assert "fork resistance established" in detail
+        finally:
+            mock.stop()
+
+    def test_log_url_mismatch_rejected(self, tmp_path):
+        policy_path, mock = self._build(tmp_path)
+        try:
+            policy = json.loads(policy_path.read_text())
+            policy["log"]["url"] = "https://evil-log.example"
+            policy_path.write_text(json.dumps(policy))
+            ok, detail = _check_witness_sigsum(tmp_path, policy_path)
+            assert not ok
+            assert "log_url" in detail
+        finally:
+            mock.stop()
+
+    def test_quorum_shortfall_rejected(self, tmp_path):
+        policy_path, mock = self._build(tmp_path)
+        try:
+            policy = json.loads(policy_path.read_text())
+            # add a third witness unknown to the cosigners and demand 3
+            policy["witnesses"].append({"name": "w-absent", "public_key": _raw(_key()).hex()})
+            policy["quorum"] = 3
+            policy_path.write_text(json.dumps(policy))
+            ok, detail = _check_witness_sigsum(tmp_path, policy_path)
+            assert not ok
+            assert "quorum" in detail.lower() or "verification failed" in detail
+        finally:
+            mock.stop()

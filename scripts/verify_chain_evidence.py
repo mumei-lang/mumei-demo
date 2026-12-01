@@ -1092,14 +1092,28 @@ def _check_witness_tsa(root: Path | None, ca_bundle: Path | None = None) -> tupl
 
 
 
+SIGSUM_POLICY_SCHEMA = "mumei-demo.sigsum-policy/v1"
+
+
+def _hex32(value: Any) -> bytes:
+    if not isinstance(value, str):
+        return b""
+    try:
+        return bytes.fromhex(value)
+    except ValueError:
+        return b""
+
+
 def _load_sigsum_policy(policy_path: Path | None) -> tuple[dict[str, Any] | None, str | None]:
-    """Load the verifier-side sigsum trust policy.
+    """Load the verifier-side sigsum trust policy (schema mumei-demo.sigsum-policy/v1).
 
     The policy is verifier input, never producer output: it names the log
-    public key, the recognized witness keys and the quorum. Absence of a
-    policy means cryptographic verification is skipped explicitly — the
-    verifier does not silently default to trusting any key set, per the
-    T2-named-trust principle.
+    and every trusted witness by public key AND by name — the names are
+    not used for verification but make the trust decision auditable, per
+    the T2-named-trust principle. Unknown fields, wrong types and an
+    inconsistent quorum reject the policy fail-closed: the verifier never
+    silently falls back to a weaker trust configuration. Absence of a
+    policy means cryptographic verification is skipped explicitly.
     """
     if policy_path is None:
         return None, "no policy supplied"
@@ -1109,36 +1123,61 @@ def _load_sigsum_policy(policy_path: Path | None) -> tuple[dict[str, Any] | None
         return None, f"sigsum policy unreadable: {type(exc).__name__}"
     if not isinstance(policy, dict):
         return None, "sigsum policy must be a JSON object"
-    log_key = policy.get("log_public_key")
-    witnesses = policy.get("witnesses")
-    quorum = policy.get("quorum")
-    problems = []
-    try:
-        log_bytes = bytes.fromhex(log_key) if isinstance(log_key, str) else b""
-    except ValueError:
-        log_bytes = b""
-    if len(log_bytes) != 32:
-        problems.append("log_public_key must be 32 bytes hex")
-    if not isinstance(witnesses, list) or not witnesses:
-        problems.append("witnesses must be a non-empty list of hex public keys")
-        witness_map = {}
+    if set(policy) != {"schema", "log", "witnesses", "quorum"}:
+        return None, "sigsum policy must carry exactly schema, log, witnesses, quorum"
+    if policy.get("schema") != SIGSUM_POLICY_SCHEMA:
+        return None, f"sigsum policy schema must be {SIGSUM_POLICY_SCHEMA}"
+    problems: list[str] = []
+
+    log = policy.get("log")
+    log_bytes = b""
+    log_url = None
+    if not isinstance(log, dict) or set(log) != {"name", "url", "public_key"}:
+        problems.append("log must be an object with exactly name, url, public_key")
     else:
-        witness_map = {}
+        if not isinstance(log.get("name"), str) or not log["name"]:
+            problems.append("log.name must be a non-empty string naming the trusted log")
+        log_url = log.get("url")
+        if not isinstance(log_url, str) or not log_url.startswith(("http://", "https://")):
+            problems.append("log.url must be an http(s) URL naming the trusted log")
+        log_bytes = _hex32(log.get("public_key"))
+        if len(log_bytes) != 32:
+            problems.append("log.public_key must be 32 bytes hex")
+
+    witnesses = policy.get("witnesses")
+    witness_map: dict[bytes, bytes] = {}
+    if not isinstance(witnesses, list) or not witnesses:
+        problems.append("witnesses must be a non-empty list")
+    else:
         for entry in witnesses:
-            try:
-                raw = bytes.fromhex(entry) if isinstance(entry, str) else b""
-            except ValueError:
-                raw = b""
+            if not isinstance(entry, dict) or set(entry) != {"name", "public_key"}:
+                problems.append("each witness must be an object with exactly name, public_key")
+                witness_map = {}
+                break
+            if not isinstance(entry.get("name"), str) or not entry["name"]:
+                problems.append("each witness name must be a non-empty string naming the trusted witness")
+                witness_map = {}
+                break
+            raw = _hex32(entry.get("public_key"))
             if len(raw) != 32:
-                problems.append("each witness public key must be 32 bytes hex")
+                problems.append("each witness public_key must be 32 bytes hex")
                 witness_map = {}
                 break
             witness_map[sigsum_verify.key_hash(raw)] = raw
-    if not isinstance(quorum, int) or quorum < 1:
+
+    quorum = policy.get("quorum")
+    if not isinstance(quorum, int) or isinstance(quorum, bool) or quorum < 1:
         problems.append("quorum must be a positive integer")
+    elif witness_map and quorum > len(witness_map):
+        problems.append("quorum must not exceed the number of trusted witnesses")
     if problems:
         return None, "; ".join(problems)
-    return {"log_public_key": log_bytes, "witness_keys": witness_map, "quorum": quorum}, None
+    return {
+        "log_public_key": log_bytes,
+        "log_url": log_url,
+        "witness_keys": witness_map,
+        "quorum": quorum,
+    }, None
 
 
 def _check_witness_sigsum(root: Path | None, policy_path: Path | None = None) -> tuple[bool, str]:
@@ -1222,6 +1261,8 @@ def _check_witness_sigsum(root: Path | None, policy_path: Path | None = None) ->
         if not problems:
             return True, f"structural checks pass; cryptographic verification skipped ({policy_error})"
     elif proof_path is not None and not problems and _valid_digest(chain_head):
+        if policy.get("log_url") and isinstance(log_url, str) and log_url.rstrip("/") != policy["log_url"].rstrip("/"):
+            problems.append("sigsum witness log_url does not match the verifier policy's trusted log")
         try:
             proof = sigsum_verify.parse_proof(proof_path.read_text())
             sigsum_verify.verify_proof(
