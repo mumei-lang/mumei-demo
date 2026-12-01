@@ -1,3 +1,7 @@
-# No required dependencies for core scripts (bash + Python stdlib)
+# cryptography: Ed25519 verification for the offline sigsum proof checker
+# (scripts/sigsum_verify.py); all other core scripts remain stdlib-only.
+cryptography>=41
+
+# No other required dependencies for core scripts (bash + Python stdlib)
 # Optional: streamlit for rich dashboard
 # pip install -r dashboard/requirements.txt
