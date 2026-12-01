@@ -378,6 +378,21 @@ def test_positive_chain_evidence_verifies(tmp_path, capsys):
     assert report["links_not_established"] == LINKS_NOT_ESTABLISHED
 
 
+def test_machine_tv_schema_v2_is_accepted(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    machine_tv_path = root / "machine-tv.json"
+    machine_tv = json.loads(machine_tv_path.read_text())
+    machine_tv["schema_version"] = "mumei.native-evidence-acceptance/v2"
+    machine_tv["z3_version"] = "4.14.1.0"
+    machine_tv_path.write_text(json.dumps(machine_tv))
+    rewrite_artifact_digests(root, "machine-tv.json")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 0
+    assert report["ok"] is True
+
+
 def test_modified_file_without_digest_update_fails_artifact_digests(tmp_path, capsys):
     root = create_evidence_dir(tmp_path / "chain")
     with (root / "chain.proof.json").open("ab") as file:

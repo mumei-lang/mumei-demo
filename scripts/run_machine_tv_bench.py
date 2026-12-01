@@ -97,6 +97,12 @@ def build_verdict(result: dict, z3: str) -> tuple[str, str]:
     return "inconclusive", "bundle build failed without a classified rejection"
 
 
+ACCEPTANCE_SCHEMAS = {
+    "mumei.native-evidence-acceptance/v1",
+    "mumei.native-evidence-acceptance/v2",
+}
+
+
 def acceptance_verdict(result: dict, build_id: str, atom: str) -> tuple[str, str]:
     if result.get("error"):
         return result["error"], "accept_object_command"
@@ -104,7 +110,7 @@ def acceptance_verdict(result: dict, build_id: str, atom: str) -> tuple[str, str
         doc = json_stdout(result)
         tv, functions = doc.get("source_machine_tv"), doc.get("functions")
         target = functions.get(atom) if isinstance(functions, dict) else None
-        if (doc.get("schema_version") == "mumei.native-evidence-acceptance/v1"
+        if (doc.get("schema_version") in ACCEPTANCE_SCHEMAS
                 and doc.get("acceptance") == "evaluated" and doc.get("accepted") is True
                 and doc.get("build_id") == build_id
                 and isinstance(tv, dict) and tv.get("status") == CHECKED
