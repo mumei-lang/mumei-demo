@@ -100,6 +100,23 @@ ENVIRONMENT_VARIABLES = (
         "acquisition is best-effort and absence degrades the time-authenticity grade only.",
     ),
     (
+        "MUMEI_DEMO_SIGSUM_KEY",
+        "unset (witness not produced)",
+        "Hex-encoded 32-byte Ed25519 seed signing sigsum leaf submissions for the chain-evidence "
+        "fork-resistance witness. Sensitive: store only in CI secret storage; never printed.",
+    ),
+    (
+        "MUMEI_DEMO_SIGSUM_LOG_URL",
+        "`https://seasalp.glasklar.is`",
+        "sigsum transparency log endpoint for chain-evidence witness submission.",
+    ),
+    (
+        "MUMEI_DEMO_SIGSUM_LOG_KEY",
+        "unset (witness not produced)",
+        "Hex-encoded 32-byte Ed25519 public key of the sigsum log, pinned explicitly by the operator; "
+        "never discovered online.",
+    ),
+    (
         "NL_REQUIREMENTS_FILE",
         "`spec_text.md`",
         "Read from repos.env, then the process environment; selects the natural-language requirements input.",

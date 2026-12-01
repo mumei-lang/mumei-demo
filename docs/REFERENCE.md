@@ -137,7 +137,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/check_machine_tv_stability.py` | 4 | Run a focused machine-TV benchmark matrix twice and compare repeat stability. |
 | `scripts/check_execution_chain.py` | 3 | Verify a mumei execution log against the upstream Phase A chain format. |
 | `scripts/run_chain_evidence.py` | 5 | Produce one linked verification-to-native-bundle chain-evidence directory. |
-| `scripts/verify_chain_evidence.py` | 4 | Independently verify links in a mumei-demo chain-evidence directory. |
+| `scripts/verify_chain_evidence.py` | 5 | Independently verify links in a mumei-demo chain-evidence directory. |
 | `scripts/run_native_replay.py` | 4 | Replay concrete inputs on the native code and on the .mm ports of the contract benchmark. |
 | `scripts/run_boundary_replay.py` | 6 | Check whether strengthened contracts admit native fixed results at boundary inputs. |
 | `scripts/run_port_divergence.py` | 4 | Replay reference counterexamples on the bench's accepted buggy LLM ports. |
@@ -345,6 +345,7 @@ Independently verify links in a mumei-demo chain-evidence directory.
 | `--mumei-bin` | `<MUMEI_BIN>` | no | — | optionally replay verification with this mumei binary |
 | `--json` | — | no | `false` | emit machine-readable verification results |
 | `--tsa-ca-bundle` | `<TSA_CA_BUNDLE>` | no | — | CA bundle for offline TSA token verification (default: host system bundle) |
+| `--sigsum-policy` | `<SIGSUM_POLICY>` | no | — | sigsum trust policy JSON (log key, witness keys, quorum) enabling cryptographic witness verification |
 | `--online` | — | no | `false` | additionally confirm witness publications against the external service (network) |
 
 ### `scripts/run_native_replay.py`
@@ -583,4 +584,7 @@ Render a Mumei verification report.
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible endpoint for `scripts/run_llm_only.py` and the LLM arms of `scripts/run_contract_bench.py` (same name as mumei-agent). |
 | `LLM_MODEL` | `gpt-4o` | Model reviewed by `scripts/run_llm_only.py`; names the `llm_only/<model>.json` records that `scripts/compare_arms.py` reads. |
 | `MUMEI_DEMO_TSA_URL` | `http://timestamp.digicert.com` | RFC 3161 timestamp authority queried for the chain-evidence strong witness; acquisition is best-effort and absence degrades the time-authenticity grade only. |
+| `MUMEI_DEMO_SIGSUM_KEY` | unset (witness not produced) | Hex-encoded 32-byte Ed25519 seed signing sigsum leaf submissions for the chain-evidence fork-resistance witness. Sensitive: store only in CI secret storage; never printed. |
+| `MUMEI_DEMO_SIGSUM_LOG_URL` | `https://seasalp.glasklar.is` | sigsum transparency log endpoint for chain-evidence witness submission. |
+| `MUMEI_DEMO_SIGSUM_LOG_KEY` | unset (witness not produced) | Hex-encoded 32-byte Ed25519 public key of the sigsum log, pinned explicitly by the operator; never discovered online. |
 | `NL_REQUIREMENTS_FILE` | `spec_text.md` | Read from repos.env, then the process environment; selects the natural-language requirements input. |
