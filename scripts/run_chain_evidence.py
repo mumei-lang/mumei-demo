@@ -232,6 +232,7 @@ def produce(
                     agent_repo=agent_repo,
                     agent_python=agent_python,
                     mumei_bin=binary,
+                    native_bundle_record=work_path / "bundle" / "native-bundle.json",
                 )
                 shutil.copytree(
                     temporary_output / "evidence-pack",

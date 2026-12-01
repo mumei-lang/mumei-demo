@@ -71,6 +71,7 @@ def stub_audit_pack_verifier(monkeypatch):
                 "execution-log.jsonl",
                 "manifest.json",
                 "migration_plan.json",
+                "native-bundle.json",
                 "reference.proof.json",
             }
         )
@@ -253,6 +254,7 @@ def create_evidence_dir(root: Path) -> Path:
         audit_pack / "migration_plan.json",
         {"entries": [{"function_name": "divide", "priority": "high"}]},
     )
+    (audit_pack / "native-bundle.json").write_bytes((root / "bundle/native-bundle.json").read_bytes())
     audit_entry = {
         "schema": SCHEMA,
         "prev_chain_digest": GENESIS,
@@ -863,7 +865,7 @@ def test_symlinked_audit_pack_fails_pack_and_nested_artifact_links(tmp_path, cap
     assert exit_code == 1
     assert_failed_links(
         report,
-        {"artifact_digests", "audit_pack", "audit_reference", "audit_candidate"},
+        {"artifact_digests", "audit_pack", "audit_reference", "audit_candidate", "audit_build_id"},
     )
 def test_inverted_declared_times_fail_time_consistency(tmp_path, capsys):
     root = create_evidence_dir(tmp_path / "chain")
@@ -1140,3 +1142,39 @@ def test_tsa_witness_with_tampered_token_fails(tmp_path, capsys, tsa_pki):
 
     assert exit_code == 1
     assert_failed_links(report, {"witness_tsa"})
+
+
+def test_audit_build_id_consistent_copy_passes(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 0
+    link = {item["name"]: item for item in report["links"]}["audit_build_id"]
+    assert link["ok"] is True
+    assert "matches the chain bundle record" in link["detail"]
+
+
+def test_audit_build_id_missing_copy_fails(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    (root / "audit-pack/native-bundle.json").unlink()
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    link = {item["name"]: item for item in report["links"]}["audit_build_id"]
+    assert link["ok"] is False
+
+
+def test_audit_build_id_mismatched_copy_fails_exactly(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+    record = json.loads((root / "audit-pack/native-bundle.json").read_text())
+    record["files"]["object"]["sha256"] = sha(b"foreign object")
+    write_json(root / "audit-pack/native-bundle.json", record)
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 1
+    link = {item["name"]: item for item in report["links"]}["audit_build_id"]
+    assert link["ok"] is False
+    assert "does not match" in link["detail"]
