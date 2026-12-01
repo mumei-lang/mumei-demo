@@ -1010,3 +1010,144 @@ def test_witness_with_malformed_publication_fails(tmp_path, capsys):
 
     assert exit_code == 1
     assert_failed_links(report, {"witness_record"})
+
+
+# --- W3 RFC 3161 TSA witness tests ---
+
+import shutil
+import subprocess
+
+import scripts.tsa_witness as tsa_witness
+
+
+@pytest.fixture(scope="module")
+def tsa_pki(tmp_path_factory):
+    if shutil.which("openssl") is None:
+        pytest.skip("openssl binary unavailable")
+    directory = tmp_path_factory.mktemp("tsa-pki")
+    subprocess.run(
+        ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-keyout", str(directory / "ca-key.pem"),
+         "-out", str(directory / "ca.pem"), "-days", "3650", "-nodes", "-subj", "/CN=Test TSA CA"],
+        capture_output=True, check=True,
+    )
+    subprocess.run(
+        ["openssl", "req", "-newkey", "rsa:2048", "-keyout", str(directory / "tsa-key.pem"),
+         "-out", str(directory / "tsa.csr"), "-nodes", "-subj", "/CN=Test TSA"],
+        capture_output=True, check=True,
+    )
+    (directory / "ext.cnf").write_text("extendedKeyUsage=critical,timeStamping\n")
+    subprocess.run(
+        ["openssl", "x509", "-req", "-in", str(directory / "tsa.csr"),
+         "-CA", str(directory / "ca.pem"), "-CAkey", str(directory / "ca-key.pem"),
+         "-CAcreateserial", "-out", str(directory / "tsa.pem"), "-days", "3650",
+         "-extfile", str(directory / "ext.cnf")],
+        capture_output=True, check=True,
+    )
+    return directory
+
+
+def write_tsa_witness(root: Path, pki: Path, chain_head: str, tmp: Path, **overrides) -> None:
+    token_path = tsa_witness.write_test_token(
+        chain_head, tmp, pki / "ca.pem", pki / "tsa.pem", pki / "tsa-key.pem"
+    )
+    (root / "tsa-witness.tsr").write_bytes(token_path.read_bytes())
+    metadata = {
+        "schema": "mumei-demo.tsa-witness/v1",
+        "chain_head": chain_head,
+        "tsa_url": "http://test-tsa.invalid",
+        "token_file": "tsa-witness.tsr",
+        "produced_at": "2026-11-30T00:00:03Z",
+        "gentime": tsa_witness.extract_gentime(token_path.read_bytes()),
+        "token_sha256": sha(token_path.read_bytes()),
+    }
+    metadata.update(overrides)
+    write_json(root / "tsa-witness.json", metadata)
+    metadata_path = root / "chain-evidence.json"
+    chain_metadata = json.loads(metadata_path.read_text())
+    chain_metadata["artifacts"]["tsa-witness.json"] = sha((root / "tsa-witness.json").read_bytes())
+    chain_metadata["artifacts"]["tsa-witness.tsr"] = sha((root / "tsa-witness.tsr").read_bytes())
+    write_json(metadata_path, chain_metadata)
+
+
+def run_verifier_with_ca(root: Path, capsys, ca: Path) -> tuple[int, dict]:
+    exit_code = main([str(root), "--json", "--tsa-ca-bundle", str(ca)])
+    report = json.loads(capsys.readouterr().out)
+    return exit_code, report
+
+
+def test_consistent_tsa_witness_passes(tmp_path, capsys, tsa_pki):
+    root = create_evidence_dir(tmp_path / "chain")
+    write_tsa_witness(root, tsa_pki, fixture_chain_head(root), tmp_path)
+
+    exit_code, report = run_verifier_with_ca(root, capsys, tsa_pki / "ca.pem")
+
+    assert exit_code == 0
+    link = {item["name"]: item for item in report["links"]}["witness_tsa"]
+    assert link["ok"] is True
+    assert "verifies offline" in link["detail"]
+
+
+def test_absent_tsa_witness_degrades_but_passes(tmp_path, capsys):
+    root = create_evidence_dir(tmp_path / "chain")
+
+    exit_code, report = run_verifier(root, capsys)
+
+    assert exit_code == 0
+    link = {item["name"]: item for item in report["links"]}["witness_tsa"]
+    assert link["ok"] is True
+    assert "absent" in link["detail"]
+
+
+def test_tsa_witness_with_foreign_chain_head_fails(tmp_path, capsys, tsa_pki):
+    root = create_evidence_dir(tmp_path / "chain")
+    write_tsa_witness(root, tsa_pki, sha(b"foreign-head"), tmp_path)
+
+    exit_code, report = run_verifier_with_ca(root, capsys, tsa_pki / "ca.pem")
+
+    assert exit_code == 1
+    assert_failed_links(report, {"witness_tsa"})
+
+
+def test_tsa_witness_with_wrong_ca_bundle_fails(tmp_path, capsys, tsa_pki):
+    root = create_evidence_dir(tmp_path / "chain")
+    write_tsa_witness(root, tsa_pki, fixture_chain_head(root), tmp_path)
+    foreign_pki = tmp_path / "foreign"
+    foreign_pki.mkdir()
+    subprocess.run(
+        ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-keyout", str(foreign_pki / "key.pem"),
+         "-out", str(foreign_pki / "ca.pem"), "-days", "3650", "-nodes", "-subj", "/CN=Foreign CA"],
+        capture_output=True, check=True,
+    )
+
+    exit_code, report = run_verifier_with_ca(root, capsys, foreign_pki / "ca.pem")
+
+    assert exit_code == 1
+    assert_failed_links(report, {"witness_tsa"})
+    link = {item["name"]: item for item in report["links"]}["witness_tsa"]
+    assert "cryptographic verification failed" in link["detail"]
+
+
+def test_tsa_witness_with_tampered_token_fails(tmp_path, capsys, tsa_pki):
+    root = create_evidence_dir(tmp_path / "chain")
+    write_tsa_witness(root, tsa_pki, fixture_chain_head(root), tmp_path)
+    # overwrite token bytes with a token for a different head, re-digest honestly
+    other = tmp_path / "other"
+    other.mkdir()
+    token_path = tsa_witness.write_test_token(
+        sha(b"foreign-head"), other, tsa_pki / "ca.pem", tsa_pki / "tsa.pem", tsa_pki / "tsa-key.pem"
+    )
+    (root / "tsa-witness.tsr").write_bytes(token_path.read_bytes())
+    witness_path = root / "tsa-witness.json"
+    metadata = json.loads(witness_path.read_text())
+    metadata["token_sha256"] = sha(token_path.read_bytes())
+    write_json(witness_path, metadata)
+    metadata_path = root / "chain-evidence.json"
+    chain_metadata = json.loads(metadata_path.read_text())
+    chain_metadata["artifacts"]["tsa-witness.json"] = sha(witness_path.read_bytes())
+    chain_metadata["artifacts"]["tsa-witness.tsr"] = sha((root / "tsa-witness.tsr").read_bytes())
+    write_json(metadata_path, chain_metadata)
+
+    exit_code, report = run_verifier_with_ca(root, capsys, tsa_pki / "ca.pem")
+
+    assert exit_code == 1
+    assert_failed_links(report, {"witness_tsa"})

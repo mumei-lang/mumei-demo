@@ -16,7 +16,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts import build_ci_evidence_pack, check_execution_chain  # noqa: E402
+from scripts import build_ci_evidence_pack, check_execution_chain, tsa_witness  # noqa: E402
 from scripts.verify_chain_evidence import (  # noqa: E402
     BENCH_CASE,
     LINKS_NOT_ESTABLISHED,
@@ -313,9 +313,17 @@ def produce(
                 },
             }
             _write_json(output_path / "witness.json", witness)
+        # W3 strong external witness: best-effort RFC 3161 TSA token binding
+        # the chain head to the authority's claimed time. Acquisition is
+        # online, verification offline; failure to acquire degrades the
+        # grade exactly like an absent CI witness — never fails.
+        tsa_witness.attempt_witness(chain_head, output_path)
         artifacts = {relative: _sha256(output_path / relative) for relative in REQUIRED_ARTIFACTS}
         if (output_path / "witness.json").is_file():
             artifacts["witness.json"] = _sha256(output_path / "witness.json")
+        if (output_path / tsa_witness.TSA_METADATA_FILE).is_file():
+            artifacts[tsa_witness.TSA_METADATA_FILE] = _sha256(output_path / tsa_witness.TSA_METADATA_FILE)
+            artifacts[tsa_witness.TSA_TOKEN_FILE] = _sha256(output_path / tsa_witness.TSA_TOKEN_FILE)
         chain_evidence = {
             "schema_version": "mumei-demo.chain-evidence/v4",
             "producer": {"verifier": version},

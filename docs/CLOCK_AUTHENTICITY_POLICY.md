@@ -116,6 +116,41 @@ produced it. Its strength and its limits are exactly these:
   keys. Witness absence or expiry degrades only the time-authenticity
   grade, per section 5.
 
+## 5b. The W3 strong witness (RFC 3161 TSA): exact strength and limits
+
+When `MUMEI_DEMO_TSA_URL` acquisition succeeds (default
+`http://timestamp.digicert.com`), the evidence carries
+`tsa-witness.json` + `tsa-witness.tsr`: an RFC 3161 timestamp token whose
+message imprint is the chain head digest. Its strength and its limits are
+exactly these:
+
+- **What it proves**: the chain head existed no later than the token's
+  `genTime` — assuming the named TSA's signing key and clock. This is a
+  T2 named trust: the authority is identified by `tsa_url` in the witness
+  metadata and its certificate chain is validated offline against a CA
+  bundle (`--tsa-ca-bundle`, default the host system bundle). The token is
+  self-contained evidence: verification needs no network, no TSA
+  availability, no platform state.
+- **Limit — no fork resistance**: the token says nothing about whether a
+  different history was published elsewhere. A transparency-log witness
+  (sigsum-style) would close this and is the documented upgrade path; the
+  schema is extensible (`tsa_url` names the authority, further witness
+  kinds can be added alongside).
+- **Limit — transport is unauthenticated**: the request may travel over
+  plain HTTP. This affects only availability and privacy of the request,
+  never integrity — the token itself is signed, and a forged or
+  MITM-substituted token fails offline verification.
+- **Limit — TSA key compromise or mis-issuance**: if the authority signs
+  backdated tokens, the time claim is worthless. The trust is named,
+  bounded, and documented; nothing else in the verification depends on it.
+- **Acquisition is best-effort**: network failure, TSA downtime or a
+  missing openssl binary means no witness — the grade degrades exactly as
+  in section 5, never fails. The checker treats absence as degradation and
+  a present token that fails cryptographic verification as hard failure
+  (positive evidence of forgery or corruption).
+- **What it never affects**: verdicts, grades of correctness, cache keys —
+  same as every witness grade.
+
 ## 6. Non-goals
 
 - No trusted-clock dependency in any verification path. Verification must
