@@ -28,7 +28,10 @@ CHAIN_EVIDENCE_SCHEMA = "mumei-demo.chain-evidence/v4"
 CHECK_SCHEMA = "mumei-demo.chain-evidence-check/v4"
 VERIFY_MANIFEST_SCHEMA = "mumei.bundle-verification/v1"
 VERIFY_RESULT_SCHEMA = "mumei.bundle-verification-result/v1"
-MACHINE_TV_SCHEMA = "mumei.native-evidence-acceptance/v1"
+MACHINE_TV_SCHEMAS = {
+    "mumei.native-evidence-acceptance/v1",
+    "mumei.native-evidence-acceptance/v2",
+}
 BENCH_CASE = "GO01-D02"
 
 REQUIRED_ARTIFACTS = (
@@ -632,7 +635,7 @@ def _check_machine_tv(root: Path | None) -> tuple[bool, str]:
         )
     files = record.get("files")
     if (
-        machine_tv.get("schema_version") != MACHINE_TV_SCHEMA
+        machine_tv.get("schema_version") not in MACHINE_TV_SCHEMAS
         or machine_tv.get("accepted") is not True
         or not isinstance(files, dict)
         or not isinstance(files.get("object"), dict)

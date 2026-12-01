@@ -37,6 +37,8 @@ def result(exit_code, *, data=None, stderr=""):
     ({"functions": {"main": {"outcome": "equivalent_within_profile"}}}, 0, "inconclusive"),
     ({"source_machine_tv": {"status": "unchecked_not_translation_validated"}}, 0, "inconclusive"),
     ({"schema_version": "mumei.machine-code-tv/v1"}, 0, "inconclusive"),
+    ({"schema_version": "mumei.native-evidence-acceptance/v2", "z3_version": "4.14.1.0"}, 0, "accepted"),
+    ({"schema_version": "mumei.native-evidence-acceptance/v3"}, 0, "inconclusive"),
 ])
 def test_acceptance_requires_bound_and_checked_target(overrides, exit_code, expected):
     assert bench.acceptance_verdict(result(exit_code, data=acceptance(**overrides)), BUILD_ID, "target")[0] == expected
