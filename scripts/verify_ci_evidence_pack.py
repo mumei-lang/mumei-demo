@@ -71,10 +71,12 @@ def _scan_regular_files(root: Path) -> list[str]:
     def raise_walk_error(error: OSError) -> None:
         raise EvidencePackVerificationError(f"evidence pack is not readable: {error.filename}") from error
 
+    directories: list[str] = []
     for current, dirnames, filenames in os.walk(root, onerror=raise_walk_error, followlinks=False):
         current_path = Path(current)
         for name in dirnames:
             path = current_path / name
+            directories.append(path.relative_to(root).as_posix())
             if path.is_symlink():
                 raise EvidencePackVerificationError(f"evidence pack contains a symlinked directory: {path.relative_to(root).as_posix()}")
             if not path.resolve().is_relative_to(root):
@@ -87,7 +89,21 @@ def _scan_regular_files(root: Path) -> list[str]:
             if not path.resolve().is_relative_to(root):
                 raise EvidencePackVerificationError("evidence pack contains an escaping file")
             files.append(relative)
-    return sorted(files)
+    files = sorted(files)
+    # A directory with no regular-file descendant carries no evidence yet
+    # would be silently accepted — the walk above only inspects files.
+    # Reject it: every legitimate pack directory is an ancestor of a
+    # manifest-covered file. The migration companion tree is exempt: it is
+    # a copied tool workspace whose files are exactly digest-row pinned,
+    # and tool-managed cache dirs (`.mumei/`) may legitimately be empty.
+    companion = "migration_execution.migration-execution"
+    for directory in directories:
+        if directory == companion or directory.startswith(companion + "/"):
+            continue
+        prefix = directory + "/"
+        if not any(relative.startswith(prefix) for relative in files):
+            raise EvidencePackVerificationError(f"evidence pack contains an empty directory: {directory}")
+    return files
 
 
 def _expect(condition: bool, message: str) -> None:
