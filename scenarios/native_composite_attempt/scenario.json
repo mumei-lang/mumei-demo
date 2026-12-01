@@ -1,23 +1,23 @@
 {
  "name": "Declared Native Composite Struct-Member Bundle Production (native-composite-attempt)",
  "version": "1.0.0",
- "description": "C02/C10 produce demo: the declared `native-attempt` route builds a bundle from a module exercising the composite struct-member admission — a non-generic `struct Point { x: i64, on: bool }` member, struct-typed atom parameters, `p.f` field reads and a same-struct pass-through call — the record pins the v4 member profile and the v1 composite source profile; `native-check` re-derives under the same gate; a struct whose field is a refined alias stays refused.",
+ "description": "C02/C10 produce demo: the declared `native-attempt` route builds a bundle from a module exercising the composite struct-member admission — a non-generic `struct Point { x: i64, on: bool }` member, struct-typed atom parameters, `p.f` field reads and a same-struct pass-through call — the record pins the v4 member profile and the v1 composite source profile; `native-check` re-derives under the same gate; a struct whose field is an array stays refused.",
  "narrative": {
   "intro": [
    "Step 1: Request the composite bundle profile.",
    "Step 2: Recheck its declared fields.",
-   "Step 3: Try a refined alias field."
+   "Step 3: Try an array struct field."
   ],
   "before": "The declared route boundary has not yet been checked.",
   "after": "Only the route's declared fields are checked; broader guarantees are not claimed.",
   "audit_status": "BOUNDED NATIVE ATTEMPT",
-  "moment": "Composite-member profile only; refined-alias fields fail closed."
+  "moment": "Composite-member profile only; array struct fields fail closed."
  },
- "result_message": "Result: Composite profile only; refined field fails closed.",
+ "result_message": "Result: Composite profile only; array field fails closed.",
  "intent_fidelity": {
   "status": "TRACEABLE",
   "score": 1.0,
-  "source_intent": "Show the composite struct-member profile end to end: `native-attempt` produces a bundle whose record names mumei.native-pure-i64-module-linux-x86_64/v4 with source_profile mumei.pure-i64-composite/v1, `native-check` rechecks it consistent under that same gate, and a struct field typed by a refined alias selects nothing.",
+  "source_intent": "Show the composite struct-member profile end to end: `native-attempt` produces a bundle whose record names mumei.native-pure-i64-module-linux-x86_64/v4 with source_profile mumei.pure-i64-composite/v1, `native-check` rechecks it consistent under that same gate, and a struct field carrying an array selects nothing.",
   "success_criteria": [
    "report.json carries schema mumei.native-attempt-report/v1 with build_id equal to sha256(native-bundle.json) and a non-null selected_result",
    "bundle/native-bundle.json pins profile mumei.native-pure-i64-module-linux-x86_64/v4 and source.source_profile mumei.pure-i64-composite/v1",
@@ -35,12 +35,12 @@
   ],
   "state_dir": "{output_dir}",
   "state_file": "{output_dir}/harness_state.json",
-  "intent": "Demonstrate the composite struct-member profile end to end: run `python -m agent native-attempt` on a module declaring a struct member, struct-typed parameters, field reads and a pass-through call, assert the record pins the v4 member profile and v1 composite source profile, recheck the bundle through `native-check`, then show a refined-alias struct field produces no claimed build_id and no selection.",
+  "intent": "Demonstrate the composite struct-member profile end to end: run `python -m agent native-attempt` on a module declaring a struct member, struct-typed parameters, field reads and a pass-through call, assert the record pins the v4 member profile and v1 composite source profile, recheck the bundle through `native-check`, then show an array-carrying struct field produces no claimed build_id and no selection.",
   "artifact_contracts": [
-   "Read inputs: scenarios/native_composite_attempt/src/main.mm (struct Point with i64/bool fields, atoms taking `p: Point`, field reads `p.x`/`p.on`, pass-through call `read_x(p)`) and bad.mm (struct field typed by refined alias Port, outside the admitted field vocabulary).",
+   "Read inputs: scenarios/native_composite_attempt/src/main.mm (struct Point with i64/bool fields, atoms taking `p: Point`, field reads `p.x`/`p.on`, pass-through call `read_x(p)`) and bad.mm (struct field typed `[i64]` — array admission is parameter-position only, so array-carrying struct fields stay outside even the widest composite member vocabulary).",
    "Step 1 runs the declared `native-attempt` route and asserts report.build_id equals sha256(native-bundle.json), record profile v4, source_profile composite/v1, and all five bundle members on disk.",
    "Step 2 runs `native-check` on the produced bundle pinned to the reported build ID and asserts bundle_check consistent with discharged file_identity under the v4 gate.",
-   "Step 3 reruns `native-attempt` on the refined-alias-field source and asserts no build_id, no selection, no partial bundle, and a nonzero normalized exit_code; a direct Core invocation records the profile-gate rejection diagnostic in bad_direct.log.",
+   "Step 3 reruns `native-attempt` on the array-field source and asserts no build_id, no selection, no partial bundle, and a nonzero normalized exit_code; a direct Core invocation records the profile-gate rejection diagnostic in bad_direct.log.",
    "Generate evidence: attempt.log, check.log, bad.log, bad_direct.log, build_id.txt, report.json, check_report.json, bad_report.json, bundle/, harness_state.json, result.json, and report.md."
   ],
   "gate_order": [
@@ -49,7 +49,7 @@
   "notes": [
    "The v4 member profile widens admission to non-generic structs whose fields are all `i64`/`bool`: a struct parameter flattens to one scalar input per field in declaration order and only passes through by name to a same-struct sibling parameter; the record pins the admitted profile by name so a recheck re-derives under the same gate.",
    "The reported build_id is the Core-computed sha256 of native-bundle.json — the exact identity a native-check call pins via --expected-build-id.",
-   "bad.mm declares `struct S { port: Port }` over `type Port = i64 where v >= 1 && v <= 65535;` — refined-alias fields stay outside the v1 composite fragment (the verifier does not yet assume field-type domains for struct fields), so the whole module is out of profile rather than silently re-admitted under a narrower gate.",
+   "bad.mm declares `struct Readings { items: [i64] }` — array leaves are admitted only in parameter position (member v29/v30); a struct field carrying an array stays outside even the widest composite member vocabulary, so the whole module is out of profile rather than silently re-admitted under a narrower gate. The earlier refined-alias-field control retired when mumei#1091 admitted alias fields (composite v2) — negative controls must track intentional profile widening.",
    "Every step exits the pipe-and-grep form so a failed command cannot pass silently as exit-0 output.",
    "budget_policy_fingerprint is native-composite-attempt-v1 for deterministic runs."
   ],
@@ -122,10 +122,10 @@
     "cwd": "{mumei_agent_repo}"
    },
    {
-    "id": "refined_alias_field",
-    "name": "Struct field typed by a refined alias is rejected by the profile gate",
+    "id": "array_struct_field",
+    "name": "Struct field carrying an array is rejected by the profile gate",
     "repo": "mumei-agent",
-    "command": "{mumei_agent_python} -m agent native-attempt --core {mumei_bin} --source {root_dir}/scenarios/native_composite_attempt/src/bad.mm --bundle {output_dir}/bad_bundle --output {output_dir}/bad_report.json > {output_dir}/bad.log 2>&1; rc=$?; cat {output_dir}/bad_report.json; cat {output_dir}/bad.log; test $rc -eq 0 && python3 -c \"import json, os; r=json.load(open('{output_dir}/bad_report.json')); assert r['schema_version']=='mumei.native-attempt-report/v1'; assert 'build_id' not in r; assert r['sequence'].get('selected_result') is None; assert 'candidate' not in r; assert r['normalized'].get('exit_code') not in (0, None), r['normalized']; assert not os.path.exists('{output_dir}/bad_bundle/native-bundle.json'), 'partial bundle emitted'; print('refined-alias field: no claimed build_id, no selection, no partial bundle')\" && {mumei_bin} native-bundle build {root_dir}/scenarios/native_composite_attempt/src/bad.mm -o {output_dir}/bad_bundle_direct > {output_dir}/bad_direct.log 2>&1; rc2=$?; cat {output_dir}/bad_direct.log; test $rc2 -ne 0 && grep -q 'native bundle rejected' {output_dir}/bad_direct.log && echo 'Core profile gate rejected the refined-alias field'",
+    "command": "{mumei_agent_python} -m agent native-attempt --core {mumei_bin} --source {root_dir}/scenarios/native_composite_attempt/src/bad.mm --bundle {output_dir}/bad_bundle --output {output_dir}/bad_report.json > {output_dir}/bad.log 2>&1; rc=$?; cat {output_dir}/bad_report.json; cat {output_dir}/bad.log; test $rc -eq 0 && python3 -c \"import json, os; r=json.load(open('{output_dir}/bad_report.json')); assert r['schema_version']=='mumei.native-attempt-report/v1'; assert 'build_id' not in r; assert r['sequence'].get('selected_result') is None; assert 'candidate' not in r; assert r['normalized'].get('exit_code') not in (0, None), r['normalized']; assert not os.path.exists('{output_dir}/bad_bundle/native-bundle.json'), 'partial bundle emitted'; print('array struct field: no claimed build_id, no selection, no partial bundle')\" && {mumei_bin} native-bundle build {root_dir}/scenarios/native_composite_attempt/src/bad.mm -o {output_dir}/bad_bundle_direct > {output_dir}/bad_direct.log 2>&1; rc2=$?; cat {output_dir}/bad_direct.log; test $rc2 -ne 0 && grep -q 'native bundle rejected' {output_dir}/bad_direct.log && echo 'Core profile gate rejected the array struct field'",
     "expected_exit": 0,
     "artifacts": [
      "bad.log",
