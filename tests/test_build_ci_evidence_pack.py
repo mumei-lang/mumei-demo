@@ -1029,7 +1029,7 @@ def test_audit_evidence_workflow_verifies_real_downloaded_artifact() -> None:
         return block.split("\n      - name:", 1)[0]
 
     download_step = step_block("Download evidence pack artifact")
-    assert "uses: actions/download-artifact@v7" in download_step
+    assert "uses: actions/download-artifact@v8" in download_step
     assert "name: ci-audit-evidence-pack" in download_step
     assert "path: downloaded-evidence-pack" in download_step
     assert "if:" not in download_step
@@ -1168,7 +1168,7 @@ def test_golden_path_consumer_download_verification_is_strict_and_pinned() -> No
     assert "needs: documented-consumer-path" in download_job
     assert "if: always() && needs.documented-consumer-path.result != 'cancelled'" in download_job
     assert "fails closed when the artifact is missing" in download_job
-    assert "uses: actions/download-artifact@v7" in download_job
+    assert "uses: actions/download-artifact@v8" in download_job
     assert "name: mumei-audit-evidence" in download_job
     # The verifier revision is derived from the action's evidence_verifier_ref
     # output; no manual verifier pin may reappear in the workflow.
