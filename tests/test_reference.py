@@ -273,6 +273,15 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/verify_chain_evidence.py": ["--mumei-bin", "--json", "--tsa-ca-bundle", "--sigsum-policy", "--online"],
         "scripts/publish_execution_chain_head.py": ["--lane"],
         "scripts/check_execution_chain_continuity.py": ["--lane", "--json"],
+        "scripts/sigsum_monitor.py": [
+            "--log-url",
+            "--public-key-hex",
+            "--expected-digests",
+            "--start-index",
+            "--batch-size",
+            "--state-file",
+            "--output",
+        ],
         "scripts/run_native_replay.py": ["--check", "--mumei-bin", "--jobs", "--timeout"],
         "scripts/run_boundary_replay.py": [
             "--check",

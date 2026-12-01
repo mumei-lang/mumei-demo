@@ -1,0 +1,103 @@
+name: sigsum key-usage monitor
+
+# Weekly scan of the sigsum transparency log for unexpected usage of the
+# mumei submission key (witnessing sigsum upgrade, S3). A leaf carrying
+# our key hash was necessarily signed by whoever holds the private key —
+# one we never submitted is cryptographic evidence of key misuse.
+#
+# The lane is parameterised and S0-aware: until the operator decisions
+# (key custody, DNS identity) land, the repository variables are unset
+# and the lane skips cleanly. Once S0 lands, setting
+# SIGSUM_MONITOR_LOG_URL / SIGSUM_MONITOR_PUBLIC_KEY as repository
+# variables is the only activation step.
+#
+# Noise design mirrors the proliferate weekly lane: infrastructure
+# failures (log unreachable, parameters unset) degrade to warning + skip;
+# a genuine misuse alert fails the job and opens/updates a deduplicated
+# tracking issue.
+
+on:
+  schedule:
+    # Every Monday 01:00 UTC (Monday 10:00 JST), offset from proliferate.
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install cryptography
+        run: pip install 'cryptography>=41'
+
+      - name: Check monitor parameters
+        id: params
+        run: |
+          if [ -z "${{ vars.SIGSUM_MONITOR_PUBLIC_KEY }}" ] || [ -z "${{ vars.SIGSUM_MONITOR_LOG_URL }}" ]; then
+            echo "::warning::sigsum monitor parameters unset (S0 operator decisions pending); skipping"
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Scan log for unexpected key usage
+        if: steps.params.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          registry=sigsum-expected-digests.txt
+          if [ ! -f "$registry" ]; then
+            # No submissions have ever been recorded: the expected set is
+            # empty, which is correct — any leaf with our key is then
+            # unexpected by construction.
+            echo "# empty registry (no live submissions yet)" > "$registry"
+          fi
+          # Full scan from index 0 every week: incremental state cannot
+          # persist across runners, and full coverage is the correct
+          # default for misuse detection anyway — a leaf added before the
+          # state file existed would otherwise be invisible. Cost is
+          # bounded (~256 leaves per request) and the scan window only
+          # grows at the log's natural rate.
+          set +e
+          python3 scripts/sigsum_monitor.py \
+            --log-url "${{ vars.SIGSUM_MONITOR_LOG_URL }}" \
+            --public-key-hex "${{ vars.SIGSUM_MONITOR_PUBLIC_KEY }}" \
+            --expected-digests "$registry" \
+            --start-index 0 \
+            --output sigsum-monitor-report.json
+          rc=$?
+          set -e
+          if [ $rc -eq 2 ]; then
+            echo "::warning::sigsum monitor operational failure (log unreachable or malformed); skipping this week"
+            exit 0
+          fi
+          if [ $rc -eq 1 ]; then
+            title="[sigsum-monitor] unexpected key usage detected"
+            existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+              --search "in:title \"$title\"" --json number --jq '.[0].number' 2>/dev/null || true)
+            body="The sigsum key-usage monitor found leaves signed by our submission key that do not match any digest in the expected registry — cryptographic evidence of key misuse. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} — see sigsum-monitor-report.json there."
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body" || true
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" || true
+            fi
+            exit 1
+          fi
+
+      - name: Upload monitor report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sigsum-monitor-report
+          path: sigsum-monitor-report.json
+          if-no-files-found: ignore

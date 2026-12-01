@@ -48,6 +48,7 @@ CLI_SCRIPTS = (
     ("scripts/update_mumei_agent_pin.py", "update_mumei_agent_pin"),
     ("scripts/publish_execution_chain_head.py", "publish_execution_chain_head"),
     ("scripts/check_execution_chain_continuity.py", "check_execution_chain_continuity"),
+    ("scripts/sigsum_monitor.py", "sigsum_monitor"),
     ("dashboard/cli_report.py", "cli_report"),
 )
 ENVIRONMENT_VARIABLES = (
