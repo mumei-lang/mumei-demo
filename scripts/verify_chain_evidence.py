@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from datetime import datetime
 import os
 import shutil
 import stat
@@ -784,6 +785,75 @@ def _check_audit_candidate(root: Path | None) -> tuple[bool, str]:
 
 
 @lru_cache(maxsize=1)
+
+def _parse_rfc3339(value: object) -> "datetime | None":
+    """Parse a strict RFC 3339 timestamp, or None. Unparseable timestamps
+    are their own defect class — never ordering evidence either way."""
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return None
+    return parsed
+
+
+def _check_time_consistency(root: Path | None) -> tuple[bool, str]:
+    """Cross-artifact declared-time consistency (CLOCK_AUTHENTICITY_POLICY.md).
+
+    Producer-declared timestamps are claims, not evidence — but inconsistency
+    is positive evidence of manipulation. Checks: execution-log monotonicity
+    against chain order, strict RFC 3339 parseability everywhere, and the
+    chain certificate not predating the execution that produced it.
+    """
+    problems: list[str] = []
+    chain_path, chain_error = _regular_file(root, "execution-log.jsonl")
+    source_bytes, _ = _read_bytes(root, "chain.mm")
+    if chain_path is None or source_bytes is None:
+        return False, chain_error or "time-consistency inputs are unavailable"
+    try:
+        records, load_problems = check_execution_chain.load_chain(chain_path)
+    except OSError:
+        return False, "execution log is unreadable"
+    if load_problems:
+        return False, "; ".join(load_problems)
+    previous = None
+    inversions = 0
+    unparseable = 0
+    chain_mm_times: list = []
+    source_digest = _sha256(source_bytes)
+    for index, record in enumerate(records):
+        moment = _parse_rfc3339(record.get("declared_at"))
+        if moment is None:
+            unparseable += 1
+        else:
+            if previous is not None and moment < previous:
+                inversions += 1
+            previous = moment
+            if record.get("input_digest") == source_digest:
+                chain_mm_times.append((index, moment))
+    if inversions:
+        problems.append(f"execution log declared times invert against chain order {inversions} time(s)")
+    if unparseable:
+        problems.append(f"{unparseable} execution log declared time(s) do not parse as strict RFC 3339")
+    certificate, cert_error = _read_json(root, "chain.proof.json")
+    if certificate is None:
+        problems.append(cert_error or "chain.proof.json is unavailable")
+    else:
+        cert_time = _parse_rfc3339(certificate.get("timestamp"))
+        if cert_time is None:
+            problems.append("chain.proof.json timestamp does not parse as strict RFC 3339")
+        elif chain_mm_times:
+            earliest = min(moment for _, moment in chain_mm_times)
+            if cert_time < earliest:
+                problems.append(
+                    "chain.proof.json timestamp predates the execution-log entry that produced it"
+                )
+    return not problems, "; ".join(problems) if problems else "declared times are consistent across artifacts"
+
+
 def _reviewed_bench_case() -> tuple[dict[str, Any] | None, str | None]:
     cases, errors = run_contract_bench.load_cases()
     if errors:
@@ -1209,6 +1279,7 @@ def main(argv: list[str] | None = None) -> int:
         ("audit_candidate", _check_audit_candidate),
         ("bench_row", _check_bench_row),
         ("bench_bundle", _check_bench_bundle),
+        ("time_consistency", _check_time_consistency),
     )
     links: list[dict[str, Any]] = []
     for name, check in checks:

@@ -1,24 +1,101 @@
-# Clock authenticity: consumer design policy
+# Clock Authenticity Policy
 
-2026-11-30. Policy record for a concluded design question. The Wave 3 evidence inventory ([docs/analysis/2026-11-29-wave3-evidence-acceptance.md](analysis/2026-11-29-wave3-evidence-acceptance.md)) established that clock authenticity — the genuineness of the host clock — is **structurally impossible to establish** inside the verification evidence model: every timestamp in every artifact is produced by the same host whose clock the consumer has no independent reason to trust, and no input the consumer supplies at verification time can change that. This document fixes what consumers may and may not assume, so the limitation is a deliberate contract rather than an accident of omission.
+Status: normative for every artifact in the chain-evidence ecosystem
+(mumei proof certificates and execution logs, mumei-agent evidence packs,
+mumei-demo chain evidence). Witnessing design context:
+`docs/analysis/2026-11-30-chain-evidence-seam-inventory.md` seam R9.
 
-## What a consumer may NOT assume
+Conventions: "must" is a hard requirement. "Producer" is whoever runs the
+verification pipeline and writes the artifacts. "Consumer" is whoever
+reads them later and decides what to trust.
 
-1. **No timestamp is witnessed.** `produced_at`, `recorded_at`, `declared_at` and every other time field in certificates, acceptance descriptors, audit artifacts, mutation controls and execution-chain records are producer declarations. They are useful for debugging, ordering hints and freshness *hints* — never as evidence that something happened at or before a wall-clock time.
-2. **Freshness windows are producer-relative, not consumer-verified.** A freshness check ("this evidence is at most N days old") compares a producer-declared timestamp against the consumer's clock. It catches stale-but-honest artifacts; it does not catch a producer that simply writes a fresh timestamp. Consumers may use freshness as an operational lint but must not cite it as a security property.
-3. **Revocation cut-off is forward-looking only.** As `docs/KEY_ROTATION.md` (mumei) states: an envelope produced before a key revocation but verified after it cannot be distinguished from one produced after, because signing time is unwitnessed. Consumers needing pre-revocation acceptance must pin `min_revocation_version` deliberately and document the exception — there is no timestamp-based escape.
-4. **Timeout/budget fields are informational.** Recorded solver seconds and budgets describe the producing run; they are not replayable constraints on the consumer's machine.
+## 1. What every timestamp in this ecosystem is
 
-## What a consumer MAY assume
+Every timestamp the chain carries — certificate `timestamp`, execution-log
+`declared_at`, evidence-pack `produced_at`, witness records — is
+**producer-declared wall-clock time**. It is written by the producer's own
+machinery, on the producer's own machines, with no external time source
+involved. Nothing in the generation path consults a trusted clock.
 
-1. **Ordering from hash chains, when present.** Execution-chain linkage (see [EXECUTION_CHAIN_CONSUMER_SPEC.md](EXECUTION_CHAIN_CONSUMER_SPEC.md)) establishes that one execution preceded another within one honestly-begun chain, without any appeal to clocks. Ordering is the clock-free half of historical execution transparency and is the sanctioned substitute wherever "which came first" matters.
-2. **Content identity.** Digests, content hashes and certificate hashes mean what they mean regardless of any clock: tamper-evidence for artifact *content* is clock-independent.
-3. **Re-verification results.** Anything the consumer independently re-computes (certificate strict recheck, chain fold reproduction, structural validation) is as trustworthy as the consumer's own run — the strongest available guarantee and the design center of the evidence model.
+Consequences a consumer must internalize:
 
-## If true witnessed time is ever needed
+1. A timestamp is a **claim**, not evidence. It says what the producer
+   asserts, never when anything actually happened.
+2. An honest producer's timestamps are useful: they order artifacts within
+   one pipeline, support freshness envelopes, and make sloppy forgery
+   expensive. None of that elevates them to evidence of time.
+3. A consistent adversarial producer can declare any timestamps whatsoever.
+   No recomputation, replay, or digest check inside the producer-controlled
+   world can detect a consistently re-clocked history. This is seam R9 and
+   it is **structural**: producer-controlled computation alone cannot close
+   it, and this policy does not pretend otherwise.
 
-The only structurally sound path is external trusted timestamping (e.g. RFC 3161) or anchoring chain digests into a public transparency log — Phase C of the execution-chain design. That is an explicit trust-model and dependency decision, deferred until the value of the witnessless phases is measured. Until then, any consumer requirement of the form "prove this happened before time T" is **unsatisfiable by design** and must be rejected or re-scoped to ordering, not implemented around.
+## 2. What consumers may and may not rely on
 
-## Hygiene rule for evidence surfaces
+Consumers **may** rely on:
 
-Any new artifact field that carries a timestamp must be documented as declared-not-witnessed at the point of definition (schema or emitter docs), following the precedent of `checks_not_performed` honesty in the acceptance descriptor. Fields must not be named as if witnessed (`verified_at`, `witnessed_at`) unless a witnessing mechanism actually exists.
+- **Internal consistency checks** as forgery-cost raisers: monotonicity of
+  execution-log declared times against chain order, cross-artifact ordering
+  (a certificate not predating the execution that produced it), key
+  validity windows (`not_before`/`not_after` in the key registry),
+  freshness envelopes. A violation is positive evidence of manipulation or
+  corruption and must be surfaced, never silently tolerated.
+- **Hash-chain ordering** in the execution log: entry N commits to entries
+  0..N-1. Removal, rollback, insertion and reordering of entries are
+  detected regardless of what the timestamps say — the chain order, not
+  the declared times, is the ordering evidence.
+
+Consumers **must not** rely on:
+
+- Any timestamp as evidence that an artifact existed before a claimed time.
+- Timestamp agreement across artifacts as evidence of honesty — consistency
+  is necessary for honesty, never sufficient.
+- Monotonicity as integrity evidence: it is a separate, weaker dimension
+  reported beside — never merged into — hash-chain validity.
+
+## 3. Producer requirements
+
+Producers **must**:
+
+1. Write strict RFC 3339 timestamps, UTC-normalized (`Z`) wherever the
+   schema does not say otherwise.
+2. Never backdate, never copy a timestamp forward into a regenerated
+   artifact: regeneration writes a new honest timestamp, and the evidence
+   chain carries the regeneration as new entries rather than replacement.
+3. Treat clock consistency as a producer-side operational duty (single
+   clock source per pipeline run, NTP-disciplined hosts). An honest
+   producer whose clocks skimp may produce an apparent monotonicity
+   inversion; the correct response is fixing the clock and re-running with
+   new entries, not editing the log.
+
+## 4. Verification requirements (implemented and planned)
+
+| Check | Where | Status |
+|---|---|---|
+| Execution-log declared-time monotonicity vs chain order | `mumei execution-log verify-chain` (`time_inversions`, `time_unparseable`, `time_monotonicity_valid` in the chain report) | implemented (W1) |
+| Cross-artifact time consistency (certificate within key validity window, pack/certificate ordering) | `scripts/verify_chain_evidence.py` time-consistency links | implemented (W1) |
+| External witnessing of chain heads (weak, CI-anchored) | witness record schema + checker links | planned (W2) |
+| Trusted timestamping / transparency-log witnessing | separate trust decision | out of scope (W3) |
+
+Monotonicity and consistency results are reported as **separate evidence
+dimensions**, never folded into `chain_valid` or verdicts: hash-chain
+integrity and declared-time consistency are independent claims, and
+collapsing them would let a re-clocked honest history look tampered or a
+consistently re-clocked forgery look clean.
+
+## 5. Witness absence and grades
+
+Witnessed time evidence may be absent (offline pipelines, air-gapped
+runs). Absence is **never a verification failure**: it degrades the
+time-authenticity grade of the evidence pack, and the degradation is
+surfaced in the checker output. Consumers that need witnessed time must
+treat its absence as a reason to discount time claims, not as a reason to
+reject verdicts — verdicts never depend on time.
+
+## 6. Non-goals
+
+- No trusted-clock dependency in any verification path. Verification must
+  complete and mean the same thing regardless of what any clock says.
+- No prevention of consistent forgery by policy text. The only closers for
+  R9 are external witnesses (W2/W3); this policy governs everything short
+  of them, honestly.
