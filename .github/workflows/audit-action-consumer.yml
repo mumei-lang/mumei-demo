@@ -212,7 +212,7 @@ jobs:
       checks: read
     steps:
       - name: Download golden-path evidence artifact (fails closed when the artifact is missing)
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: mumei-audit-evidence
           path: evidence
@@ -262,7 +262,7 @@ jobs:
           grep -q "Z3 re-verification boundary:" verify-golden.log
 
       - name: Download baselined evidence artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: mumei-audit-evidence-baselined
           path: evidence-baselined
