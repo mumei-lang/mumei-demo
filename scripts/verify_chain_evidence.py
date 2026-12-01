@@ -24,6 +24,8 @@ from scripts import (  # noqa: E402
     check_execution_chain,
     run_contract_bench,
     run_machine_tv_bench,
+    sigsum_verify,
+    sigsum_witness,
     verify_ci_evidence_pack,
     tsa_witness,
 )
@@ -80,6 +82,8 @@ WITNESS_ARTIFACT = "witness.json"
 TSA_METADATA_ARTIFACT = tsa_witness.TSA_METADATA_FILE
 TSA_TOKEN_ARTIFACT = tsa_witness.TSA_TOKEN_FILE
 WITNESS_SCHEMA = "mumei-demo.chain-witness/v1"
+SIGSUM_METADATA_ARTIFACT = sigsum_witness.SIGSUM_METADATA_FILE
+SIGSUM_PROOF_ARTIFACT = sigsum_witness.SIGSUM_PROOF_FILE
 # Publication key set for a github-actions-run witness binding.
 _WITNESS_PUBLICATION_KEYS = {
     "kind",
@@ -1087,6 +1091,153 @@ def _check_witness_tsa(root: Path | None, ca_bundle: Path | None = None) -> tupl
     return not problems, "; ".join(problems) if problems else "tsa token verifies offline against the chain head"
 
 
+
+def _load_sigsum_policy(policy_path: Path | None) -> tuple[dict[str, Any] | None, str | None]:
+    """Load the verifier-side sigsum trust policy.
+
+    The policy is verifier input, never producer output: it names the log
+    public key, the recognized witness keys and the quorum. Absence of a
+    policy means cryptographic verification is skipped explicitly — the
+    verifier does not silently default to trusting any key set, per the
+    T2-named-trust principle.
+    """
+    if policy_path is None:
+        return None, "no policy supplied"
+    try:
+        policy = json.loads(policy_path.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        return None, f"sigsum policy unreadable: {type(exc).__name__}"
+    if not isinstance(policy, dict):
+        return None, "sigsum policy must be a JSON object"
+    log_key = policy.get("log_public_key")
+    witnesses = policy.get("witnesses")
+    quorum = policy.get("quorum")
+    problems = []
+    try:
+        log_bytes = bytes.fromhex(log_key) if isinstance(log_key, str) else b""
+    except ValueError:
+        log_bytes = b""
+    if len(log_bytes) != 32:
+        problems.append("log_public_key must be 32 bytes hex")
+    if not isinstance(witnesses, list) or not witnesses:
+        problems.append("witnesses must be a non-empty list of hex public keys")
+        witness_map = {}
+    else:
+        witness_map = {}
+        for entry in witnesses:
+            try:
+                raw = bytes.fromhex(entry) if isinstance(entry, str) else b""
+            except ValueError:
+                raw = b""
+            if len(raw) != 32:
+                problems.append("each witness public key must be 32 bytes hex")
+                witness_map = {}
+                break
+            witness_map[sigsum_verify.key_hash(raw)] = raw
+    if not isinstance(quorum, int) or quorum < 1:
+        problems.append("quorum must be a positive integer")
+    if problems:
+        return None, "; ".join(problems)
+    return {"log_public_key": log_bytes, "witness_keys": witness_map, "quorum": quorum}, None
+
+
+def _check_witness_sigsum(root: Path | None, policy_path: Path | None = None) -> tuple[bool, str]:
+    """Sigsum transparency witness verification (witnessing sigsum upgrade).
+
+    Unlike TSA (existence-by-time only), a complete sigsum witness gives
+    fork resistance: the chain head is in a witness-cosigned append-only
+    log, so a divergent hidden fork cannot satisfy the quorum policy.
+    Absence degrades the grade — never fails. Structural checks always
+    run; cryptographic verification runs only when the verifier supplies
+    an explicit trust policy (--sigsum-policy), because the trusted key
+    set is verifier input, never producer output.
+    """
+    metadata, error = _read_json(root, SIGSUM_METADATA_ARTIFACT)
+    if metadata is None:
+        return True, "absent: fork-resistance grade degraded to time-only/declared grades"
+    problems: list[str] = []
+    expected_keys = {"schema", "chain_head", "log_url", "log_keyhash", "submitter_keyhash",
+                     "submitter_public_key", "proof_file", "collection_status", "submitted_at"}
+    if set(metadata) != expected_keys:
+        problems.append("sigsum witness has unexpected or missing fields")
+    if metadata.get("schema") != sigsum_witness.SIGSUM_WITNESS_SCHEMA:
+        problems.append(f"sigsum witness schema must be {sigsum_witness.SIGSUM_WITNESS_SCHEMA}")
+    chain_head = metadata.get("chain_head")
+    if not _valid_digest(chain_head):
+        problems.append("sigsum witness chain_head is not a lowercase SHA-256 digest")
+    else:
+        chain_path, chain_error = _regular_file(root, "execution-log.jsonl")
+        if chain_path is None:
+            problems.append(chain_error or "execution log is unavailable")
+        else:
+            try:
+                records, load_problems = check_execution_chain.load_chain(chain_path)
+            except OSError:
+                records, load_problems = [], ["execution log is unreadable"]
+            if load_problems:
+                problems.extend(load_problems)
+            else:
+                head, _ = check_execution_chain.verify_chain(records)
+                if head != chain_head:
+                    problems.append("sigsum witness chain_head does not match the recomputed chain head")
+    log_url = metadata.get("log_url")
+    if not isinstance(log_url, str) or not log_url.startswith(("http://", "https://")):
+        problems.append("sigsum witness log_url must be an http(s) URL naming the log")
+    if not _valid_digest(metadata.get("log_keyhash")):
+        problems.append("sigsum witness log_keyhash is not a lowercase SHA-256 digest")
+    if not _valid_digest(metadata.get("submitter_keyhash")):
+        problems.append("sigsum witness submitter_keyhash is not a lowercase SHA-256 digest")
+    submitter_key_hex = metadata.get("submitter_public_key")
+    submitter_key = b""
+    if not isinstance(submitter_key_hex, str):
+        problems.append("sigsum witness submitter_public_key must be a hex string")
+    else:
+        try:
+            submitter_key = bytes.fromhex(submitter_key_hex)
+        except ValueError:
+            submitter_key = b""
+        if len(submitter_key) != 32:
+            problems.append("sigsum witness submitter_public_key must be 32 bytes hex")
+            submitter_key = b""
+        elif _valid_digest(metadata.get("submitter_keyhash")) and sigsum_verify.key_hash(submitter_key).hex() != metadata.get("submitter_keyhash"):
+            problems.append("sigsum witness submitter_public_key does not match submitter_keyhash")
+    status = metadata.get("collection_status")
+    if status not in ("complete", "submission-only"):
+        problems.append("sigsum witness collection_status must be complete or submission-only")
+    if _parse_rfc3339(metadata.get("submitted_at")) is None:
+        problems.append("sigsum witness submitted_at does not parse as strict RFC 3339")
+    if status == "submission-only":
+        if metadata.get("proof_file") is not None:
+            problems.append("submission-only witness must not carry a proof file")
+        if not problems:
+            return True, "submission-only: chain head reached the log but cosignatures were not collected"
+        return not problems, "; ".join(problems)
+    if metadata.get("proof_file") != SIGSUM_PROOF_ARTIFACT:
+        problems.append(f"sigsum witness proof_file must be {SIGSUM_PROOF_ARTIFACT}")
+    proof_path, proof_error = _regular_file(root, SIGSUM_PROOF_ARTIFACT)
+    if proof_path is None:
+        problems.append(proof_error or "sigsum proof file is unavailable")
+    policy, policy_error = _load_sigsum_policy(policy_path)
+    if policy is None:
+        if not problems:
+            return True, f"structural checks pass; cryptographic verification skipped ({policy_error})"
+    elif proof_path is not None and not problems and _valid_digest(chain_head):
+        try:
+            proof = sigsum_verify.parse_proof(proof_path.read_text())
+            sigsum_verify.verify_proof(
+                bytes.fromhex(chain_head),
+                proof,
+                submitter_public_key=submitter_key,
+                log_public_key=policy["log_public_key"],
+                witness_keys=policy["witness_keys"],
+                quorum=policy["quorum"],
+            )
+        except sigsum_verify.SigsumVerifyError as exc:
+            problems.append(f"sigsum proof cryptographic verification failed: {exc}")
+    return not problems, "; ".join(problems) if problems else "sigsum proof verifies offline; fork resistance established"
+
+
+
 def _reviewed_bench_case() -> tuple[dict[str, Any] | None, str | None]:
     cases, errors = run_contract_bench.load_cases()
     if errors:
@@ -1498,6 +1649,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="CA bundle for offline TSA token verification (default: host system bundle)",
     )
     parser.add_argument(
+        "--sigsum-policy",
+        type=Path,
+        help="sigsum trust policy JSON (log key, witness keys, quorum) enabling cryptographic witness verification",
+    )
+    parser.add_argument(
         "--online",
         action="store_true",
         help="additionally confirm witness publications against the external service (network)",
@@ -1527,6 +1683,7 @@ def main(argv: list[str] | None = None) -> int:
         ("time_consistency", _check_time_consistency),
         ("witness_record", _check_witness_record),
         ("witness_tsa", lambda root: _check_witness_tsa(root, args.tsa_ca_bundle)),
+        ("witness_sigsum", lambda root: _check_witness_sigsum(root, args.sigsum_policy)),
     )
     if args.online:
         checks = checks + (("witness_external", _check_witness_external),)
