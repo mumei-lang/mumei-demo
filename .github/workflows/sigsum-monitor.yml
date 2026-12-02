@@ -9,7 +9,18 @@ name: sigsum key-usage monitor
 # (key custody, DNS identity) land, the repository variables are unset
 # and the lane skips cleanly. Once S0 lands, setting
 # SIGSUM_MONITOR_LOG_URL / SIGSUM_MONITOR_PUBLIC_KEY as repository
-# variables is the only activation step.
+# variables is the only activation step. Setting
+# SIGSUM_MONITOR_LOG_KEY (the log's pinned public key) additionally
+# enables tree head signature verification (#464 completeness) —
+# recommended, since the log key is already pinned verifier-side.
+#
+# Registry custody (#463): the producer registers every accepted
+# submission into sigsum-expected-digests.txt (per-pack artifact always,
+# shared file when MUMEI_DEMO_SIGSUM_REGISTRY is set on the evidence-pack
+# runner). The committed copy of that file at the repository root is what
+# this lane consumes — after any live submission, merge the pack artifact
+# lines into the committed registry (manual operator step or CI
+# automation) or the monitor will report our own leaf as unexpected.
 #
 # Noise design mirrors the proliferate weekly lane: infrastructure
 # failures (log unreachable, parameters unset) degrade to warning + skip;
@@ -69,12 +80,17 @@ jobs:
           # bounded (~256 leaves per request) and the scan window only
           # grows at the log's natural rate.
           set +e
+          log_key_args=()
+          if [ -n "${{ vars.SIGSUM_MONITOR_LOG_KEY }}" ]; then
+            log_key_args+=(--log-public-key-hex "${{ vars.SIGSUM_MONITOR_LOG_KEY }}")
+          fi
           python3 scripts/sigsum_monitor.py \
             --log-url "${{ vars.SIGSUM_MONITOR_LOG_URL }}" \
             --public-key-hex "${{ vars.SIGSUM_MONITOR_PUBLIC_KEY }}" \
             --expected-digests "$registry" \
             --start-index 0 \
-            --output sigsum-monitor-report.json
+            --output sigsum-monitor-report.json \
+            "${log_key_args[@]}"
           rc=$?
           set -e
           if [ $rc -eq 2 ]; then

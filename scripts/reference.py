@@ -118,6 +118,12 @@ ENVIRONMENT_VARIABLES = (
         "never discovered online.",
     ),
     (
+        "MUMEI_DEMO_SIGSUM_REGISTRY",
+        "unset (per-pack artifact only)",
+        "Path of the shared sigsum expected-digest registry file the producer appends every accepted "
+        "submission to; the monitor lane consumes the committed copy of this registry.",
+    ),
+    (
         "NL_REQUIREMENTS_FILE",
         "`spec_text.md`",
         "Read from repos.env, then the process environment; selects the natural-language requirements input.",

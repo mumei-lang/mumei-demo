@@ -1258,7 +1258,13 @@ def _check_witness_sigsum(root: Path | None, policy_path: Path | None = None) ->
         problems.append(proof_error or "sigsum proof file is unavailable")
     policy, policy_error = _load_sigsum_policy(policy_path)
     if policy is None:
-        if not problems:
+        if policy_path is not None:
+            # A supplied but unusable policy is a verification failure, not a
+            # skip: the verifier asked for cryptographic verification under an
+            # explicit trust configuration, and a degraded policy must never
+            # silently weaken that ask (fail-closed).
+            problems.append(f"sigsum policy supplied but unusable: {policy_error}")
+        elif not problems:
             return True, f"structural checks pass; cryptographic verification skipped ({policy_error})"
     elif proof_path is not None and not problems and _valid_digest(chain_head):
         if policy.get("log_url") and isinstance(log_url, str) and log_url.rstrip("/") != policy["log_url"].rstrip("/"):

@@ -176,6 +176,38 @@ class TestSubmitAndCollect:
         with pytest.raises(sigsum_witness.SigsumWitnessError, match="pin"):
             sigsum_witness.submit_and_collect(b"\x00" * 32, "http://x", b"\x00", _key(), quorum_hint=1)
 
+    def test_on_submitted_fires_at_add_leaf_acceptance(self):
+        mock = MockLog(cosign_count=2)
+        try:
+            signer = _key()
+            digest = hashlib.sha256(b"chain head fixture").digest()
+            seen = []
+            sigsum_witness.submit_and_collect(
+                digest, mock.url, _raw(mock.log_key), signer, quorum_hint=2,
+                poll_interval_seconds=0, on_submitted=seen.append,
+            )
+            assert seen == [sha256(digest).hex()]
+        finally:
+            mock.stop()
+
+    def test_on_submitted_fires_even_when_cosignatures_time_out(self):
+        """A leaf accepted by the log WILL appear in it — registry custody must
+        anchor at acceptance, so a later cosignature timeout never leaves an
+        unregistered legitimate submission (which the monitor would misreport
+        as key misuse)."""
+        mock = MockLog(cosign_count=1)
+        try:
+            digest = hashlib.sha256(b"timeout fixture").digest()
+            seen = []
+            with pytest.raises(sigsum_witness.SigsumWitnessError, match="timed out"):
+                sigsum_witness.submit_and_collect(
+                    digest, mock.url, _raw(mock.log_key), _key(), quorum_hint=5,
+                    poll_budget_seconds=0, poll_interval_seconds=0, on_submitted=seen.append,
+                )
+            assert seen == [sha256(digest).hex()]
+        finally:
+            mock.stop()
+
 
 class TestAttemptWitness:
     def test_no_env_produces_nothing(self, tmp_path, monkeypatch):
@@ -427,5 +459,39 @@ class TestVerifierCryptoEndToEnd:
             ok, detail = _check_witness_sigsum(tmp_path, policy_path)
             assert not ok
             assert "quorum" in detail.lower() or "verification failed" in detail
+        finally:
+            mock.stop()
+
+    def test_malformed_policy_file_fails_closed(self, tmp_path):
+        """A supplied but unreadable policy must fail verification, never degrade to structural-only."""
+        policy_path, mock = self._build(tmp_path)
+        try:
+            policy_path.write_text("{ not json")
+            ok, detail = _check_witness_sigsum(tmp_path, policy_path)
+            assert not ok
+            assert "supplied but unusable" in detail
+        finally:
+            mock.stop()
+
+    def test_schema_invalid_policy_fails_closed(self, tmp_path):
+        """A well-formed JSON policy that violates schema v1 must also fail verification."""
+        policy_path, mock = self._build(tmp_path)
+        try:
+            policy = json.loads(policy_path.read_text())
+            del policy["quorum"]
+            policy_path.write_text(json.dumps(policy))
+            ok, detail = _check_witness_sigsum(tmp_path, policy_path)
+            assert not ok
+            assert "supplied but unusable" in detail
+        finally:
+            mock.stop()
+
+    def test_missing_policy_path_still_skips_crypto(self, tmp_path):
+        """No policy supplied: structural pass with explicit skip — the legitimate degrade path."""
+        policy_path, mock = self._build(tmp_path)
+        try:
+            ok, detail = _check_witness_sigsum(tmp_path, None)
+            assert ok
+            assert "skipped" in detail
         finally:
             mock.stop()

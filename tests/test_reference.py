@@ -277,6 +277,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--log-url",
             "--public-key-hex",
             "--expected-digests",
+            "--log-public-key-hex",
             "--start-index",
             "--batch-size",
             "--state-file",
