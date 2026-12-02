@@ -1,8 +1,8 @@
 # Mumei Demo
 
-> **Mumei proves that LLM-generated code has bugs — mathematically.**
+> **Verification is exact but narrow. LLM review is broad but unreliable. The bottleneck in combining them is translating LLM output into formal specifications — and that is the frontier this project works on.**
 
-Mumei checks code against formal contracts before generation mistakes reach production. This repository is the executable evidence pack: scenario demos, audit and contract benchmarks, and proof artifacts. The implementation lives in [`mumei`](https://github.com/mumei-lang/mumei), [`mumei-agent`](https://github.com/mumei-lang/mumei-agent), and [`mumei-lean`](https://github.com/mumei-lang/mumei-lean).
+This repository is the executable evidence pack for the Mumei verification ecosystem: reproducible scenarios and benchmarks that measure — and commit as evidence — what the tools **can and cannot** do. It is not a product demo; it is a measurement instrument, and it reports non-capability as honestly as capability. The implementation lives in [`mumei`](https://github.com/mumei-lang/mumei), [`mumei-agent`](https://github.com/mumei-lang/mumei-agent), and [`mumei-lean`](https://github.com/mumei-lang/mumei-lean).
 
 ## Quick start
 
@@ -12,39 +12,28 @@ make setup && make demo
 
 Use `CI_FIXTURE_MODE=1 make demo-ci` for the deterministic validation path. Setup, every demo target, dashboards, optional experiments, and troubleshooting are in [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md); command and environment details are in [`docs/REFERENCE.md`](docs/REFERENCE.md). The GitHub Actions audit-evidence adoption path is in [`docs/CI_REFERENCE.md`](docs/CI_REFERENCE.md).
 
-## What the demo shows
+## What the evidence says
 
-| Scenario | Bug an LLM can miss | Mumei evidence |
-|---|---|---|
-| Ownership Transfer | `hostile_takeover` skips `accept` and tries `Idle → Transferred`. | Effect checking rejects `InvalidPreState`. |
-| RTGS Settlement | A transfer breaks balance conservation or settles before validation. | Z3 checks contracts; Lean certifies deeper invariants when available. |
-| RegTech Compliance | A `match` omits `CustomerType::PEP`. | Exhaustiveness checking reports the missing case. |
-| No-.mm Multi-language Audit | Existing code has no `.mm` specification yet. | The audit gate reports violations, counterexamples, and `next_steps`. |
+Three benchmark lanes measure three different claims. There is no combined score, because the claims are different — confusing them is the main way to misread this repository.
 
-The full scenario list, including negative controls, charter gating, DeFi invariants, and test-observation checks, is in [`docs/SCENARIO_CATALOG.md`](docs/SCENARIO_CATALOG.md).
+**The core tradeoff, measured on the same 171 planted defects:**
 
-```mermaid
-flowchart LR
-    Code["LLM-generated or existing code"] --> Agent["mumei-agent<br/>audit / repair"]
-    MM[".mm source"] --> Core["mumei + Z3"]
-    Agent -->|candidate contracts and code| Core
-    Core -->|verified / refuted| Evidence["proof and audit evidence"]
-    Core -->|unknown, opt-in escalation| Lean["mumei-lean + Lean 4"]
-    Lean -->|kernel-audited certificates| Evidence
-    Evidence --> Eval["scenario and benchmark evaluation"]
-```
+| Approach | Detection rate | False alarms on correct code | What a verdict is |
+|---|---:|---:|---|
+| LLM reviewing alone | 61% | 76 | an opinion — broad but unreliable |
+| mumei verifying alone | 22% | **0** | a mathematical proof — narrow but exact |
 
-The diagram shows the upstream verification and opt-in escalation flow. Some scenarios additionally pass an already emitted proof certificate to the mumei-lean bridge as certificate-integration evidence, even when Z3 verification succeeded. The demo evaluates recorded evidence; it does not turn finite replay, LLM output, or a successful scenario into additional proof.
+**The central positive claim: verification itself works.** When a contract exists, the checker separates buggy from fixed code perfectly — 71/71 cases, with **zero false acceptance** (never certifying a bug as correct). A vacuity control (the same check with `ensures: false`, which must fail) passes 71/71, so the checker is not trivially passing everything.
 
-## Verification demo: dogfooding audit
+**The bottleneck is specification, not verification.** When the LLM writes the contract, false acceptance appears (4–5 cases): the contract itself is too weak to catch the defect — the verifier is sound, but garbage-in applies to specifications. When the LLM translates code into the verification language, a fidelity gate blocks 21–23 of 71 translations per run because they lose meaning. The bench exists to measure exactly this frontier.
 
-The `mumei_develop_audit` scenario passes all three layers with zero original findings. Evidence, metrics, before/after output, and recordings are in [`docs/DEMO_SHOWCASE.md#mumei-develop-audit-dogfooding-verification`](docs/DEMO_SHOWCASE.md#mumei-develop-audit-dogfooding-verification).
+**The two approaches are complements, not competitors.** mumei and the LLM catch mostly *different* defects — their union covers 126/171. mumei's role is not to replace review but to make the claims it does cover into proof instead of opinion.
 
-![Mumei Develop Audit live re-run — 0/0 findings, scenario PASS](docs/assets/mumei-develop-audit-result.png)
+The evidence numbers behind these claims, lane by lane, are below. All figures are committed evidence snapshots with their measurement date and tool commit; baselines are not replaced by exploratory reruns until their review state is complete, so committed numbers can lag current capability in either direction.
 
-## Benchmark evidence
+## Lane 1 — Specimen benchmark: can the tools find planted bugs?
 
-The benchmark lanes measure different claims, so there is no combined score. The figures below are committed evidence snapshots with their measurement date, tool commit, and model; exploratory reruns do not replace them until their review state is complete. Lane definitions and the latest remeasurement notes are in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
+An executable corpus of deliberately broken Python/TypeScript/Go/Rust/Solidity apps with ground-truth defects, scored with `mumei-agent audit`. It includes defect classes the tools don't detect yet, so the score is expected to rise over time.
 
 <!-- scoreboard:start -->
 ### Specimen benchmark
@@ -63,11 +52,9 @@ Exploratory reruns are not folded into this baseline until finding adjudication 
 Details and history: [specimens/README.md#scoreboard](specimens/README.md#scoreboard).
 <!-- scoreboard:end -->
 
-The newer 2026-11-25 no-LLM remeasurement found 11/171 defects with 28 fixed-code alarms. It remains provisional because 47 buggy/fixed findings were unreviewed (24 buggy, 23 fixed) and one prior review matches neither available audit mode; see [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
+## Lane 2 — Contract benchmark: given a contract, does verification separate buggy from fixed?
 
-### Contract benchmark
-
-This benchmark checks whether one written contract separates each buggy function from its fixed version. The right answer is “buggy refuted, fixed proven”; the reference row is a contract-expression check, not a detection result.
+Each of 71 specimen defects gets one contract; the buggy and the fixed function are both checked against it. The right answer is "buggy refuted, fixed proven". The reference row uses hand-written ports, so it measures contract expressiveness and checker correctness — it is not a detection result. The LLM rows are the comparison.
 
 <!-- contract-bench:start -->
 
@@ -85,6 +72,10 @@ Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 21 (21–23) 
 The reference row uses hand-written ports, so it is a contract-expression check rather than a detection result. Full outcome taxonomy, per-language results and caveats: [proofs/RESULTS.md](proofs/RESULTS.md).
 
 <!-- contract-bench:end -->
+
+## Lane 3 — Three-arm comparison: mumei only vs mumei + LLM vs LLM only
+
+The same 171 defects, the same scoring, three ways of looking for them. Read the precision range carefully: findings still under review widen it. Note also what the mumei + LLM false alarms actually are — 183 of 211 are diagnostics about the extracted specification's quality, not verifier violations.
 
 <!-- comparison:start -->
 ### mumei only vs mumei + LLM vs LLM only
@@ -104,6 +95,32 @@ Precision is a range while findings are unreviewed (median unreviewed per run: m
 Of the 212 mumei + LLM findings on fixed code (211 false alarms, 1 reviewed as real), 183 are spec diagnostics (cross-check gaps and spec health issues) rather than verifier violations.
 Details, complementarity, findings by kind and per-language numbers: [specimens/COMPARISON.md](specimens/COMPARISON.md).
 <!-- comparison:end -->
+
+## Scenario demos: small illustrations of specific bug classes
+
+Beyond the benchmarks, runnable scenarios each demonstrate one class of bug an LLM can miss, and the evidence Mumei produces for it:
+
+| Scenario | Bug an LLM can miss | Mumei evidence |
+|---|---|---|
+| Ownership Transfer | `hostile_takeover` skips `accept` and tries `Idle → Transferred`. | Effect checking rejects `InvalidPreState`. |
+| RTGS Settlement | A transfer breaks balance conservation or settles before validation. | Z3 checks contracts; Lean certifies deeper invariants when available. |
+| RegTech Compliance | A `match` omits `CustomerType::PEP`. | Exhaustiveness checking reports the missing case. |
+| No-.mm Multi-language Audit | Existing code has no `.mm` specification yet. | The audit gate reports violations, counterexamples, and `next_steps`. |
+
+The full scenario list, including negative controls, charter gating, DeFi invariants, and test-observation checks, is in [`docs/SCENARIO_CATALOG.md`](docs/SCENARIO_CATALOG.md). The `mumei_develop_audit` dogfooding scenario passes all three layers with zero original findings; evidence, metrics, before/after output, and recordings are in [`docs/DEMO_SHOWCASE.md`](docs/DEMO_SHOWCASE.md).
+
+```mermaid
+flowchart LR
+    Code["LLM-generated or existing code"] --> Agent["mumei-agent<br/>audit / repair"]
+    MM[".mm source"] --> Core["mumei + Z3"]
+    Agent -->|candidate contracts and code| Core
+    Core -->|verified / refuted| Evidence["proof and audit evidence"]
+    Core -->|unknown, opt-in escalation| Lean["mumei-lean + Lean 4"]
+    Lean -->|kernel-audited certificates| Evidence
+    Evidence --> Eval["scenario and benchmark evaluation"]
+```
+
+The diagram shows the upstream verification and opt-in escalation flow. Some scenarios additionally pass an already emitted proof certificate to the mumei-lean bridge as certificate-integration evidence, even when Z3 verification succeeded. The demo evaluates recorded evidence; it does not turn finite replay, LLM output, or a successful scenario into additional proof.
 
 ## Architecture
 
