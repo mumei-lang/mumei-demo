@@ -201,6 +201,18 @@ transparency log. Its strength and its limits are exactly these:
   submission into the committed `sigsum-expected-digests.txt`
   (registry custody, #463), so the monitor never false-alarms on our
   own legitimate submissions.
+- **Limit — acquisition requires a DNS-registered rate-limit identity
+  (measured, 2026-12-02)**: public sigsum logs rate-limit `add-leaf` by
+  *domain*, where the domain is proven by a `sigsum-token:` header — an
+  Ed25519 signature over the log public key whose verification key is
+  looked up in DNS (`_sigsum_v1.<domain>` TXT). Submissions without a
+  DNS-registered key are rejected (`429 rate-limit for unknown domain
+  exceeded`, measured against live seasalp). The current producer does
+  not implement the token header, so live acquisition is dormant until
+  the operator registers a domain key and the token support lands
+  (mumei-demo#468); the token is a static, non-secret string, so no
+  additional secret custody is needed beyond the DNS key itself. All
+  offline verification paths are unaffected.
 - **Limit — availability at acquisition time**: submission and
   cosignature collection are online operations with a bounded budget
   (5 minutes). Log downtime, network failure or budget expiry degrades
