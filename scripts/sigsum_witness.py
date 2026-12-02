@@ -125,6 +125,7 @@ def submit_and_collect(
     poll_interval_seconds: int = DEFAULT_POLL_INTERVAL_SECONDS,
     clock=time.time,
     sleeper=time.sleep,
+    on_submitted=None,
 ) -> tuple[str, str]:
     """Submit a chain head and collect a cosigned proof of public logging.
 
@@ -132,6 +133,11 @@ def submit_and_collect(
     SigsumWitnessError on failure — the caller decides how to degrade.
     ``quorum_hint`` is the producer-side cosignature count to wait for; the
     verifier independently applies its own policy.
+
+    ``on_submitted`` is an optional hook invoked with the leaf checksum hex
+    the moment add-leaf is accepted: the leaf *will* appear in the log even
+    if cosignature collection later times out, so expected-digest registry
+    custody must anchor at acceptance, not at proof completion.
     """
     if len(chain_head_digest) != 32:
         raise SigsumWitnessError("chain head digest must be 32 bytes")
@@ -144,6 +150,8 @@ def submit_and_collect(
     status, response = _post(log_url.rstrip("/") + "/add-leaf", body)
     if status not in (200, 202):
         raise SigsumWitnessError(f"add-leaf rejected with status {status}: {response[:120]}")
+    if on_submitted is not None:
+        on_submitted(sha256(chain_head_digest).hex())
 
     leaf_hash = leaf_hash_for(chain_head_digest, signature, public_key)
     deadline = clock() + poll_budget_seconds
@@ -205,6 +213,33 @@ def write_metadata(
 SIGSUM_KEY_ENV = "MUMEI_DEMO_SIGSUM_KEY"
 SIGSUM_LOG_URL_ENV = "MUMEI_DEMO_SIGSUM_LOG_URL"
 SIGSUM_LOG_KEY_ENV = "MUMEI_DEMO_SIGSUM_LOG_KEY"
+SIGSUM_REGISTRY_ENV = "MUMEI_DEMO_SIGSUM_REGISTRY"
+SIGSUM_REGISTRY_ARTIFACT = "sigsum-expected-digest.txt"
+
+
+def register_expected_digest(registry_path: Path, checksum_hex: str) -> None:
+    """Append a submitted leaf checksum to the expected-digest registry.
+
+    Idempotent: a checksum already present is not duplicated (retried or
+    re-run submissions of the same chain head must not grow the file).
+    The registry is line-based text (hex per line, ``#`` comments) exactly
+    as the monitor's ``--expected-digests`` input consumes it.
+    """
+    existing = set()
+    if registry_path.is_file():
+        for line in registry_path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if stripped and not stripped.startswith("#"):
+                existing.add(stripped.lower())
+    if checksum_hex.lower() in existing:
+        return
+    is_new_file = not registry_path.is_file()
+    with registry_path.open("a", encoding="utf-8") as handle:
+        if is_new_file:
+            handle.write("# sigsum expected-digest registry: checksums of leaves this operator\n")
+            handle.write("# legitimately submitted. The key-usage monitor alerts on any leaf\n")
+            handle.write("# carrying our key hash that is not listed here.\n")
+        handle.write(checksum_hex.lower() + "\n")
 
 
 def attempt_witness(chain_head: str, output_path: Path) -> None:
@@ -213,6 +248,16 @@ def attempt_witness(chain_head: str, output_path: Path) -> None:
     Configuration is environment-gated: without an explicitly configured
     signing key (S0 operator decision) the witness is simply not produced.
     Any acquisition failure degrades the grade — never raises.
+
+    Registry custody (#463): the moment add-leaf is accepted the leaf will
+    appear in the log, so the submission is registered immediately — into
+    the per-pack artifact ``sigsum-expected-digest.txt`` always, and into
+    the shared registry file ``MUMEI_DEMO_SIGSUM_REGISTRY`` points at when
+    set. The shared registry is what the monitor lane consumes; merging
+    per-pack artifacts into it is an operator/CI step documented in the
+    monitor workflow. A cosignature-collection timeout still leaves a
+    registered leaf, so the monitor never false-alarms on our own
+    legitimate submissions.
     """
     import os
 
@@ -229,7 +274,16 @@ def attempt_witness(chain_head: str, output_path: Path) -> None:
             return
         private_key = Ed25519PrivateKey.from_private_bytes(seed)
         digest = bytes.fromhex(chain_head)
-        status, proof_text = submit_and_collect(digest, log_url, log_public_key, private_key, quorum_hint=2)
+        shared_registry = os.environ.get("MUMEI_DEMO_SIGSUM_REGISTRY")
+
+        def _register(checksum_hex: str) -> None:
+            register_expected_digest(output_path / SIGSUM_REGISTRY_ARTIFACT, checksum_hex)
+            if shared_registry:
+                register_expected_digest(Path(shared_registry), checksum_hex)
+
+        status, proof_text = submit_and_collect(
+            digest, log_url, log_public_key, private_key, quorum_hint=2, on_submitted=_register
+        )
         (output_path / SIGSUM_PROOF_FILE).write_text(proof_text)
         public_key = private_key.public_key().public_bytes_raw()
         write_metadata(

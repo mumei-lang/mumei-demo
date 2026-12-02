@@ -34,6 +34,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from scripts import sigsum_verify
 from scripts.sigsum_verify import key_hash
 
 MONITOR_SCHEMA = "mumei-demo.sigsum-monitor/v1"
@@ -61,6 +62,27 @@ def fetch_tree_size(log_url: str) -> int:
     raise SigsumMonitorError("get-tree-head response missing size line")
 
 
+def fetch_tree_head(log_url: str) -> dict:
+    """Fetch and parse the full tree head: size, root_hash and log signature.
+
+    Returns hex strings for root_hash/signature to stay JSON-friendly; the
+    caller verifies the log signature when a pinned log public key is
+    supplied (#464 completeness).
+    """
+    body = _get(f"{log_url.rstrip('/')}/get-tree-head")
+    head: dict[str, str | int] = {}
+    for line in body.splitlines():
+        if line.startswith("size="):
+            head["size"] = int(line.split("=", 1)[1])
+        elif line.startswith("root_hash="):
+            head["root_hash"] = line.split("=", 1)[1]
+        elif line.startswith("signature="):
+            head["signature"] = line.split("=", 1)[1]
+    if "size" not in head or "root_hash" not in head or "signature" not in head:
+        raise SigsumMonitorError("get-tree-head response missing size/root_hash/signature lines")
+    return head
+
+
 def parse_leaf_line(line: str) -> tuple[str, str, str]:
     """Parse one ``leaf=<checksum> <signature> <key_hash>`` line."""
     text = line.strip()
@@ -78,6 +100,21 @@ def fetch_leaves(log_url: str, start: int, end: int) -> list[tuple[str, str, str
     return [parse_leaf_line(line) for line in body.splitlines() if line.strip()]
 
 
+def fetch_inclusion_proof(log_url: str, tree_size: int, leaf_hash_hex: str) -> tuple[int, list[bytes]]:
+    """Fetch ``get-inclusion-proof/<tree_size>/<leaf_hash>``; returns (leaf_index, node hashes)."""
+    body = _get(f"{log_url.rstrip('/')}/get-inclusion-proof/{tree_size}/{leaf_hash_hex}")
+    leaf_index: int | None = None
+    node_hashes: list[bytes] = []
+    for line in body.splitlines():
+        if line.startswith("leaf_index="):
+            leaf_index = int(line.split("=", 1)[1])
+        elif line.startswith("node_hash="):
+            node_hashes.append(bytes.fromhex(line.split("=", 1)[1]))
+    if leaf_index is None:
+        raise SigsumMonitorError("inclusion proof response missing leaf_index line")
+    return leaf_index, node_hashes
+
+
 def scan_for_key_usage(
     log_url: str,
     public_key: bytes,
@@ -85,13 +122,38 @@ def scan_for_key_usage(
     *,
     start_index: int = 0,
     batch_size: int = DEFAULT_BATCH_SIZE,
+    log_public_key: bytes | None = None,
 ) -> dict:
     """Scan the log for leaves carrying ``public_key``'s key hash.
 
     Returns the report dict; ``unexpected`` entries are misuse evidence.
+
+    Completeness (#464): beyond key-usage matching the scan verifies, when
+    possible, everything the monitor's verdicts rest on —
+
+    - tree head signature: when ``log_public_key`` is pinned, the log's
+      signature over the checkpoint body must verify (a forged or corrupted
+      tree head would otherwise silently invalidate the whole scan)
+    - batch count consistency: the log must return exactly the requested
+      half-open range count per batch
+    - leaf signatures on *our* leaves: the leaf line carries only the key
+      hash, so only leaves matching our key can be signature-checked — but
+      those are exactly the security-relevant ones: the log claims it
+      verified them at add-leaf time, so a mismatch is log/wire misbehavior
+    - inclusion proofs: every leaf of ours is re-proven against the scanned
+      tree head's root hash, so a leaf phantom-injected into the get-leaves
+      stream (but absent from the committed tree) cannot suppress or
+      fabricate a misuse verdict
+
+    Integrity failures land in ``integrity_problems`` and alert like misuse:
+    they mean the evidence substrate itself is untrustworthy, which an
+    operator must investigate — never a silent skip.
     """
     our_keyhash = key_hash(public_key).hex()
-    tree_size = fetch_tree_size(log_url)
+    head = fetch_tree_head(log_url)
+    tree_size = int(head["size"])
+    root_hash = bytes.fromhex(str(head["root_hash"]))
+    tree_signature = bytes.fromhex(str(head["signature"]))
     report = {
         "schema": MONITOR_SCHEMA,
         "log_url": log_url,
@@ -101,28 +163,89 @@ def scan_for_key_usage(
         "our_leaves": [],
         "matched_expected": [],
         "unexpected": [],
+        "integrity_problems": [],
+        "tree_head_verified": "skipped-no-log-key",
+        "inclusion_verified": 0,
         "status": "ok",
     }
+
+    if log_public_key is not None:
+        origin = sigsum_verify.checkpoint_origin(log_public_key)
+        try:
+            sigsum_verify._verify_ed25519(
+                log_public_key,
+                sigsum_verify.checkpoint_body(origin, tree_size, root_hash),
+                tree_signature,
+                "tree head",
+            )
+            report["tree_head_verified"] = "verified"
+        except sigsum_verify.SigsumVerifyError:
+            report["integrity_problems"].append("tree head signature does not verify against the pinned log key")
+            report["tree_head_verified"] = "failed"
     if tree_size <= start_index:
+        if report["integrity_problems"]:
+            report["status"] = "alert"
         return report
 
+    our_leaf_entries: list[dict] = []
     index = start_index
     while index < tree_size:
         end = min(index + batch_size, tree_size)
         leaves = fetch_leaves(log_url, index, end)
-        for offset, (checksum, _signature, leaf_keyhash) in enumerate(leaves):
+        if len(leaves) != end - index:
+            report["integrity_problems"].append(
+                f"batch [{index},{end}) returned {len(leaves)} leaves, expected {end - index}"
+            )
+        for offset, (checksum, signature_hex, leaf_keyhash) in enumerate(leaves):
             report["leaves_scanned"] += 1
             if leaf_keyhash != our_keyhash:
                 continue
-            entry = {"checksum": checksum, "leaf_index": index + offset}
+            entry = {
+                "checksum": checksum,
+                "leaf_index": index + offset,
+                "signature": signature_hex,
+                "keyhash": leaf_keyhash,
+            }
             report["our_leaves"].append(checksum)
+            our_leaf_entries.append(entry)
+            try:
+                sigsum_verify._verify_ed25519(
+                    public_key,
+                    sigsum_verify.leaf_signed_data(bytes.fromhex(checksum)),
+                    bytes.fromhex(signature_hex),
+                    "leaf",
+                )
+            except sigsum_verify.SigsumVerifyError:
+                report["integrity_problems"].append(
+                    f"leaf at index {index + offset} carries our key hash but its signature does not verify"
+                )
+            except ValueError:
+                report["integrity_problems"].append(f"leaf at index {index + offset} has malformed hex fields")
             if checksum in expected_digests:
                 report["matched_expected"].append(checksum)
             else:
-                report["unexpected"].append(entry)
+                report["unexpected"].append({"checksum": checksum, "leaf_index": index + offset})
         index = end
 
-    if report["unexpected"]:
+    for entry in our_leaf_entries:
+        try:
+            leaf = sigsum_verify.Leaf(
+                checksum=bytes.fromhex(entry["checksum"]),
+                signature=bytes.fromhex(entry["signature"]),
+                keyhash=bytes.fromhex(entry["keyhash"]),
+            )
+            leaf_index, node_hashes = fetch_inclusion_proof(log_url, tree_size, leaf.to_hash().hex())
+            sigsum_verify.verify_inclusion(leaf.to_hash(), leaf_index, tree_size, root_hash, node_hashes)
+            if leaf_index != entry["leaf_index"]:
+                report["integrity_problems"].append(
+                    f"inclusion proof index {leaf_index} disagrees with scan position {entry['leaf_index']}"
+                )
+            else:
+                report["inclusion_verified"] += 1
+        except sigsum_verify.SigsumVerifyError as exc:
+            report["integrity_problems"].append(f"inclusion proof for leaf {entry['checksum'][:16]}… failed: {exc}")
+
+    if report["unexpected"] or report["integrity_problems"]:
         report["status"] = "alert"
     return report
 
@@ -147,6 +270,10 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="registry file of legitimately submitted digests (hex per line)",
     )
+    parser.add_argument(
+        "--log-public-key-hex",
+        help="pinned raw Ed25519 public key of the log, hex — enables tree head signature verification",
+    )
     parser.add_argument("--start-index", type=int, default=0)
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument("--state-file", type=Path, help="persist the scanned tree size here")
@@ -162,12 +289,18 @@ def main(argv: list[str] | None = None) -> int:
         if len(public_key) != 32:
             raise SigsumMonitorError("public key must be 32 bytes")
         expected = load_expected_digests(args.expected_digests)
+        log_public_key = None
+        if args.log_public_key_hex:
+            log_public_key = bytes.fromhex(args.log_public_key_hex)
+            if len(log_public_key) != 32:
+                raise SigsumMonitorError("log public key must be 32 bytes")
         report = scan_for_key_usage(
             args.log_url,
             public_key,
             expected,
             start_index=args.start_index,
             batch_size=args.batch_size,
+            log_public_key=log_public_key,
         )
     except SigsumMonitorError as exc:
         print(f"sigsum monitor operational error: {exc}", file=sys.stderr)
@@ -182,8 +315,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if report["status"] == "alert":
         print(
-            f"SIGSUM KEY MISUSE ALERT: {len(report['unexpected'])} unexpected leaf/leaves "
-            f"signed by our key on {args.log_url}",
+            f"SIGSUM MONITOR ALERT: {len(report['unexpected'])} unexpected leaf/leaves "
+            f"signed by our key, {len(report['integrity_problems'])} integrity problem(s) on {args.log_url}",
             file=sys.stderr,
         )
         return 1
