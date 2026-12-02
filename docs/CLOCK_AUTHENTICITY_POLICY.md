@@ -185,21 +185,22 @@ transparency log. Its strength and its limits are exactly these:
   or colluding. Witnesses verify freshness and append-only-ness before
   cosigning; their failure modes are documented in the sigsum design,
   not reinvented here.
-- **Monitoring completes the lane (S3, implemented but S0-gated)**:
-  transparency detects rather than prevents, and detection requires
-  watching the log for unexpected submissions under the submitter key.
+- **Monitoring completes the lane (S3, live)**: transparency detects
+  rather than prevents, and detection requires watching the log for
+  unexpected submissions under the submitter key.
   `scripts/sigsum_monitor.py` implements exactly that scan — any leaf
   carrying our key hash whose digest is absent from the expected
   registry is cryptographic evidence of key misuse — and
-  `.github/workflows/sigsum-monitor.yml` runs it weekly with the
-  noise design shared with other cron lanes (infrastructure failure
-  warns and skips; genuine alerts fail the job and open a tracking
-  issue). The lane is parameterised by repository variables
-  (`SIGSUM_MONITOR_LOG_URL` / `SIGSUM_MONITOR_PUBLIC_KEY`) and skips
-  cleanly until the S0 operator decisions (key custody, DNS identity)
-  land; filling the variables is the only activation step. Until
-  activation the guarantee remains "forks cannot satisfy the verifier",
-  plus "forks are detectable in principle".
+  `.github/workflows/sigsum-monitor.yml` runs it weekly against the
+  live log with the noise design shared with other cron lanes
+  (infrastructure failure warns and skips; genuine alerts fail the job
+  and open a tracking issue). The log URL, submitter public key and
+  log public key are public constants built into the lane; the
+  `SIGSUM_MONITOR_*` repository variables remain as overrides (e.g.
+  for a log migration). The producer registers every accepted
+  submission into the committed `sigsum-expected-digests.txt`
+  (registry custody, #463), so the monitor never false-alarms on our
+  own legitimate submissions.
 - **Limit — availability at acquisition time**: submission and
   cosignature collection are online operations with a bounded budget
   (5 minutes). Log downtime, network failure or budget expiry degrades

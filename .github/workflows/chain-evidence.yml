@@ -21,7 +21,7 @@ on:
       - .github/workflows/chain-evidence.yml
 
 permissions:
-  contents: read
+  contents: write  # write needed for the sigsum registry auto-commit step
 
 jobs:
   chain-evidence:
@@ -94,12 +94,39 @@ jobs:
           MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
           MUMEI_AGENT_REPO: ${{ github.workspace }}/mumei-agent
           MUMEI_AGENT_PYTHON: ${{ github.workspace }}/.venv/bin/python
+          # sigsum live witnessing: the signing key is injected only on
+          # trusted runs (schedule/dispatch on main). pull_request runs —
+          # including same-repo branches, which do receive secrets — must
+          # never hand the key to PR-controlled code, so the key is empty
+          # there and the witness degrades to its documented no-op.
+          MUMEI_DEMO_SIGSUM_KEY: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') && secrets.MUMEI_DEMO_SIGSUM_KEY || '' }}
+          MUMEI_DEMO_SIGSUM_LOG_URL: ${{ vars.SIGSUM_MONITOR_LOG_URL || 'https://seasalp.glasklar.is' }}
+          MUMEI_DEMO_SIGSUM_LOG_KEY: ${{ vars.SIGSUM_MONITOR_LOG_KEY || '0ec7e16843119b120377a73913ac6acbc2d03d82432e2c36b841b09a95841f25' }}
+          MUMEI_DEMO_SIGSUM_REGISTRY: sigsum-expected-digests.txt
         run: |
           python3 scripts/run_chain_evidence.py \
             --mumei-bin "$MUMEI_BIN" \
             --mumei-agent-repo "$MUMEI_AGENT_REPO" \
             --mumei-agent-python "$MUMEI_AGENT_PYTHON" \
             --output reports/chain-evidence
+      - name: Commit sigsum expected-digest registry
+        # Registry custody (#463): the monitor lane reads the committed
+        # sigsum-expected-digests.txt. After a live submission the producer
+        # has appended the new leaf checksum to the working copy; persist
+        # it back to main or the monitor would report our own leaf as
+        # unexpected. Trusted runs only — same gate as the key injection.
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: mumei-demo
+        run: |
+          if git diff --quiet -- sigsum-expected-digests.txt && git ls-files --error-unmatch sigsum-expected-digests.txt >/dev/null 2>&1; then
+            echo "registry unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sigsum-expected-digests.txt
+          git commit -m "sigsum: register live-submitted expected digest [skip ci]"
+          git push origin HEAD:main
       - name: Independently verify chain evidence
         working-directory: mumei-demo
         env:
