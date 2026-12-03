@@ -263,5 +263,43 @@
       }
     }
   ],
-  "evidence_boundary": "This artifact records the epoch-ordinal specification correction as review/refinement evidence. Artifact creation is not approval; entries remain unreviewed unless a human decision is explicitly recorded with an actor. The correction is supported by finite host observations and reviewed ordinal arithmetic, but this artifact does not establish host semantic equivalence, business-domain adequacy, or correctness of unrelated clauses."
+  "evidence_boundary": "This artifact records the epoch-ordinal specification correction as review/refinement evidence. Artifact creation is not approval; entries remain unreviewed unless a human decision is explicitly recorded with an actor. The correction is supported by finite host observations and reviewed ordinal arithmetic, but this artifact does not establish host semantic equivalence, business-domain adequacy, or correctness of unrelated clauses.",
+  "validation_transitions": {
+    "status": "established",
+    "before_extraction_provenance": "none",
+    "after_extraction_provenance": "none",
+    "atom_transitions": [
+      {
+        "atom": "days_before_month",
+        "before_status": "valid",
+        "after_status": "valid",
+        "classifications": [
+          "unchanged"
+        ]
+      },
+      {
+        "atom": "is_leap_year",
+        "before_status": "valid",
+        "after_status": "valid",
+        "classifications": [
+          "unchanged"
+        ]
+      },
+      {
+        "atom": "ymd2ord_epoch_day",
+        "before_status": "valid",
+        "after_status": "valid",
+        "classifications": [
+          "unchanged"
+        ]
+      }
+    ],
+    "summary": {
+      "classification_counts": {
+        "unchanged": 3
+      },
+      "total_atoms": 3
+    },
+    "trust_boundary": "internal specification-quality transition evidence only; improved validation status is not approval, business adequacy, host semantic equivalence, or evidence that the specification says the right thing"
+  }
 }

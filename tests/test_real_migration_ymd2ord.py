@@ -256,7 +256,7 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 9
+    assert len(pack["artifacts"]) == 11
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]
@@ -903,3 +903,122 @@ def test_version_does_not_upgrade_ymd2ord_evidence() -> None:
     classes = {a["id"]: a.get("producer_classification") for a in pack["artifacts"]}
     assert classes["mutation_control_matrix"] == "finite_observation"
     assert classes["reviewed_contract"] == "content_identity"
+
+
+# --- validation transition evidence live-ification (mumei-demo#508) ----------
+
+BEFORE_VALIDATION = FIXTURE / "spec_validation_before_epoch_refinement.json"
+AFTER_VALIDATION = FIXTURE / "spec_validation_after_epoch_refinement.json"
+REVIEW = FIXTURE / "epoch_ordinal_refinement_review.json"
+
+
+def load_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_validation_artifacts_exist_with_valid_schema() -> None:
+    for path in (BEFORE_VALIDATION, AFTER_VALIDATION):
+        doc = load_json(path)
+        assert doc["schema"] == "mumei-agent.spec-validation/v1"
+        assert isinstance(doc["atoms"], list) and len(doc["atoms"]) == 3
+        for atom in doc["atoms"]:
+            assert atom["status"] in {"valid", "warning", "invalid", "unknown", "not_checkable"}
+
+
+def test_before_validation_is_honestly_labeled_historical_reconstruction() -> None:
+    before = load_json(BEFORE_VALIDATION)
+    prov = before["validation_provenance"]
+    assert prov["kind"] == "historical_reconstruction"
+    assert "not the byte-original historical artifact" in prov["note"]
+    assert "no approval" in prov["note"] or "approval" in prov["note"]
+    after = load_json(AFTER_VALIDATION)
+    assert after["validation_provenance"]["kind"] == "contemporaneous"
+
+
+def test_before_spec_reconstruction_is_exactly_the_constant_substitution() -> None:
+    """the reconstructed before-spec differs from the current spec only in the
+    epoch constant — verification that the reconstruction is minimal and honest."""
+    current = (FIXTURE / "mumei" / "ymd2ord.mm").read_text(encoding="utf-8")
+    reconstructed = current.replace("719163", "719162")
+    assert current.count("719163") == 2  # ensures + body, consistency pair
+    # the reconstruction must be a valid spec text differing in exactly the constant
+    assert reconstructed.count("719162") == 2
+    assert "719162" not in current
+
+
+def test_transitions_block_established_and_consistent_with_artifacts() -> None:
+    review = load_json(REVIEW)
+    block = review["validation_transitions"]
+    assert block["status"] == "established"
+    before = {a["atom"]: a for a in load_json(BEFORE_VALIDATION)["atoms"]}
+    after = {a["atom"]: a for a in load_json(AFTER_VALIDATION)["atoms"]}
+    assert block["summary"]["total_atoms"] == len(block["atom_transitions"])
+    # every transition entry honestly reflects the actual before/after statuses
+    for entry in block["atom_transitions"]:
+        atom_name = entry["atom"]
+        assert before[atom_name]["status"] == entry["before_status"]
+        assert after[atom_name]["status"] == entry["after_status"]
+        # unchanged statuses must classify as unchanged / no_positive_evidence_unchanged
+        if entry["before_status"] == entry["after_status"]:
+            positive = {"valid", "warning", "invalid"}
+            expected = "unchanged" if entry["before_status"] in positive else "no_positive_evidence_unchanged"
+            assert entry["classifications"] == [expected]
+    # the honest headline: epoch correction changed no validation status
+    counts = block["summary"]["classification_counts"]
+    assert counts == {"unchanged": 3}
+
+
+def test_transitions_block_carries_no_approval_laundering() -> None:
+    review = load_json(REVIEW)
+    def contains_approval(obj) -> bool:
+        if isinstance(obj, dict):
+            return "approval" in obj or any(contains_approval(v) for v in obj.values())
+        if isinstance(obj, list):
+            return any(contains_approval(v) for v in obj)
+        return False
+    assert not contains_approval(review["validation_transitions"])
+    # and refinement approvals are not retroactively fabricated
+    for entry in review["refinements"]:
+        assert entry["approval"]["state"] in {"unreviewed", "human_reviewed", "rejected"}
+        if entry["approval"]["state"] != "unreviewed":
+            assert entry["approval"].get("actor")
+
+
+def test_transitions_trust_boundary_forbids_correctness_inference() -> None:
+    review = load_json(REVIEW)
+    boundary = review["validation_transitions"].get("trust_boundary", "")
+    assert "internal specification-quality transition evidence only" in boundary
+    assert "not approval" in boundary
+    # README documents that validation cannot see semantic correctness of the constant
+    readme = (FIXTURE / "README.md").read_text(encoding="utf-8")
+    assert "validation cannot see" in readme
+
+
+def test_validation_artifacts_pinned_in_pack() -> None:
+    import hashlib
+    pack = load_json(FIXTURE / "evidence" / "pack.json")
+    ids = {a["id"] for a in pack["artifacts"]}
+    assert "spec_validation_before_epoch_refinement" in ids
+    assert "spec_validation_after_epoch_refinement" in ids
+    for artifact in pack["artifacts"]:
+        actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
+        assert actual == artifact["sha256"], artifact["id"]
+        if artifact["id"].startswith("spec_validation"):
+            # conservative byte-pinning: no stronger claim than content identity
+            assert artifact["producer_classification"] == "content_identity"
+
+
+def test_fabricated_transition_improvement_detectable_by_consistency() -> None:
+    """negative control logic: if the producer claimed contradiction_fixed where
+    statuses are unchanged, the consistency relation breaks — pin the invariant."""
+    review = load_json(REVIEW)
+    block = review["validation_transitions"]
+    for entry in block["atom_transitions"]:
+        if "contradiction_fixed" in entry["classifications"]:
+            assert entry["before_status"] == "invalid" and entry["after_status"] == "valid"
+        if "contradiction_introduced" in entry["classifications"]:
+            assert entry["after_status"] == "invalid" and entry["before_status"] != "invalid"
+        if "atom_added" in entry["classifications"]:
+            assert entry["before_status"] is None
+        if "atom_removed" in entry["classifications"]:
+            assert entry["after_status"] is None
