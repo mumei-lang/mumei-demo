@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-CREATED_AT = "2026-12-04"
+CREATED_AT = "2026-12-03"
 
 LANES = (
     {
@@ -87,15 +87,30 @@ def generate_lane(agent_repo: Path, lane: dict, write: bool) -> list[str]:
     finally:
         sys.path.remove(str(agent_repo))
 
-    # read via the absolute path (cwd-independent) but record the ref as
-    # repo-relative so input binding is stable across checkouts — never absolute
+    # read via the absolute path (cwd-independent) but record refs as
+    # repo-relative so input binding is stable across checkouts — never absolute.
+    # build_candidates_artifact embeds the same ref object into every candidate's
+    # evidence_refs, so normalization must be recursive over the whole artifact,
+    # not just inputs.validation
     rel_validation = validation_path.relative_to(ROOT)
     artifact = build_candidates_artifact(
         validation_path=validation_path,
         created_at=CREATED_AT,
     )
-    if "validation" in artifact.get("inputs", {}):
-        artifact["inputs"]["validation"]["path"] = str(rel_validation)
+    abs_str = str(validation_path)
+
+    def _relativize(node: object) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "path" and isinstance(value, str) and value == abs_str:
+                    node[key] = str(rel_validation)
+                else:
+                    _relativize(value)
+        elif isinstance(node, list):
+            for item in node:
+                _relativize(item)
+
+    _relativize(artifact)
 
     problems = validate_candidates_artifact(artifact)
     if problems:

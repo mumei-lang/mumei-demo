@@ -224,8 +224,8 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
         n = len(rc.get("candidates") or [])
         cells["refinement_candidates"] = cell(
             "producer_declared",
-            f"deterministic refinement-candidate artifact present ({n} candidates) — unreviewed review prompts only, never approval/adoption/correctness evidence; empty is explicit absence, not resolved warnings",
-            contemporaneity="contemporaneous",
+            f"deterministic refinement-candidate artifact present ({n} candidates) — unreviewed review prompts only, never approval/adoption/correctness evidence; empty is explicit absence, not resolved warnings; derived from post-hoc reqlinked validation, so never contemporaneous",
+            contemporaneity="post_hoc_regeneration",
             independence="producer_declared",
         )
     else:
