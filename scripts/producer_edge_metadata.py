@@ -35,7 +35,40 @@ STRENGTH_ORDER = [
     "semantic_equality",
 ]
 
+def producer_metadata_taxonomy_version() -> str:
+    """Content-derived taxonomy version pin, per the design contract (section 4.3).
+
+    The pin is a sha256 digest over the sorted pipe-joined pinned vocabulary,
+    so any taxonomy change is visible in the pin itself. It is a compatibility
+    and drift pin only — never evidence, approval, business adequacy, or host
+    semantic equivalence."""
+    import hashlib
+
+    digest = hashlib.sha256("|".join(sorted(EDGE_CLASSES)).encode("utf-8")).hexdigest()[:16]
+    return f"consumer-taxonomy-sha256:{digest}"
+
+
 TERMINAL_ABSENCE_CLASSES = ("unsupported", "not_established")
+
+
+def validate_emitted_taxonomy_version(pack_path: Path) -> list[str]:
+    """Validate a pack's emitted ``producer_metadata_taxonomy_version`` against the
+    shared pinned vocabulary derivation. Absence is tolerated with no error (the
+    field is additive-optional); a mismatch is a drift failure because the
+    emission must be regenerated, never edited by hand."""
+    try:
+        pack = json.loads(Path(pack_path).read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, FileNotFoundError, OSError):
+        return []  # unreadable packs are already fail-closed in the cross-check
+    declared = pack.get("producer_metadata_taxonomy_version") if isinstance(pack, dict) else None
+    if declared is None:
+        return []
+    if not isinstance(declared, str):
+        return ["producer_metadata_taxonomy_version is not a string — malformed emission"]
+    expected = producer_metadata_taxonomy_version()
+    if declared != expected:
+        return [f"producer_metadata_taxonomy_version drift: pack declares '{declared}' but pinned vocabulary derives '{expected}' — regenerate emission, never edit by hand"]
+    return []
 
 
 def crosscheck_producer_metadata(pack_path: Path, expected_classes: dict[str, str]) -> tuple[list[str], list[str]]:

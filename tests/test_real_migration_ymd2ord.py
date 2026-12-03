@@ -854,3 +854,52 @@ def test_metadata_overclaim_yields_verdict_errors(tmp_path):
     variant = write_pack_variant(tmp_path, overclaim)
     errors, _ = module.crosscheck_producer_metadata(variant, checker.EXPECTED_PRODUCER_CLASSES)
     assert errors  # every artifact overclaims — cross-check is the verdict input
+
+
+# --- producer taxonomy-version emission (mumei-demo#506) ---------------------
+
+
+def load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_real_pack_emits_version_matching_shared_derivation() -> None:
+    meta = load_module("producer_edge_metadata", ROOT / "scripts" / "producer_edge_metadata.py")
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    assert pack["producer_metadata_taxonomy_version"] == meta.producer_metadata_taxonomy_version()
+
+
+def test_version_validation_passes_on_real_pack() -> None:
+    meta = load_module("producer_edge_metadata", ROOT / "scripts" / "producer_edge_metadata.py")
+    assert meta.validate_emitted_taxonomy_version(FIXTURE / "evidence" / "pack.json") == []
+
+
+def test_version_drift_fails_ymd2ord_checker_end_to_end(tmp_path, monkeypatch) -> None:
+    """end-to-end: a drifted taxonomy version fails the ymd2ord golden-path CLI."""
+    copied = tmp_path / "fixture"
+    shutil.copytree(FIXTURE, copied)
+    pack_path = copied / "evidence" / "pack.json"
+    pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    pack["producer_metadata_taxonomy_version"] = "consumer-taxonomy-sha256:0000000000000000"
+    pack_path.write_text(json.dumps(pack), encoding="utf-8")
+    checker = load_module("check_ymd2ord_golden_path", SCRIPT)
+    monkeypatch.setattr(checker, "FIXTURE", copied)
+    monkeypatch.setattr(checker, "REQUIREMENTS", copied / "requirements.json")
+    monkeypatch.setattr(checker, "MM", copied / "mumei" / "ymd2ord.mm")
+    monkeypatch.setattr(sys, "argv", ["check_ymd2ord_golden_path.py"])
+    assert checker.main() == 1
+
+
+def test_version_does_not_upgrade_ymd2ord_evidence() -> None:
+    """additive emission only: the pack's stated producer/consumer boundaries and
+    per-artifact classifications are untouched."""
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    assert "do not establish host semantic equivalence" in pack["producer_boundary"]
+    assert "content identity" in pack["consumer_recheck_boundary"]
+    classes = {a["id"]: a.get("producer_classification") for a in pack["artifacts"]}
+    assert classes["mutation_control_matrix"] == "finite_observation"
+    assert classes["reviewed_contract"] == "content_identity"
