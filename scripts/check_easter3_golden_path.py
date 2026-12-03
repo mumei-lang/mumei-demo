@@ -143,6 +143,7 @@ EXPECTED_PRODUCER_CLASSES = {
     "reviewed_contract": "content_identity",
     "fixture_documentation": "content_identity",
     "mutation_control_matrix": "finite_observation",
+    "curated_traceability": "content_identity",
     "spec_validation_current": "content_identity",
 }
 
