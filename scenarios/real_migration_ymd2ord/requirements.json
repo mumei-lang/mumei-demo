@@ -7,13 +7,13 @@
     "path": "src/dateutil/tz/_tzfile.py",
     "sha256": "110e22545b66375a8c15365f7a388cefd69a1d3a89322926d3fd52adfe52ba7c"
   },
-  "evidence_boundary": "The reviewed .mm is verified contract evidence. Host correspondence rows are finite observations, not host semantic-equivalence proof.",
+  "evidence_boundary": "The agent-drafted .mm is verified contract evidence. Host correspondence rows are finite observations, not host semantic-equivalence proof.",
   "requirements": [
     {
       "id": "R1",
       "status": "assumed",
       "requirement": "year, month, and day are integer-like values in the intended host domain",
-      "rationale": "The host signature is unannotated; the reviewed contract maps them to bounded i64 values."
+      "rationale": "The host signature is unannotated; the contract maps them to bounded i64 values."
     },
     {
       "id": "R2",
@@ -73,7 +73,7 @@
       "id": "R11",
       "status": "needs_review",
       "requirement": "negative years and years outside datetime range are either supported epoch arithmetic or outside the contract",
-      "rationale": "The reviewed first slice deliberately bounds years to 1970..9999. Pre-epoch dates inside that range are covered; years before 1970 are outside the contract pending domain review."
+      "rationale": "The first slice deliberately bounds years to 1970..9999. Pre-epoch dates inside that range are covered; years before 1970 are outside the contract pending domain review."
     }
   ],
   "host_observations": [
@@ -138,7 +138,7 @@
         31
       ],
       "output": -1,
-      "edge": "finite_observation_outside_reviewed_contract"
+      "edge": "finite_observation_outside_contract_domain"
     },
     {
       "input": [
@@ -183,7 +183,7 @@
         28
       ],
       "output": -25509,
-      "edge": "finite_observation_outside_reviewed_contract"
+      "edge": "finite_observation_outside_contract_domain"
     },
     {
       "input": [
@@ -192,7 +192,7 @@
         1
       ],
       "output": -25508,
-      "edge": "finite_observation_outside_reviewed_contract"
+      "edge": "finite_observation_outside_contract_domain"
     }
   ],
   "domain_decisions": [
@@ -201,7 +201,7 @@
       "constraint": "month in 1..12",
       "contract_treatment": "caller_assumption",
       "host_evidence": "host constructor enforces month during normal construction, but the private classmethod does not enforce it locally",
-      "rationale": "The reviewed contract intentionally asks callers to establish the normal constructor invariant instead of extrapolating private-method behavior."
+      "rationale": "The contract intentionally asks callers to establish the normal constructor invariant instead of extrapolating private-method behavior."
     },
     {
       "requirement_id": "R3",
@@ -209,7 +209,7 @@
       "contract_treatment": "caller_assumption",
       "refinement": "deliberate_refinement",
       "host_evidence": "no local enforcement observed in _ymd2ord",
-      "rationale": "The reviewed first slice bounds the domain to valid Gregorian dates rather than assigning meaning to invalid host inputs."
+      "rationale": "The first slice bounds the domain to valid Gregorian dates rather than assigning meaning to invalid host inputs."
     },
     {
       "requirement_id": "R11",
@@ -217,7 +217,7 @@
       "contract_treatment": "caller_assumption",
       "refinement": "deliberate_refinement",
       "host_evidence": "host arithmetic can represent earlier dates",
-      "rationale": "The first slice narrows the reviewed domain so truncating integer division matches the intended nonnegative arithmetic; earlier years remain needs_review."
+      "rationale": "The first slice narrows the contract domain so truncating integer division matches the intended nonnegative arithmetic; earlier years remain needs_review."
     }
   ],
   "boundary_checks": [
@@ -241,7 +241,7 @@
           31
         ]
       ],
-      "coverage": "pre-epoch finite observation outside the reviewed year domain"
+      "coverage": "pre-epoch finite observation outside the contract year domain"
     },
     {
       "category": "month_rollover",
@@ -321,7 +321,7 @@
           1
         ]
       ],
-      "coverage": "century non-leap finite observation outside the reviewed year domain"
+      "coverage": "century non-leap finite observation outside the contract year domain"
     },
     {
       "category": "adjacent_monotonicity",

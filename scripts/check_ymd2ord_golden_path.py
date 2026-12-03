@@ -92,7 +92,7 @@ def validate(payload: dict) -> list[str]:
 # evidence/pack.json — the drift test in test_real_migration_ymd2ord.py pins this.
 EXPECTED_PRODUCER_CLASSES = {
     "requirements_artifact": "content_identity",
-    "reviewed_contract": "content_identity",
+    "verified_contract": "content_identity",
     "fixture_documentation": "content_identity",
     "generated_weak_true_true_provenance": "content_identity",
     "mutation_control_matrix": "finite_observation",
@@ -118,9 +118,9 @@ def main() -> int:
     errors = validate(payload)
     mm = MM.read_text(encoding="utf-8")
     if "requires: true" in mm or "ensures: true" in mm:
-        errors.append("reviewed .mm must not use weak true/true contracts")
+        errors.append("agent-drafted .mm must not use weak true/true contracts")
     if "ymd2ord_epoch_day" not in mm:
-        errors.append("reviewed .mm is missing ymd2ord_epoch_day")
+        errors.append("agent-drafted .mm is missing ymd2ord_epoch_day")
     weak = (FIXTURE / "generated_weak_true_true.mm").read_text(encoding="utf-8")
     if "requires: true" not in weak or "ensures: true" not in weak:
         errors.append("generated provenance artifact must retain the original weak true/true contract")

@@ -1,13 +1,13 @@
 {
   "name": "Real Migration Golden Path: dateutil easter method-3 core",
   "version": "1.0.0",
-  "description": "Second real-source migration golden-path slice: a reviewed non-vacuous contract for the dateutil.easter.easter method-3 arithmetic core is verified, deterministic requirement and exhaustive in-domain concordance checks run, with explicit evidence boundaries and no host semantic-equivalence claims.",
+  "description": "Second real-source migration golden-path slice: an agent-drafted non-vacuous contract for the dateutil.easter.easter method-3 arithmetic core is verified, deterministic requirement and exhaustive in-domain concordance checks run, with explicit evidence boundaries and no host semantic-equivalence claims.",
   "intent_fidelity": {
     "status": "TRACEABLE",
     "score": 1.0,
     "source_intent": "Demonstrate the second real migration golden-path slice for the easter method-3 computus: contract verification and deterministic fixture checks with honest evidence boundaries.",
     "success_criteria": [
-      "mumei verify accepts the reviewed non-vacuous easter3 contract",
+      "mumei verify accepts the agent-drafted non-vacuous easter3 contract",
       "the deterministic fixture checker reports status pass including exhaustive in-domain concordance"
     ]
   },
@@ -21,10 +21,10 @@
     ],
     "state_dir": "{output_dir}",
     "state_file": "{output_dir}/harness_state.json",
-    "intent": "Demonstrate the second real migration golden-path slice end to end: verify the reviewed contract and rerun deterministic requirement, finite host-observation, and exhaustive in-domain concordance checks.",
+    "intent": "Demonstrate the second real migration golden-path slice end to end: verify the agent-drafted contract and rerun deterministic requirement, finite host-observation, and exhaustive in-domain concordance checks.",
     "artifact_contracts": [
       "Read inputs: scenarios/real_migration_easter3/mumei/easter3.mm, requirements.json, and evidence/pack.json.",
-      "verify_contract.json records the producer verification output for the reviewed contract.",
+      "verify_contract.json records the producer verification output for the agent-drafted contract.",
       "fixture-check.json records the deterministic requirement, finite host-observation, and exhaustive concordance check."
     ],
     "gate_order": [
@@ -33,7 +33,7 @@
     "notes": [
       "The host rows are finite observations, not semantic-equivalence proof.",
       "The exhaustive in-domain concordance sweep covers the bounded contract domain only; the host domain is all integers.",
-      "The reviewed contract domain is deliberately bounded to years 1583..4099 with the method fixed to 3.",
+      "The contract domain is deliberately bounded to years 1583..4099 with the method fixed to 3.",
       "There is no generated weak artifact for this candidate: the deterministic no-LLM audit emitted zero migration candidates for the host file."
     ],
     "artifact_keys": [
@@ -47,7 +47,7 @@
     "steps": [
       {
         "id": "verify_contract",
-        "name": "Verify the reviewed non-vacuous contract",
+        "name": "Verify the agent-drafted non-vacuous contract",
         "repo": "mumei",
         "command": "{mumei_bin} verify {root_dir}/scenarios/real_migration_easter3/mumei/easter3.mm --json > {output_dir}/verify_contract.json 2> {output_dir}/verify_contract.stderr; rc=$?; cat {output_dir}/verify_contract.json; test $rc -eq 0 && grep -q '\"status\": \"success\"' {output_dir}/verify_contract.json && grep -q 'verification_passed' {output_dir}/verify_contract.json",
         "expected_exit": 0,
@@ -77,11 +77,11 @@
   },
   "narrative": {
     "intro": [
-      "Step 1 verifies the reviewed contract for the second real migration candidate.",
+      "Step 1 verifies the agent-drafted contract for the second real migration candidate.",
       "Step 2 reruns deterministic requirement, finite host-observation, and exhaustive in-domain concordance checks."
     ],
-    "before": "The deterministic audit emitted no migration candidate for this file; the reviewed contract is hand-written from the pinned host source and the published computus references.",
+    "before": "The deterministic audit emitted no migration candidate for this file; the contract is hand-written from the pinned host source and the published computus references.",
     "after": "The contract verifies, finite observations match, and the exhaustive in-domain sweep shows zero truncated/floored divergence; host semantic equivalence remains explicitly unestablished."
   },
-  "result_message": "easter3 golden-path slice passed: reviewed contract verified, fixture checks pass, evidence boundaries explicit."
+  "result_message": "easter3 golden-path slice passed: agent-drafted contract verified, fixture checks pass, evidence boundaries explicit."
 }

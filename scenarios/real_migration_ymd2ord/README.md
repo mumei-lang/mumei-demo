@@ -2,13 +2,13 @@
 
 This fixture is the first implementation slice of mumei-demo#475. It preserves the candidate selected in #473 and records the requirement-review state for `dateutil.tz._tzfile._CalendarOffset._ymd2ord`.
 
-The reviewed contract is `mumei/ymd2ord.mm`. It deliberately bounds the formal domain to integer years `1970..9999` and valid Gregorian month/day inputs. Invalid dates, Python `bool` input behavior, and earlier years are not silently modeled as host behavior; they are classified in `requirements.json`.
+The contract is `mumei/ymd2ord.mm` — agent-drafted, machine-verified, never human-reviewed. It deliberately bounds the formal domain to integer years `1970..9999` and valid Gregorian month/day inputs. Invalid dates, Python `bool` input behavior, and earlier years are not silently modeled as host behavior; they are classified in `requirements.json`.
 
-The finite host observations were collected from the pinned upstream dateutil source during candidate analysis. They cover epoch, pre-epoch, month rollover, leap/non-leap February rollover, century leap/non-leap behavior, and adjacent-date monotonicity. Rows outside the reviewed year domain remain finite observations only. Nothing here claims semantic equivalence between the Python host implementation and the reviewed Mumei atom.
+The finite host observations were collected from the pinned upstream dateutil source during candidate analysis. They cover epoch, pre-epoch, month rollover, leap/non-leap February rollover, century leap/non-leap behavior, and adjacent-date monotonicity. Rows outside the contract year domain remain finite observations only. Nothing here claims semantic equivalence between the Python host implementation and the agent-drafted Mumei atom.
 
 `generated_weak_true_true.mm` is retained byte-for-byte as migration provenance. It is the original generated weak skeleton (`requires: true`, `ensures: true`) and is not adoption evidence. The evidence pack marks it `provenance_only` so a consumer can distinguish "the generator produced this artifact" from "this artifact supports migration correctness".
 
-`requirements.json` now records the domain decisions behind the reviewed contract: month validity and valid Gregorian days are caller assumptions, valid-day handling is a deliberate refinement, and the year bound is a deliberate first-slice refinement informed by the arithmetic model.
+`requirements.json` now records the domain decisions behind the agent-drafted contract: month validity and valid Gregorian days are caller assumptions, valid-day handling is a deliberate refinement, and the year bound is a deliberate first-slice refinement informed by the arithmetic model.
 
 A notable specification-refinement detail from this implementation slice: the first draft carried `719162` as the epoch ordinal, but direct source inspection shows `datetime.date(1970, 1, 1).toordinal()` is `719163`. The contract and fixture now use `719163`; mutation controls and correspondence observations guard this boundary.
 
@@ -30,7 +30,7 @@ The re-check recomputes the committed artifact digests, reruns the deterministic
 
 ## Agent specification-quality evidence (additive)
 
-`scripts/agent_spec_quality_ymd2ord.py` assembles agent-side specification-quality evidence for the reviewed contract using the sibling mumei-agent checkout: spec-validation, deterministic operator-mutation production, and the `mumei-agent.contract-fidelity/v1` artifact. It is additive evidence only:
+`scripts/agent_spec_quality_ymd2ord.py` assembles agent-side specification-quality evidence for the agent-drafted contract using the sibling mumei-agent checkout: spec-validation, deterministic operator-mutation production, and the `mumei-agent.contract-fidelity/v1` artifact. It is additive evidence only:
 
 - **fail closed**: without the sibling checkout or a verifier binary the artifact is written as `not_established` with a reason — never omitted, never fabricated, and the step still passes because availability is evidence inside the artifact, not a gate
 - **never approval evidence**: provenance is `deterministic-generation`; the contract's human review happened outside any generated artifact, and the evidence-pack entry carries `adoption_evidence: false`
@@ -47,7 +47,7 @@ The valid-month precondition gap is a host/adequacy-side question by nature — 
 
 ### What this integration does and does not add
 
-It adds: independent mechanical confirmation that the reviewed contract is internally coherent, non-vacuous, and sensitive to operator-level behavioral changes; a machine-checkable classification consumers can re-validate.
+It adds: independent mechanical confirmation that the agent-drafted contract is internally coherent, non-vacuous, and sensitive to operator-level behavioral changes; a machine-checkable classification consumers can re-validate.
 
 It does not add: host semantic-equivalence evidence, business-domain adequacy evidence, or human approval. A `supported` classification would mean deterministic extraction plus positive solver evidence plus complete mutation sensitivity plus full requirement coverage — and even that says nothing about adequacy to business reality.
 

@@ -92,7 +92,7 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
     if mm_files:
         cells["contract_verification"] = cell(
             "established_finite",
-            f"{len(mm_files)} reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent",
+            f"{len(mm_files)} agent-drafted contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent",
             contemporaneity="contemporaneous",
             independence="independent",
         )
@@ -124,7 +124,7 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
     reqlinked_validation = None
     before_validation = None
     # lanes without a before/after refinement transition carry a single
-    # contemporaneous validation of the reviewed contract instead.
+    # contemporaneous validation of the agent-drafted contract instead.
     # the additive reqlinked artifacts (mumei-demo#521) are never contemporaneous:
     # they are post-hoc regenerations and must be labeled as such. the original
     # artifact is preferred for atom evidence; the reqlinked artifact is the

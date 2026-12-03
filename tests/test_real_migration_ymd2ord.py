@@ -118,7 +118,7 @@ def test_host_observation_boundaries_are_pinned():
     }
 
 
-def test_reviewed_contract_is_non_vacuous_and_epoch_constant_is_correct():
+def test_agent_drafted_contract_is_non_vacuous_and_epoch_constant_is_correct():
     text = MM.read_text(encoding="utf-8")
     assert "requires: true" not in text
     assert "ensures: true" not in text
@@ -129,7 +129,7 @@ def test_reviewed_contract_is_non_vacuous_and_epoch_constant_is_correct():
 
 
 @requires_mumei
-def test_reviewed_contract_verifies(tmp_path):
+def test_agent_drafted_contract_verifies(tmp_path):
     proc = verify_text(MM.read_text(encoding="utf-8"), tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
@@ -743,7 +743,7 @@ def test_metadata_producer_overclaim_fails(tmp_path):
 
     def overclaim(pack):
         for artifact in pack["artifacts"]:
-            if artifact["id"] == "reviewed_contract":
+            if artifact["id"] == "verified_contract":
                 artifact["producer_classification"] = "semantic_equality"
 
     errors, _ = module.crosscheck_producer_metadata(
@@ -903,7 +903,7 @@ def test_version_does_not_upgrade_ymd2ord_evidence() -> None:
     assert "content identity" in pack["consumer_recheck_boundary"]
     classes = {a["id"]: a.get("producer_classification") for a in pack["artifacts"]}
     assert classes["mutation_control_matrix"] == "finite_observation"
-    assert classes["reviewed_contract"] == "content_identity"
+    assert classes["verified_contract"] == "content_identity"
 
 
 # --- validation transition evidence live-ification (mumei-demo#508) ----------
@@ -1153,3 +1153,34 @@ def test_correction_adds_no_approval_upgrade():
         doc = json.loads((FIXTURE / name).read_text(encoding="utf-8"))
         states = {req.get("approval", {}).get("state", "unreviewed") for req in doc["requirements"]}
         assert states == {"unreviewed"}, f"{name}: approval states {states} — correction must not upgrade"
+
+
+def test_no_unqualified_reviewed_wording_across_lanes_v1():
+    # regression scan for the #528 relabeling event: no artifact in any migration lane
+    # may use "reviewed" in a way that implies a human review happened — none did.
+    # honest usages survive: needs_review/unreviewed vocabulary, negative claims
+    # (absence of review), historical relabeling records, and pending-review disclosures
+    import pathlib
+    honest_markers = (
+        "needs_review", "unreviewed", "previous_attribution", "previous_kind", "no recorded",
+        "never reviewed", "not reviewed", "without review", "no reviewed end-to-end",
+        "relabeling_event", "never human-reviewed", "pending domain review",
+        "externally reviewed refinement decision",  # describes a future requirement, not a past event
+    )
+    root = pathlib.Path(__file__).resolve().parent.parent
+    violations = []
+    for lane in ("real_migration_easter3", "real_migration_payment_ledger", "real_migration_ymd2ord"):
+        for f in (root / "scenarios" / lane).rglob("*"):
+            if not f.is_file() or f.suffix not in (".json", ".md"):
+                continue
+            for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if "reviewed" in line and not any(h in line for h in honest_markers):
+                    violations.append(f"{f.name}:{i}: {line.strip()[:100]}")
+    assert not violations, "unqualified 'reviewed' implies a human review that never happened:\n" + "\n".join(violations)
+
+
+def test_pack_artifact_id_is_verified_not_reviewed_v1():
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    ids = [a["id"] for a in pack["artifacts"]]
+    assert "verified_contract" in ids
+    assert "reviewed_contract" not in ids, "artifact id must state only machine-established qualities"

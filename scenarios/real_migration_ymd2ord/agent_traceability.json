@@ -24,7 +24,7 @@
       },
       "extracted_text": "year, month, and day are integer-like values in the intended host domain",
       "linked_clauses": [],
-      "rationale": "The host signature is unannotated; the reviewed contract maps them to bounded i64 values.",
+      "rationale": "The host signature is unannotated; the contract maps them to bounded i64 values.",
       "requirement_id": "REQ-R1",
       "status": "assumed"
     },
@@ -154,7 +154,7 @@
       },
       "extracted_text": "negative years and years outside datetime range are either supported epoch arithmetic or outside the contract",
       "linked_clauses": [],
-      "rationale": "The reviewed first slice deliberately bounds years to 1970..9999.",
+      "rationale": "The first slice deliberately bounds years to 1970..9999.",
       "requirement_id": "REQ-R11",
       "status": "needs_review"
     }

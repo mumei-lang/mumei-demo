@@ -51,7 +51,7 @@ def host_reference(function: str, inputs: dict):
 # in evidence/pack.json — the drift test pins this.
 EXPECTED_PRODUCER_CLASSES = {
     "requirements_artifact": "content_identity",
-    "reviewed_contract": "content_identity",
+    "verified_contract": "content_identity",
     "fixture_documentation": "content_identity",
     "template_split_cents_provenance": "content_identity",
     "mutation_control_matrix": "finite_observation",

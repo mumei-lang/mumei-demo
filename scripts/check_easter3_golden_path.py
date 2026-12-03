@@ -140,7 +140,7 @@ KNOWN_CLASSES = set(STRENGTH_ORDER) | {"unsupported", "not_established"}
 # artifacts are pinned bytes.
 EXPECTED_PRODUCER_CLASSES = {
     "requirements_artifact": "content_identity",
-    "reviewed_contract": "content_identity",
+    "verified_contract": "content_identity",
     "fixture_documentation": "content_identity",
     "mutation_control_matrix": "finite_observation",
     "curated_traceability": "content_identity",
@@ -199,9 +199,9 @@ def main() -> int:
     errors = validate(payload)
     mm = MM.read_text(encoding="utf-8")
     if "requires: true" in mm or "ensures: true" in mm:
-        errors.append("reviewed .mm must not use weak true/true contracts")
+        errors.append("agent-drafted .mm must not use weak true/true contracts")
     if "easter3_month_day" not in mm:
-        errors.append("reviewed .mm is missing easter3_month_day")
+        errors.append("agent-drafted .mm is missing easter3_month_day")
     pack_path = FIXTURE / "evidence" / "pack.json"
     metadata_errors, metadata_notes = crosscheck_producer_metadata(pack_path)
     errors.extend(metadata_errors)

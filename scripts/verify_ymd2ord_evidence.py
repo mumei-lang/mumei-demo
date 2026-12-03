@@ -214,7 +214,7 @@ def validate_agent_spec_quality(root: Path) -> dict:
         problems.append("fidelity trust boundary missing or weakened")
     # Traceability integrity: when the artifact wires requirement
     # traceability, its provenance must be honestly declared (agent-authored fixture post-#525) and
-    # every linked atom must exist in the reviewed contract. Mined,
+    # every linked atom must exist in the agent-drafted contract. Mined,
     # LLM-only or typo'd links fail closed — they must never read as
     # curated evidence.
     embedded_trace = fidelity.get("spec_validation_artifact", {})
@@ -504,7 +504,7 @@ def recheck(root: Path = ROOT) -> dict:
         {
             "name": "invalid_date_host_behavior",
             "edge_class": "unsupported",
-            "detail": "the reviewed contract deliberately excludes invalid dates rather than claiming host behavior for them",
+            "detail": "the contract deliberately excludes invalid dates rather than claiming host behavior for them",
         },
     ]
     edges = artifact_results + [fixture_check, verification, mutations, agent_quality, refinement]
