@@ -34,9 +34,10 @@ def test_key_cells_match_honest_expectations() -> None:
     for lane in matrix["lanes"].values():
         assert lane["contract_verification"]["status"] == "established_finite"
         assert lane["translation_validation"]["status"] == "not_established"
-    # ymd2ord traceability curated but producer-declared; easter3 absent
-    assert matrix["lanes"]["ymd2ord"]["requirement_traceability"]["status"] == "producer_declared"
-    assert matrix["lanes"]["easter3"]["requirement_traceability"]["status"] == "not_established"
+    # curated traceability is producer-declared in every lane — declared linkage,
+    # never independent evidence of adequacy (easter3 closed by #516)
+    for lane in matrix["lanes"].values():
+        assert lane["requirement_traceability"]["status"] == "producer_declared"
     # validation transitions live only in ymd2ord, capped at reconstruction
     assert matrix["lanes"]["ymd2ord"]["validation_transitions"]["status"] == "historical_reconstruction"
     assert matrix["lanes"]["payment_ledger"]["validation_transitions"]["status"] == "not_established"
