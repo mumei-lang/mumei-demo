@@ -120,29 +120,75 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
     # pack must never make reconstruction evidence look contemporaneous by
     # hiding the provenance label (found by the malformed-pack negative control)
     after_validation = None
+    after_kind = None
+    reqlinked_validation = None
     before_validation = None
     # lanes without a before/after refinement transition carry a single
-    # contemporaneous validation of the reviewed contract instead
-    for pattern in ("spec_validation_after*.json", "spec_validation_current*.json"):
-        for candidate in sorted(lane_dir.glob(pattern)):
-            after_validation = load(candidate)
+    # contemporaneous validation of the reviewed contract instead.
+    # the additive reqlinked artifacts (mumei-demo#521) are never contemporaneous:
+    # they are post-hoc regenerations and must be labeled as such. the original
+    # artifact is preferred for atom evidence; the reqlinked artifact is the
+    # fallback and the requirement roll-up source.
+    def _validation_files(stem: str) -> tuple[list, list]:
+        files = sorted(lane_dir.glob(f"spec_validation_{stem}*.json"))
+        originals = [f for f in files if "_reqlinked" not in f.name]
+        linked = [f for f in files if "_reqlinked" in f.name]
+        return originals, linked
+
+    original_files: list = []
+    reqlinked_files: list = []
+    for stem in ("after", "current"):
+        originals, linked = _validation_files(stem)
+        original_files.extend(originals)
+        reqlinked_files.extend(linked)
+        if original_files:
             break
+    for candidate in original_files:
+        after_validation = load(candidate)
         if after_validation is not None:
+            after_kind = after_validation.get("validation_provenance", {}).get("kind")
             break
+    for candidate in reqlinked_files:
+        reqlinked_validation = load(candidate)
+        if reqlinked_validation is not None:
+            break
+    if after_validation is None and reqlinked_validation is not None:
+        after_validation = reqlinked_validation
+        after_kind = reqlinked_validation.get("validation_provenance", {}).get("kind")
     for candidate in sorted(lane_dir.glob("spec_validation_before*.json")):
+        if "_reqlinked" in candidate.name:
+            continue
         before_validation = load(candidate)
         break
     if after_validation is not None:
         atoms = after_validation.get("atoms", [])
         statuses = sorted({a.get("status", "?") for a in atoms if isinstance(a, dict)})
         reconstruction = isinstance(before_validation, dict) and before_validation.get("validation_provenance", {}).get("kind") == "historical_reconstruction"
-        detail = f"contemporaneous validation of current spec: atom statuses {statuses}"
+        contemporaneity = {
+            "contemporaneous": "contemporaneous",
+            "regeneration_with_traceability": "post_hoc_regeneration",
+            "historical_reconstruction": "historical_reconstruction",
+        }.get(after_kind, "not_applicable")
+        if contemporaneity == "post_hoc_regeneration":
+            detail = f"post-hoc regenerated validation of current spec (original contemporaneous artifact missing or unreadable): atom statuses {statuses}"
+        else:
+            detail = f"contemporaneous validation of current spec: atom statuses {statuses}"
+        if reqlinked_validation is not None:
+            req_summary = reqlinked_validation.get("requirements_summary", {})
+            total = req_summary.get("total", 0)
+            rollup_counts = ", ".join(
+                f"{count} {status}" for status, count in sorted(req_summary.items()) if status != "total"
+            )
+            detail += (
+                f"; requirement roll-up present (post-hoc regeneration with reviewer-curated "
+                f"traceability — never contemporaneous evidence): {rollup_counts} of {total}"
+            )
         if reconstruction:
             detail += "; the before-spec validation is historical reconstruction — never contemporaneous evidence"
         cells["specification_validation"] = cell(
             "established_finite",
             detail,
-            contemporaneity="contemporaneous",
+            contemporaneity=contemporaneity,
             independence="producer_declared",
         )
     else:

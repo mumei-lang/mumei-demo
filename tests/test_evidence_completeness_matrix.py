@@ -185,6 +185,7 @@ def test_malformed_current_validation_degrades_only_own_lane(tmp_path, monkeypat
     lane_copy = tmp_path / "real_migration_easter3"
     shutil.copytree(ROOT / "scenarios" / "real_migration_easter3", lane_copy)
     (lane_copy / "spec_validation_current.json").write_text("{ corrupt")
+    (lane_copy / "spec_validation_current_reqlinked.json").write_text("{ corrupt")
     lanes = dict(matrix_mod.LANES)
     lanes["easter3"] = lane_copy
     monkeypatch.setattr(matrix_mod, "LANES", lanes)
@@ -195,10 +196,29 @@ def test_malformed_current_validation_degrades_only_own_lane(tmp_path, monkeypat
     assert matrix["lanes"]["payment_ledger"]["specification_validation"]["status"] == "established_finite"
 
 
+def test_malformed_original_falls_back_to_reqlinked_honestly(tmp_path, monkeypatch):
+    # mumei-demo#521: when the contemporaneous original is corrupt but the
+    # reqlinked artifact is intact, validation evidence is not absent — but the
+    # contemporaneity must be honestly labeled post-hoc, never contemporaneous
+    lane_copy = tmp_path / "real_migration_easter3"
+    shutil.copytree(ROOT / "scenarios" / "real_migration_easter3", lane_copy)
+    (lane_copy / "spec_validation_current.json").write_text("{ corrupt")
+    lanes = dict(matrix_mod.LANES)
+    lanes["easter3"] = lane_copy
+    monkeypatch.setattr(matrix_mod, "LANES", lanes)
+    matrix = matrix_mod.build_matrix()
+    cell = matrix["lanes"]["easter3"]["specification_validation"]
+    assert cell["status"] == "established_finite"
+    assert cell["contemporaneity"] == "post_hoc_regeneration", "regeneration must never wear the contemporaneous label"
+    assert "post-hoc" in cell["detail"]
+    assert "contemporaneous validation" not in cell["detail"]
+
+
 def test_missing_current_validation_is_absence_not_failure(tmp_path, monkeypatch):
     lane_copy = tmp_path / "real_migration_payment_ledger"
     shutil.copytree(ROOT / "scenarios" / "real_migration_payment_ledger", lane_copy)
     (lane_copy / "spec_validation_current.json").unlink()
+    (lane_copy / "spec_validation_current_reqlinked.json").unlink()
     lanes = dict(matrix_mod.LANES)
     lanes["payment_ledger"] = lane_copy
     monkeypatch.setattr(matrix_mod, "LANES", lanes)

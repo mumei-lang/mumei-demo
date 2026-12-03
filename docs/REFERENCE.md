@@ -143,6 +143,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/check_easter3_golden_path.py` | 1 | — |
 | `scripts/check_payment_ledger_golden_path.py` | 1 | Validate the payment/ledger migration golden-path fixture deterministically. Deterministic: no network, no LLM, no sibling-checkout dependency. The host observation rows are checked for internal consistency with Python arithmetic — the same semantics the host fixture implements — which is a finite consistency check, never host semantic-equivalence proof. |
 | `scripts/evidence_completeness_matrix.py` | 2 | Report-only cross-lane evidence completeness matrix (mumei-demo#510). Reads existing ymd2ord/easter3/payment-ledger artifacts and classifies what evidence is genuinely present per dimension per lane — never reinterpreting or weakening the artifacts. The matrix is report-only: missing evidence degrades a cell to explicit `not_established`, never fails the lane, and never improves the matrix's own appearance. Strict distinctions enforced by construction: - contemporaneous evidence vs historical reconstruction (a cell derived from reconstruction-labeled artifacts is never reported as contemporaneous) - producer-declared vs independently recomputed evidence - finite observation vs semantic equivalence (semantic equivalence is never inferred from finite observations) - absence of evidence (not_established) vs evidence of absence (unsupported) - unknown vs not_checkable vs not_established where source artifacts preserve the distinction |
+| `scripts/generate_reqlinked_validation.py` | 1 | Regenerate additive requirement-linked validation artifacts (*_reqlinked.json) for the real migration lanes using the mumei-agent validation implementation. Originals stay untouched. |
 | `scripts/measure_llm_contract_mutation_survival.py` | 6 | Report-only mutation-survival measurement for LLM-written contracts (mumei-demo#512). The committed mutation harness (`run_mutation_control.py`) covers reference contracts only. This script parameterizes the measurement by contract source: it places *LLM-written* contracts (digest-pinned benchmark outcomes in `proofs/results/llm-contract-*.json`, never recomputed or re-judged) on the reference port bodies, mutates the bodies with the same operator set as the reference harness, and measures mutant survival under the LLM contract. Survival of defect-adjacent mutants under a contract is weakness-by-omission made observable. This is finite sensitivity evidence only — never semantic equivalence, business adequacy, extraction fidelity, proof of correctness, or a gate. No outcome label is rewritten; absence, malformed input, timeout, and incomplete coverage are explicit `not_established`, never clean. |
 | `scripts/verify_ymd2ord_evidence.py` | 1 | Consumer re-check for the `_ymd2ord` migration evidence slice. |
 | `scripts/agent_spec_quality_ymd2ord.py` | 1 | Agent specification-quality evidence for the `_ymd2ord` golden path (mumei-demo#483). Assembles the agent-side specification-quality artifacts — spec-validation, deterministic mutation production, contract-fidelity — for the reviewed `ymd2ord.mm` contract using the sibling mumei-agent checkout, as additive evidence alongside the demo-local mutation matrix. Evidence-boundary rules baked in: - fail closed: when the sibling checkout or the mumei binary is unavailable, the artifact is written with status ``not_established`` and a reason — never omitted, never fabricated. The process still exits 0: this step is additive evidence, and the artifact itself carries the unavailability. - generated evidence is never approval evidence: provenance is recorded as deterministic-generation, and the artifact states that human review of the contract happened outside this artifact. - no host semantic-equivalence or business-adequacy claim: the fidelity artifact's own trust boundary is preserved verbatim. |
@@ -403,6 +404,14 @@ Report-only cross-lane evidence completeness matrix (mumei-demo#510). Reads exis
 |---|---|---|---|---|
 | `--json-out` | `<JSON_OUT>` | no | — | write the matrix JSON here |
 | `--markdown-out` | `<MARKDOWN_OUT>` | no | — | write the markdown rendering here |
+
+### `scripts/generate_reqlinked_validation.py`
+
+Regenerate additive requirement-linked validation artifacts (*_reqlinked.json) for the real migration lanes using the mumei-agent validation implementation. Originals stay untouched.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--check` | — | no | `false` | verify the committed reqlinked artifacts reproduce exactly; write nothing |
 
 ### `scripts/measure_llm_contract_mutation_survival.py`
 
@@ -680,6 +689,7 @@ Render a Mumei verification report.
 | `MUMEI_AGENT_REPO` | `../mumei-agent` sibling checkout | Read from repos.env, then the process environment; otherwise resolves the sibling checkout. |
 | `MUMEI_LEAN_REPO` | `../mumei-lean` sibling checkout | Read from repos.env, then the process environment; otherwise resolves the sibling checkout. |
 | `MUMEI_BIN` | release binary, otherwise debug binary under MUMEI_REPO | Read from repos.env, then the process environment; direct audit options can override it. |
+| `REQLINKED_REPRODUCE` | opt-in flag enabling the slow solver re-execution reproduction test | Set to 1 in the integration workflow so committed requirement-linked validation artifacts are re-derived byte-exactly in CI. |
 | `MUMEI_AGENT_PYTHON` | agent .venv/bin/python, otherwise python on PATH or the current interpreter | Read from repos.env, then the process environment, before choosing an available Python. |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible endpoint for `scripts/run_llm_only.py` and the LLM arms of `scripts/run_contract_bench.py` (same name as mumei-agent). |
 | `LLM_MODEL` | `gpt-4o` | Model reviewed by `scripts/run_llm_only.py`; names the `llm_only/<model>.json` records that `scripts/compare_arms.py` reads. |

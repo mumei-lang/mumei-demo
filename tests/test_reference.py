@@ -273,6 +273,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/verify_chain_evidence.py": ["--mumei-bin", "--json", "--tsa-ca-bundle", "--sigsum-policy", "--online"],
         "scripts/build_trust_report.py": ["--online", "--mumei-bin", "--tsa-ca-bundle", "--sigsum-policy", "--accept-producer-declared", "--json"],
         "scripts/check_ymd2ord_golden_path.py": ["--output"],
+        "scripts/generate_reqlinked_validation.py": ["--check"],
         "scripts/check_easter3_golden_path.py": ["--output"],
         "scripts/check_payment_ledger_golden_path.py": ["--output"],
         "scripts/evidence_completeness_matrix.py": ["--json-out", "--markdown-out"],
