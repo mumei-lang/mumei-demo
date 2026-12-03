@@ -48,7 +48,7 @@ solver_required = pytest.mark.skipif(_mumei() is None, reason="mumei binary unav
 def test_pack_digests_are_current() -> None:
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.payment-ledger-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 6
+    assert len(pack["artifacts"]) == 7
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"], artifact["id"]
@@ -377,3 +377,22 @@ def test_version_is_compatibility_pin_not_evidence() -> None:
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]
+
+
+def test_spec_validation_current_wired_in_pack():
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    entry = next((a for a in pack["artifacts"] if a["id"] == "spec_validation_current"), None)
+    assert entry is not None, "contemporaneous validation artifact must be wired into the pack"
+    assert entry["edge_class"] == "content_identity"
+    assert entry["producer_classification"] == "content_identity"
+    # digest honesty: the pinned sha256 must match the committed artifact bytes
+    import hashlib
+    artifact = ROOT / entry["path"]
+    assert hashlib.sha256(artifact.read_bytes()).hexdigest() == entry["sha256"]
+    doc = json.loads(artifact.read_text())
+    assert doc["validation_provenance"]["kind"] == "contemporaneous"
+    # validation evidence can never upgrade approval: business rows stay open
+    matrix = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    rows = matrix.get("requirements", matrix if isinstance(matrix, list) else [])
+    open_rows = [r for r in rows if isinstance(r, dict) and r.get("status") == "needs_review"]
+    assert open_rows, "needs_review business rows must remain open — validation never approves"

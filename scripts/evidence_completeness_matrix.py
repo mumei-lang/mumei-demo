@@ -121,9 +121,14 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
     # hiding the provenance label (found by the malformed-pack negative control)
     after_validation = None
     before_validation = None
-    for candidate in sorted(lane_dir.glob("spec_validation_after*.json")):
-        after_validation = load(candidate)
-        break
+    # lanes without a before/after refinement transition carry a single
+    # contemporaneous validation of the reviewed contract instead
+    for pattern in ("spec_validation_after*.json", "spec_validation_current*.json"):
+        for candidate in sorted(lane_dir.glob(pattern)):
+            after_validation = load(candidate)
+            break
+        if after_validation is not None:
+            break
     for candidate in sorted(lane_dir.glob("spec_validation_before*.json")):
         before_validation = load(candidate)
         break
