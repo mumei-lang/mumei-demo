@@ -1034,15 +1034,30 @@ def test_refinement_generator_attribution_is_agent_honest():
     """#530: the retrospective reconstruction was agent-generated — no artifact
     may attribute it to a reviewer. regression scan for the inflated string."""
     inflated = "retrospective reviewer reconstruction"
+
+    def count_inflated(obj):
+        """structural occurrence count of the inflated attribution in any JSON value."""
+        if isinstance(obj, dict):
+            return sum(count_inflated(v) for v in obj.values())
+        if isinstance(obj, list):
+            return sum(count_inflated(v) for v in obj)
+        if isinstance(obj, str):
+            return obj.count(inflated)
+        return 0
+
     for name in (
         "agent_traceability.json",
         "agent_traceability_before_epoch_refinement.json",
         "epoch_ordinal_refinement_review.json",
     ):
-        raw = (FIXTURE / name).read_text(encoding="utf-8")
-        doc = json.loads(raw)
-        assert inflated not in raw or "previous_attribution" in raw, (
-            f"{name}: inflated reviewer attribution must not appear outside the correction record"
+        doc = json.loads((FIXTURE / name).read_text(encoding="utf-8"))
+        correction = doc.get("attribution_correction") or doc.get("provenance", {}).get("attribution_correction") or {}
+        correction_value = correction.get("previous_attribution", "")
+        total = count_inflated(doc)
+        inside_record = correction_value.count(inflated)
+        assert total == inside_record == 1, (
+            f"{name}: inflated string must appear exactly once and only as the correction record's "
+            f"previous_attribution value (total={total}, in record={inside_record})"
         )
     after = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
     before = json.loads((FIXTURE / "agent_traceability_before_epoch_refinement.json").read_text(encoding="utf-8"))
