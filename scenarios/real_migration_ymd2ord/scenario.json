@@ -1,0 +1,124 @@
+{
+  "name": "Real Migration Golden Path: dateutil _ymd2ord",
+  "version": "1.0.0",
+  "description": "First real-source migration golden-path slice: a reviewed non-vacuous contract for dateutil._CalendarOffset._ymd2ord is verified, deterministic host observations are rechecked, and the consumer report separates established finite evidence from explicitly unestablished trust boundaries.",
+  "intent_fidelity": {
+    "status": "TRACEABLE",
+    "score": 1.0,
+    "source_intent": "Demonstrate the first real migration golden-path slice for dateutil._CalendarOffset._ymd2ord: contract verification, deterministic fixture checks, and consumer-side evidence-boundary re-checking without host semantic-equivalence claims.",
+    "success_criteria": [
+      "mumei verify accepts the reviewed non-vacuous ymd2ord contract",
+      "the deterministic fixture checker reports status pass",
+      "the consumer re-check reports ok true and explicitly lists host_semantic_equivalence, business_domain_adequacy, and years_before_1970 as not established"
+    ]
+  },
+  "layers": [
+    "l1_z3"
+  ],
+  "harness_contract": {
+    "policy": "scenario-harness/v1",
+    "acceptance_path": [
+      "l1_z3"
+    ],
+    "state_dir": "{output_dir}",
+    "state_file": "{output_dir}/harness_state.json",
+    "intent": "Demonstrate the first real migration golden-path slice end to end: verify the reviewed contract, rerun deterministic requirement and host-observation checks, and produce a consumer re-check whose trust boundaries are explicit.",
+    "artifact_contracts": [
+      "Read inputs: scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm, requirements.json, and evidence/pack.json.",
+      "verify_contract.json records the producer verification output for the reviewed contract.",
+      "fixture-check.json records the deterministic requirement and finite host-observation check.",
+      "consumer-recheck.json records the additive consumer trust-boundary report; it must not claim whole-domain host semantic equivalence."
+    ],
+    "gate_order": [
+      "l1_z3"
+    ],
+    "notes": [
+      "The host rows are finite observations, not semantic-equivalence proof.",
+      "The reviewed contract domain is deliberately bounded to years 1970..9999 and valid Gregorian dates.",
+      "The consumer re-check reruns mumei verify when a binary is available and treats missing verification as not_established rather than fabricating support."
+    ],
+    "artifact_keys": [
+      "schema",
+      "ok",
+      "edges",
+      "edges_not_established",
+      "host_semantic_equivalence",
+      "finite_observation",
+      "content_identity"
+    ]
+  },
+  "l1_z3": {
+    "steps": [
+      {
+        "id": "verify_contract",
+        "name": "Verify the reviewed non-vacuous contract",
+        "repo": "mumei",
+        "command": "{mumei_bin} verify {root_dir}/scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm --json > {output_dir}/verify_contract.json 2> {output_dir}/verify_contract.stderr; rc=$?; cat {output_dir}/verify_contract.json; test $rc -eq 0 && grep -q '\"status\": \"success\"' {output_dir}/verify_contract.json && grep -q 'verification_passed' {output_dir}/verify_contract.json",
+        "expected_exit": 0,
+        "expected_patterns": [
+          "verification_passed"
+        ],
+        "artifacts": [
+          "verify_contract.json",
+          "verify_contract.stderr"
+        ],
+        "harness_stage": "S1_contract_verification",
+        "artifact_contract": "verify_contract.json records successful verification of the reviewed contract.",
+        "verifier_gate": "mumei verify exits 0 and reports verification_passed.",
+        "cwd": "{output_dir}"
+      },
+      {
+        "id": "fixture_check",
+        "name": "Recheck requirements and finite host observations",
+        "repo": "mumei-demo",
+        "command": "python3 {root_dir}/scripts/check_ymd2ord_golden_path.py --output {output_dir}/fixture-check.json > {output_dir}/fixture-check.log 2>&1; rc=$?; cat {output_dir}/fixture-check.log; test $rc -eq 0 && python3 -c \"import json; r=json.load(open('{output_dir}/fixture-check.json')); assert r['schema']=='mumei-demo.ymd2ord-golden-path-check/v0'; assert r['status']=='pass'; assert r['errors']==[]; print('fixture check: pass')\"",
+        "depends_on": [
+          "verify_contract"
+        ],
+        "expected_exit": 0,
+        "expected_patterns": [
+          "fixture check: pass"
+        ],
+        "artifacts": [
+          "fixture-check.json",
+          "fixture-check.log"
+        ],
+        "harness_stage": "S2_finite_observation_recheck",
+        "artifact_contract": "fixture-check.json records pass status for requirement and finite host-observation checks.",
+        "verifier_gate": "the deterministic checker exits 0 and reports pass.",
+        "cwd": "{output_dir}"
+      },
+      {
+        "id": "consumer_recheck",
+        "name": "Consumer re-check keeps trust boundaries explicit",
+        "repo": "mumei-demo",
+        "command": "MUMEI_BIN={mumei_bin} python3 {root_dir}/scripts/verify_ymd2ord_evidence.py --json > {output_dir}/consumer-recheck.json 2> {output_dir}/consumer-recheck.stderr; rc=$?; cat {output_dir}/consumer-recheck.json; test $rc -eq 0 && python3 -c \"import json; r=json.load(open('{output_dir}/consumer-recheck.json')); assert r['schema']=='mumei-demo.ymd2ord-consumer-recheck/v0'; assert r['ok'] is True; gaps={g['name'] for g in r['edges_not_established']}; assert {'host_semantic_equivalence','business_domain_adequacy','years_before_1970'} <= gaps; assert any(e['edge_class']=='finite_observation' and e['status']=='established' for e in r['edges']); print('consumer re-check: boundaries explicit')\"",
+        "depends_on": [
+          "fixture_check"
+        ],
+        "expected_exit": 0,
+        "expected_patterns": [
+          "consumer re-check: boundaries explicit"
+        ],
+        "artifacts": [
+          "consumer-recheck.json",
+          "consumer-recheck.stderr"
+        ],
+        "harness_stage": "S3_consumer_trust_boundary",
+        "artifact_contract": "consumer-recheck.json records established content_identity/finite_observation edges and explicit not_established trust boundaries.",
+        "verifier_gate": "consumer re-check exits 0 and preserves the unestablished-edge classification.",
+        "cwd": "{output_dir}"
+      }
+    ]
+  },
+  "narrative": {
+    "intro": [
+      "Step 1 verifies the reviewed contract for the real migration candidate.",
+      "Step 2 reruns deterministic requirement and finite host-observation checks.",
+      "Step 3 performs the consumer re-check and keeps unestablished trust boundaries explicit."
+    ],
+    "before": "Generated migration candidates were blocked by weak true/true skeletons and unfaithful host types, with no reviewed end-to-end fixture.",
+    "after": "The first candidate now has a verified non-vacuous contract, deterministic observations, digest-pinned artifacts, and a consumer report that separates established finite evidence from missing semantic-equivalence and adequacy evidence."
+  },
+  "result_message": "Result: bounded contract evidence established; host equivalence and domain adequacy remain unestablished."
+}
