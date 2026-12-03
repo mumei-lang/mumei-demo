@@ -294,6 +294,9 @@ def validate_epoch_refinement(root: Path) -> dict:
     except (OSError, json.JSONDecodeError) as exc:
         return {"name": name, "edge_class": edge_class, "status": "failed", "detail": f"artifact unreadable: {exc}"}
 
+    if not all(isinstance(doc, dict) for doc in (before, after, review)):
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "refinement artifact top-level JSON values must be objects"}
+
     problems: list[str] = []
     if before.get("schema") != "mumei-agent.requirement-traceability/v1":
         problems.append("before artifact has wrong traceability schema")
@@ -301,12 +304,14 @@ def validate_epoch_refinement(root: Path) -> dict:
         problems.append("after artifact has wrong traceability schema")
     if review.get("schema") != "mumei-agent.spec-refinement-review/v1":
         problems.append("review artifact has wrong refinement schema")
-    if before.get("provenance", {}).get("kind") != "reviewer-curated-retrospective-reconstruction":
+    before_provenance = before.get("provenance", {})
+    after_provenance = after.get("provenance", {})
+    if not isinstance(before_provenance, dict) or before_provenance.get("kind") != "reviewer-curated-retrospective-reconstruction":
         problems.append("before provenance does not disclose retrospective reconstruction")
-    if after.get("provenance", {}).get("kind") != "reviewer-curated":
+    if not isinstance(after_provenance, dict) or after_provenance.get("kind") != "reviewer-curated":
         problems.append("after provenance is not explicitly reviewer-curated")
     boundary = review.get("evidence_boundary", "")
-    if "not approval" not in boundary or "host semantic equivalence" not in boundary or "business-domain adequacy" not in boundary:
+    if not isinstance(boundary, str) or "not approval" not in boundary or "host semantic equivalence" not in boundary or "business-domain adequacy" not in boundary:
         problems.append("refinement evidence boundary missing or weakened")
 
     before_entries = {entry.get("requirement_id"): entry for entry in before.get("requirements", []) if isinstance(entry, dict)}

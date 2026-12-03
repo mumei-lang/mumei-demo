@@ -639,3 +639,25 @@ def test_negative_control_malformed_traceability_links_fail_without_crash(tmp_pa
     result = module.validate_epoch_refinement(root)
     assert result["status"] == "failed"
     assert "linked_clauses malformed" in result["detail"]
+
+
+def test_negative_control_non_object_refinement_json_fails_without_crash(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review_path.write_text(json.dumps([]), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "must be objects" in result["detail"]
+
+
+def test_negative_control_non_string_boundary_fails_without_crash(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    review["evidence_boundary"] = None
+    review_path.write_text(json.dumps(review), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "evidence boundary" in result["detail"]
