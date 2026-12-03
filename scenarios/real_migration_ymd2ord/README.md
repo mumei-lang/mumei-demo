@@ -68,3 +68,17 @@ Each artifact in `evidence/pack.json` carries a `producer_classification` field,
 - pinned-byte artifacts honestly claim `content_identity`; only the mutation matrix claims `finite_observation` because its rows are genuinely rerun through real verification. Nothing in this pack may honestly claim `translation_validation` or `semantic_equality` — an artifact doing so is producer overclaim and fails the golden-path check
 
 The chain-evidence lane and consumer-pilot adoption of this metadata are deliberately out of scope here.
+
+## Validation transition evidence
+
+`epoch_ordinal_refinement_review.json` carries additive `validation_transitions`
+(post-#1518 semantics) comparing specification-validation artifacts before and
+after the epoch ordinal correction. The before-spec text is a *historical
+reconstruction* — rebuilt from the refinement review's pinned clause text
+(719163→719162 in ensures and body for internal consistency), not the
+byte-original historical artifact. Both validation runs are contemporaneous;
+no approval state is retroactively asserted. The honest result is `unchanged`
+for all atoms: the correction did not alter internal consistency or vacuity —
+it fixed semantic correctness of the constant, which validation cannot see.
+This distinction is exactly why transition evidence is internal
+specification-quality evidence only, never correctness evidence.

@@ -19,7 +19,7 @@
     {
       "id": "fixture_documentation",
       "path": "scenarios/real_migration_ymd2ord/README.md",
-      "sha256": "3923440ff8b3d40cc894b90562615fc7b46b4384d2ad35471e7f76f1aee368a9",
+      "sha256": "c6c43c6f8fe645ba40a15858da051ed8d6ca6408e349064f994321df3749d0c2",
       "edge_class": "content_identity",
       "producer_classification": "content_identity"
     },
@@ -76,12 +76,28 @@
     {
       "id": "epoch_ordinal_refinement_review",
       "path": "scenarios/real_migration_ymd2ord/epoch_ordinal_refinement_review.json",
-      "sha256": "13c6b0c83a76cb6f679b9370ab1ca4b29f8b9ecec0bfb64741a9f531fc10a41f",
+      "sha256": "7fdbe67d659b5b950192c259d4f0100251eb991176bca958f29ca5a5282d0991",
       "edge_class": "content_identity",
       "role": "specification_refinement_review",
       "adoption_evidence": false,
       "producer_note": "Machine-checkable before/after refinement chain for the epoch ordinal correction. Entries remain unreviewed unless explicit human approval is recorded; artifact creation is not approval.",
       "producer_classification": "content_identity"
+    },
+    {
+      "id": "spec_validation_before_epoch_refinement",
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_before_epoch_refinement.json",
+      "sha256": "7b75e56b88ce7f69405196dc5803495371cca78fdffb2749853f22833f0b1367",
+      "producer_classification": "content_identity",
+      "edge_class": "content_identity",
+      "role": "validation_transition_evidence"
+    },
+    {
+      "id": "spec_validation_after_epoch_refinement",
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement.json",
+      "sha256": "f5d22605f87cc96fb4ac28cdca15eabc25621d943e19e7be63b9acfaa06664da",
+      "producer_classification": "content_identity",
+      "edge_class": "content_identity",
+      "role": "validation_transition_evidence"
     }
   ],
   "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy.",
