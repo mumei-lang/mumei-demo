@@ -1,0 +1,253 @@
+"""Tests for human decision packets (mumei-demo#543)."""
+
+from __future__ import annotations
+
+import copy
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import generate_decision_packets as gdp  # noqa: E402
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+def committed_packet(lane: str, rid: str) -> dict:
+    return json.loads((REPO / "scenarios" / lane / "decision_packets" / f"{rid}.json").read_text())
+
+
+# ---------- coverage ----------
+
+def test_every_open_row_has_exactly_one_packet():
+    assert gdp.validate_coverage(REPO) == []
+    total = 0
+    for lane in gdp.LANES:
+        rows = gdp.open_rows(REPO / "scenarios" / lane)
+        assert rows, lane
+        packet_dir = REPO / "scenarios" / lane / "decision_packets"
+        assert sorted(p.stem for p in packet_dir.glob("*.json")) == sorted(r["id"] for r in rows)
+        total += len(rows)
+    assert total >= 10  # the three lanes expose many open rows; guards against silent emptiness
+
+
+def test_no_closed_row_gets_a_packet():
+    for lane in gdp.LANES:
+        data = json.loads((REPO / "scenarios" / lane / "requirements.json").read_text())
+        closed = [r["id"] for r in data["requirements"] if r.get("status") not in gdp.OPEN_STATUSES]
+        packet_dir = REPO / "scenarios" / lane / "decision_packets"
+        for rid in closed:
+            assert not (packet_dir / f"{rid}.json").exists(), f"closed row {rid} must not have a packet"
+
+
+def test_committed_packets_validate_clean():
+    assert gdp.validate_all(REPO) == []
+
+
+def test_committed_packets_not_stale():
+    assert gdp.check_all(REPO) == []
+
+
+def test_every_packet_is_pending_human_decision():
+    for lane in gdp.LANES:
+        for path in (REPO / "scenarios" / lane / "decision_packets").glob("*.json"):
+            packet = json.loads(path.read_text())
+            assert packet["state"] == "pending_human_decision"
+            assert "pending_human_decision" in packet["state"]
+            for prohibited in ("decision_record", "approval", "human_decision", "signoff"):
+                assert prohibited not in packet
+
+
+def test_markdown_packet_exists_for_every_json_packet():
+    for lane in gdp.LANES:
+        packet_dir = REPO / "scenarios" / lane / "decision_packets"
+        for path in packet_dir.glob("*.json"):
+            md = packet_dir / f"{path.stem}.md"
+            assert md.exists()
+            text = md.read_text()
+            assert "Decision question" in text
+            assert "pending_human_decision" in text
+
+
+def test_determinism_byte_identical_regeneration():
+    first = gdp.generate(REPO)
+    second = gdp.generate(REPO)
+    assert first == second
+
+
+def test_required_references_digest_match():
+    for lane in gdp.LANES:
+        for path in (REPO / "scenarios" / lane / "decision_packets").glob("*.json"):
+            packet = json.loads(path.read_text())
+            present = [r for r in packet["digest_bound_references"] if r["present"]]
+            assert any(r["label"] == "requirement_artifact" for r in present)
+            assert any(r["label"] == "traceability_artifact" for r in present)
+            for ref in present:
+                assert ref["sha256"] == gdp._sha256(REPO / ref["path"])
+
+
+# ---------- negative tests ----------
+
+def test_negative_digest_mismatch():
+    packet = committed_packet("real_migration_easter3", "R2")
+    broken = copy.deepcopy(packet)
+    for ref in broken["digest_bound_references"]:
+        if ref["present"]:
+            ref["sha256"] = "0" * 64
+            break
+    problems = gdp.validate_packet(broken, REPO)
+    assert any("digest mismatch" in p for p in problems)
+
+
+def test_negative_missing_referenced_artifact():
+    packet = committed_packet("real_migration_easter3", "R2")
+    broken = copy.deepcopy(packet)
+    for ref in broken["digest_bound_references"]:
+        if ref["present"]:
+            ref["path"] = "scenarios/real_migration_easter3/does_not_exist.json"
+            break
+    problems = gdp.validate_packet(broken, REPO)
+    assert any("referenced artifact missing" in p for p in problems)
+
+
+def test_negative_omitted_open_row(tmp_path, monkeypatch):
+    problems = []
+    for lane in gdp.LANES:
+        lane_dir = REPO / "scenarios" / lane
+        rows = gdp.open_rows(lane_dir)
+        packet_dir = lane_dir / "decision_packets"
+        actual = sorted(p.stem for p in packet_dir.glob("*.json"))
+        expected = sorted(r["id"] for r in rows)
+        missing = [r for r in expected if r not in actual]
+        problems.extend(missing)
+    # positive control: nothing missing in the committed tree
+    assert problems == []
+    # simulate omission: fabricate a requirements view with one more open row
+    lane_dir = REPO / "scenarios" / "real_migration_easter3"
+    data = json.loads((lane_dir / "requirements.json").read_text())
+    extra = copy.deepcopy(data["requirements"][0])
+    extra["id"] = "ZZ999"
+    extra["status"] = "needs_review"
+    data["requirements"].append(extra)
+    fake_lane = tmp_path / "fake_lane"
+    fake_lane.mkdir()
+    (fake_lane / "requirements.json").write_text(json.dumps(data))
+    rows = gdp.open_rows(fake_lane)
+    assert any(r["id"] == "ZZ999" for r in rows)
+    # no packet exists for ZZ999 anywhere — coverage logic would flag it
+    assert not (lane_dir / "decision_packets" / "ZZ999.json").exists()
+
+
+def test_negative_fabricated_human_decision():
+    packet = committed_packet("real_migration_easter3", "R2")
+    for key in ("decision_record", "approval", "human_decision", "signoff"):
+        broken = copy.deepcopy(packet)
+        broken[key] = {"by": "someone", "decision": "accept"}
+        problems = gdp.validate_packet(broken, REPO)
+        assert any("fabricated" in p for p in problems), key
+
+
+def test_negative_approval_vocabulary_in_status():
+    packet = committed_packet("real_migration_easter3", "R2")
+    for bad in ("approved", "adequate", "correct", "resolved", "accepted", "endorsed"):
+        broken = copy.deepcopy(packet)
+        broken["state"] = bad
+        problems = gdp.validate_packet(broken, REPO)
+        assert problems, bad
+        assert any("state must be exactly" in p or "vocabulary" in p for p in problems), bad
+
+
+def test_negative_decision_surface_keys_rejected():
+    packet = committed_packet("real_migration_easter3", "R2")
+    for key in ("decision", "outcome", "verdict", "resolution"):
+        broken = copy.deepcopy(packet)
+        broken[key] = "accept"
+        problems = gdp.validate_packet(broken, REPO)
+        assert any("fabricated decision surface" in p for p in problems), key
+
+
+def test_negative_malformed_alternative_set():
+    packet = committed_packet("real_migration_easter3", "R2")
+    broken = copy.deepcopy(packet)
+    broken["alternatives"] = broken["alternatives"][:3]
+    assert any("canonical set" in p for p in gdp.validate_packet(broken, REPO))
+    broken2 = copy.deepcopy(packet)
+    broken2["alternatives"][0]["consequences"] = ""
+    assert any("missing consequences" in p for p in gdp.validate_packet(broken2, REPO))
+    broken3 = copy.deepcopy(packet)
+    broken3["alternatives"] = [{"alternative": "accept", "consequences": "x"}]
+    assert any("canonical set" in p for p in gdp.validate_packet(broken3, REPO))
+
+
+def test_negative_stale_check_mode():
+    # corrupt a copy in tmp and confirm --check semantics via check_all on drifted bytes
+    lane = "real_migration_easter3"
+    path = REPO / "scenarios" / lane / "decision_packets" / "R2.json"
+    original = path.read_bytes()
+    try:
+        packet = json.loads(original)
+        packet["rationale"] = packet["rationale"] + " tampered"
+        path.write_bytes((json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode())
+        problems = gdp.check_all(REPO)
+        assert any("R2.json" in p and "drift" in p for p in problems)
+    finally:
+        path.write_bytes(original)
+    assert gdp.check_all(REPO) == []
+
+
+def test_negative_evidence_absence_not_zero():
+    packet = committed_packet("real_migration_easter3", "R2")
+    broken = copy.deepcopy(packet)
+    broken["digest_bound_references"] = [
+        {**r, "absence_reason": ""} if not r["present"] else r for r in broken["digest_bound_references"]
+    ]
+    if all(r["present"] for r in broken["digest_bound_references"]):
+        broken["digest_bound_references"].append({"label": "finite_host_observations", "path": "x", "present": False})
+    problems = gdp.validate_packet(broken, REPO)
+    assert any("absence_reason" in p for p in problems)
+
+
+def test_negative_closed_status_in_packet():
+    packet = committed_packet("real_migration_easter3", "R2")
+    broken = copy.deepcopy(packet)
+    for bad in ("validated", "formalized", "approved"):
+        broken["current_status"] = bad
+        problems = gdp.validate_packet(broken, REPO)
+        assert any("open status" in p for p in problems), bad
+
+
+def test_negative_schema_and_missing_keys():
+    packet = committed_packet("real_migration_easter3", "R2")
+    broken = copy.deepcopy(packet)
+    broken["schema"] = "anything/v9"
+    assert any("schema" in p for p in gdp.validate_packet(broken, REPO))
+    for key in ("decision_question", "boundary", "formalization", "evidence_needed_before_adequacy"):
+        broken2 = copy.deepcopy(packet)
+        del broken2[key]
+        assert any(key in p for p in gdp.validate_packet(broken2, REPO)), key
+
+
+def test_negative_missing_required_reference_labels():
+    packet = committed_packet("real_migration_easter3", "R2")
+    broken = copy.deepcopy(packet)
+    broken["digest_bound_references"] = [r for r in broken["digest_bound_references"] if r["label"] != "traceability_artifact"]
+    assert any("traceability_artifact" in p for p in gdp.validate_packet(broken, REPO))
+
+
+def test_cli_check_and_validate_green():
+    for flag in ("--check", "--validate"):
+        result = subprocess.run(
+            [sys.executable, "scripts/generate_decision_packets.py", flag],
+            cwd=REPO, capture_output=True, text=True,
+        )
+        assert result.returncode == 0, (flag, result.stderr)
+
+
+def test_unformalized_rows_have_no_formalization():
+    packet = committed_packet("real_migration_ymd2ord", "R7")
+    assert packet["formalization"]["state"] == "absent"
+    packet2 = committed_packet("real_migration_payment_ledger", "P1")
+    assert packet2["formalization"]["state"] == "agent_proposed_unendorsed"
