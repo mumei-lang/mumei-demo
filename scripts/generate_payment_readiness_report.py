@@ -228,10 +228,14 @@ def build_report() -> tuple[dict, list[str]]:
     return report, []
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify the committed artifact reproduces exactly; write nothing")
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
 
     report, problems = build_report()
     canonical = json.dumps(report, indent=2, sort_keys=True) + "\n"

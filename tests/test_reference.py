@@ -319,6 +319,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/check_verify_distribution_reference.py": ["--mumei-bin", "--mumei-agent-python", "--mumei-agent-repo", "--source", "--work-dir"],
         "scripts/update_mumei_agent_pin.py": ["--dry-run", "--check", "--repo-root"],
         "dashboard/cli_report.py": ["--all"],
+        "scripts/generate_payment_readiness_report.py": ["--check"],
     }
     for script_path, parser in capture_parsers():
         option_strings = [
