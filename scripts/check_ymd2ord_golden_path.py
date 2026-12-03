@@ -8,6 +8,10 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.producer_edge_metadata import crosscheck_producer_metadata  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord"
 REQUIREMENTS = FIXTURE / "requirements.json"
@@ -81,6 +85,24 @@ def validate(payload: dict) -> list[str]:
     return errors
 
 
+# What the producer may honestly claim for each artifact, per the pack's own
+# evidence role. The mutation matrix genuinely is finite sensitivity evidence
+# (mutations are rerun through real verification in tests); the remaining
+# artifacts are pinned bytes. Keys must cover every artifact id in
+# evidence/pack.json — the drift test in test_real_migration_ymd2ord.py pins this.
+EXPECTED_PRODUCER_CLASSES = {
+    "requirements_artifact": "content_identity",
+    "reviewed_contract": "content_identity",
+    "fixture_documentation": "content_identity",
+    "generated_weak_true_true_provenance": "content_identity",
+    "mutation_control_matrix": "finite_observation",
+    "agent_spec_quality_producer": "content_identity",
+    "epoch_refinement_before_traceability": "content_identity",
+    "reviewer_curated_traceability": "content_identity",
+    "epoch_ordinal_refinement_review": "content_identity",
+}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
@@ -99,12 +121,17 @@ def main() -> int:
     weak = (FIXTURE / "generated_weak_true_true.mm").read_text(encoding="utf-8")
     if "requires: true" not in weak or "ensures: true" not in weak:
         errors.append("generated provenance artifact must retain the original weak true/true contract")
+    metadata_errors, metadata_notes = crosscheck_producer_metadata(
+        FIXTURE / "evidence" / "pack.json", EXPECTED_PRODUCER_CLASSES
+    )
+    errors.extend(metadata_errors)
     result = {
         "schema": "mumei-demo.ymd2ord-golden-path-check/v0",
         "candidate": payload["candidate"],
         "status": "pass" if not errors else "fail",
         "errors": errors,
         "evidence_boundary": payload["evidence_boundary"],
+        "metadata_notes": metadata_notes,
     }
     text = json.dumps(result, indent=2) + "\n"
     if args.output:
