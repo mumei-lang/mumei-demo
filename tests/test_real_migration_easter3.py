@@ -423,3 +423,21 @@ def test_validation_warning_triage_documented_and_visible():
     # mutation controls artifact untouched by triage (no threshold tuning)
     controls = json.loads((FIXTURE / "mutation_controls.json").read_text(encoding="utf-8"))
     assert controls, "mutation controls must remain present and unmodified"
+
+
+def test_triage_covers_every_surviving_mutant():
+    # every survivor named in the validation warning must be individually
+    # classified in the triage document — no partial triage
+    triage = (ROOT / "docs" / "analysis" / "2026-12-03-easter3-validation-warning-triage.md").read_text(encoding="utf-8")
+    doc = json.loads((FIXTURE / "spec_validation_current.json").read_text(encoding="utf-8"))
+    warning_text = json.dumps(doc)
+    survivors = []
+    for marker in ("op-flip:Rem->Div@0", "constant:19->1@1", "constant:100->1@3", "op-flip:Rem->Div@4", "op-flip:Sub->Add@7"):
+        assert marker in warning_text, f"{marker} must come from the actual warning, not invention"
+        survivors.append(marker)
+    for marker in survivors:
+        assert marker in triage, f"survivor {marker} must be individually classified in the triage"
+    # the measurement-model validation and the equivalent-mutant finding are documented
+    assert "Equivalent mutant" in triage
+    assert "100%" in triage, "the j-site kill cross-check validates the measurement model"
+    assert "truncated" in triage, "division semantics must be explicit — floored measurement would be wrong"
