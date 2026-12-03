@@ -328,7 +328,7 @@ def test_producer_established_artifact_shape(tmp_path: Path) -> None:
 
 
 @requires_mumei
-def test_negative_control_vacuous_weak_skeleton_not_supported(tmp_path: Path) -> None:
+def test_negative_control_vacuous_weak_skeleton_not_supported(tmp_path: Path, monkeypatch) -> None:
     """The generated weak true/true skeleton must never classify as supported
     through this pipeline — the canonical negative control."""
     if not (ROOT.parent / "mumei-agent" / "agent" / "mutation_producer.py").is_file():
@@ -341,6 +341,7 @@ def test_negative_control_vacuous_weak_skeleton_not_supported(tmp_path: Path) ->
     weak = FIXTURE / "generated_weak_true_true.mm"
     if not weak.is_file():
         pytest.skip("weak skeleton fixture absent")
+    monkeypatch.chdir(tmp_path)
     artifact = assemble_fidelity_inputs(str(weak), mumei_bin=MUMEI_BIN)
     status = artifact["contracts"][0]["status"]
     assert status in ("weak", "unsupported", "contradicted", "needs_review")

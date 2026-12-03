@@ -1,53 +1,13 @@
 {
   "contract_consistency": [],
-  "global_invariants": [
-    {
-      "invariant": "result <= 1",
-      "source_atoms": [
-        "prelude_is_none",
-        "prelude_is_ok",
-        "prelude_is_some"
-      ],
-      "source_files": [
-        "/home/ubuntu/repos/mumei/std/prelude.mm"
-      ],
-      "confidence": 0.75
-    },
-    {
-      "invariant": "result >= 0",
-      "source_atoms": [
-        "prelude_is_none",
-        "prelude_is_ok",
-        "prelude_is_some"
-      ],
-      "source_files": [
-        "/home/ubuntu/repos/mumei/std/prelude.mm"
-      ],
-      "confidence": 0.75
-    }
-  ],
+  "global_invariants": [],
   "global_invariant_conflicts": [],
   "circular_dependencies": [],
   "session_protocol_violations": [],
   "session_analysis_skips": [],
   "dependency_graph": [
     {
-      "atom_name": "_ymd2ord",
-      "dependencies": [],
-      "dependents": []
-    },
-    {
-      "atom_name": "prelude_is_none",
-      "dependencies": [],
-      "dependents": []
-    },
-    {
-      "atom_name": "prelude_is_ok",
-      "dependencies": [],
-      "dependents": []
-    },
-    {
-      "atom_name": "prelude_is_some",
+      "atom_name": "share_expiry",
       "dependencies": [],
       "dependents": []
     }
@@ -79,11 +39,11 @@
     }
   ],
   "summary": {
-    "total_atoms": 4,
+    "total_atoms": 1,
     "consistent_calls": 0,
     "inconsistent_calls": 0,
     "circular_dependency_count": 0,
-    "global_invariant_count": 2,
+    "global_invariant_count": 0,
     "global_invariant_conflict_count": 0,
     "session_protocol_violation_count": 0,
     "session_analysis_skipped_count": 0

@@ -119,9 +119,19 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
-    artifact = assemble()
-    Path(args.output).write_text(json.dumps(artifact, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # mumei verify writes side artifacts (cross_spec.json) into the process
+    # cwd. Run the assembly inside a scratch directory so neither the repo
+    # checkout nor the caller's cwd is polluted — the artifact output path
+    # is resolved absolute before chdir.
+    output_path = Path(args.output).resolve()
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as scratch:
+        os.chdir(scratch)
+        artifact = assemble()
+    Path(output_path).write_text(json.dumps(artifact, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"agent spec-quality: {artifact['status']}")
+    return
 
 
 if __name__ == "__main__":
