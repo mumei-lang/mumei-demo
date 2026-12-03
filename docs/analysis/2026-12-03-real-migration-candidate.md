@@ -90,18 +90,18 @@ The constructor validates `1 <= m <= 12`, `1 <= w <= 5`, and `0 <= d <= 6`, but 
 
 ## Atomic requirement decomposition
 
-The statuses below are the intended input to the first requirement-traceability artifact. They are review classifications, not approval of a silent contract change.
+The statuses below are the intended input to the first requirement-traceability artifact. They are review classifications, not approval of a silent contract change. `unformalized` means that the current generated contract has no clause expressing the requirement; it does not mean the requirement is impossible to formalize. R4-R8 are the primary formalization targets for the reviewed `.mm` slice.
 
 | ID | Atomic requirement | Initial status | Evidence / review note |
 |---|---|---|---|
 | R1 | `year`, `month`, and `day` are integer-like values in the intended host domain | `assumed` | unannotated host signature; reviewer must supply or confirm the type mapping |
 | R2 | `month` is in `1..12` | `needs_review` | constructor enforces month for normal construction, but the private classmethod does not; formalizing as `requires` is a modeling decision |
 | R3 | `day` is a valid day in the given `year`/`month` | `needs_review` | not enforced locally; current callers pass `1` or a calculated valid day, but this is not yet evidence of a general contract |
-| R4 | output is the zero-based epoch-day ordinal for valid Gregorian dates | `formalized` | directly expressed by composition and boundary examples |
-| R5 | leap years follow divisibility by 4, except century years unless divisible by 400 | `formalized` | delegated to `calendar.isleap`; the `.mm` model needs an explicit equivalent or an explicitly modeled boundary |
-| R6 | February 29 contributes only when `month > 2` in a leap year | `formalized` | direct arithmetic branch semantics |
-| R7 | adjacent valid dates differ by one epoch day | `formalized` | strong non-vacuity property; must be tested across month/year/leap boundaries |
-| R8 | the function is pure within the intended model: no I/O, mutation, clock dependence, or hidden state | `formalized` | source inspection; `calendar.isleap` is deterministic |
+| R4 | output is the zero-based epoch-day ordinal for valid Gregorian dates | `unformalized` | directly expressed by composition and boundary examples |
+| R5 | leap years follow divisibility by 4, except century years unless divisible by 400 | `unformalized` | delegated to `calendar.isleap`; the `.mm` model needs an explicit equivalent or an explicitly modeled boundary |
+| R6 | February 29 contributes only when `month > 2` in a leap year | `unformalized` | direct arithmetic branch semantics |
+| R7 | adjacent valid dates differ by one epoch day | `unformalized` | strong non-vacuity property; must be tested across month/year/leap boundaries |
+| R8 | the function is pure within the intended model: no I/O, mutation, clock dependence, or hidden state | `unformalized` | source inspection; `calendar.isleap` is deterministic |
 | R9 | behavior for invalid month/day combinations is specified | `unformalized` | current Python behavior may index the constant tuple incorrectly or extrapolate invalid dates; do not silently strengthen |
 | R10 | boolean inputs are excluded or intentionally accepted as integers | `unformalized` | Python `bool` is an `int` subclass; this is a host-language edge that a Mumei integer model may not represent |
 | R11 | negative years and years outside `datetime` range are either supported epoch arithmetic or outside the contract | `needs_review` | arithmetic supports some negative/pre-epoch values, but host use is inside TZ rule years; range needs review |
