@@ -1,0 +1,66 @@
+{
+  "adequacy": {
+    "extraction_provenance": "none",
+    "llm_promotion": "not applicable \u2014 no LLM extraction involved",
+    "reason": "host-domain adequacy requires human/domain evidence; mathematical verification cannot establish that a specification says the right thing, only that it is internally coherent",
+    "status": "not_checkable"
+  },
+  "atoms": [
+    {
+      "atom": "easter3_month_day",
+      "checks": {
+        "clause_informativeness": {
+          "basis": "deterministic",
+          "findings": [],
+          "status": "valid"
+        },
+        "disconnected_clauses": {
+          "basis": "deterministic",
+          "findings": [],
+          "status": "valid"
+        },
+        "duplicate_clauses": {
+          "basis": "deterministic",
+          "findings": [],
+          "status": "valid"
+        },
+        "postcondition_vacuity": {
+          "basis": "solver",
+          "findings": [
+            "vacuous or near-vacuous specification: Verification Error: Specification is vacuous: surviving mutants [op-flip:Rem->Div@0, constant:19->1@1, constant:100->1@3, op-flip:Rem->Div@4, op-flip:Sub->Add@7]; tested 10, killed 5, unanalyzable 0."
+          ],
+          "status": "warning"
+        },
+        "precondition_satisfiability": {
+          "basis": "solver",
+          "findings": [],
+          "status": "valid"
+        }
+      },
+      "status": "warning",
+      "traceability": {
+        "reason": "no requirement-traceability links were provided with this input",
+        "status": "not_linked"
+      }
+    }
+  ],
+  "extraction_limitations": [],
+  "schema": "mumei-agent.spec-validation/v1",
+  "spec_source": {
+    "extraction_provenance": "none",
+    "kind": "mm",
+    "path": "/home/ubuntu/repos/mumei-demo/scenarios/real_migration_easter3/mumei/easter3.mm"
+  },
+  "summary": {
+    "atoms": 1,
+    "invalid": 0,
+    "not_checkable": 0,
+    "unknown": 0,
+    "valid": 0,
+    "warning": 1
+  },
+  "validation_provenance": {
+    "kind": "contemporaneous",
+    "note": "validation of the current reviewed contract, run contemporaneously with this emission; internal-consistency evidence only, not approval, business adequacy, extraction fidelity, or false-acceptance detection"
+  }
+}

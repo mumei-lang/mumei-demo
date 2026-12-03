@@ -348,3 +348,18 @@ def test_producer_metadata_is_additive_and_never_upgrades_edges():
             "assumed_correspondence",
         }
     assert "producer_declared" in pack["producer_metadata_note"]
+
+
+def test_spec_validation_current_wired_in_pack():
+    import hashlib
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    entry = next((a for a in pack["artifacts"] if a["id"] == "spec_validation_current"), None)
+    assert entry is not None, "contemporaneous validation artifact must be wired into the pack"
+    assert entry["edge_class"] == "content_identity"
+    artifact = ROOT / entry["path"]
+    assert hashlib.sha256(artifact.read_bytes()).hexdigest() == entry["sha256"]
+    doc = json.loads(artifact.read_text())
+    assert doc["validation_provenance"]["kind"] == "contemporaneous"
+    # warnings are recorded honestly, not laundered into valid
+    statuses = {a.get("status") for a in doc.get("atoms", []) if isinstance(a, dict)}
+    assert statuses, "validation atoms must be present"

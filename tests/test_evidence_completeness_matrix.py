@@ -149,3 +149,59 @@ def test_cli_json_output_roundtrip(tmp_path) -> None:
     assert proc.returncode == 0, proc.stderr
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["schema"] == "mumei-demo.evidence-completeness-matrix/v0"
+
+
+def test_spec_validation_current_discovered_for_single_artifact_lanes():
+    import evidence_completeness_matrix as m
+    matrix = m.build_matrix()
+    for lane in ("easter3", "payment_ledger"):
+        cell = matrix["lanes"][lane]["specification_validation"]
+        assert cell["status"] == "established_finite", lane
+        assert "contemporaneous" in cell["detail"]
+        # honest absence: no refinement transition exists in these lanes,
+        # so the transitions cell must NOT be manufactured
+        assert matrix["lanes"][lane]["validation_transitions"]["status"] == "not_established"
+
+
+def test_easter3_warning_status_recorded_honestly():
+    import evidence_completeness_matrix as m
+    cell = m.build_matrix()["lanes"]["easter3"]["specification_validation"]
+    assert "warning" in cell["detail"], "validation warnings must not be laundered into valid"
+
+
+def test_validation_provenance_is_contemporaneous_not_reconstruction():
+    import json
+    for lane in ("real_migration_easter3", "real_migration_payment_ledger"):
+        doc = json.loads((ROOT / "scenarios" / lane / "spec_validation_current.json").read_text())
+        assert doc["validation_provenance"]["kind"] == "contemporaneous"
+        assert doc["schema"] == "mumei-agent.spec-validation/v1"
+        # never fabricated approval/adequacy language in the provenance note
+        note = doc["validation_provenance"]["note"]
+        assert "not approval" in note
+
+
+def test_malformed_current_validation_degrades_only_own_lane(tmp_path, monkeypatch):
+    lane_copy = tmp_path / "real_migration_easter3"
+    shutil.copytree(ROOT / "scenarios" / "real_migration_easter3", lane_copy)
+    (lane_copy / "spec_validation_current.json").write_text("{ corrupt")
+    lanes = dict(matrix_mod.LANES)
+    lanes["easter3"] = lane_copy
+    monkeypatch.setattr(matrix_mod, "LANES", lanes)
+    matrix = matrix_mod.build_matrix()
+    cell = matrix["lanes"]["easter3"]["specification_validation"]
+    assert cell["status"] == "not_established", "malformed artifact degrades, never fabricates"
+    # other lanes unaffected
+    assert matrix["lanes"]["payment_ledger"]["specification_validation"]["status"] == "established_finite"
+
+
+def test_missing_current_validation_is_absence_not_failure(tmp_path, monkeypatch):
+    lane_copy = tmp_path / "real_migration_payment_ledger"
+    shutil.copytree(ROOT / "scenarios" / "real_migration_payment_ledger", lane_copy)
+    (lane_copy / "spec_validation_current.json").unlink()
+    lanes = dict(matrix_mod.LANES)
+    lanes["payment_ledger"] = lane_copy
+    monkeypatch.setattr(matrix_mod, "LANES", lanes)
+    matrix = matrix_mod.build_matrix()
+    cell = matrix["lanes"]["payment_ledger"]["specification_validation"]
+    assert cell["status"] == "not_established"
+    assert "absence of evidence" in cell["detail"]

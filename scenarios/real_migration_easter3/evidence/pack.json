@@ -32,6 +32,14 @@
       "adoption_evidence": false,
       "producer_note": "Mutation rows are finite sensitivity controls; the insensitive domain-widening mutation is a fidelity gap, not host behavior evidence.",
       "producer_classification": "finite_observation"
+    },
+    {
+      "id": "spec_validation_current",
+      "path": "scenarios/real_migration_easter3/spec_validation_current.json",
+      "sha256": "0ff738bbe7e0e91a5e40a2c519bbfce2bdb8eb18b8e64286372dcbacc8cc6399",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "contemporaneous validation of the current reviewed spec \u2014 internal-consistency evidence only, never approval or adequacy"
     }
   ],
   "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy. No generated weak artifact exists for this candidate: the deterministic no-LLM audit emitted zero migration candidates for this file.",

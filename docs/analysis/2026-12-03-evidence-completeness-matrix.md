@@ -6,7 +6,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 |---|---|---|---|
 | contract_verification | established_finite | established_finite | established_finite |
 | requirement_traceability | producer_declared | not_established | producer_declared |
-| specification_validation | established_finite | not_established | not_established |
+| specification_validation | established_finite | established_finite | established_finite |
 | validation_transitions | historical_reconstruction (historical) | not_established | not_established |
 | edge_classification_metadata | producer_declared | producer_declared | producer_declared |
 | finite_host_observations | established_finite | established_finite | established_finite |
@@ -32,7 +32,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 ### easter3
 - **contract_verification** [established_finite] 1 reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
 - **requirement_traceability** [not_established] requirement traceability: no artifact present — absence of evidence, not evidence of absence
-- **specification_validation** [not_established] specification validation: no artifact present — absence of evidence, not evidence of absence
+- **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['warning']
 - **validation_transitions** [not_established] validation transitions: no artifact present — absence of evidence, not evidence of absence
 - **edge_classification_metadata** [producer_declared] producer_classification metadata present — drift-detection input only, never upgrades itself to independent evidence
 - **finite_host_observations** [established_finite] 14 host observations verified against real fixture executions — finite evidence, never semantic equivalence
@@ -44,7 +44,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 ### payment_ledger
 - **contract_verification** [established_finite] 1 reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
 - **requirement_traceability** [producer_declared] traceability linkage present (reviewer-curated provenance) — declared linkage, never independent evidence of adequacy
-- **specification_validation** [not_established] specification validation: no artifact present — absence of evidence, not evidence of absence
+- **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['valid']
 - **validation_transitions** [not_established] validation transitions: no artifact present — absence of evidence, not evidence of absence
 - **edge_classification_metadata** [producer_declared] producer_classification metadata present — drift-detection input only, never upgrades itself to independent evidence
 - **finite_host_observations** [established_finite] 9 host observations verified against real fixture executions — finite evidence, never semantic equivalence
@@ -58,8 +58,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 | lane | cell | narrowest justified instrumentation |
 |---|---|---|
 | easter3 | requirement_traceability | reviewer-curated `agent_traceability.json` equivalent to the ymd2ord/payment pattern — no new tooling, only curation effort |
-| easter3 | specification_validation | one contemporaneous `validate-spec-artifact` run over the reviewed contract — the tooling exists; only emission wiring is missing |
-| payment_ledger | specification_validation | same single emission step as easter3 |
+| ~~easter3/payment specification_validation~~ | closed 2026-12-03 | contemporaneous `spec_validation_current.json` now emitted in both lanes with existing `validate-spec-artifact` tooling — internal-consistency evidence only, never approval/adequacy/extraction fidelity/false-acceptance detection |
 | payment_ledger | validation_transitions | not justified yet: no refinement has occurred in this lane, so there is no before/after pair to compare — instrumentation without a refinement event would manufacture evidence |
 | easter3 | validation_transitions | same — no refinement event exists; honest absence |
 | all lanes | business_approval | human decision records for the open `needs_review` rows (ymd2ord R11; payment P6/P7/L2/L6). No tooling can substitute; the matrix correctly keeps these open |
@@ -72,3 +71,5 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 - `producer_declared` is not a weakness but a precise classification: curated traceability and edge-classification metadata are inputs whose value is drift detection, not independent verification.
 - `historical_reconstruction` caps the validation-transitions cell: the before-spec validation was reconstructed from pinned clause text, so the comparison can never be contemporaneous evidence even though the comparison run itself is current.
 - No cell in this matrix was weakened, reinterpreted, or improved for appearance; regeneration is deterministic from the artifacts via `scripts/evidence_completeness_matrix.py`.
+- The easter3 validation reports atom status `warning` — the matrix records it honestly rather than laundering it into `valid`; the warnings are internal-consistency findings to triage, never a lane failure.
+- validation_transitions stays `not_established` for easter3/payment: no refinement event has occurred in those lanes, so emitting transition evidence would manufacture a comparison that does not exist.

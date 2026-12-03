@@ -56,6 +56,7 @@ EXPECTED_PRODUCER_CLASSES = {
     "template_split_cents_provenance": "content_identity",
     "mutation_control_matrix": "finite_observation",
     "curated_traceability": "content_identity",
+    "spec_validation_current": "content_identity",
 }
 
 
