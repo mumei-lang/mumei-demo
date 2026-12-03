@@ -33,6 +33,7 @@ CLI_SCRIPTS = (
     ("scripts/check_easter3_golden_path.py", "check_easter3_golden_path"),
     ("scripts/check_payment_ledger_golden_path.py", "check_payment_ledger_golden_path"),
     ("scripts/evidence_completeness_matrix.py", "evidence_completeness_matrix"),
+    ("scripts/measure_llm_contract_mutation_survival.py", "measure_llm_contract_mutation_survival"),
     ("scripts/verify_ymd2ord_evidence.py", "verify_ymd2ord_evidence"),
     ("scripts/agent_spec_quality_ymd2ord.py", "agent_spec_quality_ymd2ord"),
     ("scripts/run_native_replay.py", "run_native_replay"),
