@@ -256,7 +256,10 @@ def _update_pack(pack_path: Path, artifact_id: str, artifact_rel: str, digest: s
     insert_at = artifacts.index(original_entry) + 1
     artifacts.insert(insert_at, entry)
     pack["artifacts"] = artifacts
-    pack_path.write_text(json.dumps(pack, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    # key order is load-order-preserving on purpose: the pack is a pinned artifact
+    # family, so updates must be a minimal byte diff — wholesale reformatting would
+    # churn the vendored-copy digests consumers pin and obscure the additive entry
+    pack_path.write_text(json.dumps(pack, indent=2) + "\n", encoding="utf-8")
 
 
 def generate_lane(lane: dict, agent_repo: Path, mumei_bin: str, check: bool) -> list[str]:
