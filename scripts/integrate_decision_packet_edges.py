@@ -75,24 +75,30 @@ DECISION_SHAPED_KEY_TOKENS = {
     "decision", "outcome", "verdict", "resolution", "signoff", "endorsement",
     "endorsed",
 }
-# canonical allowlist: the packet schema itself carries decision_question — it
-# asks the question, never answers it. everything else with a decision-shaped
-# key segment is fabricated approval.
-DECISION_KEY_ALLOWLIST = {"decision_question"}
+# canonical allowlist: exactly one key at exactly one position — top-level,
+# case-sensitive `decision_question`. it asks the question, never answers it.
+# a nested or case-variant lookalike is laundering, never schema.
+def is_canonical_decision_question(key: object, path: str) -> bool:
+    return key == "decision_question" and path == ""
 
 
-def normalized_key_segments(key: object) -> set[str]:
+def key_segments(key: object) -> set[str]:
     if not isinstance(key, str):
         return set()
     split = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", key).lower()
     return {s for s in re.split(r"[^a-z0-9]+", split) if s}
 
 
+def segment_matches_decision_token(segment: str) -> bool:
+    # substring, never exact: unapproved/finaldecision launder through exact
+    # matching but contain the decision-shaped token
+    return any(token in segment for token in DECISION_SHAPED_KEY_TOKENS)
+
+
 def scan_decision_shaped_keys(node: object, path: str, prefix: str, problems: list[str]) -> None:
     if isinstance(node, dict):
         for key, value in node.items():
-            normalized = "_".join(sorted(normalized_key_segments(key))) or str(key)
-            if normalized_key_segments(key) & DECISION_SHAPED_KEY_TOKENS and normalized not in DECISION_KEY_ALLOWLIST and key not in DECISION_KEY_ALLOWLIST:
+            if not is_canonical_decision_question(key, path) and any(segment_matches_decision_token(s) for s in key_segments(key)):
                 problems.append(f"{prefix}: decision-shaped key {key!r} at {path or '<root>'} — a packet carrying decision content is fabricated approval, not review preparation")
             scan_decision_shaped_keys(value, f"{path}.{key}" if path else key, prefix, problems)
     elif isinstance(node, list):

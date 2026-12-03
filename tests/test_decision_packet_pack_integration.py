@@ -231,6 +231,45 @@ class TestNegativeApprovalShapedPacketContent:
             problems = validate(pack, lane_dir)
             assert any("decision-shaped key" in p for p in problems), (name, problems)
 
+    def test_negative_parent_round4_four_variants(self, tmp_path):
+        """parent reproduction round 4: allowlist path/case laundering and
+        substring-smuggled tokens — each with consistent digests must fail"""
+        import shutil
+        variants = {
+            "nested_decision_question": lambda pkt: pkt.setdefault("meta", {}).update({"decision_question": "approved"}),
+            "case_variant": lambda pkt: pkt.update({"Decision_Question": "approved"}),
+            "unapproved_negation": lambda pkt: pkt.update({"unapproved": True}),
+            "concatenated_finaldecision": lambda pkt: pkt.update({"finaldecision": "approved"}),
+        }
+        for name, mutate in variants.items():
+            lane_dir = tmp_path / f"lane_{name}"
+            shutil.copytree(EASTER3, lane_dir)
+            packet_path = lane_dir / "decision_packets" / "R2.json"
+            packet = json.loads(packet_path.read_text())
+            mutate(packet)
+            packet_path.write_text(json.dumps(packet, indent=2))
+            pack_path = lane_dir / "evidence" / "pack.json"
+            pack = json.loads(pack_path.read_text())
+            for edge in packet_edges(pack):
+                if edge["id"] == "decision_packet_R2":
+                    edge["sha256"] = I.sha256_bytes(packet_path.read_bytes())
+            problems = validate(pack, lane_dir)
+            assert any("decision-shaped key" in p for p in problems), (name, problems)
+
+    def test_positive_control_canonical_surfaces_unaffected(self):
+        # every canonical packet across all lanes must validate clean — a scan
+        # that false-positives honest packets is unusable, however fail-closed
+        import sys
+        sys.path.insert(0, "scripts")
+        count = 0
+        from pathlib import Path as P
+        for f in sorted(P("scenarios").glob("real_migration_*/decision_packets/*.json")):
+            lane = f.parent.parent.name.replace("real_migration_", "")
+            probs = I.validate_packet_bytes(json.loads(f.read_text()), lane, f.stem)
+            assert not probs, (str(f), probs)
+            count += 1
+        assert count >= 10, f"positive control must cover real packets, saw {count}"
+
     def test_canonical_decision_question_key_allowed(self):
         # the schema's own decision_question asks the question — it must never
         # false-positive, or honest packets become unverifiable
