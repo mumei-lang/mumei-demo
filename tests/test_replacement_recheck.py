@@ -111,7 +111,7 @@ class FakeVerify:
 
 def run_with_fake(monkeypatch, fake) -> dict:
     monkeypatch.setattr(meas, "verify_text", fake)
-    return meas.measure(sys.executable, "primary")
+    return meas.measure(sys.executable, "primary", "0" * 40)
 
 
 class TestClassificationSemantics:
@@ -158,6 +158,27 @@ class TestClassificationSemantics:
             assert row["post_replacement_fixed_outcome"] in ("proven", "refuted", "inconclusive")
 
 
+class TestBinaryProvenance:
+    def test_missing_source_commit_is_integrity_failure(self, monkeypatch) -> None:
+        report = run_with_fake_commitless(monkeypatch)
+        assert report["measurement_integrity"] == "fail"
+        assert any("source commit not established" in p for p in report["problems"])
+
+    def test_malformed_source_commit_is_integrity_failure(self, monkeypatch) -> None:
+        monkeypatch.setattr(meas, "verify_text", FakeVerify())
+        report = meas.measure(sys.executable, "primary", "not-a-commit")
+        assert report["measurement_integrity"] == "fail"
+
+    def test_status_meaning_discloses_non_semantic_nature(self, monkeypatch) -> None:
+        report = run_with_fake(monkeypatch, FakeVerify())
+        assert "never a semantic outcome claim" in report["status_meaning"]
+
+
+def run_with_fake_commitless(monkeypatch) -> dict:
+    monkeypatch.setattr(meas, "verify_text", FakeVerify())
+    return meas.measure(sys.executable, "primary")
+
+
 class TestCohortIntegrity:
     def test_cohort_mixing_flipping_justified_fails_denominator(self, tmp_path, monkeypatch) -> None:
         bundle = mirror_vendored(tmp_path)
@@ -171,8 +192,8 @@ class TestCohortIntegrity:
         refresh_pin(bundle, "measurement_rows_derived.json")
         monkeypatch.setattr(meas, "VENDORED", bundle)
         monkeypatch.setattr(meas, "verify_text", FakeVerify())
-        report = meas.measure(sys.executable, "primary")
-        assert report["status"] == "fail"
+        report = meas.measure(sys.executable, "primary", "0" * 40)
+        assert report["measurement_integrity"] == "fail"
         assert any("denominator" in p for p in report["problems"])
 
     def test_malformed_fixture_keys_fail_closed_not_crash(self, tmp_path, monkeypatch) -> None:
@@ -183,15 +204,15 @@ class TestCohortIntegrity:
         refresh_pin(bundle, "replacement_fixture.json")
         monkeypatch.setattr(meas, "VENDORED", bundle)
         monkeypatch.setattr(meas, "verify_text", FakeVerify())
-        report = meas.measure(sys.executable, "primary")
-        assert report["status"] == "fail"
+        report = meas.measure(sys.executable, "primary", "0" * 40)
+        assert report["measurement_integrity"] == "fail"
 
     def test_auxiliary_cohort_never_enters_primary(self, monkeypatch) -> None:
         monkeypatch.setattr(meas, "verify_text", FakeVerify())
-        aux = meas.measure(sys.executable, "auxiliary")
+        aux = meas.measure(sys.executable, "auxiliary", "0" * 40)
         assert aux["aggregation"]["cohort"] == "auxiliary"
         assert aux["aggregation"]["rows_measured"] == 4
-        primary = meas.measure(sys.executable, "primary")
+        primary = meas.measure(sys.executable, "primary", "0" * 40)
         assert primary["aggregation"]["rows_measured"] == 26
 
 

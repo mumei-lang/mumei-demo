@@ -10,7 +10,7 @@ The reference ports were hand-written with knowledge of the defects. These resul
 
 - replacement fixture, derived measurement rows, and the LLM-contract benchmark fixture, vendored byte-for-byte from `mumei-lang/mumei-agent` commit `2fa67dafd103b3b473682a30b0d8f8ae2b6aa3c1` (`proofs/replacement_recheck/vendored/PINNED_SOURCE.json`, fail-closed validation)
 - both reference port files per case pinned by sha256 before any solver run; fixed-side pins cross-checked against the benchmark fixture's `reference_fixed_mm_sha256` (26/26 match)
-- mumei binary pinned: sha256 `df37c17715ff32cd9efd…`, version `mumei 0.7.2`
+- mumei binary pinned: sha256+version `mumei 0.7.3`, source commit `addc323d7ab5f6eecbd1754588945db96d2240c2` — the binary was rebuilt from this exact pinned commit for the measurement (operator-declared build-time input, never post-hoc inferred), matching the source commit of the producer validation evidence
 - primary cohort exactly as pre-registered: 26 iteration-justified rows = 3 baseline false-acceptance + 23 baseline correct; the 4 unused fixture entries form a fully separated auxiliary cohort and never enter these denominators
 
 ## Results (primary cohort, 26 rows)
@@ -29,7 +29,7 @@ Negative results are the headline: **internal validation clean was indeed not bu
 - vacuity control semantics replicate `run_contract_bench.vacuity_result` verbatim: a spec-contradiction rejection of the `ensures: false` control counts only when the buggy port is refuted, because a buggy refutation witnesses that some input satisfies the requires clause. Without that witness no outcome claim is made.
 - contract substitution touches only the `requires`/`ensures` clause lines; prelude, struct definitions, signature and bodies remain byte-identical (structurally enforced, negative-tested).
 - baseline outcome labels are preserved verbatim from the benchmark fixture; post-replacement outcomes live in separate namespaced fields.
-- solver-version note: the measurement binary is `mumei 0.7.2`, while the producer validation evidence used `0.7.3` — outcome semantics are version-pinned in the manifest either way; reproduction must use the recorded pin, not assume version equivalence.
+- solver-version note: an initial run used a `0.7.2` binary whose source commit could not be honestly established; the binary was rebuilt from the pinned commit (`0.7.3`) and the measurement re-executed — classification outcomes were identical across both runs, and only the commit-pinned run is evidence. `measurement_integrity` in the report is pipeline integrity only, never a semantic outcome claim.
 
 ## Negative controls
 

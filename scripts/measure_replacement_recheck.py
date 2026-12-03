@@ -179,21 +179,35 @@ def check_compatibility(port_text: str, atom_name: str, params: list, struct_def
     return problems
 
 
-def binary_provenance(mumei_bin: str) -> dict:
+def binary_provenance(mumei_bin: str, source_commit: str | None) -> tuple[dict, str | None]:
+    """Binary identity for the evidence manifest. The source commit is never
+    post-hoc inferred: it must be an explicit declaration by the operator who
+    built the binary, recorded as such. Absence is a fail-closed integrity
+    problem, not a silent omission."""
     sha = sha256_file(Path(mumei_bin))
     try:
         proc = subprocess.run([mumei_bin, "--version"], capture_output=True, text=True, timeout=10)
         version = proc.stdout.strip() or proc.stderr.strip()
     except (OSError, subprocess.TimeoutExpired):
         version = "unknown"
-    return {"sha256": sha, "version": version}
+    if not (isinstance(source_commit, str) and re.fullmatch(r"[0-9a-f]{40}", source_commit or "")):
+        return {"sha256": sha, "version": version}, (
+            "mumei binary source commit not established — pass --mumei-source-commit with the exact commit "
+            "the binary was built from; post-hoc inference is never acceptable"
+        )
+    return {
+        "sha256": sha,
+        "version": version,
+        "source_commit": source_commit,
+        "commit_basis": "operator-declared build-time input — the binary was built from this exact commit; never post-hoc inferred",
+    }, None
 
 
-def measure(mumei_bin: str, rows_scope: str = "primary") -> dict:
+def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | None = None) -> dict:
     problems: list[str] = []
     inputs = load_vendored(problems)
     if inputs is None:
-        return {"status": "fail", "problems": problems}
+        return {"measurement_integrity": "fail", "problems": problems}
 
     fixture = inputs["replacement_fixture.json"]
     derived = inputs["measurement_rows_derived.json"]
@@ -210,7 +224,12 @@ def measure(mumei_bin: str, rows_scope: str = "primary") -> dict:
     scope_label = "primary" if rows_scope == "primary" else "auxiliary"
 
     # pre-registration: pins recorded BEFORE any outcome is observed
-    pins: dict[str, object] = {"mumei_binary": binary_provenance(mumei_bin), "ports": {}}
+    bin_prov, bin_problem = binary_provenance(mumei_bin, source_commit)
+    pins: dict[str, object] = {"mumei_binary": bin_prov, "ports": {}}
+    if bin_problem:
+        pre_commit_problems = [bin_problem]
+    else:
+        pre_commit_problems = []
     row_results = []
     pre_problems = []
     prepared = []
@@ -249,7 +268,7 @@ def measure(mumei_bin: str, rows_scope: str = "primary") -> dict:
             f"pre-registered denominator violated: primary cohort must be exactly 26 iteration-justified rows, got {len(prepared)}"
         )
     if pre_problems:
-        return {"status": "fail", "problems": problems + pre_problems, "pins": pins}
+        return {"measurement_integrity": "fail", "problems": problems + pre_commit_problems + pre_problems, "pins": pins}
 
     # verification phase — outcomes observed only after every pin is recorded
     for key, rep, atom, port_dir, bench in prepared:
@@ -335,9 +354,16 @@ def measure(mumei_bin: str, rows_scope: str = "primary") -> dict:
         "baseline_fa_rows": sum(1 for r in row_results if r["baseline_is_false_acceptance"]),
         "baseline_correct_rows": sum(1 for r in row_results if r["baseline_is_correct_behavior"]),
     }
+    integrity = "fail" if pre_commit_problems else "pass"
     return {
         "schema": "mumei-demo.replacement-implementation-recheck/v0",
-        "status": "pass",
+        "measurement_integrity": integrity,
+        "problems": pre_commit_problems,
+        "status_meaning": (
+            "measurement_integrity is integrity of the measurement pipeline only — pre-registered pins "
+            "recorded, denominators frozen, inputs digest-bound. It is never a semantic outcome claim: "
+            "a pass does not mean any false acceptance was resolved."
+        ),
         "producer_commit_consumed": inputs["_producer_commit"],
         "pins": pins,
         "aggregation": agg,
@@ -355,6 +381,8 @@ def measure(mumei_bin: str, rows_scope: str = "primary") -> dict:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mumei-bin", default=str(REPO_ROOT.parent / "mumei" / "target" / "release" / "mumei"))
+    parser.add_argument("--mumei-source-commit", default=None,
+                        help="exact 40-hex commit the binary was built from — required for integrity pass; never post-hoc inferred")
     parser.add_argument("--out", type=Path, default=OUT_DIR / "measurement_report.json")
     parser.add_argument("--scope", choices=["primary", "auxiliary"], default="primary")
     return parser
@@ -362,11 +390,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    report = measure(args.mumei_bin, args.scope)
+    report = measure(args.mumei_bin, args.scope, args.mumei_source_commit)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     agg = report.get("aggregation") or {}
-    if report["status"] != "pass":
+    if report["measurement_integrity"] != "pass":
         print("measurement integrity failure:")
         for p in report.get("problems", [])[:10]:
             print(f"  - {p}")

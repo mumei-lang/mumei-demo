@@ -12,6 +12,7 @@
     "rows_measured": 26
   },
   "boundary": "results measure contract separation power on hand-written reference implementations only \u2014 never live defect detection, original-language implementation correctness, specification adequacy, approval, or semantic equivalence",
+  "measurement_integrity": "pass",
   "never_established": [
     "live defect detection \u2014 reference ports are hand-written with knowledge of the defects",
     "original-language implementation correctness \u2014 only the reference port bodies are checked",
@@ -21,8 +22,10 @@
   ],
   "pins": {
     "mumei_binary": {
-      "sha256": "df37c17715ff32cd9efd5cf0e18616a87e44a42368b65725a6d5e6a792f63638",
-      "version": "mumei 0.7.2"
+      "commit_basis": "operator-declared build-time input \u2014 the binary was built from this exact commit; never post-hoc inferred",
+      "sha256": "824a2ef684e85eb61b8946ada0708224d2ca7b9f9d4bbb69770b342c2bbc2436",
+      "source_commit": "addc323d7ab5f6eecbd1754588945db96d2240c2",
+      "version": "mumei 0.7.3"
     },
     "ports": {
       "GO03-D06/run1": {
@@ -157,6 +160,7 @@
       }
     }
   },
+  "problems": [],
   "producer_commit_consumed": "2fa67dafd103b3b473682a30b0d8f8ae2b6aa3c1",
   "rows": [
     {
@@ -551,5 +555,5 @@
     }
   ],
   "schema": "mumei-demo.replacement-implementation-recheck/v0",
-  "status": "pass"
+  "status_meaning": "measurement_integrity is integrity of the measurement pipeline only \u2014 pre-registered pins recorded, denominators frozen, inputs digest-bound. It is never a semantic outcome claim: a pass does not mean any false acceptance was resolved."
 }
