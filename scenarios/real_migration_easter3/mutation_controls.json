@@ -1,0 +1,71 @@
+{
+  "schema": "mumei-demo.easter3-mutation-controls/v0",
+  "candidate": "dateutil.easter.easter (method-3 arithmetic core)",
+  "evidence_boundary": "Mutation rejection is finite sensitivity evidence for the reviewed contract. It is not host semantic-equivalence proof.",
+  "mutations": [
+    {
+      "id": "M1",
+      "name": "epact constant shift",
+      "analysis_mutation": "15 -> 16 in h",
+      "old": "19 * g + 15",
+      "new": "19 * g + 16",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M2",
+      "name": "golden number divisor shift",
+      "analysis_mutation": "19 -> 20",
+      "old": "y % 19",
+      "new": "y % 20",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M3",
+      "name": "month boundary divisor shift",
+      "analysis_mutation": "30 -> 31 in month",
+      "old": "(p + 26) / 30",
+      "new": "(p + 26) / 31",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M4",
+      "name": "century correction constant shift",
+      "analysis_mutation": "13 -> 12",
+      "old": "8 * c + 13",
+      "new": "8 * c + 12",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M5",
+      "name": "day modulo divisor shift",
+      "analysis_mutation": "31 -> 30 in day",
+      "old": "(p + 27 + (p + 6) / 40) % 31",
+      "new": "(p + 27 + (p + 6) / 40) % 30",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M6",
+      "name": "weekday constant dropped",
+      "analysis_mutation": "missing + 2 in j",
+      "old": "i + 2 - c",
+      "new": "i - c",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M7",
+      "name": "dropped domain lower bound",
+      "analysis_mutation": "1583 -> 1000",
+      "old": "year >= 1583 && year <= 4099",
+      "new": "year >= 1000 && year <= 4099",
+      "expected": "accepted_fidelity_gap",
+      "sensitivity": "insensitive",
+      "interpretation": "Widening the year domain downward still verifies because the range invariants happen to hold over the wider positive-year domain too: the contract arithmetic is total. The documented validity boundary is a caller assumption, not something the contract can enforce against the host. This is a contract-fidelity gap, not evidence about host behavior in 1000..1582."
+    }
+  ]
+}
