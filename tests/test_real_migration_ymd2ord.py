@@ -508,6 +508,7 @@ def test_epoch_refinement_chain_is_machine_checkable_and_unreviewed():
     review = json.loads(REVIEW.read_text(encoding="utf-8"))
     assert before["schema"] == "mumei-agent.requirement-traceability/v1"
     assert before["provenance"]["kind"] == "reviewer-curated-retrospective-reconstruction"
+    assert all(req["approval"]["state"] == "unreviewed" for req in before["requirements"])
     assert after["revision"]["number"] == 2
     assert after["revision"]["parent_revision"] == 1
     assert review["schema"] == "mumei-agent.spec-refinement-review/v1"
