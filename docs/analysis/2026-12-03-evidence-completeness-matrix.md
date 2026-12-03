@@ -5,7 +5,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 | dimension | ymd2ord | easter3 | payment_ledger |
 |---|---|---|---|
 | contract_verification | established_finite | established_finite | established_finite |
-| requirement_traceability | producer_declared | not_established | producer_declared |
+| requirement_traceability | producer_declared | producer_declared | producer_declared |
 | specification_validation | established_finite | established_finite | established_finite |
 | validation_transitions | historical_reconstruction (historical) | not_established | not_established |
 | edge_classification_metadata | producer_declared | producer_declared | producer_declared |
@@ -31,7 +31,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 
 ### easter3
 - **contract_verification** [established_finite] 1 reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
-- **requirement_traceability** [not_established] requirement traceability: no artifact present — absence of evidence, not evidence of absence
+- **requirement_traceability** [producer_declared] traceability linkage present (reviewer-curated provenance) — declared linkage, never independent evidence of adequacy
 - **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['warning']
 - **validation_transitions** [not_established] validation transitions: no artifact present — absence of evidence, not evidence of absence
 - **edge_classification_metadata** [producer_declared] producer_classification metadata present — drift-detection input only, never upgrades itself to independent evidence
@@ -57,7 +57,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 
 | lane | cell | narrowest justified instrumentation |
 |---|---|---|
-| easter3 | requirement_traceability | reviewer-curated `agent_traceability.json` equivalent to the ymd2ord/payment pattern — no new tooling, only curation effort |
+| ~~easter3 requirement_traceability~~ | closed 2026-12-03 | reviewer-curated `agent_traceability.json` authored against easter3.mm — producer-declared linkage only; R2 stays needs_review/unreviewed, no unformalized or ambiguous links fabricated |
 | ~~easter3/payment specification_validation~~ | closed 2026-12-03 | contemporaneous `spec_validation_current.json` now emitted in both lanes with existing `validate-spec-artifact` tooling — internal-consistency evidence only, never approval/adequacy/extraction fidelity/false-acceptance detection |
 | payment_ledger | validation_transitions | not justified yet: no refinement has occurred in this lane, so there is no before/after pair to compare — instrumentation without a refinement event would manufacture evidence |
 | easter3 | validation_transitions | same — no refinement event exists; honest absence |

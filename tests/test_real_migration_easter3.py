@@ -363,3 +363,42 @@ def test_spec_validation_current_wired_in_pack():
     # warnings are recorded honestly, not laundered into valid
     statuses = {a.get("status") for a in doc.get("atoms", []) if isinstance(a, dict)}
     assert statuses, "validation atoms must be present"
+
+
+def test_curated_traceability_honest_shape():
+    import hashlib
+    doc = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
+    assert doc["schema"] == "mumei-agent.requirement-traceability/v1"
+    assert doc["provenance"]["kind"] == "reviewer-curated"
+    rows = {r["requirement_id"]: r for r in doc["requirements"]}
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))["requirements"]
+    # statuses mirror requirements.json exactly — curation never upgrades a status
+    for r in reqs:
+        assert rows[f"REQ-{r['id']}"]["status"] == r["status"], r["id"]
+    # needs_review stays unreviewed even though its clause exists
+    assert rows["REQ-R2"]["status"] == "needs_review"
+    assert rows["REQ-R2"]["approval"]["state"] == "unreviewed"
+    assert rows["REQ-R2"]["linked_clauses"], "the requires clause exists and is linked — but linkage never approves"
+    # approved rows carry the human actor; no unformalized/ambiguous links fabricated
+    for r in doc["requirements"]:
+        if r["approval"]["state"] == "approved":
+            assert "human reviewer" in r["approval"]["actor"]
+        for clause in r["linked_clauses"]:
+            assert clause["atom"] == "easter3_month_day"
+            assert clause["clause_type"] in {"requires", "ensures"}
+            assert clause["clause_text"], "empty clause text would be a fabricated link"
+    # formalized rows without clauses are honest non-clause evidence
+    assert rows["REQ-R4"]["linked_clauses"] == []
+    assert "not a contract clause" in rows["REQ-R4"]["rationale"]
+    # pack wiring with digest honesty
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    entry = next(a for a in pack["artifacts"] if a["id"] == "curated_traceability")
+    assert hashlib.sha256((ROOT / entry["path"]).read_bytes()).hexdigest() == entry["sha256"]
+
+
+def test_linked_clause_text_appears_in_contract():
+    doc = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
+    contract = (FIXTURE / "mumei" / "easter3.mm").read_text(encoding="utf-8")
+    for r in doc["requirements"]:
+        for clause in r["linked_clauses"]:
+            assert clause["clause_text"] in contract, f"linked clause text must be traceable to easter3.mm: {clause['clause_text'][:50]}"
