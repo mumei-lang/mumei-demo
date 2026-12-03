@@ -11,12 +11,12 @@ with the real mumei verifier.
 
 ## Result: no survival separation observed in this bounded slice
 
-| outcome bucket | cases | mutants killed | mutants survived | mean score |
-|---|---|---|---|---|
-| both_right | 2 | 6 | 0 | 1.0 |
-| false_acceptance | 2 | 6 | 0 | 1.0 |
-| false_positive | 2 | 9 | 0 | 1.0 |
-| inconclusive | 2 | 7 (+2 invalid) | 0 | 1.0 |
+| outcome bucket | cases | mutants killed | mutants survived | invalid/timeout | mean score |
+|---|---|---|---|---|---|
+| both_right | 2 | 6 | 0 | 0 | 1.0 |
+| false_acceptance | 2 | 6 | 0 | 3 | 1.0 |
+| false_positive | 2 | 9 | 0 | 0 | 1.0 |
+| inconclusive | 2 | 7 | 0 | 2 | 1.0 |
 
 **Every measured mutant was killed in every outcome bucket — including the two
 false-acceptance cases.** The honest reading is negative, not positive:
@@ -31,8 +31,9 @@ false-acceptance cases.** The honest reading is negative, not positive:
    and this report does not tune thresholds, mutate harder, or chase acceptance rates
    to manufacture separation. Slice size (8 cases, at most 6 mutants per case,
    60s verify timeout) is an explicit coverage limit, not a clean bill.
-3. Two cases had invalid mutants (type errors/timeouts) — incomplete coverage is
-   recorded per case and counted in neither the killed nor survived pool.
+3. Three cases had invalid mutants (type errors or timeouts — five mutants in total),
+   and two cases hit the per-case mutation cap; both kinds of incomplete coverage are
+   recorded per case and invalid mutants count in neither the killed nor survived pool.
 
 ## Controls and boundaries
 
