@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.producer_edge_metadata import crosscheck_producer_metadata  # noqa: E402
+from scripts.producer_edge_metadata import crosscheck_producer_metadata, validate_emitted_taxonomy_version  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "scenarios" / "real_migration_payment_ledger"
@@ -110,6 +110,7 @@ def validate() -> tuple[dict, list[str]]:
         FIXTURE / "evidence" / "pack.json", EXPECTED_PRODUCER_CLASSES
     )
     errors.extend(metadata_errors)
+    errors.extend(validate_emitted_taxonomy_version(FIXTURE / "evidence" / "pack.json"))
     report = {
         "schema": SCHEMA,
         "status": "pass" if not errors else "fail",

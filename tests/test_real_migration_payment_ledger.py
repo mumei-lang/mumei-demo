@@ -299,3 +299,81 @@ def test_pack_digests_unchanged_by_metadata_addition() -> None:
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"], artifact["id"]
+
+
+# --- producer taxonomy-version emission (mumei-demo#506) ---------------------
+
+from producer_edge_metadata import producer_metadata_taxonomy_version, validate_emitted_taxonomy_version  # noqa: E402
+
+
+def test_real_pack_emits_version_matching_shared_derivation() -> None:
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    assert pack["producer_metadata_taxonomy_version"] == producer_metadata_taxonomy_version()
+
+
+def test_version_derivation_format_is_content_digest() -> None:
+    import hashlib
+    import sys as sys2
+    sys2.path.insert(0, str(ROOT))
+    from scripts.evidence_edges import EDGE_CLASSES
+    expected = hashlib.sha256("|".join(sorted(EDGE_CLASSES)).encode("utf-8")).hexdigest()[:16]
+    assert producer_metadata_taxonomy_version() == f"consumer-taxonomy-sha256:{expected}"
+    # pins the exact shared vocabulary — no drift from the canonical taxonomy
+    assert sorted(EDGE_CLASSES) == sorted({
+        "content_identity", "semantic_equality", "translation_validation",
+        "finite_observation", "producer_declared", "assumed_correspondence",
+        "unsupported", "not_established",
+    })
+
+
+def test_version_validation_passes_on_real_pack() -> None:
+    assert validate_emitted_taxonomy_version(PACK_PATH) == []
+
+
+def test_version_drift_fails_closed(tmp_path) -> None:
+    def tamper(pack):
+        pack["producer_metadata_taxonomy_version"] = "consumer-taxonomy-sha256:0000000000000000"
+    errors = validate_emitted_taxonomy_version(write_pack_variant(tmp_path, tamper))
+    assert any("drift" in error for error in errors)
+
+
+def test_version_non_string_is_malformed(tmp_path) -> None:
+    def bad(pack):
+        pack["producer_metadata_taxonomy_version"] = 42
+    errors = validate_emitted_taxonomy_version(write_pack_variant(tmp_path, bad))
+    assert any("malformed" in error for error in errors)
+
+
+def test_version_absent_is_tolerated(tmp_path) -> None:
+    """additive-optional: a pre-versioning pack emits no error."""
+    def strip(pack):
+        pack.pop("producer_metadata_taxonomy_version", None)
+    assert validate_emitted_taxonomy_version(write_pack_variant(tmp_path, strip)) == []
+
+
+def test_version_checker_integration_catches_drift(tmp_path, monkeypatch) -> None:
+    """end-to-end: a drifted version fails the golden-path checker."""
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    pack["producer_metadata_taxonomy_version"] = "consumer-taxonomy-sha256:deadbeefdeadbeef"
+    overclaim_dir = tmp_path / "evidence"
+    overclaim_dir.mkdir()
+    (overclaim_dir / "pack.json").write_text(json.dumps(pack), encoding="utf-8")
+    monkeypatch.setattr(checker, "FIXTURE", tmp_path)
+    monkeypatch.setattr(checker, "REQUIREMENTS", FIXTURE / "requirements.json")
+    report, errors = checker.validate()
+    assert report["status"] == "fail"
+    assert any("drift" in error for error in errors)
+
+
+def test_version_is_compatibility_pin_not_evidence() -> None:
+    """The emitted version never upgrades evidence: pack evidence boundary text
+    and never_established list are untouched by the additive emission."""
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    never = pack.get("never_established", [])
+    assert "host_semantic_equivalence" in never
+    assert "business_domain_adequacy" in never
+    assert "production_payment_behavior" in never
+    # artifact digests are independent of the pack-level emission
+    for artifact in pack["artifacts"]:
+        actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
+        assert actual == artifact["sha256"]
