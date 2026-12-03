@@ -31,3 +31,7 @@ The full #475 acceptance criteria still require integration into the scenario/ev
 ## Consumer trust-boundary slice
 
 `scripts/verify_ymd2ord_evidence.py` now provides the first consumer-side re-check for the fixture. It recomputes digest-pinned artifact identity, reruns the deterministic fixture checks, and reruns `mumei verify` when a binary is available. The report separates established finite observations from explicitly unestablished edges: whole-domain host semantic equivalence, business/domain adequacy, and years before 1970. This is still narrower than the full chain-evidence pack required by #475; it is the trust-boundary substrate that later evidence-pack integration can reuse.
+
+## Scenario integration
+
+`scenarios/real_migration_ymd2ord/scenario.json` now exposes the slice through the standard scenario harness. A local real run with the debug `mumei` binary passed all three steps: contract verification, deterministic fixture re-check, and consumer trust-boundary re-check. The harness reported COMPLIANT (8/8). The scenario evidence remains bounded: it does not upgrade finite observations into host semantic-equivalence evidence.
