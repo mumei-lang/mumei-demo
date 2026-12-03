@@ -369,10 +369,15 @@ def validate_all(repo_root: Path) -> list[str]:
     return problems
 
 
-def main(argv=None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if committed packets are stale")
     parser.add_argument("--validate", action="store_true", help="fail-closed validation of committed packets")
+    return parser
+
+
+def main(argv=None) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
     if args.check:
         problems = check_all(REPO_ROOT)

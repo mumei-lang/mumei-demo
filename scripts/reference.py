@@ -38,6 +38,7 @@ CLI_SCRIPTS = (
     ("scripts/generate_payment_readiness_report.py", "generate_payment_readiness_report"),
     ("scripts/measure_llm_contract_mutation_survival.py", "measure_llm_contract_mutation_survival"),
     ("scripts/measure_replacement_recheck.py", "measure_replacement_recheck"),
+    ("scripts/generate_decision_packets.py", "generate_decision_packets"),
     ("scripts/verify_ymd2ord_evidence.py", "verify_ymd2ord_evidence"),
     ("scripts/agent_spec_quality_ymd2ord.py", "agent_spec_quality_ymd2ord"),
     ("scripts/run_native_replay.py", "run_native_replay"),
