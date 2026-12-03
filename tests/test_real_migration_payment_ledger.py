@@ -419,11 +419,13 @@ def test_open_decision_rows_unendorsed_pattern_v1() -> None:
     for row in open_rows:
         assert row["status"] == "needs_review", \
             f"{row['id']} has an open business decision but status {row['status']} — adequacy laundering"
-        # the OPEN marker is itself the unendorsed claim; what must never appear is a
-        # positive endorsement/approval assertion without a recorded review
+        # the OPEN marker is itself the unendorsed claim. approval-assertion vocabulary is
+        # unconditionally banned in unreviewed rows: no legitimate text in this lane contains
+        # it (verified across all OPEN rows), and a conditional exception like requiring "not"
+        # nearby would be vacuous — any endorsement smuggled beside an unrelated negation would pass
         blob = (row["business_decision"] + " " + (row.get("decision") or "")).lower()
-        for smuggle in ("approved", "endorsed by", "reviewer business decision", "human approved"):
-            assert smuggle not in blob or "not " in blob, f"{row['id']}: endorsement language in an unreviewed row"
+        for smuggle in ("approved", "endorsed by", "reviewer business decision", "human approved", "reviewer approved", "adopted"):
+            assert smuggle not in blob, f"{row['id']}: approval-assertion language in an unreviewed row"
 
 
 def test_p1_decision_is_agent_proposed_v1() -> None:
