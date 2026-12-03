@@ -181,10 +181,14 @@ def render(pack: dict) -> str:
     return json.dumps(pack, indent=2, ensure_ascii=True) + "\n"
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if committed packs are stale — never regenerate")
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
 
     problems: list[str] = []
     for lane, lane_dir in sorted(LANES.items()):
