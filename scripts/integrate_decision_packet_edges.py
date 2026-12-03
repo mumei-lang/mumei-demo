@@ -59,6 +59,37 @@ APPROVAL_SHAPED_VOCABULARY = {
 }
 
 
+PACKET_SCHEMA = "mumei-demo.human-decision-packet/v0"
+PACKET_REQUIRED_STATE = "pending_human_decision"
+# decision-surface keys that must never exist in a review-preparation packet —
+# presence means the packet claims a decision that never happened
+PACKET_DECISION_SURFACE_KEYS = {"decision", "outcome", "verdict", "resolution", "status_override", "decision_record", "approval", "human_decision", "signoff", "sign_off"}
+
+
+def validate_packet_bytes(packet: object, lane: str, row_id: str) -> list[str]:
+    """Independent fail-closed validation that the pinned packet bytes genuinely
+    are review preparation — never re-using the generator's validator, so a
+    defect shared by generator and integration cannot align. An approval-shaped
+    packet must never be pinnable as review_preparation evidence, even with a
+    mechanically consistent digest."""
+    problems = []
+    prefix = f"{lane}/decision_packets/{row_id}.json"
+    if not isinstance(packet, dict):
+        return [f"{prefix}: packet is not an object — unverifiable content must never pin as review preparation"]
+    if packet.get("schema") != PACKET_SCHEMA:
+        problems.append(f"{prefix}: schema must be exactly {PACKET_SCHEMA} — stale or migrated schema is not verifiable review preparation")
+    if packet.get("state") != PACKET_REQUIRED_STATE:
+        problems.append(f"{prefix}: state must be exactly pending_human_decision — anything else is a fabricated decision, never review preparation")
+    for key in PACKET_DECISION_SURFACE_KEYS:
+        if key in packet:
+            problems.append(f"{prefix}: decision-surface key {key!r} present — a packet carrying decision content is fabricated approval, not review preparation")
+    surface = json.dumps({k: v for k, v in packet.items() if k in PACKET_DECISION_SURFACE_KEYS or k == "state"}).lower()
+    for word in APPROVAL_SHAPED_VOCABULARY:
+        if word in surface:
+            problems.append(f"{prefix}: approval-shaped vocabulary {word!r} in packet status surface — content contradicts the review_preparation role it would be pinned under")
+    return problems
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -168,6 +199,20 @@ def validate_merged_pack(lane: str, lane_dir: Path, pack: dict, entries: list[di
             break
     else:
         problems.append(f"{lane}: no requirements artifact edge in pack — requirement-status pinning absent, coverage of open rows is unverifiable")
+
+    # content validation: a consistent digest is never enough — the pinned
+    # packet bytes must genuinely be review preparation, or the edge's
+    # evidence_role claim contradicts the content it pins
+    for edge in packet_edges:
+        row_id = edge["id"][len(PACKET_EDGE_ID_PREFIX):]
+        packet_file = lane_dir / "decision_packets" / f"{row_id}.json"
+        if packet_file.exists():
+            try:
+                packet = json.loads(packet_file.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                problems.append(f"{lane}/decision_packets/{row_id}.json: malformed JSON — unverifiable content must never pin as review preparation: {exc}")
+                continue
+            problems.extend(validate_packet_bytes(packet, lane, row_id))
 
     # duplicate edge id detection — exactly once means exactly once
     ids = [a.get("id") for a in artifacts]

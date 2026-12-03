@@ -55,6 +55,18 @@ consumer-pilot#84 compatibility is unaffected: its re-checker's required
 reference labels are requirement/traceability/validation/documentation —
 `finite_host_observations` was never mandatory.
 
+## Content validation — a consistent digest is never enough
+
+Parent review reproduction: mutating the easter3 R2 packet to
+`state: "approved"` plus a decision key and mechanically re-aligning the edge
+digest passed `validate_merged_pack` cleanly — an approval-shaped packet was
+pinnable as review preparation. The integration now independently validates
+packet bytes (never re-using the generator's validator, so a defect shared by
+generator and integration cannot align): exact schema, state exactly
+`pending_human_decision`, no decision-surface keys, no approval-shaped
+vocabulary in the status surface. Malformed JSON or non-object packets fail
+closed — unverifiable content never pins as review preparation.
+
 ## Requirement-status laundering protection
 
 A vacuous first draft of the validation re-read `requirements.json` and

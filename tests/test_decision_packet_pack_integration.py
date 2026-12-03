@@ -127,6 +127,52 @@ class TestNegativeCoverage:
         assert any("duplicate artifact edge id" in p for p in problems)
 
 
+class TestNegativeApprovalShapedPacketContent:
+    def _approved_packet_variant(self, tmp_path):
+        """parent reproduction: easter3 R2 packet mutated to approved, digests
+        mechanically consistent — must still fail because content contradicts role"""
+        import shutil
+        lane_dir = tmp_path / "real_migration_easter3"
+        shutil.copytree(EASTER3, lane_dir)
+        packet_path = lane_dir / "decision_packets" / "R2.json"
+        packet = json.loads(packet_path.read_text())
+        packet["state"] = "approved"
+        packet["decision"] = "approved"
+        packet_path.write_text(json.dumps(packet, indent=2))
+        # mechanically re-align the edge digest — consistent digest, laundered content
+        pack_path = lane_dir / "evidence" / "pack.json"
+        pack = json.loads(pack_path.read_text())
+        for edge in packet_edges(pack):
+            if edge["id"] == "decision_packet_R2":
+                edge["sha256"] = I.sha256_bytes(packet_path.read_bytes())
+        return lane_dir, pack
+
+    def test_negative_consistent_digest_approved_packet_rejected(self, tmp_path):
+        lane_dir, pack = self._approved_packet_variant(tmp_path)
+        problems = validate(pack, lane_dir)
+        assert any("fabricated decision" in p or "pending_human_decision" in p for p in problems), problems
+        assert any("decision-surface key" in p for p in problems), problems
+
+    def test_negative_approval_vocabulary_in_packet_state_rejected(self, tmp_path):
+        import shutil
+        lane_dir = tmp_path / "real_migration_easter3"
+        shutil.copytree(EASTER3, lane_dir)
+        packet_path = lane_dir / "decision_packets" / "R2.json"
+        packet = json.loads(packet_path.read_text())
+        packet["state"] = "pending_human_decision approved"  # vocabulary smuggled into the one allowed key
+        packet_path.write_text(json.dumps(packet, indent=2))
+        pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+        problems = validate(pack, lane_dir)
+        assert any("pending_human_decision" in p or "approval-shaped vocabulary" in p for p in problems)
+
+    def test_committed_packets_pass_content_validation(self):
+        # non-vacuity anchor: the honest committed packets validate clean end to end
+        for lane, lane_dir in I.LANES.items():
+            entries, coverage = I.expected_packet_entries(lane, lane_dir)
+            pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+            assert not (coverage + I.validate_merged_pack(lane, lane_dir, pack, entries)), lane
+
+
 class TestNegativeClassificationLaundering:
     def test_negative_approval_shaped_role_detected(self):
         pack = load_pack()
