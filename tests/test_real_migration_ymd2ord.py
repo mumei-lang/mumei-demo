@@ -1158,14 +1158,16 @@ def test_correction_adds_no_approval_upgrade():
 def test_no_unqualified_reviewed_wording_across_lanes_v1():
     # regression scan for the #528 relabeling event: no artifact in any migration lane
     # may use "reviewed" in a way that implies a human review happened — none did.
-    # honest usages survive: needs_review/unreviewed vocabulary, negative claims
-    # (absence of review), historical relabeling records, and pending-review disclosures
+    # honest phrases are stripped FIRST, then any surviving "reviewed" is a violation:
+    # line-level exclusion would miss inflation hiding beside honest vocabulary on the
+    # same line (the "reviewed ordinal arithmetic" miss in the first iteration of this PR)
     import pathlib
-    honest_markers = (
-        "needs_review", "unreviewed", "previous_attribution", "previous_kind", "no recorded",
-        "never reviewed", "not reviewed", "without review", "no reviewed end-to-end",
-        "relabeling_event", "never human-reviewed", "pending domain review",
-        "externally reviewed refinement decision",  # describes a future requirement, not a past event
+    import re
+    honest_patterns = (
+        r"needs_review", r"unreviewed", r"previous_attribution", r"previous_kind",
+        r"no recorded human review\w*", r"never (?:human-)?reviewed", r"not reviewed",
+        r"without (?:a )?review", r"no reviewed end-to-end fixture", r"relabeling_event",
+        r"pending domain review", r"externally reviewed refinement decision", r"re-reviewed",
     )
     root = pathlib.Path(__file__).resolve().parent.parent
     violations = []
@@ -1174,7 +1176,10 @@ def test_no_unqualified_reviewed_wording_across_lanes_v1():
             if not f.is_file() or f.suffix not in (".json", ".md"):
                 continue
             for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-                if "reviewed" in line and not any(h in line for h in honest_markers):
+                stripped = line
+                for pat in honest_patterns:
+                    stripped = re.sub(pat, "", stripped, flags=re.IGNORECASE)
+                if "reviewed" in stripped:
                     violations.append(f"{f.name}:{i}: {line.strip()[:100]}")
     assert not violations, "unqualified 'reviewed' implies a human review that never happened:\n" + "\n".join(violations)
 

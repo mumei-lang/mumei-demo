@@ -49,3 +49,20 @@ traceability rationales, `mutation_controls.json` boundaries, spec-validation no
   without re-pinning would itself be tampering
 - regression scan test: no unqualified `reviewed` survives in any lane artifact outside honest
   negative/historical usages
+
+## Amendments from review (same event)
+
+Two further inflated phrases were caught in review and corrected within this event:
+
+- payment `requirements.json` `evidence_boundary` claimed business rules "are human decisions
+  recorded here" — they are not: the rows are agent-proposed and OPEN. Corrected to "open business
+  questions explicitly recorded as open/pending here — no recorded human decision exists"
+- ymd2ord `epoch_ordinal_refinement_review.json` cited "reviewed ordinal arithmetic" — the
+  arithmetic is correct and machine-recheckable but no review recorded it. Corrected to
+  "independently recheckable ordinal arithmetic"
+
+The first correction also exposed a design flaw in this event's own regression scan: line-level
+honest-usage exclusion would miss inflation hiding beside honest vocabulary on the same line
+(the refinement-review line legitimately contains "unreviewed"). The scan now strips honest
+phrases before flagging any surviving "reviewed" — the corrected scan verifies no other instance
+hides this way across the three lanes.

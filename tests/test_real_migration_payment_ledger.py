@@ -487,7 +487,7 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
     baseline_source = "5b7905e8e94c9626c909fd9392b2b254d77afc2b341e3e353027989b74a66e2f"
     # updated by the #528 wording event (reviewed -> agent-drafted): the boundary text
     # legitimately changed in that authorized event; this pin is the post-#528 baseline
-    baseline_boundary = "c8c325ba0cb0648a75e6c51cba860c73f439b9a2b8ba0c4263d53296ac3da935"
+    baseline_boundary = "d82714b5880b4edebfeb9759dd95d38ea31fbd2169cf729c4fc6b8aa86f6dc94"
     expected_keys = {"L1", "L2", "L3", "L4", "L5", "L6", "P1", "P2", "P3", "P4",
                      "P5", "P6", "P7", "P8", "X1", "X2", "X3", "X4"}
 
