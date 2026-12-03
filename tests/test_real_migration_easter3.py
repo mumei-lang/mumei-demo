@@ -265,3 +265,86 @@ def test_no_generated_weak_artifact_is_passed_off_as_evidence():
     for artifact in stray:
         text = artifact.read_text(encoding="utf-8")
         assert "requires: true" in text and "ensures: true" in text, f"{artifact.name} is not a weak true/true provenance artifact; check whether it is being passed off as evidence"
+
+
+def run_checker_on_pack(tmp_path, mutate_pack) -> dict:
+    """Run the checker logic against a mutated pack by patching the fixture copy."""
+    import importlib.util
+    import shutil
+
+    fixture_copy = tmp_path / "fixture"
+    shutil.copytree(FIXTURE, fixture_copy)
+    pack_path = fixture_copy / "evidence" / "pack.json"
+    mutate_pack(pack_path)
+    spec = importlib.util.spec_from_file_location("checker", SCRIPT)
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    original = checker.FIXTURE
+    checker.FIXTURE = fixture_copy
+    try:
+        errors, notes = checker.crosscheck_producer_metadata(pack_path)
+    finally:
+        checker.FIXTURE = original
+    return {"errors": errors, "notes": notes}
+
+
+def rewrite_claim(artifact_id, new_claim):
+    def mutate(pack_path):
+        payload = json.loads(pack_path.read_text(encoding="utf-8"))
+        for artifact in payload["artifacts"]:
+            if artifact["id"] == artifact_id:
+                if new_claim is None:
+                    artifact.pop("producer_classification", None)
+                else:
+                    artifact["producer_classification"] = new_claim
+        pack_path.write_text(json.dumps(payload, indent=2))
+    return mutate
+
+
+def test_producer_metadata_baseline_agrees(tmp_path):
+    result = run_checker_on_pack(tmp_path, lambda p: None)
+    assert result["errors"] == []
+
+
+def test_negative_control_producer_overclaim_fails(tmp_path):
+    result = run_checker_on_pack(tmp_path, rewrite_claim("reviewed_contract", "semantic_equality"))
+    assert any("producer_overclaim" in e for e in result["errors"])
+
+
+def test_negative_control_unknown_vocabulary_is_unsupported_fail(tmp_path):
+    result = run_checker_on_pack(tmp_path, rewrite_claim("reviewed_contract", "total_correctness_proof"))
+    assert any("unsupported" in e and "failing closed" in e for e in result["errors"])
+
+
+def test_negative_control_terminal_absence_class_rejected(tmp_path):
+    result = run_checker_on_pack(tmp_path, rewrite_claim("reviewed_contract", "not_established"))
+    assert any("terminal absence class" in e for e in result["errors"])
+
+
+def test_conservative_weaker_claim_passes_with_note(tmp_path):
+    result = run_checker_on_pack(tmp_path, rewrite_claim("mutation_control_matrix", "content_identity"))
+    assert result["errors"] == []
+    assert any("agree_conservative" in n for n in result["notes"])
+
+
+def test_missing_claim_is_not_established_not_failure(tmp_path):
+    result = run_checker_on_pack(tmp_path, rewrite_claim("reviewed_contract", None))
+    assert result["errors"] == []
+    assert any("not_established" in n for n in result["notes"])
+
+
+def test_producer_metadata_is_additive_and_never_upgrades_edges():
+    # The pack's consumer-facing edge_class values must be untouched by the
+    # producer_classification prototype: metadata is claims, not reclassification.
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    for artifact in pack["artifacts"]:
+        assert artifact["edge_class"] == "content_identity"
+        assert artifact["producer_classification"] in {
+            "content_identity",
+            "finite_observation",
+            "translation_validation",
+            "semantic_equality",
+            "producer_declared",
+            "assumed_correspondence",
+        }
+    assert "producer_declared" in pack["producer_metadata_note"]
