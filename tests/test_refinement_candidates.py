@@ -321,28 +321,46 @@ def test_reqlinked_derived_candidates_never_claim_contemporaneity() -> None:
 def test_workflow_wires_reproduction_into_agent_checkout_lane() -> None:
     # workflow-shape regression for #537: the post-#536 gap was that no CI lane both
     # checked out mumei-agent AND ran this file — the tests were silently CI-dead.
-    # pin the wiring structurally so the file can never silently become unwired again
-    import yaml
-    workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "integration.yml").read_text(encoding="utf-8"))
-    demo = workflow["jobs"]["demo"]
-    steps = demo["steps"]
-    runs_file = [
-        step for step in steps
-        if "test_refinement_candidates" in (step.get("run") or "")
-    ]
-    assert runs_file, "no demo-job step runs tests/test_refinement_candidates.py — canonical reproduction would be CI-dead"
-    step = runs_file[0]
-    env = step.get("env") or {}
-    assert "MUMEI_AGENT_REPO" in env, "the reproduction step must bind MUMEI_AGENT_REPO or every agent-dependent test skips"
-    # and the demo job must actually check out mumei-agent somewhere upstream
-    checkout_steps = [
-        s for s in steps
-        if "mumei-agent" in yaml.dump(s) and ("checkout" in str(s.get("uses", "")) or "clone" in (s.get("run") or ""))
-    ]
-    assert checkout_steps, "demo job never checks out mumei-agent — MUMEI_AGENT_REPO would point at nothing"
-    # the evidence-contract lane must NOT claim this coverage: it runs the file but
-    # agent-dependent tests skip there by design
-    evidence = workflow["jobs"]["evidence-contract"]
-    evidence_blob = yaml.dump(evidence)
-    assert "mumei-agent" not in evidence_blob or "test_refinement_candidates" not in evidence_blob, \
-        "if evidence-contract ever checks out mumei-agent, this reasoning must be revisited"
+    # text-based structural assertions pin the wiring so it can never silently
+    # become unwired again, without adding a yaml dependency for one test
+    text = (ROOT / ".github" / "workflows" / "integration.yml").read_text(encoding="utf-8")
+    lines = text.splitlines()
+
+    # locate the demo job block (2-space indented job key at column 2, ends at next job key)
+    def _job_block(name: str) -> list[str]:
+        start_idx = next(i for i, line in enumerate(lines) if line == f"  {name}:")
+        end = next(
+            (i for i in range(start_idx + 1, len(lines)) if lines[i].startswith("  ") and not lines[i].startswith("   ") and lines[i].strip().endswith(":")),
+            len(lines),
+        )
+        return lines[start_idx:end]
+
+    demo = _job_block("demo")
+    demo_text = "\n".join(demo)
+
+    # 1. a step in the demo job runs this test file with pytest
+    assert any(
+        "test_refinement_candidates" in line and "pytest" in line for line in demo
+    ), "no demo-job step runs tests/test_refinement_candidates.py — canonical reproduction would be CI-dead"
+
+    # 2. the reproduction step binds MUMEI_AGENT_REPO within its env block —
+    # structurally: MUMEI_AGENT_REPO appears between the step header and its run line
+    step_idx = next(i for i, line in enumerate(demo) if "refinement-candidates reproduction" in line.lower())
+    step_lines = demo[step_idx:step_idx + 15]
+    env_idx = next((i for i, line in enumerate(step_lines) if "MUMEI_AGENT_REPO" in line), None)
+    run_idx = next((i for i, line in enumerate(step_lines) if "test_refinement_candidates" in line), None)
+    assert env_idx is not None and run_idx is not None and env_idx < run_idx, (
+        "the reproduction step must bind MUMEI_AGENT_REPO before its pytest run or every agent-dependent test skips"
+    )
+
+    # 3. the demo job actually checks out mumei-agent somewhere upstream
+    assert "mumei-agent" in demo_text and "checkout" in demo_text, (
+        "demo job never checks out mumei-agent — MUMEI_AGENT_REPO would point at nothing"
+    )
+
+    # 4. evidence-contract must not claim this coverage while lacking the sibling checkout
+    evidence = "\n".join(_job_block("evidence-contract"))
+    evidence_checks_out_agent = "mumei-agent" in evidence and "checkout" in evidence
+    assert not evidence_checks_out_agent, (
+        "if evidence-contract ever checks out mumei-agent, the skip-by-design reasoning must be revisited"
+    )
