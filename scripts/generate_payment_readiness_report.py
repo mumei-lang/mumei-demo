@@ -95,15 +95,30 @@ def build_report() -> tuple[dict, list[str]]:
     # --- chain-consistency staleness: the consumed artifacts must form a
     # consistent digest chain, or the report packages stale evidence
     chain_problems: list[str] = []
+
+    def _pin_is_wellformed(pin) -> bool:
+        return isinstance(pin, str) and len(pin) == 64 and all(c in "0123456789abcdef" for c in pin)
+
     cand_input = (candidates_doc.get("inputs") or {}).get("validation") or {}
-    if cand_input.get("sha256") and cand_input["sha256"] != input_refs["validation_reqlinked"]["sha256"]:
+    cand_pin = cand_input.get("sha256")
+    if not _pin_is_wellformed(cand_pin):
+        chain_problems.append(
+            "refinement candidates carry no well-formed sha256 pin for their validation input — "
+            "chain integrity cannot be established, fail closed"
+        )
+    elif cand_pin != input_refs["validation_reqlinked"]["sha256"]:
         chain_problems.append(
             "refinement candidates were derived from a DIFFERENT validation artifact than the one packaged — "
             "stale evidence chain, fail closed"
         )
     prov_inputs = (validation.get("validation_provenance") or {}).get("inputs") or {}
     trace_pin = (prov_inputs.get("traceability") or {}).get("sha256")
-    if trace_pin and trace_pin != input_refs["traceability"]["sha256"]:
+    if not _pin_is_wellformed(trace_pin):
+        chain_problems.append(
+            "reqlinked validation carries no well-formed sha256 pin for its traceability input — "
+            "chain integrity cannot be established, fail closed"
+        )
+    elif trace_pin != input_refs["traceability"]["sha256"]:
         chain_problems.append(
             "reqlinked validation pins a different traceability digest than the packaged traceability — stale chain"
         )
@@ -122,6 +137,7 @@ def build_report() -> tuple[dict, list[str]]:
     lane_requirements = []
     unclassified = []
     open_business_decisions = []
+    unformalized_limitations = []
     for req in requirements_doc.get("requirements") or []:
         status = req.get("status")
         entry = {
@@ -134,13 +150,25 @@ def build_report() -> tuple[dict, list[str]]:
         lane_requirements.append(entry)
         if status not in {"formalized", "unformalized", "rejected", "needs_review"}:
             unclassified.append(req.get("id"))
-        if status in {"needs_review", "unformalized"}:
+        if status == "needs_review":
             open_business_decisions.append({
                 "requirement_id": req.get("id"),
                 "classification": status,
                 "requirement": req.get("requirement"),
                 "decision": req.get("decision"),
+                "business_decision": req.get("business_decision"),
+                "rationale": req.get("rationale"),
                 "note": "OPEN business decision — reviewer-visible, never approval or adequacy evidence",
+            })
+        if status == "unformalized":
+            unformalized_limitations.append({
+                "requirement_id": req.get("id"),
+                "classification": status,
+                "requirement": req.get("requirement"),
+                "decision": req.get("decision"),
+                "business_decision": req.get("business_decision"),
+                "rationale": req.get("rationale"),
+                "note": "unformalized modeling limitation — bounded-domain restriction, not a business decision; never approval or adequacy evidence",
             })
 
     # --- evidence separation
@@ -162,10 +190,26 @@ def build_report() -> tuple[dict, list[str]]:
         ),
     }
 
-    mutation_note = mutation.get("analysis_note", "")
-    mutations = mutation.get("mutations")
+    mutations = mutation.get("mutations") or []
+    sensitivity: dict[str, int] = {}
+    accepted_controls: list[str] = []
+    for row in mutations:
+        sens = row.get("sensitivity") or "unclassified"
+        sensitivity[sens] = sensitivity.get(sens, 0) + 1
+        if row.get("expected") == "accepted" or sens == "insensitive":
+            accepted_controls.append(row.get("id"))
     mutation_evidence = {
         "status": "present" if mutations else "not_established",
+        "total_controls": len(mutations),
+        "rejecting_controls": sensitivity.get("rejecting", 0),
+        "insensitive_controls": sensitivity.get("insensitive", 0),
+        "unclassified_controls": sensitivity.get("unclassified", 0),
+        "accepted_control_ids": accepted_controls,
+        "accepted_control_caution": (
+            f"{len(accepted_controls)} control(s) ({', '.join(accepted_controls) or 'none'}) are INSENSITIVE — "
+            "mutations the contract does not reject; an accepted control is a recorded observation about "
+            "contract separation power, never correctness evidence, and reviewer attention is required"
+        ),
         "note": "mutation controls are weak/strong contract separation evidence over the fixture — not proof of correctness",
     }
 
@@ -194,6 +238,7 @@ def build_report() -> tuple[dict, list[str]]:
         "assumed_finite_observation": finite_observation,
         "spec_refinement_open_decisions": {
             "open_decision_count": len(open_business_decisions),
+            "unformalized_modeling_limitation_count": len(unformalized_limitations),
             "refinement_candidates": refinement_evidence,
         },
     }
@@ -219,6 +264,7 @@ def build_report() -> tuple[dict, list[str]]:
         "inputs": input_refs,
         "requirements": lane_requirements,
         "open_business_decisions": open_business_decisions,
+        "unformalized_modeling_limitations": unformalized_limitations,
         "evidence_separation": separation,
         "mutation_evidence": mutation_evidence,
         "semantic_equivalence": "not_established — finite observations never upgrade to semantic equivalence",

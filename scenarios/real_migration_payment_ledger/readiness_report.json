@@ -12,12 +12,13 @@
       "note": "no refuted evidence present"
     },
     "spec_refinement_open_decisions": {
-      "open_decision_count": 7,
+      "open_decision_count": 5,
       "refinement_candidates": {
         "candidate_count": 0,
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
         "status": "present"
-      }
+      },
+      "unformalized_modeling_limitation_count": 2
     },
     "unverifiable_not_established": {
       "not_established_requirement_rollups": 5,
@@ -59,56 +60,61 @@
   },
   "lane": "real_migration_payment_ledger",
   "mutation_evidence": {
+    "accepted_control_caution": "2 control(s) (M2, M7) are INSENSITIVE \u2014 mutations the contract does not reject; an accepted control is a recorded observation about contract separation power, never correctness evidence, and reviewer attention is required",
+    "accepted_control_ids": [
+      "M2",
+      "M7"
+    ],
+    "insensitive_controls": 2,
     "note": "mutation controls are weak/strong contract separation evidence over the fixture \u2014 not proof of correctness",
-    "status": "present"
+    "rejecting_controls": 5,
+    "status": "present",
+    "total_controls": 7,
+    "unclassified_controls": 0
   },
   "open_business_decisions": [
     {
+      "business_decision": "OPEN \u2014 agent-proposed exclusion formalized, adequacy pending human decision",
       "classification": "needs_review",
       "decision": "agent-proposed domain restriction, unendorsed \u2014 negative amounts (flow reversal) are treated as outside the contract domain rather than errors; whether that matches intended business policy is a human business decision with no recorded review \u2014 pending, not endorsed",
       "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "rationale": "Host never enforces; deliberate caller-precondition refinement. Bounded to 1e9 cents to keep i64 multiplication overflow outside the model.",
       "requirement": "amounts are non-negative integer cents within a bounded range",
       "requirement_id": "P1"
     },
     {
+      "business_decision": "OPEN \u2014 recorded as undistributed for this slice",
       "classification": "needs_review",
       "decision": null,
       "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "rationale": "The host leaves the remainder undistributed; largest-remainder or first-recipient policies are equally valid business choices. A verifier cannot answer this \u2014 requires a human business decision before the contract claims adequacy.",
       "requirement": "remainder ownership/distribution policy",
       "requirement_id": "P6"
     },
     {
+      "business_decision": "OPEN \u2014 truncation formalized as host-faithful, not endorsed",
       "classification": "needs_review",
       "decision": null,
       "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "rationale": "Host silently truncates; round-half-up/round-half-even are live alternatives with real money impact. The contract formalizes truncation because that is what the host does \u2014 adequacy of that policy is a business question, not a mathematical one.",
       "requirement": "rounding policy for shares and fees",
       "requirement_id": "P7"
     },
     {
+      "business_decision": "OPEN \u2014 preconditioned variant implemented, divergence from host documented",
       "classification": "needs_review",
       "decision": null,
       "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "rationale": "THE core business question \u2014 host silently allows overdraft. This slice implements the preconditioned variant (source >= amount) as a deliberate refinement; whether overdraft should instead be legal-with-fee is a business decision the contract does not make.",
       "requirement": "overdraft legality: source balance never goes negative",
       "requirement_id": "L2"
     },
     {
-      "classification": "unformalized",
-      "decision": null,
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "requirement": "accounts exist before transfer",
-      "requirement_id": "L3"
-    },
-    {
-      "classification": "unformalized",
-      "decision": null,
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "requirement": "no account is created or destroyed by a transfer",
-      "requirement_id": "L5"
-    },
-    {
+      "business_decision": "OPEN \u2014 host-faithful additive model only; composite post_payment not yet formalized",
       "classification": "needs_review",
       "decision": null,
       "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "rationale": "Host post_payment transfers the full amount then moves the fee out of the merchant account (merchant net = amount - fee). Whether the recipient should instead receive amount - fee directly is a business decision.",
       "requirement": "fee treatment: additive vs netted",
       "requirement_id": "L6"
     }
@@ -244,5 +250,25 @@
     }
   ],
   "schema": "mumei-demo.payment-readiness/v0",
-  "semantic_equivalence": "not_established \u2014 finite observations never upgrade to semantic equivalence"
+  "semantic_equivalence": "not_established \u2014 finite observations never upgrade to semantic equivalence",
+  "unformalized_modeling_limitations": [
+    {
+      "business_decision": null,
+      "classification": "unformalized",
+      "decision": null,
+      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
+      "rationale": "Host auto-creates any string key silently. String-keyed dynamic account state cannot be honestly modeled in .mm \u2014 outside the bounded domain.",
+      "requirement": "accounts exist before transfer",
+      "requirement_id": "L3"
+    },
+    {
+      "business_decision": null,
+      "classification": "unformalized",
+      "decision": null,
+      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
+      "rationale": "Violated by the host (auto-creation); the fixed-account model makes keys impossible to create \u2014 a deliberate model divergence, documented rather than hidden.",
+      "requirement": "no account is created or destroyed by a transfer",
+      "requirement_id": "L5"
+    }
+  ]
 }

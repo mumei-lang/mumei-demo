@@ -103,10 +103,21 @@ class TestRequirementClassification:
             assert "OPEN" in d["note"]
             assert "never approval" in d["note"]
 
-    def test_open_decisions_not_hidden_when_decision_text_absent(self) -> None:
-        # P6/P7/L2/L6 carry decision: None — they must still enumerate
+    def test_open_decision_text_is_mirrored_not_dropped(self) -> None:
+        # business decision text must be mirrored — null here would silently hide what is open
         decisions = {d["requirement_id"]: d for d in load()["open_business_decisions"]}
-        assert decisions["P7"]["decision"] is None  # undecided stays undecided, visibly
+        for required in ("P6", "P7", "L2", "L6"):
+            assert decisions[required]["business_decision"], f"{required} business_decision must be mirrored non-empty"
+            assert decisions[required]["business_decision"].startswith("OPEN"), required
+            assert decisions[required]["rationale"], f"{required} rationale must be mirrored"
+
+    def test_unformalized_rows_are_not_business_decisions(self) -> None:
+        # L3/L5 are bounded-domain modeling limitations, NOT rounding/remainder-style business decisions
+        decisions = {d["requirement_id"] for d in load()["open_business_decisions"]}
+        assert "L3" not in decisions and "L5" not in decisions
+        limitations = {d["requirement_id"]: d for d in load()["unformalized_modeling_limitations"]}
+        assert "L3" in limitations and "L5" in limitations
+        assert "not a business decision" in limitations["L3"]["note"]
 
 
 class TestBoundaries:
@@ -145,6 +156,69 @@ class TestBoundaries:
         fin = report["evidence_separation"]["assumed_finite_observation"]
         assert fin["status"] in ("present", "not_established")
         assert "never host semantic equivalence" in fin["note"]
+
+
+class TestMutationSurfacing:
+    def test_mutation_counts_pinned(self) -> None:
+        ev = load()["mutation_evidence"]
+        assert ev["total_controls"] == 7
+        assert ev["rejecting_controls"] == 5
+        assert ev["insensitive_controls"] == 2
+
+    def test_accepted_controls_visible(self) -> None:
+        ev = load()["mutation_evidence"]
+        assert sorted(ev["accepted_control_ids"]) == ["M2", "M7"]
+        assert "INSENSITIVE" in ev["accepted_control_caution"]
+        assert "never correctness evidence" in ev["accepted_control_caution"]
+
+
+class TestMissingPinFailsClosed:
+    def _mirror(self, tmp_path):
+        import shutil
+        lane = tmp_path / "scenarios" / "real_migration_payment_ledger"
+        lane.mkdir(parents=True)
+        src = Path(__file__).parent.parent / "scenarios" / "real_migration_payment_ledger"
+        for name in ("requirements.json", "spec_validation_current_reqlinked.json",
+                     "spec_refinement_candidates.json", "mutation_controls.json", "agent_traceability.json"):
+            shutil.copy(src / name, lane / name)
+        return lane
+
+    def test_missing_candidates_pin_fails_closed(self, tmp_path, monkeypatch) -> None:
+        import scripts.generate_payment_readiness_report as gen
+        lane = self._mirror(tmp_path)
+        cand_path = lane / "spec_refinement_candidates.json"
+        cand = json.loads(cand_path.read_text())
+        del cand["inputs"]["validation"]["sha256"]  # pin missing entirely
+        cand_path.write_text(json.dumps(cand))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report()
+        assert report["readiness"] == "not_ready"
+        assert any("no well-formed sha256 pin" in p for p in problems)
+
+    def test_malformed_candidates_pin_fails_closed(self, tmp_path, monkeypatch) -> None:
+        import scripts.generate_payment_readiness_report as gen
+        lane = self._mirror(tmp_path)
+        cand_path = lane / "spec_refinement_candidates.json"
+        cand = json.loads(cand_path.read_text())
+        cand["inputs"]["validation"]["sha256"] = "not-a-hex-digest"
+        cand_path.write_text(json.dumps(cand))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report()
+        assert report["readiness"] == "not_ready"
+        assert any("no well-formed sha256 pin" in p for p in problems)
+
+    def test_missing_traceability_pin_fails_closed(self, tmp_path, monkeypatch) -> None:
+        import scripts.generate_payment_readiness_report as gen
+        lane = self._mirror(tmp_path)
+        val_path = lane / "spec_validation_current_reqlinked.json"
+        val = json.loads(val_path.read_text())
+        del val["validation_provenance"]["inputs"]["traceability"]["sha256"]
+        val_path.write_text(json.dumps(val))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        # candidates pin also breaks since validation bytes changed — either way it must fail closed
+        report, problems = gen.build_report()
+        assert report["readiness"] == "not_ready"
+        assert problems
 
 
 class TestWorkflowRegistration:
