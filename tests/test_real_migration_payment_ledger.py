@@ -396,3 +396,108 @@ def test_spec_validation_current_wired_in_pack():
     rows = matrix.get("requirements", matrix if isinstance(matrix, list) else [])
     open_rows = [r for r in rows if isinstance(r, dict) and r.get("status") == "needs_review"]
     assert open_rows, "needs_review business rows must remain open — validation never approves"
+
+
+def test_no_reviewer_attributed_decisions_v1() -> None:
+    # regression pin for #529: no requirement row may attribute a business decision
+    # to a reviewer/human unless a recorded review exists (none does in this lane)
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    for row in reqs["requirements"]:
+        for key in ("decision", "business_decision", "rationale"):
+            text = row.get(key, "")
+            assert "reviewer business decision" not in text, f"{row['id']}.{key}: {text}"
+            assert "reviewer decided" not in text.lower(), f"{row['id']}.{key}"
+            assert "human reviewer" not in text.lower() or "no recorded" in text.lower(), f"{row['id']}.{key}"
+
+
+def test_open_decision_rows_unendorsed_pattern_v1() -> None:
+    # rows with open business decisions must carry the honest OPEN/unendorsed pattern
+    # and must never be formalized-away or endorsed without a recorded review
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    open_rows = [r for r in reqs["requirements"] if r.get("business_decision", "").startswith("OPEN")]
+    assert len(open_rows) >= 5, "P1/P6/P7/L2/L6 all carry open business decisions"
+    for row in open_rows:
+        assert row["status"] == "needs_review", \
+            f"{row['id']} has an open business decision but status {row['status']} — adequacy laundering"
+        # the OPEN marker is itself the unendorsed claim. approval-assertion vocabulary is
+        # unconditionally banned in unreviewed rows: no legitimate text in this lane contains
+        # it (verified across all OPEN rows), and a conditional exception like requiring "not"
+        # nearby would be vacuous — any endorsement smuggled beside an unrelated negation would pass
+        blob = (row["business_decision"] + " " + (row.get("decision") or "")).lower()
+        for smuggle in ("approved", "endorsed by", "reviewer business decision", "human approved", "reviewer approved", "adopted"):
+            assert smuggle not in blob, f"{row['id']}: approval-assertion language in an unreviewed row"
+
+
+def test_p1_decision_is_agent_proposed_v1() -> None:
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    p1 = next(r for r in reqs["requirements"] if r["id"] == "P1")
+    assert "agent-proposed" in p1["decision"]
+    assert "not endorsed" in p1["decision"] or "pending" in p1["decision"]
+    assert p1["status"] == "needs_review"
+    assert p1["business_decision"].startswith("OPEN")
+
+
+def test_traceability_mirrors_p1_needs_review_v1() -> None:
+    doc = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    statuses = {r["id"]: r["status"] for r in reqs["requirements"]}
+    for req in doc["requirements"]:
+        rid = req["requirement_id"].replace("REQ-", "")
+        if rid in statuses:
+            assert req["status"] == statuses[rid], \
+                f"{rid}: mirror {req['status']} diverges from requirements.json {statuses[rid]} — integrity failure"
+
+
+def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
+    # canonical comparison pin for the #533 review: the relabeling event must be a
+    # minimal semantic diff — every requirement row except P1 and every host
+    # observation must be content-identical to the pre-event baseline. CI runs on a
+    # shallow checkout without origin/main history, so the pre-event baseline is
+    # pinned here as canonical-JSON SHA256 digests (computed from the byte-original
+    # pre-event artifact at commit time), not resolved via git at test time.
+    import hashlib
+
+    def canon(obj) -> str:
+        return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+    def digest(obj) -> str:
+        return hashlib.sha256(canon(obj).encode()).hexdigest()
+
+    baseline_row_digests = {
+        "L1": "97d94da09e76c78e080c3d2905d9202d76efdaf71444afa9543eb2e775cfbc04",
+        "L2": "683a535982811059525ced20402b3688626de5baeb2b4fd83a72d7442fcfdf94",
+        "L3": "cd8e64fb5b3a62ef513cb061245330d19d530673059f7b234360ba630bb57412",
+        "L4": "8f0b2cb8b863b5915b1bb7921ced6a89fd55959fd07a2a85364c0f76d1aab91a",
+        "L5": "6bd616cd54495b7732354d337e3685588c1f651a114dfe6b10d57044ab49a71a",
+        "L6": "342b9960e3c7ae478b0c5b932f583ecd3c3ec971530c601a4da5aaa72342929e",
+        "P2": "22e37c30ca8f48bb8d2d573979f4b4350fa073d292d0291fe5011591d0a7b43d",
+        "P3": "81a1cb6d63db17f5e2709e786cf37393ae66f3fc221093a50e5e88c09726899f",
+        "P4": "a38706dcae72dfbe225d19436ef8f38dc89a5516cca6b8b74f0f8b913fbc6ca9",
+        "P5": "e06764dd9e45e84661cd2f764f7f3e7541abab362a83c7c2e00ae72d7e6c9885",
+        "P6": "28ec08248e4e795099aba7fefefb2548b9d66d3b8218ad089446773219f88fc2",
+        "P7": "bc9ca25aa9f128d26bb75905cf826fc1bf28e87f7e473294b682af9c9d2b5cd0",
+        "P8": "b9de6904c8877ad523bbd04b2c330c62dde8d371bf9d9c81393e375262a73c2c",
+        "X1": "c87d3d8b9b5df31fa999a9f0cb358102d9eda179b80d972c1cfceffebba8fe1a",
+        "X2": "317bf6f4daee65cc28e91eb621a5316f3c2bf966b3f5c5e98e83e24cd7fcbf08",
+        "X3": "353c19c3f6c7c6ec2c642345768f72e1d543d496c12a79596de1f2440b1fefa8",
+        "X4": "ee16b2781ef5d0f8377e7d407c300d49d9b26f510e16b879dc005358b27d5174",
+    }
+    baseline_host_observations = "5e77666779bd275a328fb9df0933034622e2bae09ec2dfc02a640afefc8f2c5e"
+    baseline_schema = "aaf320aa6c6b70a3b387ca4a53f2a4d2b2bb2df49e6454cbad04d5b097ae9aa1"
+    baseline_source = "5b7905e8e94c9626c909fd9392b2b254d77afc2b341e3e353027989b74a66e2f"
+    baseline_boundary = "f20899fd29719808b113589fbc567ebdc61e3ce1b7fc44af11567e3d3902f376"
+    expected_keys = {"L1", "L2", "L3", "L4", "L5", "L6", "P1", "P2", "P3", "P4",
+                     "P5", "P6", "P7", "P8", "X1", "X2", "X3", "X4"}
+
+    current = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    cur_rows = {r["id"]: r for r in current["requirements"]}
+    assert set(cur_rows) == expected_keys, "requirement row key set must not change"
+    for rid, expected in baseline_row_digests.items():
+        assert digest(cur_rows[rid]) == expected, \
+            f"{rid} content changed in the relabeling event — out of scope; only P1 may differ"
+    assert digest(current["host_observations"]) == baseline_host_observations, \
+        "host observations are finite-observation evidence — content must be identical"
+    assert digest(current["schema"]) == baseline_schema
+    assert digest(current["source"]) == baseline_source
+    assert digest(current["evidence_boundary"]) == baseline_boundary, \
+        "evidence_boundary wording is #528 scope, not this event"
