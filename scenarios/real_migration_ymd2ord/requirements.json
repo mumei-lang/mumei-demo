@@ -139,6 +139,60 @@
       ],
       "output": -1,
       "edge": "finite_observation_outside_reviewed_contract"
+    },
+    {
+      "input": [
+        1971,
+        2,
+        28
+      ],
+      "output": 423,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1971,
+        3,
+        1
+      ],
+      "output": 424,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        2000,
+        2,
+        29
+      ],
+      "output": 11016,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        2000,
+        3,
+        1
+      ],
+      "output": 11017,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1900,
+        2,
+        28
+      ],
+      "output": -25509,
+      "edge": "finite_observation_outside_reviewed_contract"
+    },
+    {
+      "input": [
+        1900,
+        3,
+        1
+      ],
+      "output": -25508,
+      "edge": "finite_observation_outside_reviewed_contract"
     }
   ],
   "domain_decisions": [
@@ -164,6 +218,156 @@
       "refinement": "deliberate_refinement",
       "host_evidence": "host arithmetic can represent earlier dates",
       "rationale": "The first slice narrows the reviewed domain so truncating integer division matches the intended nonnegative arithmetic; earlier years remain needs_review."
+    }
+  ],
+  "boundary_checks": [
+    {
+      "category": "epoch",
+      "observations": [
+        [
+          1970,
+          1,
+          1
+        ]
+      ],
+      "coverage": "epoch zero"
+    },
+    {
+      "category": "pre_epoch",
+      "observations": [
+        [
+          1969,
+          12,
+          31
+        ]
+      ],
+      "coverage": "pre-epoch finite observation outside the reviewed year domain"
+    },
+    {
+      "category": "month_rollover",
+      "observations": [
+        [
+          1970,
+          2,
+          1
+        ],
+        [
+          1970,
+          3,
+          1
+        ]
+      ],
+      "coverage": "month boundaries"
+    },
+    {
+      "category": "non_leap_year",
+      "observations": [
+        [
+          1971,
+          2,
+          28
+        ],
+        [
+          1971,
+          3,
+          1
+        ]
+      ],
+      "coverage": "non-leap February to March rollover"
+    },
+    {
+      "category": "leap_year",
+      "observations": [
+        [
+          1972,
+          2,
+          29
+        ],
+        [
+          1972,
+          3,
+          1
+        ]
+      ],
+      "coverage": "leap February to March rollover"
+    },
+    {
+      "category": "century_leap",
+      "observations": [
+        [
+          2000,
+          2,
+          29
+        ],
+        [
+          2000,
+          3,
+          1
+        ]
+      ],
+      "coverage": "year divisible by 400 remains leap"
+    },
+    {
+      "category": "century_non_leap",
+      "observations": [
+        [
+          1900,
+          2,
+          28
+        ],
+        [
+          1900,
+          3,
+          1
+        ]
+      ],
+      "coverage": "century non-leap finite observation outside the reviewed year domain"
+    },
+    {
+      "category": "adjacent_monotonicity",
+      "observations": [
+        [
+          1970,
+          1,
+          1
+        ],
+        [
+          1970,
+          1,
+          2
+        ],
+        [
+          1971,
+          2,
+          28
+        ],
+        [
+          1971,
+          3,
+          1
+        ],
+        [
+          1972,
+          2,
+          29
+        ],
+        [
+          1972,
+          3,
+          1
+        ],
+        [
+          2000,
+          2,
+          29
+        ],
+        [
+          2000,
+          3,
+          1
+        ]
+      ],
+      "coverage": "adjacent finite observations differ by one epoch day"
     }
   ]
 }

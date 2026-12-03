@@ -4,7 +4,7 @@ This fixture is the first implementation slice of mumei-demo#475. It preserves t
 
 The reviewed contract is `mumei/ymd2ord.mm`. It deliberately bounds the formal domain to integer years `1970..9999` and valid Gregorian month/day inputs. Invalid dates, Python `bool` input behavior, and earlier years are not silently modeled as host behavior; they are classified in `requirements.json`.
 
-The finite host observations were collected from the pinned upstream dateutil source during candidate analysis. They are observations only. Nothing here claims semantic equivalence between the Python host implementation and the reviewed Mumei atom.
+The finite host observations were collected from the pinned upstream dateutil source during candidate analysis. They cover epoch, pre-epoch, month rollover, leap/non-leap February rollover, century leap/non-leap behavior, and adjacent-date monotonicity. Rows outside the reviewed year domain remain finite observations only. Nothing here claims semantic equivalence between the Python host implementation and the reviewed Mumei atom.
 
 `generated_weak_true_true.mm` is retained byte-for-byte as migration provenance. It is the original generated weak skeleton (`requires: true`, `ensures: true`) and is not adoption evidence. The evidence pack marks it `provenance_only` so a consumer can distinguish "the generator produced this artifact" from "this artifact supports migration correctness".
 
