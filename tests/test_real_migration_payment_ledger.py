@@ -396,3 +396,51 @@ def test_spec_validation_current_wired_in_pack():
     rows = matrix.get("requirements", matrix if isinstance(matrix, list) else [])
     open_rows = [r for r in rows if isinstance(r, dict) and r.get("status") == "needs_review"]
     assert open_rows, "needs_review business rows must remain open — validation never approves"
+
+
+def test_no_reviewer_attributed_decisions_v1() -> None:
+    # regression pin for #529: no requirement row may attribute a business decision
+    # to a reviewer/human unless a recorded review exists (none does in this lane)
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    for row in reqs["requirements"]:
+        for key in ("decision", "business_decision", "rationale"):
+            text = row.get(key, "")
+            assert "reviewer business decision" not in text, f"{row['id']}.{key}: {text}"
+            assert "reviewer decided" not in text.lower(), f"{row['id']}.{key}"
+            assert "human reviewer" not in text.lower() or "no recorded" in text.lower(), f"{row['id']}.{key}"
+
+
+def test_open_decision_rows_unendorsed_pattern_v1() -> None:
+    # rows with open business decisions must carry the honest OPEN/unendorsed pattern
+    # and must never be formalized-away or endorsed without a recorded review
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    open_rows = [r for r in reqs["requirements"] if r.get("business_decision", "").startswith("OPEN")]
+    assert len(open_rows) >= 5, "P1/P6/P7/L2/L6 all carry open business decisions"
+    for row in open_rows:
+        assert row["status"] == "needs_review", \
+            f"{row['id']} has an open business decision but status {row['status']} — adequacy laundering"
+        # the OPEN marker is itself the unendorsed claim; what must never appear is a
+        # positive endorsement/approval assertion without a recorded review
+        blob = (row["business_decision"] + " " + (row.get("decision") or "")).lower()
+        for smuggle in ("approved", "endorsed by", "reviewer business decision", "human approved"):
+            assert smuggle not in blob or "not " in blob, f"{row['id']}: endorsement language in an unreviewed row"
+
+
+def test_p1_decision_is_agent_proposed_v1() -> None:
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    p1 = next(r for r in reqs["requirements"] if r["id"] == "P1")
+    assert "agent-proposed" in p1["decision"]
+    assert "not endorsed" in p1["decision"] or "pending" in p1["decision"]
+    assert p1["status"] == "needs_review"
+    assert p1["business_decision"].startswith("OPEN")
+
+
+def test_traceability_mirrors_p1_needs_review_v1() -> None:
+    doc = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    statuses = {r["id"]: r["status"] for r in reqs["requirements"]}
+    for req in doc["requirements"]:
+        rid = req["requirement_id"].replace("REQ-", "")
+        if rid in statuses:
+            assert req["status"] == statuses[rid], \
+                f"{rid}: mirror {req['status']} diverges from requirements.json {statuses[rid]} — integrity failure"
