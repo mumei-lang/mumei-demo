@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Agent specification-quality evidence for the `_ymd2ord` golden path (mumei-demo#483).
+
+Assembles the agent-side specification-quality artifacts — spec-validation,
+deterministic mutation production, contract-fidelity — for the reviewed
+`ymd2ord.mm` contract using the sibling mumei-agent checkout, as additive
+evidence alongside the demo-local mutation matrix.
+
+Evidence-boundary rules baked in:
+
+- fail closed: when the sibling checkout or the mumei binary is unavailable,
+  the artifact is written with status ``not_established`` and a reason —
+  never omitted, never fabricated. The process still exits 0: this step is
+  additive evidence, and the artifact itself carries the unavailability.
+- generated evidence is never approval evidence: provenance is recorded as
+  deterministic-generation, and the artifact states that human review of the
+  contract happened outside this artifact.
+- no host semantic-equivalence or business-adequacy claim: the fidelity
+  artifact's own trust boundary is preserved verbatim.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord"
+CONTRACT = FIXTURE / "mumei" / "ymd2ord.mm"
+SCHEMA = "mumei-demo.ymd2ord-agent-spec-quality/v0"
+
+
+def find_agent_checkout() -> Path | None:
+    candidates = []
+    if os.environ.get("MUMEI_AGENT_REPO"):
+        candidates.append(Path(os.environ["MUMEI_AGENT_REPO"]))
+    candidates.append(ROOT.parent / "mumei-agent")
+    for candidate in candidates:
+        if (candidate / "agent" / "spec_validation.py").is_file() and (candidate / "agent" / "mutation_producer.py").is_file():
+            return candidate
+    return None
+
+
+def find_mumei() -> str | None:
+    if os.environ.get("MUMEI_BIN") and Path(os.environ["MUMEI_BIN"]).is_file():
+        return os.environ["MUMEI_BIN"]
+    for suffix in ("release", "debug"):
+        candidate = ROOT.parent / "mumei" / "target" / suffix / "mumei"
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
+def not_established(reason: str) -> dict:
+    return {
+        "schema": SCHEMA,
+        "status": "not_established",
+        "reason": reason,
+        "evidence_boundary": (
+            "agent specification-quality evidence is unavailable in this environment; "
+            "its absence must not be read as evidence for or against the contract"
+        ),
+    }
+
+
+def assemble() -> dict:
+    agent_repo = find_agent_checkout()
+    if agent_repo is None:
+        return not_established("sibling mumei-agent checkout unavailable")
+    mumei_bin = find_mumei()
+    if mumei_bin is None:
+        return not_established("mumei verifier binary unavailable")
+
+    sys.path.insert(0, str(agent_repo))
+    try:
+        from agent.mutation_producer import assemble_fidelity_inputs
+    except ImportError:
+        return not_established("mumei-agent fidelity modules not importable from the sibling checkout")
+
+    fidelity = assemble_fidelity_inputs(str(CONTRACT), mumei_bin=mumei_bin)
+    mutations = fidelity.get("mutation_production", {})
+    invalid = mutations.get("invalid_mutants", [])
+    produced = fidelity.get("spec_validation_artifact", {})
+    return {
+        "schema": SCHEMA,
+        "status": "established",
+        "provenance": "deterministic-generation",
+        "target": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+        "contract_fidelity": fidelity,
+        "mutation_production": {
+            "producer": mutations.get("producer"),
+            "invalid_mutant_count": len(invalid),
+        },
+        "spec_validation_status": {
+            atom["atom"]: atom["status"] for atom in produced.get("atoms", [])
+        },
+        "evidence_boundary": (
+            "This artifact is deterministic-generation evidence about contract strength: internal "
+            "coherence, vacuity, and mutation sensitivity of the reviewed .mm contract. It is NOT "
+            "host semantic-equivalence evidence, NOT business-adequacy evidence, and NOT human "
+            "approval — the contract's human review happened outside any generated artifact. "
+            "Overlap with the demo-local mutation matrix: the matrix uses hand-picked semantic "
+            "mutations (offset removal, month-table shift, leap-correction changes) chosen for the "
+            "migration's known risk areas; the agent producer uses systematic operator "
+            "substitutions. They measure overlapping but distinct sensitivity axes, so the matrix "
+            "remains the golden-path acceptance control and this artifact is additive."
+        ),
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True)
+    return parser
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+    # mumei verify writes side artifacts (cross_spec.json) into the process
+    # cwd. Run the assembly inside a scratch directory so neither the repo
+    # checkout nor the caller's cwd is polluted — the artifact output path
+    # is resolved absolute before chdir.
+    output_path = Path(args.output).resolve()
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as scratch:
+        os.chdir(scratch)
+        artifact = assemble()
+    Path(output_path).write_text(json.dumps(artifact, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"agent spec-quality: {artifact['status']}")
+    return
+
+
+if __name__ == "__main__":
+    main()

@@ -129,6 +129,105 @@ def verify_mutation_controls(root: Path) -> dict:
     }
 
 
+def validate_agent_spec_quality(root: Path) -> dict:
+    """Validate the additive agent specification-quality artifact.
+
+    The generated artifact is environment-dependent (it needs a sibling
+    mumei-agent checkout and a live solver), so it is deliberately not
+    digest-pinned in the pack — pinning generated content would be false
+    precision. Instead the consumer re-derives it and validates integrity
+    and classification: correct schema, statuses inside the documented
+    vocabulary, deterministic-generation provenance, and no promotion of
+    generated content into approval evidence. An unavailable environment is
+    not_established, never a failure — but a malformed or overclaiming
+    artifact is."""
+    producer = root / "scripts" / "agent_spec_quality_ymd2ord.py"
+    if not producer.is_file():
+        return {
+            "name": "agent_spec_quality",
+            "edge_class": "finite_observation",
+            "status": "not_established",
+            "detail": "agent spec-quality producer script absent",
+        }
+    with tempfile.TemporaryDirectory() as tmp:
+        out_path = Path(tmp) / "agent-spec-quality.json"
+        env = dict(os.environ)
+        binary = find_mumei(root)
+        if binary:
+            env["MUMEI_BIN"] = binary
+        proc = subprocess.run(
+            [sys.executable, str(producer), "--output", str(out_path)],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=600,
+            env=env,
+        )
+        # read inside the with-block: the temporary directory is deleted on
+        # exit, so any file access must happen here
+        artifact_text = out_path.read_text(encoding="utf-8") if out_path.is_file() else None
+    if proc.returncode != 0 or artifact_text is None:
+        return {
+            "name": "agent_spec_quality",
+            "edge_class": "finite_observation",
+            "status": "failed",
+            "detail": f"producer failed: {(proc.stderr or proc.stdout).strip()[:300]}",
+        }
+    try:
+        artifact = json.loads(artifact_text)
+    except json.JSONDecodeError:
+        return {
+            "name": "agent_spec_quality",
+            "edge_class": "finite_observation",
+            "status": "failed",
+            "detail": "producer output was not parseable JSON",
+        }
+    if artifact.get("schema") != "mumei-demo.ymd2ord-agent-spec-quality/v0":
+        return {
+            "name": "agent_spec_quality",
+            "edge_class": "finite_observation",
+            "status": "failed",
+            "detail": "unexpected artifact schema — integrity violation",
+        }
+    if artifact.get("status") == "not_established":
+        return {
+            "name": "agent_spec_quality",
+            "edge_class": "finite_observation",
+            "status": "not_established",
+            "detail": f"additive agent evidence unavailable here: {artifact.get('reason', 'unknown')}",
+        }
+    # established artifact: validate classification integrity
+    problems = []
+    if artifact.get("provenance") != "deterministic-generation":
+        problems.append("provenance is not deterministic-generation")
+    fidelity = artifact.get("contract_fidelity", {})
+    if fidelity.get("schema") != "mumei-agent.contract-fidelity/v1":
+        problems.append("missing or wrong contract-fidelity schema")
+    allowed = {"supported", "weak", "unsupported", "contradicted", "needs_review"}
+    for contract in fidelity.get("contracts", []):
+        if contract.get("status") not in allowed:
+            problems.append(f"contract status outside vocabulary: {contract.get('status')}")
+    boundary = fidelity.get("trust_boundary", "")
+    if "not semantic equivalence" not in boundary or "adequacy" not in boundary:
+        problems.append("fidelity trust boundary missing or weakened")
+    if problems:
+        return {
+            "name": "agent_spec_quality",
+            "edge_class": "finite_observation",
+            "status": "failed",
+            "detail": "; ".join(problems)[:500],
+        }
+    fidelity_status = fidelity.get("contracts", [{}])[0].get("status", "unknown")
+    return {
+        "name": "agent_spec_quality",
+        "edge_class": "finite_observation",
+        "status": "established",
+        "detail": f"consumer re-derived and validated additive agent evidence (fidelity: {fidelity_status}); "
+        "it evidences contract strength only — never approval, host equivalence, or adequacy",
+    }
+
+
 def recheck(root: Path = ROOT) -> dict:
     fixture = root / "scenarios" / "real_migration_ymd2ord"
     pack_path = fixture / "evidence" / "pack.json"
@@ -195,6 +294,10 @@ def recheck(root: Path = ROOT) -> dict:
     if mutations["status"] == "failed":
         errors.append("consumer mutation-control re-check failed")
 
+    agent_quality = validate_agent_spec_quality(root)
+    if agent_quality["status"] == "failed":
+        errors.append("agent spec-quality artifact failed integrity validation")
+
     gaps = [
         {
             "name": "host_semantic_equivalence",
@@ -222,7 +325,7 @@ def recheck(root: Path = ROOT) -> dict:
             "detail": "the reviewed contract deliberately excludes invalid dates rather than claiming host behavior for them",
         },
     ]
-    edges = artifact_results + [fixture_check, verification, mutations]
+    edges = artifact_results + [fixture_check, verification, mutations, agent_quality]
     return {
         "schema": SCHEMA,
         "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",

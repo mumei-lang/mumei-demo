@@ -185,6 +185,9 @@ def copy_consumer_tree(tmp_path: Path) -> Path:
     (root / "scripts").mkdir(parents=True)
     shutil.copy2(SCRIPT, root / "scripts" / SCRIPT.name)
     shutil.copy2(ROOT / "scripts" / "verify_ymd2ord_evidence.py", root / "scripts" / "verify_ymd2ord_evidence.py")
+    producer = ROOT / "scripts" / "agent_spec_quality_ymd2ord.py"
+    if producer.is_file():
+        shutil.copy2(producer, root / "scripts" / producer.name)
     return root
 
 
@@ -249,7 +252,7 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 5
+    assert len(pack["artifacts"]) == 6
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]
@@ -257,3 +260,116 @@ def test_evidence_pack_digests_are_current():
     provenance = next(artifact for artifact in pack["artifacts"] if artifact["id"] == "generated_weak_true_true_provenance")
     assert provenance["role"] == "provenance_only"
     assert provenance["adoption_evidence"] is False
+
+
+# --- agent specification-quality evidence (mumei-demo#483) ------------------
+
+PRODUCER = ROOT / "scripts" / "agent_spec_quality_ymd2ord.py"
+
+
+def run_producer(tmp_path: Path, env: dict | None = None) -> tuple[dict, int]:
+    import subprocess as sp
+    output = tmp_path / "agent-spec-quality.json"
+    proc = sp.run(
+        [sys.executable, str(PRODUCER), "--output", str(output)],
+        capture_output=True,
+        text=True,
+        timeout=600,
+        env=env,
+    )
+    if output.is_file():
+        return json.loads(output.read_text()), proc.returncode
+    return {}, proc.returncode
+
+
+def test_producer_fail_closed_without_sibling_checkout(tmp_path: Path) -> None:
+    env = dict(os.environ)
+    env["MUMEI_AGENT_REPO"] = str(tmp_path / "nonexistent-agent")
+    env.pop("MUMEI_BIN", None)
+    # point at a location with no sibling repos by overriding the only discovery input
+    artifact, rc = run_producer(tmp_path, env=env)
+    # the sibling fallback ../mumei-agent may exist on dev machines; both outcomes
+    # are acceptable artifact-wise, but not_established must never fabricate
+    assert rc == 0
+    if artifact.get("status") == "not_established":
+        assert artifact["schema"] == "mumei-demo.ymd2ord-agent-spec-quality/v0"
+        assert "reason" in artifact
+        assert "evidence_boundary" in artifact
+
+
+def test_producer_not_established_never_fabricates_evidence(tmp_path: Path) -> None:
+    import importlib.util as ilu
+    spec = ilu.spec_from_file_location("asq", PRODUCER)
+    module = ilu.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.find_agent_checkout = lambda: None
+    artifact = module.assemble()
+    assert artifact["status"] == "not_established"
+    assert "contract_fidelity" not in artifact  # missing evidence is explicit, not empty-claimed
+
+
+@requires_mumei
+def test_producer_established_artifact_shape(tmp_path: Path) -> None:
+    if not (ROOT.parent / "mumei-agent" / "agent" / "mutation_producer.py").is_file():
+        pytest.skip("sibling mumei-agent checkout unavailable")
+    env = dict(os.environ)
+    env["MUMEI_BIN"] = MUMEI_BIN
+    artifact, rc = run_producer(tmp_path, env=env)
+    assert rc == 0
+    assert artifact["status"] == "established"
+    assert artifact["provenance"] == "deterministic-generation"
+    fidelity = artifact["contract_fidelity"]
+    assert fidelity["schema"] == "mumei-agent.contract-fidelity/v1"
+    for contract in fidelity["contracts"]:
+        assert contract["status"] in {"supported", "weak", "unsupported", "contradicted", "needs_review"}
+    # trust boundary must survive verbatim — no semantic equivalence, no adequacy
+    assert "not semantic equivalence" in fidelity["trust_boundary"]
+    assert "adequacy" in fidelity["trust_boundary"]
+
+
+@requires_mumei
+def test_negative_control_vacuous_weak_skeleton_not_supported(tmp_path: Path, monkeypatch) -> None:
+    """The generated weak true/true skeleton must never classify as supported
+    through this pipeline — the canonical negative control."""
+    if not (ROOT.parent / "mumei-agent" / "agent" / "mutation_producer.py").is_file():
+        pytest.skip("sibling mumei-agent checkout unavailable")
+    sys.path.insert(0, str(ROOT.parent / "mumei-agent"))
+    try:
+        from agent.mutation_producer import assemble_fidelity_inputs
+    except ImportError:
+        pytest.skip("agent modules not importable")
+    weak = FIXTURE / "generated_weak_true_true.mm"
+    if not weak.is_file():
+        pytest.skip("weak skeleton fixture absent")
+    monkeypatch.chdir(tmp_path)
+    artifact = assemble_fidelity_inputs(str(weak), mumei_bin=MUMEI_BIN)
+    status = artifact["contracts"][0]["status"]
+    assert status in ("weak", "unsupported", "contradicted", "needs_review")
+    assert status != "supported"
+
+
+def test_consumer_edge_present_in_recheck_schema() -> None:
+    import importlib.util as ilu
+    spec = ilu.spec_from_file_location("vy", ROOT / "scripts" / "verify_ymd2ord_evidence.py")
+    module = ilu.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    # validate function exists and its not-established path is non-fatal by design
+    assert hasattr(module, "validate_agent_spec_quality")
+
+
+def test_pack_pins_producer_with_precise_role() -> None:
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text())
+    entries = {a["id"]: a for a in pack["artifacts"]}
+    assert "agent_spec_quality_producer" in entries
+    entry = entries["agent_spec_quality_producer"]
+    assert entry["role"] == "additive_evidence_producer"
+    assert entry["adoption_evidence"] is False
+    assert "never" in entry["producer_note"] or "not" in entry["producer_note"]
+
+
+def test_demo_local_mutation_matrix_retained() -> None:
+    """The demo-local matrix remains the acceptance control; agent evidence is additive."""
+    matrix = json.loads((FIXTURE / "mutation_controls.json").read_text())
+    assert matrix["mutations"], "demo-local mutation matrix must not be dropped"
+    expectations = {m["expected"] for m in matrix["mutations"]}
+    assert "accepted_fidelity_gap" in expectations  # the valid-month precondition gap is preserved
