@@ -54,6 +54,7 @@ DIMENSIONS = [
     "finite_host_observations",
     "consumer_recheck",
     "business_approval",
+    "review_preparation",
     "translation_validation",
     "declared_boundaries",
 ]
@@ -291,6 +292,43 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
             )
     else:
         cells["business_approval"] = missing_cell("business approval")
+
+    # --- review preparation (mumei-demo#546): decision packets are
+    # producer-generated review-preparation artifacts. presence is classified
+    # mechanically from pack packet edges vs open rows — never reinterpreted as
+    # approval or requirement-status evidence, and coverage is exactly-once.
+    if isinstance(reqs, dict) and isinstance(pack, dict):
+        rows = reqs.get("requirements", [])
+        open_rows = sorted(r["id"] for r in rows if r.get("status") in ("needs_review", "unformalized"))
+        packet_edges = sorted(
+            a["id"][len("decision_packet_"):]
+            for a in pack.get("artifacts", [])
+            if str(a.get("id", "")).startswith("decision_packet_")
+        )
+        if open_rows and packet_edges == open_rows:
+            cells["review_preparation"] = cell(
+                "producer_declared",
+                f"review preparation present for every open row exactly once {open_rows} — digest-pinned decision packets; producer-declared preparation, never approval, adequacy, or requirement-status evidence",
+                contemporaneity="contemporaneous",
+                independence="producer_declared",
+            )
+        elif open_rows:
+            cells["review_preparation"] = cell(
+                "not_established",
+                f"open rows {open_rows} but packet edges {packet_edges or '[]'} — incomplete or absent review preparation coverage; absence is never zero",
+            )
+        elif packet_edges:
+            cells["review_preparation"] = cell(
+                "not_established",
+                f"packet edges {packet_edges} exist with no open rows — stale or fabricated preparation surface, never evidence",
+            )
+        else:
+            cells["review_preparation"] = cell(
+                "not_established",
+                "no open rows and no review preparation — nothing prepared, nothing claimed",
+            )
+    else:
+        cells["review_preparation"] = missing_cell("review preparation")
 
     # --- translation validation: only when genuinely present.
     cells["translation_validation"] = cell(

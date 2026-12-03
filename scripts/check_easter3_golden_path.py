@@ -149,6 +149,19 @@ EXPECTED_PRODUCER_CLASSES = {
     "spec_refinement_candidates": "content_identity",
 }
 
+# decision-packet edges (mumei-demo#546) are derived mechanically from open
+# requirement rows — the same source of truth the pack integration uses — so
+# the exact-coverage test stays honest: every packet edge is expected to claim
+# exactly content_identity, never stronger, and a row closing must drop both
+# the edge and the expectation.
+try:
+    _reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    for _row in _reqs.get("requirements", []):
+        if _row.get("status") in ("needs_review", "unformalized"):
+            EXPECTED_PRODUCER_CLASSES[f"decision_packet_{_row['id']}"] = "content_identity"
+except (OSError, json.JSONDecodeError, KeyError):
+    pass  # unreadable requirements surface as their own validation errors downstream
+
 
 def crosscheck_producer_metadata(pack_path):
     """Cross-check producer_classification claims against prototype expectations.
@@ -166,6 +179,12 @@ def crosscheck_producer_metadata(pack_path):
     for artifact in pack.get("artifacts", []):
         artifact_id = artifact.get("id")
         expected = EXPECTED_PRODUCER_CLASSES.get(artifact_id)
+        if expected is None and isinstance(artifact_id, str) and artifact_id.startswith("decision_packet_"):
+            # packet edges pin bytes like every other content edge — the honest
+            # producer claim is content_identity, never stronger; their
+            # review-preparation role lives in evidence_role, not in the
+            # classification strength claim
+            expected = "content_identity"
         claim = artifact.get("producer_classification")
         if claim is None:
             notes.append(f"{artifact_id}: no producer_classification — metadata optional, absence is not_established")

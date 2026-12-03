@@ -256,7 +256,7 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 13  # +spec_refinement_candidates (#531)
+    assert len(pack["artifacts"]) == 16  # +spec_refinement_candidates (#531), +3 decision_packet edges (#546)
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]

@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Integrate human decision packets into real-migration evidence packs (mumei-demo#546).
+
+Additive evidence-chain integration only. For each real-migration lane this
+enumerates every open-row decision packet exactly once in the lane's
+``evidence/pack.json`` as a digest-pinned artifact edge, so a consumer
+inspecting the pack can discover that review preparation exists and packet
+drift is visible in the pack digest graph.
+
+Load-bearing boundaries, enforced fail-closed:
+
+- packets are classified ``evidence_role: review_preparation`` — never
+  approval, adequacy, correctness, resolution, or requirement-status evidence;
+  any approval-shaped classification vocabulary in the packet edges fails
+  validation;
+- the edge_class remains ``content_identity`` — the edge pins bytes, nothing
+  more (consumer-pilot re-checkers require this class per artifact);
+- requirement rows are never touched: integration never modifies
+  ``requirements.json``, open rows stay ``needs_review``/``unformalized``, and
+  business approval stays ``not_established`` — the validation re-reads the
+  requirements artifact afterwards and fails if integration laundered status;
+- Markdown copies are documentation, not separate evidence edges (no clear
+  consumer need — the machine-readable packet is the evidence);
+- exact coverage: one edge per open-row packet, no edges for closed rows,
+  no stale edges for rows no longer open, digest pinned to the committed
+  packet bytes.
+
+``--check`` fails when committed packs are stale relative to the packets on
+disk; otherwise the packs are regenerated deterministically in place.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+OPEN_STATUSES = {"needs_review", "unformalized"}
+
+LANES = {
+    "easter3": ROOT / "scenarios" / "real_migration_easter3",
+    "ymd2ord": ROOT / "scenarios" / "real_migration_ymd2ord",
+    "payment_ledger": ROOT / "scenarios" / "real_migration_payment_ledger",
+}
+
+PACKET_EDGE_ID_PREFIX = "decision_packet_"
+REVIEW_PREPARATION_ROLE = "review_preparation"
+NOT_EVIDENCE_FOR = ["approval", "adequacy", "correctness", "resolution", "requirement_status"]
+
+# approval-shaped vocabulary that must never classify a packet edge — presence
+# in the role/negation surface is a laundering attempt, failing closed
+APPROVAL_SHAPED_VOCABULARY = {
+    "approved", "approval", "adequate", "adequacy", "correct", "correctness",
+    "resolved", "resolution", "accepted", "rejected", "endorsed", "requirement_status_evidence",
+}
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def open_row_ids(lane_dir: Path) -> list[str]:
+    data = load_json(lane_dir / "requirements.json")
+    return sorted(r["id"] for r in data["requirements"] if r.get("status") in OPEN_STATUSES)
+
+
+def expected_packet_entries(lane: str, lane_dir: Path) -> tuple[list[dict], list[str]]:
+    """Mechanically derive the exact packet edge set from open rows and the
+    committed packet bytes. Returns (entries, problems) — a missing packet file
+    for an open row is a coverage problem, never silently absent evidence."""
+    problems = []
+    entries = []
+    for row_id in open_row_ids(lane_dir):
+        packet_path = lane_dir / "decision_packets" / f"{row_id}.json"
+        rel = f"scenarios/{lane_dir.name}/decision_packets/{row_id}.json"
+        if not packet_path.exists():
+            problems.append(f"{lane}: open row {row_id} has no committed packet — coverage incomplete, evidence absence is never zero")
+            continue
+        entries.append({
+            "id": f"{PACKET_EDGE_ID_PREFIX}{row_id}",
+            "path": rel,
+            "sha256": sha256_bytes(packet_path.read_bytes()),
+            "edge_class": "content_identity",
+            "producer_classification": "content_identity",
+            "evidence_role": REVIEW_PREPARATION_ROLE,
+            "not_evidence_for": list(NOT_EVIDENCE_FOR),
+        })
+    return entries, problems
+
+
+def validate_edge_surfaces(entries: list[dict], lane: str) -> list[str]:
+    """Fail-closed validation of the classification surface itself: no
+    approval-shaped vocabulary may classify a packet edge, the role must be
+    exactly review_preparation, and the negation list must be intact."""
+    problems = []
+    for entry in entries:
+        eid = entry.get("id", "<unknown>")
+        if entry.get("evidence_role") != REVIEW_PREPARATION_ROLE:
+            problems.append(f"{lane}/{eid}: evidence_role must be exactly 'review_preparation' — anything stronger is status laundering")
+        if entry.get("not_evidence_for") != NOT_EVIDENCE_FOR:
+            problems.append(f"{lane}/{eid}: not_evidence_for negation list must be exactly the pinned boundary — a weakened negation is structural failure")
+        surface = json.dumps({k: v for k, v in entry.items() if k in ("evidence_role", "edge_class", "producer_classification")}).lower()
+        for word in APPROVAL_SHAPED_VOCABULARY:
+            if word in surface:
+                problems.append(f"{lane}/{eid}: approval-shaped vocabulary '{word}' in packet edge classification surface")
+    return problems
+
+
+def merge_entries(pack: dict, entries: list[dict]) -> dict:
+    """Replace the packet-edge slice of the pack deterministically: non-packet
+    artifacts keep their order and content; packet edges follow, sorted by id.
+    Stale packet edges (rows no longer open) are dropped."""
+    kept = [a for a in pack.get("artifacts", []) if not str(a.get("id", "")).startswith(PACKET_EDGE_ID_PREFIX)]
+    merged = dict(pack)
+    merged["artifacts"] = kept + sorted(entries, key=lambda a: a["id"])
+    return merged
+
+
+def validate_merged_pack(lane: str, lane_dir: Path, pack: dict, entries: list[dict]) -> list[str]:
+    problems = []
+    artifacts = pack.get("artifacts", [])
+    packet_edges = [a for a in artifacts if str(a.get("id", "")).startswith(PACKET_EDGE_ID_PREFIX)]
+
+    open_ids = set(open_row_ids(lane_dir))
+    edged_rows = {a["id"][len(PACKET_EDGE_ID_PREFIX):] for a in packet_edges}
+
+    for row_id in sorted(open_ids - edged_rows):
+        problems.append(f"{lane}: open row {row_id} packet omitted from pack — omitted packet edge")
+    for row_id in sorted(edged_rows - open_ids):
+        problems.append(f"{lane}: packet edge {row_id} covers a closed or absent row — closed-row packet inclusion is a fabricated approval surface")
+
+    expected = {e["id"]: e for e in entries}
+    for edge in packet_edges:
+        want = expected.get(edge["id"])
+        if want is None:
+            problems.append(f"{lane}/{edge['id']}: extra/stale packet edge not derivable from open rows")
+            continue
+        if edge.get("sha256") != want["sha256"]:
+            problems.append(f"{lane}/{edge['id']}: digest mismatch — edge does not pin the committed packet bytes")
+        for key in ("path", "edge_class", "producer_classification", "evidence_role", "not_evidence_for"):
+            if edge.get(key) != want[key]:
+                problems.append(f"{lane}/{edge['id']}: field {key} drifted from mechanical expectation")
+
+    problems.extend(validate_edge_surfaces(packet_edges, lane))
+
+    # requirement-status laundering protection: rewriting requirement statuses
+    # means editing requirements.json, which must break the pack's own digest
+    # pin for the requirements artifact. verify the pin binds the committed
+    # bytes — a drifted pin means either stale pack or laundered statuses,
+    # and either way the evidence chain is broken fail-closed.
+    requirements_rel = f"scenarios/{lane_dir.name}/requirements.json"
+    for artifact in pack.get("artifacts", []):
+        if artifact.get("path") == requirements_rel or artifact.get("id") == "requirements_artifact":
+            actual = sha256_bytes((lane_dir / "requirements.json").read_bytes())
+            if artifact.get("sha256") != actual:
+                problems.append(
+                    f"{lane}: requirements artifact digest pin does not match committed bytes — "
+                    "requirement statuses may have been rewritten after pinning; status laundering fails closed"
+                )
+            break
+    else:
+        problems.append(f"{lane}: no requirements artifact edge in pack — requirement-status pinning absent, coverage of open rows is unverifiable")
+
+    # duplicate edge id detection — exactly once means exactly once
+    ids = [a.get("id") for a in artifacts]
+    for eid in ids:
+        if ids.count(eid) != 1:
+            problems.append(f"{lane}: duplicate artifact edge id {eid!r}")
+    return problems
+
+
+def render(pack: dict) -> str:
+    return json.dumps(pack, indent=2, ensure_ascii=True) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="fail if committed packs are stale — never regenerate")
+    args = parser.parse_args()
+
+    problems: list[str] = []
+    for lane, lane_dir in sorted(LANES.items()):
+        pack_path = lane_dir / "evidence" / "pack.json"
+        pack = load_json(pack_path)
+        entries, coverage_problems = expected_packet_entries(lane, lane_dir)
+        problems.extend(coverage_problems)
+        merged = merge_entries(pack, entries)
+        if args.check:
+            # semantic validation of the committed pack — coverage, digests and
+            # classification surfaces are checked as they exist on disk, never
+            # against the regenerated ideal (that would be vacuous)
+            problems.extend(validate_merged_pack(lane, lane_dir, pack, entries))
+            if render(merged) != pack_path.read_text(encoding="utf-8"):
+                problems.append(f"{lane}: pack.json stale — regenerate with scripts/integrate_decision_packet_edges.py")
+        else:
+            problems.extend(validate_merged_pack(lane, lane_dir, merged, entries))
+            text = render(merged)
+            if text != pack_path.read_text(encoding="utf-8"):
+                pack_path.write_text(text, encoding="utf-8")
+
+    result = {
+        "schema": "mumei-demo.decision-packet-pack-integration/v0",
+        "status": "pass" if not problems else "fail",
+        "problems": problems,
+        "boundary": (
+            "decision packet edges are review-preparation evidence only — never approval, adequacy, "
+            "correctness, resolution, or requirement-status evidence; requirement rows and business "
+            "approval not_established are unchanged; no human decision is fabricated or implied"
+        ),
+    }
+    print(json.dumps(result, indent=2) + "", end="")
+    return 0 if not problems else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

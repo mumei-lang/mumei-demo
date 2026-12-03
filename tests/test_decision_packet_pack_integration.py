@@ -1,0 +1,272 @@
+"""Tests for decision-packet evidence-pack integration (mumei-demo#546).
+
+Negative tests exercise each acceptance-criteria laundering shape concretely
+against the validation surface — omitted packet, extra/stale packet, digest
+mismatch, approval-shaped classification, requirement-status laundering,
+closed-row packet inclusion, evidence-absence-as-zero confusion — plus the
+additive compatibility of the completeness matrix and golden-path cross-check.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import integrate_decision_packet_edges as I  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+EASTER3 = ROOT / "scenarios" / "real_migration_easter3"
+
+
+def load_pack(lane_dir=EASTER3):
+    return json.loads((lane_dir / "evidence" / "pack.json").read_text())
+
+
+def entries_for(lane_dir=EASTER3):
+    lane = lane_dir.name.replace("real_migration_", "")
+    return I.expected_packet_entries(lane, lane_dir)
+
+
+def validate(pack, lane_dir=EASTER3):
+    lane = lane_dir.name.replace("real_migration_", "")
+    entries, _ = I.expected_packet_entries(lane, lane_dir)
+    return I.validate_merged_pack(lane, lane_dir, pack, entries)
+
+
+def packet_edges(pack):
+    return [a for a in pack["artifacts"] if a["id"].startswith("decision_packet_")]
+
+
+class TestCommittedPacksValid:
+    def test_all_lane_packs_validate_clean(self):
+        for lane, lane_dir in I.LANES.items():
+            entries, coverage = I.expected_packet_entries(lane, lane_dir)
+            pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+            problems = coverage + I.validate_merged_pack(lane, lane_dir, pack, entries)
+            assert not problems, f"{lane}: {problems}"
+
+    def test_exactly_one_edge_per_open_row(self):
+        for lane, lane_dir in I.LANES.items():
+            pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+            open_ids = I.open_row_ids(lane_dir)
+            edges = packet_edges(pack)
+            assert sorted(e["id"][len("decision_packet_"):] for e in edges) == sorted(open_ids)
+
+    def test_edge_digests_pin_committed_packet_bytes(self):
+        for lane, lane_dir in I.LANES.items():
+            pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+            for edge in packet_edges(pack):
+                actual = I.sha256_bytes((ROOT / edge["path"]).read_bytes())
+                assert edge["sha256"] == actual
+
+    def test_edges_carry_exact_review_preparation_classification(self):
+        for lane, lane_dir in I.LANES.items():
+            pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+            for edge in packet_edges(pack):
+                assert edge["evidence_role"] == "review_preparation"
+                assert edge["not_evidence_for"] == I.NOT_EVIDENCE_FOR
+                assert edge["edge_class"] == "content_identity"
+
+    def test_check_mode_passes_on_committed_state(self, tmp_path):
+        assert I.main.__module__  # noqa - smoke that module loaded
+        import subprocess
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "integrate_decision_packet_edges.py"), "--check"],
+            capture_output=True, text=True, cwd=ROOT, check=False,
+        )
+        assert proc.returncode == 0, proc.stdout[-400:]
+
+    def test_regeneration_is_deterministic(self):
+        import subprocess
+        before = {lane: (d / "evidence" / "pack.json").read_bytes() for lane, d in I.LANES.items()}
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "integrate_decision_packet_edges.py")],
+            capture_output=True, cwd=ROOT, check=False,
+        )
+        after = {lane: (d / "evidence" / "pack.json").read_bytes() for lane, d in I.LANES.items()}
+        assert before == after, "committed packs must already be canonical — regeneration is byte-identical"
+
+
+class TestNegativeCoverage:
+    def test_negative_omitted_packet_edge_detected(self):
+        pack = load_pack()
+        pack["artifacts"] = [a for a in pack["artifacts"] if not a["id"].startswith("decision_packet_")]
+        problems = validate(pack)
+        assert any("omitted" in p for p in problems)
+
+    def test_negative_closed_row_packet_inclusion_detected(self):
+        pack = load_pack()
+        edge = dict(packet_edges(pack)[0])
+        edge["id"] = "decision_packet_R1"  # R1 is a closed row in easter3
+        pack["artifacts"].append(edge)
+        problems = validate(pack)
+        assert any("closed or absent row" in p for p in problems)
+
+    def test_negative_extra_stale_packet_edge_detected(self):
+        pack = load_pack()
+        edge = dict(packet_edges(pack)[0])
+        edge["id"] = "decision_packet_R999_NOPE"
+        pack["artifacts"].append(edge)
+        problems = validate(pack)
+        assert any("closed or absent row" in p or "extra/stale" in p for p in problems)
+
+    def test_negative_digest_mismatch_detected(self):
+        pack = load_pack()
+        for edge in packet_edges(pack):
+            edge["sha256"] = "0" * 64
+        problems = validate(pack)
+        assert any("digest mismatch" in p for p in problems)
+
+    def test_negative_duplicate_edge_id_detected(self):
+        pack = load_pack()
+        pack["artifacts"].append(dict(packet_edges(pack)[0]))
+        problems = validate(pack)
+        assert any("duplicate artifact edge id" in p for p in problems)
+
+
+class TestNegativeClassificationLaundering:
+    def test_negative_approval_shaped_role_detected(self):
+        pack = load_pack()
+        for edge in packet_edges(pack):
+            edge["evidence_role"] = "approval"
+        problems = validate(pack)
+        assert any("evidence_role" in p for p in problems)
+
+    def test_negative_approval_shaped_edge_class_detected(self):
+        pack = load_pack()
+        for edge in packet_edges(pack):
+            edge["edge_class"] = "approved"
+        problems = validate(pack)
+        assert any("approval-shaped vocabulary" in p or "drifted" in p for p in problems)
+
+    def test_negative_weakened_negation_list_detected(self):
+        pack = load_pack()
+        for edge in packet_edges(pack):
+            edge["not_evidence_for"] = ["adequacy"]  # approval dropped — weakened boundary
+        problems = validate(pack)
+        assert any("not_evidence_for" in p for p in problems)
+
+    def test_negative_requirement_status_laundering_detected(self, tmp_path):
+        # simulate a lane whose requirements were rewritten so an open row
+        # reads closed — the validation re-reads the requirements artifact and
+        # must never let packet integration launder requirement status
+        lane_dir = tmp_path / "real_migration_copy"
+        import shutil
+        shutil.copytree(EASTER3, lane_dir)
+        reqs_path = lane_dir / "requirements.json"
+        reqs = json.loads(reqs_path.read_text())
+        victim = None
+        for row in reqs["requirements"]:
+            if row.get("status") in I.OPEN_STATUSES:
+                row["status"] = "formalized"
+                victim = row["id"]
+                break
+        reqs_path.write_text(json.dumps(reqs, indent=2))
+        pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+        problems = validate(pack, lane_dir)
+        # the victim row is now closed: its packet edge is fabricated inclusion
+        assert any(victim in p and "closed or absent row" in p for p in problems)
+        # and the rewritten statuses broke the pack's requirements digest pin —
+        # status laundering can never survive the pin
+        assert any("status laundering" in p or "digest pin" in p for p in problems)
+
+    def test_negative_missing_packet_file_is_coverage_problem_not_zero(self):
+        lane_dirname = "real_migration_easter3"
+        entries, problems = I.expected_packet_entries("easter3", EASTER3)
+        assert not problems, "committed lane has full coverage"
+        # absence of the packet file must surface as a coverage problem —
+        # never as silent zero coverage
+        import shutil
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            copied = Path(td) / lane_dirname
+            shutil.copytree(EASTER3, copied)
+            victim = sorted((copied / "decision_packets").glob("*.json"))[0]
+            victim.unlink()
+            entries2, problems2 = I.expected_packet_entries("easter3", copied)
+            assert any("no committed packet" in p for p in problems2)
+            assert len(entries2) == len(entries) - 1
+
+
+class TestCompletenessMatrixAdditive:
+    def test_review_preparation_dimension_present_and_producer_declared(self):
+        import evidence_completeness_matrix as M
+        for lane, lane_dir in M.LANES.items():
+            cells = M.lane_cells(lane_dir)
+            rp = cells["review_preparation"]
+            assert rp["status"] == "producer_declared", f"{lane}: {rp}"
+            assert rp["independence"] == "producer_declared"
+
+    def test_business_approval_unchanged_not_established(self):
+        import evidence_completeness_matrix as M
+        for lane, lane_dir in M.LANES.items():
+            cells = M.lane_cells(lane_dir)
+            assert cells["business_approval"]["status"] == "not_established", (
+                f"{lane}: packet presence must never launder business approval"
+            )
+
+    def test_review_preparation_not_established_when_coverage_missing(self, tmp_path):
+        import shutil
+        import evidence_completeness_matrix as M
+        copied = tmp_path / "real_migration_easter3"
+        shutil.copytree(M.LANES["easter3"], copied)
+        pack_path = copied / "evidence" / "pack.json"
+        pack = json.loads(pack_path.read_text())
+        pack["artifacts"] = [a for a in pack["artifacts"] if not a["id"].startswith("decision_packet_")]
+        pack_path.write_text(json.dumps(pack, indent=2))
+        cells = M.lane_cells(copied)
+        assert cells["review_preparation"]["status"] == "not_established"
+
+
+class TestGoldenPathCrossCheck:
+    def test_packet_edges_crosscheck_as_content_identity_not_overclaim(self):
+        import check_easter3_golden_path as G
+        errors, notes = G.crosscheck_producer_metadata(EASTER3 / "evidence" / "pack.json")
+        packet_notes_or_errors = [e for e in errors + notes if "decision_packet" in e]
+        assert not [e for e in errors if "decision_packet" in e], packet_notes_or_errors
+
+    def test_negative_packet_edge_overclaim_detected(self, tmp_path):
+        import check_easter3_golden_path as G
+        pack = load_pack()
+        for edge in packet_edges(pack):
+            edge["producer_classification"] = "semantic_equality"
+        pack_path = tmp_path / "pack.json"
+        pack_path.write_text(json.dumps(pack))
+        errors, _notes = G.crosscheck_producer_metadata(pack_path)
+        assert any("producer_overclaim" in e and "decision_packet" in e for e in errors)
+
+
+class TestProducerMetadataExpectations:
+    def test_packet_expectations_derived_for_all_open_rows_all_lanes(self):
+        import check_easter3_golden_path as E
+        import check_payment_ledger_golden_path as P
+        import check_ymd2ord_golden_path as Y
+        for checker, lane_dir in ((E, EASTER3), (Y, ROOT / "scenarios" / "real_migration_ymd2ord"), (P, ROOT / "scenarios" / "real_migration_payment_ledger")):
+            open_ids = I.open_row_ids(lane_dir)
+            for row_id in open_ids:
+                assert checker.EXPECTED_PRODUCER_CLASSES.get(f"decision_packet_{row_id}") == "content_identity", (
+                    f"{lane_dir.name}: missing derived expectation for decision_packet_{row_id}"
+                )
+
+    def test_negative_packet_overclaim_detected_in_shared_crosscheck(self, tmp_path):
+        from scripts.producer_edge_metadata import crosscheck_producer_metadata
+        import check_payment_ledger_golden_path as P
+        pack = json.loads((ROOT / "scenarios" / "real_migration_payment_ledger" / "evidence" / "pack.json").read_text())
+        for edge in packet_edges(pack):
+            edge["producer_classification"] = "semantic_equality"
+        variant = tmp_path / "pack.json"
+        variant.write_text(json.dumps(pack))
+        errors, _notes = crosscheck_producer_metadata(variant, P.EXPECTED_PRODUCER_CLASSES)
+        assert any("producer_overclaim" in e and "decision_packet" in e for e in errors)
+
+
+@pytest.mark.parametrize("word", sorted(I.APPROVAL_SHAPED_VOCABULARY & {"approval", "correctness", "adequacy"}))
+def test_negative_approval_vocabulary_in_surface_detected(word):
+    pack = load_pack()
+    for edge in packet_edges(pack):
+        edge["evidence_role"] = f"review_preparation_{word}"
+    problems = validate(pack)
+    assert any("approval-shaped vocabulary" in p or "evidence_role" in p for p in problems)

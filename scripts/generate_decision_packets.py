@@ -89,7 +89,12 @@ LANE_VALIDATION_ARTIFACTS = {
 REFERENCE_CANDIDATES = [
     ("requirement_artifact", "requirements.json", True),
     ("traceability_artifact", "agent_traceability.json", True),
-    ("finite_host_observations", "evidence/pack.json", False),
+    # evidence/pack.json is deliberately NOT a reference candidate: the pack
+    # manifest enumerates packet edges by digest (mumei-demo#546), so a packet
+    # digest-pinning the manifest is a circular digest dependency that can
+    # never be simultaneously satisfiable. finite host observations are reached
+    # through the pack edges consumer-side; absence here is structural honesty,
+    # never lost coverage — see docs/analysis/2026-12-04-decision-packet-pack-integration.md
     ("source_scenario_documentation", "README.md", True),
     ("scenario_definition", "scenario.json", False),
 ]
