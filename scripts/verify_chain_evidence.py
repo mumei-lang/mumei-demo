@@ -1708,9 +1708,19 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
-    root, root_error = _resolve_root(args.directory)
+def verify_evidence(
+    directory: Path,
+    *,
+    online: bool = False,
+    tsa_ca_bundle: Path | None = None,
+    sigsum_policy: Path | None = None,
+    mumei_bin: str | None = None,
+) -> dict[str, Any]:
+    """Run every link check against an evidence directory and return the
+    machine-readable report. Library entry point shared by the CLI and the
+    trust-report prototype — one code path, so the report can never diverge
+    from the verifier it classifies."""
+    root, root_error = _resolve_root(directory)
     checks = (
         ("artifact_digests", _check_artifact_digests),
         ("execution_chain", _check_execution_chain),
@@ -1729,10 +1739,10 @@ def main(argv: list[str] | None = None) -> int:
         ("bench_bundle", _check_bench_bundle),
         ("time_consistency", _check_time_consistency),
         ("witness_record", _check_witness_record),
-        ("witness_tsa", lambda root: _check_witness_tsa(root, args.tsa_ca_bundle)),
-        ("witness_sigsum", lambda root: _check_witness_sigsum(root, args.sigsum_policy)),
+        ("witness_tsa", _check_witness_tsa),
+        ("witness_sigsum", _check_witness_sigsum),
     )
-    if args.online:
+    if online:
         checks = checks + (("witness_external", _check_witness_external),)
     links: list[dict[str, Any]] = []
     for name, check in checks:
@@ -1740,20 +1750,39 @@ def main(argv: list[str] | None = None) -> int:
             ok, detail = False, root_error or "evidence directory is unavailable"
         else:
             try:
-                ok, detail = check(root)
+                if name == "witness_tsa":
+                    ok, detail = check(root, tsa_ca_bundle)  # type: ignore[misc]
+                elif name == "witness_sigsum":
+                    ok, detail = check(root, sigsum_policy)  # type: ignore[misc]
+                else:
+                    ok, detail = check(root)
             except (OSError, TypeError, ValueError, KeyError) as exc:
                 ok, detail = False, f"malformed input: {type(exc).__name__}"
         links.append({"name": name, "ok": ok, "detail": detail})
 
-    replay = _replay(root, args.mumei_bin) if args.mumei_bin else []
+    replay = _replay(root, mumei_bin) if mumei_bin else []
     ok = all(link["ok"] for link in links) and all(item["ok"] for item in replay)
-    report = {
+    return {
         "schema_version": CHECK_SCHEMA,
         "ok": ok,
         "links": links,
         "replay": replay,
         "links_not_established": LINKS_NOT_ESTABLISHED,
     }
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    report = verify_evidence(
+        args.directory,
+        online=args.online,
+        tsa_ca_bundle=args.tsa_ca_bundle,
+        sigsum_policy=args.sigsum_policy,
+        mumei_bin=args.mumei_bin,
+    )
+    links = report["links"]
+    replay = report["replay"]
+    ok = report["ok"]
     if args.json:
         print(json.dumps(report, indent=2))
     else:
