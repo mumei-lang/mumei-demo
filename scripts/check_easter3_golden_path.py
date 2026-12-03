@@ -119,6 +119,71 @@ def validate(payload: dict) -> list[str]:
     return errors
 
 
+
+# Producer classification strength ordering for cross-checking producer metadata.
+# Higher index means stronger evidence claim. unsupported/not_established are
+# terminal absence classes, not strengths.
+STRENGTH_ORDER = [
+    "assumed_correspondence",
+    "producer_declared",
+    "content_identity",
+    "finite_observation",
+    "translation_validation",
+    "semantic_equality",
+]
+
+KNOWN_CLASSES = set(STRENGTH_ORDER) | {"unsupported", "not_established"}
+
+# What the producer may honestly claim for each artifact, per the pack's own
+# evidence role. The mutation matrix genuinely is finite sensitivity evidence
+# (mutations are rerun through real verification in tests); the remaining
+# artifacts are pinned bytes.
+EXPECTED_PRODUCER_CLASSES = {
+    "requirements_artifact": "content_identity",
+    "reviewed_contract": "content_identity",
+    "fixture_documentation": "content_identity",
+    "mutation_control_matrix": "finite_observation",
+}
+
+
+def crosscheck_producer_metadata(pack_path):
+    """Cross-check producer_classification claims against prototype expectations.
+
+    Producer metadata is producer_declared input only: it can never upgrade or
+    replace consumer-pinned edge classifications. Verdicts follow the mismatch
+    matrix in docs/analysis/2026-12-03-producer-edge-classification-metadata.md.
+    """
+    errors = []
+    notes = []
+    try:
+        pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, FileNotFoundError) as exc:
+        return [f"pack unreadable for metadata cross-check: {exc}"], notes
+    for artifact in pack.get("artifacts", []):
+        artifact_id = artifact.get("id")
+        expected = EXPECTED_PRODUCER_CLASSES.get(artifact_id)
+        claim = artifact.get("producer_classification")
+        if claim is None:
+            notes.append(f"{artifact_id}: no producer_classification — metadata optional, absence is not_established")
+            continue
+        if claim not in KNOWN_CLASSES:
+            errors.append(f"{artifact_id}: producer_classification '{claim}' is outside the pinned vocabulary — unsupported, failing closed")
+            continue
+        if claim in ("unsupported", "not_established"):
+            errors.append(f"{artifact_id}: terminal absence class '{claim}' is not a meaningful producer claim for a committed artifact")
+            continue
+        if expected is None:
+            notes.append(f"{artifact_id}: no expectation defined — claim recorded but not cross-checked")
+            continue
+        if claim == expected:
+            continue
+        if STRENGTH_ORDER.index(claim) < STRENGTH_ORDER.index(expected):
+            notes.append(f"{artifact_id}: producer claims weaker class '{claim}' than expected '{expected}' — agree_conservative")
+        else:
+            errors.append(f"{artifact_id}: producer_overclaim — claims '{claim}', stronger than honest expectation '{expected}'")
+    return errors, notes
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
@@ -134,11 +199,15 @@ def main() -> int:
         errors.append("reviewed .mm must not use weak true/true contracts")
     if "easter3_month_day" not in mm:
         errors.append("reviewed .mm is missing easter3_month_day")
+    pack_path = FIXTURE / "evidence" / "pack.json"
+    metadata_errors, metadata_notes = crosscheck_producer_metadata(pack_path)
+    errors.extend(metadata_errors)
     result = {
         "schema": "mumei-demo.easter3-golden-path-check/v0",
         "candidate": payload["candidate"],
         "status": "pass" if not errors else "fail",
         "errors": errors,
+        "metadata_notes": metadata_notes,
         "evidence_boundary": payload["evidence_boundary"],
     }
     text = json.dumps(result, indent=2) + "\n"

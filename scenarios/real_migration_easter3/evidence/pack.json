@@ -6,19 +6,22 @@
       "id": "requirements_artifact",
       "path": "scenarios/real_migration_easter3/requirements.json",
       "sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563",
-      "edge_class": "content_identity"
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
     },
     {
       "id": "reviewed_contract",
       "path": "scenarios/real_migration_easter3/mumei/easter3.mm",
       "sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315",
-      "edge_class": "content_identity"
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
     },
     {
       "id": "fixture_documentation",
       "path": "scenarios/real_migration_easter3/README.md",
       "sha256": "704685cab078621d635104cd4e357b0ce1fbea96d8943108b22f5cc010483c37",
-      "edge_class": "content_identity"
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
     },
     {
       "id": "mutation_control_matrix",
@@ -27,9 +30,11 @@
       "edge_class": "content_identity",
       "role": "mutation_sensitivity_matrix",
       "adoption_evidence": false,
-      "producer_note": "Mutation rows are finite sensitivity controls; the insensitive domain-widening mutation is a fidelity gap, not host behavior evidence."
+      "producer_note": "Mutation rows are finite sensitivity controls; the insensitive domain-widening mutation is a fidelity gap, not host behavior evidence.",
+      "producer_classification": "finite_observation"
     }
   ],
   "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy. No generated weak artifact exists for this candidate: the deterministic no-LLM audit emitted zero migration candidates for this file.",
-  "consumer_recheck_boundary": "Established edges are limited to content identity, independently rerun finite observations, and the exhaustive in-domain concordance sweep. Method-parameter correspondence, out-of-domain host behavior, host semantic equivalence, and business/domain adequacy are not established."
+  "consumer_recheck_boundary": "Established edges are limited to content identity, independently rerun finite observations, and the exhaustive in-domain concordance sweep. Method-parameter correspondence, out-of-domain host behavior, host semantic equivalence, and business/domain adequacy are not established.",
+  "producer_metadata_note": "producer_classification fields are producer_declared claims, additive and optional. They never upgrade or replace consumer-pinned edge classifications; cross-check verdicts follow the mismatch matrix documented in docs/analysis/2026-12-03-producer-edge-classification-metadata.md."
 }
