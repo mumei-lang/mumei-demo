@@ -1714,7 +1714,7 @@ def verify_evidence(
     online: bool = False,
     tsa_ca_bundle: Path | None = None,
     sigsum_policy: Path | None = None,
-    mumei_bin: str | None = None,
+    mumei_bin: Path | None = None,
 ) -> dict[str, Any]:
     """Run every link check against an evidence directory and return the
     machine-readable report. Library entry point shared by the CLI and the
