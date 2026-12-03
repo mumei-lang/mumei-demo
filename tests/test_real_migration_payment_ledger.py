@@ -145,3 +145,157 @@ def test_template_provenance_is_weaker_than_reviewed_contract(tmp_path) -> None:
     reviewed = CONTRACT.read_text(encoding="utf-8")
     assert "1000000000" in reviewed  # overflow domain bound absent from template
     assert "1000000000" not in template.read_text(encoding="utf-8")
+
+
+# --- producer edge-classification metadata (mumei-demo#504) ------------------
+
+import sys as _sys  # noqa: E402
+
+_sys.path.insert(0, str(ROOT / "scripts"))
+import check_payment_ledger_golden_path as checker  # noqa: E402
+from producer_edge_metadata import crosscheck_producer_metadata  # noqa: E402
+
+PACK_PATH = FIXTURE / "evidence" / "pack.json"
+
+
+def write_pack_variant(tmp_path: Path, mutate) -> Path:
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    mutate(pack)
+    variant = tmp_path / "pack.json"
+    variant.write_text(json.dumps(pack), encoding="utf-8")
+    return variant
+
+
+def test_metadata_exact_agreement_passes() -> None:
+    errors, notes = crosscheck_producer_metadata(PACK_PATH, checker.EXPECTED_PRODUCER_CLASSES)
+    assert errors == []
+    # every artifact carries a claim, so no absence notes
+    assert not any("no producer_classification" in note for note in notes)
+
+
+def test_metadata_expected_keys_cover_every_pack_artifact() -> None:
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    ids = {a["id"] for a in pack["artifacts"]}
+    assert set(checker.EXPECTED_PRODUCER_CLASSES) == ids
+
+
+def test_metadata_weaker_conservative_passes_with_note(tmp_path) -> None:
+    def weaken(pack):
+        for artifact in pack["artifacts"]:
+            if artifact["id"] == "mutation_control_matrix":
+                artifact["producer_classification"] = "content_identity"
+    errors, notes = crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, weaken), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert errors == []
+    assert any("agree_conservative" in note for note in notes)
+
+
+def test_metadata_stronger_overclaim_fails(tmp_path) -> None:
+    def overclaim(pack):
+        for artifact in pack["artifacts"]:
+            if artifact["id"] == "reviewed_contract":
+                artifact["producer_classification"] = "semantic_equality"
+    errors, _ = crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, overclaim), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert any("producer_overclaim" in error for error in errors)
+
+
+def test_metadata_translation_validation_claim_is_overclaim(tmp_path) -> None:
+    """No payment artifact may claim translation validation — the honest
+    strongest class is finite_observation for executed mutation rows only."""
+    def overclaim(pack):
+        for artifact in pack["artifacts"]:
+            artifact["producer_classification"] = "translation_validation"
+    errors, _ = crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, overclaim), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert any("producer_overclaim" in error for error in errors)
+
+
+def test_metadata_unsupported_vocabulary_fails_closed(tmp_path) -> None:
+    def bad_vocab(pack):
+        pack["artifacts"][0]["producer_classification"] = "independent_verification"
+    errors, _ = crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, bad_vocab), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert any("outside the pinned vocabulary" in error for error in errors)
+
+
+@pytest.mark.parametrize("absence_class", ["unsupported", "not_established"])
+def test_metadata_terminal_absence_class_not_positive_evidence(tmp_path, absence_class) -> None:
+    def terminal(pack):
+        pack["artifacts"][0]["producer_classification"] = absence_class
+    errors, _ = crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, terminal), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert any("terminal absence class" in error for error in errors)
+
+
+def test_metadata_malformed_fails_closed(tmp_path) -> None:
+    def malformed(pack):
+        pack["artifacts"][0]["producer_classification"] = {"nested": True}
+    errors, _ = crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, malformed), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert any("malformed" in error for error in errors)
+
+
+def test_metadata_absent_is_backward_compatible_not_established(tmp_path) -> None:
+    def strip(pack):
+        for artifact in pack["artifacts"]:
+            artifact.pop("producer_classification", None)
+    errors, notes = crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, strip), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert errors == []
+    assert any("not_established" in note for note in notes)
+
+
+def test_metadata_checker_integration_still_passes() -> None:
+    report, errors = checker.validate()
+    assert errors == []
+    assert report["status"] == "pass"
+    assert "metadata_notes" in report
+
+
+def test_metadata_checker_fails_on_overclaiming_pack(tmp_path, monkeypatch) -> None:
+    """End-to-end: a pack overclaiming evidence fails the golden-path checker."""
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    for artifact in pack["artifacts"]:
+        artifact["producer_classification"] = "semantic_equality"
+    overclaim_dir = tmp_path / "evidence"
+    overclaim_dir.mkdir()
+    (overclaim_dir / "pack.json").write_text(json.dumps(pack), encoding="utf-8")
+    monkeypatch.setattr(checker, "FIXTURE", tmp_path)
+    # requirements.json must exist for validate to read — reuse the real one
+    monkeypatch.setattr(checker, "REQUIREMENTS", FIXTURE / "requirements.json")
+    report, errors = checker.validate()
+    assert report["status"] == "fail"
+    assert any("producer_overclaim" in error for error in errors)
+
+
+def test_business_rows_not_laundered_by_metadata() -> None:
+    """Metadata is additive evidence classification — it must never touch
+    requirement statuses or approval states."""
+    reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    statuses = {r["id"]: r["status"] for r in reqs["requirements"]}
+    assert statuses["P6"] == "needs_review"
+    assert statuses["P7"] == "needs_review"
+    trace = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
+    for req in trace["requirements"]:
+        if req["requirement_id"] in ("REQ-P6", "REQ-P7", "REQ-L2", "REQ-L6"):
+            assert req["approval"]["state"] == "unreviewed"
+    # and the metadata note itself disclaims upgrading
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    note = pack.get("producer_metadata_note", "")
+    assert "never" in note and "business adequacy" in note
+
+
+def test_pack_digests_unchanged_by_metadata_addition() -> None:
+    """Artifact byte digests are independent of the metadata block."""
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    for artifact in pack["artifacts"]:
+        actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
+        assert actual == artifact["sha256"], artifact["id"]
