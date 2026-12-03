@@ -6,19 +6,22 @@
       "id": "requirements_artifact",
       "path": "scenarios/real_migration_payment_ledger/requirements.json",
       "sha256": "54edac54c31b5c9089dbf1d04081f469f49680108245473bd997cfcaa53f979f",
-      "edge_class": "content_identity"
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
     },
     {
       "id": "reviewed_contract",
       "path": "scenarios/real_migration_payment_ledger/mumei/payment_ledger.mm",
       "sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951",
-      "edge_class": "content_identity"
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
     },
     {
       "id": "fixture_documentation",
       "path": "scenarios/real_migration_payment_ledger/README.md",
-      "sha256": "0ba65ae6f9769438fa4d9d542d21e7bfdfdb3f6ff2b9bc46bf2ffafeca8f7b68",
-      "edge_class": "content_identity"
+      "sha256": "9761080cbc48b07a12d9c147a35b919b9deda16ceaa55d61c21817d0a54c0ac3",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
     },
     {
       "id": "template_split_cents_provenance",
@@ -27,7 +30,8 @@
       "edge_class": "content_identity",
       "role": "provenance_only",
       "adoption_evidence": false,
-      "producer_note": "Pre-existing template contract; verification success on it is provenance, not migration approval. Provenance reconstructed in the golden-path contract."
+      "producer_note": "Pre-existing template contract; verification success on it is provenance, not migration approval. Provenance reconstructed in the golden-path contract.",
+      "producer_classification": "content_identity"
     },
     {
       "id": "mutation_control_matrix",
@@ -36,7 +40,8 @@
       "edge_class": "content_identity",
       "role": "mutation_sensitivity_matrix",
       "adoption_evidence": false,
-      "producer_note": "Finite sensitivity controls; accepted rows document verification-invisible weakening and load-bearing clauses, not defects."
+      "producer_note": "Finite sensitivity controls; accepted rows document verification-invisible weakening and load-bearing clauses, not defects.",
+      "producer_classification": "finite_observation"
     },
     {
       "id": "curated_traceability",
@@ -45,7 +50,8 @@
       "edge_class": "content_identity",
       "role": "reviewer_curated_traceability",
       "adoption_evidence": false,
-      "producer_note": "Reviewer-curated requirement linkage. Business-decision rows stay needs_review; approval is recorded as data, never granted by the artifact."
+      "producer_note": "Reviewer-curated requirement linkage. Business-decision rows stay needs_review; approval is recorded as data, never granted by the artifact.",
+      "producer_classification": "content_identity"
     }
   ],
   "never_established": [
@@ -55,5 +61,6 @@
     "rounding_policy_adequacy",
     "remainder_ownership_decision",
     "production_payment_behavior"
-  ]
+  ],
+  "producer_metadata_note": "producer_classification values are producer-declared metadata whose only value is semantic drift detection: they never upgrade or replace consumer-pinned edge classifications, never evidence independent verification, semantic equality, or business adequacy, and are additive/report-only."
 }

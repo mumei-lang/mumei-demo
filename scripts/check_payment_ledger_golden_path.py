@@ -15,6 +15,10 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.producer_edge_metadata import crosscheck_producer_metadata  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "scenarios" / "real_migration_payment_ledger"
 REQUIREMENTS = FIXTURE / "requirements.json"
@@ -39,6 +43,20 @@ def host_reference(function: str, inputs: dict):
             "remainder_cents": distributable - share * inputs["recipient_count"],
         }
     raise ValueError(f"unknown function {function}")
+
+
+# What the producer may honestly claim per artifact. The mutation matrix is
+# finite sensitivity evidence (rows are rerun through real verification in
+# tests); everything else is pinned bytes. Keys must cover every artifact id
+# in evidence/pack.json — the drift test pins this.
+EXPECTED_PRODUCER_CLASSES = {
+    "requirements_artifact": "content_identity",
+    "reviewed_contract": "content_identity",
+    "fixture_documentation": "content_identity",
+    "template_split_cents_provenance": "content_identity",
+    "mutation_control_matrix": "finite_observation",
+    "curated_traceability": "content_identity",
+}
 
 
 def validate() -> tuple[dict, list[str]]:
@@ -88,6 +106,10 @@ def validate() -> tuple[dict, list[str]]:
         errors.append("provenance-only template artifact missing from pack")
     elif template.get("adoption_evidence") is not False:
         errors.append("provenance-only template incorrectly marked as adoption evidence")
+    metadata_errors, _early_notes = crosscheck_producer_metadata(
+        FIXTURE / "evidence" / "pack.json", EXPECTED_PRODUCER_CLASSES
+    )
+    errors.extend(metadata_errors)
     report = {
         "schema": SCHEMA,
         "status": "pass" if not errors else "fail",
@@ -103,6 +125,7 @@ def validate() -> tuple[dict, list[str]]:
             "proof, not business-domain adequacy, not production payment correctness."
         ),
     }
+    report["metadata_notes"] = _early_notes
     return report, errors
 
 

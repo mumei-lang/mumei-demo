@@ -41,3 +41,14 @@ are outside the contract, not errors.
   The fixed-account model cannot create or misspell accounts; that is a deliberate
   divergence from the host, documented rather than hidden.
 - **Production payment behavior.** Nothing here is production payment logic.
+
+## Producer edge-classification metadata
+
+Each pack artifact carries additive `producer_classification` metadata using the
+shared vocabulary of `scripts/producer_edge_metadata.py` (owned by the ymd2ord
+pattern — this pack is a consumer of that contract, not a second owner). The
+metadata is producer-declared drift-detection input only: it never upgrades to
+independent evidence, semantic equality, or business adequacy, and consumers
+that ignore it are unaffected. The mutation matrix is the only artifact above
+`content_identity` (`finite_observation`) because its rows are re-executed
+through real verification in the test suite.
