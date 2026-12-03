@@ -186,6 +186,9 @@ def copy_consumer_tree(tmp_path: Path) -> Path:
     (root / "scripts").mkdir(parents=True)
     shutil.copy2(SCRIPT, root / "scripts" / SCRIPT.name)
     shutil.copy2(ROOT / "scripts" / "verify_ymd2ord_evidence.py", root / "scripts" / "verify_ymd2ord_evidence.py")
+    # the checker imports the shared metadata cross-check and the consumer taxonomy
+    for dependency in ("producer_edge_metadata.py", "evidence_edges.py"):
+        shutil.copy2(ROOT / "scripts" / dependency, root / "scripts" / dependency)
     producer = ROOT / "scripts" / "agent_spec_quality_ymd2ord.py"
     if producer.is_file():
         shutil.copy2(producer, root / "scripts" / producer.name)
@@ -661,3 +664,193 @@ def test_negative_control_non_string_boundary_fails_without_crash(tmp_path):
     result = module.validate_epoch_refinement(root)
     assert result["status"] == "failed"
     assert "evidence boundary" in result["detail"]
+
+
+# --- producer edge-classification metadata (mumei-demo#500) -----------------
+
+METADATA_MODULE = ROOT / "scripts" / "producer_edge_metadata.py"
+
+
+def load_metadata_module():
+    spec = importlib.util.spec_from_file_location("producer_edge_metadata", METADATA_MODULE)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_checker_module():
+    spec = importlib.util.spec_from_file_location("ymd_checker_meta", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def write_pack_variant(tmp_path: Path, mutate) -> Path:
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    mutate(pack)
+    target = tmp_path / "pack.json"
+    target.write_text(json.dumps(pack), encoding="utf-8")
+    return target
+
+
+def test_metadata_agree_real_pack_passes(tmp_path):
+    module = load_metadata_module()
+    checker = load_checker_module()
+    errors, notes = module.crosscheck_producer_metadata(
+        FIXTURE / "evidence" / "pack.json", checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert errors == []
+    assert notes == []  # every artifact claims exactly its honest class — agree, no notes
+
+
+def test_metadata_absence_is_not_established_note_not_failure(tmp_path):
+    module = load_metadata_module()
+    checker = load_checker_module()
+
+    def strip_all(pack):
+        for artifact in pack["artifacts"]:
+            artifact.pop("producer_classification", None)
+
+    errors, notes = module.crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, strip_all), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert errors == []
+    assert any("not_established" in note for note in notes)
+
+
+def test_metadata_agree_conservative_weaker_claim_passes_with_note(tmp_path):
+    module = load_metadata_module()
+    checker = load_checker_module()
+
+    def weaken(pack):
+        for artifact in pack["artifacts"]:
+            if artifact["id"] == "mutation_control_matrix":
+                artifact["producer_classification"] = "content_identity"
+
+    errors, notes = module.crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, weaken), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert errors == []
+    assert any("agree_conservative" in note for note in notes)
+
+
+def test_metadata_producer_overclaim_fails(tmp_path):
+    module = load_metadata_module()
+    checker = load_checker_module()
+
+    def overclaim(pack):
+        for artifact in pack["artifacts"]:
+            if artifact["id"] == "reviewed_contract":
+                artifact["producer_classification"] = "semantic_equality"
+
+    errors, _ = module.crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, overclaim), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert any("producer_overclaim" in error for error in errors)
+
+
+def test_metadata_unknown_vocabulary_fails_closed(tmp_path):
+    module = load_metadata_module()
+    checker = load_checker_module()
+
+    def unknown(pack):
+        pack["artifacts"][0]["producer_classification"] = "host_semantic_equivalence"
+
+    errors, _ = module.crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, unknown), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert any("outside the pinned vocabulary" in error for error in errors)
+
+
+def test_metadata_terminal_absence_class_as_positive_claim_fails(tmp_path):
+    module = load_metadata_module()
+    checker = load_checker_module()
+
+    def terminal(pack):
+        pack["artifacts"][0]["producer_classification"] = "not_established"
+
+    errors, _ = module.crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, terminal), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert any("terminal absence class" in error for error in errors)
+
+
+def test_metadata_malformed_fails_closed(tmp_path):
+    module = load_metadata_module()
+    checker = load_checker_module()
+    malformed = tmp_path / "pack.json"
+    malformed.write_text("{not json", encoding="utf-8")
+    errors, _ = module.crosscheck_producer_metadata(malformed, checker.EXPECTED_PRODUCER_CLASSES)
+    assert errors and "malformed" in errors[0]
+
+    def wrong_type(pack):
+        pack["artifacts"][0]["producer_classification"] = 42
+
+    errors2, _ = module.crosscheck_producer_metadata(
+        write_pack_variant(tmp_path, wrong_type), checker.EXPECTED_PRODUCER_CLASSES
+    )
+    assert any("malformed" in error for error in errors2)
+
+
+def test_metadata_vocabulary_drift_pinned_to_consumer_taxonomy():
+    # The cross-check vocabulary IS the consumer taxonomy — imported, not copied.
+    # If scripts/evidence_edges.py changes its class strings, the checker must
+    # track that file (a taxonomy-version event), never drift silently.
+    module = load_metadata_module()
+    spec = importlib.util.spec_from_file_location(
+        "evidence_edges_pin", ROOT / "scripts" / "evidence_edges.py"
+    )
+    taxonomy = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(taxonomy)
+    assert module.EDGE_CLASSES == taxonomy.EDGE_CLASSES
+    # strength ordering covers exactly the non-terminal classes, contract section 5
+    assert set(module.STRENGTH_ORDER) == set(taxonomy.EDGE_CLASSES) - {"unsupported", "not_established"}
+    assert module.STRENGTH_ORDER == [
+        "assumed_correspondence",
+        "producer_declared",
+        "content_identity",
+        "finite_observation",
+        "translation_validation",
+        "semantic_equality",
+    ]
+
+
+def test_metadata_expectations_cover_every_pack_artifact():
+    checker = load_checker_module()
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    ids = {artifact["id"] for artifact in pack["artifacts"]}
+    assert set(checker.EXPECTED_PRODUCER_CLASSES) == ids
+
+
+def test_metadata_does_not_change_checker_verdict_or_pack_digests(tmp_path):
+    # the metadata is additive: the golden-path verdict still passes and no
+    # artifact digest, evidence tier, or adoption flag changed with it
+    result = run_checker(tmp_path)
+    assert result["status"] == "pass"
+    assert result["errors"] == []
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    for artifact in pack["artifacts"]:
+        assert artifact["edge_class"] == "content_identity"
+    matrix = next(a for a in pack["artifacts"] if a["id"] == "mutation_control_matrix")
+    assert matrix["adoption_evidence"] is False
+    provenance = next(a for a in pack["artifacts"] if a["id"] == "generated_weak_true_true_provenance")
+    assert provenance["adoption_evidence"] is False
+    assert "producer_declared" in pack["producer_metadata_note"]
+
+
+def test_metadata_overclaim_yields_verdict_errors(tmp_path):
+    # an overclaiming pack produces cross-check errors, which the checker
+    # merges into its verdict errors (errors.extend wiring)
+    module = load_metadata_module()
+    checker = load_checker_module()
+
+    def overclaim(pack):
+        for artifact in pack["artifacts"]:
+            artifact["producer_classification"] = "translation_validation"
+
+    variant = write_pack_variant(tmp_path, overclaim)
+    errors, _ = module.crosscheck_producer_metadata(variant, checker.EXPECTED_PRODUCER_CLASSES)
+    assert errors  # every artifact overclaims — cross-check is the verdict input

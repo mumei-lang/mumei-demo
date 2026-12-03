@@ -57,3 +57,14 @@ It does not add: host semantic-equivalence evidence, business-domain adequacy ev
 `agent_traceability_before_epoch_refinement.json` and `epoch_ordinal_refinement_review.json` preserve the `719162` → `719163` correction as machine-checkable specification-refinement evidence. The before artifact is explicitly retrospective reconstruction, with all approval states `unreviewed`; it must not be read as a historical artifact or as evidence that anyone approved the erroneous draft. The review artifact covers every requirement id and leaves the refinement itself `unreviewed` unless a future human decision is recorded explicitly with an actor.
 
 The consumer re-check validates exact before/after linkage snapshots, complete requirement coverage, rationale and approval semantics, evidence references, and the boundary text. This establishes refinement-chain integrity only. It does not approve the correction, prove host semantic equivalence, or establish business-domain adequacy. See `docs/analysis/2026-12-03-ymd2ord-epoch-refinement-evidence.md` for the detailed boundary and the distinction from the valid-month fidelity gap.
+
+## Producer edge-classification metadata (additive)
+
+Each artifact in `evidence/pack.json` carries a `producer_classification` field, and the pack carries a `producer_metadata_note`. Per the design contract (mumei `docs/analysis/2026-12-03-producer-edge-metadata-contract.md`):
+
+- the metadata is **`producer_declared` input, never independent evidence** — its entire value is semantic drift detection. It cannot upgrade or replace any consumer-pinned `edge_class`, cannot promote the weak `true/true` provenance artifact or any adoption scope, and says nothing about host semantic equivalence or business-domain adequacy
+- the vocabulary and strength ordering are **consumer-pinned** in `scripts/evidence_edges.py`; `scripts/producer_edge_metadata.py` imports them rather than copying — a taxonomy change is a single-file, taxonomy-version event
+- cross-check verdicts follow the contract mismatch matrix: agree / agree_conservative pass, `producer_overclaim` and terminal-absence positive claims fail, unknown vocabulary and malformed metadata fail closed, absence is `not_established` (pass with note)
+- pinned-byte artifacts honestly claim `content_identity`; only the mutation matrix claims `finite_observation` because its rows are genuinely rerun through real verification. Nothing in this pack may honestly claim `translation_validation` or `semantic_equality` — an artifact doing so is producer overclaim and fails the golden-path check
+
+The chain-evidence lane and consumer-pilot adoption of this metadata are deliberately out of scope here.

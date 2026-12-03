@@ -6,19 +6,22 @@
       "id": "requirements_artifact",
       "path": "scenarios/real_migration_ymd2ord/requirements.json",
       "sha256": "441683c837804bd1654796d3417af184b413fbe6fc0f1cfd2c9a1c0667a52b14",
-      "edge_class": "content_identity"
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
     },
     {
       "id": "reviewed_contract",
       "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
       "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
-      "edge_class": "content_identity"
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
     },
     {
       "id": "fixture_documentation",
       "path": "scenarios/real_migration_ymd2ord/README.md",
-      "sha256": "ca99216235dfeff4d940a363d92dd79b693435417f411362ff9f714fe9584686",
-      "edge_class": "content_identity"
+      "sha256": "3923440ff8b3d40cc894b90562615fc7b46b4384d2ad35471e7f76f1aee368a9",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity"
     },
     {
       "id": "generated_weak_true_true_provenance",
@@ -27,7 +30,8 @@
       "edge_class": "content_identity",
       "role": "provenance_only",
       "adoption_evidence": false,
-      "producer_note": "Original mumei-agent migration skeleton; verification success on this weak true/true artifact is provenance, not migration approval."
+      "producer_note": "Original mumei-agent migration skeleton; verification success on this weak true/true artifact is provenance, not migration approval.",
+      "producer_classification": "content_identity"
     },
     {
       "id": "mutation_control_matrix",
@@ -36,7 +40,8 @@
       "edge_class": "content_identity",
       "role": "mutation_sensitivity_matrix",
       "adoption_evidence": false,
-      "producer_note": "Mutation rows are finite sensitivity controls; the insensitive precondition mutation is a fidelity gap, not host behavior evidence."
+      "producer_note": "Mutation rows are finite sensitivity controls; the insensitive precondition mutation is a fidelity gap, not host behavior evidence.",
+      "producer_classification": "finite_observation"
     },
     {
       "id": "agent_spec_quality_producer",
@@ -45,7 +50,8 @@
       "edge_class": "content_identity",
       "role": "additive_evidence_producer",
       "adoption_evidence": false,
-      "producer_note": "Produces additive agent specification-quality evidence (spec-validation, deterministic mutation sensitivity, contract-fidelity) when a sibling mumei-agent checkout and verifier binary are available. The generated artifact is environment-dependent and therefore intentionally not digest-pinned; the consumer re-derives it and validates classification integrity instead. Generated evidence is never approval evidence."
+      "producer_note": "Produces additive agent specification-quality evidence (spec-validation, deterministic mutation sensitivity, contract-fidelity) when a sibling mumei-agent checkout and verifier binary are available. The generated artifact is environment-dependent and therefore intentionally not digest-pinned; the consumer re-derives it and validates classification integrity instead. Generated evidence is never approval evidence.",
+      "producer_classification": "content_identity"
     },
     {
       "id": "epoch_refinement_before_traceability",
@@ -54,7 +60,8 @@
       "edge_class": "content_identity",
       "role": "refinement_chain_input",
       "adoption_evidence": false,
-      "producer_note": "Retrospective reconstruction of pre-correction R4 linkage; evidence-chain input only, never approval evidence."
+      "producer_note": "Retrospective reconstruction of pre-correction R4 linkage; evidence-chain input only, never approval evidence.",
+      "producer_classification": "content_identity"
     },
     {
       "id": "reviewer_curated_traceability",
@@ -63,7 +70,8 @@
       "edge_class": "content_identity",
       "role": "reviewer_curated_traceability",
       "adoption_evidence": false,
-      "producer_note": "Current reviewer-curated requirement-to-clause linkage, including revision metadata for the epoch correction."
+      "producer_note": "Current reviewer-curated requirement-to-clause linkage, including revision metadata for the epoch correction.",
+      "producer_classification": "content_identity"
     },
     {
       "id": "epoch_ordinal_refinement_review",
@@ -72,9 +80,11 @@
       "edge_class": "content_identity",
       "role": "specification_refinement_review",
       "adoption_evidence": false,
-      "producer_note": "Machine-checkable before/after refinement chain for the epoch ordinal correction. Entries remain unreviewed unless explicit human approval is recorded; artifact creation is not approval."
+      "producer_note": "Machine-checkable before/after refinement chain for the epoch ordinal correction. Entries remain unreviewed unless explicit human approval is recorded; artifact creation is not approval.",
+      "producer_classification": "content_identity"
     }
   ],
   "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy.",
-  "consumer_recheck_boundary": "Established edges are limited to content identity and independently rerun finite observations. Assumed constructor correspondence, invalid-date host behavior, host semantic equivalence, and business/domain adequacy are not established."
+  "consumer_recheck_boundary": "Established edges are limited to content identity and independently rerun finite observations. Assumed constructor correspondence, invalid-date host behavior, host semantic equivalence, and business/domain adequacy are not established.",
+  "producer_metadata_note": "producer_classification fields are producer_declared claims, additive and optional. They never upgrade or replace consumer-pinned edge classifications; cross-check verdicts follow the mismatch matrix in mumei docs/analysis/2026-12-03-producer-edge-metadata-contract.md. Absence means not_established; unknown vocabulary fails closed."
 }
