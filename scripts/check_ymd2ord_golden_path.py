@@ -56,6 +56,28 @@ def validate(payload: dict) -> list[str]:
             errors.append(f"{decision.get('requirement_id')}: missing host evidence or rationale")
     if not any(decision.get("refinement") == "deliberate_refinement" for decision in decisions):
         errors.append("at least one domain decision must be marked deliberate_refinement")
+    required_boundaries = {
+        "epoch",
+        "pre_epoch",
+        "month_rollover",
+        "leap_year",
+        "non_leap_year",
+        "century_leap",
+        "century_non_leap",
+        "adjacent_monotonicity",
+    }
+    boundary_rows = payload.get("boundary_checks", [])
+    boundary_categories = {row.get("category") for row in boundary_rows}
+    if boundary_categories != required_boundaries:
+        errors.append("boundary checks must cover epoch, pre-epoch, month rollover, leap/non-leap, century leap rules, and adjacent monotonicity")
+    observations = {tuple(row["input"]): row["output"] for row in payload.get("host_observations", [])}
+    for row in boundary_rows:
+        for key in row.get("observations", []):
+            if tuple(key) not in observations:
+                errors.append(f"boundary check {row.get('category')} references missing host observation {key}")
+    for before, after in [((1970, 1, 1), (1970, 1, 2)), ((1971, 2, 28), (1971, 3, 1)), ((1972, 2, 29), (1972, 3, 1)), ((2000, 2, 29), (2000, 3, 1))]:
+        if before in observations and after in observations and observations[after] - observations[before] != 1:
+            errors.append(f"adjacent observations {before}->{after} are not monotonic by one")
     return errors
 
 

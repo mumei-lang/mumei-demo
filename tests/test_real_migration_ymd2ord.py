@@ -97,7 +97,24 @@ def test_host_observation_boundaries_are_pinned():
     assert observations[(1972, 2, 29)] == 789
     assert observations[(1972, 3, 1)] == 790
     assert observations[(1969, 12, 31)] == -1
-    assert all(row["edge"].startswith("finite_observation") for row in load_requirements()["host_observations"])
+    assert observations[(1971, 2, 28)] == 423
+    assert observations[(1971, 3, 1)] == 424
+    assert observations[(2000, 2, 29)] == 11016
+    assert observations[(2000, 3, 1)] == 11017
+    assert observations[(1900, 2, 28)] == -25509
+    assert observations[(1900, 3, 1)] == -25508
+    payload = load_requirements()
+    assert all(row["edge"].startswith("finite_observation") for row in payload["host_observations"])
+    assert {row["category"] for row in payload["boundary_checks"]} == {
+        "epoch",
+        "pre_epoch",
+        "month_rollover",
+        "leap_year",
+        "non_leap_year",
+        "century_leap",
+        "century_non_leap",
+        "adjacent_monotonicity",
+    }
 
 
 def test_reviewed_contract_is_non_vacuous_and_epoch_constant_is_correct():
