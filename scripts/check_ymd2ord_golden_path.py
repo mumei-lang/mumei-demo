@@ -49,10 +49,14 @@ def validate(payload: dict) -> list[str]:
     return errors
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path)
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
     payload = json.loads(REQUIREMENTS.read_text(encoding="utf-8"))
     errors = validate(payload)
     mm = MM.read_text(encoding="utf-8")
