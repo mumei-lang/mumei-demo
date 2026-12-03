@@ -73,6 +73,62 @@ def verify_contract(root: Path) -> dict:
     }
 
 
+def verify_mutation_controls(root: Path) -> dict:
+    binary = find_mumei(root)
+    fixture = root / "scenarios" / "real_migration_ymd2ord"
+    base = fixture / "mumei" / "ymd2ord.mm"
+    matrix_path = fixture / "mutation_controls.json"
+    if binary is None:
+        return {
+            "name": "mutation_controls",
+            "edge_class": "finite_observation",
+            "status": "not_established",
+            "detail": "no mumei binary was available to rerun mutation controls",
+        }
+    try:
+        matrix = load_json(matrix_path)
+        text = base.read_text(encoding="utf-8")
+    except (OSError, json.JSONDecodeError) as exc:
+        return {
+            "name": "mutation_controls",
+            "edge_class": "finite_observation",
+            "status": "failed",
+            "detail": f"mutation matrix unreadable: {exc}",
+        }
+    mismatches = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        for mutation in matrix.get("mutations", []):
+            old = mutation["old"]
+            if old not in text:
+                mismatches.append(f"{mutation['id']}: pattern absent")
+                continue
+            probe = tmp_path / f"{mutation['id']}.mm"
+            probe.write_text(text.replace(old, mutation["new"], 1), encoding="utf-8")
+            proc = subprocess.run(
+                [binary, "verify", str(probe), "--json"],
+                cwd=tmp_path,
+                text=True,
+                capture_output=True,
+                check=False,
+                timeout=60,
+            )
+            if mutation["expected"] == "rejected" and proc.returncode == 0:
+                mismatches.append(f"{mutation['id']}: should-reject mutation verified")
+            elif mutation["expected"] == "accepted_fidelity_gap" and proc.returncode != 0:
+                mismatches.append(f"{mutation['id']}: known insensitive mutation unexpectedly failed")
+            elif mutation["expected"] not in {"rejected", "accepted_fidelity_gap"}:
+                mismatches.append(f"{mutation['id']}: unknown expectation")
+    return {
+        "name": "mutation_controls",
+        "edge_class": "finite_observation",
+        "status": "established" if not mismatches else "failed",
+        "detail": "consumer reran the pinned mutation-control matrix"
+        if not mismatches
+        else "; ".join(mismatches)[:500],
+    }
+
+
 def recheck(root: Path = ROOT) -> dict:
     fixture = root / "scenarios" / "real_migration_ymd2ord"
     pack_path = fixture / "evidence" / "pack.json"
@@ -94,6 +150,12 @@ def recheck(root: Path = ROOT) -> dict:
             "status": "established",
             "detail": "consumer recomputed the artifact sha256",
         }
+        if artifact.get("role"):
+            result["role"] = artifact["role"]
+        if artifact.get("role") == "provenance_only" and artifact.get("adoption_evidence") is not False:
+            result["status"] = "failed"
+            result["detail"] = "provenance-only artifact is incorrectly marked as adoption evidence"
+            errors.append(f"provenance-only artifact marked as adoption evidence: {artifact['id']}")
         if not path.is_file():
             result["status"] = "failed"
             result["detail"] = "artifact missing"
@@ -129,6 +191,10 @@ def recheck(root: Path = ROOT) -> dict:
     if verification["status"] == "failed":
         errors.append("consumer mumei verification failed")
 
+    mutations = verify_mutation_controls(root)
+    if mutations["status"] == "failed":
+        errors.append("consumer mutation-control re-check failed")
+
     gaps = [
         {
             "name": "host_semantic_equivalence",
@@ -145,8 +211,18 @@ def recheck(root: Path = ROOT) -> dict:
             "edge_class": "not_established",
             "detail": "the reviewed first contract domain starts at year 1970; earlier years remain needs_review",
         },
+        {
+            "name": "constructor_month_invariant_correspondence",
+            "edge_class": "assumed_correspondence",
+            "detail": "month validity is a caller assumption informed by normal host construction, not an independently established private-method invariant",
+        },
+        {
+            "name": "invalid_date_host_behavior",
+            "edge_class": "unsupported",
+            "detail": "the reviewed contract deliberately excludes invalid dates rather than claiming host behavior for them",
+        },
     ]
-    edges = artifact_results + [fixture_check, verification]
+    edges = artifact_results + [fixture_check, verification, mutations]
     return {
         "schema": SCHEMA,
         "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",

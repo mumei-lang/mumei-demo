@@ -46,6 +46,16 @@ def validate(payload: dict) -> list[str]:
             errors.append(f"host observation {observation['input']}: expected {observation['output']}, reference computed {actual}")
     if "not host semantic-equivalence proof" not in payload.get("evidence_boundary", ""):
         errors.append("evidence boundary must exclude host semantic-equivalence proof")
+    decisions = payload.get("domain_decisions", [])
+    if [decision.get("requirement_id") for decision in decisions] != ["R2", "R3", "R11"]:
+        errors.append("domain decisions must cover R2, R3, and R11 exactly once and in order")
+    for decision in decisions:
+        if decision.get("contract_treatment") != "caller_assumption":
+            errors.append(f"{decision.get('requirement_id')}: contract treatment must be explicit caller_assumption")
+        if not decision.get("host_evidence") or not decision.get("rationale"):
+            errors.append(f"{decision.get('requirement_id')}: missing host evidence or rationale")
+    if not any(decision.get("refinement") == "deliberate_refinement" for decision in decisions):
+        errors.append("at least one domain decision must be marked deliberate_refinement")
     return errors
 
 
@@ -64,6 +74,9 @@ def main() -> int:
         errors.append("reviewed .mm must not use weak true/true contracts")
     if "ymd2ord_epoch_day" not in mm:
         errors.append("reviewed .mm is missing ymd2ord_epoch_day")
+    weak = (FIXTURE / "generated_weak_true_true.mm").read_text(encoding="utf-8")
+    if "requires: true" not in weak or "ensures: true" not in weak:
+        errors.append("generated provenance artifact must retain the original weak true/true contract")
     result = {
         "schema": "mumei-demo.ymd2ord-golden-path-check/v0",
         "candidate": payload["candidate"],

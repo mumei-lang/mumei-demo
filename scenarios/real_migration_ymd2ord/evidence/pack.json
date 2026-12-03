@@ -5,7 +5,7 @@
     {
       "id": "requirements_artifact",
       "path": "scenarios/real_migration_ymd2ord/requirements.json",
-      "sha256": "a0d3fda97bd560960d99800d6b3fc283a4cda04f307ac07fc9d0da6c7f22d3c3",
+      "sha256": "6cb421b26ec5be3e346f19140b892dabaebf9d36c51d292da0685413c8f363ee",
       "edge_class": "content_identity"
     },
     {
@@ -17,9 +17,28 @@
     {
       "id": "fixture_documentation",
       "path": "scenarios/real_migration_ymd2ord/README.md",
-      "sha256": "9817d022e93df9427e86529906256829dcde8239d1da263e80013fb753b0cc3f",
+      "sha256": "ac2bd22ac7dfc1fefdf28ba6a549e5fec3714506ce5534c40711b7b106d2a8d6",
       "edge_class": "content_identity"
+    },
+    {
+      "id": "generated_weak_true_true_provenance",
+      "path": "scenarios/real_migration_ymd2ord/generated_weak_true_true.mm",
+      "sha256": "b250bf205b6b0e31d5de9c735ec85154a10a3fdfc18ad7fc4550f73392972b32",
+      "edge_class": "content_identity",
+      "role": "provenance_only",
+      "adoption_evidence": false,
+      "producer_note": "Original mumei-agent migration skeleton; verification success on this weak true/true artifact is provenance, not migration approval."
+    },
+    {
+      "id": "mutation_control_matrix",
+      "path": "scenarios/real_migration_ymd2ord/mutation_controls.json",
+      "sha256": "f76e8f12c739eae0f195f45de64d37e37c330c497f649d881d8289f5d80f2b44",
+      "edge_class": "content_identity",
+      "role": "mutation_sensitivity_matrix",
+      "adoption_evidence": false,
+      "producer_note": "Mutation rows are finite sensitivity controls; the insensitive precondition mutation is a fidelity gap, not host behavior evidence."
     }
   ],
-  "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy."
+  "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy.",
+  "consumer_recheck_boundary": "Established edges are limited to content identity and independently rerun finite observations. Assumed constructor correspondence, invalid-date host behavior, host semantic equivalence, and business/domain adequacy are not established."
 }

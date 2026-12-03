@@ -116,22 +116,40 @@ def test_reviewed_contract_verifies(tmp_path):
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
+def load_mutation_controls() -> list[dict]:
+    payload = json.loads((FIXTURE / "mutation_controls.json").read_text(encoding="utf-8"))
+    assert payload["schema"] == "mumei-demo.ymd2ord-mutation-controls/v0"
+    return payload["mutations"]
+
+
+def test_mutation_controls_cover_analysis_matrix():
+    mutations = load_mutation_controls()
+    assert [mutation["id"] for mutation in mutations] == [f"M{i}" for i in range(1, 8)]
+    assert {mutation["analysis_mutation"] for mutation in mutations} == {
+        "missing -1",
+        "month-table shift",
+        "unconditional leap correction",
+        "month >= 2",
+        "missing century exceptions",
+        "shifted epoch",
+        "dropped valid-month precondition",
+    }
+    assert sum(mutation["expected"] == "rejected" for mutation in mutations) == 6
+    assert sum(mutation["expected"] == "accepted_fidelity_gap" for mutation in mutations) == 1
+
+
 @requires_mumei
-@pytest.mark.parametrize(
-    ("old", "new", "name"),
-    [
-        ("+ 1 - 719163", "+ 1 - 719162", "epoch ordinal off by one"),
-        ("days_before_year + before_month + leap_day + day - 1", "days_before_year + before_month + leap_day + day", "missing day offset"),
-        ("(if month > 2 && year % 4 == 0", "(if month >= 2 && year % 4 == 0", "leap correction in February"),
-        ("else if month == 3 { 59 }", "else if month == 3 { 60 }", "wrong month table"),
-    ],
-)
-def test_mutation_controls_fail_verification(tmp_path, old, new, name):
+@pytest.mark.parametrize("mutation", load_mutation_controls(), ids=lambda mutation: mutation["id"])
+def test_mutation_controls_fail_verification(tmp_path, mutation):
     text = MM.read_text(encoding="utf-8")
-    assert old in text
-    mutated = text.replace(old, new, 1)
+    assert mutation["old"] in text
+    mutated = text.replace(mutation["old"], mutation["new"], 1)
     proc = verify_text(mutated, tmp_path)
-    assert proc.returncode != 0, f"mutation unexpectedly verified: {name}"
+    if mutation["expected"] == "rejected":
+        assert proc.returncode != 0, f"mutation unexpectedly verified: {mutation['name']}"
+    else:
+        assert mutation["expected"] == "accepted_fidelity_gap"
+        assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
 def test_fixture_checker_rejects_tampered_host_observation(tmp_path, monkeypatch):
@@ -172,17 +190,24 @@ def test_consumer_recheck_passes_and_separates_established_from_gaps():
     assert edge_names["requirements_artifact"]["edge_class"] == "content_identity"
     assert edge_names["fixture_checker_and_host_observations"]["edge_class"] == "finite_observation"
     assert "mumei_verification" in edge_names
+    assert edge_names["mutation_controls"]["edge_class"] == "finite_observation"
+    assert edge_names["mutation_controls"]["status"] == "established"
     gaps = {gap["name"] for gap in report["edges_not_established"]}
     assert "host_semantic_equivalence" in gaps
     assert "business_domain_adequacy" in gaps
     assert "years_before_1970" in gaps
+    gap_classes = {gap["name"]: gap["edge_class"] for gap in report["edges_not_established"]}
+    assert gap_classes["constructor_month_invariant_correspondence"] == "assumed_correspondence"
+    assert gap_classes["invalid_date_host_behavior"] == "unsupported"
+    provenance = next(edge for edge in report["edges"] if edge["name"] == "generated_weak_true_true_provenance")
+    assert provenance["role"] == "provenance_only"
 
 
 def test_consumer_recheck_fails_closed_on_digest_mismatch(tmp_path):
     module = load_rechecker()
     root = copy_consumer_tree(tmp_path)
     target = root / "scenarios" / "real_migration_ymd2ord" / "requirements.json"
-    target.write_text(target.read_text(encoding="utf-8").replace('"output":0', '"output":1', 1), encoding="utf-8")
+    target.write_text(target.read_text(encoding="utf-8").replace('"output": 0', '"output": 1', 1), encoding="utf-8")
     report = module.recheck(root)
     assert report["ok"] is False
     assert any("sha256 mismatch" in error for error in report["errors"])
@@ -207,8 +232,11 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 3
+    assert len(pack["artifacts"]) == 5
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]
         assert artifact["edge_class"] == "content_identity"
+    provenance = next(artifact for artifact in pack["artifacts"] if artifact["id"] == "generated_weak_true_true_provenance")
+    assert provenance["role"] == "provenance_only"
+    assert provenance["adoption_evidence"] is False
