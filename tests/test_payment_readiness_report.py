@@ -221,6 +221,105 @@ class TestMissingPinFailsClosed:
         assert problems
 
 
+class TestTraceabilityCoverageSurfacing:
+    def test_per_requirement_coverage_present(self) -> None:
+        cov = load()["traceability_coverage"]
+        per = {e["requirement_id"]: e for e in cov["per_requirement"]}
+        assert len(per) == 14
+        for rid in ("REQ-P6", "REQ-P7", "REQ-L6", "REQ-L3", "REQ-L5"):
+            assert per[rid]["linked_clause_count"] == 0, f"{rid} unlinked is a fact, not a negative"
+        assert per["REQ-L2"]["linked_clause_count"] == 1
+        assert per["REQ-L2"]["linked_clause_refs"][0]["atom"] == "new_source_balance"
+        assert per["REQ-L2"]["linked_clause_refs"][0]["clause_type"] == "requires"
+
+    def test_coverage_summary_facts(self) -> None:
+        cov = load()["traceability_coverage"]
+        by = cov["coverage_by_status"]
+        assert by["formalized"] == {"count": 7, "linked": 7, "unlinked": 0}
+        assert by["needs_review"] == {"count": 5, "linked": 2, "unlinked": 3}
+        assert by["unformalized"] == {"count": 2, "linked": 0, "unlinked": 2}
+        assert sorted(cov["unlinked_open_or_unformalized"]) == ["REQ-L3", "REQ-L5", "REQ-L6", "REQ-P6", "REQ-P7"]
+
+    def test_coverage_never_overclaimed(self) -> None:
+        cov = load()["traceability_coverage"]
+        assert "never approval, correctness, or adequacy" in cov["note"]
+        for e in cov["per_requirement"]:
+            assert e["approval_state"] == "unreviewed"
+
+    def test_traceability_pin_present_in_artifact(self) -> None:
+        import hashlib
+        lane = Path(__file__).parent.parent / "scenarios" / "real_migration_payment_ledger"
+        tr = json.loads((lane / "agent_traceability.json").read_text())
+        pin = tr["provenance"].get("requirements_sha256")
+        assert pin == hashlib.sha256((lane / "requirements.json").read_bytes()).hexdigest()
+
+
+class TestRootLinkFailClosed:
+    def _mirror(self, tmp_path):
+        import shutil
+        lane = tmp_path / "scenarios" / "real_migration_payment_ledger"
+        lane.mkdir(parents=True)
+        src = Path(__file__).parent.parent / "scenarios" / "real_migration_payment_ledger"
+        for name in ("requirements.json", "spec_validation_current_reqlinked.json",
+                     "spec_refinement_candidates.json", "mutation_controls.json", "agent_traceability.json"):
+            shutil.copy(src / name, lane / name)
+        return lane
+
+    def test_missing_requirements_pin_fails_closed(self, tmp_path, monkeypatch) -> None:
+        import scripts.generate_payment_readiness_report as gen
+        lane = self._mirror(tmp_path)
+        tr_path = lane / "agent_traceability.json"
+        tr = json.loads(tr_path.read_text())
+        del tr["provenance"]["requirements_sha256"]
+        tr_path.write_text(json.dumps(tr))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report()
+        assert report["readiness"] == "not_ready"
+        assert any("requirements_sha256" in p for p in problems)
+
+    def test_stale_requirements_pin_fails_closed(self, tmp_path, monkeypatch) -> None:
+        import scripts.generate_payment_readiness_report as gen
+        lane = self._mirror(tmp_path)
+        tr_path = lane / "agent_traceability.json"
+        tr = json.loads(tr_path.read_text())
+        tr["provenance"]["requirements_sha256"] = "0" * 64
+        tr_path.write_text(json.dumps(tr))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report()
+        assert report["readiness"] == "not_ready"
+        assert any("stale root link" in p or "requirements_sha256" in p for p in problems)
+
+    def test_structural_status_mismatch_fails_closed(self, tmp_path, monkeypatch) -> None:
+        import scripts.generate_payment_readiness_report as gen
+        lane = self._mirror(tmp_path)
+        # flip one traceability row status without touching requirements.json —
+        # bytes change so pins also break, but structural mismatch must be among problems
+        tr_path = lane / "agent_traceability.json"
+        tr = json.loads(tr_path.read_text())
+        row = next(x for x in tr["requirements"] if x["requirement_id"] == "REQ-P2")
+        row["status"] = "needs_review"
+        tr_path.write_text(json.dumps(tr))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report()
+        assert report["readiness"] == "not_ready"
+        assert any("REQ-P2" in p and "status" in p for p in problems)
+
+    def test_unknown_traceability_row_fails_closed(self, tmp_path, monkeypatch) -> None:
+        import scripts.generate_payment_readiness_report as gen
+        lane = self._mirror(tmp_path)
+        tr_path = lane / "agent_traceability.json"
+        tr = json.loads(tr_path.read_text())
+        tr["requirements"].append({
+            "requirement_id": "REQ-ZZ9", "status": "formalized",
+            "extracted_text": "phantom", "linked_clauses": [], "approval": {"state": "unreviewed"},
+        })
+        tr_path.write_text(json.dumps(tr))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report()
+        assert report["readiness"] == "not_ready"
+        assert any("REQ-ZZ9" in p for p in problems)
+
+
 class TestWorkflowRegistration:
     def test_test_file_registered_in_evidence_contract(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "integration.yml").read_text()

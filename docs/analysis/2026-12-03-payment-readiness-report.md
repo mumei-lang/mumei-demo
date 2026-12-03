@@ -37,3 +37,19 @@ present with its own caveats; absence would read `not_established`, never covera
 No spec edits, no approval-state changes, no warning suppression, no cosmetic
 cleanup. Consumer-pilot validation of this artifact is a follow-up after the
 shape stabilizes.
+
+## Review-driven hardening (2026-12-04)
+
+Parent review drove four corrections, all now enforced by tests:
+
+1. Business-decision text is mirrored (`decision`/`business_decision`/`rationale`), never dropped — P6/P7/L2/L6 carry non-null `business_decision` pinned in tests.
+2. `unformalized` rows (L3/L5) are modeling limitations of the bounded domain, not business decisions — they are reported under `unformalized_modeling_limitations`, separately from `open_business_decisions`.
+3. Digest-pin chain checks fail closed on missing/malformed pins, not just mismatches.
+4. Mutation evidence surfaces sensitivity counts (7 total / 5 rejecting / 2 insensitive) and the accepted-control caution (M2/M7 are INSENSITIVE observations, never correctness evidence).
+
+Independent review added two more:
+
+5. Traceability coverage is reviewer-visible: per-requirement linked-clause counts, atom/clause-type references, and a by-status summary. The facts are uncomfortable and stay visible: open rows REQ-P6/P7/L6 and unformalized REQ-L3/L5 have ZERO linked clauses (only REQ-L2 among open rows has one). Coverage is a structural fact, never approval or correctness.
+6. The requirements→traceability root link is now digest-pinned (`provenance.requirements_sha256` in the traceability artifact) plus a fail-closed structural cross-check (id set, status, text agreement; rejected out-of-scope rows legitimately absent from traceability). The pin addition cascaded honestly through reqlinked regeneration, refinement-candidates regeneration, and pack re-pins — each step byte-minimal and reproduction-checked.
+
+Mutation rows with inconsistent expected/sensitivity pairs would surface under `inconsistent_control_ids`; the current data has none, and the empty state is pinned rather than silently passed.

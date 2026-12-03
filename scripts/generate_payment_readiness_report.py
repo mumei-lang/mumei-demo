@@ -57,6 +57,44 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+
+def _pin_is_wellformed(pin) -> bool:
+    return isinstance(pin, str) and len(pin) == 64 and all(c in "0123456789abcdef" for c in pin)
+
+
+def _structural_crosscheck(requirements_doc: dict, traceability_doc: dict) -> list[str]:
+    """Fail-closed structural agreement between requirements.json rows and the
+    traceability mirror rows: every non-rejected requirement must appear with
+    matching status and text; no traceability row may reference an unknown
+    requirement. Rejected (out-of-scope) rows are legitimately absent from
+    traceability — there is nothing to link."""
+    problems: list[str] = []
+    reqs = requirements_doc.get("requirements") or []
+    trace_reqs = traceability_doc.get("requirements") or []
+    req_by_id = {r.get("id"): r for r in reqs}
+    trace_ids: list[str] = []
+    for tr in trace_reqs:
+        tid = tr.get("requirement_id") or ""
+        trace_ids.append(tid)
+        rid = tid.removeprefix("REQ-")
+        source = req_by_id.get(rid)
+        if source is None:
+            problems.append(f"traceability row {tid} references no requirement in requirements.json — structural mismatch")
+            continue
+        if source.get("status") == "rejected":
+            problems.append(f"traceability row {tid} mirrors a rejected requirement — unexpected structural presence")
+        if tr.get("status") != source.get("status"):
+            problems.append(f"traceability row {tid} status {tr.get('status')!r} != requirements.json {source.get('status')!r}")
+        if (tr.get("extracted_text") or "").strip() != (source.get("requirement") or "").strip():
+            problems.append(f"traceability row {tid} extracted_text diverges from requirements.json requirement text")
+    mirrored = {t.removeprefix("REQ-") for t in trace_ids}
+    for r in reqs:
+        if r.get("status") == "rejected":
+            continue
+        if r.get("id") not in mirrored:
+            problems.append(f"non-rejected requirement {r.get('id')} has no traceability mirror row — structural gap")
+    return problems
+
 def build_report() -> tuple[dict, list[str]]:
     """Build the readiness report. Returns (report, input_problems)."""
     problems: list[str] = []
@@ -96,9 +134,6 @@ def build_report() -> tuple[dict, list[str]]:
     # consistent digest chain, or the report packages stale evidence
     chain_problems: list[str] = []
 
-    def _pin_is_wellformed(pin) -> bool:
-        return isinstance(pin, str) and len(pin) == 64 and all(c in "0123456789abcdef" for c in pin)
-
     cand_input = (candidates_doc.get("inputs") or {}).get("validation") or {}
     cand_pin = cand_input.get("sha256")
     if not _pin_is_wellformed(cand_pin):
@@ -122,6 +157,24 @@ def build_report() -> tuple[dict, list[str]]:
         chain_problems.append(
             "reqlinked validation pins a different traceability digest than the packaged traceability — stale chain"
         )
+    # --- root link: traceability must digest-pin the requirements.json it
+    # mirrors, and structurally agree with it — otherwise editing
+    # requirements.json would leave stale traceability undetected
+    traceability_doc = loaded["traceability"]
+    trace_prov = traceability_doc.get("provenance") or {}
+    req_pin = trace_prov.get("requirements_sha256")
+    if not _pin_is_wellformed(req_pin):
+        chain_problems.append(
+            "traceability carries no well-formed requirements_sha256 pin — the requirements→traceability "
+            "root link cannot be established, fail closed"
+        )
+    elif req_pin != input_refs["requirements"]["sha256"]:
+        chain_problems.append(
+            "traceability pins a DIFFERENT requirements digest than the packaged requirements — stale root link, fail closed"
+        )
+    structural_problems = _structural_crosscheck(requirements_doc, traceability_doc)
+    chain_problems.extend(structural_problems)
+
     if chain_problems:
         return {
             "schema": SCHEMA,
@@ -193,11 +246,16 @@ def build_report() -> tuple[dict, list[str]]:
     mutations = mutation.get("mutations") or []
     sensitivity: dict[str, int] = {}
     accepted_controls: list[str] = []
+    inconsistent_controls: list[str] = []
     for row in mutations:
         sens = row.get("sensitivity") or "unclassified"
         sensitivity[sens] = sensitivity.get(sens, 0) + 1
-        if row.get("expected") == "accepted" or sens == "insensitive":
+        consistent_accepted = row.get("expected") == "accepted" and sens == "insensitive"
+        consistent_rejected = row.get("expected") == "rejected" and sens == "rejecting"
+        if consistent_accepted:
             accepted_controls.append(row.get("id"))
+        if not (consistent_accepted or consistent_rejected):
+            inconsistent_controls.append(row.get("id"))
     mutation_evidence = {
         "status": "present" if mutations else "not_established",
         "total_controls": len(mutations),
@@ -205,6 +263,11 @@ def build_report() -> tuple[dict, list[str]]:
         "insensitive_controls": sensitivity.get("insensitive", 0),
         "unclassified_controls": sensitivity.get("unclassified", 0),
         "accepted_control_ids": accepted_controls,
+        "inconsistent_control_ids": inconsistent_controls,
+        "inconsistent_control_note": (
+            "no inconsistent rows" if not inconsistent_controls else
+            f"rows with expected/sensitivity mismatch ({', '.join(inconsistent_controls)}) — surfacing as inconsistent, never silently reclassified"
+        ),
         "accepted_control_caution": (
             f"{len(accepted_controls)} control(s) ({', '.join(accepted_controls) or 'none'}) are INSENSITIVE — "
             "mutations the contract does not reject; an accepted control is a recorded observation about "
@@ -218,6 +281,43 @@ def build_report() -> tuple[dict, list[str]]:
         "status": "present" if isinstance(candidates, list) else "not_established",
         "candidate_count": len(candidates),
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
+    }
+
+    # --- traceability coverage: make linked-clause coverage reviewer-visible
+    trace_rows = traceability_doc.get("requirements") or []
+    coverage_per_requirement = []
+    coverage_by_status: dict[str, dict] = {}
+    unlinked_open_or_unformalized: list[str] = []
+    for tr in trace_rows:
+        clauses = tr.get("linked_clauses") or []
+        entry = {
+            "requirement_id": tr.get("requirement_id"),
+            "status": tr.get("status"),
+            "linked_clause_count": len(clauses),
+            "linked_clause_refs": [
+                {"atom": c.get("atom"), "clause_type": c.get("clause_type")} for c in clauses
+            ],
+            "approval_state": (tr.get("approval") or {}).get("state"),
+        }
+        coverage_per_requirement.append(entry)
+        bucket = coverage_by_status.setdefault(tr.get("status") or "unknown", {"count": 0, "linked": 0, "unlinked": 0})
+        bucket["count"] += 1
+        if clauses:
+            bucket["linked"] += 1
+        else:
+            bucket["unlinked"] += 1
+            if tr.get("status") in {"needs_review", "unformalized"}:
+                unlinked_open_or_unformalized.append(tr.get("requirement_id"))
+    traceability_coverage = {
+        "per_requirement": coverage_per_requirement,
+        "coverage_by_status": coverage_by_status,
+        "unlinked_open_or_unformalized": unlinked_open_or_unformalized,
+        "unlinked_open_or_unformalized_count": len(unlinked_open_or_unformalized),
+        "note": (
+            "linked-clause coverage is a structural fact about the curated traceability mirror — "
+            "zero linked clauses on an open or unformalized row means there is no clause-level evidence "
+            "for that requirement; this is never approval, correctness, or adequacy evidence"
+        ),
     }
 
     separation = {
@@ -267,6 +367,7 @@ def build_report() -> tuple[dict, list[str]]:
         "unformalized_modeling_limitations": unformalized_limitations,
         "evidence_separation": separation,
         "mutation_evidence": mutation_evidence,
+        "traceability_coverage": traceability_coverage,
         "semantic_equivalence": "not_established — finite observations never upgrade to semantic equivalence",
         "approval": "none — no human review recorded; every approval_state is unreviewed mirrored metadata",
         "boundary": BOUNDARY,

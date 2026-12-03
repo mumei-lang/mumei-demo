@@ -40,7 +40,7 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "587ada4be31faddfa2e67c1583639ac78f30f2feb733cd70095b0da9d17c9add"
+      "sha256": "7fe42503c9031f1f8604a3edfcb1e26742488415cb584183b6d252979dd36813"
     },
     "requirements": {
       "path": "scenarios/real_migration_payment_ledger/requirements.json",
@@ -50,12 +50,12 @@
     "traceability": {
       "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
       "resolved": true,
-      "sha256": "f32ee77ffc5836cc04b1a1b35959e955f3dc93b4cdc34b6a4d8eb41ebd6195c1"
+      "sha256": "0b427e8373ce09b470621d2dc074fa5fb837aec2fd9b1be6f57c1adee1fa8934"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
       "resolved": true,
-      "sha256": "8ec75b8f2e3e80145ee7623a52ebde16ad3dc94a67ec68d60933a6ada485d64c"
+      "sha256": "917c2a81f3b1f68101bea195c0718d75dc790dd9a9a8780c27704a3611bba433"
     }
   },
   "lane": "real_migration_payment_ledger",
@@ -65,6 +65,8 @@
       "M2",
       "M7"
     ],
+    "inconsistent_control_ids": [],
+    "inconsistent_control_note": "no inconsistent rows",
     "insensitive_controls": 2,
     "note": "mutation controls are weak/strong contract separation evidence over the fixture \u2014 not proof of correctness",
     "rejecting_controls": 5,
@@ -251,6 +253,179 @@
   ],
   "schema": "mumei-demo.payment-readiness/v0",
   "semantic_equivalence": "not_established \u2014 finite observations never upgrade to semantic equivalence",
+  "traceability_coverage": {
+    "coverage_by_status": {
+      "formalized": {
+        "count": 7,
+        "linked": 7,
+        "unlinked": 0
+      },
+      "needs_review": {
+        "count": 5,
+        "linked": 2,
+        "unlinked": 3
+      },
+      "unformalized": {
+        "count": 2,
+        "linked": 0,
+        "unlinked": 2
+      }
+    },
+    "note": "linked-clause coverage is a structural fact about the curated traceability mirror \u2014 zero linked clauses on an open or unformalized row means there is no clause-level evidence for that requirement; this is never approval, correctness, or adequacy evidence",
+    "per_requirement": [
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "split_cents",
+            "clause_type": "requires"
+          }
+        ],
+        "requirement_id": "REQ-P1",
+        "status": "needs_review"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "split_cents",
+            "clause_type": "requires"
+          }
+        ],
+        "requirement_id": "REQ-P2",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "split_cents",
+            "clause_type": "ensures"
+          }
+        ],
+        "requirement_id": "REQ-P3",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "payout_remainder_cents",
+            "clause_type": "ensures"
+          }
+        ],
+        "requirement_id": "REQ-P4",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "payout_remainder_cents",
+            "clause_type": "ensures"
+          }
+        ],
+        "requirement_id": "REQ-P5",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-P6",
+        "status": "needs_review"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-P7",
+        "status": "needs_review"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "fee_cents",
+            "clause_type": "ensures"
+          }
+        ],
+        "requirement_id": "REQ-P8",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "transfer_conservation_residual",
+            "clause_type": "ensures"
+          }
+        ],
+        "requirement_id": "REQ-L1",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "new_source_balance",
+            "clause_type": "requires"
+          }
+        ],
+        "requirement_id": "REQ-L2",
+        "status": "needs_review"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-L3",
+        "status": "unformalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "new_source_balance",
+            "clause_type": "requires"
+          }
+        ],
+        "requirement_id": "REQ-L4",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-L5",
+        "status": "unformalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-L6",
+        "status": "needs_review"
+      }
+    ],
+    "unlinked_open_or_unformalized": [
+      "REQ-P6",
+      "REQ-P7",
+      "REQ-L3",
+      "REQ-L5",
+      "REQ-L6"
+    ],
+    "unlinked_open_or_unformalized_count": 5
+  },
   "unformalized_modeling_limitations": [
     {
       "business_decision": null,
