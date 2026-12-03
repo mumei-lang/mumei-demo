@@ -316,3 +316,33 @@ def test_reqlinked_derived_candidates_never_claim_contemporaneity() -> None:
         assert cell["contemporaneity"] != "contemporaneous", \
             f"{lane}: reqlinked-derived candidates must not claim contemporaneity — inputs are post-hoc regenerations"
         assert "post_hoc" in cell["contemporaneity"] or cell["contemporaneity"] == "not_applicable"
+
+
+def test_workflow_wires_reproduction_into_agent_checkout_lane() -> None:
+    # workflow-shape regression for #537: the post-#536 gap was that no CI lane both
+    # checked out mumei-agent AND ran this file — the tests were silently CI-dead.
+    # pin the wiring structurally so the file can never silently become unwired again
+    import yaml
+    workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "integration.yml").read_text(encoding="utf-8"))
+    demo = workflow["jobs"]["demo"]
+    steps = demo["steps"]
+    runs_file = [
+        step for step in steps
+        if "test_refinement_candidates" in (step.get("run") or "")
+    ]
+    assert runs_file, "no demo-job step runs tests/test_refinement_candidates.py — canonical reproduction would be CI-dead"
+    step = runs_file[0]
+    env = step.get("env") or {}
+    assert "MUMEI_AGENT_REPO" in env, "the reproduction step must bind MUMEI_AGENT_REPO or every agent-dependent test skips"
+    # and the demo job must actually check out mumei-agent somewhere upstream
+    checkout_steps = [
+        s for s in steps
+        if "mumei-agent" in yaml.dump(s) and ("checkout" in str(s.get("uses", "")) or "clone" in (s.get("run") or ""))
+    ]
+    assert checkout_steps, "demo job never checks out mumei-agent — MUMEI_AGENT_REPO would point at nothing"
+    # the evidence-contract lane must NOT claim this coverage: it runs the file but
+    # agent-dependent tests skip there by design
+    evidence = workflow["jobs"]["evidence-contract"]
+    evidence_blob = yaml.dump(evidence)
+    assert "mumei-agent" not in evidence_blob or "test_refinement_candidates" not in evidence_blob, \
+        "if evidence-contract ever checks out mumei-agent, this reasoning must be revisited"
