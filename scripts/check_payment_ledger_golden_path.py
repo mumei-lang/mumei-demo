@@ -59,6 +59,7 @@ EXPECTED_PRODUCER_CLASSES = {
     "spec_validation_current": "content_identity",
     "spec_validation_current_reqlinked": "content_identity",
     "spec_refinement_candidates": "content_identity",
+    "readiness_report": "content_identity",
 }
 
 
