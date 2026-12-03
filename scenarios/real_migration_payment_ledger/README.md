@@ -15,7 +15,7 @@ a teaching fixture, not production payment logic.
   business-decision rows (remainder ownership P6, rounding policy P7, overdraft L2,
   fee treatment L6) as visible `needs_review`, plus finite host observations verified
   against the real fixture.
-- `agent_traceability.json` — reviewer-curated clause links, reconstructing provenance
+- `agent_traceability.json` — curated clause links; agent-authored fixture provenance (relabeled per the #523/#524 audit)
   for the pre-existing template contract instead of inheriting trust from it.
 - `mutation_controls.json` — finite sensitivity matrix, including two ACCEPTED controls
   with real analysis value: ensures-weakening is verification-invisible (M2), and the

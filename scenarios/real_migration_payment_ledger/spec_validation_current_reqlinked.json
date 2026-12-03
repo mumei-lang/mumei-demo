@@ -199,7 +199,7 @@
   "extraction_limitations": [],
   "requirements": [
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "split_cents"
       ],
@@ -208,7 +208,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "split_cents"
       ],
@@ -217,7 +217,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "split_cents"
       ],
@@ -226,7 +226,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "payout_remainder_cents"
       ],
@@ -235,7 +235,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "payout_remainder_cents"
       ],
@@ -260,7 +260,7 @@
       "validation_rollup": "not_established"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "fee_cents"
       ],
@@ -269,7 +269,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "transfer_conservation_residual"
       ],
@@ -287,7 +287,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [],
       "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
       "requirement_id": "REQ-L3",
@@ -295,7 +295,7 @@
       "validation_rollup": "not_established"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "new_source_balance"
       ],
@@ -304,7 +304,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [],
       "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
       "requirement_id": "REQ-L5",
@@ -352,12 +352,12 @@
         "sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951"
       },
       "traceability": {
-        "kind": "reviewer-curated",
+        "kind": "agent_authored_fixture",
         "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
-        "sha256": "1bfd7ece72b1ef5c1b863127988d8c2927fbe2a02e9b9daa9ea4a0ee33aa58e5"
+        "sha256": "c8b059777fc3fbcea89b9a7a3385f3895e2d8574561ba6fb18ec32832de112ef"
       }
     },
     "kind": "regeneration_with_traceability",
-    "note": "post-hoc re-measurement of the unchanged pinned spec bytes with the reviewer-curated traceability input that was missing at the original emission; solver and deterministic evidence freshly recomputed by the mumei-agent validation implementation, never hand-authored; the original artifact remains the historical record of validation state at the original emission and is byte-identical after this regeneration; internal-consistency evidence only \u2014 not approval, business adequacy, extraction fidelity, correctness, or semantic equivalence"
+    "note": "post-hoc re-measurement of the unchanged pinned spec bytes with the traceability input that was missing at the original emission; solver and deterministic evidence freshly recomputed by the mumei-agent validation implementation, never hand-authored; the original artifact remains the historical record of validation state at the original emission and is byte-identical after this regeneration; internal-consistency evidence only \u2014 not approval, business adequacy, extraction fidelity, correctness, or semantic equivalence"
   }
 }

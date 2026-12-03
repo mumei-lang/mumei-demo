@@ -384,10 +384,10 @@ def test_demo_local_mutation_matrix_retained() -> None:
 TRACE_FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
 
 
-def test_traceability_fixture_is_reviewer_curated_v1() -> None:
+def test_traceability_fixture_is_honestly_provenanced_v1() -> None:
     doc = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
     assert doc["schema"] == "mumei-agent.requirement-traceability/v1"
-    assert doc["provenance"]["kind"] == "reviewer-curated"
+    assert doc["provenance"]["kind"] == "agent_authored_fixture"
     ids = [r["requirement_id"] for r in doc["requirements"]]
     assert ids == [f"REQ-R{i}" for i in range(1, 12)]
 
@@ -419,7 +419,7 @@ def test_producer_wires_traceability_and_rollup(tmp_path: Path) -> None:
     assert rc == 0
     if artifact.get("status") != "established":
         pytest.skip("sibling checkouts or solver unavailable in this environment")
-    assert artifact["traceability_provenance"]["kind"] == "reviewer-curated"
+    assert artifact["traceability_provenance"]["kind"] == "agent_authored_fixture"
     fidelity = artifact["contract_fidelity"]
     assert fidelity["inputs"]["traceability"] == "present"
     entry = fidelity["contracts"][0]
@@ -487,7 +487,7 @@ def test_negative_control_non_curated_provenance_fails_closed(tmp_path: Path, mo
     if result["status"] == "not_established":
         pytest.skip("solver or sibling checkout unavailable in this environment")
     assert result["status"] == "failed"
-    assert "reviewer-curated" in result["detail"]
+    assert "agent_authored_fixture" in result["detail"]
 
 
 # --- epoch ordinal refinement evidence (mumei-demo#495) ---------------------
@@ -510,7 +510,8 @@ def test_epoch_refinement_chain_is_machine_checkable_and_unreviewed():
     after = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
     review = json.loads(REVIEW.read_text(encoding="utf-8"))
     assert before["schema"] == "mumei-agent.requirement-traceability/v1"
-    assert before["provenance"]["kind"] == "reviewer-curated-retrospective-reconstruction"
+    assert before["provenance"]["kind"] == "agent_authored_fixture"
+    assert "reconstruction" in before["provenance"]["note"].lower(), "retrospective reconstruction disclosure must remain explicit"
     assert all(req["approval"]["state"] == "unreviewed" for req in before["requirements"])
     assert after["revision"]["number"] == 2
     assert after["revision"]["parent_revision"] == 1
@@ -598,7 +599,7 @@ def test_negative_control_retrospective_provenance_cannot_be_hidden(tmp_path):
     root = _copy_refinement_tree(tmp_path)
     before_path = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_before_epoch_refinement.json"
     before = json.loads(before_path.read_text(encoding="utf-8"))
-    before["provenance"]["kind"] = "reviewer-curated"
+    before["provenance"]["note"] = "ordinary curation of the requirement rows"
     before_path.write_text(json.dumps(before), encoding="utf-8")
     result = module.validate_epoch_refinement(root)
     assert result["status"] == "failed"
@@ -610,7 +611,7 @@ def test_pack_pins_refinement_chain_as_non_adoption_evidence():
     entries = {artifact["id"]: artifact for artifact in pack["artifacts"]}
     for artifact_id in (
         "epoch_refinement_before_traceability",
-        "reviewer_curated_traceability",
+        "agent_fixture_traceability",
         "epoch_ordinal_refinement_review",
     ):
         assert artifact_id in entries

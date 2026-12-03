@@ -213,15 +213,18 @@ def validate_agent_spec_quality(root: Path) -> dict:
     if "not semantic equivalence" not in boundary or "adequacy" not in boundary:
         problems.append("fidelity trust boundary missing or weakened")
     # Traceability integrity: when the artifact wires requirement
-    # traceability, its provenance must be explicitly reviewer-curated and
+    # traceability, its provenance must be honestly declared (agent-authored fixture post-#525) and
     # every linked atom must exist in the reviewed contract. Mined,
     # LLM-only or typo'd links fail closed — they must never read as
     # curated evidence.
     embedded_trace = fidelity.get("spec_validation_artifact", {})
     if fidelity.get("inputs", {}).get("traceability") == "present":
         provenance = artifact.get("traceability_provenance") or {}
-        if provenance.get("kind") != "reviewer-curated":
-            problems.append("traceability provenance is not explicitly reviewer-curated")
+        if provenance.get("kind") != "agent_authored_fixture":
+            problems.append(
+                "traceability provenance is not explicitly agent_authored_fixture — "
+                "human-implying provenance requires a recorded review reference (mumei-agent#1548)"
+            )
         contract_text = (root / "scenarios" / "real_migration_ymd2ord" / "mumei" / "ymd2ord.mm").read_text(encoding="utf-8")
         atom_names = set(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract_text))
         trace_path = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
@@ -306,10 +309,13 @@ def validate_epoch_refinement(root: Path) -> dict:
         problems.append("review artifact has wrong refinement schema")
     before_provenance = before.get("provenance", {})
     after_provenance = after.get("provenance", {})
-    if not isinstance(before_provenance, dict) or before_provenance.get("kind") != "reviewer-curated-retrospective-reconstruction":
+    before_note = before_provenance.get("note", "") if isinstance(before_provenance, dict) else ""
+    if not isinstance(before_provenance, dict) or before_provenance.get("kind") != "agent_authored_fixture":
+        problems.append("before provenance is not explicitly agent_authored_fixture")
+    elif "reconstruction" not in before_note.lower():
         problems.append("before provenance does not disclose retrospective reconstruction")
-    if not isinstance(after_provenance, dict) or after_provenance.get("kind") != "reviewer-curated":
-        problems.append("after provenance is not explicitly reviewer-curated")
+    if not isinstance(after_provenance, dict) or after_provenance.get("kind") != "agent_authored_fixture":
+        problems.append("after provenance is not explicitly agent_authored_fixture")
     boundary = review.get("evidence_boundary", "")
     if not isinstance(boundary, str) or "not approval" not in boundary or "host semantic equivalence" not in boundary or "business-domain adequacy" not in boundary:
         problems.append("refinement evidence boundary missing or weakened")

@@ -19,7 +19,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 
 ### ymd2ord
 - **contract_verification** [established_finite] 1 reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
-- **requirement_traceability** [producer_declared] traceability linkage present (reviewer-curated provenance) — declared linkage, never independent evidence of adequacy
+- **requirement_traceability** [producer_declared] traceability linkage present (agent-authored fixture provenance, relabeled per the #523/#524 audit) — declared linkage, never independent evidence of adequacy
 - **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['valid']; the before-spec validation is historical reconstruction — never contemporaneous evidence
 - **validation_transitions** [historical_reconstruction] atom transition comparison established {'unchanged': 3} — internal specification-quality evidence only; before-side is reconstruction, not contemporaneous
 - **edge_classification_metadata** [producer_declared] producer_classification metadata present — drift-detection input only, never upgrades itself to independent evidence
@@ -31,7 +31,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 
 ### easter3
 - **contract_verification** [established_finite] 1 reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
-- **requirement_traceability** [producer_declared] traceability linkage present (reviewer-curated provenance) — declared linkage, never independent evidence of adequacy
+- **requirement_traceability** [producer_declared] traceability linkage present (agent-authored fixture provenance, relabeled per the #523/#524 audit) — declared linkage, never independent evidence of adequacy
 - **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['warning']
 - **validation_transitions** [not_established] validation transitions: no artifact present — absence of evidence, not evidence of absence
 - **edge_classification_metadata** [producer_declared] producer_classification metadata present — drift-detection input only, never upgrades itself to independent evidence
@@ -43,7 +43,7 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 
 ### payment_ledger
 - **contract_verification** [established_finite] 1 reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
-- **requirement_traceability** [producer_declared] traceability linkage present (reviewer-curated provenance) — declared linkage, never independent evidence of adequacy
+- **requirement_traceability** [producer_declared] traceability linkage present (agent-authored fixture provenance, relabeled per the #523/#524 audit) — declared linkage, never independent evidence of adequacy
 - **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['valid']
 - **validation_transitions** [not_established] validation transitions: no artifact present — absence of evidence, not evidence of absence
 - **edge_classification_metadata** [producer_declared] producer_classification metadata present — drift-detection input only, never upgrades itself to independent evidence

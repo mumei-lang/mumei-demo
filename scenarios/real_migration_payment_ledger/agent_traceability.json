@@ -1,24 +1,202 @@
 {
-  "schema": "mumei-agent.requirement-traceability/v1",
   "provenance": {
-    "kind": "reviewer-curated",
     "curated_source": "scenarios/real_migration_payment_ledger/requirements.json",
-    "note": "Requirement rows and clause links hand-authored by the reviewer against payment_ledger.mm, reconstructing provenance for the pre-existing template contract rather than inheriting trust from it. Business-decision rows (P6/P7/L2/L6) deliberately stay needs_review — mathematical validation never launders them into approval."
+    "kind": "agent_authored_fixture",
+    "note": "Requirement rows and clause links authored against payment_ledger.mm; statuses mirror requirements.json exactly. Relabeled 2026-12-03 per the provenance audit (docs/analysis/2026-12-03-traceability-approval-provenance-audit.md, mumei-demo#523/#524): rows and clause links were authored by roadmap automation (Devin sessions); the earlier approved/human-reviewer labeling was fabricated provenance — no recorded human review event exists. Approval states are uniformly unreviewed. Structurally consistent fixture linkage and statuses are preserved unchanged WITHOUT re-evaluation in this event — their usefulness or adequacy is unreviewed, not endorsed. Approval may be upgraded only through a recorded human review event in a separate explicit slice.",
+    "relabeling_event": {
+      "audit": "docs/analysis/2026-12-03-traceability-approval-provenance-audit.md",
+      "date": "2026-12-03",
+      "previous_kind": "reviewer-curated",
+      "reason": "fabricated human-review provenance corrected explicitly — never silent history rewriting"
+    }
   },
   "requirements": [
-    {"requirement_id": "REQ-P1", "status": "formalized", "extracted_text": "amounts are non-negative integer cents within a bounded range", "linked_clauses": [{"atom": "split_cents", "clause_type": "requires", "clause_text": "amount_cents >= 0 && recipient_count > 0 && amount_cents <= 1000000000"}], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-P2", "status": "formalized", "extracted_text": "recipient count is positive", "linked_clauses": [{"atom": "split_cents", "clause_type": "requires", "clause_text": "recipient_count > 0"}], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-P3", "status": "formalized", "extracted_text": "per-recipient share is exact integer division", "linked_clauses": [{"atom": "split_cents", "clause_type": "ensures", "clause_text": "result * recipient_count <= amount_cents && amount_cents - result * recipient_count < recipient_count"}], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-P4", "status": "formalized", "extracted_text": "payout conservation: fee + share*count + remainder == amount", "linked_clauses": [{"atom": "payout_remainder_cents", "clause_type": "ensures", "clause_text": "result + share * recipient_count + fee == amount_cents (conservation identity)"}], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-P5", "status": "formalized", "extracted_text": "remainder is in [0, recipient_count)", "linked_clauses": [{"atom": "payout_remainder_cents", "clause_type": "ensures", "clause_text": "result >= 0 && result < recipient_count"}], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-P6", "status": "needs_review", "extracted_text": "remainder ownership/distribution policy", "rationale": "business decision a verifier cannot make", "linked_clauses": [], "approval": {"state": "unreviewed"}},
-    {"requirement_id": "REQ-P7", "status": "needs_review", "extracted_text": "rounding policy for shares and fees", "rationale": "truncation formalized as host-faithful, not endorsed", "linked_clauses": [], "approval": {"state": "unreviewed"}},
-    {"requirement_id": "REQ-P8", "status": "formalized", "extracted_text": "fee is exact integer truncation at basis points", "linked_clauses": [{"atom": "fee_cents", "clause_type": "ensures", "clause_text": "result * 10000 <= amount_cents * basis_points && amount_cents * basis_points - result * 10000 < 10000"}], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-L1", "status": "formalized", "extracted_text": "transfer conservation: total balance sum invariant", "linked_clauses": [{"atom": "transfer_conservation_residual", "clause_type": "ensures", "clause_text": "result == 0"}], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-L2", "status": "needs_review", "extracted_text": "overdraft legality: source balance never goes negative", "rationale": "preconditioned variant implemented as deliberate refinement; overdraft legality itself is an open business decision", "linked_clauses": [{"atom": "new_source_balance", "clause_type": "requires", "clause_text": "source_before >= amount_cents"}], "approval": {"state": "unreviewed"}},
-    {"requirement_id": "REQ-L3", "status": "unformalized", "extracted_text": "accounts exist before transfer", "rationale": "string-keyed dynamic state outside honest .mm domain", "linked_clauses": [], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-L4", "status": "formalized", "extracted_text": "transfer amounts are non-negative", "linked_clauses": [{"atom": "new_source_balance", "clause_type": "requires", "clause_text": "amount_cents >= 0"}], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-L5", "status": "unformalized", "extracted_text": "no account is created or destroyed by a transfer", "rationale": "fixed-account model divergence, documented not hidden", "linked_clauses": [], "approval": {"state": "approved", "actor": "human reviewer (payment-ledger assessment 2026-12-03)"}},
-    {"requirement_id": "REQ-L6", "status": "needs_review", "extracted_text": "fee treatment: additive vs netted", "rationale": "host-faithful additive model only; composite not yet formalized", "linked_clauses": [], "approval": {"state": "unreviewed"}}
-  ]
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "amounts are non-negative integer cents within a bounded range",
+      "linked_clauses": [
+        {
+          "atom": "split_cents",
+          "clause_text": "amount_cents >= 0 && recipient_count > 0 && amount_cents <= 1000000000",
+          "clause_type": "requires"
+        }
+      ],
+      "requirement_id": "REQ-P1",
+      "status": "formalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "recipient count is positive",
+      "linked_clauses": [
+        {
+          "atom": "split_cents",
+          "clause_text": "recipient_count > 0",
+          "clause_type": "requires"
+        }
+      ],
+      "requirement_id": "REQ-P2",
+      "status": "formalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "per-recipient share is exact integer division",
+      "linked_clauses": [
+        {
+          "atom": "split_cents",
+          "clause_text": "result * recipient_count <= amount_cents && amount_cents - result * recipient_count < recipient_count",
+          "clause_type": "ensures"
+        }
+      ],
+      "requirement_id": "REQ-P3",
+      "status": "formalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "payout conservation: fee + share*count + remainder == amount",
+      "linked_clauses": [
+        {
+          "atom": "payout_remainder_cents",
+          "clause_text": "result + share * recipient_count + fee == amount_cents (conservation identity)",
+          "clause_type": "ensures"
+        }
+      ],
+      "requirement_id": "REQ-P4",
+      "status": "formalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "remainder is in [0, recipient_count)",
+      "linked_clauses": [
+        {
+          "atom": "payout_remainder_cents",
+          "clause_text": "result >= 0 && result < recipient_count",
+          "clause_type": "ensures"
+        }
+      ],
+      "requirement_id": "REQ-P5",
+      "status": "formalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "remainder ownership/distribution policy",
+      "linked_clauses": [],
+      "rationale": "business decision a verifier cannot make",
+      "requirement_id": "REQ-P6",
+      "status": "needs_review"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "rounding policy for shares and fees",
+      "linked_clauses": [],
+      "rationale": "truncation formalized as host-faithful, not endorsed",
+      "requirement_id": "REQ-P7",
+      "status": "needs_review"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "fee is exact integer truncation at basis points",
+      "linked_clauses": [
+        {
+          "atom": "fee_cents",
+          "clause_text": "result * 10000 <= amount_cents * basis_points && amount_cents * basis_points - result * 10000 < 10000",
+          "clause_type": "ensures"
+        }
+      ],
+      "requirement_id": "REQ-P8",
+      "status": "formalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "transfer conservation: total balance sum invariant",
+      "linked_clauses": [
+        {
+          "atom": "transfer_conservation_residual",
+          "clause_text": "result == 0",
+          "clause_type": "ensures"
+        }
+      ],
+      "requirement_id": "REQ-L1",
+      "status": "formalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "overdraft legality: source balance never goes negative",
+      "linked_clauses": [
+        {
+          "atom": "new_source_balance",
+          "clause_text": "source_before >= amount_cents",
+          "clause_type": "requires"
+        }
+      ],
+      "rationale": "preconditioned variant implemented as deliberate refinement; overdraft legality itself is an open business decision",
+      "requirement_id": "REQ-L2",
+      "status": "needs_review"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "accounts exist before transfer",
+      "linked_clauses": [],
+      "rationale": "string-keyed dynamic state outside honest .mm domain",
+      "requirement_id": "REQ-L3",
+      "status": "unformalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "transfer amounts are non-negative",
+      "linked_clauses": [
+        {
+          "atom": "new_source_balance",
+          "clause_text": "amount_cents >= 0",
+          "clause_type": "requires"
+        }
+      ],
+      "requirement_id": "REQ-L4",
+      "status": "formalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "no account is created or destroyed by a transfer",
+      "linked_clauses": [],
+      "rationale": "fixed-account model divergence, documented not hidden",
+      "requirement_id": "REQ-L5",
+      "status": "unformalized"
+    },
+    {
+      "approval": {
+        "state": "unreviewed"
+      },
+      "extracted_text": "fee treatment: additive vs netted",
+      "linked_clauses": [],
+      "rationale": "host-faithful additive model only; composite not yet formalized",
+      "requirement_id": "REQ-L6",
+      "status": "needs_review"
+    }
+  ],
+  "schema": "mumei-agent.requirement-traceability/v1"
 }

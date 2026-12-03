@@ -56,7 +56,7 @@
     {
       "id": "epoch_refinement_before_traceability",
       "path": "scenarios/real_migration_ymd2ord/agent_traceability_before_epoch_refinement.json",
-      "sha256": "7788985a392b5de777809852f6126e23ff2f9c8ba11def3a2184e74ae0898bb9",
+      "sha256": "f52453ce163f4b3c99f88ed930b406f074e8b260348c1f8c0e5029fb0695cbcb",
       "edge_class": "content_identity",
       "role": "refinement_chain_input",
       "adoption_evidence": false,
@@ -64,13 +64,13 @@
       "producer_classification": "content_identity"
     },
     {
-      "id": "reviewer_curated_traceability",
+      "id": "agent_fixture_traceability",
       "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
-      "sha256": "0810c43f0922d5e02a6ea3a865c3899d34ccb1d820962595434aa2bb6b9ae54b",
+      "sha256": "e6851b3496a08cde87240284be4557b4ca661fdcef0883c4064212c057925ffd",
       "edge_class": "content_identity",
-      "role": "reviewer_curated_traceability",
+      "role": "agent_fixture_traceability",
       "adoption_evidence": false,
-      "producer_note": "Current reviewer-curated requirement-to-clause linkage, including revision metadata for the epoch correction.",
+      "producer_note": "Current agent-authored-fixture requirement-to-clause linkage, including revision metadata for the epoch correction; provenance relabeled per the #523/#524 audit.",
       "producer_classification": "content_identity"
     },
     {
@@ -102,10 +102,10 @@
     {
       "id": "spec_validation_after_epoch_refinement_reqlinked",
       "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
-      "sha256": "cff9a45678c877570f371cbda5dd9609f27cf9160004d01c487cd6181aba6225",
+      "sha256": "e7baba5941da1a189d2b6e61e4d21b45a28f30f7c38966f6f1219d00138b6414",
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
-      "producer_metadata_note": "post-hoc regeneration of the after-epoch validation with reviewer-curated requirement traceability \u2014 internal-consistency evidence only, never approval or adequacy"
+      "producer_metadata_note": "post-hoc regeneration of the after-epoch validation with requirement traceability input \u2014 internal-consistency evidence only, never approval or adequacy"
     }
   ],
   "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy.",

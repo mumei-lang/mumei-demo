@@ -1,115 +1,163 @@
 {
-  "schema": "mumei-agent.requirement-traceability/v1",
   "provenance": {
-    "kind": "reviewer-curated",
     "curated_source": "scenarios/real_migration_ymd2ord/requirements.json",
-    "note": "Requirement rows and clause links were hand-authored by the human reviewer of the ymd2ord slice. No LLM or mined candidate contributed to link selection; the artifact records approval as data, it does not grant it."
-  },
-  "revision": {
-    "number": 2,
-    "created_at": "2026-12-03T00:00:00Z",
-    "generator": "retrospective reviewer reconstruction for mumei-demo#495",
-    "parent_revision": 1,
-    "change_reason": "correct the epoch ordinal constant in the formalized R4 output contract from 719162 to 719163"
+    "kind": "agent_authored_fixture",
+    "note": "Requirement rows and clause links authored against ymd2ord.mm; statuses mirror requirements.json exactly. Relabeled 2026-12-03 per the provenance audit (docs/analysis/2026-12-03-traceability-approval-provenance-audit.md, mumei-demo#523/#524): rows and clause links were authored by roadmap automation (Devin sessions); the earlier approved/human-reviewer labeling was fabricated provenance — no recorded human review event exists. Approval states are uniformly unreviewed. Structurally consistent fixture linkage and statuses are preserved unchanged WITHOUT re-evaluation in this event — their usefulness or adequacy is unreviewed, not endorsed. Approval may be upgraded only through a recorded human review event in a separate explicit slice.",
+    "relabeling_event": {
+      "audit": "docs/analysis/2026-12-03-traceability-approval-provenance-audit.md",
+      "date": "2026-12-03",
+      "previous_kind": "reviewer-curated",
+      "reason": "fabricated human-review provenance corrected explicitly — never silent history rewriting"
+    }
   },
   "requirements": [
     {
-      "requirement_id": "REQ-R1",
-      "status": "assumed",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "year, month, and day are integer-like values in the intended host domain",
+      "linked_clauses": [],
       "rationale": "The host signature is unannotated; the reviewed contract maps them to bounded i64 values.",
-      "linked_clauses": [],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "requirement_id": "REQ-R1",
+      "status": "assumed"
     },
     {
-      "requirement_id": "REQ-R2",
-      "status": "formalized",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "month is in 1..12",
+      "linked_clauses": [
+        {
+          "atom": "ymd2ord_epoch_day",
+          "clause_text": "month >= 1 && month <= 12",
+          "clause_type": "requires"
+        }
+      ],
       "rationale": "Formalized as a caller precondition.",
-      "linked_clauses": [
-        {"atom": "ymd2ord_epoch_day", "clause_type": "requires", "clause_text": "month >= 1 && month <= 12"}
-      ],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "requirement_id": "REQ-R2",
+      "status": "formalized"
     },
     {
-      "requirement_id": "REQ-R3",
-      "status": "formalized",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "day is valid in the given year and month",
+      "linked_clauses": [
+        {
+          "atom": "ymd2ord_epoch_day",
+          "clause_text": "day >= 1 && ((month == 1 || month == 3 || month == 5 || month == 7 || month == 8 || month == 10 || month == 12) => day <= 31) && ((month == 4 || month == 6 || month == 9 || month == 11) => day <= 30) && (month == 2 => (day <= 28 || (day == 29 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))))",
+          "clause_type": "requires"
+        }
+      ],
       "rationale": "Formalized as a caller precondition, including leap-day rules.",
-      "linked_clauses": [
-        {"atom": "ymd2ord_epoch_day", "clause_type": "requires", "clause_text": "day >= 1 && ((month == 1 || month == 3 || month == 5 || month == 7 || month == 8 || month == 10 || month == 12) => day <= 31) && ((month == 4 || month == 6 || month == 9 || month == 11) => day <= 30) && (month == 2 => (day <= 28 || (day == 29 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))))"}
-      ],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "requirement_id": "REQ-R3",
+      "status": "formalized"
     },
     {
-      "requirement_id": "REQ-R4",
-      "status": "formalized",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "output is the zero-based epoch-day ordinal for valid Gregorian dates",
+      "linked_clauses": [
+        {
+          "atom": "ymd2ord_epoch_day",
+          "clause_text": "result == (year - 1) * 365 + (year - 1) / 4 - (year - 1) / 100 + (year - 1) / 400 + 1 - 719163 + before_month + leap_correction + day - 1",
+          "clause_type": "ensures"
+        }
+      ],
       "rationale": "The .mm ensures clause gives the exact ordinal arithmetic.",
-      "linked_clauses": [
-        {"atom": "ymd2ord_epoch_day", "clause_type": "ensures", "clause_text": "result == (year - 1) * 365 + (year - 1) / 4 - (year - 1) / 100 + (year - 1) / 400 + 1 - 719163 + before_month + leap_correction + day - 1"}
-      ],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "requirement_id": "REQ-R4",
+      "status": "formalized"
     },
     {
-      "requirement_id": "REQ-R5",
-      "status": "formalized",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "leap years follow divisibility by 4, except century years unless divisible by 400",
+      "linked_clauses": [
+        {
+          "atom": "is_leap_year",
+          "clause_text": "(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) => result == 1",
+          "clause_type": "ensures"
+        }
+      ],
       "rationale": "The .mm leap-year helper and ordinal contract encode the Gregorian rule.",
-      "linked_clauses": [
-        {"atom": "is_leap_year", "clause_type": "ensures", "clause_text": "(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) => result == 1"}
-      ],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "requirement_id": "REQ-R5",
+      "status": "formalized"
     },
     {
-      "requirement_id": "REQ-R6",
-      "status": "formalized",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "February 29 contributes only when month > 2 in a leap year",
-      "rationale": "The ordinal contract includes the conditional leap-day correction.",
       "linked_clauses": [
-        {"atom": "ymd2ord_epoch_day", "clause_type": "ensures", "clause_text": "if month > 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { 1 } else { 0 }"}
+        {
+          "atom": "ymd2ord_epoch_day",
+          "clause_text": "if month > 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { 1 } else { 0 }",
+          "clause_type": "ensures"
+        }
       ],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "rationale": "The ordinal contract includes the conditional leap-day correction.",
+      "requirement_id": "REQ-R6",
+      "status": "formalized"
     },
     {
-      "requirement_id": "REQ-R7",
-      "status": "unformalized",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "adjacent valid dates differ by one epoch day",
+      "linked_clauses": [],
       "rationale": "The current single-output contract does not express a two-input relational property.",
-      "linked_clauses": [],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "requirement_id": "REQ-R7",
+      "status": "unformalized"
     },
     {
-      "requirement_id": "REQ-R8",
-      "status": "formalized",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "the function is pure within the intended model",
+      "linked_clauses": [],
       "rationale": "Formalized in review prose: the .mm slice contains arithmetic only. Purity has no requires/ensures clause representation, so no clause link exists — the per-requirement validation roll-up honestly reports not_established for this row.",
-      "linked_clauses": [],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "requirement_id": "REQ-R8",
+      "status": "formalized"
     },
     {
-      "requirement_id": "REQ-R9",
-      "status": "rejected",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "behavior for invalid month/day combinations is specified",
+      "linked_clauses": [],
       "rationale": "Rejected for the first contract domain: invalid dates are outside the explicit precondition.",
-      "linked_clauses": [],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "requirement_id": "REQ-R9",
+      "status": "rejected"
     },
     {
-      "requirement_id": "REQ-R10",
-      "status": "unformalized",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "boolean inputs are excluded or intentionally accepted as integers",
-      "rationale": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge.",
       "linked_clauses": [],
-      "approval": {"state": "approved", "actor": "human reviewer (scenarios/real_migration_ymd2ord/requirements.json)"}
+      "rationale": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge.",
+      "requirement_id": "REQ-R10",
+      "status": "unformalized"
     },
     {
-      "requirement_id": "REQ-R11",
-      "status": "needs_review",
+      "approval": {
+        "state": "unreviewed"
+      },
       "extracted_text": "negative years and years outside datetime range are either supported epoch arithmetic or outside the contract",
-      "rationale": "The reviewed first slice deliberately bounds years to 1970..9999.",
       "linked_clauses": [],
-      "approval": {"state": "unreviewed"}
+      "rationale": "The reviewed first slice deliberately bounds years to 1970..9999.",
+      "requirement_id": "REQ-R11",
+      "status": "needs_review"
     }
-  ]
+  ],
+  "revision": {
+    "change_reason": "correct the epoch ordinal constant in the formalized R4 output contract from 719162 to 719163",
+    "created_at": "2026-12-03T00:00:00Z",
+    "generator": "retrospective reviewer reconstruction for mumei-demo#495",
+    "number": 2,
+    "parent_revision": 1
+  },
+  "schema": "mumei-agent.requirement-traceability/v1"
 }
