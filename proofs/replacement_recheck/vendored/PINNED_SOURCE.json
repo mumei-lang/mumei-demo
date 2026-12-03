@@ -1,0 +1,27 @@
+{
+  "schema": "mumei-demo.replacement-recheck-pin/v0",
+  "producer_repo": "mumei-lang/mumei-agent",
+  "producer_commit": "2fa67dafd103b3b473682a30b0d8f8ae2b6aa3c1",
+  "vendored_at": "2026-12-04",
+  "note": "byte-for-byte copies verified against the consumer-pilot vendoring pins, which were independently validated against the producer commit; producer scripts are never executed \u2014 artifacts are parsed as data only",
+  "files": [
+    {
+      "path": "replacement_fixture.json",
+      "producer_path": "artifacts/replacement_measurement/replacement_fixture.json",
+      "sha256": "7f056f3b97027d6b9d318806b80c6ce2b9ee5f339bfb72072f39f7af2cbf36d7",
+      "bytes": 29586
+    },
+    {
+      "path": "measurement_rows_derived.json",
+      "producer_path": "artifacts/replacement_measurement/measurement_rows_derived.json",
+      "sha256": "692cc61b72978e65594839a3426792b7ca4917cb1c0f22bc5acf7399f6a2555d",
+      "bytes": 69946
+    },
+    {
+      "path": "llm_contract_benchmark.json",
+      "producer_path": "tests/fixtures/spec_validation_benchmark/llm_contract_benchmark.json",
+      "sha256": "5f32710cb40d5b99d404fa4922fc760759488d0e7d2acbbf75c00f36e975329e",
+      "bytes": 163431
+    }
+  ]
+}
