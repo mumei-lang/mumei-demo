@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Generate the payment-ledger readiness report (mumei-demo#539).
+
+Deterministic producer-side packaging of the lane's existing evidence into a
+single machine-readable readiness report. No LLM execution, no approval
+fabrication, no semantic-equivalence claims.
+
+Honesty invariants:
+
+- every consumed artifact is digest-bound; missing/stale/unresolvable inputs
+  fail closed as not_ready/not_established, never silently pass
+- ``ready_for_human_review`` means reviewer-ready packaging ONLY: required
+  evidence inputs resolve and every unresolved item is explicitly classified.
+  It is never approval, correctness, production adequacy, or business adequacy
+- open business decisions (rounding policy, remainder ownership, overdraft
+  legality, fee treatment) stay visible as open — never converted into
+  approval or adequacy evidence, never hidden to look cleaner
+- finite host observations are finite observations — never semantic equivalence
+- absent evidence classes are reported as not_established, never as coverage
+- created_at is the content-creation date of this deterministic derivation,
+  pinned so byte-reproducible regeneration is possible
+- --check mode verifies the committed artifact reproduces exactly; writes nothing
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LANE = ROOT / "scenarios" / "real_migration_payment_ledger"
+OUTPUT = LANE / "readiness_report.json"
+
+CREATED_AT = "2026-12-03"
+SCHEMA = "mumei-demo.payment-readiness/v0"
+
+INPUTS = {
+    "requirements": "scenarios/real_migration_payment_ledger/requirements.json",
+    "validation_reqlinked": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+    "refinement_candidates": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
+    "mutation_controls": "scenarios/real_migration_payment_ledger/mutation_controls.json",
+    "traceability": "scenarios/real_migration_payment_ledger/agent_traceability.json",
+}
+
+BOUNDARY = (
+    "readiness packaging only — ready_for_human_review means required evidence inputs resolve and every "
+    "unresolved item is explicitly classified; it is never approval, correctness, production adequacy, "
+    "business adequacy, or semantic equivalence. Open business decisions remain open and reviewer-visible. "
+    "Finite host observations are bounded evidence, never host semantic equivalence."
+)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def build_report() -> tuple[dict, list[str]]:
+    """Build the readiness report. Returns (report, input_problems)."""
+    problems: list[str] = []
+    loaded: dict[str, dict] = {}
+    input_refs: dict[str, dict] = {}
+    for key, rel in INPUTS.items():
+        path = ROOT / rel
+        if not path.is_file():
+            problems.append(f"required input missing: {rel} — readiness fails closed, nothing fabricated")
+            input_refs[key] = {"path": rel, "sha256": None, "resolved": False}
+            continue
+        try:
+            loaded[key] = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            problems.append(f"required input {rel} is not parseable: {exc} — fail closed")
+            input_refs[key] = {"path": rel, "sha256": None, "resolved": False}
+            continue
+        input_refs[key] = {"path": rel, "sha256": _sha256(path), "resolved": True}
+
+    if problems:
+        return {
+            "schema": SCHEMA,
+            "created_at": CREATED_AT,
+            "lane": "real_migration_payment_ledger",
+            "readiness": "not_established",
+            "inputs": input_refs,
+            "input_problems": problems,
+            "boundary": BOUNDARY,
+        }, problems
+
+    requirements_doc = loaded["requirements"]
+    validation = loaded["validation_reqlinked"]
+    candidates_doc = loaded["refinement_candidates"]
+    mutation = loaded["mutation_controls"]
+
+    # --- chain-consistency staleness: the consumed artifacts must form a
+    # consistent digest chain, or the report packages stale evidence
+    chain_problems: list[str] = []
+    cand_input = (candidates_doc.get("inputs") or {}).get("validation") or {}
+    if cand_input.get("sha256") and cand_input["sha256"] != input_refs["validation_reqlinked"]["sha256"]:
+        chain_problems.append(
+            "refinement candidates were derived from a DIFFERENT validation artifact than the one packaged — "
+            "stale evidence chain, fail closed"
+        )
+    prov_inputs = (validation.get("validation_provenance") or {}).get("inputs") or {}
+    trace_pin = (prov_inputs.get("traceability") or {}).get("sha256")
+    if trace_pin and trace_pin != input_refs["traceability"]["sha256"]:
+        chain_problems.append(
+            "reqlinked validation pins a different traceability digest than the packaged traceability — stale chain"
+        )
+    if chain_problems:
+        return {
+            "schema": SCHEMA,
+            "created_at": CREATED_AT,
+            "lane": "real_migration_payment_ledger",
+            "readiness": "not_ready",
+            "inputs": input_refs,
+            "input_problems": chain_problems,
+            "boundary": BOUNDARY,
+        }, chain_problems
+
+    # --- requirement classification: every atomic requirement, digest-bound provenance
+    lane_requirements = []
+    unclassified = []
+    open_business_decisions = []
+    for req in requirements_doc.get("requirements") or []:
+        status = req.get("status")
+        entry = {
+            "requirement_id": req.get("id"),
+            "classification": status,
+            "requirement": req.get("requirement"),
+            "approval_state": "unreviewed",
+            "provenance": "producer-declared requirements.json — mirrored, never consumer-established",
+        }
+        lane_requirements.append(entry)
+        if status not in {"formalized", "unformalized", "rejected", "needs_review"}:
+            unclassified.append(req.get("id"))
+        if status in {"needs_review", "unformalized"}:
+            open_business_decisions.append({
+                "requirement_id": req.get("id"),
+                "classification": status,
+                "requirement": req.get("requirement"),
+                "decision": req.get("decision"),
+                "note": "OPEN business decision — reviewer-visible, never approval or adequacy evidence",
+            })
+
+    # --- evidence separation
+    atoms = validation.get("atoms") or []
+    atom_statuses = {}
+    for atom in atoms:
+        atom_statuses[atom.get("status", "?")] = atom_statuses.get(atom.get("status", "?"), 0) + 1
+    req_rollups: dict[str, int] = {}
+    for r in validation.get("requirements") or []:
+        roll = r.get("validation_rollup", "?")
+        req_rollups[roll] = req_rollups.get(roll, 0) + 1
+
+    observations = requirements_doc.get("host_observations")
+    finite_observation = {
+        "status": "present" if observations else "not_established",
+        "note": (
+            "finite host observations are bounded input-output evidence over enumerated cases — "
+            "never host semantic equivalence, which remains unestablished"
+        ),
+    }
+
+    mutation_note = mutation.get("analysis_note", "")
+    mutations = mutation.get("mutations")
+    mutation_evidence = {
+        "status": "present" if mutations else "not_established",
+        "note": "mutation controls are weak/strong contract separation evidence over the fixture — not proof of correctness",
+    }
+
+    candidates = candidates_doc.get("candidates") or []
+    refinement_evidence = {
+        "status": "present" if isinstance(candidates, list) else "not_established",
+        "candidate_count": len(candidates),
+        "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
+    }
+
+    separation = {
+        "verified": {
+            "valid_atoms": atom_statuses.get("valid", 0),
+            "valid_requirement_rollups": req_rollups.get("valid", 0),
+            "note": "internally validated arithmetic/specification evidence — internal consistency, never correctness",
+        },
+        "refuted": {
+            "invalid_atoms": atom_statuses.get("invalid", 0),
+            "note": "no refuted evidence present" if not atom_statuses.get("invalid") else "refuted evidence present — inspect",
+        },
+        "unverifiable_not_established": {
+            "unknown_atoms": atom_statuses.get("unknown", 0) + atom_statuses.get("not_checkable", 0),
+            "not_established_requirement_rollups": req_rollups.get("not_established", 0),
+            "warning_atoms": atom_statuses.get("warning", 0),
+        },
+        "assumed_finite_observation": finite_observation,
+        "spec_refinement_open_decisions": {
+            "open_decision_count": len(open_business_decisions),
+            "refinement_candidates": refinement_evidence,
+        },
+    }
+
+    # --- readiness derivation: every unresolved item explicitly classified,
+    # all inputs resolved, and no unclassified requirement
+    ready = not unclassified
+    readiness = "ready_for_human_review" if ready else "not_ready"
+    readiness_note = (
+        "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit "
+        "classification — the bundle is complete enough for a human reviewer to inspect the open decisions "
+        "and trust boundaries. This is reviewer-ready packaging only, never approval."
+        if ready else
+        f"unclassified requirements present: {unclassified} — the bundle is not reviewer-ready"
+    )
+
+    report = {
+        "schema": SCHEMA,
+        "created_at": CREATED_AT,
+        "lane": "real_migration_payment_ledger",
+        "readiness": readiness,
+        "readiness_note": readiness_note,
+        "inputs": input_refs,
+        "requirements": lane_requirements,
+        "open_business_decisions": open_business_decisions,
+        "evidence_separation": separation,
+        "mutation_evidence": mutation_evidence,
+        "semantic_equivalence": "not_established — finite observations never upgrade to semantic equivalence",
+        "approval": "none — no human review recorded; every approval_state is unreviewed mirrored metadata",
+        "boundary": BOUNDARY,
+    }
+    return report, []
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify the committed artifact reproduces exactly; write nothing")
+    args = parser.parse_args()
+
+    report, problems = build_report()
+    canonical = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if args.check:
+        if not OUTPUT.exists():
+            print("readiness check: FAIL — readiness_report.json missing, run the generator")
+            return 1
+        if OUTPUT.read_text(encoding="utf-8") != canonical:
+            print("readiness check: FAIL — readiness_report.json is stale, regenerate")
+            return 1
+        print("readiness check: clean")
+        return 0
+    OUTPUT.write_text(canonical, encoding="utf-8")
+    print(f"readiness report written: {report['readiness']} ({len(report.get('requirements') or [])} requirements, "
+          f"{len(report.get('open_business_decisions') or [])} open decisions visible)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

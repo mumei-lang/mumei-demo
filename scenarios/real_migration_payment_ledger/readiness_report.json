@@ -1,0 +1,248 @@
+{
+  "approval": "none \u2014 no human review recorded; every approval_state is unreviewed mirrored metadata",
+  "boundary": "readiness packaging only \u2014 ready_for_human_review means required evidence inputs resolve and every unresolved item is explicitly classified; it is never approval, correctness, production adequacy, business adequacy, or semantic equivalence. Open business decisions remain open and reviewer-visible. Finite host observations are bounded evidence, never host semantic equivalence.",
+  "created_at": "2026-12-03",
+  "evidence_separation": {
+    "assumed_finite_observation": {
+      "note": "finite host observations are bounded input-output evidence over enumerated cases \u2014 never host semantic equivalence, which remains unestablished",
+      "status": "present"
+    },
+    "refuted": {
+      "invalid_atoms": 0,
+      "note": "no refuted evidence present"
+    },
+    "spec_refinement_open_decisions": {
+      "open_decision_count": 7,
+      "refinement_candidates": {
+        "candidate_count": 0,
+        "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
+        "status": "present"
+      }
+    },
+    "unverifiable_not_established": {
+      "not_established_requirement_rollups": 5,
+      "unknown_atoms": 0,
+      "warning_atoms": 0
+    },
+    "verified": {
+      "note": "internally validated arithmetic/specification evidence \u2014 internal consistency, never correctness",
+      "valid_atoms": 5,
+      "valid_requirement_rollups": 9
+    }
+  },
+  "inputs": {
+    "mutation_controls": {
+      "path": "scenarios/real_migration_payment_ledger/mutation_controls.json",
+      "resolved": true,
+      "sha256": "14dfffcfbd6589cd44e467fe25b8de1142f0b99b5b26f3f807b3d586cb1fcfce"
+    },
+    "refinement_candidates": {
+      "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
+      "resolved": true,
+      "sha256": "587ada4be31faddfa2e67c1583639ac78f30f2feb733cd70095b0da9d17c9add"
+    },
+    "requirements": {
+      "path": "scenarios/real_migration_payment_ledger/requirements.json",
+      "resolved": true,
+      "sha256": "940f2efdda187ae14abf332606fb59d22ce969766903d532a1c72ad39244a204"
+    },
+    "traceability": {
+      "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
+      "resolved": true,
+      "sha256": "f32ee77ffc5836cc04b1a1b35959e955f3dc93b4cdc34b6a4d8eb41ebd6195c1"
+    },
+    "validation_reqlinked": {
+      "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "resolved": true,
+      "sha256": "8ec75b8f2e3e80145ee7623a52ebde16ad3dc94a67ec68d60933a6ada485d64c"
+    }
+  },
+  "lane": "real_migration_payment_ledger",
+  "mutation_evidence": {
+    "note": "mutation controls are weak/strong contract separation evidence over the fixture \u2014 not proof of correctness",
+    "status": "present"
+  },
+  "open_business_decisions": [
+    {
+      "classification": "needs_review",
+      "decision": "agent-proposed domain restriction, unendorsed \u2014 negative amounts (flow reversal) are treated as outside the contract domain rather than errors; whether that matches intended business policy is a human business decision with no recorded review \u2014 pending, not endorsed",
+      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "requirement": "amounts are non-negative integer cents within a bounded range",
+      "requirement_id": "P1"
+    },
+    {
+      "classification": "needs_review",
+      "decision": null,
+      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "requirement": "remainder ownership/distribution policy",
+      "requirement_id": "P6"
+    },
+    {
+      "classification": "needs_review",
+      "decision": null,
+      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "requirement": "rounding policy for shares and fees",
+      "requirement_id": "P7"
+    },
+    {
+      "classification": "needs_review",
+      "decision": null,
+      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "requirement": "overdraft legality: source balance never goes negative",
+      "requirement_id": "L2"
+    },
+    {
+      "classification": "unformalized",
+      "decision": null,
+      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "requirement": "accounts exist before transfer",
+      "requirement_id": "L3"
+    },
+    {
+      "classification": "unformalized",
+      "decision": null,
+      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "requirement": "no account is created or destroyed by a transfer",
+      "requirement_id": "L5"
+    },
+    {
+      "classification": "needs_review",
+      "decision": null,
+      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "requirement": "fee treatment: additive vs netted",
+      "requirement_id": "L6"
+    }
+  ],
+  "readiness": "ready_for_human_review",
+  "readiness_note": "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit classification \u2014 the bundle is complete enough for a human reviewer to inspect the open decisions and trust boundaries. This is reviewer-ready packaging only, never approval.",
+  "requirements": [
+    {
+      "approval_state": "unreviewed",
+      "classification": "needs_review",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "amounts are non-negative integer cents within a bounded range",
+      "requirement_id": "P1"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "recipient count is positive",
+      "requirement_id": "P2"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "per-recipient share is exact integer division",
+      "requirement_id": "P3"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "payout conservation: fee + share*count + remainder == amount",
+      "requirement_id": "P4"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "remainder is in [0, recipient_count)",
+      "requirement_id": "P5"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "needs_review",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "remainder ownership/distribution policy",
+      "requirement_id": "P6"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "needs_review",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "rounding policy for shares and fees",
+      "requirement_id": "P7"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "fee is exact integer truncation at basis points",
+      "requirement_id": "P8"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "transfer conservation: total balance sum invariant",
+      "requirement_id": "L1"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "needs_review",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "overdraft legality: source balance never goes negative",
+      "requirement_id": "L2"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "unformalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "accounts exist before transfer",
+      "requirement_id": "L3"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "transfer amounts are non-negative",
+      "requirement_id": "L4"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "unformalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "no account is created or destroyed by a transfer",
+      "requirement_id": "L5"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "needs_review",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "fee treatment: additive vs netted",
+      "requirement_id": "L6"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "rejected",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "dynamic string-keyed accounts in scope",
+      "requirement_id": "X1"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "rejected",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "ledger history / persistent state in scope",
+      "requirement_id": "X2"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "rejected",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "exception/error paths in scope",
+      "requirement_id": "X3"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "rejected",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "production payment-system behavior",
+      "requirement_id": "X4"
+    }
+  ],
+  "schema": "mumei-demo.payment-readiness/v0",
+  "semantic_equivalence": "not_established \u2014 finite observations never upgrade to semantic equivalence"
+}
