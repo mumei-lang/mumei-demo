@@ -122,7 +122,7 @@
   "extraction_limitations": [],
   "requirements": [
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [],
       "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
       "requirement_id": "REQ-R1",
@@ -130,7 +130,7 @@
       "validation_rollup": "not_established"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "ymd2ord_epoch_day"
       ],
@@ -139,7 +139,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "ymd2ord_epoch_day"
       ],
@@ -148,7 +148,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "ymd2ord_epoch_day"
       ],
@@ -157,7 +157,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "is_leap_year"
       ],
@@ -166,7 +166,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [
         "ymd2ord_epoch_day"
       ],
@@ -175,7 +175,7 @@
       "validation_rollup": "valid"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [],
       "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
       "requirement_id": "REQ-R7",
@@ -183,7 +183,7 @@
       "validation_rollup": "not_established"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [],
       "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
       "requirement_id": "REQ-R8",
@@ -191,7 +191,7 @@
       "validation_rollup": "not_established"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [],
       "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
       "requirement_id": "REQ-R9",
@@ -199,7 +199,7 @@
       "validation_rollup": "not_established"
     },
     {
-      "approval_state": "approved",
+      "approval_state": "unreviewed",
       "linked_atoms": [],
       "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
       "requirement_id": "REQ-R10",
@@ -247,12 +247,12 @@
         "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
       },
       "traceability": {
-        "kind": "reviewer-curated",
+        "kind": "agent_authored_fixture",
         "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
-        "sha256": "0810c43f0922d5e02a6ea3a865c3899d34ccb1d820962595434aa2bb6b9ae54b"
+        "sha256": "dd3bbe853f2365732e73ec937da8a22326245f4218de6ed17a86eb358768d0d3"
       }
     },
     "kind": "regeneration_with_traceability",
-    "note": "post-hoc re-measurement of the unchanged pinned spec bytes with the reviewer-curated traceability input that was missing at the original emission; solver and deterministic evidence freshly recomputed by the mumei-agent validation implementation, never hand-authored; the original artifact remains the historical record of validation state at the original emission and is byte-identical after this regeneration; internal-consistency evidence only \u2014 not approval, business adequacy, extraction fidelity, correctness, or semantic equivalence"
+    "note": "post-hoc re-measurement of the unchanged pinned spec bytes with the traceability input that was missing at the original emission; solver and deterministic evidence freshly recomputed by the mumei-agent validation implementation, never hand-authored; the original artifact remains the historical record of validation state at the original emission and is byte-identical after this regeneration; internal-consistency evidence only \u2014 not approval, business adequacy, extraction fidelity, correctness, or semantic equivalence"
   }
 }

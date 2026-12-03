@@ -2,7 +2,7 @@
 """Regenerate requirement-linked validation artifacts for the real migration lanes.
 
 mumei-demo#521: the lane validation artifacts were generated standalone, so every
-atom carries ``traceability.status = not_linked`` even though reviewer-curated
+atom carries ``traceability.status = not_linked`` even though curated
 requirement traceability exists. This script re-measures the *same pinned spec
 bytes* with the traceability input that was missing at the original emission, and
 writes the result as a NEW additive artifact (``*_reqlinked.json``) next to the
@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PROVENANCE_KIND = "regeneration_with_traceability"
 
-# Lane registry: each entry binds the pinned spec, the reviewer-curated
+# Lane registry: each entry binds the pinned spec, the curated
 # traceability input, the untouched original validation artifact and the output
 # path for the additive reqlinked artifact.
 #
@@ -60,7 +60,7 @@ LANES = (
         "pack_artifact_id": "spec_validation_current_reqlinked",
         "pack_metadata_note": (
             "post-hoc regeneration of the contemporaneous validation with "
-            "reviewer-curated requirement traceability — internal-consistency "
+            "requirement traceability input — internal-consistency "
             "evidence only, never approval or adequacy"
         ),
     },
@@ -73,7 +73,7 @@ LANES = (
         "pack_artifact_id": "spec_validation_current_reqlinked",
         "pack_metadata_note": (
             "post-hoc regeneration of the contemporaneous validation with "
-            "reviewer-curated requirement traceability — internal-consistency "
+            "requirement traceability input — internal-consistency "
             "evidence only, never approval or adequacy"
         ),
     },
@@ -86,7 +86,7 @@ LANES = (
         "pack_artifact_id": "spec_validation_after_epoch_refinement_reqlinked",
         "pack_metadata_note": (
             "post-hoc regeneration of the after-epoch validation with "
-            "reviewer-curated requirement traceability — internal-consistency "
+            "requirement traceability input — internal-consistency "
             "evidence only, never approval or adequacy"
         ),
     },
@@ -181,7 +181,7 @@ def _run_validation(
         return json.loads(output.read_text(encoding="utf-8"))
 
 
-def _apply_provenance(doc: dict, lane_dir: Path, spec_rel: str, original_rel: str, trace_rel: str) -> dict:
+def _apply_provenance(doc: dict, lane_dir: Path, spec_rel: str, original_rel: str, trace_rel: str, trace_kind: str) -> dict:
     """Attach explicit regeneration provenance and stable relative paths.
 
     The provenance is what makes this additive rather than history rewriting:
@@ -199,7 +199,7 @@ def _apply_provenance(doc: dict, lane_dir: Path, spec_rel: str, original_rel: st
         "generated_by": "scripts/generate_reqlinked_validation.py",
         "note": (
             "post-hoc re-measurement of the unchanged pinned spec bytes with the "
-            "reviewer-curated traceability input that was missing at the original "
+            "traceability input that was missing at the original "
             "emission; solver and deterministic evidence freshly recomputed by the "
             "mumei-agent validation implementation, never hand-authored; the "
             "original artifact remains the historical record of validation state at "
@@ -215,7 +215,7 @@ def _apply_provenance(doc: dict, lane_dir: Path, spec_rel: str, original_rel: st
             "traceability": {
                 "path": f"scenarios/{lane_dir.name}/{trace_rel}",
                 "sha256": _sha256(trace_path),
-                "kind": "reviewer-curated",
+                "kind": trace_kind,
             },
             "original_validation": {
                 "path": f"scenarios/{lane_dir.name}/{original_rel}",
@@ -271,7 +271,9 @@ def generate_lane(lane: dict, agent_repo: Path, mumei_bin: str, check: bool) -> 
     artifact_rel = f"scenarios/{lane['lane']}/{lane['output']}"
 
     doc = _run_validation(agent_repo, spec_path, trace_path, mumei_bin)
-    doc = _apply_provenance(doc, lane_dir, lane["spec"], lane["original"], lane["traceability"])
+    trace_doc = json.loads(trace_path.read_text(encoding="utf-8"))
+    trace_kind = (trace_doc.get("provenance") or {}).get("kind", "unknown")
+    doc = _apply_provenance(doc, lane_dir, lane["spec"], lane["original"], lane["traceability"], trace_kind)
     validation_errors = _validate_output(doc, agent_repo)
     if validation_errors:
         errors.extend(f"{lane['lane']}: generated artifact invalid: {e}" for e in validation_errors)

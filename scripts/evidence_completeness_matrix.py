@@ -100,7 +100,7 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
         cells["contract_verification"] = missing_cell("contract verification")
 
     # --- requirement traceability: curated linkage is producer-declared even
-    # when reviewer-curated — curation is declared, not independently recomputed.
+    # when curated — curation is declared, not independently recomputed.
     trace = load(lane_dir / "agent_traceability.json")
     if trace is None:
         cells["requirement_traceability"] = missing_cell("requirement traceability")
@@ -180,7 +180,7 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
                 f"{count} {status}" for status, count in sorted(req_summary.items()) if status != "total"
             )
             detail += (
-                f"; requirement roll-up present (post-hoc regeneration with reviewer-curated "
+                f"; requirement roll-up present (post-hoc regeneration with curated "
                 f"traceability — never contemporaneous evidence): {rollup_counts} of {total}"
             )
         if reconstruction:

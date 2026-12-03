@@ -76,7 +76,7 @@ def test_business_decision_rows_stay_needs_review() -> None:
 
 def test_traceability_business_rows_unreviewed() -> None:
     doc = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
-    assert doc["provenance"]["kind"] == "reviewer-curated"
+    assert doc["provenance"]["kind"] == "agent_authored_fixture"
     for req in doc["requirements"]:
         if req["requirement_id"] in ("REQ-P6", "REQ-P7", "REQ-L2", "REQ-L6"):
             assert req["approval"]["state"] == "unreviewed", req["requirement_id"]
