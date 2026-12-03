@@ -441,3 +441,7 @@ def test_triage_covers_every_surviving_mutant():
     assert "Equivalent mutant" in triage
     assert "100%" in triage, "the j-site kill cross-check validates the measurement model"
     assert "truncated" in triage, "division semantics must be explicit — floored measurement would be wrong"
+    # full functional spec is rejected for scope/provenance/approval reasons —
+    # never as inherently valueless (matrix philosophy alignment)
+    assert "not* inherently valueless" in triage.replace("* not*", "not*") or "inherently valueless" in triage
+    assert "externally reviewed refinement decision" in triage

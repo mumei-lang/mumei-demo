@@ -58,10 +58,16 @@ satisfy the shape by construction.
 
 Candidate refinements were evaluated and rejected as unjustified:
 
-1. **Full functional specification** (ensures pinning the correct Easter date): requires
-   re-encoding the complete computus arithmetic in the ensures clause — the specification
-   becomes a duplicate of the implementation and loses independent evidentiary value.
-   Spec-as-implementation-copy is not a stronger contract; it is the same artifact twice.
+1. **Full functional specification** (ensures pinning the correct Easter date): this is
+   *not* inherently valueless — for a mathematical algorithm a correct specification can
+   legitimately be isomorphic to the implementation, and its evidentiary value comes from
+   external reference, reviewed provenance, and combination with finite observation, not
+   from structural difference alone. The reason it is not done **here** is narrower and
+   honest: this lane deliberately scopes itself to the shape contract plus exhaustive
+   finite observation as its intentional abstraction, and moving to an exact functional
+   contract is a separate externally reviewed refinement decision — requiring provenance
+   review and approval that do not currently exist. It must not be done merely to make
+   this warning disappear.
 2. **Sample-year pins** (`year == 2024 => result == 331` style clauses): finite observation
    evidence disguised as contract clauses. The lane already carries exactly this evidence
    honestly as `finite_host_observations` — duplicating it inside the contract would
@@ -81,6 +87,6 @@ matrix exists to keep visible.
 - This triage document is the durable record; the warning stays visible in
   `spec_validation_current.json` and in the evidence completeness matrix detail
   (`atom statuses ['warning']`), where tests pin that it is not laundered into `valid`.
-- Revisit only if the lane's contract purpose changes (e.g., a decision to specify full
-  computus correctness with an independent second implementation as the contract — a
-  business decision, out of scope here).
+- Revisit only through an externally reviewed refinement decision — exact functional
+  contract specification requires provenance review and approval that do not currently
+  exist in this lane, and must never be undertaken to silence the warning.
