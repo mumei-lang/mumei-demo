@@ -1,0 +1,267 @@
+{
+  "schema": "mumei-agent.spec-refinement-review/v1",
+  "base_revision": 1,
+  "target_revision": 2,
+  "created_at": "2026-12-03T00:00:00Z",
+  "generator": "retrospective reviewer reconstruction for mumei-demo#495",
+  "refinements": [
+    {
+      "requirement_id": "REQ-R1",
+      "change_type": "unchanged",
+      "before": {
+        "status": "assumed",
+        "linked_clauses": []
+      },
+      "after": {
+        "status": "assumed",
+        "linked_clauses": []
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    },
+    {
+      "requirement_id": "REQ-R10",
+      "change_type": "unchanged",
+      "before": {
+        "status": "unformalized",
+        "linked_clauses": []
+      },
+      "after": {
+        "status": "unformalized",
+        "linked_clauses": []
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    },
+    {
+      "requirement_id": "REQ-R11",
+      "change_type": "unchanged",
+      "before": {
+        "status": "needs_review",
+        "linked_clauses": []
+      },
+      "after": {
+        "status": "needs_review",
+        "linked_clauses": []
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    },
+    {
+      "requirement_id": "REQ-R2",
+      "change_type": "unchanged",
+      "before": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "requires",
+            "clause_text": "month >= 1 && month <= 12"
+          }
+        ]
+      },
+      "after": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "requires",
+            "clause_text": "month >= 1 && month <= 12"
+          }
+        ]
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    },
+    {
+      "requirement_id": "REQ-R3",
+      "change_type": "unchanged",
+      "before": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "requires",
+            "clause_text": "day >= 1 && ((month == 1 || month == 3 || month == 5 || month == 7 || month == 8 || month == 10 || month == 12) => day <= 31) && ((month == 4 || month == 6 || month == 9 || month == 11) => day <= 30) && (month == 2 => (day <= 28 || (day == 29 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))))"
+          }
+        ]
+      },
+      "after": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "requires",
+            "clause_text": "day >= 1 && ((month == 1 || month == 3 || month == 5 || month == 7 || month == 8 || month == 10 || month == 12) => day <= 31) && ((month == 4 || month == 6 || month == 9 || month == 11) => day <= 30) && (month == 2 => (day <= 28 || (day == 29 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))))"
+          }
+        ]
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    },
+    {
+      "requirement_id": "REQ-R4",
+      "change_type": "modified",
+      "before": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "ensures",
+            "clause_text": "result == (year - 1) * 365 + (year - 1) / 4 - (year - 1) / 100 + (year - 1) / 400 + 1 - 719162 + before_month + leap_correction + day - 1"
+          }
+        ]
+      },
+      "after": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "ensures",
+            "clause_text": "result == (year - 1) * 365 + (year - 1) / 4 - (year - 1) / 100 + (year - 1) / 400 + 1 - 719163 + before_month + leap_correction + day - 1"
+          }
+        ]
+      },
+      "impacted_clauses": [
+        {
+          "atom": "ymd2ord_epoch_day",
+          "clause_type": "ensures",
+          "clause_text": "result == (year - 1) * 365 + (year - 1) / 4 - (year - 1) / 100 + (year - 1) / 400 + 1 - 719162 + before_month + leap_correction + day - 1",
+          "direction": "removed"
+        },
+        {
+          "atom": "ymd2ord_epoch_day",
+          "clause_type": "ensures",
+          "clause_text": "result == (year - 1) * 365 + (year - 1) / 4 - (year - 1) / 100 + (year - 1) / 400 + 1 - 719163 + before_month + leap_correction + day - 1",
+          "direction": "added"
+        }
+      ],
+      "approval": {
+        "state": "unreviewed"
+      },
+      "weakening": true,
+      "rationale": "The initial draft encoded epoch ordinal 719162. Finite host observations and ordinal arithmetic showed that 1970-01-01 must map to zero under the reviewed epoch-day model, requiring 719163. This is a specification correction, not host semantic-equivalence proof or business-adequacy approval. The pinned shifted-epoch mutation control independently shows that reverting to 719162 is rejected by the verifier.",
+      "evidence_refs": [
+        "scenarios/real_migration_ymd2ord/requirements.json",
+        "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+        "scripts/check_ymd2ord_golden_path.py",
+        "scenarios/real_migration_ymd2ord/mutation_controls.json"
+      ]
+    },
+    {
+      "requirement_id": "REQ-R5",
+      "change_type": "unchanged",
+      "before": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "is_leap_year",
+            "clause_type": "ensures",
+            "clause_text": "(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) => result == 1"
+          }
+        ]
+      },
+      "after": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "is_leap_year",
+            "clause_type": "ensures",
+            "clause_text": "(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) => result == 1"
+          }
+        ]
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    },
+    {
+      "requirement_id": "REQ-R6",
+      "change_type": "unchanged",
+      "before": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "ensures",
+            "clause_text": "if month > 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { 1 } else { 0 }"
+          }
+        ]
+      },
+      "after": {
+        "status": "formalized",
+        "linked_clauses": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "ensures",
+            "clause_text": "if month > 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { 1 } else { 0 }"
+          }
+        ]
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    },
+    {
+      "requirement_id": "REQ-R7",
+      "change_type": "unchanged",
+      "before": {
+        "status": "unformalized",
+        "linked_clauses": []
+      },
+      "after": {
+        "status": "unformalized",
+        "linked_clauses": []
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    },
+    {
+      "requirement_id": "REQ-R8",
+      "change_type": "unchanged",
+      "before": {
+        "status": "formalized",
+        "linked_clauses": []
+      },
+      "after": {
+        "status": "formalized",
+        "linked_clauses": []
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    },
+    {
+      "requirement_id": "REQ-R9",
+      "change_type": "unchanged",
+      "before": {
+        "status": "rejected",
+        "linked_clauses": []
+      },
+      "after": {
+        "status": "rejected",
+        "linked_clauses": []
+      },
+      "impacted_clauses": [],
+      "approval": {
+        "state": "unreviewed"
+      }
+    }
+  ],
+  "evidence_boundary": "This artifact records the epoch-ordinal specification correction as review/refinement evidence. Artifact creation is not approval; entries remain unreviewed unless a human decision is explicitly recorded with an actor. The correction is supported by finite host observations and reviewed ordinal arithmetic, but this artifact does not establish host semantic equivalence, business-domain adequacy, or correctness of unrelated clauses."
+}

@@ -253,6 +253,148 @@ def validate_agent_spec_quality(root: Path) -> dict:
     }
 
 
+def _trace_snapshot(entry: dict) -> dict | None:
+    if entry is None:
+        return None
+    raw_links = entry.get("linked_clauses", [])
+    if not isinstance(raw_links, list):
+        raw_links = []
+    links = sorted(
+        (dict(link) for link in raw_links if isinstance(link, dict)),
+        key=lambda link: (link.get("atom", ""), link.get("clause_type", ""), link.get("clause_text", "")),
+    )
+    return {"status": entry.get("status"), "linked_clauses": links}
+
+
+def validate_epoch_refinement(root: Path) -> dict:
+    """Validate the retrospective epoch-ordinal refinement chain.
+
+    This is a deterministic structural cross-check of pinned artifacts, not
+    approval evidence. The consumer revalidates exact before/after linkage
+    snapshots and the mandatory rationale/approval semantics instead of
+    trusting the producer's refinement narrative.
+    """
+    fixture = root / "scenarios" / "real_migration_ymd2ord"
+    before_path = fixture / "agent_traceability_before_epoch_refinement.json"
+    after_path = fixture / "agent_traceability.json"
+    review_path = fixture / "epoch_ordinal_refinement_review.json"
+    name = "epoch_ordinal_refinement_chain_validation"
+    edge_class = "finite_observation"
+    if not all(path.is_file() for path in (before_path, after_path, review_path)):
+        return {
+            "name": name,
+            "edge_class": edge_class,
+            "status": "not_established",
+            "detail": "refinement-chain artifact absent; absence is not evidence for or against the refinement",
+        }
+    try:
+        before = load_json(before_path)
+        after = load_json(after_path)
+        review = load_json(review_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": f"artifact unreadable: {exc}"}
+
+    problems: list[str] = []
+    if before.get("schema") != "mumei-agent.requirement-traceability/v1":
+        problems.append("before artifact has wrong traceability schema")
+    if after.get("schema") != "mumei-agent.requirement-traceability/v1":
+        problems.append("after artifact has wrong traceability schema")
+    if review.get("schema") != "mumei-agent.spec-refinement-review/v1":
+        problems.append("review artifact has wrong refinement schema")
+    if before.get("provenance", {}).get("kind") != "reviewer-curated-retrospective-reconstruction":
+        problems.append("before provenance does not disclose retrospective reconstruction")
+    if after.get("provenance", {}).get("kind") != "reviewer-curated":
+        problems.append("after provenance is not explicitly reviewer-curated")
+    boundary = review.get("evidence_boundary", "")
+    if "not approval" not in boundary or "host semantic equivalence" not in boundary or "business-domain adequacy" not in boundary:
+        problems.append("refinement evidence boundary missing or weakened")
+
+    before_entries = {entry.get("requirement_id"): entry for entry in before.get("requirements", []) if isinstance(entry, dict)}
+    after_entries = {entry.get("requirement_id"): entry for entry in after.get("requirements", []) if isinstance(entry, dict)}
+    refinements = review.get("refinements", []) if isinstance(review.get("refinements"), list) else []
+    review_entries = {entry.get("requirement_id"): entry for entry in refinements if isinstance(entry, dict)}
+    expected_ids = set(before_entries) | set(after_entries)
+    if set(review_entries) != expected_ids:
+        problems.append("refinement entries do not cover exactly the union of before/after requirement ids")
+    if len(review_entries) != len(refinements):
+        problems.append("duplicate or malformed refinement requirement ids")
+
+    for label, entries in (("before", before_entries), ("after", after_entries)):
+        for rid, entry in entries.items():
+            links = entry.get("linked_clauses", []) if isinstance(entry, dict) else []
+            if not isinstance(links, list) or any(not isinstance(link, dict) for link in links):
+                problems.append(f"{rid}: {label} traceability linked_clauses malformed")
+
+    for rid in expected_ids & set(review_entries):
+        entry = review_entries[rid]
+        if entry.get("before") != _trace_snapshot(before_entries.get(rid)):
+            problems.append(f"{rid}: before snapshot inconsistent with before artifact")
+        if entry.get("after") != _trace_snapshot(after_entries.get(rid)):
+            problems.append(f"{rid}: after snapshot inconsistent with after artifact")
+        approval = entry.get("approval", {})
+        if not isinstance(approval, dict):
+            problems.append(f"{rid}: approval must be an object")
+        elif approval.get("state") not in {"unreviewed", "human_reviewed", "rejected"}:
+            problems.append(f"{rid}: approval state outside vocabulary")
+        elif approval.get("state") in {"human_reviewed", "rejected"} and not approval.get("actor"):
+            problems.append(f"{rid}: reviewed/rejected approval without actor")
+        if isinstance(approval, dict) and approval.get("state") == "approved":
+            problems.append(f"{rid}: approval laundering vocabulary detected")
+
+    r4 = review_entries.get("REQ-R4", {})
+    if r4.get("change_type") != "modified":
+        problems.append("REQ-R4 epoch correction is not represented as modified")
+    if r4.get("weakening") is not True:
+        problems.append("REQ-R4 conservative possible-weakening flag missing")
+    if not r4.get("rationale"):
+        problems.append("REQ-R4 weakening/correction lacks rationale")
+    r4_approval = r4.get("approval", {})
+    if not isinstance(r4_approval, dict) or r4_approval.get("state") != "unreviewed":
+        problems.append("REQ-R4 artifact creation must not claim review approval")
+    def first_clause_text(snapshot: dict | None) -> str:
+        links = (snapshot or {}).get("linked_clauses", [])
+        if not isinstance(links, list) or not links or not isinstance(links[0], dict):
+            return ""
+        return links[0].get("clause_text", "")
+
+    before_text = first_clause_text(r4.get("before"))
+    after_text = first_clause_text(r4.get("after"))
+    if "719162" not in before_text or "719163" in before_text:
+        problems.append("before R4 clause does not contain exactly the erroneous epoch constant")
+    if "719163" not in after_text or "719162" in after_text:
+        problems.append("after R4 clause does not contain exactly the corrected epoch constant")
+    impacted = {(item.get("direction"), item.get("clause_text")) for item in r4.get("impacted_clauses", []) if isinstance(item, dict)}
+    if ("removed", before_text) not in impacted or ("added", after_text) not in impacted:
+        problems.append("REQ-R4 impacted clauses do not preserve the exact removed/added linkage")
+    evidence_refs = r4.get("evidence_refs", [])
+    if not isinstance(evidence_refs, list) or any(not isinstance(ref, str) for ref in evidence_refs):
+        problems.append("REQ-R4 evidence_refs must be a list of strings")
+    else:
+        for ref in evidence_refs:
+            if not (root / ref).is_file():
+                problems.append(f"REQ-R4 evidence reference missing: {ref}")
+
+    modified = sorted(rid for rid, entry in review_entries.items() if entry.get("change_type") == "modified")
+    if modified != ["REQ-R4"]:
+        problems.append(f"unexpected modified requirements: {modified}")
+    for rid, entry in review_entries.items():
+        if rid != "REQ-R4" and entry.get("change_type") != "unchanged":
+            problems.append(f"{rid}: epoch correction chain contains unrelated {entry.get('change_type')} change")
+        if entry.get("change_type") in {"added", "dropped"} and not entry.get("rationale"):
+            problems.append(f"{rid}: added/dropped requirement lacks rationale")
+        if entry.get("weakening") and not entry.get("rationale"):
+            problems.append(f"{rid}: weakening lacks rationale")
+
+    if problems:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "; ".join(problems)[:500]}
+    return {
+        "name": name,
+        "edge_class": edge_class,
+        "status": "established",
+        "detail": "consumer revalidated exact before/after linkage, rationale, approval state, and evidence boundary for the epoch correction; this is refinement evidence, not approval or host-equivalence proof",
+    }
+
+
 def recheck(root: Path = ROOT) -> dict:
     fixture = root / "scenarios" / "real_migration_ymd2ord"
     pack_path = fixture / "evidence" / "pack.json"
@@ -323,6 +465,10 @@ def recheck(root: Path = ROOT) -> dict:
     if agent_quality["status"] == "failed":
         errors.append("agent spec-quality artifact failed integrity validation")
 
+    refinement = validate_epoch_refinement(root)
+    if refinement["status"] == "failed":
+        errors.append("epoch ordinal refinement-chain validation failed")
+
     gaps = [
         {
             "name": "host_semantic_equivalence",
@@ -350,7 +496,7 @@ def recheck(root: Path = ROOT) -> dict:
             "detail": "the reviewed contract deliberately excludes invalid dates rather than claiming host behavior for them",
         },
     ]
-    edges = artifact_results + [fixture_check, verification, mutations, agent_quality]
+    edges = artifact_results + [fixture_check, verification, mutations, agent_quality, refinement]
     return {
         "schema": SCHEMA,
         "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",
