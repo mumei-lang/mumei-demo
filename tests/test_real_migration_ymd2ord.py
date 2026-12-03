@@ -142,3 +142,73 @@ def test_fixture_checker_rejects_tampered_host_observation(tmp_path, monkeypatch
     payload = load_requirements()
     payload["host_observations"][0]["output"] += 1
     assert checker.validate(payload)
+
+
+def copy_consumer_tree(tmp_path: Path) -> Path:
+    root = tmp_path / "consumer"
+    shutil.copytree(FIXTURE, root / "scenarios" / "real_migration_ymd2ord")
+    (root / "scripts").mkdir(parents=True)
+    shutil.copy2(SCRIPT, root / "scripts" / SCRIPT.name)
+    shutil.copy2(ROOT / "scripts" / "verify_ymd2ord_evidence.py", root / "scripts" / "verify_ymd2ord_evidence.py")
+    return root
+
+
+def load_rechecker():
+    spec = importlib.util.spec_from_file_location(
+        "ymd_evidence_rechecker", ROOT / "scripts" / "verify_ymd2ord_evidence.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_consumer_recheck_passes_and_separates_established_from_gaps():
+    module = load_rechecker()
+    report = module.recheck(ROOT)
+    assert report["schema"] == "mumei-demo.ymd2ord-consumer-recheck/v0"
+    assert report["ok"] is True
+    edge_names = {edge["name"]: edge for edge in report["edges"]}
+    assert edge_names["requirements_artifact"]["edge_class"] == "content_identity"
+    assert edge_names["fixture_checker_and_host_observations"]["edge_class"] == "finite_observation"
+    assert "mumei_verification" in edge_names
+    gaps = {gap["name"] for gap in report["edges_not_established"]}
+    assert "host_semantic_equivalence" in gaps
+    assert "business_domain_adequacy" in gaps
+    assert "years_before_1970" in gaps
+
+
+def test_consumer_recheck_fails_closed_on_digest_mismatch(tmp_path):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    target = root / "scenarios" / "real_migration_ymd2ord" / "requirements.json"
+    target.write_text(target.read_text(encoding="utf-8").replace('"output":0', '"output":1', 1), encoding="utf-8")
+    report = module.recheck(root)
+    assert report["ok"] is False
+    assert any("sha256 mismatch" in error for error in report["errors"])
+    edge = next(edge for edge in report["edges"] if edge["name"] == "requirements_artifact")
+    assert edge["status"] == "failed"
+
+
+def test_consumer_recheck_without_binary_marks_verification_not_established(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    report = module.recheck(root)
+    verification = next(edge for edge in report["edges"] if edge["name"] == "mumei_verification")
+    assert verification["status"] == "not_established"
+    assert verification["edge_class"] == "finite_observation"
+    assert report["ok"] is True
+
+
+def test_evidence_pack_digests_are_current():
+    import hashlib
+
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
+    assert len(pack["artifacts"]) == 3
+    for artifact in pack["artifacts"]:
+        actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
+        assert actual == artifact["sha256"]
+        assert artifact["edge_class"] == "content_identity"

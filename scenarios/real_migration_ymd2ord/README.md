@@ -15,3 +15,11 @@ python3 scripts/check_ymd2ord_golden_path.py --output /tmp/ymd2ord-check.json
 ```
 
 With a Mumei binary available, the test suite also verifies the contract and mutation controls.
+
+Consumer re-check:
+
+```bash
+python3 scripts/verify_ymd2ord_evidence.py --json
+```
+
+The re-check recomputes the committed artifact digests, reruns the deterministic fixture checks, and reruns `mumei verify` when a binary is available. It reports `host_semantic_equivalence`, business/domain adequacy, and years before 1970 as not established rather than allowing those edges to remain implicit.
