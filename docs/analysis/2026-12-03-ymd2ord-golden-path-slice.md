@@ -35,3 +35,7 @@ The full #475 acceptance criteria still require integration into the scenario/ev
 ## Scenario integration
 
 `scenarios/real_migration_ymd2ord/scenario.json` now exposes the slice through the standard scenario harness. A local real run with the debug `mumei` binary passed all three steps: contract verification, deterministic fixture re-check, and consumer trust-boundary re-check. The harness reported COMPLIANT (8/8). The scenario evidence remains bounded: it does not upgrade finite observations into host semantic-equivalence evidence.
+
+## Evidence-pack completeness slice
+
+The evidence pack now carries the original generated weak `true/true` artifact as provenance only, with `adoption_evidence=false`. This preserves the adoption-noise evidence that motivated the migration review without letting verification success on a vacuous artifact count as migration support. `requirements.json` also records structured domain decisions for month/day/year constraints, and the consumer re-check now reruns the seven pinned mutation controls. Six are rejecting controls; the valid-month-precondition mutation is intentionally recorded as an accepted fidelity gap because the total if-chain makes verification insensitive to dropping that precondition. The consumer report separates assumed constructor-invariant correspondence and unsupported invalid-date host behavior from the explicit `not_established` gaps.

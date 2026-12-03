@@ -1,0 +1,71 @@
+{
+  "schema": "mumei-demo.ymd2ord-mutation-controls/v0",
+  "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",
+  "evidence_boundary": "Mutation rejection is finite sensitivity evidence for the reviewed contract. It is not host semantic-equivalence proof.",
+  "mutations": [
+    {
+      "id": "M1",
+      "name": "missing day minus-one offset",
+      "analysis_mutation": "missing -1",
+      "old": "days_before_year + before_month + leap_day + day - 1",
+      "new": "days_before_year + before_month + leap_day + day",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M2",
+      "name": "month table shift",
+      "analysis_mutation": "month-table shift",
+      "old": "else if month == 3 { 59 }",
+      "new": "else if month == 3 { 60 }",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M3",
+      "name": "unconditional leap correction",
+      "analysis_mutation": "unconditional leap correction",
+      "old": "if month > 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { 1 }",
+      "new": "if month > 2 { 1 }",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M4",
+      "name": "leap correction in February",
+      "analysis_mutation": "month >= 2",
+      "old": "(if month > 2 && year % 4 == 0",
+      "new": "(if month >= 2 && year % 4 == 0",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M5",
+      "name": "missing century exceptions",
+      "analysis_mutation": "missing century exceptions",
+      "old": "year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)",
+      "new": "year % 4 == 0",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M6",
+      "name": "shifted epoch ordinal",
+      "analysis_mutation": "shifted epoch",
+      "old": "+ 1 - 719163",
+      "new": "+ 1 - 719162",
+      "expected": "rejected",
+      "sensitivity": "rejecting"
+    },
+    {
+      "id": "M7",
+      "name": "dropped valid-month precondition",
+      "analysis_mutation": "dropped valid-month precondition",
+      "old": "year >= 1970 && year <= 9999 && month >= 1 && month <= 12 && day >= 1",
+      "new": "year >= 1970 && year <= 9999 && day >= 1",
+      "expected": "accepted_fidelity_gap",
+      "sensitivity": "insensitive",
+      "interpretation": "Dropping the valid-month precondition still verifies because the if-chain gives a total fallback value for out-of-range months. This is a contract-fidelity gap, not proof of correct invalid-date behavior."
+    }
+  ]
+}
