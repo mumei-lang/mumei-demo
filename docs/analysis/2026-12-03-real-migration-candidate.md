@@ -122,7 +122,7 @@ This candidate is valuable precisely because the first extracted contract is wea
 - Parameters and return type are unannotated, so the generated skeleton cannot faithfully represent host types.
 - The generated skeleton is weak `true/true`; extraction did not recover the arithmetic meaning.
 - The duplicate unqualified/qualified `_ymd2ord` hint shows that candidate identity and deduplication need explicit provenance before downstream automation can rely on function names alone.
-- The audit correctly distinguishes a counterexample-shaped input (`month=-1`) from proof of a host defect only when a human reviews caller discipline. This distinction needs evidence-tiering and traceability support.
+- The audit supplies a counterexample-shaped input (`month=-1`), but distinguishing whether it is a host defect, an implicit caller assumption, or an out-of-contract input requires human/domain review. This distinction needs evidence-tiering and traceability support.
 
 ### Mumei language/type-mapping blockers
 
