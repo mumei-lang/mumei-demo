@@ -80,7 +80,22 @@ def assemble() -> dict:
     except ImportError:
         return not_established("mumei-agent fidelity modules not importable from the sibling checkout")
 
-    fidelity = assemble_fidelity_inputs(str(CONTRACT), mumei_bin=mumei_bin)
+    # Reviewer-curated traceability fixture: hand-authored clause links with
+    # explicit curated provenance. Its absence degrades honestly — fidelity
+    # stays needs_review for missing traceability — and is never fabricated.
+    traceability = None
+    traceability_provenance = None
+    traceability_path = FIXTURE / "agent_traceability.json"
+    if traceability_path.is_file():
+        try:
+            candidate = json.loads(traceability_path.read_text(encoding="utf-8"))
+            if candidate.get("schema") == "mumei-agent.requirement-traceability/v1":
+                traceability = candidate
+                traceability_provenance = candidate.get("provenance")
+        except json.JSONDecodeError:
+            traceability = None
+
+    fidelity = assemble_fidelity_inputs(str(CONTRACT), mumei_bin=mumei_bin, traceability=traceability)
     mutations = fidelity.get("mutation_production", {})
     invalid = mutations.get("invalid_mutants", [])
     produced = fidelity.get("spec_validation_artifact", {})
@@ -97,6 +112,8 @@ def assemble() -> dict:
         "spec_validation_status": {
             atom["atom"]: atom["status"] for atom in produced.get("atoms", [])
         },
+        "traceability_provenance": traceability_provenance,
+        "requirements_rollup": produced.get("requirements_summary"),
         "evidence_boundary": (
             "This artifact is deterministic-generation evidence about contract strength: internal "
             "coherence, vacuity, and mutation sensitivity of the reviewed .mm contract. It is NOT "

@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -211,6 +212,30 @@ def validate_agent_spec_quality(root: Path) -> dict:
     boundary = fidelity.get("trust_boundary", "")
     if "not semantic equivalence" not in boundary or "adequacy" not in boundary:
         problems.append("fidelity trust boundary missing or weakened")
+    # Traceability integrity: when the artifact wires requirement
+    # traceability, its provenance must be explicitly reviewer-curated and
+    # every linked atom must exist in the reviewed contract. Mined,
+    # LLM-only or typo'd links fail closed — they must never read as
+    # curated evidence.
+    embedded_trace = fidelity.get("spec_validation_artifact", {})
+    if fidelity.get("inputs", {}).get("traceability") == "present":
+        provenance = artifact.get("traceability_provenance") or {}
+        if provenance.get("kind") != "reviewer-curated":
+            problems.append("traceability provenance is not explicitly reviewer-curated")
+        contract_text = (root / "scenarios" / "real_migration_ymd2ord" / "mumei" / "ymd2ord.mm").read_text(encoding="utf-8")
+        atom_names = set(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract_text))
+        trace_path = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+        try:
+            trace_doc = json.loads(trace_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            trace_doc = {}
+            problems.append("wired traceability fixture unreadable")
+        for req in trace_doc.get("requirements", []):
+            for link in req.get("linked_clauses", []):
+                if link.get("atom") not in atom_names:
+                    problems.append(f"traceability link targets absent atom: {link.get('atom')}")
+        if embedded_trace.get("requirements") is None:
+            problems.append("per-requirement validation roll-up missing despite wired traceability")
     if problems:
         return {
             "name": "agent_spec_quality",

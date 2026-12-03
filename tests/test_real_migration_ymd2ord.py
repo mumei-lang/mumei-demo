@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import importlib.util
 import subprocess
@@ -373,3 +374,114 @@ def test_demo_local_mutation_matrix_retained() -> None:
     assert matrix["mutations"], "demo-local mutation matrix must not be dropped"
     expectations = {m["expected"] for m in matrix["mutations"]}
     assert "accepted_fidelity_gap" in expectations  # the valid-month precondition gap is preserved
+
+
+# --- reviewer-curated traceability wiring (mumei-demo#491) -------------------
+
+TRACE_FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+
+
+def test_traceability_fixture_is_reviewer_curated_v1() -> None:
+    doc = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
+    assert doc["schema"] == "mumei-agent.requirement-traceability/v1"
+    assert doc["provenance"]["kind"] == "reviewer-curated"
+    ids = [r["requirement_id"] for r in doc["requirements"]]
+    assert ids == [f"REQ-R{i}" for i in range(1, 12)]
+
+
+def test_traceability_links_target_real_atoms() -> None:
+    doc = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
+    contract = (ROOT / "scenarios" / "real_migration_ymd2ord" / "mumei" / "ymd2ord.mm").read_text(encoding="utf-8")
+    atoms = set(re.findall(r"atom\s+([A-Za-z_][A-Za-z0-9_]*)", contract))
+    linked = [link["atom"] for req in doc["requirements"] for link in req["linked_clauses"]]
+    assert linked, "fixture must link at least one clause"
+    for atom in linked:
+        assert atom in atoms, f"link targets absent atom {atom}"
+
+
+def test_traceability_preserves_honest_gap_rows() -> None:
+    doc = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
+    statuses = {r["requirement_id"]: r["status"] for r in doc["requirements"]}
+    # conversion must never launder honest gaps away
+    assert statuses["REQ-R7"] == "unformalized"
+    assert statuses["REQ-R10"] == "unformalized"
+    assert statuses["REQ-R9"] == "rejected"
+    assert statuses["REQ-R11"] == "needs_review"
+    r11 = next(r for r in doc["requirements"] if r["requirement_id"] == "REQ-R11")
+    assert r11["approval"]["state"] == "unreviewed"
+
+
+def test_producer_wires_traceability_and_rollup(tmp_path: Path) -> None:
+    artifact, rc = run_producer(tmp_path)
+    assert rc == 0
+    if artifact.get("status") != "established":
+        pytest.skip("sibling checkouts or solver unavailable in this environment")
+    assert artifact["traceability_provenance"]["kind"] == "reviewer-curated"
+    fidelity = artifact["contract_fidelity"]
+    assert fidelity["inputs"]["traceability"] == "present"
+    entry = fidelity["contracts"][0]
+    # honest evidence connection: needs_review now for the TRUE reason —
+    # genuinely unformalized requirements — not for absent traceability
+    assert entry["status"] == "needs_review"
+    assert any("REQ-R7" in reason for reason in entry["reasons"])
+    rollup = artifact["requirements_rollup"]
+    assert rollup["total"] == 11
+    assert rollup.get("valid", 0) >= 4  # R2..R6 validated with solver-positive atoms
+    assert rollup.get("not_established", 0) >= 4  # unlinked rows never silently pass
+
+
+def test_negative_control_link_typo_fails_consumer_validation(tmp_path: Path, monkeypatch) -> None:
+    """A typo'd atom link must fail consumer validation closed, never pass silently."""
+    shutil.copytree(ROOT / "scripts", tmp_path / "scripts")
+    shutil.copytree(ROOT / "scenarios" / "real_migration_ymd2ord", tmp_path / "scenarios" / "real_migration_ymd2ord")
+    fixture = tmp_path / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+    doc = json.loads(fixture.read_text(encoding="utf-8"))
+    linked_req = next(r for r in doc["requirements"] if r["linked_clauses"])
+    linked_req["linked_clauses"][0]["atom"] = "ymd2ord_epoch_dya"
+    fixture.write_text(json.dumps(doc), encoding="utf-8")
+    agent_repo = ROOT.parent / "mumei-agent"
+    if agent_repo.is_dir():
+        monkeypatch.setenv("MUMEI_AGENT_REPO", str(agent_repo))
+    for suffix in ("release", "debug"):
+        binary = ROOT.parent / "mumei" / "target" / suffix / "mumei"
+        if binary.is_file():
+            monkeypatch.setenv("MUMEI_BIN", str(binary))
+            break
+    spec = importlib.util.spec_from_file_location(
+        "verify_ymd2ord_evidence_copy", tmp_path / "scripts" / "verify_ymd2ord_evidence.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    result = module.validate_agent_spec_quality(tmp_path)
+    if result["status"] == "not_established":
+        pytest.skip("solver or sibling checkout unavailable in this environment")
+    assert result["status"] == "failed"
+    assert "ymd2ord_epoch_dya" in result["detail"]
+
+
+def test_negative_control_non_curated_provenance_fails_closed(tmp_path: Path, monkeypatch) -> None:
+    """Mined or LLM-only provenance must never read as curated evidence."""
+    shutil.copytree(ROOT / "scripts", tmp_path / "scripts")
+    shutil.copytree(ROOT / "scenarios" / "real_migration_ymd2ord", tmp_path / "scenarios" / "real_migration_ymd2ord")
+    fixture = tmp_path / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+    doc = json.loads(fixture.read_text(encoding="utf-8"))
+    doc["provenance"]["kind"] = "llm-mined"
+    fixture.write_text(json.dumps(doc), encoding="utf-8")
+    agent_repo = ROOT.parent / "mumei-agent"
+    if agent_repo.is_dir():
+        monkeypatch.setenv("MUMEI_AGENT_REPO", str(agent_repo))
+    for suffix in ("release", "debug"):
+        binary = ROOT.parent / "mumei" / "target" / suffix / "mumei"
+        if binary.is_file():
+            monkeypatch.setenv("MUMEI_BIN", str(binary))
+            break
+    spec = importlib.util.spec_from_file_location(
+        "verify_ymd2ord_evidence_copy2", tmp_path / "scripts" / "verify_ymd2ord_evidence.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    result = module.validate_agent_spec_quality(tmp_path)
+    if result["status"] == "not_established":
+        pytest.skip("solver or sibling checkout unavailable in this environment")
+    assert result["status"] == "failed"
+    assert "reviewer-curated" in result["detail"]
