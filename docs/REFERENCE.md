@@ -142,6 +142,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/check_ymd2ord_golden_path.py` | 1 | — |
 | `scripts/check_easter3_golden_path.py` | 1 | — |
 | `scripts/check_payment_ledger_golden_path.py` | 1 | Validate the payment/ledger migration golden-path fixture deterministically. Deterministic: no network, no LLM, no sibling-checkout dependency. The host observation rows are checked for internal consistency with Python arithmetic — the same semantics the host fixture implements — which is a finite consistency check, never host semantic-equivalence proof. |
+| `scripts/evidence_completeness_matrix.py` | 2 | Report-only cross-lane evidence completeness matrix (mumei-demo#510). Reads existing ymd2ord/easter3/payment-ledger artifacts and classifies what evidence is genuinely present per dimension per lane — never reinterpreting or weakening the artifacts. The matrix is report-only: missing evidence degrades a cell to explicit `not_established`, never fails the lane, and never improves the matrix's own appearance. Strict distinctions enforced by construction: - contemporaneous evidence vs historical reconstruction (a cell derived from reconstruction-labeled artifacts is never reported as contemporaneous) - producer-declared vs independently recomputed evidence - finite observation vs semantic equivalence (semantic equivalence is never inferred from finite observations) - absence of evidence (not_established) vs evidence of absence (unsupported) - unknown vs not_checkable vs not_established where source artifacts preserve the distinction |
 | `scripts/verify_ymd2ord_evidence.py` | 1 | Consumer re-check for the `_ymd2ord` migration evidence slice. |
 | `scripts/agent_spec_quality_ymd2ord.py` | 1 | Agent specification-quality evidence for the `_ymd2ord` golden path (mumei-demo#483). Assembles the agent-side specification-quality artifacts — spec-validation, deterministic mutation production, contract-fidelity — for the reviewed `ymd2ord.mm` contract using the sibling mumei-agent checkout, as additive evidence alongside the demo-local mutation matrix. Evidence-boundary rules baked in: - fail closed: when the sibling checkout or the mumei binary is unavailable, the artifact is written with status ``not_established`` and a reason — never omitted, never fabricated. The process still exits 0: this step is additive evidence, and the artifact itself carries the unavailability. - generated evidence is never approval evidence: provenance is recorded as deterministic-generation, and the artifact states that human review of the contract happened outside this artifact. - no host semantic-equivalence or business-adequacy claim: the fidelity artifact's own trust boundary is preserved verbatim. |
 | `scripts/run_native_replay.py` | 4 | Replay concrete inputs on the native code and on the .mm ports of the contract benchmark. |
@@ -392,6 +393,15 @@ Validate the payment/ledger migration golden-path fixture deterministically. Det
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--output` | `<OUTPUT>` | no | — | write the JSON report to this path |
+
+### `scripts/evidence_completeness_matrix.py`
+
+Report-only cross-lane evidence completeness matrix (mumei-demo#510). Reads existing ymd2ord/easter3/payment-ledger artifacts and classifies what evidence is genuinely present per dimension per lane — never reinterpreting or weakening the artifacts. The matrix is report-only: missing evidence degrades a cell to explicit `not_established`, never fails the lane, and never improves the matrix's own appearance. Strict distinctions enforced by construction: - contemporaneous evidence vs historical reconstruction (a cell derived from reconstruction-labeled artifacts is never reported as contemporaneous) - producer-declared vs independently recomputed evidence - finite observation vs semantic equivalence (semantic equivalence is never inferred from finite observations) - absence of evidence (not_established) vs evidence of absence (unsupported) - unknown vs not_checkable vs not_established where source artifacts preserve the distinction
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--json-out` | `<JSON_OUT>` | no | — | write the matrix JSON here |
+| `--markdown-out` | `<MARKDOWN_OUT>` | no | — | write the markdown rendering here |
 
 ### `scripts/verify_ymd2ord_evidence.py`
 
