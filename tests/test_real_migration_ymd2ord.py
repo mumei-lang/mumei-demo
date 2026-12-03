@@ -253,7 +253,7 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 6
+    assert len(pack["artifacts"]) == 9
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]
@@ -485,3 +485,179 @@ def test_negative_control_non_curated_provenance_fails_closed(tmp_path: Path, mo
         pytest.skip("solver or sibling checkout unavailable in this environment")
     assert result["status"] == "failed"
     assert "reviewer-curated" in result["detail"]
+
+
+# --- epoch ordinal refinement evidence (mumei-demo#495) ---------------------
+
+BEFORE_TRACE = FIXTURE / "agent_traceability_before_epoch_refinement.json"
+REVIEW = FIXTURE / "epoch_ordinal_refinement_review.json"
+
+
+def _copy_refinement_tree(tmp_path: Path) -> Path:
+    root = copy_consumer_tree(tmp_path)
+    return root
+
+
+def _load_refinement_module():
+    return load_rechecker()
+
+
+def test_epoch_refinement_chain_is_machine_checkable_and_unreviewed():
+    before = json.loads(BEFORE_TRACE.read_text(encoding="utf-8"))
+    after = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
+    review = json.loads(REVIEW.read_text(encoding="utf-8"))
+    assert before["schema"] == "mumei-agent.requirement-traceability/v1"
+    assert before["provenance"]["kind"] == "reviewer-curated-retrospective-reconstruction"
+    assert all(req["approval"]["state"] == "unreviewed" for req in before["requirements"])
+    assert after["revision"]["number"] == 2
+    assert after["revision"]["parent_revision"] == 1
+    assert review["schema"] == "mumei-agent.spec-refinement-review/v1"
+    entries = {entry["requirement_id"]: entry for entry in review["refinements"]}
+    assert len(entries) == 11
+    modified = [rid for rid, entry in entries.items() if entry["change_type"] == "modified"]
+    assert modified == ["REQ-R4"]
+    r4 = entries["REQ-R4"]
+    assert r4["weakening"] is True  # conservative possible-weakening flag, not a semantic weakening verdict
+    assert r4["approval"] == {"state": "unreviewed"}
+    assert "719162" in r4["before"]["linked_clauses"][0]["clause_text"]
+    assert "719163" in r4["after"]["linked_clauses"][0]["clause_text"]
+    assert "scenarios/real_migration_ymd2ord/mutation_controls.json" in r4["evidence_refs"]
+    assert "not approval" in review["evidence_boundary"]
+    assert "host semantic equivalence" in review["evidence_boundary"]
+    module = _load_refinement_module()
+    result = module.validate_epoch_refinement(ROOT)
+    assert result["status"] == "established"
+    assert result["edge_class"] == "finite_observation"
+
+
+def test_epoch_refinement_edge_in_consumer_recheck():
+    module = _load_refinement_module()
+    report = module.recheck(ROOT)
+    edge = next(edge for edge in report["edges"] if edge["name"] == "epoch_ordinal_refinement_chain_validation")
+    assert edge["status"] == "established"
+    assert edge["edge_class"] == "finite_observation"
+    assert "not approval" in edge["detail"] or "refinement evidence" in edge["detail"]
+
+
+def test_negative_control_refinement_linkage_typo_fails_closed(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    r4 = next(entry for entry in review["refinements"] if entry["requirement_id"] == "REQ-R4")
+    r4["after"]["linked_clauses"][0]["clause_text"] = r4["after"]["linked_clauses"][0]["clause_text"].replace("719163", "719164")
+    review_path.write_text(json.dumps(review), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "after snapshot inconsistent" in result["detail"] or "corrected epoch constant" in result["detail"]
+
+
+def test_negative_control_refinement_approval_laundering_fails_closed(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    r4 = next(entry for entry in review["refinements"] if entry["requirement_id"] == "REQ-R4")
+    r4["approval"] = {"state": "human_reviewed"}
+    review_path.write_text(json.dumps(review), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "without actor" in result["detail"] or "must not claim review approval" in result["detail"]
+
+
+def test_negative_control_silent_requirement_drop_fails_closed(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    review["refinements"] = [entry for entry in review["refinements"] if entry["requirement_id"] != "REQ-R7"]
+    review_path.write_text(json.dumps(review), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "cover exactly" in result["detail"]
+
+
+def test_negative_control_missing_rationale_fails_closed(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    r4 = next(entry for entry in review["refinements"] if entry["requirement_id"] == "REQ-R4")
+    del r4["rationale"]
+    review_path.write_text(json.dumps(review), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "lacks rationale" in result["detail"]
+
+
+def test_negative_control_retrospective_provenance_cannot_be_hidden(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    before_path = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_before_epoch_refinement.json"
+    before = json.loads(before_path.read_text(encoding="utf-8"))
+    before["provenance"]["kind"] = "reviewer-curated"
+    before_path.write_text(json.dumps(before), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "retrospective reconstruction" in result["detail"]
+
+
+def test_pack_pins_refinement_chain_as_non_adoption_evidence():
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    entries = {artifact["id"]: artifact for artifact in pack["artifacts"]}
+    for artifact_id in (
+        "epoch_refinement_before_traceability",
+        "reviewer_curated_traceability",
+        "epoch_ordinal_refinement_review",
+    ):
+        assert artifact_id in entries
+        assert entries[artifact_id]["adoption_evidence"] is False
+    assert entries["epoch_ordinal_refinement_review"]["role"] == "specification_refinement_review"
+
+
+def test_negative_control_malformed_approval_fails_without_crash(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    r4 = next(entry for entry in review["refinements"] if entry["requirement_id"] == "REQ-R4")
+    r4["approval"] = "approved"
+    review_path.write_text(json.dumps(review), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "approval" in result["detail"]
+
+
+def test_negative_control_malformed_traceability_links_fail_without_crash(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    before_path = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_before_epoch_refinement.json"
+    before = json.loads(before_path.read_text(encoding="utf-8"))
+    r4 = next(entry for entry in before["requirements"] if entry["requirement_id"] == "REQ-R4")
+    r4["linked_clauses"] = "not-a-list"
+    before_path.write_text(json.dumps(before), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "linked_clauses malformed" in result["detail"]
+
+
+def test_negative_control_non_object_refinement_json_fails_without_crash(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review_path.write_text(json.dumps([]), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "must be objects" in result["detail"]
+
+
+def test_negative_control_non_string_boundary_fails_without_crash(tmp_path):
+    module = _load_refinement_module()
+    root = _copy_refinement_tree(tmp_path)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    review["evidence_boundary"] = None
+    review_path.write_text(json.dumps(review), encoding="utf-8")
+    result = module.validate_epoch_refinement(root)
+    assert result["status"] == "failed"
+    assert "evidence boundary" in result["detail"]

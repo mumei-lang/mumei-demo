@@ -17,7 +17,7 @@
     {
       "id": "fixture_documentation",
       "path": "scenarios/real_migration_ymd2ord/README.md",
-      "sha256": "98d0e79daf92ae5582155c1afd031e0107a8226256b6227140f78a68d3913ae2",
+      "sha256": "ca99216235dfeff4d940a363d92dd79b693435417f411362ff9f714fe9584686",
       "edge_class": "content_identity"
     },
     {
@@ -46,6 +46,33 @@
       "role": "additive_evidence_producer",
       "adoption_evidence": false,
       "producer_note": "Produces additive agent specification-quality evidence (spec-validation, deterministic mutation sensitivity, contract-fidelity) when a sibling mumei-agent checkout and verifier binary are available. The generated artifact is environment-dependent and therefore intentionally not digest-pinned; the consumer re-derives it and validates classification integrity instead. Generated evidence is never approval evidence."
+    },
+    {
+      "id": "epoch_refinement_before_traceability",
+      "path": "scenarios/real_migration_ymd2ord/agent_traceability_before_epoch_refinement.json",
+      "sha256": "7788985a392b5de777809852f6126e23ff2f9c8ba11def3a2184e74ae0898bb9",
+      "edge_class": "content_identity",
+      "role": "refinement_chain_input",
+      "adoption_evidence": false,
+      "producer_note": "Retrospective reconstruction of pre-correction R4 linkage; evidence-chain input only, never approval evidence."
+    },
+    {
+      "id": "reviewer_curated_traceability",
+      "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+      "sha256": "0810c43f0922d5e02a6ea3a865c3899d34ccb1d820962595434aa2bb6b9ae54b",
+      "edge_class": "content_identity",
+      "role": "reviewer_curated_traceability",
+      "adoption_evidence": false,
+      "producer_note": "Current reviewer-curated requirement-to-clause linkage, including revision metadata for the epoch correction."
+    },
+    {
+      "id": "epoch_ordinal_refinement_review",
+      "path": "scenarios/real_migration_ymd2ord/epoch_ordinal_refinement_review.json",
+      "sha256": "13c6b0c83a76cb6f679b9370ab1ca4b29f8b9ecec0bfb64741a9f531fc10a41f",
+      "edge_class": "content_identity",
+      "role": "specification_refinement_review",
+      "adoption_evidence": false,
+      "producer_note": "Machine-checkable before/after refinement chain for the epoch ordinal correction. Entries remain unreviewed unless explicit human approval is recorded; artifact creation is not approval."
     }
   ],
   "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy.",
