@@ -1,0 +1,30 @@
+{
+  "schema": "mumei-demo.requirement-traceability-slice/v0",
+  "candidate": "packaging.utils.parse_wheel_filename",
+  "source": {
+    "repository": "pypa/packaging",
+    "commit": "19a13d0652ab358ac6be3f069a7fb2f1b304ac73",
+    "tag": "26.4",
+    "path": "src/packaging/utils.py",
+    "sha256": "8773e7b9e7a9edb162dfc197336f7eb5ccd683acf985e6cab8025c01c4adce9c"
+  },
+  "evidence_boundary": "Assessment artifact only. No finite string case here is parser equivalence evidence, and nothing in this file claims host semantic equivalence.",
+  "requirements": [
+    {"id": "R1", "status": "assumed", "requirement": "filename is a text string in the intended host domain", "rationale": "Host signature annotates str; Python str is arbitrary Unicode, which bounded byte-cell string models do not represent."},
+    {"id": "R2", "status": "unformalized", "requirement": "filenames not ending in .whl raise InvalidWheelFilename", "rationale": "Suffix testing is string semantics; the exception-raising behavior itself has no exception model in Mumei contracts."},
+    {"id": "R3", "status": "unformalized", "requirement": "filenames whose dash count is not 4 or 5 are rejected", "rationale": "Character counting over a string is byte-iterable in principle, but only inside a bounded ASCII model that is itself a deliberate refinement of the Unicode host domain."},
+    {"id": "R4", "status": "unformalized", "requirement": "splitting uses maxsplit dashes - 2, so later components may contain dashes", "rationale": "Split-with-maxsplit produces multiple substring values; bounded string models have no substring construction."},
+    {"id": "R5", "status": "unformalized", "requirement": "project names containing __ or failing the unicode regex ^[\\w._]+\\Z are rejected", "rationale": "Unicode-aware regex semantics are outside Mumei's profile; \\w under re.UNICODE covers far more than ASCII alphanumerics."},
+    {"id": "R6", "status": "unformalized", "requirement": "the returned name is canonicalized: lowercase with runs of -_. collapsed to -", "rationale": "Canonicalization constructs a new string; string construction is unsupported."},
+    {"id": "R7", "status": "unformalized", "requirement": "the version component is parsed per PEP 440 and invalid versions are rejected", "rationale": "PEP 440 is a large grammar with ordering semantics; Version object semantics are far outside the contract language."},
+    {"id": "R8", "status": "unformalized", "requirement": "a five-part filename's build component must match (\\d+)(.*) and yields (int, rest)", "rationale": "The digit-prefix extraction is the one byte-arithmetic fragment that is representable in principle; the tuple it returns is not a host-faithful type in the current contract language."},
+    {"id": "R9", "status": "unformalized", "requirement": "the tag component parses compressed tag sets into a frozenset of Tag values", "rationale": "Unbounded set construction and structured Tag objects have no representation."},
+    {"id": "R10", "status": "unformalized", "requirement": "validate_order rejects unsorted compressed tag components per PEP 425", "rationale": "Ordering over compressed sets compounds the R9 gap."},
+    {"id": "R11", "status": "unformalized", "requirement": "the return value is a tuple of (NormalizedName, Version, BuildTag, frozenset[Tag])", "rationale": "Newtype wrappers, object instances and frozensets are structured returns outside the contract language's type fidelity."},
+    {"id": "R12", "status": "unformalized", "requirement": "rejection distinguishes InvalidWheelFilename causes: extension, part count, project name, version, build number, tag component, sort order", "rationale": "The exception taxonomy is part of the host contract; Mumei has no exception semantics, and flattening it to a boolean would be a deliberate refinement, not a port."},
+    {"id": "R13", "status": "rejected", "requirement": "behavior for non-string inputs is specified", "rationale": "Python duck-typing edges (bytes, pathlib objects) are outside any honest first domain."},
+    {"id": "R14", "status": "needs_review", "requirement": "the empty project name is rejected (added in 26.3)", "rationale": "A recent host-behavior change; whether the empty-name check composes with the regex rejection needs closer source review before classification."}
+  ],
+  "domain_decisions": [],
+  "host_observations": []
+}
