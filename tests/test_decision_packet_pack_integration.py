@@ -151,7 +151,7 @@ class TestNegativeApprovalShapedPacketContent:
         lane_dir, pack = self._approved_packet_variant(tmp_path)
         problems = validate(pack, lane_dir)
         assert any("fabricated decision" in p or "pending_human_decision" in p for p in problems), problems
-        assert any("decision-surface key" in p for p in problems), problems
+        assert any("decision-shaped key" in p for p in problems), problems
 
     def test_negative_approval_vocabulary_in_packet_state_rejected(self, tmp_path):
         import shutil
@@ -181,7 +181,7 @@ class TestNegativeApprovalShapedPacketContent:
             if edge["id"] == "decision_packet_R2":
                 edge["sha256"] = I.sha256_bytes(packet_path.read_bytes())
         problems = validate(pack, lane_dir)
-        assert any("decision-surface key 'approved'" in p for p in problems), problems
+        assert any("decision-shaped key 'approved'" in p for p in problems), problems
 
     def test_negative_surface_key_vocabulary_parametrized(self, tmp_path):
         import shutil
@@ -206,6 +206,38 @@ class TestNegativeApprovalShapedPacketContent:
         alt_blob = json.dumps(packet.get("alternatives", []))
         assert "accept" in alt_blob and "reject" in alt_blob, "fixture must contain the legitimate values"
         assert not (coverage + I.validate_merged_pack("easter3", lane_dir, pack, entries))
+
+    def test_negative_parent_three_repro_variants(self, tmp_path):
+        """parent reproduction round 3: nested key, suffix key, camelCase key —
+        each with consistent digests must still fail closed"""
+        import shutil
+        variants = {
+            "nested_meta_decision": lambda pkt: pkt.setdefault("meta", {}).update({"decision": "approved"}),
+            "approved_by_suffix": lambda pkt: pkt.update({"approved_by": "human"}),
+            "camelcase_approvalStatus": lambda pkt: pkt.update({"approvalStatus": "approved"}),
+        }
+        for name, mutate in variants.items():
+            lane_dir = tmp_path / f"lane_{name}"
+            shutil.copytree(EASTER3, lane_dir)
+            packet_path = lane_dir / "decision_packets" / "R2.json"
+            packet = json.loads(packet_path.read_text())
+            mutate(packet)
+            packet_path.write_text(json.dumps(packet, indent=2))
+            pack_path = lane_dir / "evidence" / "pack.json"
+            pack = json.loads(pack_path.read_text())
+            for edge in packet_edges(pack):
+                if edge["id"] == "decision_packet_R2":
+                    edge["sha256"] = I.sha256_bytes(packet_path.read_bytes())
+            problems = validate(pack, lane_dir)
+            assert any("decision-shaped key" in p for p in problems), (name, problems)
+
+    def test_canonical_decision_question_key_allowed(self):
+        # the schema's own decision_question asks the question — it must never
+        # false-positive, or honest packets become unverifiable
+        lane_dir = EASTER3
+        packet = json.loads((lane_dir / "decision_packets" / "R2.json").read_text())
+        assert "decision_question" in packet, "fixture must carry the canonical key"
+        assert not I.validate_packet_bytes(packet, "easter3", "R2")
 
     def test_committed_packets_pass_content_validation(self):
         # non-vacuity anchor: the honest committed packets validate clean end to end

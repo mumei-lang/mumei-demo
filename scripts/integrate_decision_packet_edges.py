@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -63,16 +64,40 @@ PACKET_SCHEMA = "mumei-demo.human-decision-packet/v0"
 PACKET_REQUIRED_STATE = "pending_human_decision"
 # decision-surface keys that must never exist in a review-preparation packet —
 # presence means the packet claims a decision that never happened
-# key-name vocabulary, matched against top-level packet keys only: the
-# alternatives list legitimately contains accept/reject *values*, so value
-# scanning would false-positive — but no review-preparation packet ever carries
-# a decision-shaped top-level key
-PACKET_DECISION_SURFACE_KEYS = {
-    "decision", "outcome", "verdict", "resolution", "status_override",
-    "decision_record", "approval", "human_decision", "signoff", "sign_off",
-    "approved", "accepted", "rejected", "decided", "adopted",
-    "approval_status", "human_approval", "decision_maker", "decided_by",
+# decision-shaped key tokens, scanned recursively across the whole packet
+# object tree: keys are normalized (camelCase → snake, lowercase, separator
+# split) and any segment matching a token fails closed — approved_by,
+# approvalStatus, meta.decision all launder through an exact-key list but never
+# through this scan. *values* are never scanned: alternatives legitimately
+# carry accept/reject strings as values, and scanning values would false-positive.
+DECISION_SHAPED_KEY_TOKENS = {
+    "approval", "approved", "accepted", "rejected", "decided", "adopted",
+    "decision", "outcome", "verdict", "resolution", "signoff", "endorsement",
+    "endorsed",
 }
+# canonical allowlist: the packet schema itself carries decision_question — it
+# asks the question, never answers it. everything else with a decision-shaped
+# key segment is fabricated approval.
+DECISION_KEY_ALLOWLIST = {"decision_question"}
+
+
+def normalized_key_segments(key: object) -> set[str]:
+    if not isinstance(key, str):
+        return set()
+    split = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", key).lower()
+    return {s for s in re.split(r"[^a-z0-9]+", split) if s}
+
+
+def scan_decision_shaped_keys(node: object, path: str, prefix: str, problems: list[str]) -> None:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            normalized = "_".join(sorted(normalized_key_segments(key))) or str(key)
+            if normalized_key_segments(key) & DECISION_SHAPED_KEY_TOKENS and normalized not in DECISION_KEY_ALLOWLIST and key not in DECISION_KEY_ALLOWLIST:
+                problems.append(f"{prefix}: decision-shaped key {key!r} at {path or '<root>'} — a packet carrying decision content is fabricated approval, not review preparation")
+            scan_decision_shaped_keys(value, f"{path}.{key}" if path else key, prefix, problems)
+    elif isinstance(node, list):
+        for index, item in enumerate(node):
+            scan_decision_shaped_keys(item, f"{path}[{index}]", prefix, problems)
 
 
 def validate_packet_bytes(packet: object, lane: str, row_id: str) -> list[str]:
@@ -89,10 +114,9 @@ def validate_packet_bytes(packet: object, lane: str, row_id: str) -> list[str]:
         problems.append(f"{prefix}: schema must be exactly {PACKET_SCHEMA} — stale or migrated schema is not verifiable review preparation")
     if packet.get("state") != PACKET_REQUIRED_STATE:
         problems.append(f"{prefix}: state must be exactly pending_human_decision — anything else is a fabricated decision, never review preparation")
-    for key in PACKET_DECISION_SURFACE_KEYS:
-        if key in packet:
-            problems.append(f"{prefix}: decision-surface key {key!r} present — a packet carrying decision content is fabricated approval, not review preparation")
-    surface = json.dumps({k: v for k, v in packet.items() if k in PACKET_DECISION_SURFACE_KEYS or k == "state"}).lower()
+    scan_decision_shaped_keys(packet, "", prefix, problems)
+    state_value = packet.get("state")
+    surface = json.dumps({"state": state_value}).lower()
     for word in APPROVAL_SHAPED_VOCABULARY:
         if word in surface:
             problems.append(f"{prefix}: approval-shaped vocabulary {word!r} in packet status surface — content contradicts the review_preparation role it would be pinned under")
