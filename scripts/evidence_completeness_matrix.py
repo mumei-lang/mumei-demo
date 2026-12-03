@@ -86,7 +86,7 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
     pack = load(lane_dir / "evidence" / "pack.json")
     artifacts = {a["id"]: a for a in pack.get("artifacts", [])} if isinstance(pack, dict) else {}
 
-    # --- contract verification: reviewed .mm is verified by real runs in the
+    # --- contract verification: agent-drafted .mm is verified by real runs in the
     # test suite; the artifact itself is finite verification evidence.
     mm_files = list((lane_dir / "mumei").glob("*.mm")) if (lane_dir / "mumei").is_dir() else []
     if mm_files:
