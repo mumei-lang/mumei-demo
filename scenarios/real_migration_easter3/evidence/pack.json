@@ -64,6 +64,21 @@
       "edge_class": "content_identity",
       "producer_classification": "content_identity",
       "producer_metadata_note": "agent-authored fixture linkage (provenance relabeled per the #523/#524 audit) \u2014 producer-declared, never independent evidence of adequacy"
+    },
+    {
+      "id": "decision_packet_R2",
+      "path": "scenarios/real_migration_easter3/decision_packets/R2.json",
+      "sha256": "d5f24335c2f1cecd57b518baefe8892b8137af9dce106e36bc1ee1c8a0895952",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "evidence_role": "review_preparation",
+      "not_evidence_for": [
+        "approval",
+        "adequacy",
+        "correctness",
+        "resolution",
+        "requirement_status"
+      ]
     }
   ],
   "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy. No generated weak artifact exists for this candidate: the deterministic no-LLM audit emitted zero migration candidates for this file.",

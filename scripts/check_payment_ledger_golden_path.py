@@ -62,6 +62,19 @@ EXPECTED_PRODUCER_CLASSES = {
     "readiness_report": "content_identity",
 }
 
+# decision-packet edges (mumei-demo#546) are derived mechanically from open
+# requirement rows — the same source of truth the pack integration uses — so
+# the exact-coverage test stays honest: every packet edge is expected to claim
+# exactly content_identity, never stronger, and a row closing must drop both
+# the edge and the expectation.
+try:
+    _reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    for _row in _reqs.get("requirements", []):
+        if _row.get("status") in ("needs_review", "unformalized"):
+            EXPECTED_PRODUCER_CLASSES[f"decision_packet_{_row['id']}"] = "content_identity"
+except (OSError, json.JSONDecodeError, KeyError):
+    pass  # unreadable requirements surface as their own validation errors downstream
+
 
 def validate() -> tuple[dict, list[str]]:
     errors: list[str] = []
