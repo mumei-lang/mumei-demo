@@ -270,9 +270,26 @@ def generate_lane(lane: dict, agent_repo: Path, mumei_bin: str, check: bool) -> 
     output_path = lane_dir / lane["output"]
     artifact_rel = f"scenarios/{lane['lane']}/{lane['output']}"
 
-    doc = _run_validation(agent_repo, spec_path, trace_path, mumei_bin)
     trace_doc = json.loads(trace_path.read_text(encoding="utf-8"))
-    trace_kind = (trace_doc.get("provenance") or {}).get("kind", "unknown")
+    # fail closed on unknown/missing provenance kinds instead of mirroring them
+    # into the reqlinked artifact — reuse the canonical mumei-agent validator so
+    # human-implying kinds without a review_reference are equally refused.
+    # checked before the solver run: a bad input must never produce evidence
+    sys.path.insert(0, str(agent_repo))
+    try:
+        from agent.requirement_traceability import validate_provenance_block
+
+        provenance_problems = validate_provenance_block(trace_doc)
+    finally:
+        sys.path.remove(str(agent_repo))
+    if not isinstance(trace_doc.get("provenance"), dict):
+        errors.append(f"{lane['lane']}: traceability provenance missing — regeneration requires explicit honest provenance")
+        return errors
+    if provenance_problems:
+        errors.append(f"{lane['lane']}: traceability provenance invalid — refusing to mirror: {'; '.join(provenance_problems)}")
+        return errors
+    trace_kind = trace_doc["provenance"]["kind"]
+    doc = _run_validation(agent_repo, spec_path, trace_path, mumei_bin)
     doc = _apply_provenance(doc, lane_dir, lane["spec"], lane["original"], lane["traceability"], trace_kind)
     validation_errors = _validate_output(doc, agent_repo)
     if validation_errors:

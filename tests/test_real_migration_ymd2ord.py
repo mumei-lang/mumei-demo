@@ -384,7 +384,7 @@ def test_demo_local_mutation_matrix_retained() -> None:
 TRACE_FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
 
 
-def test_traceability_fixture_is_reviewer_curated_v1() -> None:
+def test_traceability_fixture_is_honestly_provenanced_v1() -> None:
     doc = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
     assert doc["schema"] == "mumei-agent.requirement-traceability/v1"
     assert doc["provenance"]["kind"] == "agent_authored_fixture"
@@ -511,7 +511,7 @@ def test_epoch_refinement_chain_is_machine_checkable_and_unreviewed():
     review = json.loads(REVIEW.read_text(encoding="utf-8"))
     assert before["schema"] == "mumei-agent.requirement-traceability/v1"
     assert before["provenance"]["kind"] == "agent_authored_fixture"
-    assert "econstruction" in before["provenance"]["note"], "retrospective reconstruction disclosure must remain explicit"
+    assert "reconstruction" in before["provenance"]["note"].lower(), "retrospective reconstruction disclosure must remain explicit"
     assert all(req["approval"]["state"] == "unreviewed" for req in before["requirements"])
     assert after["revision"]["number"] == 2
     assert after["revision"]["parent_revision"] == 1

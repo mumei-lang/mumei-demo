@@ -312,7 +312,7 @@ def validate_epoch_refinement(root: Path) -> dict:
     before_note = before_provenance.get("note", "") if isinstance(before_provenance, dict) else ""
     if not isinstance(before_provenance, dict) or before_provenance.get("kind") != "agent_authored_fixture":
         problems.append("before provenance is not explicitly agent_authored_fixture")
-    elif "econstruction" not in before_note:
+    elif "reconstruction" not in before_note.lower():
         problems.append("before provenance does not disclose retrospective reconstruction")
     if not isinstance(after_provenance, dict) or after_provenance.get("kind") != "agent_authored_fixture":
         problems.append("after provenance is not explicitly agent_authored_fixture")

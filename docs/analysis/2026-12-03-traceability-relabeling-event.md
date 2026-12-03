@@ -27,8 +27,9 @@ All three lanes plus the ymd2ord before-reconstruction artifact:
   substitutes. The ymd2ord before-reconstruction already carried honest
   `unreviewed` states
 - requirement statuses, clause linkage, and all other row content preserved
-  byte-identical — the curation was technically sound; only the provenance
-  claim was dishonest
+  byte-identical — preserved WITHOUT re-evaluation in this event: structural
+  consistency does not establish usefulness or adequacy, which remains
+  unreviewed; only the provenance claim was corrected
 - requirement-linked validation artifacts (`*_reqlinked.json`) regenerated
   with the reproducible generator from unchanged pinned spec bytes — solver
   and deterministic evidence freshly recomputed, never hand-edited; the

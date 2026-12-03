@@ -450,3 +450,43 @@ def test_triage_covers_every_surviving_mutant():
     # never as inherently valueless (matrix philosophy alignment)
     assert "not* inherently valueless" in triage.replace("* not*", "not*") or "inherently valueless" in triage
     assert "externally reviewed refinement decision" in triage
+
+
+def test_reqlinked_generator_refuses_unknown_provenance_kind(tmp_path):
+    """negative regression for the generator fail-closed rule: a typo'd or
+    missing provenance kind must never propagate into reqlinked artifacts."""
+    import subprocess
+    shutil.copytree(ROOT / "scripts", tmp_path / "scripts")
+    target = tmp_path / "scenarios" / "real_migration_easter3"
+    shutil.copytree(ROOT / "scenarios" / "real_migration_easter3", target)
+    trace = json.loads((target / "agent_traceability.json").read_text(encoding="utf-8"))
+    trace["provenance"]["kind"] = "reviewer-curated"  # human-implying without review_reference
+    (target / "agent_traceability.json").write_text(json.dumps(trace), encoding="utf-8")
+    script = tmp_path / "scripts" / "generate_reqlinked_validation.py"
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path, capture_output=True, text=True,
+        env={**os.environ, "MUMEI_AGENT_REPO": str(ROOT.parent / "mumei-agent")},
+    )
+    output = result.stdout + result.stderr
+    assert "refusing to mirror" in output or result.returncode != 0, \
+        "human-implying provenance without a review_reference must fail closed, never mirror"
+
+
+def test_reqlinked_generator_refuses_missing_provenance(tmp_path):
+    import subprocess
+    shutil.copytree(ROOT / "scripts", tmp_path / "scripts")
+    target = tmp_path / "scenarios" / "real_migration_easter3"
+    shutil.copytree(ROOT / "scenarios" / "real_migration_easter3", target)
+    trace = json.loads((target / "agent_traceability.json").read_text(encoding="utf-8"))
+    del trace["provenance"]
+    (target / "agent_traceability.json").write_text(json.dumps(trace), encoding="utf-8")
+    script = tmp_path / "scripts" / "generate_reqlinked_validation.py"
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path, capture_output=True, text=True,
+        env={**os.environ, "MUMEI_AGENT_REPO": str(ROOT.parent / "mumei-agent")},
+    )
+    output = result.stdout + result.stderr
+    assert "provenance missing" in output or result.returncode != 0, \
+        "missing provenance must fail closed — regeneration requires explicit honest provenance"
