@@ -4,12 +4,18 @@ Candidates are review prompts derived by the deterministic mumei-agent machinery
 never approval, never adoption, never correctness/adequacy evidence, never proof a
 validation warning was resolved. These tests pin digest integrity, reproducibility,
 vocabulary, fail-closed behavior and the absence of approval inference.
+
+Import structure follows tests/test_reqlinked_validation.py: the evidence-contract CI
+job checks out mumei-demo only, so mumei-agent symbols are imported lazily inside a
+helper that skips agent-dependent tests when the checkout is absent. Artifact, digest,
+path-scan and matrix tests run in every environment.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -17,32 +23,6 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def _find_agent_repo() -> Path:
-    import os
-    candidates = []
-    if os.environ.get("MUMEI_AGENT_REPO"):
-        candidates.append(Path(os.environ["MUMEI_AGENT_REPO"]))
-    candidates.append(ROOT.parent / "mumei-agent")
-    for c in candidates:
-        if (c / "agent" / "spec_refinement_candidates.py").exists():
-            return c
-    raise RuntimeError("mumei-agent checkout not found — set MUMEI_AGENT_REPO")
-
-
-AGENT_REPO = _find_agent_repo()
-sys.path.insert(0, str(AGENT_REPO))
-try:
-    from agent.spec_refinement_candidates import (
-        BOUNDARY,
-        CANDIDATE_KINDS,
-        SCHEMA,
-        build_candidates_artifact,
-        validate_candidates_artifact,
-    )
-finally:
-    sys.path.remove(str(AGENT_REPO))
 
 LANES = {
     "easter3": ROOT / "scenarios" / "real_migration_easter3",
@@ -55,6 +35,41 @@ def load(lane_dir: Path) -> dict:
     return json.loads((lane_dir / "spec_refinement_candidates.json").read_text(encoding="utf-8"))
 
 
+def _agent_repo() -> Path | None:
+    candidates = []
+    if os.environ.get("MUMEI_AGENT_REPO"):
+        candidates.append(Path(os.environ["MUMEI_AGENT_REPO"]))
+    candidates.append(ROOT.parent / "mumei-agent")
+    for c in candidates:
+        if (c / "agent" / "spec_refinement_candidates.py").exists():
+            return c
+    return None
+
+
+def _agent_symbols() -> dict:
+    agent_repo = _agent_repo()
+    if agent_repo is None:
+        pytest.skip("mumei-agent checkout not available")
+    sys.path.insert(0, str(agent_repo))
+    try:
+        from agent.spec_refinement_candidates import (
+            BOUNDARY,
+            CANDIDATE_KINDS,
+            SCHEMA,
+            build_candidates_artifact,
+            validate_candidates_artifact,
+        )
+    finally:
+        sys.path.remove(str(agent_repo))
+    return {
+        "BOUNDARY": BOUNDARY,
+        "CANDIDATE_KINDS": CANDIDATE_KINDS,
+        "SCHEMA": SCHEMA,
+        "build_candidates_artifact": build_candidates_artifact,
+        "validate_candidates_artifact": validate_candidates_artifact,
+    }
+
+
 @pytest.mark.parametrize("lane", sorted(LANES))
 def test_artifact_exists_with_pinned_schema(lane: str) -> None:
     artifact = load(LANES[lane])
@@ -65,7 +80,8 @@ def test_artifact_exists_with_pinned_schema(lane: str) -> None:
 
 @pytest.mark.parametrize("lane", sorted(LANES))
 def test_artifact_passes_canonical_structural_validation(lane: str) -> None:
-    problems = validate_candidates_artifact(load(LANES[lane]))
+    validate = _agent_symbols()["validate_candidates_artifact"]
+    problems = validate(load(LANES[lane]))
     assert problems == [], f"{lane}: {problems}"
 
 
@@ -102,18 +118,14 @@ def test_committed_artifacts_reproduce_exactly() -> None:
 
 
 def test_regeneration_is_byte_deterministic(tmp_path) -> None:
+    build = _agent_symbols()["build_candidates_artifact"]
     lane_dir = LANES["easter3"]
     committed = (lane_dir / "spec_refinement_candidates.json").read_bytes()
-    target = tmp_path / "out.json"
-    sys.path.insert(0, str(AGENT_REPO))
-    try:
-        artifact = build_candidates_artifact(
-            validation_path=lane_dir / "spec_validation_current_reqlinked.json",
-            created_at="2026-12-03",
-        )
-    finally:
-        sys.path.remove(str(AGENT_REPO))
-    target.write_text(json.dumps(artifact, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    artifact = build(
+        validation_path=lane_dir / "spec_validation_current_reqlinked.json",
+        created_at="2026-12-03",
+    )
+
     def strip_paths(node):
         if isinstance(node, dict):
             return {k: (None if k == "path" else strip_paths(v)) for k, v in node.items()}
@@ -122,12 +134,11 @@ def test_regeneration_is_byte_deterministic(tmp_path) -> None:
         return node
 
     committed_doc = json.loads(committed)
-    regenerated_doc = json.loads(target.read_bytes())
     # candidate content must be identical modulo path relativization (absolute in the
     # raw build, repo-relative in the committed artifact); full byte equality including
     # paths is pinned by the --check reproduction test above
-    assert strip_paths(regenerated_doc["candidates"]) == strip_paths(committed_doc["candidates"])
-    assert regenerated_doc["generation_status"] == committed_doc["generation_status"]
+    assert strip_paths(artifact["candidates"]) == strip_paths(committed_doc["candidates"])
+    assert artifact["generation_status"] == committed_doc["generation_status"]
 
 
 def test_easter3_vacuity_candidate_is_honest_review_prompt() -> None:
@@ -149,21 +160,23 @@ def test_payment_and_ymd2ord_empty_is_explicit_absence() -> None:
 
 
 def test_candidates_never_carry_approval_inference() -> None:
+    kinds = _agent_symbols()["CANDIDATE_KINDS"]
     for lane_dir in LANES.values():
         artifact = load(lane_dir)
         blob = json.dumps(artifact).lower()
         for smuggle in ('"adopted"', '"approved"', '"actor"', "implementation_correctness", "semantic_equivalence proof"):
             assert smuggle not in blob, f"approval/adoption smuggling in {lane_dir.name}"
         for cand in artifact["candidates"]:
-            assert cand["kind"] in CANDIDATE_KINDS
+            assert cand["kind"] in kinds
             assert cand["approval"] == {"state": "unreviewed"}
             assert set(cand["approval"]) == {"state"}, "approval.actor or deeper nesting is smuggling"
 
 
 def test_boundary_text_pins_never_adopted_never_approval() -> None:
+    boundary = _agent_symbols()["BOUNDARY"]
     for lane_dir in LANES.values():
         artifact = load(lane_dir)
-        assert artifact["boundary"] == BOUNDARY
+        assert artifact["boundary"] == boundary
         assert "never automatic rewrites" in artifact["boundary"]
         assert "never approval" in artifact["boundary"]
 
@@ -179,53 +192,41 @@ def test_warning_not_hidden_by_candidate_presence() -> None:
 
 
 def test_malformed_validation_fails_closed(tmp_path) -> None:
+    build = _agent_symbols()["build_candidates_artifact"]
     bad = tmp_path / "bad.json"
     bad.write_text("{ not json", encoding="utf-8")
-    sys.path.insert(0, str(AGENT_REPO))
-    try:
-        artifact = build_candidates_artifact(validation_path=bad, created_at="2026-12-03")
-    finally:
-        sys.path.remove(str(AGENT_REPO))
+    artifact = build(validation_path=bad, created_at="2026-12-03")
     assert artifact["generation_status"] == "not_established"
     assert artifact["candidates"] == []
     assert "fails closed" in artifact["generation_note"]
 
 
 def test_missing_validation_fails_closed(tmp_path) -> None:
-    sys.path.insert(0, str(AGENT_REPO))
-    try:
-        artifact = build_candidates_artifact(validation_path=tmp_path / "absent.json", created_at="2026-12-03")
-    finally:
-        sys.path.remove(str(AGENT_REPO))
+    build = _agent_symbols()["build_candidates_artifact"]
+    artifact = build(validation_path=tmp_path / "absent.json", created_at="2026-12-03")
     assert artifact["generation_status"] == "not_established"
     assert artifact["candidates"] == []
 
 
 def test_solver_limitation_never_produces_spec_edit(tmp_path) -> None:
+    build = _agent_symbols()["build_candidates_artifact"]
     validation = tmp_path / "v.json"
     validation.write_text(json.dumps({
         "atoms": [{"atom": "a1", "checks": {"postcondition_vacuity": {"status": "not_checkable", "basis": "solver"}}}],
     }), encoding="utf-8")
-    sys.path.insert(0, str(AGENT_REPO))
-    try:
-        artifact = build_candidates_artifact(validation_path=validation, created_at="2026-12-03")
-    finally:
-        sys.path.remove(str(AGENT_REPO))
+    artifact = build(validation_path=validation, created_at="2026-12-03")
     kinds = [c["kind"] for c in artifact["candidates"]]
     assert kinds == ["solver_limitation_no_candidate"]
     assert all(c["proposed_clause_text"] is None for c in artifact["candidates"])
 
 
 def test_vacuity_never_fabricates_clause_text(tmp_path) -> None:
+    build = _agent_symbols()["build_candidates_artifact"]
     validation = tmp_path / "v.json"
     validation.write_text(json.dumps({
         "atoms": [{"atom": "a1", "checks": {"postcondition_vacuity": {"status": "warning", "basis": "solver"}}}],
     }), encoding="utf-8")
-    sys.path.insert(0, str(AGENT_REPO))
-    try:
-        artifact = build_candidates_artifact(validation_path=validation, created_at="2026-12-03")
-    finally:
-        sys.path.remove(str(AGENT_REPO))
+    artifact = build(validation_path=validation, created_at="2026-12-03")
     assert len(artifact["candidates"]) == 1
     cand = artifact["candidates"][0]
     assert cand["kind"] == "resolve_vacuity"
@@ -233,6 +234,7 @@ def test_vacuity_never_fabricates_clause_text(tmp_path) -> None:
 
 
 def test_approval_smuggling_is_structural_failure() -> None:
+    validate = _agent_symbols()["validate_candidates_artifact"]
     artifact = load(LANES["easter3"])
     smuggled = json.loads(json.dumps(artifact))
     if smuggled["candidates"]:
@@ -242,25 +244,27 @@ def test_approval_smuggling_is_structural_failure() -> None:
             "atom": "x", "kind": "resolve_vacuity", "approval": {"state": "unreviewed"},
             "approvedBy": "someone",
         })
-    problems = validate_candidates_artifact(smuggled)
+    problems = validate(smuggled)
     assert problems, "approval smuggling must be a structural validation failure"
 
 
 def test_wrong_approval_state_is_structural_failure() -> None:
+    validate = _agent_symbols()["validate_candidates_artifact"]
     artifact = json.loads(json.dumps(load(LANES["easter3"])))
     artifact["candidates"].append({
         "atom": "x", "kind": "resolve_vacuity", "approval": {"state": "approved"},
     })
-    problems = validate_candidates_artifact(artifact)
+    problems = validate(artifact)
     assert any("unreviewed" in p for p in problems)
 
 
 def test_out_of_vocabulary_kind_is_structural_failure() -> None:
+    validate = _agent_symbols()["validate_candidates_artifact"]
     artifact = json.loads(json.dumps(load(LANES["easter3"])))
     artifact["candidates"].append({
         "atom": "x", "kind": "auto_fix", "approval": {"state": "unreviewed"},
     })
-    problems = validate_candidates_artifact(artifact)
+    problems = validate(artifact)
     assert any("vocabulary" in p for p in problems)
 
 
@@ -295,15 +299,11 @@ def test_all_path_refs_recursive_are_repo_relative_and_stable(lane: str) -> None
 def test_reqlinked_derived_candidates_never_claim_contemporaneity() -> None:
     # matrix strict distinction: post-hoc regeneration input means derived candidate
     # evidence is never contemporaneous — the cell must inherit the regeneration provenance
-    sys.path.insert(0, str(ROOT))
-    try:
-        import scripts.evidence_completeness_matrix as matrix_mod  # type: ignore
-    except ImportError:
-        import importlib.util
-        spec = importlib.util.spec_from_file_location(
-            "evidence_completeness_matrix", ROOT / "scripts" / "evidence_completeness_matrix.py")
-        matrix_mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(matrix_mod)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "evidence_completeness_matrix", ROOT / "scripts" / "evidence_completeness_matrix.py")
+    matrix_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(matrix_mod)
     matrix = matrix_mod.build_matrix()
     for lane in ("easter3", "payment_ledger", "ymd2ord"):
         cell = matrix["lanes"][lane]["refinement_candidates"]
