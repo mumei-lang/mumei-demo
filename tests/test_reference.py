@@ -275,6 +275,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/check_ymd2ord_golden_path.py": ["--output"],
         "scripts/check_easter3_golden_path.py": ["--output"],
         "scripts/check_payment_ledger_golden_path.py": ["--output"],
+        "scripts/evidence_completeness_matrix.py": ["--json-out", "--markdown-out"],
         "scripts/verify_ymd2ord_evidence.py": ["--json"],
         "scripts/agent_spec_quality_ymd2ord.py": ["--output"],
         "scripts/publish_execution_chain_head.py": ["--lane"],
