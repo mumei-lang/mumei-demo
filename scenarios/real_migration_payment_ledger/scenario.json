@@ -1,0 +1,100 @@
+{
+  "name": "Real Migration Golden Path: payment/ledger arithmetic",
+  "version": "1.0.0",
+  "description": "First business-logic migration golden-path slice: a reviewed non-vacuous contract for split/payout integer arithmetic and fixed-account transfer conservation is verified, deterministic fixture checks are rechecked, and evidence boundaries keep business adequacy, host semantic equivalence, and production payment correctness explicitly unestablished.",
+  "intent_fidelity": {
+    "status": "TRACEABLE",
+    "score": 1.0,
+    "source_intent": "Demonstrate the first business-logic migration golden-path slice: contract verification, deterministic fixture checks, and explicit separation of mathematical validation from business adequacy.",
+    "success_criteria": [
+      "mumei verify accepts the reviewed non-vacuous payment/ledger contract",
+      "the deterministic fixture checker reports status pass",
+      "result wording never claims production payment correctness, host semantic equivalence, or business-domain adequacy"
+    ]
+  },
+  "layers": [
+    "l1_z3"
+  ],
+  "harness_contract": {
+    "policy": "scenario-harness/v1",
+    "acceptance_path": [
+      "l1_z3"
+    ],
+    "state_dir": "{output_dir}",
+    "state_file": "{output_dir}/harness_state.json",
+    "intent": "Verify the reviewed payment/ledger contract and rerun deterministic fixture checks while keeping business-decision rows visibly unestablished.",
+    "artifact_contracts": [
+      "Read inputs: scenarios/real_migration_payment_ledger/mumei/payment_ledger.mm, requirements.json, and evidence/pack.json.",
+      "verify_contract.json records the producer verification output for the reviewed contract.",
+      "fixture-check.json records the deterministic requirement, host-observation consistency, and pack-integrity check."
+    ],
+    "gate_order": [
+      "l1_z3"
+    ],
+    "notes": [
+      "Host observation rows are finite consistency checks, not semantic-equivalence proof.",
+      "The contract domain is deliberately bounded to non-negative bounded integer cents; Python floor and mumei truncating division coincide exactly there.",
+      "Business-decision rows (rounding policy, remainder ownership, overdraft legality, fee treatment) stay needs_review — mathematical validation never evidences their adequacy.",
+      "Composite post_payment is deliberately not formalized: fee treatment remains an open business decision."
+    ],
+    "artifact_keys": [
+      "schema",
+      "status",
+      "errors",
+      "checks",
+      "evidence_boundary"
+    ]
+  },
+  "l1_z3": {
+    "steps": [
+      {
+        "id": "verify_contract",
+        "name": "Verify the reviewed non-vacuous payment/ledger contract",
+        "repo": "mumei",
+        "command": "{mumei_bin} verify {root_dir}/scenarios/real_migration_payment_ledger/mumei/payment_ledger.mm --json > {output_dir}/verify_contract.json 2> {output_dir}/verify_contract.stderr; rc=$?; cat {output_dir}/verify_contract.json; test $rc -eq 0 && grep -q '\"status\": \"success\"' {output_dir}/verify_contract.json && grep -q 'verification_passed' {output_dir}/verify_contract.json",
+        "expected_exit": 0,
+        "expected_patterns": [
+          "verification_passed"
+        ],
+        "artifacts": [
+          "verify_contract.json",
+          "verify_contract.stderr"
+        ],
+        "harness_stage": "S1_contract_verification",
+        "artifact_contract": "verify_contract.json records successful verification of the reviewed contract.",
+        "verifier_gate": "mumei verify exits 0 and reports verification_passed.",
+        "cwd": "{output_dir}"
+      },
+      {
+        "id": "fixture_check",
+        "name": "Recheck requirements, finite observations, and pack integrity",
+        "repo": "mumei-demo",
+        "command": "python3 {root_dir}/scripts/check_payment_ledger_golden_path.py --output {output_dir}/fixture-check.json > {output_dir}/fixture-check.log 2>&1; rc=$?; cat {output_dir}/fixture-check.log; test $rc -eq 0 && python3 -c \"import json; r=json.load(open('{output_dir}/fixture-check.json')); assert r['schema']=='mumei-demo.payment-ledger-golden-path-check/v0'; assert r['status']=='pass'; assert r['errors']==[]; print('fixture check: pass')\"",
+        "depends_on": [
+          "verify_contract"
+        ],
+        "expected_exit": 0,
+        "expected_patterns": [
+          "fixture check: pass"
+        ],
+        "artifacts": [
+          "fixture-check.json",
+          "fixture-check.log"
+        ],
+        "harness_stage": "S2_finite_observation_recheck",
+        "artifact_contract": "fixture-check.json records pass status for requirement, finite host-observation consistency, and pack-integrity checks.",
+        "verifier_gate": "the deterministic checker exits 0 and reports pass.",
+        "cwd": "{output_dir}"
+      }
+    ]
+  },
+  "narrative": {
+    "intro": [
+      "Step 1 verifies the reviewed contract for the first business-logic migration candidate.",
+      "Step 2 reruns deterministic requirement, finite host-observation consistency, and pack-integrity checks."
+    ],
+    "before": "The payment/ledger fixture had a template contract of unclear provenance and no validated requirement matrix; business-specification questions were invisible.",
+    "after": "The narrowed subdomain now has a verified non-vacuous contract with reconstructed provenance, a requirement matrix keeping business decisions visibly needs_review, mutation sensitivity evidence including load-bearing-clause analysis, and a digest-pinned evidence pack."
+  },
+  "result_message": "Result: bounded arithmetic contract evidence established; business adequacy, host semantic equivalence, and production payment correctness remain unestablished."
+}
