@@ -63,7 +63,16 @@ PACKET_SCHEMA = "mumei-demo.human-decision-packet/v0"
 PACKET_REQUIRED_STATE = "pending_human_decision"
 # decision-surface keys that must never exist in a review-preparation packet —
 # presence means the packet claims a decision that never happened
-PACKET_DECISION_SURFACE_KEYS = {"decision", "outcome", "verdict", "resolution", "status_override", "decision_record", "approval", "human_decision", "signoff", "sign_off"}
+# key-name vocabulary, matched against top-level packet keys only: the
+# alternatives list legitimately contains accept/reject *values*, so value
+# scanning would false-positive — but no review-preparation packet ever carries
+# a decision-shaped top-level key
+PACKET_DECISION_SURFACE_KEYS = {
+    "decision", "outcome", "verdict", "resolution", "status_override",
+    "decision_record", "approval", "human_decision", "signoff", "sign_off",
+    "approved", "accepted", "rejected", "decided", "adopted",
+    "approval_status", "human_approval", "decision_maker", "decided_by",
+}
 
 
 def validate_packet_bytes(packet: object, lane: str, row_id: str) -> list[str]:

@@ -165,6 +165,48 @@ class TestNegativeApprovalShapedPacketContent:
         problems = validate(pack, lane_dir)
         assert any("pending_human_decision" in p or "approval-shaped vocabulary" in p for p in problems)
 
+    def test_negative_approved_true_top_level_key_consistent_digest(self, tmp_path):
+        """parent reproduction round 2: state stays pending, but approved:true
+        as a top-level key — consistent digest must still fail closed"""
+        import shutil
+        lane_dir = tmp_path / "real_migration_easter3"
+        shutil.copytree(EASTER3, lane_dir)
+        packet_path = lane_dir / "decision_packets" / "R2.json"
+        packet = json.loads(packet_path.read_text())
+        packet["approved"] = True
+        packet_path.write_text(json.dumps(packet, indent=2))
+        pack_path = lane_dir / "evidence" / "pack.json"
+        pack = json.loads(pack_path.read_text())
+        for edge in packet_edges(pack):
+            if edge["id"] == "decision_packet_R2":
+                edge["sha256"] = I.sha256_bytes(packet_path.read_bytes())
+        problems = validate(pack, lane_dir)
+        assert any("decision-surface key 'approved'" in p for p in problems), problems
+
+    def test_negative_surface_key_vocabulary_parametrized(self, tmp_path):
+        import shutil
+        for smuggled in ("accepted", "rejected", "decided", "adopted", "approval_status", "human_approval"):
+            lane_dir = tmp_path / f"lane_{smuggled}"
+            shutil.copytree(EASTER3, lane_dir)
+            packet_path = lane_dir / "decision_packets" / "R2.json"
+            packet = json.loads(packet_path.read_text())
+            packet[smuggled] = True
+            packet_path.write_text(json.dumps(packet, indent=2))
+            pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+            problems = validate(pack, lane_dir)
+            assert any(f"'{smuggled}'" in p for p in problems), (smuggled, problems)
+
+    def test_alternatives_accept_reject_values_do_not_false_positive(self):
+        # non-vacuity anchor for the key-name-only design: canonical packets
+        # carry accept/reject inside alternatives values and must validate clean
+        lane_dir = EASTER3
+        entries, coverage = I.expected_packet_entries("easter3", lane_dir)
+        pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+        packet = json.loads((lane_dir / "decision_packets" / "R2.json").read_text())
+        alt_blob = json.dumps(packet.get("alternatives", []))
+        assert "accept" in alt_blob and "reject" in alt_blob, "fixture must contain the legitimate values"
+        assert not (coverage + I.validate_merged_pack("easter3", lane_dir, pack, entries))
+
     def test_committed_packets_pass_content_validation(self):
         # non-vacuity anchor: the honest committed packets validate clean end to end
         for lane, lane_dir in I.LANES.items():
