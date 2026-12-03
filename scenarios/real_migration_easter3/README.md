@@ -17,7 +17,7 @@ Second real migration candidate: the method-3 (`EASTER_WESTERN`) arithmetic core
 - `requirements.json` carries the atomic decomposition R1-R12, domain decisions, finite host
   observations, and boundary categories. Finite observations are not host semantic-equivalence
   proof; the host domain is all integers, the contract domain is `[1583, 4099]`.
-- `mumei/easter3.mm` is the reviewed non-vacuous contract: its range invariants
+- `mumei/easter3.mm` is the agent-drafted non-vacuous contract: its range invariants
   (month in {3,4}, March 22-31 / April 1-25 envelope) are independent spec clauses verified
   by the toolchain, not restatements of the body arithmetic.
 - `mutation_controls.json` pins finite sensitivity controls including one explicitly classified

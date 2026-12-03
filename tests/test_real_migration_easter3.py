@@ -130,7 +130,7 @@ def test_out_of_domain_inputs_are_classified_not_tested():
     assert all(1583 <= year <= 4099 for year in observation_years)
 
 
-def test_reviewed_contract_is_non_vacuous():
+def test_agent_drafted_contract_is_non_vacuous():
     text = MM.read_text(encoding="utf-8")
     assert "requires: true" not in text
     assert "ensures: true" not in text
@@ -140,7 +140,7 @@ def test_reviewed_contract_is_non_vacuous():
 
 
 @requires_mumei
-def test_reviewed_contract_verifies(tmp_path):
+def test_agent_drafted_contract_verifies(tmp_path):
     assert verify_passes(MM.read_text(encoding="utf-8"), tmp_path)
 
 
@@ -307,17 +307,17 @@ def test_producer_metadata_baseline_agrees(tmp_path):
 
 
 def test_negative_control_producer_overclaim_fails(tmp_path):
-    result = run_checker_on_pack(tmp_path, rewrite_claim("reviewed_contract", "semantic_equality"))
+    result = run_checker_on_pack(tmp_path, rewrite_claim("verified_contract", "semantic_equality"))
     assert any("producer_overclaim" in e for e in result["errors"])
 
 
 def test_negative_control_unknown_vocabulary_is_unsupported_fail(tmp_path):
-    result = run_checker_on_pack(tmp_path, rewrite_claim("reviewed_contract", "total_correctness_proof"))
+    result = run_checker_on_pack(tmp_path, rewrite_claim("verified_contract", "total_correctness_proof"))
     assert any("unsupported" in e and "failing closed" in e for e in result["errors"])
 
 
 def test_negative_control_terminal_absence_class_rejected(tmp_path):
-    result = run_checker_on_pack(tmp_path, rewrite_claim("reviewed_contract", "not_established"))
+    result = run_checker_on_pack(tmp_path, rewrite_claim("verified_contract", "not_established"))
     assert any("terminal absence class" in e for e in result["errors"])
 
 
@@ -328,7 +328,7 @@ def test_conservative_weaker_claim_passes_with_note(tmp_path):
 
 
 def test_missing_claim_is_not_established_not_failure(tmp_path):
-    result = run_checker_on_pack(tmp_path, rewrite_claim("reviewed_contract", None))
+    result = run_checker_on_pack(tmp_path, rewrite_claim("verified_contract", None))
     assert result["errors"] == []
     assert any("not_established" in n for n in result["notes"])
 

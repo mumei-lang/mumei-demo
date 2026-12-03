@@ -1,13 +1,13 @@
 {
   "name": "Real Migration Golden Path: dateutil _ymd2ord",
   "version": "1.0.0",
-  "description": "First real-source migration golden-path slice: a reviewed non-vacuous contract for dateutil._CalendarOffset._ymd2ord is verified, deterministic host observations are rechecked, and the consumer report separates established finite evidence from explicitly unestablished trust boundaries.",
+  "description": "First real-source migration golden-path slice: an agent-drafted non-vacuous contract for dateutil._CalendarOffset._ymd2ord is verified, deterministic host observations are rechecked, and the consumer report separates established finite evidence from explicitly unestablished trust boundaries.",
   "intent_fidelity": {
     "status": "TRACEABLE",
     "score": 1.0,
     "source_intent": "Demonstrate the first real migration golden-path slice for dateutil._CalendarOffset._ymd2ord: contract verification, deterministic fixture checks, and consumer-side evidence-boundary re-checking without host semantic-equivalence claims.",
     "success_criteria": [
-      "mumei verify accepts the reviewed non-vacuous ymd2ord contract",
+      "mumei verify accepts the agent-drafted non-vacuous ymd2ord contract",
       "the deterministic fixture checker reports status pass",
       "the consumer re-check reports ok true and explicitly lists host_semantic_equivalence, business_domain_adequacy, and years_before_1970 as not established"
     ]
@@ -22,10 +22,10 @@
     ],
     "state_dir": "{output_dir}",
     "state_file": "{output_dir}/harness_state.json",
-    "intent": "Demonstrate the first real migration golden-path slice end to end: verify the reviewed contract, rerun deterministic requirement and host-observation checks, and produce a consumer re-check whose trust boundaries are explicit.",
+    "intent": "Demonstrate the first real migration golden-path slice end to end: verify the agent-drafted contract, rerun deterministic requirement and host-observation checks, and produce a consumer re-check whose trust boundaries are explicit.",
     "artifact_contracts": [
       "Read inputs: scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm, requirements.json, agent_traceability.json, agent_traceability_before_epoch_refinement.json, epoch_ordinal_refinement_review.json, and evidence/pack.json.",
-      "verify_contract.json records the producer verification output for the reviewed contract.",
+      "verify_contract.json records the producer verification output for the agent-drafted contract.",
       "fixture-check.json records the deterministic requirement and finite host-observation check.",
       "consumer-recheck.json records the additive consumer trust-boundary report; it must not claim whole-domain host semantic equivalence.",
       "epoch ordinal refinement evidence is validated as refinement-chain integrity only; it is not approval, host semantic-equivalence, or business-adequacy evidence."
@@ -35,7 +35,7 @@
     ],
     "notes": [
       "The host rows are finite observations, not semantic-equivalence proof.",
-      "The reviewed contract domain is deliberately bounded to years 1970..9999 and valid Gregorian dates.",
+      "The contract domain is deliberately bounded to years 1970..9999 and valid Gregorian dates.",
       "The consumer re-check reruns mumei verify when a binary is available and treats missing verification as not_established rather than fabricating support."
     ],
     "artifact_keys": [
@@ -52,7 +52,7 @@
     "steps": [
       {
         "id": "verify_contract",
-        "name": "Verify the reviewed non-vacuous contract",
+        "name": "Verify the agent-drafted non-vacuous contract",
         "repo": "mumei",
         "command": "{mumei_bin} verify {root_dir}/scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm --json > {output_dir}/verify_contract.json 2> {output_dir}/verify_contract.stderr; rc=$?; cat {output_dir}/verify_contract.json; test $rc -eq 0 && grep -q '\"status\": \"success\"' {output_dir}/verify_contract.json && grep -q 'verification_passed' {output_dir}/verify_contract.json",
         "expected_exit": 0,
@@ -64,7 +64,7 @@
           "verify_contract.stderr"
         ],
         "harness_stage": "S1_contract_verification",
-        "artifact_contract": "verify_contract.json records successful verification of the reviewed contract.",
+        "artifact_contract": "verify_contract.json records successful verification of the agent-drafted contract.",
         "verifier_gate": "mumei verify exits 0 and reports verification_passed.",
         "cwd": "{output_dir}"
       },
@@ -135,7 +135,7 @@
   },
   "narrative": {
     "intro": [
-      "Step 1 verifies the reviewed contract for the real migration candidate.",
+      "Step 1 verifies the agent-drafted contract for the real migration candidate.",
       "Step 2 reruns deterministic requirement and finite host-observation checks.",
       "Step 3 assembles additive agent specification-quality evidence when the sibling checkout is available.",
       "Step 4 performs the consumer re-check and keeps unestablished trust boundaries explicit."

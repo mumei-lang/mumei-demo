@@ -150,7 +150,7 @@
         "state": "unreviewed"
       },
       "weakening": true,
-      "rationale": "The initial draft encoded epoch ordinal 719162. Finite host observations and ordinal arithmetic showed that 1970-01-01 must map to zero under the reviewed epoch-day model, requiring 719163. This is a specification correction, not host semantic-equivalence proof or business-adequacy approval. The pinned shifted-epoch mutation control independently shows that reverting to 719162 is rejected by the verifier.",
+      "rationale": "The initial draft encoded epoch ordinal 719162. Finite host observations and ordinal arithmetic showed that 1970-01-01 must map to zero under the contract's epoch-day model, requiring 719163. This is a specification correction, not host semantic-equivalence proof or business-adequacy approval. The pinned shifted-epoch mutation control independently shows that reverting to 719162 is rejected by the verifier.",
       "evidence_refs": [
         "scenarios/real_migration_ymd2ord/requirements.json",
         "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
@@ -263,7 +263,7 @@
       }
     }
   ],
-  "evidence_boundary": "This artifact records the epoch-ordinal specification correction as review/refinement evidence. Artifact creation is not approval; entries remain unreviewed unless a human decision is explicitly recorded with an actor. The correction is supported by finite host observations and reviewed ordinal arithmetic, but this artifact does not establish host semantic equivalence, business-domain adequacy, or correctness of unrelated clauses.",
+  "evidence_boundary": "This artifact records the epoch-ordinal specification correction as review/refinement evidence. Artifact creation is not approval; entries remain unreviewed unless a human decision is explicitly recorded with an actor. The correction is supported by finite host observations and independently recheckable ordinal arithmetic, but this artifact does not establish host semantic equivalence, business-domain adequacy, or correctness of unrelated clauses.",
   "validation_transitions": {
     "status": "established",
     "before_extraction_provenance": "none",

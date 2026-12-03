@@ -18,9 +18,9 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 ## Cell details
 
 ### ymd2ord
-- **contract_verification** [established_finite] 1 reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
-- **requirement_traceability** [producer_declared] traceability linkage present (agent-authored fixture provenance, relabeled per the #523/#524 audit) — declared linkage, never independent evidence of adequacy
-- **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['valid']; the before-spec validation is historical reconstruction — never contemporaneous evidence
+- **contract_verification** [established_finite] 1 agent-drafted contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
+- **requirement_traceability** [producer_declared] traceability linkage present (agent_authored_fixture provenance) — declared linkage, never independent evidence of adequacy
+- **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['valid']; requirement roll-up present (post-hoc regeneration with curated traceability — never contemporaneous evidence): 6 not_established, 5 valid of 11; the before-spec validation is historical reconstruction — never contemporaneous evidence
 - **validation_transitions** [historical_reconstruction] atom transition comparison established {'unchanged': 3} — internal specification-quality evidence only; before-side is reconstruction, not contemporaneous
 - **edge_classification_metadata** [producer_declared] producer_classification metadata present — drift-detection input only, never upgrades itself to independent evidence
 - **finite_host_observations** [established_finite] 13 host observations verified against real fixture executions — finite evidence, never semantic equivalence
@@ -30,9 +30,9 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 - **declared_boundaries** [unsupported] producer/consumer boundary statements declared as prose — honest scope declaration (structured never-established list absent)
 
 ### easter3
-- **contract_verification** [established_finite] 1 reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
-- **requirement_traceability** [producer_declared] traceability linkage present (agent-authored fixture provenance, relabeled per the #523/#524 audit) — declared linkage, never independent evidence of adequacy
-- **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['warning']
+- **contract_verification** [established_finite] 1 agent-drafted contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
+- **requirement_traceability** [producer_declared] traceability linkage present (agent_authored_fixture provenance) — declared linkage, never independent evidence of adequacy
+- **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['warning']; requirement roll-up present (post-hoc regeneration with curated traceability — never contemporaneous evidence): 9 not_established, 3 warning of 12
 - **validation_transitions** [not_established] validation transitions: no artifact present — absence of evidence, not evidence of absence
 - **edge_classification_metadata** [producer_declared] producer_classification metadata present — drift-detection input only, never upgrades itself to independent evidence
 - **finite_host_observations** [established_finite] 14 host observations verified against real fixture executions — finite evidence, never semantic equivalence
@@ -42,14 +42,14 @@ completeness inventory only: a missing cell is not_established, never a lane fai
 - **declared_boundaries** [unsupported] producer/consumer boundary statements declared as prose — honest scope declaration (structured never-established list absent)
 
 ### payment_ledger
-- **contract_verification** [established_finite] 1 reviewed contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
-- **requirement_traceability** [producer_declared] traceability linkage present (agent-authored fixture provenance, relabeled per the #523/#524 audit) — declared linkage, never independent evidence of adequacy
-- **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['valid']
+- **contract_verification** [established_finite] 1 agent-drafted contract(s) verified by real solver runs in the lane test suite — finite verification evidence, not semantic correctness of intent
+- **requirement_traceability** [producer_declared] traceability linkage present (agent_authored_fixture provenance) — declared linkage, never independent evidence of adequacy
+- **specification_validation** [established_finite] contemporaneous validation of current spec: atom statuses ['valid']; requirement roll-up present (post-hoc regeneration with curated traceability — never contemporaneous evidence): 5 not_established, 9 valid of 14
 - **validation_transitions** [not_established] validation transitions: no artifact present — absence of evidence, not evidence of absence
 - **edge_classification_metadata** [producer_declared] producer_classification metadata present — drift-detection input only, never upgrades itself to independent evidence
 - **finite_host_observations** [established_finite] 9 host observations verified against real fixture executions — finite evidence, never semantic equivalence
 - **consumer_recheck** [established_independent] independent consumer re-check exists in mumei-audit-consumer-pilot for this lane — digest verification, boundary validation, and (ymd2ord) live transition recomputation
-- **business_approval** [not_established] business decisions open: needs_review ['P6', 'P7', 'L2', 'L6'], unformalized ['L3', 'L5'] — unreviewed is never approval
+- **business_approval** [not_established] business decisions open: needs_review ['P1', 'P6', 'P7', 'L2', 'L6'], unformalized ['L3', 'L5'] — unreviewed is never approval
 - **translation_validation** [not_established] no machine-TV or translation-validation artifact in this lane — absence of evidence, no expansion for its own sake
 - **declared_boundaries** [unsupported] explicit never-established boundaries declared: 6 edges (evidence of absence, honest scope declaration)
 

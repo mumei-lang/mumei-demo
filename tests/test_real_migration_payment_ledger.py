@@ -115,7 +115,7 @@ def test_host_observations_match_real_fixture() -> None:
 
 
 @solver_required
-def test_reviewed_contract_verifies() -> None:
+def test_agent_drafted_contract_verifies() -> None:
     assert _verify(CONTRACT) == "success"
 
 
@@ -136,14 +136,14 @@ def test_mutation_controls_match_expected(tmp_path) -> None:
 
 
 @solver_required
-def test_template_provenance_is_weaker_than_reviewed_contract(tmp_path) -> None:
+def test_template_provenance_is_weaker_than_verified_contract(tmp_path) -> None:
     """The vendored template verifies too — it is not wrong — but it is
     provenance only: it lacks the overflow bound and carries no provenance.
-    This test pins the honest relationship: both verify, only one is reviewed."""
+    This test pins the honest relationship: both verify, only one is the agent-drafted contract."""
     template = FIXTURE / "template_split_cents_provenance.mm"
     assert _verify(template) == "success"
-    reviewed = CONTRACT.read_text(encoding="utf-8")
-    assert "1000000000" in reviewed  # overflow domain bound absent from template
+    contract_text = CONTRACT.read_text(encoding="utf-8")
+    assert "1000000000" in contract_text  # overflow domain bound absent from template
     assert "1000000000" not in template.read_text(encoding="utf-8")
 
 
@@ -194,7 +194,7 @@ def test_metadata_weaker_conservative_passes_with_note(tmp_path) -> None:
 def test_metadata_stronger_overclaim_fails(tmp_path) -> None:
     def overclaim(pack):
         for artifact in pack["artifacts"]:
-            if artifact["id"] == "reviewed_contract":
+            if artifact["id"] == "verified_contract":
                 artifact["producer_classification"] = "semantic_equality"
     errors, _ = crosscheck_producer_metadata(
         write_pack_variant(tmp_path, overclaim), checker.EXPECTED_PRODUCER_CLASSES
@@ -485,7 +485,9 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
     baseline_host_observations = "5e77666779bd275a328fb9df0933034622e2bae09ec2dfc02a640afefc8f2c5e"
     baseline_schema = "aaf320aa6c6b70a3b387ca4a53f2a4d2b2bb2df49e6454cbad04d5b097ae9aa1"
     baseline_source = "5b7905e8e94c9626c909fd9392b2b254d77afc2b341e3e353027989b74a66e2f"
-    baseline_boundary = "f20899fd29719808b113589fbc567ebdc61e3ce1b7fc44af11567e3d3902f376"
+    # updated by the #528 wording event (reviewed -> agent-drafted): the boundary text
+    # legitimately changed in that authorized event; this pin is the post-#528 baseline
+    baseline_boundary = "d82714b5880b4edebfeb9759dd95d38ea31fbd2169cf729c4fc6b8aa86f6dc94"
     expected_keys = {"L1", "L2", "L3", "L4", "L5", "L6", "P1", "P2", "P3", "P4",
                      "P5", "P6", "P7", "P8", "X1", "X2", "X3", "X4"}
 
@@ -500,4 +502,4 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
     assert digest(current["schema"]) == baseline_schema
     assert digest(current["source"]) == baseline_source
     assert digest(current["evidence_boundary"]) == baseline_boundary, \
-        "evidence_boundary wording is #528 scope, not this event"
+        "evidence_boundary must not drift beyond the authorized #528 wording correction"

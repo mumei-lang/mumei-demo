@@ -8,7 +8,7 @@ a teaching fixture, not production payment logic.
 
 ## What is established here
 
-- `mumei/payment_ledger.mm` — reviewed non-vacuous contract, verified: `split_cents`,
+- `mumei/payment_ledger.mm` — agent-drafted non-vacuous contract, verified: `split_cents`,
   `fee_cents`, `payout_remainder_cents` (with the conservation identity in its ensures),
   `transfer_conservation_residual`, `new_source_balance`.
 - `requirements.json` — pinned requirement matrix from the assessment, including the
