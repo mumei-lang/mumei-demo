@@ -129,7 +129,9 @@ def open_rows(lane_dir: Path) -> list[dict]:
 def build_references(lane: str, lane_dir: Path) -> list[dict]:
     refs = []
     validation_rel = LANE_VALIDATION_ARTIFACTS[lane]
-    candidates = [("validation_evidence", validation_rel, False)] + list(REFERENCE_CANDIDATES)
+    # validation evidence is a required reference per the issue's mandatory
+    # digest-bound reference enumeration — missing means fail-closed, never absent-ok
+    candidates = [("validation_evidence", validation_rel, True)] + list(REFERENCE_CANDIDATES)
     for label, rel, required in candidates:
         path = lane_dir / rel
         if path.exists():
@@ -325,7 +327,10 @@ def validate_packet(packet: dict, repo_root: Path) -> list[str]:
                     problems.append(f"digest mismatch for {ref.get('path')} — stale or tampered reference")
             elif not ref.get("absence_reason"):
                 problems.append(f"absent reference {ref.get('label')} lacks explicit absence_reason — evidence absence must never read as zero/adequacy")
-        required_labels = {"requirement_artifact", "traceability_artifact", "source_scenario_documentation"}
+        validation_refs = [r for r in refs if r.get("label") == "validation_evidence"]
+        if validation_refs and not validation_refs[0].get("present"):
+            problems.append("validation_evidence reference absent — current validation evidence is a mandatory digest-bound reference, never optional")
+        required_labels = {"requirement_artifact", "traceability_artifact", "source_scenario_documentation", "validation_evidence"}
         missing = required_labels - labels
         if missing:
             problems.append(f"missing required reference labels: {sorted(missing)}")

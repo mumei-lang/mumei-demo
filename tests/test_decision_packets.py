@@ -251,6 +251,19 @@ def test_negative_schema_and_missing_keys():
         assert any(key in p for p in gdp.validate_packet(broken2, REPO)), key
 
 
+def test_negative_absent_validation_evidence_fails_closed():
+    """A packet whose validation_evidence reference is absent must never validate clean."""
+    packet = committed_packet("real_migration_easter3", "R2")
+    broken = copy.deepcopy(packet)
+    for ref in broken["digest_bound_references"]:
+        if ref["label"] == "validation_evidence":
+            ref["present"] = False
+            ref.pop("sha256", None)
+            ref["absence_reason"] = "simulated missing artifact"
+    problems = gdp.validate_packet(broken, REPO)
+    assert any("validation_evidence" in pr and "mandatory" in pr for pr in problems), problems
+
+
 def test_negative_missing_required_reference_labels():
     packet = committed_packet("real_migration_easter3", "R2")
     broken = copy.deepcopy(packet)
