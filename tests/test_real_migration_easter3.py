@@ -402,3 +402,24 @@ def test_linked_clause_text_appears_in_contract():
     for r in doc["requirements"]:
         for clause in r["linked_clauses"]:
             assert clause["clause_text"] in contract, f"linked clause text must be traceable to easter3.mm: {clause['clause_text'][:50]}"
+
+
+def test_validation_warning_triage_documented_and_visible():
+    # mumei-demo#518: the vacuity warning is triaged as intentional abstraction —
+    # documented, never hidden, never tuned away
+    triage = (ROOT / "docs" / "analysis" / "2026-12-03-easter3-validation-warning-triage.md").read_text(encoding="utf-8")
+    assert "intentional abstraction" in triage
+    assert "not hidden" in triage
+    # the warning itself stays visible in the validation artifact
+    doc = json.loads((FIXTURE / "spec_validation_current.json").read_text(encoding="utf-8"))
+    statuses = {a.get("status") for a in doc["atoms"]}
+    assert "warning" in statuses, "warning must not be laundered into valid"
+    # the spec has NOT been strengthened to chase the warning away: the contract
+    # remains the honest shape contract (no sample-year pins disguised as clauses)
+    contract = (FIXTURE / "mumei" / "easter3.mm").read_text(encoding="utf-8")
+    ensures_lines = [l for l in contract.splitlines() if "result" in l and ("==>" in l or "=>" in l or "||" in l or "&&" in l)]
+    for line in ensures_lines:
+        assert "year ==" not in line, "sample-year pins would be finite evidence disguised as contract"
+    # mutation controls artifact untouched by triage (no threshold tuning)
+    controls = json.loads((FIXTURE / "mutation_controls.json").read_text(encoding="utf-8"))
+    assert controls, "mutation controls must remain present and unmodified"
