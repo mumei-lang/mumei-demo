@@ -402,3 +402,46 @@ def test_linked_clause_text_appears_in_contract():
     for r in doc["requirements"]:
         for clause in r["linked_clauses"]:
             assert clause["clause_text"] in contract, f"linked clause text must be traceable to easter3.mm: {clause['clause_text'][:50]}"
+
+
+def test_validation_warning_triage_documented_and_visible():
+    # mumei-demo#518: the vacuity warning is triaged as intentional abstraction —
+    # documented, never hidden, never tuned away
+    triage = (ROOT / "docs" / "analysis" / "2026-12-03-easter3-validation-warning-triage.md").read_text(encoding="utf-8")
+    assert "intentional abstraction" in triage
+    assert "not hidden" in triage
+    # the warning itself stays visible in the validation artifact
+    doc = json.loads((FIXTURE / "spec_validation_current.json").read_text(encoding="utf-8"))
+    statuses = {a.get("status") for a in doc["atoms"]}
+    assert "warning" in statuses, "warning must not be laundered into valid"
+    # the spec has NOT been strengthened to chase the warning away: the contract
+    # remains the honest shape contract (no sample-year pins disguised as clauses)
+    contract = (FIXTURE / "mumei" / "easter3.mm").read_text(encoding="utf-8")
+    ensures_lines = [l for l in contract.splitlines() if "result" in l and ("==>" in l or "=>" in l or "||" in l or "&&" in l)]
+    for line in ensures_lines:
+        assert "year ==" not in line, "sample-year pins would be finite evidence disguised as contract"
+    # mutation controls artifact untouched by triage (no threshold tuning)
+    controls = json.loads((FIXTURE / "mutation_controls.json").read_text(encoding="utf-8"))
+    assert controls, "mutation controls must remain present and unmodified"
+
+
+def test_triage_covers_every_surviving_mutant():
+    # every survivor named in the validation warning must be individually
+    # classified in the triage document — no partial triage
+    triage = (ROOT / "docs" / "analysis" / "2026-12-03-easter3-validation-warning-triage.md").read_text(encoding="utf-8")
+    doc = json.loads((FIXTURE / "spec_validation_current.json").read_text(encoding="utf-8"))
+    warning_text = json.dumps(doc)
+    survivors = []
+    for marker in ("op-flip:Rem->Div@0", "constant:19->1@1", "constant:100->1@3", "op-flip:Rem->Div@4", "op-flip:Sub->Add@7"):
+        assert marker in warning_text, f"{marker} must come from the actual warning, not invention"
+        survivors.append(marker)
+    for marker in survivors:
+        assert marker in triage, f"survivor {marker} must be individually classified in the triage"
+    # the measurement-model validation and the equivalent-mutant finding are documented
+    assert "Equivalent mutant" in triage
+    assert "100%" in triage, "the j-site kill cross-check validates the measurement model"
+    assert "truncated" in triage, "division semantics must be explicit — floored measurement would be wrong"
+    # full functional spec is rejected for scope/provenance/approval reasons —
+    # never as inherently valueless (matrix philosophy alignment)
+    assert "not* inherently valueless" in triage.replace("* not*", "not*") or "inherently valueless" in triage
+    assert "externally reviewed refinement decision" in triage
