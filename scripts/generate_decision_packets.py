@@ -75,12 +75,20 @@ EVIDENCE_NEEDED = [
     "for needs_review rows: human review of the agent-proposed refinement against intended business policy",
 ]
 
+# Current validation artifact per lane — explicit, never positional fallback:
+# each lane names exactly the artifact that is its current validation evidence.
+# ymd2ord's current evidence is the post-epoch-refinement reqlinked artifact;
+# preferring the stale pre-refinement artifact would drop the live reference.
+LANE_VALIDATION_ARTIFACTS = {
+    "real_migration_easter3": "spec_validation_current_reqlinked.json",
+    "real_migration_ymd2ord": "spec_validation_after_epoch_refinement_reqlinked.json",
+    "real_migration_payment_ledger": "spec_validation_current_reqlinked.json",
+}
+
 # Reference candidates: (label, relative path inside the lane dir, required)
 REFERENCE_CANDIDATES = [
     ("requirement_artifact", "requirements.json", True),
     ("traceability_artifact", "agent_traceability.json", True),
-    ("validation_evidence", "spec_validation_current_reqlinked.json", False),
-    ("validation_evidence_fallback", "spec_validation_current.json", False),
     ("finite_host_observations", "evidence/pack.json", False),
     ("source_scenario_documentation", "README.md", True),
     ("scenario_definition", "scenario.json", False),
@@ -118,22 +126,15 @@ def open_rows(lane_dir: Path) -> list[dict]:
     return [r for r in data["requirements"] if r.get("status") in OPEN_STATUSES]
 
 
-def build_references(lane_dir: Path) -> list[dict]:
+def build_references(lane: str, lane_dir: Path) -> list[dict]:
     refs = []
-    validation_done = False
-    has_primary = (lane_dir / "spec_validation_current_reqlinked.json").exists()
-    has_fallback = (lane_dir / "spec_validation_current.json").exists()
-    for label, rel, required in REFERENCE_CANDIDATES:
-        if label == "validation_evidence_fallback" and (validation_done or has_primary):
-            continue
-        if label == "validation_evidence" and (lane_dir / rel).exists():
-            validation_done = True
-        if label == "validation_evidence" and not has_primary and has_fallback:
-            continue
+    validation_rel = LANE_VALIDATION_ARTIFACTS[lane]
+    candidates = [("validation_evidence", validation_rel, False)] + list(REFERENCE_CANDIDATES)
+    for label, rel, required in candidates:
         path = lane_dir / rel
         if path.exists():
             refs.append({
-                "label": "validation_evidence" if label == "validation_evidence_fallback" else label,
+                "label": label,
                 "path": str(path.relative_to(REPO_ROOT)),
                 "present": True,
                 "sha256": _sha256(path),
@@ -147,7 +148,7 @@ def build_references(lane_dir: Path) -> list[dict]:
             })
         else:
             refs.append({
-                "label": "validation_evidence" if label == "validation_evidence_fallback" else label,
+                "label": label,
                 "path": str((lane_dir / rel).relative_to(REPO_ROOT)),
                 "present": False,
                 "absence_reason": "reference artifact absent in this lane — absence is not zero evidence and not an adequacy signal",
@@ -178,7 +179,7 @@ def build_packet(lane: str, row: dict, lane_dir: Path) -> dict:
         "current_status": row["status"],
         "rationale": row.get("rationale", ""),
         "formalization": formalization,
-        "digest_bound_references": build_references(lane_dir),
+        "digest_bound_references": build_references(lane, lane_dir),
         "alternatives": [dict(a) for a in CANONICAL_ALTERNATIVES],
         "evidence_needed_before_adequacy": list(EVIDENCE_NEEDED),
         "state": "pending_human_decision",
@@ -311,6 +312,9 @@ def validate_packet(packet: dict, repo_root: Path) -> list[str]:
         problems.append("digest_bound_references missing or empty")
     else:
         labels = set()
+        validation_entries = [r for r in refs if r.get("label") == "validation_evidence"]
+        if len(validation_entries) > 1:
+            problems.append("at most one validation_evidence reference per packet — duplicate labels are ambiguous")
         for ref in refs:
             labels.add(ref.get("label"))
             if ref.get("present"):

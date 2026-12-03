@@ -113,32 +113,53 @@ def test_negative_missing_referenced_artifact():
     assert any("referenced artifact missing" in p for p in problems)
 
 
-def test_negative_omitted_open_row(tmp_path, monkeypatch):
-    problems = []
+def test_negative_omitted_open_row_detected_by_validator():
+    """Non-vacuous: removing a committed packet must make validate_coverage flag the omission."""
+    lane = "real_migration_easter3"
+    path = REPO / "scenarios" / lane / "decision_packets" / "R2.json"
+    original = path.read_bytes()
+    try:
+        path.unlink()
+        problems = gdp.validate_coverage(REPO)
+        assert any("R2" in p and "omitted open row" in p for p in problems), problems
+    finally:
+        path.write_bytes(original)
+    assert gdp.validate_coverage(REPO) == []
+
+
+def test_negative_extra_packet_for_closed_row_detected():
+    """Non-vacuous: fabricating a packet for a non-open row must be flagged."""
+    lane = "real_migration_easter3"
+    packet_dir = REPO / "scenarios" / lane / "decision_packets"
+    fabricated = packet_dir / "R1.json"
+    assert not fabricated.exists()
+    try:
+        fabricated.write_bytes((packet_dir / "R2.json").read_bytes())
+        problems = gdp.validate_coverage(REPO)
+        assert any("R1" in p and "not open" in p for p in problems), problems
+    finally:
+        fabricated.unlink()
+    assert gdp.validate_coverage(REPO) == []
+
+
+def test_ymd2ord_validation_evidence_is_after_epoch_reqlinked():
+    """Pin: ymd2ord's current validation evidence is the post-epoch-refinement artifact."""
+    for rid in ("R7", "R10", "R11"):
+        packet = committed_packet("real_migration_ymd2ord", rid)
+        entries = [r for r in packet["digest_bound_references"] if r["label"] == "validation_evidence"]
+        assert len(entries) == 1
+        assert entries[0]["present"]
+        assert entries[0]["path"].endswith("spec_validation_after_epoch_refinement_reqlinked.json")
+        assert entries[0]["sha256"] == gdp._sha256(REPO / entries[0]["path"])
+
+
+def test_validation_evidence_at_most_one_entry_per_packet():
     for lane in gdp.LANES:
-        lane_dir = REPO / "scenarios" / lane
-        rows = gdp.open_rows(lane_dir)
-        packet_dir = lane_dir / "decision_packets"
-        actual = sorted(p.stem for p in packet_dir.glob("*.json"))
-        expected = sorted(r["id"] for r in rows)
-        missing = [r for r in expected if r not in actual]
-        problems.extend(missing)
-    # positive control: nothing missing in the committed tree
-    assert problems == []
-    # simulate omission: fabricate a requirements view with one more open row
-    lane_dir = REPO / "scenarios" / "real_migration_easter3"
-    data = json.loads((lane_dir / "requirements.json").read_text())
-    extra = copy.deepcopy(data["requirements"][0])
-    extra["id"] = "ZZ999"
-    extra["status"] = "needs_review"
-    data["requirements"].append(extra)
-    fake_lane = tmp_path / "fake_lane"
-    fake_lane.mkdir()
-    (fake_lane / "requirements.json").write_text(json.dumps(data))
-    rows = gdp.open_rows(fake_lane)
-    assert any(r["id"] == "ZZ999" for r in rows)
-    # no packet exists for ZZ999 anywhere — coverage logic would flag it
-    assert not (lane_dir / "decision_packets" / "ZZ999.json").exists()
+        for path in (REPO / "scenarios" / lane / "decision_packets").glob("*.json"):
+            packet = json.loads(path.read_text())
+            entries = [r for r in packet["digest_bound_references"] if r["label"] == "validation_evidence"]
+            assert len(entries) <= 1, f"{lane}/{path.name}: duplicate validation_evidence labels"
+            assert entries, f"{lane}/{path.name}: validation evidence reference missing"
 
 
 def test_negative_fabricated_human_decision():
