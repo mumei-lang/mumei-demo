@@ -27,3 +27,27 @@ python3 scripts/verify_ymd2ord_evidence.py --json
 ```
 
 The re-check recomputes the committed artifact digests, reruns the deterministic fixture checks, and reruns `mumei verify` when a binary is available. It also reruns the pinned mutation-control matrix, including the known insensitive valid-month-precondition mutation that is recorded as a fidelity gap. It reports `host_semantic_equivalence`, business/domain adequacy, and years before 1970 as not established, separates assumed constructor-invariant correspondence, and marks invalid-date host behavior unsupported rather than allowing those edges to remain implicit.
+
+## Agent specification-quality evidence (additive)
+
+`scripts/agent_spec_quality_ymd2ord.py` assembles agent-side specification-quality evidence for the reviewed contract using the sibling mumei-agent checkout: spec-validation, deterministic operator-mutation production, and the `mumei-agent.contract-fidelity/v1` artifact. It is additive evidence only:
+
+- **fail closed**: without the sibling checkout or a verifier binary the artifact is written as `not_established` with a reason — never omitted, never fabricated, and the step still passes because availability is evidence inside the artifact, not a gate
+- **never approval evidence**: provenance is `deterministic-generation`; the contract's human review happened outside any generated artifact, and the evidence-pack entry carries `adoption_evidence: false`
+- **not digest-pinned**: generated content is environment-dependent, so the pack pins the producer script and the consumer re-derives and validates classification integrity (schema, status vocabulary, trust boundary verbatim) instead of a hash
+
+### Relationship to the demo-local mutation matrix
+
+The matrix in `mutation_controls.json` remains the golden-path acceptance control. The two measure overlapping but distinct sensitivity axes:
+
+- the matrix uses hand-picked semantic mutations chosen for this migration's known risk areas — including the `accepted_fidelity_gap` row for the dropped valid-month precondition, which the agent producer cannot reproduce because it does not mutate requires clauses
+- the agent producer uses systematic operator substitutions over body expressions, giving broad mechanical coverage no human selected
+
+The valid-month precondition gap is a host/adequacy-side question by nature — it is about whether the contract matches host reality, not about internal sensitivity — so no mutation evidence can close it; it stays explicitly classified in the consumer report either way.
+
+### What this integration does and does not add
+
+It adds: independent mechanical confirmation that the reviewed contract is internally coherent, non-vacuous, and sensitive to operator-level behavioral changes; a machine-checkable classification consumers can re-validate.
+
+It does not add: host semantic-equivalence evidence, business-domain adequacy evidence, or human approval. A `supported` classification would mean deterministic extraction plus positive solver evidence plus complete mutation sensitivity plus full requirement coverage — and even that says nothing about adequacy to business reality.
+

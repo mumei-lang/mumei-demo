@@ -89,12 +89,33 @@
         "cwd": "{output_dir}"
       },
       {
+        "id": "agent_spec_quality",
+        "name": "Assemble agent specification-quality evidence (additive)",
+        "repo": "mumei-demo",
+        "command": "MUMEI_BIN={mumei_bin} python3 {root_dir}/scripts/agent_spec_quality_ymd2ord.py --output {output_dir}/agent-spec-quality.json > {output_dir}/agent-spec-quality.log 2>&1; rc=$?; cat {output_dir}/agent-spec-quality.log; test $rc -eq 0 && python3 -c \"import json; r=json.load(open('{output_dir}/agent-spec-quality.json')); assert r['schema']=='mumei-demo.ymd2ord-agent-spec-quality/v0'; assert r['status'] in ('established','not_established'); print('agent spec-quality artifact:', r['status'])\"",
+        "depends_on": [
+          "fixture_check"
+        ],
+        "expected_exit": 0,
+        "expected_patterns": [
+          "agent spec-quality artifact:"
+        ],
+        "artifacts": [
+          "agent-spec-quality.json",
+          "agent-spec-quality.log"
+        ],
+        "harness_stage": "S3_consumer_trust_boundary",
+        "artifact_contract": "agent-spec-quality.json records additive agent specification-quality evidence, or explicit not_established when the sibling checkout or verifier binary is unavailable.",
+        "verifier_gate": "the producer script exits 0 and the artifact carries the v0 schema; availability is evidenced inside the artifact, never fabricated.",
+        "cwd": "{output_dir}"
+      },
+      {
         "id": "consumer_recheck",
         "name": "Consumer re-check keeps trust boundaries explicit",
         "repo": "mumei-demo",
         "command": "MUMEI_BIN={mumei_bin} python3 {root_dir}/scripts/verify_ymd2ord_evidence.py --json > {output_dir}/consumer-recheck.json 2> {output_dir}/consumer-recheck.stderr; rc=$?; cat {output_dir}/consumer-recheck.json; test $rc -eq 0 && python3 -c \"import json; r=json.load(open('{output_dir}/consumer-recheck.json')); assert r['schema']=='mumei-demo.ymd2ord-consumer-recheck/v0'; assert r['ok'] is True; gaps={g['name'] for g in r['edges_not_established']}; assert {'host_semantic_equivalence','business_domain_adequacy','years_before_1970'} <= gaps; assert any(e['edge_class']=='finite_observation' and e['status']=='established' for e in r['edges']); print('consumer re-check: boundaries explicit')\"",
         "depends_on": [
-          "fixture_check"
+          "agent_spec_quality"
         ],
         "expected_exit": 0,
         "expected_patterns": [
@@ -115,7 +136,8 @@
     "intro": [
       "Step 1 verifies the reviewed contract for the real migration candidate.",
       "Step 2 reruns deterministic requirement and finite host-observation checks.",
-      "Step 3 performs the consumer re-check and keeps unestablished trust boundaries explicit."
+      "Step 3 assembles additive agent specification-quality evidence when the sibling checkout is available.",
+      "Step 4 performs the consumer re-check and keeps unestablished trust boundaries explicit."
     ],
     "before": "Generated migration candidates were blocked by weak true/true skeletons and unfaithful host types, with no reviewed end-to-end fixture.",
     "after": "The first candidate now has a verified non-vacuous contract, deterministic observations, digest-pinned artifacts, and a consumer report that separates established finite evidence from missing semantic-equivalence and adequacy evidence."
