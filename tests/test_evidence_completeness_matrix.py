@@ -21,7 +21,7 @@ def test_real_matrix_shape_and_schema() -> None:
     assert matrix["schema"] == "mumei-demo.evidence-completeness-matrix/v0"
     assert matrix["report_only"] is True
     assert set(matrix["lanes"]) == {"ymd2ord", "easter3", "payment_ledger"}
-    assert len(matrix["dimensions"]) == 10
+    assert len(matrix["dimensions"]) == 11  # 10 + refinement_candidates (#531)
     for lane in matrix["lanes"].values():
         for dim in matrix["dimensions"]:
             assert dim in lane

@@ -103,6 +103,7 @@ EXPECTED_PRODUCER_CLASSES = {
     "spec_validation_before_epoch_refinement": "content_identity",
     "spec_validation_after_epoch_refinement": "content_identity",
     "spec_validation_after_epoch_refinement_reqlinked": "content_identity",
+    "spec_refinement_candidates": "content_identity",
 }
 
 
