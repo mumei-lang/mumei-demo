@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Validate the first real-migration golden-path fixture."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "scenarios" / "real_migration_ymd2ord"
+REQUIREMENTS = FIXTURE / "requirements.json"
+MM = FIXTURE / "mumei" / "ymd2ord.mm"
+STATUSES = {"formalized", "unformalized", "rejected", "assumed", "needs_review"}
+
+
+def is_leap(year: int) -> bool:
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+
+def host_reference(year: int, month: int, day: int) -> int:
+    epochordinal = 719163
+    y = year - 1
+    days_before_year = y * 365 + y // 4 - y // 100 + y // 400 + 1 - epochordinal
+    days_before_month = (-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)[month]
+    return days_before_year + days_before_month + int(month > 2 and is_leap(year)) + day - 1
+
+
+def validate(payload: dict) -> list[str]:
+    errors: list[str] = []
+    if payload.get("schema") != "mumei-demo.requirement-traceability-slice/v0":
+        errors.append("unexpected schema")
+    rows = payload.get("requirements", [])
+    if [row.get("id") for row in rows] != [f"R{i}" for i in range(1, 12)]:
+        errors.append("R1-R11 must be present exactly once and in order")
+    for row in rows:
+        if row.get("status") not in STATUSES:
+            errors.append(f"{row.get('id')}: invalid status {row.get('status')}")
+        if not row.get("rationale"):
+            errors.append(f"{row.get('id')}: missing rationale")
+    for observation in payload.get("host_observations", []):
+        year, month, day = observation["input"]
+        actual = host_reference(year, month, day)
+        if actual != observation["output"]:
+            errors.append(f"host observation {observation['input']}: expected {observation['output']}, reference computed {actual}")
+    if "not host semantic-equivalence proof" not in payload.get("evidence_boundary", ""):
+        errors.append("evidence boundary must exclude host semantic-equivalence proof")
+    return errors
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path)
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    payload = json.loads(REQUIREMENTS.read_text(encoding="utf-8"))
+    errors = validate(payload)
+    mm = MM.read_text(encoding="utf-8")
+    if "requires: true" in mm or "ensures: true" in mm:
+        errors.append("reviewed .mm must not use weak true/true contracts")
+    if "ymd2ord_epoch_day" not in mm:
+        errors.append("reviewed .mm is missing ymd2ord_epoch_day")
+    result = {
+        "schema": "mumei-demo.ymd2ord-golden-path-check/v0",
+        "candidate": payload["candidate"],
+        "status": "pass" if not errors else "fail",
+        "errors": errors,
+        "evidence_boundary": payload["evidence_boundary"],
+    }
+    text = json.dumps(result, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(text, encoding="utf-8")
+    print(text, end="")
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

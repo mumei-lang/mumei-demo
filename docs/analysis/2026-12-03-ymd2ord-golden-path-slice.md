@@ -1,0 +1,29 @@
+# `_ymd2ord` golden-path implementation slice
+
+Date: 2026-12-03
+Issue: mumei-demo#475
+Candidate: `dateutil.tz._tzfile._CalendarOffset._ymd2ord`
+
+## What this slice establishes
+
+This slice converts the candidate-selection analysis into a deterministic repository fixture:
+
+- a reviewed non-vacuous Mumei contract at `scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm`
+- an R1-R11 requirement classification artifact at `scenarios/real_migration_ymd2ord/requirements.json`
+- a deterministic fixture checker at `scripts/check_ymd2ord_golden_path.py`
+- pinned finite host observations, including leap-year and pre-epoch boundaries
+- mutation controls for the epoch ordinal, day offset, leap correction, and month table
+
+The contract is intentionally bounded to `1970 <= year <= 9999` and valid Gregorian month/day inputs. Invalid dates and Python-specific `bool` behavior are not silently modeled. Pre-epoch dates inside that range are covered; years before 1970 are outside the first contract domain and remain `needs_review` in R11.
+
+## Specification refinement found during implementation
+
+The first implementation draft used `719162` as the epoch ordinal. Direct inspection of the host semantics showed that `datetime.date(1970, 1, 1).toordinal()` is `719163`. This is not an implementation-detail cleanup: it changes every ordinal by one and is exactly the class of hidden assumption the golden path is intended to expose. The reviewed contract, fixture observations, and mutation controls now pin `719163`.
+
+## Evidence boundary
+
+The `.mm` verification result is contract evidence for the reviewed Mumei model. The host rows are finite observations from a pinned source revision. Neither artifact proves that the Python implementation and the Mumei atom are semantically equivalent across the entire host domain. That boundary is encoded in the fixture output and tested.
+
+## Remaining golden-path work
+
+The full #475 acceptance criteria still require integration into the scenario/evidence-pack path, consumer-side trust-boundary reporting, and a generated evidence pack. This slice deliberately stops after the deterministic reviewed-contract fixture so that the traceability and evidence-edge foundations can land independently.
