@@ -1023,3 +1023,133 @@ def test_fabricated_transition_improvement_detectable_by_consistency() -> None:
             assert entry["before_status"] is None
         if "atom_removed" in entry["classifications"]:
             assert entry["after_status"] is None
+
+
+def _sha256_bytes(data: bytes) -> str:
+    import hashlib
+    return hashlib.sha256(data).hexdigest()
+
+
+def test_refinement_generator_attribution_is_agent_honest():
+    """#530: the retrospective reconstruction was agent-generated — no artifact
+    may attribute it to a reviewer. regression scan for the inflated string."""
+    inflated = "retrospective reviewer reconstruction"
+
+    def count_inflated(obj):
+        """structural occurrence count of the inflated attribution in any JSON value."""
+        if isinstance(obj, dict):
+            return sum(count_inflated(v) for v in obj.values())
+        if isinstance(obj, list):
+            return sum(count_inflated(v) for v in obj)
+        if isinstance(obj, str):
+            return obj.count(inflated)
+        return 0
+
+    for name in (
+        "agent_traceability.json",
+        "agent_traceability_before_epoch_refinement.json",
+        "epoch_ordinal_refinement_review.json",
+    ):
+        doc = json.loads((FIXTURE / name).read_text(encoding="utf-8"))
+        correction = doc.get("attribution_correction") or doc.get("provenance", {}).get("attribution_correction") or {}
+        correction_value = correction.get("previous_attribution", "")
+        total = count_inflated(doc)
+        inside_record = correction_value.count(inflated)
+        assert total == inside_record == 1, (
+            f"{name}: inflated string must appear exactly once and only as the correction record's "
+            f"previous_attribution value (total={total}, in record={inside_record})"
+        )
+    after = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
+    before = json.loads((FIXTURE / "agent_traceability_before_epoch_refinement.json").read_text(encoding="utf-8"))
+    review = json.loads((FIXTURE / "epoch_ordinal_refinement_review.json").read_text(encoding="utf-8"))
+    for generator in (
+        after["revision"]["generator"],
+        before["revision"]["generator"],
+        review["generator"],
+    ):
+        assert generator == "agent-generated retrospective reconstruction for mumei-demo#495"
+        assert "reviewer" not in generator
+
+
+def test_attribution_correction_is_documented_not_silent():
+    """the correction itself must be explicitly recorded in each artifact —
+    silent byte changes to digest-pinned evidence would be history rewriting."""
+    correction_paths = []
+    after = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
+    before = json.loads((FIXTURE / "agent_traceability_before_epoch_refinement.json").read_text(encoding="utf-8"))
+    review = json.loads((FIXTURE / "epoch_ordinal_refinement_review.json").read_text(encoding="utf-8"))
+    correction_paths = [
+        after["provenance"].get("attribution_correction"),
+        before["provenance"].get("attribution_correction"),
+        review.get("attribution_correction"),
+    ]
+    for correction in correction_paths:
+        assert correction is not None, "correction must be documented in the artifact itself"
+        assert correction["previous_attribution"] == "retrospective reviewer reconstruction for mumei-demo#495"
+        assert "never silently" in correction["reason"]
+        assert correction.get("issue") == "mumei-demo#530"
+
+
+def test_attribution_correction_implies_no_human_review():
+    """the corrected attribution must not smuggle human-review implications back in."""
+    review = json.loads((FIXTURE / "epoch_ordinal_refinement_review.json").read_text(encoding="utf-8"))
+    generator = review["generator"]
+    for token in ("human", "reviewer", "approved", "curated"):
+        assert token not in generator.lower()
+    # the correction record mentions the previous string only as history
+    reason = review["attribution_correction"]["reason"]
+    assert "no recorded event supports" in reason
+
+
+def test_pack_digests_match_corrected_artifact_bytes():
+    """digest binding: every pack entry pinning a corrected artifact must match
+    the corrected bytes — a stale pin would silently decouple evidence."""
+    pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
+    pinned = {
+        "epoch_refinement_before_traceability": "agent_traceability_before_epoch_refinement.json",
+        "agent_fixture_traceability": "agent_traceability.json",
+        "epoch_ordinal_refinement_review": "epoch_ordinal_refinement_review.json",
+    }
+    entries = {artifact["id"]: artifact for artifact in pack["artifacts"]}
+    for artifact_id, filename in pinned.items():
+        entry = entries[artifact_id]
+        actual = _sha256_bytes((FIXTURE / filename).read_bytes())
+        pin = entry.get("sha256") or entry.get("digest", "").replace("sha256:", "")
+        assert pin == actual, f"{artifact_id}: pack digest does not match corrected artifact bytes"
+
+
+def test_reqlinked_provenance_input_pins_corrected_traceability():
+    """the reqlinked artifact pins its traceability input by digest — the pin
+    must follow the corrected bytes or the input binding is broken."""
+    reqlinked = json.loads((FIXTURE / "spec_validation_after_epoch_refinement_reqlinked.json").read_text(encoding="utf-8"))
+    pin = reqlinked["validation_provenance"]["inputs"]["traceability"]["sha256"]
+    actual = _sha256_bytes((FIXTURE / "agent_traceability.json").read_bytes())
+    assert pin == actual, "reqlinked traceability input pin stale after attribution correction"
+    # the pin path must still be the stable relative form
+    assert reqlinked["validation_provenance"]["inputs"]["traceability"]["path"] == "scenarios/real_migration_ymd2ord/agent_traceability.json"
+
+
+def test_validation_transition_content_preserved():
+    """correction touched attribution only — validation transitions, solver
+    evidence and refinement rows must be unchanged in structure and content."""
+    review = json.loads((FIXTURE / "epoch_ordinal_refinement_review.json").read_text(encoding="utf-8"))
+    transitions = review["validation_transitions"]
+    assert isinstance(transitions, dict) and len(transitions) >= 1
+    # rows are structurally intact; changed rows keep their mandatory rationale
+    for entry in review["refinements"]:
+        assert "before" in entry and "after" in entry
+        if entry.get("change_type") != "unchanged":
+            assert entry.get("rationale"), f"{entry.get('requirement_id')}: changed row must keep its rationale"
+    r4 = next(e for e in review["refinements"] if e["requirement_id"] == "REQ-R4")
+    assert r4.get("rationale") and r4.get("evidence_refs") and "weakening" in r4
+    # boundary text untouched — the conditional human-decision language stays
+    assert "not approval" in review["evidence_boundary"]
+
+
+def test_correction_adds_no_approval_upgrade():
+    """approval rows stay uniformly unreviewed — attribution correction is not
+    a review event and upgrades nothing."""
+    for name in ("agent_traceability.json", "agent_traceability_before_epoch_refinement.json"):
+        doc = json.loads((FIXTURE / name).read_text(encoding="utf-8"))
+        states = {req.get("approval", {}).get("state", "unreviewed") for req in doc["requirements"]}
+        assert states == {"unreviewed"}, f"{name}: approval states {states} — correction must not upgrade"
