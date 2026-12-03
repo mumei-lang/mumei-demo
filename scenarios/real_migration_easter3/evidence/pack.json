@@ -1,56 +1,64 @@
 {
-  "schema": "mumei-demo.easter3-evidence-pack/v0",
-  "candidate": "dateutil.easter.easter (method-3 arithmetic core)",
   "artifacts": [
     {
+      "edge_class": "content_identity",
       "id": "requirements_artifact",
       "path": "scenarios/real_migration_easter3/requirements.json",
-      "sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity"
+      "producer_classification": "content_identity",
+      "sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563"
     },
     {
+      "edge_class": "content_identity",
       "id": "reviewed_contract",
       "path": "scenarios/real_migration_easter3/mumei/easter3.mm",
-      "sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity"
+      "producer_classification": "content_identity",
+      "sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315"
     },
     {
+      "edge_class": "content_identity",
       "id": "fixture_documentation",
       "path": "scenarios/real_migration_easter3/README.md",
-      "sha256": "704685cab078621d635104cd4e357b0ce1fbea96d8943108b22f5cc010483c37",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity"
+      "producer_classification": "content_identity",
+      "sha256": "704685cab078621d635104cd4e357b0ce1fbea96d8943108b22f5cc010483c37"
     },
     {
+      "adoption_evidence": false,
+      "edge_class": "content_identity",
       "id": "mutation_control_matrix",
       "path": "scenarios/real_migration_easter3/mutation_controls.json",
-      "sha256": "1fcb8c07e54654400fb2e90eadca09cf8bb9f12e688e0a9375b071e8ac13c3c5",
-      "edge_class": "content_identity",
-      "role": "mutation_sensitivity_matrix",
-      "adoption_evidence": false,
+      "producer_classification": "finite_observation",
       "producer_note": "Mutation rows are finite sensitivity controls; the insensitive domain-widening mutation is a fidelity gap, not host behavior evidence.",
-      "producer_classification": "finite_observation"
+      "role": "mutation_sensitivity_matrix",
+      "sha256": "1fcb8c07e54654400fb2e90eadca09cf8bb9f12e688e0a9375b071e8ac13c3c5"
     },
     {
+      "edge_class": "content_identity",
       "id": "spec_validation_current",
       "path": "scenarios/real_migration_easter3/spec_validation_current.json",
-      "sha256": "0ff738bbe7e0e91a5e40a2c519bbfce2bdb8eb18b8e64286372dcbacc8cc6399",
-      "edge_class": "content_identity",
       "producer_classification": "content_identity",
-      "producer_metadata_note": "contemporaneous validation of the current reviewed spec \u2014 internal-consistency evidence only, never approval or adequacy"
+      "producer_metadata_note": "contemporaneous validation of the current reviewed spec \u2014 internal-consistency evidence only, never approval or adequacy",
+      "sha256": "0ff738bbe7e0e91a5e40a2c519bbfce2bdb8eb18b8e64286372dcbacc8cc6399"
     },
     {
+      "edge_class": "content_identity",
+      "id": "spec_validation_current_reqlinked",
+      "path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "post-hoc regeneration of the contemporaneous validation with reviewer-curated requirement traceability \u2014 internal-consistency evidence only, never approval or adequacy",
+      "sha256": "f6b8eedb1f46b05abfc685da728540d610477fa5e413d2e9da6e2d303508349c"
+    },
+    {
+      "edge_class": "content_identity",
       "id": "curated_traceability",
       "path": "scenarios/real_migration_easter3/agent_traceability.json",
-      "sha256": "6ea764f19fbaf1ed66d150c2e3a2897ce5ebd65fe554f463a626cc2e2e9d701e",
-      "edge_class": "content_identity",
       "producer_classification": "content_identity",
-      "producer_metadata_note": "reviewer-curated linkage \u2014 producer-declared, never independent evidence of adequacy"
+      "producer_metadata_note": "reviewer-curated linkage \u2014 producer-declared, never independent evidence of adequacy",
+      "sha256": "6ea764f19fbaf1ed66d150c2e3a2897ce5ebd65fe554f463a626cc2e2e9d701e"
     }
   ],
-  "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy. No generated weak artifact exists for this candidate: the deterministic no-LLM audit emitted zero migration candidates for this file.",
+  "candidate": "dateutil.easter.easter (method-3 arithmetic core)",
   "consumer_recheck_boundary": "Established edges are limited to content identity, independently rerun finite observations, and the exhaustive in-domain concordance sweep. Method-parameter correspondence, out-of-domain host behavior, host semantic equivalence, and business/domain adequacy are not established.",
-  "producer_metadata_note": "producer_classification fields are producer_declared claims, additive and optional. They never upgrade or replace consumer-pinned edge classifications; cross-check verdicts follow the mismatch matrix documented in docs/analysis/2026-12-03-producer-edge-classification-metadata.md."
+  "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy. No generated weak artifact exists for this candidate: the deterministic no-LLM audit emitted zero migration candidates for this file.",
+  "producer_metadata_note": "producer_classification fields are producer_declared claims, additive and optional. They never upgrade or replace consumer-pinned edge classifications; cross-check verdicts follow the mismatch matrix documented in docs/analysis/2026-12-03-producer-edge-classification-metadata.md.",
+  "schema": "mumei-demo.easter3-evidence-pack/v0"
 }

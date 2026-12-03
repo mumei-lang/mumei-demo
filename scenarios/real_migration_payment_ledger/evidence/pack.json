@@ -1,67 +1,74 @@
 {
-  "schema": "mumei-demo.payment-ledger-evidence-pack/v0",
-  "candidate": "payment_ledger split/payout arithmetic + fixed-account transfer conservation",
   "artifacts": [
     {
+      "edge_class": "content_identity",
       "id": "requirements_artifact",
       "path": "scenarios/real_migration_payment_ledger/requirements.json",
-      "sha256": "54edac54c31b5c9089dbf1d04081f469f49680108245473bd997cfcaa53f979f",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity"
+      "producer_classification": "content_identity",
+      "sha256": "54edac54c31b5c9089dbf1d04081f469f49680108245473bd997cfcaa53f979f"
     },
     {
+      "edge_class": "content_identity",
       "id": "reviewed_contract",
       "path": "scenarios/real_migration_payment_ledger/mumei/payment_ledger.mm",
-      "sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity"
+      "producer_classification": "content_identity",
+      "sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951"
     },
     {
+      "edge_class": "content_identity",
       "id": "fixture_documentation",
       "path": "scenarios/real_migration_payment_ledger/README.md",
-      "sha256": "9761080cbc48b07a12d9c147a35b919b9deda16ceaa55d61c21817d0a54c0ac3",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity"
+      "producer_classification": "content_identity",
+      "sha256": "9761080cbc48b07a12d9c147a35b919b9deda16ceaa55d61c21817d0a54c0ac3"
     },
     {
+      "adoption_evidence": false,
+      "edge_class": "content_identity",
       "id": "template_split_cents_provenance",
       "path": "scenarios/real_migration_payment_ledger/template_split_cents_provenance.mm",
-      "sha256": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7",
-      "edge_class": "content_identity",
-      "role": "provenance_only",
-      "adoption_evidence": false,
+      "producer_classification": "content_identity",
       "producer_note": "Pre-existing template contract; verification success on it is provenance, not migration approval. Provenance reconstructed in the golden-path contract.",
-      "producer_classification": "content_identity"
+      "role": "provenance_only",
+      "sha256": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7"
     },
     {
+      "adoption_evidence": false,
+      "edge_class": "content_identity",
       "id": "mutation_control_matrix",
       "path": "scenarios/real_migration_payment_ledger/mutation_controls.json",
-      "sha256": "6412a7de538e57f153ef0416303e387516fe7aa50d93cad7bf34b17d405bb63b",
-      "edge_class": "content_identity",
-      "role": "mutation_sensitivity_matrix",
-      "adoption_evidence": false,
+      "producer_classification": "finite_observation",
       "producer_note": "Finite sensitivity controls; accepted rows document verification-invisible weakening and load-bearing clauses, not defects.",
-      "producer_classification": "finite_observation"
+      "role": "mutation_sensitivity_matrix",
+      "sha256": "6412a7de538e57f153ef0416303e387516fe7aa50d93cad7bf34b17d405bb63b"
     },
     {
+      "adoption_evidence": false,
+      "edge_class": "content_identity",
       "id": "curated_traceability",
       "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
-      "sha256": "1bfd7ece72b1ef5c1b863127988d8c2927fbe2a02e9b9daa9ea4a0ee33aa58e5",
-      "edge_class": "content_identity",
-      "role": "reviewer_curated_traceability",
-      "adoption_evidence": false,
+      "producer_classification": "content_identity",
       "producer_note": "Reviewer-curated requirement linkage. Business-decision rows stay needs_review; approval is recorded as data, never granted by the artifact.",
-      "producer_classification": "content_identity"
+      "role": "reviewer_curated_traceability",
+      "sha256": "1bfd7ece72b1ef5c1b863127988d8c2927fbe2a02e9b9daa9ea4a0ee33aa58e5"
     },
     {
+      "edge_class": "content_identity",
       "id": "spec_validation_current",
       "path": "scenarios/real_migration_payment_ledger/spec_validation_current.json",
-      "sha256": "f70c0714d854a48b0670a6c6acf8b88052ee35ec323674bab7feb4639073ae4d",
-      "edge_class": "content_identity",
       "producer_classification": "content_identity",
-      "producer_metadata_note": "contemporaneous validation of the current reviewed spec \u2014 internal-consistency evidence only, never approval or adequacy"
+      "producer_metadata_note": "contemporaneous validation of the current reviewed spec \u2014 internal-consistency evidence only, never approval or adequacy",
+      "sha256": "f70c0714d854a48b0670a6c6acf8b88052ee35ec323674bab7feb4639073ae4d"
+    },
+    {
+      "edge_class": "content_identity",
+      "id": "spec_validation_current_reqlinked",
+      "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
+      "producer_classification": "content_identity",
+      "producer_metadata_note": "post-hoc regeneration of the contemporaneous validation with reviewer-curated requirement traceability \u2014 internal-consistency evidence only, never approval or adequacy",
+      "sha256": "8a54baa846ab5223e492c93c4db43ccc738aa353a453613354f673fce22db307"
     }
   ],
+  "candidate": "payment_ledger split/payout arithmetic + fixed-account transfer conservation",
   "never_established": [
     "host_semantic_equivalence",
     "business_domain_adequacy",
@@ -71,5 +78,6 @@
     "production_payment_behavior"
   ],
   "producer_metadata_note": "producer_classification values are producer-declared metadata whose only value is semantic drift detection: they never upgrade or replace consumer-pinned edge classifications, never evidence independent verification, semantic equality, or business adequacy, and are additive/report-only.",
-  "producer_metadata_taxonomy_version": "consumer-taxonomy-sha256:3778e500a69f2047"
+  "producer_metadata_taxonomy_version": "consumer-taxonomy-sha256:3778e500a69f2047",
+  "schema": "mumei-demo.payment-ledger-evidence-pack/v0"
 }

@@ -57,6 +57,7 @@ EXPECTED_PRODUCER_CLASSES = {
     "mutation_control_matrix": "finite_observation",
     "curated_traceability": "content_identity",
     "spec_validation_current": "content_identity",
+    "spec_validation_current_reqlinked": "content_identity",
 }
 
 

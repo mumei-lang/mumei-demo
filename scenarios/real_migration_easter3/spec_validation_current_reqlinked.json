@@ -1,0 +1,193 @@
+{
+  "adequacy": {
+    "extraction_provenance": "none",
+    "llm_promotion": "not applicable \u2014 no LLM extraction involved",
+    "reason": "host-domain adequacy requires human/domain evidence; mathematical verification cannot establish that a specification says the right thing, only that it is internally coherent",
+    "status": "not_checkable"
+  },
+  "atoms": [
+    {
+      "atom": "easter3_month_day",
+      "checks": {
+        "clause_informativeness": {
+          "basis": "deterministic",
+          "findings": [],
+          "status": "valid"
+        },
+        "disconnected_clauses": {
+          "basis": "deterministic",
+          "findings": [],
+          "status": "valid"
+        },
+        "duplicate_clauses": {
+          "basis": "deterministic",
+          "findings": [],
+          "status": "valid"
+        },
+        "postcondition_vacuity": {
+          "basis": "solver",
+          "findings": [
+            "vacuous or near-vacuous specification: Verification Error: Specification is vacuous: surviving mutants [op-flip:Rem->Div@0, constant:19->1@1, constant:100->1@3, op-flip:Rem->Div@4, op-flip:Sub->Add@7]; tested 10, killed 5, unanalyzable 0."
+          ],
+          "status": "warning"
+        },
+        "precondition_satisfiability": {
+          "basis": "solver",
+          "findings": [],
+          "status": "valid"
+        }
+      },
+      "status": "warning",
+      "traceability": {
+        "requirement_ids": [
+          "REQ-R2",
+          "REQ-R5",
+          "REQ-R6"
+        ],
+        "status": "linked"
+      }
+    }
+  ],
+  "extraction_limitations": [],
+  "requirements": [
+    {
+      "approval_state": "approved",
+      "linked_atoms": [],
+      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
+      "requirement_id": "REQ-R1",
+      "traceability_status": "assumed",
+      "validation_rollup": "not_established"
+    },
+    {
+      "approval_state": "unreviewed",
+      "linked_atoms": [
+        "easter3_month_day"
+      ],
+      "requirement_id": "REQ-R2",
+      "traceability_status": "needs_review",
+      "validation_rollup": "warning"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [],
+      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
+      "requirement_id": "REQ-R3",
+      "traceability_status": "assumed",
+      "validation_rollup": "not_established"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [],
+      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
+      "requirement_id": "REQ-R4",
+      "traceability_status": "formalized",
+      "validation_rollup": "not_established"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [
+        "easter3_month_day"
+      ],
+      "requirement_id": "REQ-R5",
+      "traceability_status": "formalized",
+      "validation_rollup": "warning"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [
+        "easter3_month_day"
+      ],
+      "requirement_id": "REQ-R6",
+      "traceability_status": "formalized",
+      "validation_rollup": "warning"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [],
+      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
+      "requirement_id": "REQ-R7",
+      "traceability_status": "assumed",
+      "validation_rollup": "not_established"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [],
+      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
+      "requirement_id": "REQ-R8",
+      "traceability_status": "rejected",
+      "validation_rollup": "not_established"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [],
+      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
+      "requirement_id": "REQ-R9",
+      "traceability_status": "rejected",
+      "validation_rollup": "not_established"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [],
+      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
+      "requirement_id": "REQ-R10",
+      "traceability_status": "rejected",
+      "validation_rollup": "not_established"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [],
+      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
+      "requirement_id": "REQ-R11",
+      "traceability_status": "formalized",
+      "validation_rollup": "not_established"
+    },
+    {
+      "approval_state": "approved",
+      "linked_atoms": [],
+      "note": "requirement has no linked clauses \u2014 validation roll-up not meaningful",
+      "requirement_id": "REQ-R12",
+      "traceability_status": "rejected",
+      "validation_rollup": "not_established"
+    }
+  ],
+  "requirements_summary": {
+    "not_established": 9,
+    "total": 12,
+    "warning": 3
+  },
+  "schema": "mumei-agent.spec-validation/v1",
+  "spec_source": {
+    "extraction_provenance": "none",
+    "kind": "mm",
+    "path": "scenarios/real_migration_easter3/mumei/easter3.mm"
+  },
+  "summary": {
+    "atoms": 1,
+    "invalid": 0,
+    "not_checkable": 0,
+    "unknown": 0,
+    "valid": 0,
+    "warning": 1
+  },
+  "validation_provenance": {
+    "generated_by": "scripts/generate_reqlinked_validation.py",
+    "inputs": {
+      "original_validation": {
+        "note": "untouched historical artifact this regeneration does not replace",
+        "path": "scenarios/real_migration_easter3/spec_validation_current.json",
+        "sha256": "0ff738bbe7e0e91a5e40a2c519bbfce2bdb8eb18b8e64286372dcbacc8cc6399"
+      },
+      "spec": {
+        "path": "scenarios/real_migration_easter3/mumei/easter3.mm",
+        "sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315"
+      },
+      "traceability": {
+        "kind": "reviewer-curated",
+        "path": "scenarios/real_migration_easter3/agent_traceability.json",
+        "sha256": "6ea764f19fbaf1ed66d150c2e3a2897ce5ebd65fe554f463a626cc2e2e9d701e"
+      }
+    },
+    "kind": "regeneration_with_traceability",
+    "note": "post-hoc re-measurement of the unchanged pinned spec bytes with the reviewer-curated traceability input that was missing at the original emission; solver and deterministic evidence freshly recomputed by the mumei-agent validation implementation, never hand-authored; the original artifact remains the historical record of validation state at the original emission and is byte-identical after this regeneration; internal-consistency evidence only \u2014 not approval, business adequacy, extraction fidelity, correctness, or semantic equivalence"
+  }
+}
