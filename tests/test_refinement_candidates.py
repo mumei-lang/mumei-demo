@@ -110,6 +110,11 @@ def test_input_refs_are_repo_relative_and_digest_bound(lane: str) -> None:
 
 
 def test_committed_artifacts_reproduce_exactly() -> None:
+    # the generator needs the mumei-agent machinery; the evidence-contract CI job
+    # checks out mumei-demo only, so skip there — canonical regeneration coverage
+    # runs in the demo job where the sibling checkout exists
+    if _agent_repo() is None:
+        pytest.skip("mumei-agent checkout not available — canonical reproduction runs in the demo job")
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "generate_refinement_candidates.py"), "--check"],
         cwd=ROOT, capture_output=True, text=True,
