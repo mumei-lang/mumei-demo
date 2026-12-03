@@ -444,3 +444,30 @@ def test_traceability_mirrors_p1_needs_review_v1() -> None:
         if rid in statuses:
             assert req["status"] == statuses[rid], \
                 f"{rid}: mirror {req['status']} diverges from requirements.json {statuses[rid]} — integrity failure"
+
+
+def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
+    # canonical comparison pin for the #533 review: the relabeling event must be a
+    # minimal semantic diff — every requirement row except P1 and every host
+    # observation must be content-identical to the pre-event baseline. Byte-level
+    # reformatting of untouched rows is an auditability regression.
+    import subprocess
+    baseline_raw = subprocess.run(
+        ["git", "show", "origin/main:scenarios/real_migration_payment_ledger/requirements.json"],
+        capture_output=True, text=True, cwd=ROOT,
+    ).stdout
+    baseline = json.loads(baseline_raw)
+    current = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    base_rows = {r["id"]: r for r in baseline["requirements"]}
+    cur_rows = {r["id"]: r for r in current["requirements"]}
+    assert set(base_rows) == set(cur_rows), "requirement row set must not change"
+    for rid, row in cur_rows.items():
+        if rid == "P1":
+            continue
+        assert row == base_rows[rid], f"{rid} content changed in the relabeling event — out of scope"
+    assert current["host_observations"] == baseline["host_observations"], \
+        "host observations are evidence — must be byte/content identical"
+    assert current["schema"] == baseline["schema"]
+    assert current["source"] == baseline["source"]
+    assert current["evidence_boundary"] == baseline["evidence_boundary"], \
+        "evidence_boundary wording is #528 scope, not this event"
