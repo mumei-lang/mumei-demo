@@ -28,6 +28,7 @@ CLI_SCRIPTS = (
     ("scripts/check_execution_chain.py", "check_execution_chain"),
     ("scripts/run_chain_evidence.py", "run_chain_evidence"),
     ("scripts/verify_chain_evidence.py", "verify_chain_evidence"),
+    ("scripts/build_trust_report.py", "build_trust_report"),
     ("scripts/run_native_replay.py", "run_native_replay"),
     ("scripts/run_boundary_replay.py", "run_boundary_replay"),
     ("scripts/run_port_divergence.py", "run_port_divergence"),

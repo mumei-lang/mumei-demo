@@ -138,6 +138,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/check_execution_chain.py` | 3 | Verify a mumei execution log against the upstream Phase A chain format. |
 | `scripts/run_chain_evidence.py` | 5 | Produce one linked verification-to-native-bundle chain-evidence directory. |
 | `scripts/verify_chain_evidence.py` | 5 | Independently verify links in a mumei-demo chain-evidence directory. |
+| `scripts/build_trust_report.py` | 6 | Consumer trust report for a mumei-demo chain-evidence directory. The chain-evidence verifier answers "did every link check pass?" — a boolean. This report answers the question a consumer actually needs: *what kind of evidence stands behind each edge, and what is not established at all?* Design rules: - The classification is not derived from the evidence; it is pinned in scripts/evidence_edges.py and drift-checked against the verifier itself. A producer cannot reclassify its own evidence by editing artifacts. - A passing check never upgrades an edge: ``verify_verdict`` stays producer-declared when it passes, because the descriptor is unsigned in this slice. Pass means "the structural/binding check held", nothing more. - ``unsupported``/``not_established`` edges are fail-closed by default: the report lists them with disposition ``fail_closed``. A consumer may explicitly opt in to producer-declared content with ``--accept-producer-declared`` — the opt-in is recorded in the report so downstream readers can see exactly what was accepted on trust. - Nothing here replaces the boolean verdict: ``ok`` is preserved verbatim from the verifier report, and the trust view is additive. |
 | `scripts/run_native_replay.py` | 4 | Replay concrete inputs on the native code and on the .mm ports of the contract benchmark. |
 | `scripts/run_boundary_replay.py` | 6 | Check whether strengthened contracts admit native fixed results at boundary inputs. |
 | `scripts/run_port_divergence.py` | 4 | Replay reference counterexamples on the bench's accepted buggy LLM ports. |
@@ -348,6 +349,20 @@ Independently verify links in a mumei-demo chain-evidence directory.
 | `--tsa-ca-bundle` | `<TSA_CA_BUNDLE>` | no | — | CA bundle for offline TSA token verification (default: host system bundle) |
 | `--sigsum-policy` | `<SIGSUM_POLICY>` | no | — | sigsum trust policy JSON (log key, witness keys, quorum) enabling cryptographic witness verification |
 | `--online` | — | no | `false` | additionally confirm witness publications against the external service (network) |
+
+### `scripts/build_trust_report.py`
+
+Consumer trust report for a mumei-demo chain-evidence directory. The chain-evidence verifier answers "did every link check pass?" — a boolean. This report answers the question a consumer actually needs: *what kind of evidence stands behind each edge, and what is not established at all?* Design rules: - The classification is not derived from the evidence; it is pinned in scripts/evidence_edges.py and drift-checked against the verifier itself. A producer cannot reclassify its own evidence by editing artifacts. - A passing check never upgrades an edge: ``verify_verdict`` stays producer-declared when it passes, because the descriptor is unsigned in this slice. Pass means "the structural/binding check held", nothing more. - ``unsupported``/``not_established`` edges are fail-closed by default: the report lists them with disposition ``fail_closed``. A consumer may explicitly opt in to producer-declared content with ``--accept-producer-declared`` — the opt-in is recorded in the report so downstream readers can see exactly what was accepted on trust. - Nothing here replaces the boolean verdict: ``ok`` is preserved verbatim from the verifier report, and the trust view is additive.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `directory` | `<DIRECTORY>` | yes | — | — |
+| `--online` | — | no | `false` | include the external witness check |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | replay verification with this mumei binary |
+| `--tsa-ca-bundle` | `<TSA_CA_BUNDLE>` | no | — | — |
+| `--sigsum-policy` | `<SIGSUM_POLICY>` | no | — | — |
+| `--accept-producer-declared` | — | no | `false` | explicit consumer opt-in: accept producer-declared gaps instead of fail-closed |
+| `--json` | — | no | `false` | — |
 
 ### `scripts/run_native_replay.py`
 
