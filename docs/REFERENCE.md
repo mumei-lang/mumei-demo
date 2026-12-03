@@ -141,6 +141,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/build_trust_report.py` | 6 | Consumer trust report for a mumei-demo chain-evidence directory. The chain-evidence verifier answers "did every link check pass?" — a boolean. This report answers the question a consumer actually needs: *what kind of evidence stands behind each edge, and what is not established at all?* Design rules: - The classification is not derived from the evidence; it is pinned in scripts/evidence_edges.py and drift-checked against the verifier itself. A producer cannot reclassify its own evidence by editing artifacts. - A passing check never upgrades an edge: ``verify_verdict`` stays producer-declared when it passes, because the descriptor is unsigned in this slice. Pass means "the structural/binding check held", nothing more. - ``unsupported``/``not_established`` edges are fail-closed by default: the report lists them with disposition ``fail_closed``. A consumer may explicitly opt in to producer-declared content with ``--accept-producer-declared`` — the opt-in is recorded in the report so downstream readers can see exactly what was accepted on trust. - Nothing here replaces the boolean verdict: ``ok`` is preserved verbatim from the verifier report, and the trust view is additive. |
 | `scripts/check_ymd2ord_golden_path.py` | 1 | — |
 | `scripts/verify_ymd2ord_evidence.py` | 1 | Consumer re-check for the `_ymd2ord` migration evidence slice. |
+| `scripts/agent_spec_quality_ymd2ord.py` | 1 | Agent specification-quality evidence for the `_ymd2ord` golden path (mumei-demo#483). Assembles the agent-side specification-quality artifacts — spec-validation, deterministic mutation production, contract-fidelity — for the reviewed `ymd2ord.mm` contract using the sibling mumei-agent checkout, as additive evidence alongside the demo-local mutation matrix. Evidence-boundary rules baked in: - fail closed: when the sibling checkout or the mumei binary is unavailable, the artifact is written with status ``not_established`` and a reason — never omitted, never fabricated. The process still exits 0: this step is additive evidence, and the artifact itself carries the unavailability. - generated evidence is never approval evidence: provenance is recorded as deterministic-generation, and the artifact states that human review of the contract happened outside this artifact. - no host semantic-equivalence or business-adequacy claim: the fidelity artifact's own trust boundary is preserved verbatim. |
 | `scripts/run_native_replay.py` | 4 | Replay concrete inputs on the native code and on the .mm ports of the contract benchmark. |
 | `scripts/run_boundary_replay.py` | 6 | Check whether strengthened contracts admit native fixed results at boundary inputs. |
 | `scripts/run_port_divergence.py` | 4 | Replay reference counterexamples on the bench's accepted buggy LLM ports. |
@@ -381,6 +382,14 @@ Consumer re-check for the `_ymd2ord` migration evidence slice.
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--json` | — | no | `false` | — |
+
+### `scripts/agent_spec_quality_ymd2ord.py`
+
+Agent specification-quality evidence for the `_ymd2ord` golden path (mumei-demo#483). Assembles the agent-side specification-quality artifacts — spec-validation, deterministic mutation production, contract-fidelity — for the reviewed `ymd2ord.mm` contract using the sibling mumei-agent checkout, as additive evidence alongside the demo-local mutation matrix. Evidence-boundary rules baked in: - fail closed: when the sibling checkout or the mumei binary is unavailable, the artifact is written with status ``not_established`` and a reason — never omitted, never fabricated. The process still exits 0: this step is additive evidence, and the artifact itself carries the unavailability. - generated evidence is never approval evidence: provenance is recorded as deterministic-generation, and the artifact states that human review of the contract happened outside this artifact. - no host semantic-equivalence or business-adequacy claim: the fidelity artifact's own trust boundary is preserved verbatim.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--output` | `<OUTPUT>` | yes | — | — |
 
 ### `scripts/run_native_replay.py`
 
