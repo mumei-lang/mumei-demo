@@ -27,3 +27,7 @@ The `.mm` verification result is contract evidence for the reviewed Mumei model.
 ## Remaining golden-path work
 
 The full #475 acceptance criteria still require integration into the scenario/evidence-pack path, consumer-side trust-boundary reporting, and a generated evidence pack. This slice deliberately stops after the deterministic reviewed-contract fixture so that the traceability and evidence-edge foundations can land independently.
+
+## Consumer trust-boundary slice
+
+`scripts/verify_ymd2ord_evidence.py` now provides the first consumer-side re-check for the fixture. It recomputes digest-pinned artifact identity, reruns the deterministic fixture checks, and reruns `mumei verify` when a binary is available. The report separates established finite observations from explicitly unestablished edges: whole-domain host semantic equivalence, business/domain adequacy, and years before 1970. This is still narrower than the full chain-evidence pack required by #475; it is the trust-boundary substrate that later evidence-pack integration can reuse.

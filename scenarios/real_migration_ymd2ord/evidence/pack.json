@@ -1,0 +1,25 @@
+{
+  "schema": "mumei-demo.ymd2ord-evidence-pack/v0",
+  "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",
+  "artifacts": [
+    {
+      "id": "requirements_artifact",
+      "path": "scenarios/real_migration_ymd2ord/requirements.json",
+      "sha256": "a0d3fda97bd560960d99800d6b3fc283a4cda04f307ac07fc9d0da6c7f22d3c3",
+      "edge_class": "content_identity"
+    },
+    {
+      "id": "reviewed_contract",
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
+      "edge_class": "content_identity"
+    },
+    {
+      "id": "fixture_documentation",
+      "path": "scenarios/real_migration_ymd2ord/README.md",
+      "sha256": "9817d022e93df9427e86529906256829dcde8239d1da263e80013fb753b0cc3f",
+      "edge_class": "content_identity"
+    }
+  ],
+  "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy."
+}
