@@ -51,3 +51,9 @@ It adds: independent mechanical confirmation that the reviewed contract is inter
 
 It does not add: host semantic-equivalence evidence, business-domain adequacy evidence, or human approval. A `supported` classification would mean deterministic extraction plus positive solver evidence plus complete mutation sensitivity plus full requirement coverage — and even that says nothing about adequacy to business reality.
 
+
+## Epoch ordinal refinement evidence
+
+`agent_traceability_before_epoch_refinement.json` and `epoch_ordinal_refinement_review.json` preserve the `719162` → `719163` correction as machine-checkable specification-refinement evidence. The before artifact is explicitly retrospective reconstruction, with all approval states `unreviewed`; it must not be read as a historical artifact or as evidence that anyone approved the erroneous draft. The review artifact covers every requirement id and leaves the refinement itself `unreviewed` unless a future human decision is recorded explicitly with an actor.
+
+The consumer re-check validates exact before/after linkage snapshots, complete requirement coverage, rationale and approval semantics, evidence references, and the boundary text. This establishes refinement-chain integrity only. It does not approve the correction, prove host semantic equivalence, or establish business-domain adequacy. See `docs/analysis/2026-12-03-ymd2ord-epoch-refinement-evidence.md` for the detailed boundary and the distinction from the valid-month fidelity gap.

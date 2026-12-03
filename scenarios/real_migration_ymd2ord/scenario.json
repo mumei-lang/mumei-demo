@@ -24,10 +24,11 @@
     "state_file": "{output_dir}/harness_state.json",
     "intent": "Demonstrate the first real migration golden-path slice end to end: verify the reviewed contract, rerun deterministic requirement and host-observation checks, and produce a consumer re-check whose trust boundaries are explicit.",
     "artifact_contracts": [
-      "Read inputs: scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm, requirements.json, and evidence/pack.json.",
+      "Read inputs: scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm, requirements.json, agent_traceability.json, agent_traceability_before_epoch_refinement.json, epoch_ordinal_refinement_review.json, and evidence/pack.json.",
       "verify_contract.json records the producer verification output for the reviewed contract.",
       "fixture-check.json records the deterministic requirement and finite host-observation check.",
-      "consumer-recheck.json records the additive consumer trust-boundary report; it must not claim whole-domain host semantic equivalence."
+      "consumer-recheck.json records the additive consumer trust-boundary report; it must not claim whole-domain host semantic equivalence.",
+      "epoch ordinal refinement evidence is validated as refinement-chain integrity only; it is not approval, host semantic-equivalence, or business-adequacy evidence."
     ],
     "gate_order": [
       "l1_z3"
