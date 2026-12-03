@@ -48,7 +48,7 @@ solver_required = pytest.mark.skipif(_mumei() is None, reason="mumei binary unav
 def test_pack_digests_are_current() -> None:
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.payment-ledger-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 8
+    assert len(pack["artifacts"]) == 9  # +spec_refinement_candidates (#531)
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"], artifact["id"]
