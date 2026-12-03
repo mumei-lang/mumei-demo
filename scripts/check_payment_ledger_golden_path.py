@@ -58,6 +58,7 @@ EXPECTED_PRODUCER_CLASSES = {
     "curated_traceability": "content_identity",
     "spec_validation_current": "content_identity",
     "spec_validation_current_reqlinked": "content_identity",
+    "spec_refinement_candidates": "content_identity",
 }
 
 

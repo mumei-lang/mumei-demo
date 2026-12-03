@@ -49,6 +49,7 @@ DIMENSIONS = [
     "requirement_traceability",
     "specification_validation",
     "validation_transitions",
+    "refinement_candidates",
     "edge_classification_metadata",
     "finite_host_observations",
     "consumer_recheck",
@@ -213,6 +214,22 @@ def lane_cells(lane_dir: Path) -> dict[str, dict]:
         )
     else:
         cells["validation_transitions"] = missing_cell("validation transitions")
+
+    # --- refinement candidates: deterministic report-only review prompts derived
+    # from the lane validation artifact. producer-declared metadata: candidates are
+    # unreviewed proposals, never adoption, never approval or correctness evidence;
+    # an empty candidate list is explicit absence, not proof of absence of issues.
+    rc = load(lane_dir / "spec_refinement_candidates.json")
+    if isinstance(rc, dict) and rc.get("schema") == "mumei-agent.spec-refinement-candidates/v1":
+        n = len(rc.get("candidates") or [])
+        cells["refinement_candidates"] = cell(
+            "producer_declared",
+            f"deterministic refinement-candidate artifact present ({n} candidates) — unreviewed review prompts only, never approval/adoption/correctness evidence; empty is explicit absence, not resolved warnings; derived from post-hoc reqlinked validation, so never contemporaneous",
+            contemporaneity="post_hoc_regeneration",
+            independence="producer_declared",
+        )
+    else:
+        cells["refinement_candidates"] = missing_cell("refinement candidates")
 
     # --- edge classification metadata: additive producer-declared metadata.
     if isinstance(pack, dict) and any("producer_classification" in a for a in artifacts.values()):
