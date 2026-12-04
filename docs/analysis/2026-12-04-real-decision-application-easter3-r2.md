@@ -73,7 +73,9 @@ machinery.
 
 ## Consumer impact
 
-The vendored decision-evidence surface in mumei-audit-consumer-pilot remains
-fixture-only: no real retrieval-recorded evidence has been vendored there
-yet. consumer#100 stays OPEN — independent consumer re-check of this real
-evidence chain is the follow-up slice.
+At application time the vendored decision-evidence surface in
+mumei-audit-consumer-pilot remained fixture-only. Since then,
+consumer#111 has vendored this real retrieval-recorded chain and validated its
+internal/digest consistency with consumer-derived packet binding. consumer#100
+stays OPEN — that re-check is internal consistency evidence only, not an
+end-to-end applied-lane re-check.
