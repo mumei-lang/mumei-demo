@@ -418,6 +418,41 @@ class TestStructuralShapeFailClosed:
         assert problems == []
 
     @pytest.mark.parametrize("lane", LANE_NAMES)
+    @pytest.mark.parametrize("victim,path,bad", [
+        ("refinement_candidates", ["inputs"], [1]),
+        ("validation_reqlinked", ["validation_provenance"], [1]),
+        ("validation_reqlinked", ["validation_provenance", "inputs"], [1]),
+        ("traceability", ["provenance"], [1]),
+        ("refinement_candidates", ["inputs"], "x"),
+        ("traceability", ["provenance"], None),
+        ("validation_reqlinked", ["validation_provenance", "inputs"], 3),
+    ])
+    def test_malformed_provenance_shape_fail_closed(self, lane, victim, path, bad, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)[victim]
+            doc = json.loads((tp / rel).read_text())
+            node = doc
+            for seg in path[:-1]:
+                node = node[seg]
+            node[path[-1]] = bad
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established", (victim, path, bad)
+        assert any("must be an object" in p for p in problems), (victim, path, problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    @pytest.mark.parametrize("bad", [["bad"], "bad", [1]])
+    def test_malformed_linked_clauses_fail_closed(self, lane, bad, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["traceability"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"][0]["linked_clauses"] = bad
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established", bad
+        assert any("linked_clauses" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
     def test_input_schemas_pinned_positive_control(self, lane):
         # positive control: real artifacts carry exactly the pinned schemas
         for key, expected in gen.INPUT_SCHEMAS.items():

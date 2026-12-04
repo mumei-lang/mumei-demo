@@ -310,6 +310,9 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
                 shape_problems.append(
                     f"traceability row {row.get('requirement_id', '?')} approval state {state!r} — only exactly 'unreviewed' is honest without a recorded human review event; approval-shaped states never mirror into readiness"
                 )
+            clauses = row.get("linked_clauses")
+            if not isinstance(clauses, list) or any(not isinstance(c, dict) for c in clauses):
+                shape_problems.append(f"traceability row {row.get('requirement_id', '?')} linked_clauses must be a list of objects — malformed clause links never count toward coverage")
     mut_rows = mutation.get("mutations")
     if not isinstance(mut_rows, list) or any(not isinstance(m, dict) for m in mut_rows):
         shape_problems.append("mutation controls must be a list of objects — malformed mutation evidence never counts as separation observation")
@@ -326,6 +329,22 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     # approval states wherever they structurally appear, across every input
     for key, doc in loaded.items():
         scan_approval_states(doc, "", f"input {key}", shape_problems)
+
+    # chain-provenance object shapes: the digest binding can only be verified
+    # against object-shaped provenance. a non-empty list, string, int or null
+    # in these positions is a malformed shape, not a stale chain — never crash
+    # and never skip binding validation
+    val_prov = validation.get("validation_provenance")
+    if not isinstance(val_prov, dict):
+        shape_problems.append("validation_provenance must be an object — malformed chain root never verifies a binding")
+    elif not isinstance(val_prov.get("inputs"), dict):
+        shape_problems.append("validation_provenance.inputs must be an object — malformed chain inputs never verify a binding")
+    trace_prov_shape = traceability_doc_pre.get("provenance")
+    if not isinstance(trace_prov_shape, dict):
+        shape_problems.append("traceability.provenance must be an object — malformed chain root never verifies a binding")
+    cand_inputs = candidates_doc.get("inputs")
+    if not isinstance(cand_inputs, dict):
+        shape_problems.append("refinement_candidates.inputs must be an object — malformed chain inputs never verify a binding")
 
     # candidates key absent or malformed is never 'present with zero':
     # only an explicit empty list is honest absence of signals
