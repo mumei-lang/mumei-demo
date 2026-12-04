@@ -1,293 +1,293 @@
 {
-  "schema": "mumei-demo.requirement-traceability-slice/v0",
-  "candidate": "dateutil.easter.easter (method-3 arithmetic core)",
-  "source": {
-    "repository": "dateutil/dateutil",
-    "commit": "a78cbd81d5d03b5f126eb36edb92bca78972c804",
-    "path": "src/dateutil/easter.py",
-    "sha256": "45493f50cebe09265c9e9e5fc62c73b8ab44f009a644880ccbbc8a22de4d9ccb"
-  },
-  "independent_reference": {
-    "name": "Meeus/Jones/Butcher Gregorian computus, as published in the Calendar FAQ cited by the host docstring",
-    "note": "The host docstring itself cites the published algorithm family; the consumer re-check can implement it independently of this fixture."
-  },
-  "evidence_boundary": "Finite observations and exhaustive in-domain concordance are not host semantic-equivalence proof. The host domain is all integers; the contract domain is [1583, 4099].",
-  "requirements": [
-    {
-      "id": "R1",
-      "status": "assumed",
-      "requirement": "year is an integer in the intended host domain",
-      "rationale": "host signature is unannotated; int() coercion at construction rejects non-integral values implicitly"
+    "schema": "mumei-demo.requirement-traceability-slice/v0",
+    "candidate": "dateutil.easter.easter (method-3 arithmetic core)",
+    "source": {
+        "repository": "dateutil/dateutil",
+        "commit": "a78cbd81d5d03b5f126eb36edb92bca78972c804",
+        "path": "src/dateutil/easter.py",
+        "sha256": "45493f50cebe09265c9e9e5fc62c73b8ab44f009a644880ccbbc8a22de4d9ccb"
     },
-    {
-      "id": "R2",
-      "status": "needs_review",
-      "requirement": "year is within the documented validity range 1583..4099 for method 3",
-      "rationale": "docstring-documented, not host-enforced; formalizing as requires is a modeling decision"
+    "independent_reference": {
+        "name": "Meeus/Jones/Butcher Gregorian computus, as published in the Calendar FAQ cited by the host docstring",
+        "note": "The host docstring itself cites the published algorithm family; the consumer re-check can implement it independently of this fixture."
     },
-    {
-      "id": "R3",
-      "status": "assumed",
-      "requirement": "method is fixed to 3 (EASTER_WESTERN)",
-      "rationale": "deliberate refinement of the host contract: the slice covers the default and dominant method only"
-    },
-    {
-      "id": "R4",
-      "status": "formalized",
-      "requirement": "floored (host) and truncated (mumei) division/modulo coincide for every operand in-domain",
-      "rationale": "all division/modulo operands are non-negative across the exhaustive domain sweep; the checker re-verifies this deterministically"
-    },
-    {
-      "id": "R5",
-      "status": "formalized",
-      "requirement": "output month is 3 or 4",
-      "rationale": "verified contract range property; non-vacuous independent spec clause"
-    },
-    {
-      "id": "R6",
-      "status": "formalized",
-      "requirement": "month 3 implies day in 22..31; month 4 implies day in 1..25",
-      "rationale": "verified contract range property encoding the March 22 / April 25 extreme envelope"
-    },
-    {
-      "id": "R7",
-      "status": "assumed",
-      "requirement": "the output pair is packed as month * 100 + day",
-      "rationale": "deliberate refinement: the host returns a datetime.date object; the slice ends at the integer pair and packing is a documented encoding"
-    },
-    {
-      "id": "R8",
-      "status": "rejected",
-      "requirement": "datetime.date object construction is modeled",
-      "rationale": "object construction is out of scope per issue non-goals"
-    },
-    {
-      "id": "R9",
-      "status": "rejected",
-      "requirement": "methods 1 and 2 (Julian/Orthodox) are modeled",
-      "rationale": "out of scope; the Orthodox Julian-to-Gregorian conversion has distinct semantics"
-    },
-    {
-      "id": "R10",
-      "status": "rejected",
-      "requirement": "ValueError rejection of out-of-range method is modeled",
-      "rationale": "exception semantics are unsupported and out of scope"
-    },
-    {
-      "id": "R11",
-      "status": "formalized",
-      "requirement": "the function is pure: no I/O, mutation, clock dependence or hidden state",
-      "rationale": "source inspection; all inputs are parameters"
-    },
-    {
-      "id": "R12",
-      "status": "rejected",
-      "requirement": "behavior for non-integer inputs (bool, float, str) is specified",
-      "rationale": "host duck-typing edges; int() coercion is an implicit rejection channel the slice does not model"
+    "evidence_boundary": "Finite observations and exhaustive in-domain concordance are not host semantic-equivalence proof. The host domain is all integers; the contract domain is [1583, 4099].",
+    "requirements": [
+        {
+            "id": "R1",
+            "status": "assumed",
+            "requirement": "year is an integer in the intended host domain",
+            "rationale": "host signature is unannotated; int() coercion at construction rejects non-integral values implicitly"
+        },
+        {
+            "id": "R2",
+            "status": "formalized",
+            "requirement": "year is within the documented validity range 1583..4099 for method 3",
+            "rationale": "docstring-documented, not host-enforced; formalizing as requires is a modeling decision"
+        },
+        {
+            "id": "R3",
+            "status": "assumed",
+            "requirement": "method is fixed to 3 (EASTER_WESTERN)",
+            "rationale": "deliberate refinement of the host contract: the slice covers the default and dominant method only"
+        },
+        {
+            "id": "R4",
+            "status": "formalized",
+            "requirement": "floored (host) and truncated (mumei) division/modulo coincide for every operand in-domain",
+            "rationale": "all division/modulo operands are non-negative across the exhaustive domain sweep; the checker re-verifies this deterministically"
+        },
+        {
+            "id": "R5",
+            "status": "formalized",
+            "requirement": "output month is 3 or 4",
+            "rationale": "verified contract range property; non-vacuous independent spec clause"
+        },
+        {
+            "id": "R6",
+            "status": "formalized",
+            "requirement": "month 3 implies day in 22..31; month 4 implies day in 1..25",
+            "rationale": "verified contract range property encoding the March 22 / April 25 extreme envelope"
+        },
+        {
+            "id": "R7",
+            "status": "assumed",
+            "requirement": "the output pair is packed as month * 100 + day",
+            "rationale": "deliberate refinement: the host returns a datetime.date object; the slice ends at the integer pair and packing is a documented encoding"
+        },
+        {
+            "id": "R8",
+            "status": "rejected",
+            "requirement": "datetime.date object construction is modeled",
+            "rationale": "object construction is out of scope per issue non-goals"
+        },
+        {
+            "id": "R9",
+            "status": "rejected",
+            "requirement": "methods 1 and 2 (Julian/Orthodox) are modeled",
+            "rationale": "out of scope; the Orthodox Julian-to-Gregorian conversion has distinct semantics"
+        },
+        {
+            "id": "R10",
+            "status": "rejected",
+            "requirement": "ValueError rejection of out-of-range method is modeled",
+            "rationale": "exception semantics are unsupported and out of scope"
+        },
+        {
+            "id": "R11",
+            "status": "formalized",
+            "requirement": "the function is pure: no I/O, mutation, clock dependence or hidden state",
+            "rationale": "source inspection; all inputs are parameters"
+        },
+        {
+            "id": "R12",
+            "status": "rejected",
+            "requirement": "behavior for non-integer inputs (bool, float, str) is specified",
+            "rationale": "host duck-typing edges; int() coercion is an implicit rejection channel the slice does not model"
+        }
+    ],
+    "domain_decisions": [
+        {
+            "requirement_id": "R2",
+            "contract_treatment": "caller_assumption",
+            "refinement": "deliberate_refinement",
+            "host_evidence": "docstring: 'Revised method, in Gregorian calendar, valid in years 1583 to 4099 as well'; no enforcement in code",
+            "rationale": "the host function silently computes values outside the documented validity range; the contract restricts to the documented range"
+        },
+        {
+            "requirement_id": "R3",
+            "contract_treatment": "caller_assumption",
+            "refinement": "deliberate_refinement",
+            "host_evidence": "method is a parameter defaulting to 3; ValueError for out-of-range method",
+            "rationale": "the slice fixes method to the dominant Western computus"
+        },
+        {
+            "requirement_id": "R7",
+            "contract_treatment": "caller_assumption",
+            "refinement": "deliberate_refinement",
+            "host_evidence": "host returns datetime.date(int(y), int(m), int(d))",
+            "rationale": "integer packing m*100+d is an encoding, not a host type"
+        }
+    ],
+    "host_observations": [
+        {
+            "input": [
+                1583
+            ],
+            "output": 410,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                1599
+            ],
+            "output": 411,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                1600
+            ],
+            "output": 402,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                1700
+            ],
+            "output": 411,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                1800
+            ],
+            "output": 413,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                1900
+            ],
+            "output": 415,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                1943
+            ],
+            "output": 425,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                1999
+            ],
+            "output": 404,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                2000
+            ],
+            "output": 423,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                2024
+            ],
+            "output": 331,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                2025
+            ],
+            "output": 420,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                2038
+            ],
+            "output": 425,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                2285
+            ],
+            "output": 322,
+            "edge": "finite_observation"
+        },
+        {
+            "input": [
+                4099
+            ],
+            "output": 419,
+            "edge": "finite_observation"
+        }
+    ],
+    "boundary_checks": [
+        {
+            "category": "march22_extreme",
+            "observations": [
+                [
+                    2285
+                ]
+            ]
+        },
+        {
+            "category": "april25_extreme",
+            "observations": [
+                [
+                    1943
+                ],
+                [
+                    2038
+                ]
+            ]
+        },
+        {
+            "category": "century_transition",
+            "observations": [
+                [
+                    1599
+                ],
+                [
+                    1600
+                ],
+                [
+                    1999
+                ],
+                [
+                    2000
+                ]
+            ]
+        },
+        {
+            "category": "leap_year",
+            "observations": [
+                [
+                    2000
+                ],
+                [
+                    2024
+                ]
+            ]
+        },
+        {
+            "category": "non_leap_year",
+            "observations": [
+                [
+                    1900
+                ],
+                [
+                    2025
+                ]
+            ]
+        },
+        {
+            "category": "domain_lower_edge",
+            "observations": [
+                [
+                    1583
+                ]
+            ]
+        },
+        {
+            "category": "domain_upper_edge",
+            "observations": [
+                [
+                    4099
+                ]
+            ]
+        }
+    ],
+    "out_of_domain_classification": {
+        "pre_1583": "classified_out_of_domain: not tested against host behavior; floored/truncated divergence analysis does not apply and host validity is undocumented",
+        "post_4099": "classified_out_of_domain: beyond documented validity range",
+        "negative_years": "classified_out_of_domain: floored versus truncated division genuinely diverges for negative operands; never silently test"
     }
-  ],
-  "domain_decisions": [
-    {
-      "requirement_id": "R2",
-      "contract_treatment": "caller_assumption",
-      "refinement": "deliberate_refinement",
-      "host_evidence": "docstring: 'Revised method, in Gregorian calendar, valid in years 1583 to 4099 as well'; no enforcement in code",
-      "rationale": "the host function silently computes values outside the documented validity range; the contract restricts to the documented range"
-    },
-    {
-      "requirement_id": "R3",
-      "contract_treatment": "caller_assumption",
-      "refinement": "deliberate_refinement",
-      "host_evidence": "method is a parameter defaulting to 3; ValueError for out-of-range method",
-      "rationale": "the slice fixes method to the dominant Western computus"
-    },
-    {
-      "requirement_id": "R7",
-      "contract_treatment": "caller_assumption",
-      "refinement": "deliberate_refinement",
-      "host_evidence": "host returns datetime.date(int(y), int(m), int(d))",
-      "rationale": "integer packing m*100+d is an encoding, not a host type"
-    }
-  ],
-  "host_observations": [
-    {
-      "input": [
-        1583
-      ],
-      "output": 410,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        1599
-      ],
-      "output": 411,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        1600
-      ],
-      "output": 402,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        1700
-      ],
-      "output": 411,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        1800
-      ],
-      "output": 413,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        1900
-      ],
-      "output": 415,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        1943
-      ],
-      "output": 425,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        1999
-      ],
-      "output": 404,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        2000
-      ],
-      "output": 423,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        2024
-      ],
-      "output": 331,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        2025
-      ],
-      "output": 420,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        2038
-      ],
-      "output": 425,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        2285
-      ],
-      "output": 322,
-      "edge": "finite_observation"
-    },
-    {
-      "input": [
-        4099
-      ],
-      "output": 419,
-      "edge": "finite_observation"
-    }
-  ],
-  "boundary_checks": [
-    {
-      "category": "march22_extreme",
-      "observations": [
-        [
-          2285
-        ]
-      ]
-    },
-    {
-      "category": "april25_extreme",
-      "observations": [
-        [
-          1943
-        ],
-        [
-          2038
-        ]
-      ]
-    },
-    {
-      "category": "century_transition",
-      "observations": [
-        [
-          1599
-        ],
-        [
-          1600
-        ],
-        [
-          1999
-        ],
-        [
-          2000
-        ]
-      ]
-    },
-    {
-      "category": "leap_year",
-      "observations": [
-        [
-          2000
-        ],
-        [
-          2024
-        ]
-      ]
-    },
-    {
-      "category": "non_leap_year",
-      "observations": [
-        [
-          1900
-        ],
-        [
-          2025
-        ]
-      ]
-    },
-    {
-      "category": "domain_lower_edge",
-      "observations": [
-        [
-          1583
-        ]
-      ]
-    },
-    {
-      "category": "domain_upper_edge",
-      "observations": [
-        [
-          4099
-        ]
-      ]
-    }
-  ],
-  "out_of_domain_classification": {
-    "pre_1583": "classified_out_of_domain: not tested against host behavior; floored/truncated divergence analysis does not apply and host validity is undocumented",
-    "post_4099": "classified_out_of_domain: beyond documented validity range",
-    "negative_years": "classified_out_of_domain: floored versus truncated division genuinely diverges for negative operands; never silently test"
-  }
 }

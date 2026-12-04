@@ -1,0 +1,20 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/561#issuecomment-7405836083",
+    "actor": "AkiraTamai",
+    "body": "{\n  \"schema\": \"mumei-demo.human-decision-command/v0\",\n  \"lane\": \"real_migration_easter3\",\n  \"requirement_id\": \"R2\",\n  \"decision\": \"accept\",\n  \"affected_rows\": [],\n  \"rationale\": \"Documented method-3 validity range 1583..4099 is an intended domain constraint; formalizing it as a requires precondition reflects the documented contract. Out-of-range inputs are out of scope.\"\n}",
+    "body_sha256": "ddd11367e8ed0a9b1d5b34c6fc5281fdcfa97c0df8f08b5b8150fbb8438b9b4c"
+  },
+  "retrieval": {
+    "api_endpoint": "repos/mumei-lang/mumei-demo/issues/comments/7405836083",
+    "response_sha256": "391c2d1fcbadbee3e901bf1d15fa8db5907d645a5be812dc53b57adfba001fef",
+    "retrieved_at": "2026-12-04T08:24:23Z",
+    "transport": "github-api-read-only"
+  }
+}

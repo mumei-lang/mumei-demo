@@ -6,12 +6,11 @@
   "row": "R2",
   "decision": "accept",
   "event_record_provenance": {
-    "kind": "test-fixture",
-    "explicitly_synthetic": true,
-    "note": "SYNTHETIC TEST FIXTURE \u2014 this event does not exist on GitHub. It exercises the ingestion machinery end-to-end. It is never a real human decision and never authority for any real lane."
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
   },
   "input_identities": {
-    "event_record_sha256": "666fc88ace48c113b06edced44af8ea5a83953a3a7e7aeb45c363945a6e259fa",
+    "event_record_sha256": "6531dfa34034f0f3da10afe8d9adaafd3ef0f71ffe94a9755d35c97282319d8b",
     "actor_policy_sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
     "actor_policy_schema": "mumei-demo.decision-actor-policy/v0",
     "authorized_actors": [
@@ -20,7 +19,7 @@
   },
   "verifier_binary": {
     "path": "/home/ubuntu/repos/mumei/target/debug/mumei",
-    "sha256": "ca123255a47a96b68a48c224ac47aa9db199ecd67d19eaf3610720d9266ae083"
+    "sha256": "37b42ab765218300efbc9710f8da1a33542663d9b08d5ba15b621d4e3794ec3f"
   },
   "external_event_chain_classification": "the pinned event record is producer-declared/fixture evidence about an external event \u2014 offline validation verifies internal consistency and authorization policy, never the event's existence; retrieval metadata is recorded, not trusted",
   "real_lane_untouched": true,

@@ -153,7 +153,7 @@ class TestRetrievalFailClosed:
 class TestIngestionIntegration:
     def test_retrieved_record_ingests_validated(self, tmp_path):
         rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
-        packet = ROOT / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json"
+        packet = ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json"
         out = ihd.ingest_event(
             rec, packet_bytes=packet.read_bytes(), open_rows={"R2"},
             lane="real_migration_easter3", row="R2", policy=ihd.load_policy(),
@@ -194,7 +194,7 @@ class TestRetrievalMetadataRequired:
     def test_empty_packet_binding_dict_fails_closed_not_derived(self, tmp_path):
         rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
         rec["packet_binding"] = {}
-        packet = ROOT / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json"
+        packet = ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json"
         out = ihd.ingest_event(
             rec, packet_bytes=packet.read_bytes(), open_rows={"R2"},
             lane="real_migration_easter3", row="R2", policy=ihd.load_policy(),
@@ -205,7 +205,7 @@ class TestRetrievalMetadataRequired:
     def test_absent_packet_binding_still_derives(self, tmp_path):
         rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
         assert "packet_binding" not in rec
-        packet = ROOT / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json"
+        packet = ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json"
         out = ihd.ingest_event(
             rec, packet_bytes=packet.read_bytes(), open_rows={"R2"},
             lane="real_migration_easter3", row="R2", policy=ihd.load_policy(),
@@ -317,7 +317,7 @@ class TestEndToEndCopiedLane:
         # 2. ingestion validates the retrieved record offline
         out = ihd.ingest_event(
             rec,
-            packet_bytes=(ROOT / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json").read_bytes(),
+            packet_bytes=(ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json").read_bytes(),
             open_rows={"R2"}, lane="real_migration_easter3", row="R2",
             policy=ihd.load_policy(),
             all_rows={r["id"] for r in json.loads((lane_dir / "requirements.json").read_text())["requirements"]},
@@ -335,7 +335,17 @@ class TestEndToEndCopiedLane:
         applied = ad.apply_decision("real_migration_easter3", "R2", event_path, solver, tmp_path / "applied")
         after = rd.lane_digests(lane_dir)
         assert before == after, "real lane bytes must never change"
-        assert applied["status"] == "applied_to_copy", applied.get("problems")
+        # post-decision state: R2 was decided accept by the real external
+        # decision (mumei-demo#561 issuecomment-7405836083) and is closed, so
+        # the application layer MUST refuse re-application honestly — end-to-
+        # end fail-closed idempotency, stronger than the pre-decision positive
+        # path it replaces: a valid decision targeting a closed row can never
+        # silently rewrite the lane
+        assert applied["status"] == "not_established", applied.get("problems")
+        # the retired packet is the post-decision refusal mode: the packet was
+        # consumed by the real decision and retired from the lane — no decision
+        # can ever target the row again, stronger than open-row checking alone
+        assert any("packet absent" in p for p in applied["problems"])
 
     def test_nonqualifying_event_writes_nothing(self, tmp_path):
         """No qualifying decision content — natural-language-only body carries
@@ -344,7 +354,7 @@ class TestEndToEndCopiedLane:
         rec = run_retrieve(COMMENT_URL, comment_response(body=body), tmp_path)
         out = ihd.ingest_event(
             rec,
-            packet_bytes=(ROOT / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json").read_bytes(),
+            packet_bytes=(ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json").read_bytes(),
             open_rows={"R2"}, lane="real_migration_easter3", row="R2",
             policy=ihd.load_policy(),
             all_rows={"R2"},

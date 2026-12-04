@@ -1,0 +1,75 @@
+# Real human-decision application — easter3 R2 (mumei-demo#563/#565)
+
+Date: 2026-12-04. First real qualifying structured human decision applied to a
+real migration lane, end-to-end through the retrieval→validation→application
+machinery.
+
+## What happened
+
+1. **Retrieval (live, out of CI)**: `scripts/retrieve_decision_event.py`
+   fetched https://github.com/mumei-lang/mumei-demo/issues/561#issuecomment-7405836083
+   through the read-only GitHub API path and pinned it as a
+   `retrieval-recorded` external-event record
+   (`proofs/human-decision-application/easter3-r2/external-event.retrieval-recorded.json`).
+2. **Offline validation**: the #560 ingestion machinery validated the record
+   against the pinned authorized-actor policy (actor `AkiraTamai`), the exact
+   packet bytes, and the closed decision vocabulary — status `validated`.
+3. **Copied-lane application**: `apply_ingested_decision` produced the exact
+   lane diff on a copy: R2 `needs_review` → `formalized`; re-validation of the
+   byte-identical spec succeeded (finite verifier output, never correctness
+   evidence); readiness diff `before_open_rows=[R2]` → `after_open_rows=[]`.
+4. **Real-lane application**: this PR applies that validated diff to the real
+   lane as an explicit reviewable commit, regenerates the evidence cascade
+   (traceability mirror → reqlinked validation → refinement candidates →
+   readiness report → evidence pack re-pinning), retires the consumed packet,
+   and updates pre-decision state pins in the test suite.
+
+## What the evidence establishes — and what it does not
+
+- The retrieval record establishes only that at retrieval time the GitHub API
+  returned these bytes for this endpoint. It is **producer-declared,
+  retrieval-recorded evidence** — never independent verification of the
+  external event, never proof of external truth or authority beyond the
+  pinned actor policy.
+- The decision is a **business/domain decision record**: a human decided to
+  formalize R2 as written. It is **never** correctness, adequacy, approval,
+  or semantic-equivalence evidence. Approval states in the traceability
+  mirror remain uniformly `unreviewed` — decision mirroring never upgrades
+  approval.
+- Re-validation is a finite verifier output over a byte-identical spec copy —
+  never correctness evidence.
+
+## Design events surfacing during application (honestly recorded)
+
+1. **Readiness input scanner correctly rejected** the initial row-level
+   `decision_provenance` key: decision-shaped keys never enter readiness
+   packaging inputs (laundering guard working as designed). Provenance
+   binding lives in the evidence chain instead — the retrieval-recorded
+   event artifact binds the exact external URL.
+2. **Packet retirement**: the consumed R2 packet was removed from
+   `decision_packets/` (bytes preserved in the decision evidence directory).
+   Post-decision, the application machinery refuses re-application with
+   "decision packet absent" — stronger than open-row checking: a decided row
+   can never be silently re-decided.
+3. **Evidence cascade regeneration**: requirements digest change cascaded
+   through traceability → reqlinked validation → refinement candidates →
+   readiness → evidence pack content-identity re-pinning, exactly as #563
+   anticipated. The lane is `ready_for_human_review` post-regeneration
+   (packaging readiness only, never approval).
+4. **Test-suite state migration**: pre-decision state pins (R2 open, packet
+   present, vacuity guards) were updated to post-decision reality. Machinery
+   regression tests that need an open-row packet surface were converted to
+   ymd2ord (R11), the remaining live surface.
+5. **Pre-existing, NOT caused by this application**: both lanes show
+   `chain:candidates_pin_validation`/`chain:traceability_pin_requirements`/
+   `chain:validation_provenance_pin_original` in the trust report's
+   not-established taxonomy on main, and the trust-report CLI print path
+   crashes with `KeyError: 'established'` on main. Both reproduce on the
+   base branch — separate concerns, not regressions from this application.
+
+## Consumer impact
+
+The vendored decision-evidence surface in mumei-audit-consumer-pilot remains
+fixture-only: no real retrieval-recorded evidence has been vendored there
+yet. consumer#100 stays OPEN — independent consumer re-check of this real
+evidence chain is the follow-up slice.
