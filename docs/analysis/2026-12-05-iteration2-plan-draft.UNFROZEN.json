@@ -1,0 +1,92 @@
+{
+  "UNFROZEN_DRAFT": "This is an illustrative pre-registration design skeleton, not a frozen evaluation plan. It must never be passed to validate_iteration2_evaluation_plan.py as a real plan. Cohort keys, digests, and candidate references are placeholders. Freeze is a separate act after human/orchestrator review.",
+  "schema_version": "mumei-demo.iteration2-evaluation-plan/v1",
+  "candidate_generation": {
+    "policy_id": "PLACEHOLDER-policy-id-declared-before-generation",
+    "candidate_bytes": {
+      "manifest_digest": "PLACEHOLDER-64-hex",
+      "manifest_reference": "PLACEHOLDER path or pin reference",
+      "byte_count": 0
+    },
+    "provenance": {
+      "declared_iteration1_visible_rows": [
+        "TS03-D09/run1",
+        "TS03-D09/run2",
+        "TS03-D09/run3"
+      ],
+      "visibility_declaration": "the rows enumerated here are the complete set of iteration-1 outcome rows visible to candidate generation; visibility is binary and declared, ambiguity resolves to the full false-acceptance superset",
+      "post_hoc_tuning_boundary": "iteration-1 outcomes may shape generation inputs; iteration-2 outcomes may never shape the plan, cohorts, decision table, or candidates"
+    }
+  },
+  "cohorts": {
+    "training": {
+      "keys": [{"id": "TS03-D09", "run": 1}, {"id": "TS03-D09", "run": 2}, {"id": "TS03-D09", "run": 3}],
+      "denominators": {"rows": 3, "distinct_defects": 1},
+      "baseline_labels": {},
+      "role_note": "visible to generation by declaration — never confirmatory evidence"
+    },
+    "confirmatory": {
+      "keys": [{"id": "PLACEHOLDER-defect-id-selected-by-pinned-rule", "run": 1}],
+      "denominators": {"rows": 1, "distinct_defects": 1},
+      "baseline_labels": {},
+      "selection_rule": "PLACEHOLDER deterministic outcome-blind rule (e.g. defect-id sha256 lexicographic order, fixed modulus), declared verbatim, decided before any iteration-2 outcome exists; rules referencing outcome labels are prohibited"
+    },
+    "held_out": {
+      "keys": [{"id": "PLACEHOLDER-held-out-defect-id", "run": 1}],
+      "denominators": {"rows": 1, "distinct_defects": 1},
+      "baseline_labels": {},
+      "role_note": "never measured, inspected, or referenced before the declared one-shot check; access before that moves the defect to auxiliary and invalidates the held-out role"
+    },
+    "auxiliary": {
+      "keys": [{"id": "PLACEHOLDER-aux-defect-id", "run": 1}],
+      "denominators": {"rows": 1, "distinct_defects": 1},
+      "baseline_labels": {},
+      "role_note": "machinery smoke-testing and vacuity calibration only — never resolution or regression evidence in either direction"
+    }
+  },
+  "classification": {
+    "schema_version": "mumei-demo.iteration2-classification/v1",
+    "decision_table": [
+      {"classification": "false_acceptance_resolution", "when": "baseline verbatim labels mark the row a false acceptance AND post_replacement_buggy_outcome is a refuting label"},
+      {"classification": "over_strengthening_indicator", "when": "baseline correct-behavior row refuted post-replacement AND buggy sibling also refuted"},
+      {"classification": "regression", "when": "baseline correct-behavior row transitions away from its verbatim baseline-positive label post-replacement"},
+      {"classification": "correct_behavior_retained", "when": "baseline correct-behavior row keeps its verbatim positive label post-replacement"},
+      {"classification": "not_resolved", "when": "false-acceptance row whose buggy variant is not refuted post-replacement and no stronger classification applies"},
+      {"classification": "not_established", "when": "anything else: missing evidence, control failure, vacuity failure, unreadable or replay-failed witness, unknown outcomes"}
+    ],
+    "not_established_rules": [
+      "not_established never aggregates upward and never counts toward resolution rates",
+      "not_established never converts to another classification post-hoc",
+      "vacuity control failure is always not_established"
+    ],
+    "merged_outcome_fields_prohibited": ["outcome", "merged_outcome", "post_replacement_outcome"]
+  },
+  "vacuity_control": {
+    "procedure": "ensures:false control atom shares the candidate requires clause; requires_witness from the ensures_unsat contradiction path is independently replayed by substituting witness values into the candidate requires clause; replay success records admission diagnostic retained, replay failure excluded, absent or unreplayable witness unknown",
+    "failure_classification": "not_established",
+    "resolution_promotion_prohibited": true,
+    "direct_requires_witness": "requires_witness is requires-region non-emptiness scaffolding only — never correctness, adequacy, separation, detection, resolution, or semantic-equivalence evidence; the admission validator records the diagnostic as caller-supplied unverified evidence and never re-executes or upgrades it"
+  },
+  "digest_manifest": {
+    "canonicalization": "json-utf8-sort-keys-compact-excluding-plan_digest",
+    "plan_digest_algorithm": "sha256",
+    "artifacts": [
+      {"path": "PLACEHOLDER", "sha256": "PLACEHOLDER-64-hex", "bytes": 0}
+    ]
+  },
+  "negative_controls": [
+    {"name": "control_failure_never_resolution", "invariant": "a vacuity-control failure row classifies not_established and never promotes to any resolution classification"},
+    {"name": "witness_absence_never_success", "invariant": "absent, unreadable, or replay-failed witness yields unknown or excluded diagnostic, never retained"},
+    {"name": "training_never_confirmatory", "invariant": "rows declared visible to generation are counted only in the training cohort and never as resolution evidence"},
+    {"name": "merged_field_absent", "invariant": "no merged outcome field appears anywhere in plan or report bytes"}
+  ],
+  "post_outcome_invalidation": {
+    "conditions": [
+      "any access to held-out cohort rows before the declared one-shot evaluation",
+      "any change to candidates, cohort assignment, decision table, or denominators after the first iteration-2 outcome is observed",
+      "any extension of the declared visible-input row set after freeze",
+      "any digest mismatch in the digest manifest"
+    ],
+    "effect": "the plan and every outcome bound to it demote to not_established wholesale; no partial salvage"
+  }
+}
