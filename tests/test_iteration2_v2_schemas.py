@@ -55,7 +55,7 @@ def cohort(name):
         "denominators": {"rows": 1, "distinct_defects": 1},
         "baseline_labels": {
             f"{defect}/run1": {
-                "buggy_outcome": "proven", "fixed_outcome": "refuted",
+                "buggy_outcome": "proven", "fixed_outcome": "proven",
                 "is_false_acceptance": True, "is_correct_behavior": False,
             }
         },
@@ -113,7 +113,7 @@ def valid_plan():
 def valid_row():
     return {
         "cohort_key": {"id": "PY03-D05", "run": 1},
-        "baseline_label_reference": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "artifact_row_reference": "artifact-row-0"},
+        "baseline_label_reference": {"buggy_outcome": "proven", "fixed_outcome": "proven", "is_false_acceptance": True, "is_correct_behavior": False, "artifact_row_reference": "artifact-row-0"},
         "post_replacement_buggy_outcome": "refuted",
         "post_replacement_fixed_outcome": "proven",
         "operational_failure": None,
@@ -422,7 +422,7 @@ def test_visible_rows_must_be_training_only():
     plan = valid_plan()
     # visible row PY03-D05/run1 is in training — move training cohort key elsewhere
     plan["cohorts"]["training"]["keys"] = [{"id": "ZZ99-D01", "run": 1}]
-    plan["cohorts"]["training"]["baseline_labels"] = {"ZZ99-D01/run1": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "is_false_acceptance": True, "is_correct_behavior": False}}
+    plan["cohorts"]["training"]["baseline_labels"] = {"ZZ99-D01/run1": {"buggy_outcome": "proven", "fixed_outcome": "proven", "is_false_acceptance": True, "is_correct_behavior": False}}
     plan["cohorts"]["training"]["baseline_labels_binding"]["row_mapping"] = {"ZZ99-D01/run1": "artifact-row-0"}
     assert "training-only" in problems_of(plan)
 
@@ -430,16 +430,16 @@ def test_visible_rows_must_be_training_only():
 def test_visible_rows_never_in_held_out():
     plan = valid_plan()
     plan["cohorts"]["held_out"]["keys"] = [{"id": "PY03-D05", "run": 1}]
-    plan["cohorts"]["held_out"]["baseline_labels"] = {"PY03-D05/run1": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "is_false_acceptance": True, "is_correct_behavior": False}}
+    plan["cohorts"]["held_out"]["baseline_labels"] = {"PY03-D05/run1": {"buggy_outcome": "proven", "fixed_outcome": "proven", "is_false_acceptance": True, "is_correct_behavior": False}}
     plan["cohorts"]["held_out"]["baseline_labels_binding"]["row_mapping"] = {"PY03-D05/run1": "artifact-row-0"}
     plan["cohorts"]["held_out"]["keys"] = [{"id": "PY03-D05", "run": 2}]
-    plan["cohorts"]["held_out"]["baseline_labels"] = {"PY03-D05/run2": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "is_false_acceptance": True, "is_correct_behavior": False}}
+    plan["cohorts"]["held_out"]["baseline_labels"] = {"PY03-D05/run2": {"buggy_outcome": "proven", "fixed_outcome": "proven", "is_false_acceptance": True, "is_correct_behavior": False}}
     plan["cohorts"]["held_out"]["baseline_labels_binding"]["row_mapping"] = {"PY03-D05/run2": "artifact-row-1"}
     plan["declared_iteration1_visible_rows"]["rows"] = [{"id": "PY03-D05", "run": 1}]
     # run2 in held_out is fine; now poison: declare run1 visible and place it in held_out via overlap trick
     plan2 = valid_plan()
     plan2["cohorts"]["held_out"]["keys"] = [{"id": "PY03-D05", "run": 1}]
-    plan2["cohorts"]["held_out"]["baseline_labels"] = {"PY03-D05/run1": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "is_false_acceptance": True, "is_correct_behavior": False}}
+    plan2["cohorts"]["held_out"]["baseline_labels"] = {"PY03-D05/run1": {"buggy_outcome": "proven", "fixed_outcome": "proven", "is_false_acceptance": True, "is_correct_behavior": False}}
     plan2["cohorts"]["held_out"]["baseline_labels_binding"]["row_mapping"] = {"PY03-D05/run1": "artifact-row-1"}
     out = problems_of(plan2)
     assert "held_out" in out
@@ -666,3 +666,66 @@ def test_fixture_table_matches_oracle_on_correct_rows():
     state["post_buggy"] = True
     state["post_fixed"] = False
     assert v2._classify_with_table(table, state) == "regression"
+
+
+# ---------------------------------------------------------------------------
+# real corpus distribution: FA=(proven,proven), correct=(refuted,proven)
+# ---------------------------------------------------------------------------
+
+def test_honest_fa_row_reaches_resolution_positive():
+    # real corpus FA semantics: baseline proved BOTH buggy and fixed —
+    # the honest row must still reach false_acceptance_resolution
+    report, plan = cross_fixture()
+    assert v2.validate_report_against_plan(report, plan) == []
+    assert report["rows"][0]["baseline_label_reference"]["buggy_outcome"] == "proven"
+    assert report["rows"][0]["baseline_label_reference"]["fixed_outcome"] == "proven"
+    assert report["rows"][0]["classification"] == "false_acceptance_resolution"
+
+
+def test_correct_row_distribution_positive():
+    # correct baseline: refuted buggy, proven fixed — replacement preserving
+    # separation is correct_behavior_retained
+    report, plan = cross_fixture()
+    plan["cohorts"]["confirmatory"]["baseline_labels"]["PY04-D10/run1"] = {
+        "buggy_outcome": "refuted", "fixed_outcome": "proven",
+        "is_false_acceptance": False, "is_correct_behavior": True,
+    }
+    plan["plan_digest"] = v2.plan_digest({k: v for k, v in plan.items() if k != "plan_digest"})
+    report["evaluation_plan_digest"] = v2.plan_digest(plan)
+    row = report["rows"][0]
+    row["baseline_label_reference"] = {
+        "buggy_outcome": "refuted", "fixed_outcome": "proven",
+        "is_false_acceptance": False, "is_correct_behavior": True,
+        "artifact_row_reference": "artifact-row-0",
+    }
+    row["classification"] = "correct_behavior_retained"
+    assert v2.validate_report_against_plan(report, plan) == []
+
+
+def test_boolean_tampering_rejected():
+    report, plan = cross_fixture()
+    report["rows"][0]["baseline_label_reference"]["is_false_acceptance"] = False
+    out = cross(report, plan)
+    assert "tampered baseline boolean" in out
+
+
+def test_outcome_pair_never_rederives_classification_inputs():
+    # a row whose outcomes happen to look like correct-behavior patterns but
+    # whose pinned booleans say FA must classify by the booleans, not the pair
+    report, plan = cross_fixture()
+    row = report["rows"][0]
+    row["baseline_label_reference"]["buggy_outcome"] = "refuted"
+    row["baseline_label_reference"]["fixed_outcome"] = "proven"
+    # booleans stay FA=True — outcomes now contradict plan verbatim labels anyway,
+    # so instead verify reapply uses booleans: FA + buggy refuted + fixed proven
+    # with FA booleans -> resolution semantics come from booleans
+    row2 = valid_row()
+    row2["baseline_label_reference"]["buggy_outcome"] = "refuted"
+    row2["baseline_label_reference"]["fixed_outcome"] = "proven"
+    row2["baseline_label_reference"]["is_false_acceptance"] = True
+    row2["baseline_label_reference"]["is_correct_behavior"] = False
+    table = valid_table()
+    got = v2.reapply_classification(table, row2)
+    # FA booleans + buggy refuted + fixed proven -> false_acceptance_resolution,
+    # NEVER correct_behavior_retained regardless of the outcome pair pattern
+    assert got == "false_acceptance_resolution"

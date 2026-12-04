@@ -25,7 +25,12 @@ Every fixture is synthetic and carries an explicit synthetic marker.
    Correct-baseline retention semantics: `correct_behavior_retained` requires
    post buggy REFUTED and post fixed PROVEN — the replacement must still
    separate the defect. Anything less is `regression`; retention is never a
-   weaker notion.
+   weaker notion. Baseline classification inputs are the frozen primary
+   booleans pinned in plan labels, NEVER re-derived from outcome pairs: the
+   real corpus semantics are FA = baseline proved BOTH buggy and fixed
+   (separation failure), correct = refuted buggy and proven fixed. Report rows
+   carry `is_false_acceptance`/`is_correct_behavior` as verbatim pinned
+   booleans, exact-matched against frozen plan labels in cross-validation.
    Baseline `false_acceptance`/`correct_behavior` are mutually exclusive in
    cohort labels. The validator exhaustively checks oracle conformance over the
    full input state space.

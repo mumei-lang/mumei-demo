@@ -585,9 +585,13 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
             seen_keys.add(rendered)
 
         ref = row["baseline_label_reference"]
-        if _exact_keys(ref, {"buggy_outcome", "fixed_outcome", "artifact_row_reference"}, f"{path}.baseline_label_reference", problems):
+        if _exact_keys(ref, {"buggy_outcome", "fixed_outcome", "is_false_acceptance", "is_correct_behavior", "artifact_row_reference"}, f"{path}.baseline_label_reference", problems):
             if ref.get("buggy_outcome") not in BASELINE_OUTCOMES or ref.get("fixed_outcome") not in BASELINE_OUTCOMES:
                 problems.append(f"{path}.baseline_label_reference: verbatim baseline outcomes only")
+            if not isinstance(ref.get("is_false_acceptance"), bool) or not isinstance(ref.get("is_correct_behavior"), bool):
+                problems.append(f"{path}.baseline_label_reference: verbatim baseline booleans are mandatory — never re-derived from outcome pairs")
+            elif ref["is_false_acceptance"] and ref["is_correct_behavior"]:
+                problems.append(f"{path}.baseline_label_reference: false_acceptance and correct_behavior are mutually exclusive")
             if not isinstance(ref.get("artifact_row_reference"), str) or not ref.get("artifact_row_reference"):
                 problems.append(f"{path}.baseline_label_reference.artifact_row_reference: required — the reference must bind to the iteration-1 artifact row")
 
@@ -684,13 +688,19 @@ def reapply_classification(table: list, row: dict) -> str | None:
     negative complement — never a definite negative verdict."""
     if not isinstance(table, list) or not table:
         return None
-    baseline_fa = row["baseline_label_reference"]["buggy_outcome"] == "proven" and row["baseline_label_reference"]["fixed_outcome"] == "refuted"
-    baseline_correct = row["baseline_label_reference"]["buggy_outcome"] == "refuted" and row["baseline_label_reference"]["fixed_outcome"] == "proven"
+    # baseline classification inputs are the frozen primary booleans pinned in
+    # the plan labels — NEVER re-derived from outcome pairs. the real corpus
+    # semantics (iteration-1 measurement report) are: false acceptance means the
+    # baseline contract proved BOTH buggy and fixed (it failed to separate the
+    # defect); correct behavior means it refuted buggy and proved fixed. no
+    # outcome-pair pattern captures this in general, so the pinned booleans are
+    # the only honest source.
+    ref = row["baseline_label_reference"]
     state = {
         "solver_operational_failure": row.get("operational_failure") is not None,
         "vacuity_control_failure": row["vacuity_control_evidence"]["verdict"] in ("unknown", "not_established", "witness_inconsistent"),
-        "baseline_false_acceptance": baseline_fa,
-        "baseline_correct_behavior": baseline_correct,
+        "baseline_false_acceptance": bool(ref.get("is_false_acceptance")),
+        "baseline_correct_behavior": bool(ref.get("is_correct_behavior")),
         "post_buggy": row["post_replacement_buggy_outcome"] == "refuted",
         "post_fixed": row["post_replacement_fixed_outcome"] == "proven",
     }
@@ -737,13 +747,12 @@ def validate_report_against_plan(report: dict, plan: dict) -> list:
         if isinstance(plan_label, dict):
             if ref.get("buggy_outcome") != plan_label.get("buggy_outcome") or ref.get("fixed_outcome") != plan_label.get("fixed_outcome"):
                 problems.append(f"cross: rows[{index}] baseline outcomes do not verbatim-match the frozen plan labels — tampered baseline reference")
-            # fa/correct consistency with the explicit frozen booleans
-            fa = ref.get("buggy_outcome") == "proven" and ref.get("fixed_outcome") == "refuted"
-            correct = ref.get("buggy_outcome") == "refuted" and ref.get("fixed_outcome") == "proven"
-            if bool(plan_label.get("is_false_acceptance")) != fa:
-                problems.append(f"cross: rows[{index}] baseline outcomes contradict frozen is_false_acceptance")
-            if bool(plan_label.get("is_correct_behavior")) != correct:
-                problems.append(f"cross: rows[{index}] baseline outcomes contradict frozen is_correct_behavior")
+            # verbatim boolean match against the frozen plan labels — outcome
+            # pairs are never pattern-matched into classification inputs
+            if ref.get("is_false_acceptance") != plan_label.get("is_false_acceptance"):
+                problems.append(f"cross: rows[{index}] is_false_acceptance does not verbatim-match the frozen plan label — tampered baseline boolean")
+            if ref.get("is_correct_behavior") != plan_label.get("is_correct_behavior"):
+                problems.append(f"cross: rows[{index}] is_correct_behavior does not verbatim-match the frozen plan label — tampered baseline boolean")
             if ref.get("artifact_row_reference") != row_mapping.get(rendered):
                 problems.append(f"cross: rows[{index}] artifact_row_reference does not match baseline_labels_binding.row_mapping — the binding is broken")
         # classification re-application
