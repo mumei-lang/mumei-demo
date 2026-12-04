@@ -62,11 +62,16 @@ honest scope statement warned about.
 
 ## Inconclusive treatment and audit integrity (post-review additions)
 
-- inconclusive survivors are never resolved in the favorable direction: they
-  count as survival indicator 0 (not weakness), and had any existed the
-  decision would treat them conservatively — they can never inflate the
-  false_acceptance rate nor deflate both_right. In the actual measurement
-  there are ZERO inconclusive survivors, so the outcome is unaffected
+- inconclusive survivors are never resolved in the favorable direction on
+  the false_acceptance side: they count as survival indicator 0 (not
+  weakness), so they can never inflate the false_acceptance rate. The
+  conservatism has a limit on the both_right side, honestly stated: an
+  inconclusive both_right survivor also scores indicator 0, so IF the true
+  classification were weakness the both_right rate would read lower than
+  reality and the margin could inflate — the rule is conservative only in
+  the direction it can control, not universally. In the actual measurement
+  there are ZERO inconclusive survivors in any bucket, so this limitation
+  never materialized and the outcome is unaffected
 - the join now enforces audit coverage exactness (every survivor row,
   stable or unstable, corresponds exactly-once to an audit entry — a dropped
   audit row can never flip the verdict) and verifies every bucket label
