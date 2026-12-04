@@ -12,6 +12,49 @@
     "rows_measured": 26
   },
   "boundary": "results measure contract separation power on hand-written reference implementations only \u2014 never live defect detection, original-language implementation correctness, specification adequacy, approval, or semantic equivalence",
+  "classification_freeze": {
+    "false_acceptance_resolution": "baseline FA row AND post buggy refuted AND post fixed proven AND vacuity control pass",
+    "not_established": "missing/no replacement, digest mismatch, solver operational failure, control failure, or neither-FA-nor-correct baseline; never hidden from the denominator",
+    "over_strengthening_indicator": "post buggy refuted AND post fixed not proven",
+    "regression": "baseline correct-behavior row whose post outcomes degrade",
+    "schema": "mumei-demo.replacement-recheck-classification/v1"
+  },
+  "frozen_cohort_keys": {
+    "auxiliary": [
+      "PY01-D10/run3",
+      "SOL03-D08/run1",
+      "TS01-D07/run1",
+      "TS01-D07/run2"
+    ],
+    "primary": [
+      "GO03-D06/run1",
+      "GO03-D06/run2",
+      "GO03-D06/run3",
+      "PY01-D10/run1",
+      "PY01-D10/run2",
+      "PY03-D03/run1",
+      "PY03-D03/run2",
+      "PY03-D03/run3",
+      "RS01-D04/run1",
+      "RS01-D04/run2",
+      "RS01-D04/run3",
+      "RS03-D02/run1",
+      "RS03-D02/run2",
+      "RS03-D02/run3",
+      "SOL01-D07/run1",
+      "SOL01-D07/run2",
+      "SOL01-D07/run3",
+      "SOL03-D08/run2",
+      "SOL03-D08/run3",
+      "TS01-D07/run3",
+      "TS03-D04/run1",
+      "TS03-D04/run2",
+      "TS03-D04/run3",
+      "TS03-D09/run1",
+      "TS03-D09/run2",
+      "TS03-D09/run3"
+    ]
+  },
   "measurement_integrity": "pass",
   "never_established": [
     "live defect detection \u2014 reference ports are hand-written with knowledge of the defects",
@@ -23,9 +66,14 @@
   "pins": {
     "mumei_binary": {
       "commit_basis": "operator-declared build-time input \u2014 the binary was built from this exact commit; never post-hoc inferred",
-      "sha256": "824a2ef684e85eb61b8946ada0708224d2ca7b9f9d4bbb69770b342c2bbc2436",
+      "sha256": "53be2798fc491b291e51edeabeb9cc87382be0e88bb87ca5c4445a2fa9d61394",
       "source_commit": "addc323d7ab5f6eecbd1754588945db96d2240c2",
       "version": "mumei 0.7.3"
+    },
+    "mumei_demo_commit": "c79cd0f261ee34af561a5fe8a73ae51d14548db5",
+    "port_digest_basis": {
+      "buggy_mm": "consumption-time pin only \u2014 not pre-registered in the upstream evidence chain",
+      "fixed_mm": "benchmark fixture pre-registered reference_fixed_mm_sha256 cross-check"
     },
     "ports": {
       "GO03-D06/run1": {
@@ -158,6 +206,20 @@
         "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
         "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09"
       }
+    },
+    "vendored_inputs": {
+      "llm_contract_benchmark.json": {
+        "bytes": 163431,
+        "sha256": "5f32710cb40d5b99d404fa4922fc760759488d0e7d2acbbf75c00f36e975329e"
+      },
+      "measurement_rows_derived.json": {
+        "bytes": 69946,
+        "sha256": "692cc61b72978e65594839a3426792b7ca4917cb1c0f22bc5acf7399f6a2555d"
+      },
+      "replacement_fixture.json": {
+        "bytes": 29586,
+        "sha256": "7f056f3b97027d6b9d318806b80c6ce2b9ee5f339bfb72072f39f7af2cbf36d7"
+      }
     }
   },
   "problems": [],
@@ -176,6 +238,11 @@
       "rendered_buggy_sha256": "787bfe2d9bb5ee4c1aae42ffc310f7911dffc27ba88edde5ccc71b7ee45fddce",
       "rendered_fixed_sha256": "59fda8dae008027cfbcec3a198aaca43050ca7f80fb8fa44e2eee8538c872736",
       "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -191,6 +258,11 @@
       "rendered_buggy_sha256": "787bfe2d9bb5ee4c1aae42ffc310f7911dffc27ba88edde5ccc71b7ee45fddce",
       "rendered_fixed_sha256": "59fda8dae008027cfbcec3a198aaca43050ca7f80fb8fa44e2eee8538c872736",
       "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -206,6 +278,11 @@
       "rendered_buggy_sha256": "787bfe2d9bb5ee4c1aae42ffc310f7911dffc27ba88edde5ccc71b7ee45fddce",
       "rendered_fixed_sha256": "59fda8dae008027cfbcec3a198aaca43050ca7f80fb8fa44e2eee8538c872736",
       "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -221,6 +298,11 @@
       "rendered_buggy_sha256": "d9e2027d6903070c3f89a119ab1c8ff8d91bb4fb8a95a4417b92f7dc3400063e",
       "rendered_fixed_sha256": "26fb5d0c6b6b1e71e222ddc69677379c01f491eccc28b8de9fa98d1bc29d99a0",
       "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -236,6 +318,11 @@
       "rendered_buggy_sha256": "d9e2027d6903070c3f89a119ab1c8ff8d91bb4fb8a95a4417b92f7dc3400063e",
       "rendered_fixed_sha256": "26fb5d0c6b6b1e71e222ddc69677379c01f491eccc28b8de9fa98d1bc29d99a0",
       "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -251,6 +338,11 @@
       "rendered_buggy_sha256": "b468ca107f0cd85634e8dc7f21d8bb0c4535acd81f293743e5b062485d72fdfa",
       "rendered_fixed_sha256": "6c7e92674c2242d7dd3e3dacc9c560bb00bbc6abe3e1b1b5c2c07c6906fa872e",
       "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -266,6 +358,11 @@
       "rendered_buggy_sha256": "b468ca107f0cd85634e8dc7f21d8bb0c4535acd81f293743e5b062485d72fdfa",
       "rendered_fixed_sha256": "6c7e92674c2242d7dd3e3dacc9c560bb00bbc6abe3e1b1b5c2c07c6906fa872e",
       "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -281,6 +378,11 @@
       "rendered_buggy_sha256": "b468ca107f0cd85634e8dc7f21d8bb0c4535acd81f293743e5b062485d72fdfa",
       "rendered_fixed_sha256": "6c7e92674c2242d7dd3e3dacc9c560bb00bbc6abe3e1b1b5c2c07c6906fa872e",
       "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -296,6 +398,11 @@
       "rendered_buggy_sha256": "196c6ed0ef2d358ce92ec992e1d19a8abe0a831e024ee86dcc15d94f489eef9e",
       "rendered_fixed_sha256": "91fba69cd85968634f2fedd9e13952d93afafaace1558aea6e7a95245712b203",
       "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -311,6 +418,11 @@
       "rendered_buggy_sha256": "fdaa355abe25dda48b6224b76a1a887ecbefa2011f2d6e12ed4ad0f0da55c1a5",
       "rendered_fixed_sha256": "cc3f67208de643a432c8e0fb60e00ed3e7f1a68aa7f02651d0e0016d8bb0eae6",
       "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -326,6 +438,11 @@
       "rendered_buggy_sha256": "196c6ed0ef2d358ce92ec992e1d19a8abe0a831e024ee86dcc15d94f489eef9e",
       "rendered_fixed_sha256": "91fba69cd85968634f2fedd9e13952d93afafaace1558aea6e7a95245712b203",
       "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -341,6 +458,11 @@
       "rendered_buggy_sha256": "5078a44bac6b997b455b3f3edc85811f9b4b50b004ccc8c1502e02f8da7d0693",
       "rendered_fixed_sha256": "3dc21f1364b0c1a5f7a01702569472eb80c7b1cdfabb8db138eca7c1a812ced3",
       "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -356,6 +478,11 @@
       "rendered_buggy_sha256": "3c6eeb15de4d4463b847ef4185813fb254fbf8e15d0292d88252bc10ccd07ebb",
       "rendered_fixed_sha256": "6c4e9a9506b0cb81bc5ee757bc35c8571e1ed65e23e24b7b0d50162be07c67bd",
       "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -371,6 +498,11 @@
       "rendered_buggy_sha256": "69619b6f56b49336232f79725de726910d36310fca00f9a23eb2c3d2ca7def4b",
       "rendered_fixed_sha256": "fc5b330d077247b73bcf365ee7ce746e72aa295646c8c06be3dd5736a6926afc",
       "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -386,6 +518,11 @@
       "rendered_buggy_sha256": "128681b94dc0eec3a30eb521de1bc6b23908fd2aeeab78b26c3d5069db0c0cd2",
       "rendered_fixed_sha256": "80585d8cc208cf7ae757fe4bc52548730a201bd670372e491963fcc2eb54bf02",
       "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -401,6 +538,11 @@
       "rendered_buggy_sha256": "852bdda498c1688c91d74f6c724e2af60e562ac03ef4ab5bdf34e3403bee4306",
       "rendered_fixed_sha256": "5c4079dbb3a09b3a01af8b4ca772a7d0388db829c6d6c48b40e2d4989ee655ce",
       "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -416,6 +558,11 @@
       "rendered_buggy_sha256": "2e593c4ede21057efd7ce386cb15a33686913ed0603aff075d2d6e89fe976c5f",
       "rendered_fixed_sha256": "d0ef85616a3a7f56b8af9b814df025f1ced167c6c71959ebd4169a2ef6f96a92",
       "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -431,6 +578,11 @@
       "rendered_buggy_sha256": "519e8b5e49b77d2829774f3a8f5828c95186734386038cecbabb9538043fa902",
       "rendered_fixed_sha256": "defa6363d936e26d200aeff145945d4df3f5583409be4a6a1c6a48abad55e1d0",
       "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -446,6 +598,11 @@
       "rendered_buggy_sha256": "aee134bf68172cb561fb00b1d33c23742bd9a743e180d13487f11dddfc0c1afc",
       "rendered_fixed_sha256": "2cf4a6bf2e2f22ed25b0d45352ef706f54c9cd9f07f7f7ddd05d89415580cb16",
       "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -461,6 +618,11 @@
       "rendered_buggy_sha256": "09620829be7373864b93e57f7131fdda83c1e2ee77d8b86a7169373c3440cfc1",
       "rendered_fixed_sha256": "cb24f77dd6d01d5bf1d1bc2380ee76287dff42918b28529acc6d860e86203e95",
       "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -476,6 +638,11 @@
       "rendered_buggy_sha256": "8c3ae830c357ffeee54ed4dddaaf845bd8b80e453432805fb508f6f4ce98f5f5",
       "rendered_fixed_sha256": "797a469bd4d5825aafd611a2b6f38a08d850cc0f4876f453ef5d7b256f0b59f0",
       "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -491,6 +658,11 @@
       "rendered_buggy_sha256": "8c3ae830c357ffeee54ed4dddaaf845bd8b80e453432805fb508f6f4ce98f5f5",
       "rendered_fixed_sha256": "797a469bd4d5825aafd611a2b6f38a08d850cc0f4876f453ef5d7b256f0b59f0",
       "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -506,6 +678,11 @@
       "rendered_buggy_sha256": "8c3ae830c357ffeee54ed4dddaaf845bd8b80e453432805fb508f6f4ce98f5f5",
       "rendered_fixed_sha256": "797a469bd4d5825aafd611a2b6f38a08d850cc0f4876f453ef5d7b256f0b59f0",
       "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": true
     },
     {
@@ -521,6 +698,11 @@
       "rendered_buggy_sha256": "d7e17577cd37a323135afa2d6d5505a30f28a54a35e3e5dbbdd667dd8675b16c",
       "rendered_fixed_sha256": "eee4e11dcd90978c4e17aebeaae9ddc065d2b63106fca7dde8d1feb3129e1ade",
       "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": false
     },
     {
@@ -536,6 +718,11 @@
       "rendered_buggy_sha256": "b585922d0029eb2f1af1f34f7bb4e399ebc97f09ac30ce301d2b393cb751be20",
       "rendered_fixed_sha256": "3e7efe61affa4bf54c95f2dcf4b38e99ed7460d5b73e34076098a831d0447b0d",
       "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": false
     },
     {
@@ -551,6 +738,11 @@
       "rendered_buggy_sha256": "824c5adf772407cd5f4a88573657e7791e0dfcc1a6c5195606b617d2fafffc6d",
       "rendered_fixed_sha256": "51bd51eeb0148059f4a38884d0262ac338be706c954cfc8d741514e905f9c025",
       "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
       "vacuity_control_passed": false
     }
   ],

@@ -41,6 +41,30 @@ REQUIRED_VENDORED = (
     "llm_contract_benchmark.json",
 )
 
+EXPECTED_PORT_PAIRS = 71
+PRIMARY_COHORT_KEYS = frozenset({
+    ("GO03-D06", 1), ("GO03-D06", 2), ("GO03-D06", 3),
+    ("PY01-D10", 1), ("PY01-D10", 2),
+    ("PY03-D03", 1), ("PY03-D03", 2), ("PY03-D03", 3),
+    ("RS01-D04", 1), ("RS01-D04", 2), ("RS01-D04", 3),
+    ("RS03-D02", 1), ("RS03-D02", 2), ("RS03-D02", 3),
+    ("SOL01-D07", 1), ("SOL01-D07", 2), ("SOL01-D07", 3),
+    ("SOL03-D08", 2), ("SOL03-D08", 3),
+    ("TS01-D07", 3),
+    ("TS03-D04", 1), ("TS03-D04", 2), ("TS03-D04", 3),
+    ("TS03-D09", 1), ("TS03-D09", 2), ("TS03-D09", 3),
+})
+AUXILIARY_COHORT_KEYS = frozenset({
+    ("PY01-D10", 3), ("SOL03-D08", 1), ("TS01-D07", 1), ("TS01-D07", 2),
+})
+CLASSIFICATION_FREEZE = {
+    "schema": "mumei-demo.replacement-recheck-classification/v1",
+    "false_acceptance_resolution": "baseline FA row AND post buggy refuted AND post fixed proven AND vacuity control pass",
+    "over_strengthening_indicator": "post buggy refuted AND post fixed not proven",
+    "regression": "baseline correct-behavior row whose post outcomes degrade",
+    "not_established": "missing/no replacement, digest mismatch, solver operational failure, control failure, or neither-FA-nor-correct baseline; never hidden from the denominator",
+}
+
 NEVER_ESTABLISHED = (
     "live defect detection — reference ports are hand-written with knowledge of the defects",
     "original-language implementation correctness — only the reference port bodies are checked",
@@ -93,7 +117,7 @@ def load_vendored(problems: list[str]) -> dict | None:
             problems.append(f"PINNED_SOURCE duplicate path {path}")
             continue
         seen.add(path)
-        recorded[path] = entry.get("sha256") or ""
+        recorded[path] = entry
     for name in REQUIRED_VENDORED:
         if name not in recorded:
             problems.append(f"required vendored input {name} missing from PINNED_SOURCE")
@@ -112,10 +136,11 @@ def load_vendored(problems: list[str]) -> dict | None:
         if not target.is_file():
             problems.append(f"vendored input missing on disk: {name}")
             continue
-        if not re.fullmatch(r"[0-9a-f]{64}", recorded[name] or ""):
+        digest = recorded[name].get("sha256") or ""
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
             problems.append(f"PINNED_SOURCE digest malformed for {name}")
             continue
-        if sha256_file(target) != recorded[name]:
+        if sha256_file(target) != digest:
             problems.append(f"digest mismatch for {name} — vendored bytes are not the pinned producer bytes")
             continue
         try:
@@ -125,12 +150,69 @@ def load_vendored(problems: list[str]) -> dict | None:
     if problems:
         return None
     inputs["_producer_commit"] = commit
+    inputs["_vendored_pins"] = {
+        name: {
+            "sha256": recorded[name].get("sha256"),
+            "bytes": recorded[name].get("bytes"),
+        }
+        for name in sorted(REQUIRED_VENDORED)
+    }
     return inputs
 
 
 def find_port(case_id: str) -> Path | None:
     hits = sorted(PROOFS_ROOT.rglob(f"{case_id}/fixed.mm"))
     return hits[0].parent if hits else None
+
+
+def before_body(text: str) -> str | None:
+    index = text.find("body:")
+    return text[:index] if index >= 0 else None
+
+
+def validate_reference_port_pairs() -> list[str]:
+    """Re-check the pre-registered port invariant at execution time.
+
+    In every reference pair, everything before ``body:`` (prelude, structs,
+    signature and contract header) must be byte-identical. The measurement is
+    invalid if the implementation pair is not one substitutable contract surface.
+    """
+    problems: list[str] = []
+    fixed_files = sorted(PROOFS_ROOT.rglob("fixed.mm"))
+    if len(fixed_files) != EXPECTED_PORT_PAIRS:
+        problems.append(f"reference port pair count must be exactly {EXPECTED_PORT_PAIRS}, got {len(fixed_files)}")
+    for fixed_path in fixed_files:
+        buggy_path = fixed_path.with_name("buggy.mm")
+        label = str(fixed_path.parent.relative_to(REPO_ROOT))
+        if not buggy_path.is_file():
+            problems.append(f"{label}: buggy.mm missing")
+            continue
+        buggy_text = buggy_path.read_text(encoding="utf-8")
+        fixed_text = fixed_path.read_text(encoding="utf-8")
+        buggy_head = before_body(buggy_text)
+        fixed_head = before_body(fixed_text)
+        if buggy_head is None or fixed_head is None:
+            problems.append(f"{label}: unparsable port body boundary")
+        elif buggy_head != fixed_head:
+            problems.append(f"{label}: prelude/struct/header differ between buggy and fixed ports")
+    return problems
+
+
+def clause_neutral_text(text: str) -> str:
+    """Remove only requires/ensures clause content for byte-invariance checking."""
+    text = re.sub(r"^(\s*requires:\s*).*;\s*$", r"\g<1>__CLAUSE__;", text, flags=re.M)
+    return re.sub(r"^(\s*ensures:\s*).*;\s*$", r"\g<1>__CLAUSE__;", text, flags=re.M)
+
+
+def substitution_preserves_invariants(original: str, rendered: str) -> bool:
+    return (
+        clause_neutral_text(original) == clause_neutral_text(rendered)
+        and original.split("body:", 1)[1] == rendered.split("body:", 1)[1]
+    )
+
+
+def normalized_struct(text: str) -> str:
+    return " ".join(text.split())
 
 
 def substitute_contract(port_text: str, atom: str, requires: str, ensures: str) -> tuple[str, str] | None:
@@ -169,13 +251,26 @@ def check_compatibility(port_text: str, atom_name: str, params: list, struct_def
         return ["reference port has no parseable atom signature"]
     if m.group(1) != atom_name:
         problems.append(f"atom name mismatch: replacement {atom_name!r} vs port {m.group(1)!r}")
-    sig_params = [p.split(":")[0].strip() for p in m.group(2).split(",") if p.strip()]
-    rep_params = [p.get("name") for p in params or [] if isinstance(p, dict)]
+    sig_params = [
+        tuple(part.strip() for part in p.split(":", 1))
+        for p in m.group(2).split(",") if p.strip()
+    ]
+    rep_params = [
+        (p.get("name"), p.get("type"))
+        for p in params or [] if isinstance(p, dict)
+    ]
     if sig_params != rep_params:
         problems.append(f"params mismatch: replacement {rep_params} vs port {sig_params}")
-    for struct in struct_defs or []:
-        if isinstance(struct, str) and struct.strip() and struct.strip() not in port_text:
-            problems.append(f"struct definition missing from port prelude: {struct.splitlines()[0][:60]}")
+    port_structs = sorted(
+        normalized_struct(match.group(0))
+        for match in re.finditer(r"^struct\s+\w+\s*\{.*?\}", port_text, re.S | re.M)
+    )
+    replacement_structs = sorted(
+        normalized_struct(struct)
+        for struct in struct_defs or [] if isinstance(struct, str) and struct.strip()
+    )
+    if replacement_structs != port_structs:
+        problems.append("struct definitions mismatch: replacement structs must match the reference port exactly")
     return problems
 
 
@@ -203,6 +298,17 @@ def binary_provenance(mumei_bin: str, source_commit: str | None) -> tuple[dict, 
     }, None
 
 
+def demo_source_commit() -> str | None:
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, timeout=10
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    commit = proc.stdout.strip()
+    return commit if re.fullmatch(r"[0-9a-f]{40}", commit) else None
+
+
 def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | None = None) -> dict:
     problems: list[str] = []
     inputs = load_vendored(problems)
@@ -217,27 +323,65 @@ def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | No
     row_meta = {(r.get("id"), r.get("run")): r for r in drows if isinstance(r, dict)}
     bench_rows = {(c.get("id"), c.get("run")): c for c in benchmark.get("cases") or []}
 
-    cohort_keys = sorted(
-        k for k in replacements
-        if bool((row_meta.get(k) or {}).get("iteration_justified")) is (rows_scope == "primary")
-    )
+    expected_keys = PRIMARY_COHORT_KEYS if rows_scope == "primary" else AUXILIARY_COHORT_KEYS
+    cohort_keys = sorted(expected_keys)
     scope_label = "primary" if rows_scope == "primary" else "auxiliary"
+    pre_problems = []
+    unknown_replacement_keys = set(replacements) - (PRIMARY_COHORT_KEYS | AUXILIARY_COHORT_KEYS)
+    if unknown_replacement_keys:
+        pre_problems.append("replacement fixture contains keys outside the frozen 30-entry cohort envelope")
+    all_cohort_keys = PRIMARY_COHORT_KEYS | AUXILIARY_COHORT_KEYS
+    justified_keys = {key for key in all_cohort_keys if bool((row_meta.get(key) or {}).get("iteration_justified"))}
+    if justified_keys != PRIMARY_COHORT_KEYS:
+        pre_problems.append("iteration-justified metadata diverges from the frozen 26-row primary cohort denominator")
+    if all_cohort_keys - justified_keys != AUXILIARY_COHORT_KEYS:
+        pre_problems.append("unused replacement entries diverge from the frozen 4-row auxiliary cohort")
+    pre_problems.extend(validate_reference_port_pairs())
 
     # pre-registration: pins recorded BEFORE any outcome is observed
     bin_prov, bin_problem = binary_provenance(mumei_bin, source_commit)
-    pins: dict[str, object] = {"mumei_binary": bin_prov, "ports": {}}
+    demo_commit = demo_source_commit()
+    if demo_commit is None:
+        pre_problems.append("mumei-demo commit not established — consumption manifest is incomplete")
+    pins: dict[str, object] = {
+        "mumei_binary": bin_prov,
+        "mumei_demo_commit": demo_commit,
+        "vendored_inputs": inputs["_vendored_pins"],
+        "port_digest_basis": {
+            "fixed_mm": "benchmark fixture pre-registered reference_fixed_mm_sha256 cross-check",
+            "buggy_mm": "consumption-time pin only — not pre-registered in the upstream evidence chain",
+        },
+        "ports": {},
+    }
     if bin_problem:
         pre_commit_problems = [bin_problem]
     else:
         pre_commit_problems = []
     row_results = []
-    pre_problems = []
+
+    def row_not_established(key: tuple[str, int], bench: dict, reason: str) -> dict:
+        cid, run = key
+        meta = row_meta.get(key) or {}
+        return {
+            "id": cid,
+            "run": run,
+            "baseline_buggy_outcome_verbatim": bench.get("buggy_outcome"),
+            "baseline_fixed_outcome_verbatim": bench.get("fixed_outcome"),
+            "baseline_is_false_acceptance": bool(meta.get("is_false_acceptance")),
+            "baseline_is_correct_behavior": bool(meta.get("is_correct_behavior")),
+            "post_replacement_buggy_outcome": "not_executed",
+            "post_replacement_fixed_outcome": "not_executed",
+            "vacuity_control_passed": False,
+            "classification": "not_established",
+            "classification_reason": reason,
+        }
+
     prepared = []
     for key in cohort_keys:
         cid, run = key
-        rep = replacements[key]
-        atom = rep.get("atoms") or [{}]
-        atom = atom[0]
+        rep = replacements.get(key)
+        missing_replacement = rep is None or not (rep.get("atoms") or [])
+        atom = ((rep or {}).get("atoms") or [{}])[0]
         port_dir = find_port(cid)
         if port_dir is None:
             pre_problems.append(f"{cid} run{run}: reference port missing")
@@ -253,8 +397,20 @@ def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | No
         }
         bench = bench_rows.get(key) or {}
         fixed_pin = bench.get("reference_fixed_mm_sha256")
-        if fixed_pin and fixed_pin != pins["ports"][f"{cid}/run{run}"]["fixed_mm_sha256"]:
-            pre_problems.append(f"{cid} run{run}: fixed port digest does not match the benchmark fixture pin — chain broken")
+        if not re.fullmatch(r"[0-9a-f]{64}", fixed_pin or ""):
+            row_results.append(row_not_established(
+                key, bench, "benchmark fixed-port pin missing or malformed — digest chain not established"
+            ))
+            continue
+        if fixed_pin != pins["ports"][f"{cid}/run{run}"]["fixed_mm_sha256"]:
+            row_results.append(row_not_established(
+                key, bench, "fixed port digest mismatch — benchmark pin chain not established"
+            ))
+            continue
+        if missing_replacement:
+            row_results.append(row_not_established(
+                key, bench, "missing replacement for frozen cohort key — never hidden from the denominator"
+            ))
             continue
         compat = check_compatibility(
             fixed_path.read_text(encoding="utf-8"), atom.get("name"), atom.get("params"), atom.get("struct_defs")
@@ -263,9 +419,9 @@ def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | No
             pre_problems.append(f"{cid} run{run}: compatibility fail-closed: {compat[0]}")
             continue
         prepared.append((key, rep, atom, port_dir, bench))
-    if rows_scope == "primary" and len(prepared) != 26:
+    if rows_scope == "primary" and len(prepared) + len(row_results) != 26:
         pre_problems.append(
-            f"pre-registered denominator violated: primary cohort must be exactly 26 iteration-justified rows, got {len(prepared)}"
+            f"pre-registered denominator violated: primary cohort must be exactly 26 iteration-justified rows, got {len(prepared) + len(row_results)}"
         )
     if pre_problems:
         return {"measurement_integrity": "fail", "problems": problems + pre_commit_problems + pre_problems, "pins": pins}
@@ -284,9 +440,12 @@ def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | No
                 integrity_fail = f"{cid} run{run}: contract substitution failed for {variant} — header structure unparsable"
                 break
             rendered_text, _header = out
+            if not substitution_preserves_invariants(text, rendered_text):
+                integrity_fail = f"{cid} run{run}: substitution altered bytes outside requires/ensures for {variant}"
+                break
             rendered[variant] = rendered_text
         if integrity_fail:
-            row_results.append({"id": cid, "run": run, "classification": "not_established", "reason": integrity_fail})
+            row_results.append(row_not_established(key, bench, integrity_fail))
             continue
 
         vacuity_control_text = re.sub(
@@ -311,7 +470,13 @@ def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | No
         po_buggy, po_fixed = buggy_res["outcome"], fixed_res["outcome"]
 
         classification = None
-        if not vacuity_passed:
+        solver_operational_failure = any(
+            res.get("failure_kind") in ("environment_failure", "budget_exhausted")
+            for res in (control, buggy_res, fixed_res)
+        )
+        if solver_operational_failure:
+            classification, reason = "not_established", "solver operational failure — no implementation evidence was established"
+        elif not vacuity_passed:
             classification, reason = "not_established", "vacuity control failure — requires satisfiability unwitnessed, the contract cannot support any outcome claim"
         elif baseline_fa and po_buggy == "refuted" and po_fixed == "proven":
             classification, reason = "false_acceptance_resolution", "strict: buggy refuted, fixed proven, vacuity control passed"
@@ -336,6 +501,11 @@ def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | No
             "post_replacement_buggy_outcome": po_buggy,
             "post_replacement_fixed_outcome": po_fixed,
             "vacuity_control_passed": vacuity_passed,
+            "solver_failure_kinds": {
+                "vacuity_control": control.get("failure_kind"),
+                "buggy": buggy_res.get("failure_kind"),
+                "fixed": fixed_res.get("failure_kind"),
+            },
             "rendered_buggy_sha256": sha256_bytes(rendered["buggy"].encode()),
             "rendered_fixed_sha256": sha256_bytes(rendered["fixed"].encode()),
             "classification": classification,
@@ -365,6 +535,11 @@ def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | No
             "a pass does not mean any false acceptance was resolved."
         ),
         "producer_commit_consumed": inputs["_producer_commit"],
+        "classification_freeze": CLASSIFICATION_FREEZE,
+        "frozen_cohort_keys": {
+            "primary": sorted(f"{cid}/run{run}" for cid, run in PRIMARY_COHORT_KEYS),
+            "auxiliary": sorted(f"{cid}/run{run}" for cid, run in AUXILIARY_COHORT_KEYS),
+        },
         "pins": pins,
         "aggregation": agg,
         "rows": row_results,

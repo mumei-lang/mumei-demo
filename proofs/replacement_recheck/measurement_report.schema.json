@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mumei-lang/mumei-demo/proofs/replacement_recheck/measurement_report.schema.json",
+  "title": "Mumei replacement implementation re-check measurement report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "measurement_integrity",
+    "status_meaning",
+    "producer_commit_consumed",
+    "classification_freeze",
+    "frozen_cohort_keys",
+    "pins",
+    "aggregation",
+    "rows",
+    "boundary",
+    "never_established",
+    "problems"
+  ],
+  "properties": {
+    "schema": {"const": "mumei-demo.replacement-implementation-recheck/v0"},
+    "measurement_integrity": {"enum": ["pass", "fail"]},
+    "status_meaning": {"type": "string"},
+    "producer_commit_consumed": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "classification_freeze": {
+      "type": "object",
+      "required": ["schema", "false_acceptance_resolution", "over_strengthening_indicator", "regression", "not_established"]
+    },
+    "frozen_cohort_keys": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "auxiliary"],
+      "properties": {
+        "primary": {"type": "array", "minItems": 26, "maxItems": 26, "items": {"type": "string"}},
+        "auxiliary": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "string"}}
+      }
+    },
+    "pins": {
+      "type": "object",
+      "required": ["mumei_binary", "mumei_demo_commit", "vendored_inputs", "port_digest_basis", "ports"],
+      "properties": {
+        "mumei_demo_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "vendored_inputs": {"type": "object"},
+        "port_digest_basis": {"type": "object", "required": ["fixed_mm", "buggy_mm"]},
+        "ports": {"type": "object"}
+      }
+    },
+    "aggregation": {
+      "type": "object",
+      "required": [
+        "rows_measured",
+        "cohort",
+        "baseline_fa_rows",
+        "baseline_correct_rows",
+        "false_acceptance_resolution",
+        "not_resolved",
+        "over_strengthening_indicator",
+        "regression",
+        "correct_behavior_retained",
+        "not_established"
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "run",
+          "baseline_buggy_outcome_verbatim",
+          "baseline_fixed_outcome_verbatim",
+          "baseline_is_false_acceptance",
+          "baseline_is_correct_behavior",
+          "post_replacement_buggy_outcome",
+          "post_replacement_fixed_outcome",
+          "vacuity_control_passed",
+          "classification",
+          "classification_reason"
+        ],
+        "not": {
+          "anyOf": [
+            {"required": ["buggy_outcome"]},
+            {"required": ["fixed_outcome"]}
+          ]
+        }
+      }
+    },
+    "boundary": {"type": "string"},
+    "never_established": {"type": "array", "items": {"type": "string"}},
+    "problems": {"type": "array", "items": {"type": "string"}}
+  }
+}

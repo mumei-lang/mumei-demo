@@ -9,9 +9,11 @@ The reference ports were hand-written with knowledge of the defects. These resul
 ## Inputs and pins
 
 - replacement fixture, derived measurement rows, and the LLM-contract benchmark fixture, vendored byte-for-byte from `mumei-lang/mumei-agent` commit `2fa67dafd103b3b473682a30b0d8f8ae2b6aa3c1` (`proofs/replacement_recheck/vendored/PINNED_SOURCE.json`, fail-closed validation)
-- both reference port files per case pinned by sha256 before any solver run; fixed-side pins cross-checked against the benchmark fixture's `reference_fixed_mm_sha256` (26/26 match)
+- both reference port files per case pinned by sha256 before any solver run; fixed-side pins cross-checked against the benchmark fixture's `reference_fixed_mm_sha256` (26/26 match); buggy-side pins are explicitly consumption-time pins and are not represented as pre-registered upstream evidence
+- vendored replacement fixture, derived measurement rows, benchmark fixture, mumei binary, and the consuming mumei-demo commit are recorded in the execution manifest before any outcome is observed
 - mumei binary pinned: sha256+version `mumei 0.7.3`, source commit `addc323d7ab5f6eecbd1754588945db96d2240c2` — the binary was rebuilt from this exact pinned commit for the measurement (operator-declared build-time input, never post-hoc inferred), matching the source commit of the producer validation evidence
-- primary cohort exactly as pre-registered: 26 iteration-justified rows = 3 baseline false-acceptance + 23 baseline correct; the 4 unused fixture entries form a fully separated auxiliary cohort and never enter these denominators
+- primary cohort exactly as pre-registered and mechanically frozen in the runner/report: 26 iteration-justified rows = 3 baseline false-acceptance + 23 baseline correct; the 4 unused fixture entries form a fully separated auxiliary cohort and never enter these denominators
+- all 71 reference port pairs are re-checked at execution time: everything before `body:` (prelude, structs, signature and contract header) must be byte-identical across each buggy/fixed pair, otherwise the measurement fails closed
 
 ## Results (primary cohort, 26 rows)
 
@@ -33,4 +35,4 @@ Negative results are the headline: **internal validation clean was indeed not bu
 
 ## Negative controls
 
-`tests/test_replacement_recheck.py` (19 tests): digest mismatch, unpinned extra file, missing required pin entry, path traversal in pins, cohort mixing (flipped iteration-justified violates the frozen denominator), malformed fixture keys, vacuity-control failure modes (control proven, contradiction without buggy witness), substitution byte-identity, compatibility fail-closed, baseline-label non-overwrite, auxiliary cohort separation, committed-report denominator and pin well-formedness.
+`tests/test_replacement_recheck.py` (36 tests): digest mismatch, unpinned extra file, missing required pin entry, path traversal in pins, cohort mixing (flipped iteration-justified violates the frozen denominator), malformed fixture keys, vacuity-control failure modes (control proven, contradiction without buggy witness), substitution byte-identity plus explicit body/prelude tamper rejection, execution-time port-pair header mismatch, exact struct-definition mismatch, compatibility fail-closed, baseline-label non-overwrite, auxiliary cohort separation, missing replacement and fixed-port digest mismatch as denominator-visible `not_established` rows, solver operational failure as `not_established`, deterministic manifest/report generation, and committed-report denominator and pin well-formedness. `proofs/replacement_recheck/measurement_report.schema.json` freezes the report surface, including the prohibition on merged baseline outcome fields.
