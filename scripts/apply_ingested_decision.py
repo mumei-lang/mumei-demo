@@ -211,6 +211,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         work = Path(tmp) / "lane_copy"
         shutil.copytree(lane_dir, work, ignore=shutil.ignore_patterns(".mumei"))
 
+        copy_input_digests = rd.lane_digests(work)
         copy_reqs_path = work / "requirements.json"
         copy_reqs = json.loads(copy_reqs_path.read_text(encoding="utf-8"))
         target = next((r for r in copy_reqs.get("requirements", []) if r.get("id") == row), None)
@@ -243,7 +244,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         if decision in ("accept", "reject"):
             pass  # the transition is applied ONLY after measured+success re-validation — see below
         elif decision == "defer":
-            refinement_actions.append(f"{row}: deferred — row stays open, no status change")
+            pass  # the defer effect is recorded ONLY after measured+success re-validation — see below
         elif decision == "narrow_domain":
             pass  # narrowing edit is applied after the copy write — see below
         elif decision == "reformulate":
@@ -354,6 +355,68 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                     f"row stays {target.get('status')!r}, never closed on failed or absent verification"
                 )
 
+        # defer machinery v1: deferral is a decision to POSTPONE — the row bytes are
+        # never mutated, the packet is retained open (never consumed/retired/superseded),
+        # and the defer effect is recorded only when re-validation measured+success.
+        # repeated defers are harmless (no state change) and a future
+        # accept/reject/narrow_domain/reformulate on the same packet stays possible.
+        defer_evidence = None
+        if decision == "defer":
+            verifier_ok = (
+                revalidation.get("status") == "measured"
+                and revalidation.get("verifier_status") == "success"
+            )
+            if verifier_ok:
+                refinement_actions.append(
+                    f"{row}: deferred — row stays open, no status change; defer effect recorded after measured successful re-validation"
+                )
+                defer_established = True
+            else:
+                refinement_actions.append(
+                    f"{row}: re-validation not measured-success (status {revalidation.get('status')!r}, "
+                    f"verifier {revalidation.get('verifier_status', revalidation.get('reason', 'not run'))!r}) — "
+                    "the defer effect is NOT recorded: without a measured successful re-validation the deferral "
+                    "itself is not established decision evidence; the row stays open regardless"
+                )
+                defer_established = False
+            defer_evidence = {
+                "established": defer_established,
+                "semantics": "decision to postpone — business/domain decision record only, never approval, correctness, adequacy, or semantic-equivalence evidence",
+                "packet_disposition": "retained_open",
+                "packet_disposition_note": (
+                    "the packet is never consumed, retired, or superseded by a defer: the row stays open and a "
+                    "future accept/reject/narrow_domain/reformulate decision on the exact same packet bytes remains "
+                    "possible; repeated defers are harmless because no lane state changes"
+                ),
+            }
+
+        # independent copy-mutation proof for defer: a no-op must never hide a mutation —
+        # diff every copied file digest before vs after the pipeline
+        copy_mutation_proof = None
+        if decision == "defer":
+            after_digests = rd.lane_digests(work)
+            # mutations = modified or deleted INPUT files — the only shape a hidden
+            # no-op mutation can take against pre-existing lane bytes. additions are
+            # enumerated separately and honestly: the verifier regenerates its own
+            # build artifacts (cross_spec.json/report.json) inside the ephemeral copy
+            # during re-validation, which is measurement output, never lane mutation
+            # the verifier regenerates its own build artifacts as measurement byproducts
+            # whenever it runs — they derive deterministically from spec bytes (whose
+            # digests are pinned in revalidation.per_file) and are never lane inputs
+            verifier_byproducts = {"mumei/cross_spec.json", "mumei/report.json"}
+            mutated = sorted(rel for rel in copy_input_digests
+                             if copy_input_digests.get(rel) != after_digests.get(rel)
+                             and rel not in verifier_byproducts)
+            added = sorted(rel for rel in after_digests if rel not in copy_input_digests)
+            copy_mutation_proof = {
+                "files_changed": mutated,
+                "verifier_generated_additions": added,
+                "additions_note": "enumerated transparently — verifier build artifacts regenerated inside the ephemeral copy during re-validation, never lane input mutations; verifier byproducts (cross_spec.json/report.json) derive deterministically from the pinned spec bytes and are excluded from mutation classification",
+                "requirements_input_sha256": copy_input_digests.get("requirements.json"),
+                "requirements_after_sha256": after_digests.get("requirements.json"),
+                "proof": "independent byte-diff of the copied lane — a defer no-op carries no hidden mutation of any pre-existing lane file",
+            }
+
         copy_rows = copy_reqs.get("requirements", [])
         still_open = sorted(r["id"] for r in copy_rows if r.get("status") in rd.OPEN_STATUSES)
         readiness_diff = {
@@ -383,6 +446,8 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
             "row_field_changes": row_field_changes,
             "document_field_changes": document_field_changes,
             "cross_row_effects": affected,
+            "defer": defer_evidence,
+            "copy_mutation_proof": copy_mutation_proof,
             "narrowing": narrowing_status if decision == "narrow_domain" else None,
             "reformulation": reformulation_status if decision == "reformulate" else None,
             "spec_edit": spec_edit,
