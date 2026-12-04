@@ -42,6 +42,16 @@ Inline PR review comments (`#discussion_r<id>`) are deliberately out of
 scope in this slice — the canonical targets are issue comments and PR
 reviews only, and anything else fails closed rather than being guessed at.
 
+## What ingestion checks about retrieval metadata
+
+Offline ingestion verifies only the *well-formedness* of the retrieval
+metadata (exact pinned keys, digest shapes) and the *consistency* between
+the canonical html URL coordinates and the pinned API endpoint — the
+endpoint must re-derive exactly from owner/repo/kind/id in the URL. It
+never verifies the truth of the response digest: whether the pinned
+response bytes are what GitHub actually served can only be established by
+independent re-retrieval, which is out of scope for the offline boundary.
+
 ## Fixture vs retrieval
 
 Fixture records are explicitly synthetic and never pose as real; retrieval

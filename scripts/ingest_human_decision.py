@@ -126,6 +126,21 @@ def extract_command(body: str) -> tuple[dict | None, str | None]:
     return doc, None
 
 
+def expected_api_endpoint(url: str):
+    """Re-derive the pinned API endpoint from the canonical html URL
+    coordinates. Returns None when the URL is not a canonical target —
+    callers treat that as fail-closed, never as a pass."""
+    m = re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/issues/(\d+)#issuecomment-(\d+)", url or "")
+    if m:
+        owner, repo, _issue, cid = m.groups()
+        return f"repos/{owner}/{repo}/issues/comments/{cid}"
+    m = re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/pull/(\d+)#pullrequestreview-(\d+)", url or "")
+    if m:
+        owner, repo, pr, rid = m.groups()
+        return f"repos/{owner}/{repo}/pulls/{pr}/reviews/{rid}"
+    return None
+
+
 def validate_event(event: object, *, policy: dict) -> list[str]:
     """Validate the pinned external-event record shape and authorization.
     Returns problems; empty means the event record is shape-valid and the
@@ -152,6 +167,14 @@ def validate_event(event: object, *, policy: dict) -> list[str]:
         else:
             if not isinstance(ret["api_endpoint"], str) or not ret["api_endpoint"].startswith("repos/"):
                 problems.append("retrieval api_endpoint missing or malformed — must be the pinned repos/... endpoint")
+            else:
+                nested = event.get("event") if isinstance(event.get("event"), dict) else {}
+                event_url = nested.get("url") if isinstance(nested.get("url"), str) else ""
+                expected = expected_api_endpoint(event_url)
+                if expected is None:
+                    problems.append("event url is not a canonical comment/review target — the endpoint cannot be re-derived, fail closed")
+                elif ret["api_endpoint"] != expected:
+                    problems.append(f"retrieval api_endpoint does not match the endpoint re-derived from the canonical url coordinates — endpoint substitution fails closed (expected {expected!r})")
             if not isinstance(ret["response_sha256"], str) or not HEX64.match(ret["response_sha256"]):
                 problems.append("retrieval response_sha256 missing or malformed — the api response digest binding is mandatory")
             if not isinstance(ret["retrieved_at"], str) or not ret["retrieved_at"].strip():

@@ -220,6 +220,36 @@ class TestRetrievalMetadataRequired:
         assert rde.parse_canonical_url("https://github.com/mumei-lang/mumei?x/demo/issues/1#issuecomment-1") is None
 
 
+class TestEndpointUrlConsistency:
+    def _rec(self, tmp_path):
+        return run_retrieve(COMMENT_URL, comment_response(), tmp_path)
+
+    def test_wrong_repo_endpoint_fails(self, tmp_path):
+        rec = self._rec(tmp_path)
+        rec["retrieval"]["api_endpoint"] = "repos/evil-org/evil-repo/issues/comments/555001"
+        problems = ihd.validate_event(rec, policy=ihd.load_policy())
+        assert any("re-derived" in p for p in problems), problems
+
+    def test_wrong_event_id_endpoint_fails(self, tmp_path):
+        rec = self._rec(tmp_path)
+        rec["retrieval"]["api_endpoint"] = rec["retrieval"]["api_endpoint"].replace("123456789", "999999999")
+        assert any("re-derived" in p for p in ihd.validate_event(rec, policy=ihd.load_policy()))
+
+    def test_kind_mismatch_endpoint_fails(self, tmp_path):
+        rec = self._rec(tmp_path)
+        rec["retrieval"]["api_endpoint"] = "repos/mumei-lang/mumei-demo/pulls/1/reviews/555001"
+        assert any("re-derived" in p for p in ihd.validate_event(rec, policy=ihd.load_policy()))
+
+    def test_matching_endpoint_passes(self, tmp_path):
+        rec = self._rec(tmp_path)
+        assert ihd.validate_event(rec, policy=ihd.load_policy()) == []
+
+    def test_noncanonical_url_fails_closed(self, tmp_path):
+        rec = self._rec(tmp_path)
+        rec["event"]["url"] = "https://github.com/mumei-lang/mumei-demo/issues/1"
+        assert any("canonical" in p for p in ihd.validate_event(rec, policy=ihd.load_policy()))
+
+
 class TestWriteDiscipline:
     def test_no_overwrite_without_flag(self, tmp_path):
         run_retrieve(COMMENT_URL, comment_response(), tmp_path)
