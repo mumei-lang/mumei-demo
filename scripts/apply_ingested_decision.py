@@ -157,6 +157,22 @@ def apply_decided_row_transition(text: str, row: str, decision: str, url: str):
     return new_text, changes, doc_changes
 
 
+def _classify_copy_mutations(before: dict, after: dict) -> dict:
+    """Classify the byte-diff of the copied lane with zero name-based exceptions.
+
+    Every pre-existing input file whose digest changed or which was deleted is a
+    mutation — regardless of its name. A file sharing a name with a verifier build
+    artifact gets no exemption: if a lane tracks such a file as an input, its
+    modification is honestly listed. Additions (absent at input, present after) are
+    reported under the provenance-neutral key copy_additions: bytes alone cannot
+    establish what generated them, so the machinery never asserts a provenance it
+    cannot prove.
+    """
+    files_changed = sorted(rel for rel in before if before.get(rel) != after.get(rel))
+    copy_additions = sorted(rel for rel in after if rel not in before)
+    return {"files_changed": files_changed, "copy_additions": copy_additions}
+
+
 def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output_dir: Path, *, policy_path: Path = ihd.POLICY_PATH) -> dict:
     lane_dir = ROOT / "scenarios" / lane
     # output must never land inside the lane — writing after the digest check
@@ -211,6 +227,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         work = Path(tmp) / "lane_copy"
         shutil.copytree(lane_dir, work, ignore=shutil.ignore_patterns(".mumei"))
 
+        copy_input_digests = rd.lane_digests(work)
         copy_reqs_path = work / "requirements.json"
         copy_reqs = json.loads(copy_reqs_path.read_text(encoding="utf-8"))
         target = next((r for r in copy_reqs.get("requirements", []) if r.get("id") == row), None)
@@ -243,7 +260,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         if decision in ("accept", "reject"):
             pass  # the transition is applied ONLY after measured+success re-validation — see below
         elif decision == "defer":
-            refinement_actions.append(f"{row}: deferred — row stays open, no status change")
+            pass  # the defer effect is recorded ONLY after measured+success re-validation — see below
         elif decision == "narrow_domain":
             pass  # narrowing edit is applied after the copy write — see below
         elif decision == "reformulate":
@@ -267,16 +284,25 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         revalidation = {"status": "not_established", "reason": "no spec file in copied lane"}
         spec_edit_needed = decision in ("narrow_domain", "reformulate") and spec_edit is not None
         if spec_files and (decision in ("accept", "defer", "reject") or spec_edit_needed):
+            verify_root = work / "mumei"
+            if decision == "defer":
+                # measurement isolation: a defer never edits specs, so verification
+                # runs in a throwaway copy — verifier build artifacts land there and
+                # never contaminate the state copy the mutation proof diffs
+                verify_root = Path(tmp) / "verify_copy_mumei"
+                shutil.copytree(work / "mumei", verify_root)
             if spec_edit_needed and spec_edit is not None:
                 edited_names = sorted(spec_edit.get("spec_files") or [spec_edit.get("spec_file")])
-                verify_specs = [work / "mumei" / n for n in edited_names]
+                verify_specs = [verify_root / n for n in edited_names]
+            elif decision == "defer":
+                verify_specs = [verify_root / spec_files[0].name]
             else:
                 verify_specs = [spec_files[0]]
             per_file = []
             run_error = None
             for spec in verify_specs:
                 try:
-                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=work / "mumei", text=True, capture_output=True, timeout=60, check=False)
+                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=verify_root, text=True, capture_output=True, timeout=60, check=False)
                     try:
                         verdict = json.loads(proc.stdout)
                         per_file.append({
@@ -354,6 +380,65 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                     f"row stays {target.get('status')!r}, never closed on failed or absent verification"
                 )
 
+        # defer machinery v1: deferral is a decision to POSTPONE — the row bytes are
+        # never mutated, the packet is retained open (never consumed/retired/superseded),
+        # and the defer effect is recorded only when re-validation measured+success.
+        # repeated defers are harmless (no state change) and a future
+        # accept/reject/narrow_domain/reformulate on the same packet stays possible.
+        defer_evidence = None
+        if decision == "defer":
+            verifier_ok = (
+                revalidation.get("status") == "measured"
+                and revalidation.get("verifier_status") == "success"
+            )
+            if verifier_ok:
+                refinement_actions.append(
+                    f"{row}: deferred — row stays open, no status change; defer effect recorded after measured successful re-validation"
+                )
+                defer_established = True
+            else:
+                refinement_actions.append(
+                    f"{row}: re-validation not measured-success (status {revalidation.get('status')!r}, "
+                    f"verifier {revalidation.get('verifier_status', revalidation.get('reason', 'not run'))!r}) — "
+                    "the defer effect is NOT recorded: without a measured successful re-validation the deferral "
+                    "itself is not established decision evidence; the row stays open regardless"
+                )
+                defer_established = False
+            defer_evidence = {
+                "established": defer_established,
+                "semantics": "decision to postpone — business/domain decision record only, never approval, correctness, adequacy, or semantic-equivalence evidence",
+                "packet_disposition": "retained_open",
+                "packet_disposition_note": (
+                    "the packet is never consumed, retired, or superseded by a defer: the row stays open and a "
+                    "future accept/reject/narrow_domain/reformulate decision on the exact same packet bytes remains "
+                    "possible; repeated defers are harmless because no lane state changes"
+                ),
+            }
+
+        # copy-mutation proof for defer: a no-op must never hide a mutation.
+        # producer-local pipeline self-check, NOT independent consumer verification —
+        # both full digest manifests are pinned in the artifact so a consumer can
+        # recompute the same diff and check internal consistency (or re-run the
+        # pipeline). classification is pure and name-blind: every pre-existing input
+        # file modified or deleted is a mutation with zero exceptions, even if its
+        # name matches a verifier build artifact — a lane that tracks such a file as
+        # an input sees its modification honestly listed. additions are
+        # provenance-neutral because bytes alone cannot establish what generated them.
+        copy_mutation_proof = None
+        if decision == "defer":
+            after_digests = rd.lane_digests(work)
+            classification = _classify_copy_mutations(copy_input_digests, after_digests)
+            copy_mutation_proof = {
+                **classification,
+                "nature": "producer-local pipeline self-check — never independent consumer verification",
+                "consumer_recheck": "both full digest manifests are pinned in input_manifest/after_manifest; the diff is recomputable from them, and the pipeline itself is re-runnable from the fixture",
+                "input_manifest": copy_input_digests,
+                "after_manifest": after_digests,
+                "requirements_input_sha256": copy_input_digests.get("requirements.json"),
+                "requirements_after_sha256": after_digests.get("requirements.json"),
+                "measurement_isolation": "verification ran in a throwaway copy — verifier build artifacts never entered the state copy, so any files_changed/copy_additions entry is a real pipeline anomaly, never measurement noise",
+            }
+
         copy_rows = copy_reqs.get("requirements", [])
         still_open = sorted(r["id"] for r in copy_rows if r.get("status") in rd.OPEN_STATUSES)
         readiness_diff = {
@@ -383,6 +468,8 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
             "row_field_changes": row_field_changes,
             "document_field_changes": document_field_changes,
             "cross_row_effects": affected,
+            "defer": defer_evidence,
+            "copy_mutation_proof": copy_mutation_proof,
             "narrowing": narrowing_status if decision == "narrow_domain" else None,
             "reformulation": reformulation_status if decision == "reformulate" else None,
             "spec_edit": spec_edit,
