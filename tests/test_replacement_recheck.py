@@ -149,7 +149,8 @@ class TestClassificationSemantics:
             assert row["baseline_buggy_outcome_verbatim"] == b["buggy_outcome"]
             assert row["baseline_fixed_outcome_verbatim"] == b["fixed_outcome"]
             assert "post_replacement_buggy_outcome" in row
-            assert "buggy_outcome" not in row or row.get("buggy_outcome") == b["buggy_outcome"]
+            assert "buggy_outcome" not in row
+            assert "fixed_outcome" not in row
 
     def test_namespaced_post_fields_present(self, monkeypatch) -> None:
         report = run_with_fake(monkeypatch, FakeVerify())
@@ -207,6 +208,40 @@ class TestCohortIntegrity:
         report = meas.measure(sys.executable, "primary", "0" * 40)
         assert report["measurement_integrity"] == "fail"
 
+    def test_missing_replacement_is_not_established_not_hidden(self, tmp_path, monkeypatch) -> None:
+        bundle = mirror_vendored(tmp_path)
+        def m(doc):
+            doc["replacements"] = [
+                r for r in doc["replacements"]
+                if not (r.get("id") == "TS03-D09" and r.get("run") == 1)
+            ]
+        mutate_json(bundle, "replacement_fixture.json", m)
+        refresh_pin(bundle, "replacement_fixture.json")
+        monkeypatch.setattr(meas, "VENDORED", bundle)
+        monkeypatch.setattr(meas, "verify_text", FakeVerify())
+        report = meas.measure(sys.executable, "primary", "0" * 40)
+        assert report["measurement_integrity"] == "pass"
+        assert report["aggregation"]["rows_measured"] == 26
+        missing = next(r for r in report["rows"] if r["id"] == "TS03-D09" and r["run"] == 1)
+        assert missing["classification"] == "not_established"
+        assert "missing replacement" in missing["classification_reason"]
+
+    def test_fixed_port_digest_mismatch_is_not_established_not_hidden(self, tmp_path, monkeypatch) -> None:
+        bundle = mirror_vendored(tmp_path)
+        def m(doc):
+            row = next(c for c in doc["cases"] if c["id"] == "TS03-D09" and c["run"] == 1)
+            row["reference_fixed_mm_sha256"] = "0" * 64
+        mutate_json(bundle, "llm_contract_benchmark.json", m)
+        refresh_pin(bundle, "llm_contract_benchmark.json")
+        monkeypatch.setattr(meas, "VENDORED", bundle)
+        monkeypatch.setattr(meas, "verify_text", FakeVerify())
+        report = meas.measure(sys.executable, "primary", "0" * 40)
+        assert report["measurement_integrity"] == "pass"
+        assert report["aggregation"]["rows_measured"] == 26
+        row = next(r for r in report["rows"] if r["id"] == "TS03-D09" and r["run"] == 1)
+        assert row["classification"] == "not_established"
+        assert "digest mismatch" in row["classification_reason"]
+
     def test_auxiliary_cohort_never_enters_primary(self, monkeypatch) -> None:
         monkeypatch.setattr(meas, "verify_text", FakeVerify())
         aux = meas.measure(sys.executable, "auxiliary", "0" * 40)
@@ -244,6 +279,87 @@ class TestSubstitutionIntegrity:
         assert any("atom name mismatch" in p for p in problems)
 
 
+class TestExecutionTimePortInvariant:
+    def _write_port_tree(self, root: Path, mutate: bool = False) -> None:
+        text = (
+            "struct S {\n    x: i64,\n}\n\n"
+            "atom f(x: i64) -> i64\n"
+            "    requires: true;\n"
+            "    ensures: result == x;\n"
+            "    body: {\n        x\n    }\n"
+        )
+        mutated = text.replace("requires: true;", "requires: x != 0;")
+        for index in range(71):
+            directory = root / "proofs" / "lang" / "specimen" / f"CASE{index:02d}"
+            directory.mkdir(parents=True)
+            (directory / "buggy.mm").write_text(text)
+            (directory / "fixed.mm").write_text(mutated if mutate and index == 0 else text)
+
+    def test_current_reference_tree_satisfies_header_invariant(self) -> None:
+        assert meas.validate_reference_port_pairs() == []
+
+    def test_header_mismatch_fails_closed_at_runtime(self, tmp_path, monkeypatch) -> None:
+        self._write_port_tree(tmp_path, mutate=True)
+        monkeypatch.setattr(meas, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(meas, "PROOFS_ROOT", tmp_path / "proofs")
+        problems = meas.validate_reference_port_pairs()
+        assert any("prelude/struct/header differ" in problem for problem in problems)
+
+    def test_missing_port_pair_fails_closed_at_runtime(self, tmp_path, monkeypatch) -> None:
+        self._write_port_tree(tmp_path)
+        (tmp_path / "proofs" / "lang" / "specimen" / "CASE00" / "buggy.mm").unlink()
+        monkeypatch.setattr(meas, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(meas, "PROOFS_ROOT", tmp_path / "proofs")
+        assert any("buggy.mm missing" in problem for problem in meas.validate_reference_port_pairs())
+
+
+class TestSubstitutionNegativeControls:
+    def test_body_tampering_is_rejected_by_invariant_check(self) -> None:
+        port_dir = meas.find_port("GO03-D06")
+        text = (port_dir / "fixed.mm").read_text()
+        rendered = text.replace("sessions: 0 }", "sessions: 1 }", 1)
+        assert not meas.substitution_preserves_invariants(text, rendered)
+
+    def test_prelude_tampering_is_rejected_by_invariant_check(self) -> None:
+        port_dir = meas.find_port("GO03-D06")
+        text = (port_dir / "fixed.mm").read_text()
+        rendered = "/* injected */\n" + text
+        assert not meas.substitution_preserves_invariants(text, rendered)
+
+    def test_struct_mutation_is_rejected_by_compatibility_check(self) -> None:
+        fixture = json.loads((VENDORED / "replacement_fixture.json").read_text())
+        rep = next(r for r in fixture["replacements"] if r["id"] == "GO03-D06" and r["run"] == 1)
+        atom = rep["atoms"][0]
+        atom = dict(atom, struct_defs=[atom["struct_defs"][0].replace("sessions: i64", "sessions: i32")])
+        port_dir = meas.find_port("GO03-D06")
+        text = (port_dir / "fixed.mm").read_text()
+        problems = meas.check_compatibility(text, atom["name"], atom["params"], atom["struct_defs"])
+        assert any("struct definitions mismatch" in problem for problem in problems)
+
+
+class TestSolverFailureAndDeterminism:
+    def test_operational_solver_failure_is_not_established(self, monkeypatch) -> None:
+        def failed_verify(mumei_bin, text, timeout):
+            return {"outcome": "inconclusive", "status": "verifier startup failed (OSError)",
+                    "failure_kind": "environment_failure", "diagnostics": []}
+        monkeypatch.setattr(meas, "verify_text", failed_verify)
+        report = meas.measure(sys.executable, "primary", "0" * 40)
+        assert report["aggregation"]["not_established"] == 26
+        assert all("solver operational failure" in row["classification_reason"] for row in report["rows"])
+
+    def test_manifest_and_report_are_deterministic(self, monkeypatch) -> None:
+        monkeypatch.setattr(meas, "verify_text", FakeVerify())
+        first = meas.measure(sys.executable, "primary", "0" * 40)
+        second = meas.measure(sys.executable, "primary", "0" * 40)
+        assert first == second
+
+    def test_manifest_discloses_consumption_time_buggy_pin(self, monkeypatch) -> None:
+        report = run_with_fake(monkeypatch, FakeVerify())
+        assert report["pins"]["port_digest_basis"]["buggy_mm"].startswith("consumption-time pin")
+        assert report["pins"]["mumei_demo_commit"]
+        assert set(report["pins"]["vendored_inputs"]) == set(meas.REQUIRED_VENDORED)
+
+
 class TestCommittedMeasurementReport:
     def test_committed_report_matches_denominator_preregistration(self) -> None:
         report = json.loads((Path(__file__).resolve().parent.parent / "proofs/replacement_recheck/measurement_report.json").read_text())
@@ -252,6 +368,15 @@ class TestCommittedMeasurementReport:
         assert agg["baseline_fa_rows"] == 3
         assert agg["baseline_correct_rows"] == 23
         assert agg["not_established"] + agg["regression"] + agg["correct_behavior_retained"] + agg["not_resolved"] + agg["false_acceptance_resolution"] + agg["over_strengthening_indicator"] == 26
+
+    def test_report_schema_freezes_manifest_and_merged_column_ban(self) -> None:
+        root = Path(__file__).resolve().parent.parent / "proofs/replacement_recheck"
+        schema = json.loads((root / "measurement_report.schema.json").read_text())
+        assert schema["properties"]["schema"]["const"] == "mumei-demo.replacement-implementation-recheck/v0"
+        assert schema["properties"]["frozen_cohort_keys"]["properties"]["primary"]["maxItems"] == 26
+        row_not = schema["properties"]["rows"]["items"]["not"]
+        assert {"required": ["buggy_outcome"]} in row_not["anyOf"]
+        assert {"required": ["fixed_outcome"]} in row_not["anyOf"]
 
     def test_all_pins_present_and_wellformed(self) -> None:
         report = json.loads((Path(__file__).resolve().parent.parent / "proofs/replacement_recheck/measurement_report.json").read_text())
