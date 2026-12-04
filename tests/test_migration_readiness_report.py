@@ -279,6 +279,56 @@ class TestStructuralShapeFailClosed:
         assert any("status" in p for p in problems)
 
     @pytest.mark.parametrize("lane", LANE_NAMES)
+    @pytest.mark.parametrize("mutation,label", [
+        ("approved", "approval-shaped approved"),
+        ("accepted", "decision-shaped accepted"),
+        ("rejected", "decision-shaped rejected"),
+        ("decided", "decision-shaped decided"),
+    ])
+    def test_approval_shaped_state_never_mirrored(self, lane, tmp_path, monkeypatch, mutation, label):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["traceability"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"][0]["approval"]["state"] = mutation
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established", label
+        assert any("unreviewed" in p for p in problems), label
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_missing_approval_key_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["traceability"]
+            doc = json.loads((tp / rel).read_text())
+            del doc["requirements"][0]["approval"]
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("unreviewed" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_nonstring_approval_state_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["traceability"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"][0]["approval"]["state"] = ["unreviewed"]
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("unreviewed" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_unreviewed_positive_control(self, lane):
+        # positive control: every real traceability row is exactly unreviewed
+        # and validates clean — the restriction never punishes honest absence
+        trace = json.loads((lane_dir(lane) / "agent_traceability.json").read_text())
+        states = {(r.get("approval") or {}).get("state") for r in trace["requirements"]}
+        assert states == {"unreviewed"}, f"fixture must be uniformly unreviewed, saw {states}"
+        report, problems = gen.build_report(lane)
+        assert problems == []
+        assert report["approval"].startswith("none")
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
     def test_explicit_empty_candidates_list_is_honest_absence(self, lane):
         # non-vacuity anchor: the shape floor must not punish honest absence —
         # the real lanes carry explicit lists and validate clean

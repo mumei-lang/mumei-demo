@@ -41,8 +41,11 @@ object; requirements must be non-empty with unique string ids, a status and
 requirement text per row; validation atoms and rollups, traceability mirror
 rows and mutation rows must be lists of objects; the refinement-candidates
 artifact must carry a candidates list — an absent or malformed key is never
-"present with zero", only an explicit empty list is honest absence. Valid-JSON
-malformed shapes degrade readiness to not_established with explicit problems.
+"present with zero", only an explicit empty list is honest absence. Traceability
+approval states must be exactly ``unreviewed``: no externally inspectable human
+review event exists, so an approval-shaped state mirrored into a READY report
+would contradict the top-level approval boundary. Valid-JSON malformed shapes
+degrade readiness to not_established with explicit problems.
 """
 
 from __future__ import annotations
@@ -220,6 +223,18 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     trace_rows_shape = traceability_doc_pre.get("requirements")
     if not isinstance(trace_rows_shape, list) or any(not isinstance(r, dict) for r in trace_rows_shape):
         shape_problems.append("traceability requirements must be a list of objects — malformed mirror never validates")
+    else:
+        for row in trace_rows_shape:
+            approval = row.get("approval")
+            state = approval.get("state") if isinstance(approval, dict) else None
+            # no externally inspectable human review event exists for these lanes,
+            # so exactly `unreviewed` is the only honest state. an approval-shaped
+            # state mirrored into a READY report would contradict the top-level
+            # approval boundary — fail closed, never launder through mirroring.
+            if state != "unreviewed":
+                shape_problems.append(
+                    f"traceability row {row.get('requirement_id', '?')} approval state {state!r} — only exactly 'unreviewed' is honest without a recorded human review event; approval-shaped states never mirror into readiness"
+                )
     mut_rows = mutation.get("mutations")
     if not isinstance(mut_rows, list) or any(not isinstance(m, dict) for m in mut_rows):
         shape_problems.append("mutation controls must be a list of objects — malformed mutation evidence never counts as separation observation")
