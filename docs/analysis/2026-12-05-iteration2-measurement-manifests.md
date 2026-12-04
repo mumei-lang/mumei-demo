@@ -127,6 +127,15 @@ valid records in the bundle fail the exact match. Every record's
 must be present in the bundle bytes and its sha256 must match the raw bytes:
 a digest pin without byte presence is meaningless.
 
+The false declaration is symmetrically strict: any shape-valid plan-bound
+record discovered in the bundle bytes contradicts `invalidation_occurred:
+false` — scanning only explicitly passed records is insufficient. And because
+pre-measurement `held_out`/`all` access is itself one of the frozen plan's
+invalidation triggers, a manifest whose access log contains such an entry must
+either declare no invalidation falsely (rejected) or carry a valid record
+quoting the exact held_out access rule — the trigger cannot be silently
+ignored.
+
 ## Trust boundary summary (verbatim-pinned in both schemas)
 
 - `actor_identity` and `declared_timestamp` are producer declarations, never

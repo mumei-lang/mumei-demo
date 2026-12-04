@@ -351,16 +351,38 @@ def validate_manifests_against_plan(
             problems.append("cross: manifest evaluation_plan_digest does not match the frozen plan digest")
         declaration = manifest.get("invalidation_declaration") or {}
         declared_digests = declaration.get("record_digests") or []
-        if declaration.get("invalidation_occurred") is False and valid_records:
+        bundle_found = valid_records_in_bundle(bundle_bytes, plan_digest_value, rule_strings) if bundle_bytes else {}
+        if declaration.get("invalidation_occurred") is False and (valid_records or bundle_found):
             problems.append(
-                "cross: manifest declares no invalidation but valid invalidation records exist in the bundle — "
+                "cross: manifest declares no invalidation but valid invalidation records exist — "
                 "declaration contradiction, fail closed"
             )
+        if held_out_access_fail_closed(manifest):
+            if declaration.get("invalidation_occurred") is False:
+                problems.append(
+                    "cross: pre-measurement held_out/all access is an invalidation trigger but the manifest "
+                    "declares no invalidation — the trigger cannot be silently ignored"
+                )
+            else:
+                trigger_rule = "pre-evaluation access to held_out rows or artifacts invalidates the plan"
+                held_out_records = [
+                    obj for obj in bundle_found.values()
+                    if obj.get("trigger_verbatim") == trigger_rule
+                ] if bundle_found else []
+                passed_records = [
+                    record for _, record in valid_records
+                    if record.get("trigger_verbatim") == trigger_rule
+                ]
+                if not held_out_records and not passed_records:
+                    problems.append(
+                        "cross: pre-measurement held_out/all access is an invalidation trigger — invalidation_occurred "
+                        "true requires a valid record quoting the exact held_out access rule"
+                    )
         if declaration.get("invalidation_occurred") is True:
             if not bundle_bytes:
                 problems.append("cross: invalidation_occurred true requires bundle bytes — declared digests are unverifiable without byte presence")
             else:
-                found = valid_records_in_bundle(bundle_bytes, plan_digest_value, rule_strings)
+                found = bundle_found
                 declared_set = set(declared_digests)
                 if declared_set != set(found):
                     missing = declared_set - set(found)

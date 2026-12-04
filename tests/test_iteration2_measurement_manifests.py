@@ -487,6 +487,91 @@ def test_post_measurement_held_out_not_fail_closed():
     assert mm.held_out_access_fail_closed(manifest) is False
 
 
+
+
+def test_cross_false_declaration_bundle_scan_detects_valid_record():
+    """Residual-blocking reproduction: a valid record present only in bundle bytes
+    (never passed as a parsed object) must still contradict a false declaration."""
+    plan = valid_plan()
+    record = valid_record()
+    evidence = b"executor log bytes"
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": hashlib.sha256(evidence).hexdigest()}
+    record_bytes = json.dumps(record, sort_keys=True).encode()
+    manifest = valid_manifest()  # declares invalidation_occurred false
+    bundle = {"records/r0.json": record_bytes, "executor-log.json": evidence}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], bundle)
+    assert any("declaration contradiction" in p for p in problems)
+
+
+def test_cross_pre_measurement_held_out_access_false_declaration_rejected():
+    """Residual-blocking reproduction: pre-measurement held_out access is an
+    invalidation trigger — a false declaration cannot ignore it."""
+    plan = valid_plan()
+    manifest = valid_manifest()
+    manifest["artifact_access_log"] = [
+        {
+            "script_identity": "measure_iteration2.py@v0",
+            "artifact_reference": "artifact://candidates/held_out",
+            "artifact_sha256": DIGEST2,
+            "cohort_scope": "held_out",
+            "access_phase": "pre_measurement",
+        },
+        valid_manifest()["artifact_access_log"][0],
+    ]
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], {"x": b"y"})
+    assert any("invalidation trigger" in p for p in problems)
+
+
+def test_cross_pre_measurement_held_out_access_true_without_record_rejected():
+    """True declaration without a record quoting the held_out access rule is insufficient."""
+    plan = valid_plan()
+    manifest = valid_manifest()
+    manifest["artifact_access_log"] = [
+        {
+            "script_identity": "measure_iteration2.py@v0",
+            "artifact_reference": "artifact://candidates/held_out",
+            "artifact_sha256": DIGEST2,
+            "cohort_scope": "held_out",
+            "access_phase": "pre_measurement",
+        },
+        valid_manifest()["artifact_access_log"][0],
+    ]
+    # declare invalidation with a record quoting a DIFFERENT rule
+    record = valid_record()
+    record["trigger_verbatim"] = v2.REQUIRED_INVALIDATION_RULES[1]
+    evidence = b"executor log bytes"
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": hashlib.sha256(evidence).hexdigest()}
+    record_bytes = json.dumps(record, sort_keys=True).encode()
+    manifest["invalidation_declaration"] = {"invalidation_occurred": True, "record_digests": [hashlib.sha256(record_bytes).hexdigest()]}
+    bundle = {"records/r0.json": record_bytes, "executor-log.json": evidence}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], bundle)
+    assert any("held_out access rule" in p for p in problems)
+
+
+def test_cross_pre_measurement_held_out_access_true_with_record_positive():
+    """True declaration + valid record quoting the exact held_out rule is consistent."""
+    plan = valid_plan()
+    manifest = valid_manifest()
+    manifest["artifact_access_log"] = [
+        {
+            "script_identity": "measure_iteration2.py@v0",
+            "artifact_reference": "artifact://candidates/held_out",
+            "artifact_sha256": DIGEST2,
+            "cohort_scope": "held_out",
+            "access_phase": "pre_measurement",
+        },
+        valid_manifest()["artifact_access_log"][0],
+    ]
+    record = valid_record()  # quotes REQUIRED_INVALIDATION_RULES[0] — the held_out access rule
+    evidence = b"executor log bytes"
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": hashlib.sha256(evidence).hexdigest()}
+    record_bytes = json.dumps(record, sort_keys=True).encode()
+    manifest["invalidation_declaration"] = {"invalidation_occurred": True, "record_digests": [hashlib.sha256(record_bytes).hexdigest()]}
+    bundle = {"records/r0.json": record_bytes, "executor-log.json": evidence}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], bundle)
+    assert problems == []
+
+
 # --- CLI-level integration ---
 
 def test_plan_rules_collection_exact_array_only():
