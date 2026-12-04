@@ -1,0 +1,20 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/575#issuecomment-7412894255",
+    "actor": "AkiraTamai",
+    "body": "{\n  \"schema\": \"mumei-demo.human-decision-command/v0\",\n  \"lane\": \"real_migration_payment_ledger\",\n  \"requirement_id\": \"L2\",\n  \"decision\": \"accept\",\n  \"affected_rows\": [],\n  \"rationale\": \"The current contract deliberately excludes overdraft by precondition; negative source balances are outside the verified payment domain, and fee-bearing overdraft would be a different business contract.\"\n}",
+    "body_sha256": "04433172a553233dc928e17fa289a2511bf88a493430169d0b08f3c486c375b8"
+  },
+  "retrieval": {
+    "api_endpoint": "repos/mumei-lang/mumei-demo/issues/comments/7412894255",
+    "response_sha256": "0ea7ad7c4924490b53329cdcd08f398780828e5c080d4608738d7da54e98e515",
+    "retrieved_at": "2026-12-04T14:53:40Z",
+    "transport": "github-api-read-only"
+  }
+}

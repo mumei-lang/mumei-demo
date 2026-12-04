@@ -12,7 +12,7 @@
       "note": "no refuted evidence present"
     },
     "spec_refinement_open_decisions": {
-      "open_decision_count": 4,
+      "open_decision_count": 3,
       "refinement_candidates": {
         "candidate_count": 0,
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
@@ -40,22 +40,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "92627727bf1e4113026be36211425f98c43a117e4d18537bdb07bdd1c1103dc4"
+      "sha256": "066986d03f11e797d068228c3143b244af87c6a3a4435e7b9b542bd730d2f299"
     },
     "requirements": {
       "path": "scenarios/real_migration_payment_ledger/requirements.json",
       "resolved": true,
-      "sha256": "ae862974c5659c41bdcf107247cd2a68b178b7be7a2978e277862a3dfd447e8a"
+      "sha256": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e"
     },
     "traceability": {
       "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
       "resolved": true,
-      "sha256": "70a6c8866ba66ba5bf19dd174f94358357736e633bcd56a4068f49594a7432c7"
+      "sha256": "cdf1bef0fe2b2f56d90bc445e5c1d449dcc4975750d61eeed85360e17c652b8a"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
       "resolved": true,
-      "sha256": "697a0f88aae6c4270959370ac2164d657b36c6062c04c7b997fbcd5e19a88639"
+      "sha256": "ce2da1f16fded1e482efefb33878750ed88a4b6d65c00a5c14717a7ecf1205a4"
     }
   },
   "lane": "real_migration_payment_ledger",
@@ -92,15 +92,6 @@
       "rationale": "Host silently truncates; round-half-up/round-half-even are live alternatives with real money impact. The contract formalizes truncation because that is what the host does \u2014 adequacy of that policy is a business question, not a mathematical one.",
       "requirement": "rounding policy for shares and fees",
       "requirement_id": "P7"
-    },
-    {
-      "business_decision": "OPEN \u2014 preconditioned variant implemented, divergence from host documented",
-      "classification": "needs_review",
-      "decision": null,
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "rationale": "THE core business question \u2014 host silently allows overdraft. This slice implements the preconditioned variant (source >= amount) as a deliberate refinement; whether overdraft should instead be legal-with-fee is a business decision the contract does not make.",
-      "requirement": "overdraft legality: source balance never goes negative",
-      "requirement_id": "L2"
     },
     {
       "business_decision": "OPEN \u2014 host-faithful additive model only; composite post_payment not yet formalized",
@@ -180,7 +171,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "needs_review",
+      "classification": "formalized",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "overdraft legality: source balance never goes negative",
       "requirement_id": "L2"
@@ -247,13 +238,13 @@
   "traceability_coverage": {
     "coverage_by_status": {
       "formalized": {
-        "count": 8,
-        "linked": 8,
+        "count": 9,
+        "linked": 9,
         "unlinked": 0
       },
       "needs_review": {
-        "count": 4,
-        "linked": 1,
+        "count": 3,
+        "linked": 0,
         "unlinked": 3
       },
       "unformalized": {
@@ -372,7 +363,7 @@
           }
         ],
         "requirement_id": "REQ-L2",
-        "status": "needs_review"
+        "status": "formalized"
       },
       {
         "approval_state": "unreviewed",

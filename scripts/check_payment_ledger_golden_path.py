@@ -23,7 +23,11 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "scenarios" / "real_migration_payment_ledger"
 REQUIREMENTS = FIXTURE / "requirements.json"
 STATUSES = {"formalized", "unformalized", "rejected", "assumed", "needs_review"}
-BUSINESS_NEEDS_REVIEW = {"P6", "P7", "L2", "L6"}
+# L2 left this set via the 2026-12-04 human decision accept (mumei-demo#575,
+# retrieval-recorded external event) — a recorded business/domain decision,
+# never laundering; its decided state is pinned separately below
+BUSINESS_NEEDS_REVIEW = {"P6", "P7", "L6"}
+DECIDED_ROWS = {"P1": "formalized", "L2": "formalized"}
 SCHEMA = "mumei-demo.payment-ledger-golden-path-check/v0"
 
 
@@ -92,6 +96,11 @@ def validate() -> tuple[dict, list[str]]:
     for rid in BUSINESS_NEEDS_REVIEW:
         if statuses.get(rid) != "needs_review":
             errors.append(f"business-decision row {rid} laundered to {statuses.get(rid)!r} — must stay needs_review")
+    # decided rows must stay at their decision-recorded status — reverting or
+    # re-deciding a closed row is tampering, never a silent edit
+    for rid, expected in DECIDED_ROWS.items():
+        if statuses.get(rid) != expected:
+            errors.append(f"decided row {rid} diverges from decision-recorded status {expected!r} (saw {statuses.get(rid)!r}) — tampering check")
     for rid in ("X1", "X2", "X3", "X4"):
         if statuses.get(rid) != "rejected":
             errors.append(f"unsupported edge {rid} must stay rejected")

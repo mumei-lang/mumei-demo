@@ -48,7 +48,7 @@ solver_required = pytest.mark.skipif(_mumei() is None, reason="mumei binary unav
 def test_pack_digests_are_current() -> None:
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.payment-ledger-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 16  # +spec_refinement_candidates (#531), +readiness_report (#539), +6 decision_packet edges (#546, 7 before the P1 packet was consumed by the 2026-12-04 decision application)
+    assert len(pack["artifacts"]) == 15  # +spec_refinement_candidates (#531), +readiness_report (#539), +5 decision_packet edges (#546, 7 before the P1/L2 packets were consumed by the 2026-12-04 decision applications)
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"], artifact["id"]
@@ -66,8 +66,12 @@ def test_business_decision_rows_stay_needs_review() -> None:
     reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     statuses = {r["id"]: r["status"] for r in reqs["requirements"]}
     # laundering check: business-decision rows must never be formalized/approved away
-    for rid in ("P6", "P7", "L2", "L6"):
+    # without a recorded decision. L2 left this set via the 2026-12-04 human decision
+    # accept (mumei-demo#575, retrieval-recorded) — a recorded business/domain decision,
+    # never laundering; P6/P7/L6 remain open and must stay needs_review
+    for rid in ("P6", "P7", "L6"):
         assert statuses[rid] == "needs_review", f"{rid} laundered to {statuses[rid]}"
+    assert statuses["L2"] == "formalized", "L2 was decided accept per the retrieval-recorded human decision"
     for rid in ("L3", "L5"):
         assert statuses[rid] == "unformalized"
     for rid in ("X1", "X2", "X3", "X4"):
@@ -78,9 +82,14 @@ def test_traceability_business_rows_unreviewed() -> None:
     doc = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
     assert doc["provenance"]["kind"] == "agent_authored_fixture"
     for req in doc["requirements"]:
-        if req["requirement_id"] in ("REQ-P6", "REQ-P7", "REQ-L2", "REQ-L6"):
+        if req["requirement_id"] in ("REQ-P6", "REQ-P7", "REQ-L6"):
             assert req["approval"]["state"] == "unreviewed", req["requirement_id"]
             assert req["status"] == "needs_review"
+        # REQ-L2 is decided formalized post-#575 — its approval state must STILL be
+        # unreviewed: decision mirroring never upgrades approval
+        if req["requirement_id"] == "REQ-L2":
+            assert req["approval"]["state"] == "unreviewed"
+            assert req["status"] == "formalized"
 
 
 def test_traceability_links_target_real_atoms() -> None:
@@ -286,7 +295,7 @@ def test_business_rows_not_laundered_by_metadata() -> None:
     trace = json.loads((FIXTURE / "agent_traceability.json").read_text(encoding="utf-8"))
     for req in trace["requirements"]:
         if req["requirement_id"] in ("REQ-P6", "REQ-P7", "REQ-L2", "REQ-L6"):
-            assert req["approval"]["state"] == "unreviewed"
+            assert req["approval"]["state"] == "unreviewed"  # approval never upgrades, decided or not
     # and the metadata note itself disclaims upgrading
     pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
     note = pack.get("producer_metadata_note", "")
@@ -415,9 +424,9 @@ def test_open_decision_rows_unendorsed_pattern_v1() -> None:
     # and must never be formalized-away or endorsed without a recorded review
     reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     open_rows = [r for r in reqs["requirements"] if r.get("business_decision", "").startswith("OPEN")]
-    # P1 left the OPEN set via the 2026-12-04 human decision accept (mumei-demo#570);
-    # P6/P7/L2/L6 remain open
-    assert len(open_rows) >= 4, "P6/P7/L2/L6 all carry open business decisions"
+    # P1 and L2 left the OPEN set via the 2026-12-04 human decision accepts
+    # (mumei-demo#570 / mumei-demo#575); P6/P7/L6 remain open
+    assert len(open_rows) >= 3, "P6/P7/L6 all carry open business decisions"
     for row in open_rows:
         assert row["status"] == "needs_review", \
             f"{row['id']} has an open business decision but status {row['status']} — adequacy laundering"
@@ -475,7 +484,10 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
 
     baseline_row_digests = {
         "L1": "97d94da09e76c78e080c3d2905d9202d76efdaf71444afa9543eb2e775cfbc04",
-        "L2": "683a535982811059525ced20402b3688626de5baeb2b4fd83a72d7442fcfdf94",
+        # L2 pinned at its post-decision-application content: the 2026-12-04 accept
+        # (mumei-demo#575) legitimately rewrote the row — this pin fixes the post-event
+        # baseline; the pre-event digest 683a5359... is superseded, never erased from history
+        "L2": "d80ec1882b1f4ec64c457499efe9ec36b9febc7b302042b2e1f30ecde7b8c50a",
         "L3": "cd8e64fb5b3a62ef513cb061245330d19d530673059f7b234360ba630bb57412",
         "L4": "8f0b2cb8b863b5915b1bb7921ced6a89fd55959fd07a2a85364c0f76d1aab91a",
         "L5": "6bd616cd54495b7732354d337e3685588c1f651a114dfe6b10d57044ab49a71a",
@@ -511,7 +523,7 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
     assert set(cur_rows) == expected_keys, "requirement row key set must not change"
     for rid, expected in baseline_row_digests.items():
         assert digest(cur_rows[rid]) == expected, \
-            f"{rid} content changed in the relabeling event — out of scope; only P1 may differ"
+            f"{rid} content changed outside the recorded decision applications — out of scope; only P1/L2 decision-recorded changes are authorized"
     assert digest(current["host_observations"]) == baseline_host_observations, \
         "host observations are finite-observation evidence — content must be identical"
     assert digest(current["schema"]) == baseline_schema
@@ -553,13 +565,35 @@ class TestP1PostDecisionState:
         assert not (tmp_path / "out" / "application.json").exists(), \
             "a refused re-application writes no artifact"
 
-    def test_after_artifact_byte_identical_to_real_lane(self) -> None:
-        # the copied-lane application evidence IS the complete final landing state —
-        # never an approximation the real lane fixes up afterwards (hidden post-application
-        # edits would make the exact landing unreproducible for consumer re-check)
-        after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "requirements.after.json").read_bytes()
-        real = (FIXTURE / "requirements.json").read_bytes()
-        assert after == real, "copied-lane after-state must byte-match the real lane landing"
+    def test_after_artifact_chains_exactly_into_l2_input(self) -> None:
+        # durable chain invariant replacing the original time-scoped byte-equality pin
+        # (which held at P1 landing but cannot survive the lane moving on): reversing
+        # L2's enumerated exact field changes on the CURRENT lane bytes must reproduce
+        # P1's after-state byte-exactly. this cryptographically verifies BOTH landings:
+        # P1 after == lane state the L2 application consumed, and L2 after == current lane.
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import apply_ingested_decision as ap
+        art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-l2" / "application.json").read_text(encoding="utf-8"))
+        text = (FIXTURE / "requirements.json").read_text(encoding="utf-8")
+        # reverse the document-level changes first (L2 has none — the boundary was
+        # already scoped by P1 — but the reversal is general for future applications)
+        for c in reversed(art["document_field_changes"]):
+            assert c["after"] in text
+            text = text.replace(c["after"], c["before"], 1)
+        span = ap._find_row_span(text, "L2")
+        assert span is not None
+        start, end = span
+        row_text = text[start:end]
+        for c in reversed(art["row_field_changes"]):
+            new_row, old_value = ap._replace_field_value(row_text, c["field"], c["before"], text)
+            assert new_row is not None, f"reversal of {c['field']} failed — chain broken"
+            assert old_value == c["after"], f"current value diverges from L2's enumerated after — hidden edit in the chain"
+            row_text = new_row
+        reconstructed = text[:start] + row_text + text[end:]
+        p1_after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "requirements.after.json").read_text(encoding="utf-8")
+        assert reconstructed == p1_after, \
+            "chain broken: lane-minus-L2-changes must byte-equal the P1 after-state"
 
     def test_application_enumerates_field_changes(self) -> None:
         art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "application.json").read_text(encoding="utf-8"))
@@ -602,3 +636,65 @@ class TestP1PostDecisionState:
         assert "never approval, correctness, production or business adequacy, or semantic-equivalence evidence" in art["boundary"]
         assert art["decision"] == "accept"
         assert art["row"] == "P1"
+
+
+class TestL2PostDecisionState:
+    # the L2 human decision accept (mumei-demo#575, issuecomment-7412894255) was
+    # applied 2026-12-04 sequentially after P1 — same pins as the P1 post-decision
+    # class: byte-exact landing, packet retirement, re-application fail-closed,
+    # artifact honesty. a business/domain decision record only, never approval.
+
+    def test_l2_after_artifact_byte_identical_to_real_lane(self) -> None:
+        # time-scoped byte-equality: holds exactly because L2 is the LATEST application.
+        # when the next decision lands this pin MUST migrate to the chain-reversal
+        # form (see TestP1PostDecisionState.test_after_artifact_chains_exactly_into_l2_input)
+        after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-l2" / "requirements.after.json").read_bytes()
+        real = (FIXTURE / "requirements.json").read_bytes()
+        assert after == real, "copied-lane after-state must byte-match the real lane landing"
+
+    def test_l2_packet_retired_bytes_preserved(self) -> None:
+        assert not (FIXTURE / "decision_packets" / "L2.json").exists()
+        consumed = ROOT / "proofs" / "human-decision-application" / "payment-ledger-l2" / "decision-packet.consumed.json"
+        assert consumed.is_file()
+        assert json.loads(consumed.read_text(encoding="utf-8"))["requirement_id"] == "L2"
+
+    def test_l2_not_an_open_decision_in_readiness(self) -> None:
+        rep = json.loads((FIXTURE / "readiness_report.json").read_text(encoding="utf-8"))
+        assert not any(e.get("requirement_id") == "L2" for e in rep.get("open_business_decisions", []))
+
+    def test_l2_reapplication_fails_closed_on_retired_packet(self, tmp_path) -> None:
+        mumei = _mumei()
+        if mumei is None:
+            pytest.skip("mumei binary unavailable")
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import apply_ingested_decision as ap
+        rec = ROOT / "proofs" / "human-decision-application" / "payment-ledger-l2" / "external-event.retrieval-recorded.json"
+        out = ap.apply_decision("real_migration_payment_ledger", "L2", rec, mumei, tmp_path / "out")
+        assert out["status"] == "not_established"
+        assert any("packet absent" in p for p in out.get("problems", []))
+        assert not (tmp_path / "out" / "application.json").exists()
+
+    def test_l2_decided_row_carries_no_approval_vocabulary(self) -> None:
+        reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+        l2 = next(r for r in reqs["requirements"] if r["id"] == "L2")
+        blob = (l2.get("decision", "") + " " + l2["business_decision"]).lower()
+        for smuggle in ("approved", "endorsed", "adopted", "semantically equivalent"):
+            assert smuggle not in blob, f"decided-row wording must never carry approval vocabulary, saw {smuggle!r}"
+        assert l2["business_decision"].startswith("DECIDED")
+        assert "adequacy never established" in l2["business_decision"]
+
+    def test_l2_application_enumerates_field_changes(self) -> None:
+        art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-l2" / "application.json").read_text(encoding="utf-8"))
+        fields = {(c["row"], c["field"]) for c in art["row_field_changes"]}
+        assert ("L2", "status") in fields
+        assert ("L2", "business_decision") in fields
+        for c in art["row_field_changes"]:
+            assert c["before"] != c["after"]
+        assert art["revalidation"]["status"] == "measured"
+        assert art["revalidation"]["verifier_status"] == "success"
+        # sequential application: P1 must already be formalized in the before state
+        before_rows = art["readiness_diff"]["before_open_rows"]
+        assert "P1" not in before_rows, "P1 was already decided — sequential application ordering evidence"
+        assert "L2" in before_rows
+        assert "L2" not in art["readiness_diff"]["after_open_rows"]
