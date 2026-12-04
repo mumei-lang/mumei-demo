@@ -163,6 +163,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_iteration2_evaluation_plan.py` | 4 | Validation machinery for frozen iteration-2 replacement-measurement plans. This module only validates pre-registered evidence shape. It does not generate candidates, evaluate replacement contracts, or judge semantic adequacy. |
 | `scripts/validate_iteration2_v2_schemas.py` | 3 | iteration-2 v2 plan/report schema validator |
 | `scripts/validate_iteration2_measurement_manifests.py` | 4 | iteration-2 measurement manifest / invalidation record validator |
+| `scripts/validate_iteration2_generation_evidence.py` | 2 | iteration-2 generation policy / evidence package validator |
 | `scripts/generate_iteration2_freeze_plan.py` | 6 | iteration-2 v2 freeze plan generator machinery |
 | `scripts/replay_requires_witness.py` | 3 | Pinned replay-witness evaluator — requires-region non-emptiness scaffolding only |
 | `scripts/evaluate_baseline_witness_retention.py` | 5 | independent pinned baseline defect witness retention evaluator |
@@ -643,6 +644,15 @@ iteration-2 measurement manifest / invalidation record validator
 | `--manifest` | `<MANIFEST>` | no | — | path to a measurement manifest JSON |
 | `--record` | `<RECORD>` | no | `` | path to an invalidation record JSON (repeatable) |
 | `--bundle-dir` | `<BUNDLE_DIR>` | no | — | directory whose files are hashed as bundle bytes for record digest cross-checks |
+
+### `scripts/validate_iteration2_generation_evidence.py`
+
+iteration-2 generation policy / evidence package validator
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--policy` | `<POLICY>` | no | — | path to a generation policy document JSON |
+| `--evidence` | `<EVIDENCE>` | no | — | path to a generation evidence package JSON |
 
 ### `scripts/generate_iteration2_freeze_plan.py`
 

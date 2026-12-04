@@ -346,6 +346,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/evaluate_baseline_witness_retention.py": ["--requires", "--params", "--types", "--defect", "--root"],
         "scripts/validate_iteration2_v2_schemas.py": ["--plan", "--report", "--candidate-manifest"],
         "scripts/validate_iteration2_measurement_manifests.py": ["--plan", "--manifest", "--record", "--bundle-dir"],
+        "scripts/validate_iteration2_generation_evidence.py": ["--policy", "--evidence"],
         "scripts/generate_iteration2_freeze_plan.py": ["--iteration1-report", "--artifact-reference", "--candidate-manifest", "--candidate-manifest-document", "--executor-identity", "--output"],
     }
     for script_path, parser in capture_parsers():
