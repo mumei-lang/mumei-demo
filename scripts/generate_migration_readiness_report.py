@@ -34,6 +34,15 @@ Honesty invariants:
 - created_at is the content-creation date of this deterministic derivation,
   pinned so byte-reproducible regeneration is possible
 - --check mode verifies the committed artifacts reproduce exactly; writes nothing
+
+Structural shape floor (fail-closed, never a traceback): every input must be a
+top-level object; every expected list must be a list; every row must be an
+object; requirements must be non-empty with unique string ids, a status and
+requirement text per row; validation atoms and rollups, traceability mirror
+rows and mutation rows must be lists of objects; the refinement-candidates
+artifact must carry a candidates list — an absent or malformed key is never
+"present with zero", only an explicit empty list is honest absence. Valid-JSON
+malformed shapes degrade readiness to not_established with explicit problems.
 """
 
 from __future__ import annotations
@@ -154,10 +163,83 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
             "boundary": BOUNDARY,
         }, problems
 
+    # --- structural shape validation: valid JSON with a malformed shape must
+    # fail closed as a report problem, never crash with a traceback and never
+    # vacuously package zero rows as readiness. the shape floor is explicit:
+    # every input is a top-level object; every expected list is a list; every
+    # row is an object; requirements rows carry unique ids and a status.
+    shape_problems: list[str] = []
+    for key, doc in loaded.items():
+        if not isinstance(doc, dict):
+            shape_problems.append(f"input {key} is valid JSON but not an object — malformed evidence never fails open")
+    if shape_problems:
+        return {
+            "schema": SCHEMA,
+            "created_at": CREATED_AT,
+            "lane": lane,
+            "readiness": "not_established",
+            "inputs": input_refs,
+            "input_problems": shape_problems,
+            "boundary": BOUNDARY,
+        }, shape_problems
+
     requirements_doc = loaded["requirements"]
     validation = loaded["validation_reqlinked"]
     candidates_doc = loaded["refinement_candidates"]
     mutation = loaded["mutation_controls"]
+    traceability_doc_pre = loaded["traceability"]
+
+    req_rows = requirements_doc.get("requirements")
+    if not isinstance(req_rows, list):
+        shape_problems.append("requirements.requirements is not a list — malformed trusted input fails closed")
+    elif not req_rows:
+        shape_problems.append("requirements.requirements is empty — zero rows can never be packaged as readiness; absence of requirements is not readiness")
+    else:
+        seen_ids: set[str] = set()
+        for row in req_rows:
+            if not isinstance(row, dict):
+                shape_problems.append("requirements row is not an object — malformed row never counts as classified")
+                continue
+            rid = row.get("id")
+            if not isinstance(rid, str) or not rid:
+                shape_problems.append("requirements row missing a string id — unidentifiable rows never classify")
+                continue
+            if rid in seen_ids:
+                shape_problems.append(f"requirements id {rid!r} duplicated — exactly-once identity is mandatory")
+            seen_ids.add(rid)
+            if not isinstance(row.get("status"), str) or not row.get("status"):
+                shape_problems.append(f"requirements row {rid} missing a status — statusless rows are unclassifiable, fail closed")
+            if not isinstance(row.get("requirement"), str):
+                shape_problems.append(f"requirements row {rid} missing requirement text — textless rows never classify")
+    atoms_rows = validation.get("atoms")
+    if not isinstance(atoms_rows, list) or any(not isinstance(a, dict) for a in atoms_rows):
+        shape_problems.append("validation atoms must be a list of objects — malformed validation evidence never counts")
+    val_reqs = validation.get("requirements")
+    if val_reqs is not None and (not isinstance(val_reqs, list) or any(not isinstance(r, dict) for r in val_reqs)):
+        shape_problems.append("validation requirement rollups must be a list of objects when present")
+    trace_rows_shape = traceability_doc_pre.get("requirements")
+    if not isinstance(trace_rows_shape, list) or any(not isinstance(r, dict) for r in trace_rows_shape):
+        shape_problems.append("traceability requirements must be a list of objects — malformed mirror never validates")
+    mut_rows = mutation.get("mutations")
+    if not isinstance(mut_rows, list) or any(not isinstance(m, dict) for m in mut_rows):
+        shape_problems.append("mutation controls must be a list of objects — malformed mutation evidence never counts as separation observation")
+    # candidates key absent or malformed is never 'present with zero':
+    # only an explicit empty list is honest absence of signals
+    if "candidates" not in candidates_doc:
+        shape_problems.append("refinement candidates artifact lacks the candidates key — absent structure is not an empty list, fail closed")
+    elif not isinstance(candidates_doc.get("candidates"), list):
+        shape_problems.append("refinement candidates is not a list — malformed candidate evidence never counts as present")
+
+    if shape_problems:
+        return {
+            "schema": SCHEMA,
+            "created_at": CREATED_AT,
+            "lane": lane,
+            "readiness": "not_established",
+            "inputs": input_refs,
+            "input_problems": shape_problems,
+            "boundary": BOUNDARY,
+        }, shape_problems
 
     # --- chain-consistency staleness: the consumed artifacts must form a
     # consistent digest chain, or the report packages stale evidence

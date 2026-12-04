@@ -168,6 +168,127 @@ class TestDigestBoundInputs:
         assert any("requirements_sha256" in p for p in problems)
 
 
+class TestStructuralShapeFailClosed:
+    """valid-JSON malformed shapes must degrade to not_established with explicit
+    problems — never a traceback, never vacuous readiness. every mutation is
+    applied with full chain repair so the shape check is what fires, not the
+    staleness chain."""
+
+    def _run(self, lane, tmp_path, monkeypatch, mutate):
+        mirror_lane(tmp_path, lane)
+        mutate(tmp_path, lane)
+        repair_chain_pins(tmp_path, lane)
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        return gen.build_report(lane)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_empty_requirements_never_ready(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            for key in ("requirements", "traceability"):
+                rel = input_rels(ln)[key]
+                doc = json.loads((tp / rel).read_text())
+                doc["requirements"] = []
+                (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("empty" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_toplevel_list_requirements_no_traceback(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            (tp / input_rels(ln)["requirements"]).write_text("[]")
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("not an object" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_nonobject_mutation_rows(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["mutation_controls"]
+            doc = json.loads((tp / rel).read_text())
+            doc["mutations"] = ["bad"]
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("mutation" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_nonobject_validation_atoms(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["validation_reqlinked"]
+            doc = json.loads((tp / rel).read_text())
+            doc["atoms"] = ["bad"]
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("atoms" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_nonobject_traceability_rows(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["traceability"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"] = ["bad"]
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("traceability" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_absent_candidates_key_never_present(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["refinement_candidates"]
+            doc = json.loads((tp / rel).read_text())
+            del doc["candidates"]
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("candidates key" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_nonlist_candidates_never_present(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["refinement_candidates"]
+            doc = json.loads((tp / rel).read_text())
+            doc["candidates"] = "bad"
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("not a list" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_duplicate_requirement_ids_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["requirements"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"].append(dict(doc["requirements"][0]))
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("duplicated" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_statusless_row_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["requirements"]
+            doc = json.loads((tp / rel).read_text())
+            del doc["requirements"][0]["status"]
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("status" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_explicit_empty_candidates_list_is_honest_absence(self, lane):
+        # non-vacuity anchor: the shape floor must not punish honest absence —
+        # the real lanes carry explicit lists and validate clean
+        report, problems = gen.build_report(lane)
+        assert problems == []
+        ref = report["evidence_separation"]["spec_refinement_open_decisions"]["refinement_candidates"]
+        assert ref["status"] == "present"
+        assert isinstance(ref["candidate_count"], int)
+
+
 class TestRequirementClassification:
     @pytest.mark.parametrize("lane", LANE_NAMES)
     def test_every_requirement_classified(self, lane: str) -> None:
