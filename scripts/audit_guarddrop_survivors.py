@@ -166,10 +166,10 @@ def audit(audit_input_path: Path) -> dict:
             all_visible = [m.group(0).strip() for m in re.finditer(CMP, mutated_text)]
             if connector == "&&":
                 # context = all visible comparisons (the kept conjunct among them)
-                context = all_visible[:8]
+                context = all_visible
                 probe = z3_implication_probe(context, dropped, connector)
             else:
-                others = [c for c in all_visible if c != kept][:8]
+                others = [c for c in all_visible if c != kept]
                 probe = z3_implication_probe(others, dropped, connector, kept_clause=kept)
             audits.append({
                 "case_id": case_id,

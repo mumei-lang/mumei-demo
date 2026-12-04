@@ -46,15 +46,35 @@ def _surv_row(at=0, end=10, stable="stable"):
     }
 
 
+BUCKET_OUTCOMES = {
+    "false_acceptance": ("proven", "proven"),
+    "both_right": ("refuted", "proven"),
+    "false_positive": ("refuted", "refuted"),
+    "inconclusive": ("inconclusive", "inconclusive"),
+}
+
+
+def _pinned_cases(measurement):
+    rows = []
+    for entry in measurement.get("cases") or []:
+        bucket = entry.get("outcome_bucket", "inconclusive")
+        b, f = BUCKET_OUTCOMES.get(bucket, ("inconclusive", "inconclusive"))
+        rows.append({"id": entry.get("id"), "buggy": {"outcome": b}, "fixed": {"outcome": f}})
+    return rows
+
+
 def _write(tmp_path, measurement, audit):
+    import hashlib
     mp = tmp_path / "m.json"
     ap = tmp_path / "a.json"
     ip = tmp_path / "i.json"
     rp = tmp_path / "r.json"
+    rp.write_text(json.dumps({"runs": [_pinned_cases(measurement)]}))
+    measurement = dict(measurement)
+    measurement["benchmark_digest"] = hashlib.sha256(rp.read_bytes()).hexdigest()
     mp.write_text(json.dumps(measurement))
     ap.write_text(json.dumps(audit))
     ip.write_text(json.dumps({"schema": "mumei-demo.guarddrop-audit-input/v0", "label_free": True, "cases": []}))
-    rp.write_text(json.dumps({"runs": [[]]}))
     return mp, ip, ap, rp
 
 
@@ -64,7 +84,7 @@ class TestDecisionRule:
         cases = [_measured_case(f"fa{i}", "false_acceptance", [_surv_row()]) for i in range(4)]
         cases.append(_measured_case("fa4", "false_acceptance", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}]))
         cases += [_measured_case(f"br{i}", "both_right", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}]) for i in range(2)]
-        audits = [{"case_id": f"fa{i}", "outcome": "weakness-by-omission", "probe": "sat"} for i in range(4)]
+        audits = [{"case_id": f"fa{i}", "outcome": "weakness-by-omission", "probe": "sat", "mutant": "x", "op": "guard-drop-conjunct", "at": 0} for i in range(4)]
         mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
         out = join_mod.join(mp, ip, ap, rp)
         assert out["outcome"] == "pre-registered criterion met"
@@ -73,7 +93,7 @@ class TestDecisionRule:
     def test_criterion_not_met_small_margin(self, tmp_path):
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
         cases += [_measured_case(f"br{i}", "both_right", [_surv_row()]) for i in range(2)]
-        audits = [{"case_id": c, "outcome": "weakness-by-omission", "probe": "sat"} for c in ("fa0", "br0", "br1")]
+        audits = [{"case_id": c, "outcome": "weakness-by-omission", "probe": "sat", "mutant": "x", "op": "guard-drop-conjunct", "at": 0} for c in ("fa0", "br0", "br1")]
         mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
         out = join_mod.join(mp, ip, ap, rp)
         assert out["outcome"] == "pre-registered criterion not met"
@@ -82,7 +102,7 @@ class TestDecisionRule:
     def test_not_established_when_no_both_right_derivable(self, tmp_path):
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
         cases.append({"id": "br0", "outcome_bucket": "both_right", "status": "coverage_not_derivable", "reason": "x"})
-        audits = [{"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat"}]
+        audits = [{"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat", "mutant": "x", "op": "guard-drop-conjunct", "at": 0}]
         mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
         out = join_mod.join(mp, ip, ap, rp)
         assert out["outcome"] == "not_established"
@@ -90,7 +110,7 @@ class TestDecisionRule:
     def test_equivalent_survivor_is_not_weakness(self, tmp_path):
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
         cases += [_measured_case("br0", "both_right", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}])]
-        audits = [{"case_id": "fa0", "outcome": "contract-equivalent", "probe": "unsat"}]
+        audits = [{"case_id": "fa0", "outcome": "contract-equivalent", "probe": "unsat", "mutant": "x", "op": "guard-drop-conjunct", "at": 0}]
         mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
         out = join_mod.join(mp, ip, ap, rp)
         row = [c for c in out["cases"] if c["case_id"] == "fa0"][0]
@@ -108,7 +128,7 @@ class TestDecisionRule:
 
     def test_label_in_audit_fails_closed(self, tmp_path):
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
-        audits = [{"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat", "outcome_bucket": "false_acceptance"}]
+        audits = [{"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat", "mutant": "x", "op": "guard-drop-conjunct", "at": 0, "outcome_bucket": "false_acceptance"}]
         mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
         out = join_mod.join(mp, ip, ap, rp)
         assert out["status"] == "not_established"
@@ -133,10 +153,52 @@ class TestDecisionRule:
         assert out.get("outcome") in (None, "pre-registered criterion met", "pre-registered criterion not met", "not_established")
         assert out["report_only"] is True
 
+    def test_audit_row_drop_attack_fails_closed(self, tmp_path):
+        # removing an audit row could flip met/not met — coverage exactness
+        # catches it before any verdict is computed
+        cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
+        cases += [_measured_case("br0", "both_right", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}])]
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit([]))
+        out = join_mod.join(mp, ip, ap, rp)
+        assert out["status"] == "not_established"
+        assert "coverage" in out["reason"]
+
+    def test_extra_audit_row_fails_closed(self, tmp_path):
+        cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
+        audits = [
+            {"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat", "mutant": "x", "op": "guard-drop-conjunct", "at": 0},
+            {"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat", "mutant": "y", "op": "guard-drop-conjunct", "at": 5},
+        ]
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
+        out = join_mod.join(mp, ip, ap, rp)
+        assert out["status"] == "not_established"
+
+    def test_label_rewrite_attack_fails_closed(self, tmp_path):
+        # rewriting a measurement bucket label never survives pinned verification
+        cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit([{"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat", "mutant": "x", "op": "guard-drop-conjunct", "at": 0}]))
+        # rewrite: claim fa0 is both_right in the measurement while pinned says false_acceptance
+        m = json.loads(mp.read_text())
+        m["cases"][0]["outcome_bucket"] = "both_right"
+        mp.write_text(json.dumps(m))
+        out = join_mod.join(mp, ip, ap, rp)
+        assert out["status"] == "not_established"
+        assert "divergence" in out["reason"]
+
+    def test_digest_mismatch_fails_closed(self, tmp_path):
+        cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit([{"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat", "mutant": "x", "op": "guard-drop-conjunct", "at": 0}]))
+        m = json.loads(mp.read_text())
+        m["benchmark_digest"] = "f" * 64
+        mp.write_text(json.dumps(m))
+        out = join_mod.join(mp, ip, ap, rp)
+        assert out["status"] == "not_established"
+        assert "digest" in out["reason"]
+
     def test_unstable_survivor_counts_as_inconclusive_not_weakness(self, tmp_path):
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row(stable="unstable")])]
         cases += [_measured_case("br0", "both_right", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}])]
-        audits = [{"case_id": "fa0", "outcome": "inconclusive", "probe": "not_applicable"}]
+        audits = [{"case_id": "fa0", "outcome": "inconclusive", "probe": "not_applicable", "mutant": "x", "op": "guard-drop-conjunct", "at": 0}]
         mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
         out = join_mod.join(mp, ip, ap, rp)
         row = [c for c in out["cases"] if c["case_id"] == "fa0"][0]

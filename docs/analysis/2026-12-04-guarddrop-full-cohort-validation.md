@@ -60,6 +60,21 @@ honest scope statement warned about.
 - no audit decision saw a label; rationales are agent-authored and externally
   inspectable, never human-reviewed
 
+## Inconclusive treatment and audit integrity (post-review additions)
+
+- inconclusive survivors are never resolved in the favorable direction: they
+  count as survival indicator 0 (not weakness), and had any existed the
+  decision would treat them conservatively — they can never inflate the
+  false_acceptance rate nor deflate both_right. In the actual measurement
+  there are ZERO inconclusive survivors, so the outcome is unaffected
+- the join now enforces audit coverage exactness (every survivor row,
+  stable or unstable, corresponds exactly-once to an audit entry — a dropped
+  audit row can never flip the verdict) and verifies every bucket label
+  against the digest-pinned benchmark outcomes (digest mismatch or any
+  divergence fails closed)
+- probe context caps were removed — truncating visible constraints could
+  have flipped equivalence classifications in the favorable direction
+
 ## Interpretation boundary
 
 - "pre-registered criterion met" means exactly what the rule says and nothing

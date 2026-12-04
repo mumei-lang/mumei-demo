@@ -47,6 +47,48 @@ def join(measurement_path: Path, audit_input_path: Path, audit_path: Path, resul
     if "outcome_bucket" in json.dumps(audit):
         return {"schema": SCHEMA, "status": "not_established", "reason": "bucket label detected inside the audit artifact — label-blindness violated, fail closed"}
 
+    # --- pinned-label verification: buckets are independently derived from
+    # the digest-pinned benchmark outcomes, never trusted from the measurement
+    # artifact. a digest mismatch or any bucket divergence fails closed
+    import hashlib
+    digest = hashlib.sha256(results_path.read_bytes()).hexdigest()
+    if measurement.get("benchmark_digest") and measurement["benchmark_digest"] != digest:
+        return {"schema": SCHEMA, "status": "not_established", "reason": "measurement benchmark digest does not match the pinned outcomes bytes — labels never verify against stale input"}
+    runs = outcomes.get("runs")
+    if not isinstance(runs, list) or not runs or not isinstance(runs[0], list):
+        return {"schema": SCHEMA, "status": "not_established", "reason": "pinned outcome shape malformed — fail closed"}
+    import measure_llm_contract_mutation_survival as _fo
+    pinned_buckets = {}
+    for oc in runs[0]:
+        if isinstance(oc, dict) and oc.get("id"):
+            pinned_buckets[oc["id"]] = _fo.outcome_bucket(oc)
+    for entry in measurement.get("cases") or []:
+        cid = entry.get("id")
+        claimed = entry.get("outcome_bucket")
+        actual = pinned_buckets.get(cid)
+        if actual is None or claimed != actual:
+            return {"schema": SCHEMA, "status": "not_established", "reason": f"bucket divergence on {cid}: measurement claims {claimed!r} but pinned outcomes derive {actual!r} — rewritten labels never survive verification"}
+
+    # --- audit coverage exactness: every survivor row in the measurement
+    # (stable AND unstable) must correspond exactly-once to an audit entry.
+    # a dropped audit row could flip the verdict — missing, extra or duplicate
+    # coverage is never a verdict input
+    def survivor_key(case_id, row):
+        return (case_id, row.get("mutant"), row.get("op"), row.get("at"))
+    expected_keys = []
+    for entry in measurement.get("cases") or []:
+        for row in entry.get("rows") or []:
+            if row.get("outcome") == "survived":
+                expected_keys.append(survivor_key(entry.get("id"), row))
+    audit_keys = []
+    for a in audit.get("survivor_audit") or []:
+        audit_keys.append((a.get("case_id"), a.get("mutant"), a.get("op"), a.get("at")))
+    if sorted(map(str, expected_keys)) != sorted(map(str, audit_keys)):
+        missing = sorted(set(map(str, expected_keys)) - set(map(str, audit_keys)))
+        extra = sorted(set(map(str, audit_keys)) - set(map(str, expected_keys)))
+        dupes = sorted(k for k in set(map(str, audit_keys)) if list(map(str, audit_keys)).count(k) > 1)
+        return {"schema": SCHEMA, "status": "not_established", "reason": f"audit coverage diverges from the survivor rows exactly-once requirement — missing {missing}, extra {extra}, duplicate {dupes}: unaudited survivors never silently count"}
+
     audit_by_case: dict[str, list[dict]] = {}
     for a in audit.get("survivor_audit") or []:
         audit_by_case.setdefault(a.get("case_id"), []).append(a)
