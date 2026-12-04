@@ -1,0 +1,255 @@
+"""Negative-heavy tests for the pinned replay-witness evaluator.
+
+The evaluator is requires-region non-emptiness scaffolding ONLY — it must never
+claim correctness, adequacy, detection, separation, resolution, or semantic
+equivalence, must be outcome-blind, and must fail closed on every ambiguity.
+"""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import replay_requires_witness as rw  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "rehearsal" / "replay-witness"
+
+
+def _mumei():
+    if os.environ.get("MUMEI_BIN"):
+        return os.environ["MUMEI_BIN"]
+    for b in ("debug", "release"):
+        c = ROOT.parent / "mumei" / "target" / b / "mumei"
+        if c.is_file():
+            return str(c)
+    return None
+
+
+MUMEI = _mumei()
+needs_mumei = pytest.mark.skipif(MUMEI is None, reason="mumei binary unavailable")
+
+
+def _candidate(name):
+    return json.loads((FIXTURES / f"{name}.candidate.json").read_text())
+
+
+def _fake_verifier(tmp_path, payload):
+    script = tmp_path / "fake-mumei.sh"
+    body = json.dumps(payload)
+    script.write_text("#!/bin/sh\ncat <<'FAKEEOF'\n" + body + "\nFAKEEOF\n")
+    script.chmod(0o755)
+    return str(script)
+
+
+@needs_mumei
+class TestPositivePath:
+    def test_retained_fixture_verdict(self):
+        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), MUMEI)
+        assert art["verdict"] == "retained"
+        assert art["boundary"] == rw.BOUNDARY
+        assert art["replay"]["consistent"] is True
+        assert art["witness_sha256"]
+        assert art["control_spec_sha256"]
+
+    def test_division_modulo_fixture_retained(self):
+        art = rw.evaluate_replay_witness(_candidate("division-fixture"), MUMEI)
+        assert art["verdict"] == "retained", "truncating division/modulo requires must replay consistently for a solver witness"
+
+    def test_admission_connection_additive(self):
+        status, basis = rw.admission_witness_diagnostic(_candidate("retained-fixture"), MUMEI)
+        assert status == "retained"
+        assert rw.SCHEMA in basis
+        # the admission validator accepts exactly this pair — additive connection
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import validate_iteration2_evaluation_plan as vp
+        assert status in vp.WITNESS_STATUSES
+
+    def test_plan_digest_binding_recorded(self):
+        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), MUMEI, plan_digest="abc123")
+        assert art["plan_digest"] == "abc123"
+
+
+@needs_mumei
+class TestFailClosedPaths:
+    def test_unsat_requires_not_established(self):
+        art = rw.evaluate_replay_witness(_candidate("unsat-requires"), MUMEI)
+        assert art["verdict"] == "not_established"
+        assert "never a success signal" in art["reason"]
+        assert "witness" not in art.get("replay", {}), "no witness may exist for an unsat region"
+
+    def test_witness_absence_never_promoted(self):
+        art = rw.evaluate_replay_witness(_candidate("unsat-requires"), MUMEI)
+        assert art["verdict"] != "retained", "control failure/witness absence must never promote to any positive claim"
+
+
+class TestFakeVerifierNegative:
+    def test_old_binary_surface_absent_not_established(self, tmp_path):
+        """a verifier failing ensures_unsat without any witness keys = old binary —
+        explicit not_established, never a silent skip."""
+        fake = _fake_verifier(tmp_path, {"failure_type": "ensures_unsat", "exit_code": 1})
+        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), fake)
+        assert art["verdict"] == "not_established"
+        assert "witness surface absent" in art["reason"] or "never a success signal" in art["reason"]
+
+    def test_inconsistent_witness_excluded(self, tmp_path):
+        """a producer witness contradicting the requires expression must classify
+        excluded — replay, never producer trust."""
+        payload = {
+            "failure_type": "ensures_unsat",
+            "requires_witness": {"amount_cents": "99999999999", "recipient_count": "0"},
+            "requires_witness_provenance": {
+                "complete": True,
+                "values": {
+                    "amount_cents": {"status": "raised", "lowering": "int", "source_type": "i64"},
+                    "recipient_count": {"status": "raised", "lowering": "int", "source_type": "i64"},
+                },
+            },
+        }
+        fake = _fake_verifier(tmp_path, payload)
+        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), fake)
+        assert art["verdict"] == "excluded", "witness violating requires (amount <= 1e9, count > 0) must be excluded by replay"
+        assert art["replay"]["consistent"] is False
+
+    def test_incomplete_provenance_not_established(self, tmp_path):
+        payload = {
+            "failure_type": "ensures_unsat",
+            "requires_witness": {"amount_cents": "5", "recipient_count": "1"},
+            "requires_witness_provenance": {"complete": False, "values": {}},
+        }
+        fake = _fake_verifier(tmp_path, payload)
+        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), fake)
+        assert art["verdict"] == "not_established"
+        assert "provenance incomplete" in art["reason"]
+
+    def test_unparseable_verifier_output_not_established(self, tmp_path):
+        script = tmp_path / "garbage.sh"
+        script.write_text("#!/bin/sh\necho 'not json at all'\n")
+        script.chmod(0o755)
+        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), str(script))
+        assert art["verdict"] == "not_established"
+        assert "unparseable" in art["reason"]
+
+    def test_missing_binary_not_established(self):
+        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), "/nonexistent/mumei-binary")
+        assert art["verdict"] == "not_established"
+        assert "failed to run" in art["reason"]
+
+    def test_witness_with_non_raised_status_unknown(self, tmp_path):
+        payload = {
+            "failure_type": "ensures_unsat",
+            "requires_witness": {"amount_cents": "5", "recipient_count": "1"},
+            "requires_witness_provenance": {
+                "complete": True,
+                "values": {
+                    "amount_cents": {"status": "raised", "lowering": "int", "source_type": "i64"},
+                    "recipient_count": {"status": "approximate", "lowering": "int", "source_type": "i64"},
+                },
+            },
+        }
+        fake = _fake_verifier(tmp_path, payload)
+        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), fake)
+        assert art["verdict"] == "unknown"
+        assert "non-raised" in art["reason"]
+
+
+class TestBoundedFragment:
+    def test_unsupported_syntax_unknown(self):
+        r = rw.replay_witness_values("a in [1, 2, 3]", {"a": "1"}, {"a": "i64"})
+        assert r["consistent"] is None
+        assert r["unsupported"]
+
+    def test_unsupported_type_unknown(self):
+        r = rw.replay_witness_values("a > 0", {"a": "5"}, {"a": "string"})
+        assert r["consistent"] is None
+        assert any("type" in p for p in r["unsupported"])
+
+    def test_non_integer_witness_string_unsupported(self):
+        r = rw.replay_witness_values("a > 0", {"a": "3.5"}, {"a": "i64"})
+        assert r["consistent"] is None
+
+    def test_result_identifier_unsupported(self):
+        r = rw.replay_witness_values("result > 0 && a > 0", {"a": "1"}, {"a": "i64"})
+        assert r["consistent"] is None
+
+    def test_missing_witness_var_unsupported(self):
+        r = rw.replay_witness_values("a > 0 && b > 0", {"a": "1"}, {"a": "i64", "b": "i64"})
+        assert r["consistent"] is None
+
+    def test_division_by_zero_replay_unknown(self):
+        r = rw.replay_witness_values("x / y > 0", {"x": "1", "y": "0"}, {"x": "i64", "y": "i64"})
+        assert r["consistent"] is None
+        assert r.get("unknown")
+
+    def test_truncating_division_semantics(self):
+        # mumei integer division truncates toward zero: -7/3 == -2, not -3
+        r = rw.replay_witness_values("x / y == 0 - 2", {"x": "-7", "y": "3"}, {"x": "i64", "y": "i64"})
+        assert r["consistent"] is True
+        r2 = rw.replay_witness_values("x / y == 0 - 3", {"x": "-7", "y": "3"}, {"x": "i64", "y": "i64"})
+        assert r2["consistent"] is False, "floor division semantics would be a replay divergence"
+
+    def test_modulo_sign_semantics(self):
+        # rust-style remainder: -7 % 3 == -1
+        r = rw.replay_witness_values("x % y == 0 - 1", {"x": "-7", "y": "3"}, {"x": "i64", "y": "i64"})
+        assert r["consistent"] is True
+
+    def test_boolean_combinators(self):
+        r = rw.replay_witness_values("(a > 0 || b > 0) && !(a < 0)", {"a": "1", "b": "0"}, {"a": "i64", "b": "i64"})
+        assert r["consistent"] is True
+
+    def test_comparison_operators(self):
+        for expr, expect in [("a == 5", True), ("a != 5", False), ("a <= 5", True), ("a >= 6", False), ("a < 6", True), ("a > 4", True)]:
+            r = rw.replay_witness_values(expr, {"a": "5"}, {"a": "i64"})
+            assert r["consistent"] is expect, expr
+
+    def test_parenthesized_precedence(self):
+        r = rw.replay_witness_values("(a + b) * 2 == 10", {"a": "2", "b": "3"}, {"a": "i64", "b": "i64"})
+        assert r["consistent"] is True
+
+
+class TestOutcomeBlindAndVocabulary:
+    def test_evaluator_signature_outcome_blind(self):
+        """structural: the evaluator must take candidate bytes + binary + optional
+        plan digest only — no measurement outcome/report inputs exist."""
+        import inspect
+        params = set(inspect.signature(rw.evaluate_replay_witness).parameters)
+        assert params == {"candidate", "mumei_bin", "plan_digest"}
+        src = inspect.getsource(rw.evaluate_replay_witness)
+        # no measurement-outcome artifact may be opened or parsed: scan for access
+        # patterns, not the honest disclosure string that mentions the non-claim
+        assert "measurement_report" not in src
+        assert "outcome_report" not in src
+        assert "read_text" not in src and "open(" not in src, "the evaluator reads no files — inputs are candidate bytes in memory only"
+
+    def test_boundary_exact_and_nonclaims(self):
+        assert "never correctness, adequacy" in rw.BOUNDARY
+        assert "resolution" in rw.BOUNDARY, "the resolution non-claim must be pinned verbatim"
+        assert "never promoted to resolution" in rw.BOUNDARY
+
+    def test_no_positive_claims_in_retained_reason(self):
+        if MUMEI is None:
+            pytest.skip("mumei binary unavailable")
+        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), MUMEI)
+        assert art["verdict"] == "retained"
+        # even a retained verdict must carry only the scaffolding claim
+        assert "never resolution or adequacy" in art["reason"]
+        assert "separation" not in art["reason"] or "never" in art["reason"]
+
+
+class TestFixtureHonesty:
+    def test_fixtures_explicitly_synthetic(self):
+        for f in FIXTURES.glob("*.candidate.json"):
+            c = json.loads(f.read_text())
+            assert c["provenance"]["explicitly_synthetic"] is True
+            assert "never a real candidate" in c["provenance"]["note"] or "synthetic" in c["provenance"]["note"]
+
+    def test_control_spec_shape(self):
+        c = _candidate("retained-fixture")
+        spec = rw.build_control_spec(c)
+        assert "ensures: false;" in spec
+        assert c["requires"] in spec, "control requires must be the candidate requires verbatim"
+        assert f"atom control_{c['atom']}" in spec
