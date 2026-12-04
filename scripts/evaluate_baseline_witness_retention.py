@@ -2,7 +2,7 @@
 
 For a candidate contract's requires clause and a digest-pinned specimen-level
 baseline defect witness (proofs/<lang>/<specimen>/<DEFECT>/replay.json pinned
-in proofs/replacement_recheck/vendored/baseline_defect_witnesses.json), decide
+in proofs/replacement_recheck/baseline_defect_witnesses.json — deliberately OUTSIDE vendored/ so the measurement chain fail-closed invariant stays intact), decide
 whether the witness input is inside the candidate-admitted input region.
 
 Verdicts — this vocabulary is pinned BASELINE defect witness retention only.
@@ -262,7 +262,7 @@ def _eval(node, values):
 
 
 def load_manifest(root: Path) -> dict:
-    path = root / "proofs" / "replacement_recheck" / "vendored" / "baseline_defect_witnesses.json"
+    path = root / "proofs" / "replacement_recheck" / "baseline_defect_witnesses.json"
     try:
         manifest = json.loads(path.read_text())
     except (OSError, json.JSONDecodeError) as exc:

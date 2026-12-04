@@ -22,7 +22,7 @@ witness input inside the candidate contract's admitted input region?
   `counterexample` input object. All five iteration-1 false-acceptance defect
   ids (PY03-D05, PY04-D10, SOL03-D02, TS03-D05, TS03-D09) are covered.
 - These witnesses were never digest-pinned into the replacement chain. This
-  lane adds `proofs/replacement_recheck/vendored/baseline_defect_witnesses.json`
+  lane adds `proofs/replacement_recheck/baseline_defect_witnesses.json`
   pinning sha256 of each replay file. `PINNED_SOURCE.json` is unchanged.
 
 ## Design decisions
@@ -61,8 +61,9 @@ witness input inside the candidate contract's admitted input region?
    JSON, `inputs` not a list, `values` not an object) is `unknown` because the
    pin is valid but the witness is unusable. The vendored producer chain
    (`measure_replacement_recheck.py`) exempts the manifest by exact name only —
-   it is never a measurement input, and the exemption never generalizes to
-   other unpinned files (pinned by test).
+   The manifest lives OUTSIDE `vendored/` (`proofs/replacement_recheck/`), so
+   the measurement chain's fail-closed invariant — every file in `vendored/` is
+   pinned in PINNED_SOURCE — is untouched; no exemption exists anywhere.
 7. **Verdict vocabulary.** `retained` / `excluded` / `unknown` /
    `not_established`. `not_established` means the evaluation never happened —
    the pin manifest itself is unreadable or schema-invalid. An executed

@@ -170,9 +170,9 @@ def test_verdict_never_uses_vacuity_vocabulary():
 def test_unknown_on_witness_bytes_tampered(tmp_path):
     # copy manifest + one witness, tamper witness bytes
     src_root = tmp_path / "repo"
-    manifest_dir = src_root / "proofs" / "replacement_recheck" / "vendored"
+    manifest_dir = src_root / "proofs" / "replacement_recheck"
     manifest_dir.mkdir(parents=True)
-    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "baseline_defect_witnesses.json").read_text())
+    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "baseline_defect_witnesses.json").read_text())
     manifest["witnesses"] = [w for w in manifest["witnesses"] if w["defect_id"] == "PY03-D05"]
     (manifest_dir / "baseline_defect_witnesses.json").write_text(json.dumps(manifest))
     witness_path = src_root / manifest["witnesses"][0]["replay_path"]
@@ -186,9 +186,9 @@ def test_unknown_on_witness_bytes_tampered(tmp_path):
 
 def test_unknown_on_manifest_digest_entry_tampered(tmp_path):
     src_root = tmp_path / "repo"
-    manifest_dir = src_root / "proofs" / "replacement_recheck" / "vendored"
+    manifest_dir = src_root / "proofs" / "replacement_recheck"
     manifest_dir.mkdir(parents=True)
-    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "baseline_defect_witnesses.json").read_text())
+    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "baseline_defect_witnesses.json").read_text())
     manifest["witnesses"] = [w for w in manifest["witnesses"] if w["defect_id"] == "PY03-D05"]
     manifest["witnesses"][0]["sha256"] = hashlib.sha256(b"forged").hexdigest()
     (manifest_dir / "baseline_defect_witnesses.json").write_text(json.dumps(manifest))
@@ -202,9 +202,9 @@ def test_unknown_on_manifest_digest_entry_tampered(tmp_path):
 
 def test_unknown_on_missing_witness_file(tmp_path):
     src_root = tmp_path / "repo"
-    manifest_dir = src_root / "proofs" / "replacement_recheck" / "vendored"
+    manifest_dir = src_root / "proofs" / "replacement_recheck"
     manifest_dir.mkdir(parents=True)
-    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "baseline_defect_witnesses.json").read_text())
+    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "baseline_defect_witnesses.json").read_text())
     (manifest_dir / "baseline_defect_witnesses.json").write_text(json.dumps(manifest))
     result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=src_root)
     assert result["verdict"] == "unknown"
@@ -213,9 +213,9 @@ def test_unknown_on_missing_witness_file(tmp_path):
 
 def test_unknown_on_unpinned_defect(tmp_path):
     src_root = tmp_path / "repo"
-    manifest_dir = src_root / "proofs" / "replacement_recheck" / "vendored"
+    manifest_dir = src_root / "proofs" / "replacement_recheck"
     manifest_dir.mkdir(parents=True)
-    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "baseline_defect_witnesses.json").read_text())
+    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "baseline_defect_witnesses.json").read_text())
     manifest["witnesses"] = []
     (manifest_dir / "baseline_defect_witnesses.json").write_text(json.dumps(manifest))
     result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=src_root)
@@ -225,7 +225,7 @@ def test_unknown_on_unpinned_defect(tmp_path):
 
 def test_unknown_on_malformed_manifest(tmp_path):
     src_root = tmp_path / "repo"
-    manifest_dir = src_root / "proofs" / "replacement_recheck" / "vendored"
+    manifest_dir = src_root / "proofs" / "replacement_recheck"
     manifest_dir.mkdir(parents=True)
     (manifest_dir / "baseline_defect_witnesses.json").write_text("not json")
     result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=src_root)
@@ -238,7 +238,7 @@ def test_not_established_never_confused_with_executed_unknown():
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         bad = Path(td) / "repo"
-        mdir = bad / "proofs" / "replacement_recheck" / "vendored"
+        mdir = bad / "proofs" / "replacement_recheck"
         mdir.mkdir(parents=True)
         (mdir / "baseline_defect_witnesses.json").write_text(json.dumps({"schema": "wrong"}))
         ne = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=bad)
@@ -253,7 +253,7 @@ def test_not_established_never_confused_with_executed_unknown():
 
 @pytest.mark.parametrize("defect", ["PY03-D05", "PY04-D10", "SOL03-D02", "TS03-D05", "TS03-D09"])
 def test_manifest_pin_matches_current_specimen_bytes(defect):
-    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "baseline_defect_witnesses.json").read_text())
+    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "baseline_defect_witnesses.json").read_text())
     entry = next(w for w in manifest["witnesses"] if w["defect_id"] == defect)
     data = (ROOT / entry["replay_path"]).read_bytes()
     assert hashlib.sha256(data).hexdigest() == entry["sha256"], f"pinned digest drifted for {defect}"
@@ -271,9 +271,9 @@ def test_pinned_source_json_unchanged_by_this_lane():
 
 def _mirror(src_root, defect="PY03-D05", mutate_manifest=None, mutate_witness=None):
     import shutil
-    manifest_dir = src_root / "proofs" / "replacement_recheck" / "vendored"
+    manifest_dir = src_root / "proofs" / "replacement_recheck"
     manifest_dir.mkdir(parents=True, exist_ok=True)
-    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "baseline_defect_witnesses.json").read_text())
+    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "baseline_defect_witnesses.json").read_text())
     manifest["witnesses"] = [w for w in manifest["witnesses"] if w["defect_id"] == defect]
     entry = manifest["witnesses"][0]
     original_replay_path = entry["replay_path"]
