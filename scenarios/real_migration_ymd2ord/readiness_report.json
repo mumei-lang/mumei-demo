@@ -1,0 +1,340 @@
+{
+  "approval": "none \u2014 no human review recorded; every approval_state is unreviewed mirrored metadata",
+  "assumed_modeling_premises": [
+    {
+      "classification": "assumed",
+      "note": "assumed modeling premise \u2014 backed at most by finite observation, never by proof; reviewer-visible, never correctness evidence",
+      "rationale": "The host signature is unannotated; the contract maps them to bounded i64 values.",
+      "requirement": "year, month, and day are integer-like values in the intended host domain",
+      "requirement_id": "R1"
+    }
+  ],
+  "boundary": "readiness packaging only \u2014 ready_for_human_review means required evidence inputs resolve and every unresolved item is explicitly classified; it is never approval, correctness, production adequacy, business adequacy, or semantic equivalence. Open business decisions remain open and reviewer-visible. Finite host observations are bounded evidence, never host semantic equivalence.",
+  "created_at": "2026-12-04",
+  "evidence_separation": {
+    "assumed_finite_observation": {
+      "note": "finite host observations are bounded input-output evidence over enumerated cases \u2014 never host semantic equivalence, which remains unestablished",
+      "status": "present"
+    },
+    "refuted": {
+      "invalid_atoms": 0,
+      "note": "no refuted evidence present"
+    },
+    "spec_refinement_open_decisions": {
+      "assumed_modeling_premise_count": 1,
+      "open_decision_count": 1,
+      "refinement_candidates": {
+        "candidate_count": 0,
+        "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
+        "status": "present"
+      },
+      "unformalized_modeling_limitation_count": 2
+    },
+    "unverifiable_not_established": {
+      "not_established_requirement_rollups": 6,
+      "unknown_atoms": 0,
+      "warning_atoms": 0
+    },
+    "verified": {
+      "note": "internally validated arithmetic/specification evidence \u2014 internal consistency, never correctness",
+      "valid_atoms": 3,
+      "valid_requirement_rollups": 5
+    }
+  },
+  "inputs": {
+    "mutation_controls": {
+      "path": "scenarios/real_migration_ymd2ord/mutation_controls.json",
+      "resolved": true,
+      "sha256": "528a66931f02c07c61fa9859ad1dab1237f2a70981bb4f628c6d4537d2a4b598"
+    },
+    "refinement_candidates": {
+      "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
+      "resolved": true,
+      "sha256": "de35773edc11d5d328b4425f09be5f30bb88b7481ed7cfae206572012b99ddfc"
+    },
+    "requirements": {
+      "path": "scenarios/real_migration_ymd2ord/requirements.json",
+      "resolved": true,
+      "sha256": "27ff84f7ac0ab1dd5ed37d0d8a5dc89efbe58c8af4d40a18fafcf0dd719f995f"
+    },
+    "traceability": {
+      "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+      "resolved": true,
+      "sha256": "9b71c9b8af1eef38a7f24f6130c8809f94f786814b75015331263884669df9d6"
+    },
+    "validation_reqlinked": {
+      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+      "resolved": true,
+      "sha256": "d441d2d89f4be5a0ede1cc624d6529f576599b5cc1fb3b5dce83f61ca6e19654"
+    }
+  },
+  "lane": "real_migration_ymd2ord",
+  "mutation_evidence": {
+    "accepted_control_caution": "0 control(s) (none) are INSENSITIVE \u2014 mutations the contract does not reject; an accepted control is a recorded observation about contract separation power, never correctness evidence, and reviewer attention is required",
+    "accepted_control_ids": [],
+    "inconsistent_control_ids": [
+      "M7"
+    ],
+    "inconsistent_control_note": "rows with expected/sensitivity mismatch (M7) \u2014 surfacing as inconsistent, never silently reclassified",
+    "insensitive_controls": 1,
+    "note": "mutation controls are weak/strong contract separation evidence over the fixture \u2014 not proof of correctness",
+    "rejecting_controls": 6,
+    "status": "present",
+    "total_controls": 7,
+    "unclassified_controls": 0
+  },
+  "open_business_decisions": [
+    {
+      "business_decision": null,
+      "classification": "needs_review",
+      "decision": null,
+      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
+      "rationale": "The first slice deliberately bounds years to 1970..9999. Pre-epoch dates inside that range are covered; years before 1970 are outside the contract pending domain review.",
+      "requirement": "negative years and years outside datetime range are either supported epoch arithmetic or outside the contract",
+      "requirement_id": "R11"
+    }
+  ],
+  "readiness": "ready_for_human_review",
+  "readiness_note": "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit classification \u2014 the bundle is complete enough for a human reviewer to inspect the open decisions and trust boundaries. This is reviewer-ready packaging only, never approval.",
+  "requirements": [
+    {
+      "approval_state": "unreviewed",
+      "classification": "assumed",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "year, month, and day are integer-like values in the intended host domain",
+      "requirement_id": "R1"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "month is in 1..12",
+      "requirement_id": "R2"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "day is valid in the given year and month",
+      "requirement_id": "R3"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "output is the zero-based epoch-day ordinal for valid Gregorian dates",
+      "requirement_id": "R4"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "leap years follow divisibility by 4, except century years unless divisible by 400",
+      "requirement_id": "R5"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "February 29 contributes only when month > 2 in a leap year",
+      "requirement_id": "R6"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "unformalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "adjacent valid dates differ by one epoch day",
+      "requirement_id": "R7"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "formalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "the function is pure within the intended model",
+      "requirement_id": "R8"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "rejected",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "behavior for invalid month/day combinations is specified",
+      "requirement_id": "R9"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "unformalized",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "boolean inputs are excluded or intentionally accepted as integers",
+      "requirement_id": "R10"
+    },
+    {
+      "approval_state": "unreviewed",
+      "classification": "needs_review",
+      "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
+      "requirement": "negative years and years outside datetime range are either supported epoch arithmetic or outside the contract",
+      "requirement_id": "R11"
+    }
+  ],
+  "schema": "mumei-demo.migration-readiness/v0",
+  "semantic_equivalence": "not_established \u2014 finite observations never upgrade to semantic equivalence",
+  "traceability_coverage": {
+    "coverage_by_status": {
+      "assumed": {
+        "count": 1,
+        "linked": 0,
+        "unlinked": 1
+      },
+      "formalized": {
+        "count": 6,
+        "linked": 5,
+        "unlinked": 1
+      },
+      "needs_review": {
+        "count": 1,
+        "linked": 0,
+        "unlinked": 1
+      },
+      "rejected": {
+        "count": 1,
+        "linked": 0,
+        "unlinked": 1
+      },
+      "unformalized": {
+        "count": 2,
+        "linked": 0,
+        "unlinked": 2
+      }
+    },
+    "note": "linked-clause coverage is a structural fact about the curated traceability mirror \u2014 zero linked clauses on an open or unformalized row means there is no clause-level evidence for that requirement; this is never approval, correctness, or adequacy evidence",
+    "per_requirement": [
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-R1",
+        "status": "assumed"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "requires"
+          }
+        ],
+        "requirement_id": "REQ-R2",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "requires"
+          }
+        ],
+        "requirement_id": "REQ-R3",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "ensures"
+          }
+        ],
+        "requirement_id": "REQ-R4",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "is_leap_year",
+            "clause_type": "ensures"
+          }
+        ],
+        "requirement_id": "REQ-R5",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 1,
+        "linked_clause_refs": [
+          {
+            "atom": "ymd2ord_epoch_day",
+            "clause_type": "ensures"
+          }
+        ],
+        "requirement_id": "REQ-R6",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-R7",
+        "status": "unformalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-R8",
+        "status": "formalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-R9",
+        "status": "rejected"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-R10",
+        "status": "unformalized"
+      },
+      {
+        "approval_state": "unreviewed",
+        "linked_clause_count": 0,
+        "linked_clause_refs": [],
+        "requirement_id": "REQ-R11",
+        "status": "needs_review"
+      }
+    ],
+    "unlinked_open_or_unformalized": [
+      "REQ-R7",
+      "REQ-R10",
+      "REQ-R11"
+    ],
+    "unlinked_open_or_unformalized_count": 3
+  },
+  "unformalized_modeling_limitations": [
+    {
+      "business_decision": null,
+      "classification": "unformalized",
+      "decision": null,
+      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
+      "rationale": "The current single-output contract does not express a two-input relational property; covered as finite host/model observations in this slice.",
+      "requirement": "adjacent valid dates differ by one epoch day",
+      "requirement_id": "R7"
+    },
+    {
+      "business_decision": null,
+      "classification": "unformalized",
+      "decision": null,
+      "note": "unformalized modeling limitation \u2014 bounded-domain restriction, not a business decision; never approval or adequacy evidence",
+      "rationale": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge.",
+      "requirement": "boolean inputs are excluded or intentionally accepted as integers",
+      "requirement_id": "R10"
+    }
+  ]
+}

@@ -324,6 +324,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/generate_decision_packets.py": ["--check", "--validate"],
         "scripts/integrate_decision_packet_edges.py": ["--check"],
         "scripts/measure_defect_directed_mutation.py": ["--results", "--mumei-bin", "--timeout", "--max-mutants", "--output"],
+        "scripts/generate_migration_readiness_report.py": ["--check", "--lane"],
     }
     for script_path, parser in capture_parsers():
         option_strings = [

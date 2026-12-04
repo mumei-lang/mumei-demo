@@ -429,3 +429,101 @@ def test_negative_approval_vocabulary_in_surface_detected(word):
         edge["evidence_role"] = f"review_preparation_{word}"
     problems = validate(pack)
     assert any("approval-shaped vocabulary" in p or "evidence_role" in p for p in problems)
+
+
+class TestPacketIdentityBinding:
+    """mumei-demo#550: digest pinning establishes bytes; identity binding
+    establishes which row/lane those bytes concern — copied packets must fail
+    closed even with mechanically consistent digests."""
+
+    def _copy_lane(self, tmp_path, lane_dir, name):
+        import shutil
+        dest = tmp_path / name
+        shutil.copytree(lane_dir, dest)
+        return dest
+
+    def _realign_digest(self, lane_dir, row_id):
+        packet_path = lane_dir / "decision_packets" / f"{row_id}.json"
+        pack_path = lane_dir / "evidence" / "pack.json"
+        pack = json.loads(pack_path.read_text())
+        for edge in packet_edges(pack):
+            if edge["id"] == f"decision_packet_{row_id}":
+                edge["sha256"] = I.sha256_bytes(packet_path.read_bytes())
+        return pack
+
+    def test_negative_cross_lane_packet_copy_consistent_digest(self, tmp_path):
+        """parent reproduction: easter3 R2 bytes copied over a ymd2ord packet,
+        digest mechanically aligned — coverage is laundered unless identity-bound"""
+        easter_bytes = (EASTER3 / "decision_packets" / "R2.json").read_bytes()
+        ymd_src = ROOT / "scenarios" / "real_migration_ymd2ord"
+        lane_dir = self._copy_lane(tmp_path, ymd_src, "real_migration_ymd2ord")
+        victim = sorted((lane_dir / "decision_packets").glob("*.json"))[0]
+        victim_rid = victim.name[:-5]
+        victim.write_bytes(easter_bytes)
+        pack = self._realign_digest(lane_dir, victim_rid)
+        problems = validate(pack, lane_dir)
+        assert any("lane must be exactly" in p or "requirement_id must be exactly" in p for p in problems), problems
+
+    def test_negative_same_lane_cross_row_copy_consistent_digest(self, tmp_path):
+        ymd_src = ROOT / "scenarios" / "real_migration_ymd2ord"
+        lane_dir = self._copy_lane(tmp_path, ymd_src, "real_migration_ymd2ord")
+        packets = sorted((lane_dir / "decision_packets").glob("*.json"))
+        assert len(packets) >= 2, "need two rows for a same-lane copy"
+        donor, victim = packets[0], packets[1]
+        victim_rid = victim.name[:-5]
+        victim.write_bytes(donor.read_bytes())
+        pack = self._realign_digest(lane_dir, victim_rid)
+        problems = validate(pack, lane_dir)
+        assert any("requirement_id must be exactly" in p for p in problems), problems
+
+    def test_negative_missing_requirement_id(self, tmp_path):
+        lane_dir = self._copy_lane(tmp_path, EASTER3, "real_migration_easter3")
+        packet_path = lane_dir / "decision_packets" / "R2.json"
+        packet = json.loads(packet_path.read_text())
+        del packet["requirement_id"]
+        packet_path.write_text(json.dumps(packet, indent=2))
+        pack = self._realign_digest(lane_dir, "R2")
+        problems = validate(pack, lane_dir)
+        assert any("requirement_id must be exactly" in p for p in problems)
+
+    def test_negative_missing_lane(self, tmp_path):
+        lane_dir = self._copy_lane(tmp_path, EASTER3, "real_migration_easter3")
+        packet_path = lane_dir / "decision_packets" / "R2.json"
+        packet = json.loads(packet_path.read_text())
+        del packet["lane"]
+        packet_path.write_text(json.dumps(packet, indent=2))
+        pack = self._realign_digest(lane_dir, "R2")
+        problems = validate(pack, lane_dir)
+        assert any("lane must be exactly" in p for p in problems)
+
+    def test_negative_non_string_identity_fields(self, tmp_path):
+        for field, value in (("requirement_id", ["R2"]), ("lane", 42)):
+            # keep the canonical directory name so lane resolution is unaffected —
+            # only the non-string identity field should fire
+            parent = tmp_path / f"ns_{field}"
+            parent.mkdir()
+            lane_dir = self._copy_lane(parent, EASTER3, "real_migration_easter3")
+            packet_path = lane_dir / "decision_packets" / "R2.json"
+            packet = json.loads(packet_path.read_text())
+            packet[field] = value
+            packet_path.write_text(json.dumps(packet, indent=2))
+            pack = self._realign_digest(lane_dir, "R2")
+            problems = validate(pack, lane_dir)
+            assert any(f"{field} must be exactly" in p or "must be exactly" in p for p in problems), (field, problems)
+
+    def test_negative_mismatched_identity_consistent_digest(self, tmp_path):
+        lane_dir = self._copy_lane(tmp_path, EASTER3, "real_migration_easter3")
+        packet_path = lane_dir / "decision_packets" / "R2.json"
+        packet = json.loads(packet_path.read_text())
+        packet["requirement_id"] = "R999"
+        packet_path.write_text(json.dumps(packet, indent=2))
+        pack = self._realign_digest(lane_dir, "R2")
+        problems = validate(pack, lane_dir)
+        assert any("requirement_id must be exactly" in p for p in problems)
+
+    def test_positive_committed_packets_identity_bound(self):
+        for lane, lane_dir in I.LANES.items():
+            entries, coverage = I.expected_packet_entries(lane, lane_dir)
+            pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
+            problems = coverage + I.validate_merged_pack(lane, lane_dir, pack, entries)
+            assert not problems, f"{lane}: {problems}"

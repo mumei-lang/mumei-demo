@@ -106,7 +106,12 @@ def scan_decision_shaped_keys(node: object, path: str, prefix: str, problems: li
             scan_decision_shaped_keys(item, f"{path}[{index}]", prefix, problems)
 
 
-def validate_packet_bytes(packet: object, lane: str, row_id: str) -> list[str]:
+
+def lane_dir_name_for(lane: str) -> str:
+    return LANES[lane].name if lane in LANES else f"real_migration_{lane}"
+
+
+def validate_packet_bytes(packet: object, lane: str, row_id: str, owning_lane: str | None = None) -> list[str]:
     """Independent fail-closed validation that the pinned packet bytes genuinely
     are review preparation — never re-using the generator's validator, so a
     defect shared by generator and integration cannot align. An approval-shaped
@@ -118,6 +123,15 @@ def validate_packet_bytes(packet: object, lane: str, row_id: str) -> list[str]:
         return [f"{prefix}: packet is not an object — unverifiable content must never pin as review preparation"]
     if packet.get("schema") != PACKET_SCHEMA:
         problems.append(f"{prefix}: schema must be exactly {PACKET_SCHEMA} — stale or migrated schema is not verifiable review preparation")
+    # identity binding: digest pinning establishes the bytes, but only this
+    # comparison establishes which row/lane those bytes concern — a packet
+    # copied from another row or lane never counts as coverage for this edge,
+    # even with a mechanically consistent digest
+    if not isinstance(packet.get("requirement_id"), str) or packet.get("requirement_id") != row_id:
+        problems.append(f"{prefix}: requirement_id must be exactly {row_id!r} — a packet copied from another row never counts as coverage for this edge")
+    expected_lane = owning_lane if owning_lane is not None else lane_dir_name_for(lane)
+    if not isinstance(packet.get("lane"), str) or packet.get("lane") != expected_lane:
+        problems.append(f"{prefix}: lane must be exactly {expected_lane!r} — a cross-lane packet copy never counts as coverage")
     if packet.get("state") != PACKET_REQUIRED_STATE:
         problems.append(f"{prefix}: state must be exactly pending_human_decision — anything else is a fabricated decision, never review preparation")
     scan_decision_shaped_keys(packet, "", prefix, problems)
@@ -251,7 +265,7 @@ def validate_merged_pack(lane: str, lane_dir: Path, pack: dict, entries: list[di
             except json.JSONDecodeError as exc:
                 problems.append(f"{lane}/decision_packets/{row_id}.json: malformed JSON — unverifiable content must never pin as review preparation: {exc}")
                 continue
-            problems.extend(validate_packet_bytes(packet, lane, row_id))
+            problems.extend(validate_packet_bytes(packet, lane, row_id, owning_lane=lane_dir.name))
 
     # duplicate edge id detection — exactly once means exactly once
     ids = [a.get("id") for a in artifacts]
