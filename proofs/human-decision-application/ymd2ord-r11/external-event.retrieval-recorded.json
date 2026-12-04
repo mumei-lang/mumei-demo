@@ -1,0 +1,20 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/572#issuecomment-7412885618",
+    "actor": "AkiraTamai",
+    "body": "{\n  \"schema\": \"mumei-demo.human-decision-command/v1\",\n  \"lane\": \"real_migration_ymd2ord\",\n  \"requirement_id\": \"R11\",\n  \"decision\": \"narrow_domain\",\n  \"affected_rows\": [],\n  \"rationale\": \"The first slice deliberately bounds years to 1970..9999. Pre-epoch dates inside that range are covered; years before 1970 and years after 9999 are outside the contract pending domain review.\",\n  \"domain_restriction\": {\n    \"atom\": \"ymd2ord_epoch_day\",\n    \"clause_type\": \"requires\",\n    \"parameter\": \"year\",\n    \"added_constraint\": \"year >= 1970\"\n  }\n}",
+    "body_sha256": "8cbfc67ec6f7d837c6f4749630f8a04b04d4ce2a690170bd70765b1015c4bd99"
+  },
+  "retrieval": {
+    "api_endpoint": "repos/mumei-lang/mumei-demo/issues/comments/7412885618",
+    "response_sha256": "bd147ff2e47ce36e2fe8cba46119abca13b40b67e881e6c3912ab9d650e216e9",
+    "retrieved_at": "2026-12-04T13:34:19Z",
+    "transport": "github-api-read-only"
+  }
+}

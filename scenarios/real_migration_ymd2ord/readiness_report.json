@@ -22,7 +22,7 @@
     },
     "spec_refinement_open_decisions": {
       "assumed_modeling_premise_count": 1,
-      "open_decision_count": 1,
+      "open_decision_count": 0,
       "refinement_candidates": {
         "candidate_count": 0,
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
@@ -50,22 +50,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "de35773edc11d5d328b4425f09be5f30bb88b7481ed7cfae206572012b99ddfc"
+      "sha256": "52ecf0f568444ffc2d125e135e5b8a68e0a08d580cd9f1fbb33b4ffa3bd1c85d"
     },
     "requirements": {
       "path": "scenarios/real_migration_ymd2ord/requirements.json",
       "resolved": true,
-      "sha256": "27ff84f7ac0ab1dd5ed37d0d8a5dc89efbe58c8af4d40a18fafcf0dd719f995f"
+      "sha256": "929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6"
     },
     "traceability": {
       "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
       "resolved": true,
-      "sha256": "9b71c9b8af1eef38a7f24f6130c8809f94f786814b75015331263884669df9d6"
+      "sha256": "6ede3466415c27aaf0901725e60291e7e5f221bd3b97bca3d74bfbbc6ba1376a"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
       "resolved": true,
-      "sha256": "d441d2d89f4be5a0ede1cc624d6529f576599b5cc1fb3b5dce83f61ca6e19654"
+      "sha256": "c178eaecda03f1ef51fcbbac7f2edb3883be63b1865e1c9e7366a4fa6278291a"
     }
   },
   "lane": "real_migration_ymd2ord",
@@ -83,17 +83,7 @@
     "total_controls": 7,
     "unclassified_controls": 0
   },
-  "open_business_decisions": [
-    {
-      "business_decision": null,
-      "classification": "needs_review",
-      "decision": null,
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "rationale": "The first slice deliberately bounds years to 1970..9999. Pre-epoch dates inside that range are covered; years before 1970 are outside the contract pending domain review.",
-      "requirement": "negative years and years outside datetime range are either supported epoch arithmetic or outside the contract",
-      "requirement_id": "R11"
-    }
-  ],
+  "open_business_decisions": [],
   "readiness": "ready_for_human_review",
   "readiness_note": "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit classification \u2014 the bundle is complete enough for a human reviewer to inspect the open decisions and trust boundaries. This is reviewer-ready packaging only, never approval.",
   "requirements": [
@@ -169,7 +159,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "needs_review",
+      "classification": "formalized",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "negative years and years outside datetime range are either supported epoch arithmetic or outside the contract",
       "requirement_id": "R11"
@@ -185,14 +175,9 @@
         "unlinked": 1
       },
       "formalized": {
-        "count": 6,
+        "count": 7,
         "linked": 5,
-        "unlinked": 1
-      },
-      "needs_review": {
-        "count": 1,
-        "linked": 0,
-        "unlinked": 1
+        "unlinked": 2
       },
       "rejected": {
         "count": 1,
@@ -307,15 +292,14 @@
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R11",
-        "status": "needs_review"
+        "status": "formalized"
       }
     ],
     "unlinked_open_or_unformalized": [
       "REQ-R7",
-      "REQ-R10",
-      "REQ-R11"
+      "REQ-R10"
     ],
-    "unlinked_open_or_unformalized_count": 3
+    "unlinked_open_or_unformalized_count": 2
   },
   "unformalized_modeling_limitations": [
     {
