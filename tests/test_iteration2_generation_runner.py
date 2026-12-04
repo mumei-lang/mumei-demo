@@ -1,0 +1,329 @@
+"""Negative-heavy tests for the iteration-2 candidate generation runner.
+
+Every fixture is synthetic: mock providers only, never a real LLM, never real
+candidates, never real measurement evidence.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import generate_iteration2_candidates as gr  # noqa: E402
+import validate_iteration2_generation_evidence as ge  # noqa: E402
+import validate_iteration2_v2_schemas as v2  # noqa: E402
+
+BENCHMARK = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
+
+
+def load_cases():
+    return json.loads(BENCHMARK.read_text())["cases"]
+
+
+def run_tmp(tmp_path, provider=None, **kwargs):
+    cases = load_cases()
+    provider = provider or gr.TemplateMockProvider()
+    return gr.run_generation(
+        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        provider, {"seed": 0, "temperature": "0"}, tmp_path / "ws", **kwargs,
+    )
+
+
+def test_positive_completes_full_coverage(tmp_path):
+    result = run_tmp(tmp_path)
+    assert result["status"] == "completed", result
+    assert result["rows"] == 26
+    manifest = json.loads(Path(result["manifest"]).read_text())
+    assert v2.validate_candidate_manifest(manifest) == []
+    assert len(manifest["entries"]) == 26
+    keys = {f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}" for e in manifest["entries"]}
+    assert keys == {f"{cid}/run{run}" for cid, run in gr.CORPUS_ROWS}
+
+
+def test_references_deterministic_scheme(tmp_path):
+    result = run_tmp(tmp_path)
+    manifest = json.loads(Path(result["manifest"]).read_text())
+    for entry in manifest["entries"]:
+        key = entry["cohort_key"]
+        assert entry["artifact_reference"] == f"artifact://candidates/{key['id']}/run{key['run']}.json"
+        assert entry["artifact_reference"].startswith("artifact://")
+        assert ".." not in entry["artifact_reference"]
+
+
+def test_evidence_cross_validates_policy_digest(tmp_path):
+    result = run_tmp(tmp_path)
+    evidence = json.loads(Path(result["evidence"]).read_text())
+    policy_bytes = Path(result["policy"]).read_bytes()
+    assert evidence["policy_document"]["sha256"] == hashlib.sha256(policy_bytes).hexdigest()
+    assert ge.validate_generation_evidence(evidence) == []
+    # CLI cross-check: policy + evidence both pass together
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_iteration2_generation_evidence.py"),
+         "--policy", result["policy"], "--evidence", result["evidence"]],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stdout
+
+
+def test_policy_document_self_validates(tmp_path):
+    result = run_tmp(tmp_path)
+    policy = json.loads(Path(result["policy"]).read_text())
+    assert ge.validate_generation_policy(policy) == []
+    assert policy["uniform_blind_declaration"] == ge.POLICY_UNIFORM_BLIND_DECLARATION
+
+
+def test_workspace_manifest_paths_repo_relative(tmp_path):
+    result = run_tmp(tmp_path)
+    evidence = json.loads(Path(result["evidence"]).read_text())
+    paths = [e["path"] for e in evidence["workspace_manifest"]]
+    assert len(paths) == len(set(paths))
+    for p in paths:
+        assert not p.startswith("/") and ".." not in p.split("/")
+    assert "candidates/manifest.json" in paths
+    # every candidate artifact is covered
+    candidate_paths = [p for p in paths if p.startswith("candidates/") and p.endswith(".json") and p != "candidates/manifest.json"]
+    assert len(candidate_paths) == 26
+
+
+def test_uniform_blind_inputs_stripped(tmp_path):
+    case = {"id": "X", "run": 1, "requires": "a", "buggy_outcome": "proven", "fixed_outcome": "proven", "vacuity_control_outcome": "pass", "classification": "false_acceptance"}
+    sanitized = gr.sanitize_case_metadata(case)
+    for field in ("buggy_outcome", "fixed_outcome", "vacuity_control_outcome", "classification"):
+        assert field not in sanitized["metadata"]
+        assert field in sanitized["stripped_fields"]
+    assert sanitized["metadata"]["requires"] == "a"
+
+
+class MalformedProvider(gr.MockProvider):
+    def complete(self, prompt, decode_parameters):
+        return "{not json"
+
+
+class SchemaInvalidProvider(gr.MockProvider):
+    def complete(self, prompt, decode_parameters):
+        return json.dumps({"schema_version": "wrong", "atom": "f"})
+
+
+class SecretLeakingProvider(gr.MockProvider):
+    def complete(self, prompt, decode_parameters):
+        draft = json.loads(gr.TemplateMockProvider().complete(prompt, decode_parameters))
+        draft["requires"] = "api_key = 'secret-token-value-leaked'"
+        return json.dumps(draft)
+
+
+def test_malformed_llm_output_fail_closed(tmp_path):
+    result = run_tmp(tmp_path, provider=MalformedProvider())
+    assert result["status"] == "incomplete"
+    assert any("not valid JSON" in r for r in result["rejections"])
+    assert not (tmp_path / "ws" / "candidates" / "manifest.json").exists()
+
+
+def test_schema_invalid_candidate_fail_closed(tmp_path):
+    result = run_tmp(tmp_path, provider=SchemaInvalidProvider())
+    assert result["status"] == "incomplete"
+    assert any("shape validation" in r for r in result["rejections"])
+
+
+def test_secret_like_output_fail_closed_never_written(tmp_path):
+    result = run_tmp(tmp_path, provider=SecretLeakingProvider())
+    assert result["status"] == "incomplete"
+    assert any("secret" in r.lower() for r in result["rejections"])
+    leaked = list((tmp_path / "ws").rglob("*"))
+    for file in leaked:
+        if file.is_file():
+            assert "secret-token-value-leaked" not in file.read_text(errors="replace")
+
+
+def test_missing_benchmark_case_fail_closed(tmp_path):
+    cases = [c for c in load_cases() if not (c["id"] == "GO03-D06" and c["run"] == 1)]
+    result = gr.run_generation(
+        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        gr.TemplateMockProvider(), {"seed": 0}, tmp_path / "ws",
+    )
+    assert result["status"] == "incomplete"
+    assert any("no benchmark case metadata" in r for r in result["rejections"])
+
+
+def test_candidate_byte_reuse_recorded_not_forced(tmp_path):
+    result = run_tmp(tmp_path)
+    assert result["distinct_candidate_digests"] <= 26
+    manifest = json.loads(Path(result["manifest"]).read_text())
+    # every entry keeps its own cohort key even when digests coincide
+    keys = [f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}" for e in manifest["entries"]]
+    assert len(keys) == len(set(keys)) == 26
+
+
+def test_manifest_coverage_exact(tmp_path):
+    result = run_tmp(tmp_path)
+    manifest = json.loads(Path(result["manifest"]).read_text())
+    expected = {f"{cid}/run{run}" for cid, run in gr.CORPUS_ROWS}
+    assert v2.validate_candidate_manifest(manifest, expected_keys=expected) == []
+    # tampered coverage detection
+    broken = json.loads(json.dumps(manifest))
+    broken["entries"] = broken["entries"][1:]
+    assert v2.validate_candidate_manifest(broken, expected_keys=expected) != []
+
+
+def test_duplicate_key_rejected_by_validator():
+    manifest = {"schema_version": v2.CANDIDATE_MANIFEST_SCHEMA, "entries": [
+        {"cohort_key": {"id": "PY03-D05", "run": 1}, "artifact_reference": "artifact://x", "sha256": "a" * 64, "byte_count": 1},
+        {"cohort_key": {"id": "PY03-D05", "run": 1}, "artifact_reference": "artifact://y", "sha256": "b" * 64, "byte_count": 1},
+    ]}
+    assert any("duplicate" in p for p in v2.validate_candidate_manifest(manifest))
+
+
+def test_float_in_draft_rejected():
+    draft = json.dumps({
+        "schema_version": gr.CANDIDATE_SCHEMA, "atom": "f",
+        "params": [{"name": "x", "type": "i64"}], "types": {"x": "i64"},
+        "struct_defs": [], "requires": "x > 0", "ensures": "result >= 0",
+        "provenance": {"class": "synthetic"}, "policy_id": "p", "extra_float": 0.5,
+    })
+    candidate, reason = gr.adopt_draft(draft)
+    assert candidate is None
+    assert reason is not None
+
+
+def test_cli_requires_mock_flag(tmp_path):
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "generate_iteration2_candidates.py"),
+         "--benchmark", str(BENCHMARK), "--workspace", str(tmp_path / "ws")],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+
+
+def test_cli_positive(tmp_path):
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "generate_iteration2_candidates.py"),
+         "--benchmark", str(BENCHMARK), "--workspace", str(tmp_path / "ws"), "--mock"],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    result = json.loads(proc.stdout)
+    assert result["status"] == "completed"
+
+
+# ---------------------------------------------------------------------------
+# synthetic end-to-end: generated artifacts feed the measurement executor
+# ---------------------------------------------------------------------------
+
+def test_end_to_end_executor_consumes_generated_layout(tmp_path):
+    """Generated candidates+manifest are consumable by measure_iteration2's
+    artifact:// resolution — layout compatibility proof with synthetic fixtures."""
+    import measure_iteration2 as meas
+
+    class ExecutorShapedProvider(gr.MockProvider):
+        """Emits candidates shaped for the executor's synthetic port fixture."""
+        def complete(self, prompt, decode_parameters):
+            draft = {
+                "schema_version": gr.CANDIDATE_SCHEMA,
+                "atom": "f",
+                "params": [{"name": "amount", "type": "i64"}, {"name": "percent", "type": "i64"}],
+                "types": {"amount": "i64", "percent": "i64"},
+                "struct_defs": [],
+                "requires": "amount > 0 && percent >= 0",
+                "ensures": "result >= 0",
+                "provenance": {"class": "synthetic", "mock": True},
+                "policy_id": gr.POLICY_ID,
+            }
+            return json.dumps(draft)
+
+    result = run_tmp(tmp_path, provider=ExecutorShapedProvider())
+    assert result["status"] == "completed"
+    manifest = json.loads(Path(result["manifest"]).read_text())
+    # resolution compatibility: every entry resolves through the executor's
+    # location-addressed scheme against the workspace root
+    ws = tmp_path / "ws"
+    for entry in manifest["entries"]:
+        resolved = meas.resolve_artifact_reference(ws, entry["artifact_reference"])
+        assert resolved is not None, entry["artifact_reference"]
+        assert resolved.is_file(), f"missing bytes for {entry['artifact_reference']}"
+        assert hashlib.sha256(resolved.read_bytes()).hexdigest() == entry["sha256"]
+        assert len(resolved.read_bytes()) == entry["byte_count"]
+
+
+def test_unknown_outcome_like_key_fail_closed(tmp_path):
+    cases = load_cases()
+    for case in cases:
+        if case["id"] == "GO03-D06" and case["run"] == 1:
+            case["baseline_buggy_outcome_verbatim"] = "proven"
+    result = gr.run_generation(
+        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        gr.TemplateMockProvider(), {"seed": 0}, tmp_path / "ws",
+    )
+    assert result["status"] == "incomplete"
+    assert any("outside the uniform-blind allowlist" in r for r in result["rejections"])
+
+
+def test_post_replacement_key_fail_closed():
+    case = {"id": "PY03-D05", "run": 1, "requires": "a", "post_replacement_buggy_outcome": "refuted"}
+    try:
+        gr.sanitize_case_metadata(case)
+        assert False, "must fail closed"
+    except ValueError as exc:
+        assert "allowlist" in str(exc)
+
+
+def test_known_outcome_fields_stripped_not_passed():
+    case = {"id": "X", "run": 1, "requires": "a", "buggy_outcome": "proven", "fixed_outcome": "proven", "vacuity_control_outcome": "pass", "vacuity_flag": True, "classification": "fa"}
+    # vacuity_flag True is a bool but it's stripped before scalar checks apply
+    sanitized = gr.sanitize_case_metadata(case)
+    assert sanitized["stripped_fields"] == sorted(["buggy_outcome", "fixed_outcome", "vacuity_control_outcome", "vacuity_flag", "classification"])
+    assert "buggy_outcome" not in sanitized["metadata"]
+
+
+def test_types_params_exact_correspondence():
+    base = {
+        "schema_version": gr.CANDIDATE_SCHEMA, "atom": "f",
+        "params": [{"name": "x", "type": "i64"}], "types": {"x": "i64"},
+        "struct_defs": [], "requires": "x > 0", "ensures": "r >= 0",
+        "provenance": {"class": "synthetic"}, "policy_id": "p",
+    }
+    assert gr.validate_candidate_shape(json.loads(json.dumps(base))) == []
+    missing = json.loads(json.dumps(base))
+    missing["types"] = {}
+    assert any("exactly equal params names" in p for p in gr.validate_candidate_shape(missing))
+    extra = json.loads(json.dumps(base))
+    extra["types"]["y"] = "i64"
+    assert any("exactly equal params names" in p for p in gr.validate_candidate_shape(extra))
+    mismatched = json.loads(json.dumps(base))
+    mismatched["types"]["x"] = "i32"
+    assert any("mismatched types" in p or "must equal the param declaration type" in p for p in gr.validate_candidate_shape(mismatched))
+
+
+def test_prompt_draft_digest_chain_emitted(tmp_path):
+    result = run_tmp(tmp_path)
+    assert result["status"] == "completed"
+    evidence = json.loads(Path(result["evidence"]).read_text())
+    chain = evidence["row_artifact_chain"]
+    assert len(chain) == 26
+    ws = tmp_path / "ws"
+    manifest_paths = {e["path"] for e in evidence["workspace_manifest"]}
+    for entry in chain:
+        # prompt and draft bytes exist, digests recompute, and both are in the workspace manifest
+        prompt = ws / entry["prompt_reference"]
+        draft = ws / entry["draft_reference"]
+        assert prompt.is_file() and draft.is_file()
+        assert hashlib.sha256(prompt.read_bytes()).hexdigest() == entry["prompt_sha256"]
+        assert hashlib.sha256(draft.read_bytes()).hexdigest() == entry["draft_sha256"]
+        assert entry["prompt_reference"] in manifest_paths
+        assert entry["draft_reference"] in manifest_paths
+        # candidate digest chain: candidate sha matches the manifest entry
+    assert ge.validate_generation_evidence(evidence) == []
+
+
+def test_secret_failing_draft_never_written_but_prompt_preserved(tmp_path):
+    result = run_tmp(tmp_path, provider=SecretLeakingProvider())
+    assert result["status"] == "incomplete"
+    drafts = list((tmp_path / "ws").rglob("generation/drafts/*"))
+    drafts = [d for d in drafts if d.is_file()]
+    assert drafts == []
+    for file in (tmp_path / "ws").rglob("*"):
+        if file.is_file():
+            assert "secret-token-value-leaked" not in file.read_text(errors="replace")

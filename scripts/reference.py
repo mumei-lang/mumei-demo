@@ -54,6 +54,7 @@ CLI_SCRIPTS = (
     ("scripts/validate_iteration2_v2_schemas.py", "validate_iteration2_v2_schemas"),
     ("scripts/validate_iteration2_measurement_manifests.py", "validate_iteration2_measurement_manifests"),
     ("scripts/validate_iteration2_generation_evidence.py", "validate_iteration2_generation_evidence"),
+    ("scripts/generate_iteration2_candidates.py", "generate_iteration2_candidates"),
     ("scripts/measure_iteration2.py", "measure_iteration2"),
     ("scripts/generate_iteration2_freeze_plan.py", "generate_iteration2_freeze_plan"),
     ("scripts/replay_requires_witness.py", "replay_requires_witness"),
