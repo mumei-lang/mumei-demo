@@ -248,6 +248,28 @@ class TestStructuredCommand:
         assert out["status"] == "not_established"
         assert any("nonexistent" in p for p in out["problems"])
 
+    def test_no_row_set_nonempty_affected_fails_closed(self):
+        # standalone ingestion without a lane row set cannot verify cross-row
+        # existence — non-empty affected_rows fails closed rather than passing blind
+        ev = self._cmd_body(_event(), affected_rows=["R1"])
+        out = ihd.ingest_event(ev, packet_bytes=PACKET.read_bytes(), open_rows=OPEN, lane=LANE, row="R2", policy=_policy())
+        assert out["status"] == "not_established"
+        assert any("cannot be verified" in p for p in out["problems"])
+
+    def test_no_row_set_empty_affected_passes(self):
+        out = ihd.ingest_event(_event(), packet_bytes=PACKET.read_bytes(), open_rows=OPEN, lane=LANE, row="R2", policy=_policy())
+        assert out["status"] == "validated", out.get("problems")
+
+    def test_cli_r999_fails_closed(self, tmp_path):
+        ev = self._cmd_body(_event(), affected_rows=["R999"])
+        ep = tmp_path / "e.json"
+        ep.write_text(json.dumps(ev))
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "ingest_human_decision.py"), "--event", str(ep), "--packet", str(PACKET), "--lane", LANE, "--row", "R2", "--open-rows", "R2"],
+            capture_output=True, text=True, check=False,
+        )
+        assert proc.returncode != 0
+
     def test_existing_closed_affected_row_is_faithful(self):
         # R1 exists (assumed/closed) — enumerating it as an affected row is faithful
         ev = self._cmd_body(_event(), affected_rows=["R1"])

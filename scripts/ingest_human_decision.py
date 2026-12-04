@@ -211,6 +211,8 @@ def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lan
         nonexistent = sorted(r for r in (cmd["affected_rows"] or []) if r not in all_rows)
         if nonexistent:
             rec_problems.append(f"affected_rows reference nonexistent rows {nonexistent} — the human-decided content must be faithful to the lane; silently dropping or inventing rows fails closed")
+    elif cmd["affected_rows"]:
+        rec_problems.append("affected_rows is non-empty but no lane row set was supplied — cross-row existence cannot be verified, fail closed")
     if cmd["lane"] != lane or cmd["requirement_id"] != row:
         rec_problems.append(f"structured command targets {cmd['lane']}/{cmd['requirement_id']} but ingestion was invoked for {lane}/{row} — cross-target decisions never apply")
     if rec_problems:
