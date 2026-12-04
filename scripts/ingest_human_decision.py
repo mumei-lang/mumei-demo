@@ -28,7 +28,7 @@ Hard boundaries, machine-enforced:
 Structured command format: the comment/review body IS the decision. The
 entire body must be exactly one JSON object of schema
 ``mumei-demo.human-decision-command/v0`` with exactly the keys ``schema``,
-``lane``, ``requirement_id``, ``decision``, ``rationale`` — no more, no less.
+``lane``, ``requirement_id``, ``decision``, ``rationale``, ``affected_rows`` — no more, no less.
 No natural language around it, no Markdown fences, no line-oriented
 extraction: anything that is not exactly one well-formed command object is
 not a decision at all. Multiple decisions in one event are impossible by
@@ -52,7 +52,7 @@ EVENT_SCHEMA = "mumei-demo.external-decision-event/v0"
 INGESTION_SCHEMA = "mumei-demo.human-decision-ingestion/v0"
 POLICY_SCHEMA = "mumei-demo.decision-actor-policy/v0"
 COMMAND_SCHEMA = "mumei-demo.human-decision-command/v0"
-COMMAND_KEYS_EXACT = {"schema", "lane", "requirement_id", "decision", "rationale"}
+COMMAND_KEYS_EXACT = {"schema", "lane", "requirement_id", "decision", "rationale", "affected_rows"}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 LAUNDERING = vdr.APPROVAL_LAUNDERING
 
@@ -100,6 +100,8 @@ def extract_command(body: str) -> tuple[dict | None, str | None]:
     for key in ("lane", "requirement_id", "decision", "rationale"):
         if not isinstance(doc[key], str) or not doc[key].strip():
             return None, f"command {key} missing or not a non-empty string — malformed commands fail closed"
+    if not isinstance(doc["affected_rows"], list) or any(not isinstance(r, str) for r in doc["affected_rows"]):
+        return None, "command affected_rows must be a list of row-id strings — cross-row effects are part of the human-decided content, never machinery-invented"
     return doc, None
 
 
@@ -188,7 +190,7 @@ def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lan
         "row": cmd["requirement_id"],
         "decision": cmd["decision"],
         "rationale": cmd["rationale"],
-        "affected_rows": event.get("affected_rows"),
+        "affected_rows": cmd["affected_rows"],
         "authority": {
             "class": "human-external",
             "provenance": {
@@ -199,6 +201,9 @@ def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lan
                 "decision_text_sha256": ev["body_sha256"],
             },
         },
+        # machinery-derived binding: the human does not type digests; the
+        # machinery binds the decision to the exact packet bytes it answers.
+        # This is never part of the human-authored content.
         "packet_binding": event.get("packet_binding"),
     }
     rec_problems = vdr.validate_record(record, packet_bytes=packet_bytes, open_rows=open_rows, lane=lane)

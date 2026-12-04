@@ -228,8 +228,14 @@ class TestStructuredCommand:
         assert any("digest mismatch" in p for p in out["problems"])
 
     def test_hidden_cross_row_effects_fail(self):
-        ev = _event()
-        del ev["affected_rows"]
+        # affected_rows is part of the human-decided body content — omitting it
+        # is a missing-key failure, never a machinery-invented default
+        ev = self._cmd_body(_event(), affected_rows=None)
+        out = _ingest(ev)
+        assert out["status"] == "not_established"
+
+    def test_non_list_affected_rows_fail(self):
+        ev = self._cmd_body(_event(), affected_rows="R1")
         out = _ingest(ev)
         assert out["status"] == "not_established"
 
@@ -324,3 +330,53 @@ class TestApplication:
         )
         assert proc.returncode != 0
         assert "Traceback" not in proc.stderr
+
+
+class TestApplicationBoundaryRegression:
+    def test_output_dir_inside_lane_fails_closed(self, tmp_path):
+        inside = ROOT / "scenarios" / LANE / "evil-output"
+        out = ad.apply_decision(LANE, "R2", FIXTURE, "mumei", inside)
+        assert out["status"] == "not_established"
+        assert any("inside the migration lane" in p for p in out["problems"])
+        assert not inside.exists()
+
+    def test_artifact_binds_input_identities(self):
+        if not ARTIFACT.is_file():
+            pytest.skip("application artifact not yet generated")
+        doc = json.loads(ARTIFACT.read_text())
+        ids = doc["input_identities"]
+        assert len(ids["event_record_sha256"]) == 64
+        assert len(ids["actor_policy_sha256"]) == 64
+        assert ids["actor_policy_schema"] == "mumei-demo.decision-actor-policy/v0"
+        assert ids["authorized_actors"] == ["AkiraTamai"]
+        assert ids["event_record_sha256"] == hashlib.sha256(FIXTURE.read_bytes()).hexdigest()
+        assert ids["actor_policy_sha256"] == hashlib.sha256((ROOT / "policy" / "authorized_decision_actors.json").read_bytes()).hexdigest()
+
+    def test_artifact_records_verifier_binary_digest(self):
+        if not ARTIFACT.is_file():
+            pytest.skip("application artifact not yet generated")
+        doc = json.loads(ARTIFACT.read_text())
+        vb = doc["verifier_binary"]
+        assert vb["path"].startswith("/")
+        assert vb["sha256"] and len(vb["sha256"]) == 64
+
+    def test_cross_row_effects_honestly_empty(self):
+        if not ARTIFACT.is_file():
+            pytest.skip("application artifact not yet generated")
+        doc = json.loads(ARTIFACT.read_text())
+        # the fixture decision carries affected_rows: [] — no dependency basis is
+        # established, so cross-row verification is honestly absent rather than invented
+        assert doc["cross_row_effects"] == []
+
+    def test_policy_substitution_changes_validation(self, tmp_path):
+        # a different policy revision rejecting the actor must fail ingestion —
+        # the evidence chain never floats free of the policy bytes
+        ev = _event()
+        ep = tmp_path / "e.json"
+        ep.write_text(json.dumps(ev))
+        pol = _policy()
+        pol["authorized_actors"] = ["SomeoneElse"]
+        pp = tmp_path / "policy.json"
+        pp.write_text(json.dumps(pol))
+        out = ad.apply_decision(LANE, "R2", ep, "mumei", tmp_path / "out", policy_path=pp)
+        assert out["status"] == "not_established"

@@ -40,7 +40,8 @@ containing exactly one structured block:
   "lane": "real_migration_easter3",
   "requirement_id": "R2",
   "decision": "accept",
-  "rationale": "<why, at least 20 characters, as a domain decision>"
+  "rationale": "<why, at least 20 characters, as a domain decision>",
+  "affected_rows": []
 }
 ```
 
@@ -65,3 +66,15 @@ external-event.fixture.json` — explicitly synthetic, never posing as real.
 - `proofs/human-decision-application/easter3-r2/application.json` — copied-lane
   application artifact; byte-stability is a same-environment determinism
   property, not cross-environment reproducibility
+
+## Evidence-chain binding
+
+Every application artifact digest-binds its inputs: the event record bytes,
+the actor-policy bytes, the policy schema and authorized actors, and the
+verifier binary path+digest — which policy revision authorized the actor is
+always traceable from the evidence. `packet_binding` is machinery-derived
+(the human never types digests) and labeled as such. `affected_rows` is part
+of the human-authored body — the fixture carries `[]` because no cross-row
+dependency basis is established, so cross-row verification is honestly
+absent rather than invented. Application artifacts never write inside the
+migration lanes, and the real-lane digest is re-verified after all writes.

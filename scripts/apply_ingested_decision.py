@@ -38,6 +38,13 @@ def _sha256(b: bytes) -> str:
 
 def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output_dir: Path, *, policy_path: Path = ihd.POLICY_PATH) -> dict:
     lane_dir = ROOT / "scenarios" / lane
+    # output must never land inside the lane — writing after the digest check
+    # would defeat the real-lane-untouched guarantee
+    try:
+        output_dir.resolve().relative_to(lane_dir.resolve())
+        return {"schema": SCHEMA, "status": "not_established", "problems": ["output directory is inside the migration lane — application artifacts never write into real-lane bytes, fail closed"]}
+    except ValueError:
+        pass
     before = rd.lane_digests(lane_dir)
 
     try:
@@ -45,9 +52,26 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
     except (OSError, json.JSONDecodeError) as exc:
         return {"schema": SCHEMA, "status": "not_established", "problems": [f"event record unreadable: {exc}"]}
     try:
+        event_bytes = event_path.read_bytes()
+    except OSError as exc:
+        return {"schema": SCHEMA, "status": "not_established", "problems": [f"event record unreadable: {exc}"]}
+    try:
         policy = ihd.load_policy(policy_path)
+        policy_bytes = policy_path.read_bytes()
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         return {"schema": SCHEMA, "status": "not_established", "problems": [f"actor policy unusable: {exc}"]}
+    input_identities = {
+        "event_record_sha256": _sha256(event_bytes),
+        "actor_policy_sha256": _sha256(policy_bytes),
+        "actor_policy_schema": policy.get("schema"),
+        "authorized_actors": list(policy.get("authorized_actors", [])),
+    }
+    try:
+        mumei_bin_resolved = str(Path(mumei_bin).resolve())
+        mumei_bin_sha256 = _sha256(Path(mumei_bin).read_bytes()) if Path(mumei_bin).is_file() else None
+    except OSError:
+        mumei_bin_resolved = mumei_bin
+        mumei_bin_sha256 = None
 
     reqs_doc = json.loads((lane_dir / "requirements.json").read_text(encoding="utf-8"))
     open_rows = rd.open_row_ids(reqs_doc)
@@ -135,6 +159,8 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
             "row": row,
             "decision": decision,
             "event_record_provenance": event.get("record_provenance"),
+            "input_identities": input_identities,
+            "verifier_binary": {"path": mumei_bin_resolved, "sha256": mumei_bin_sha256},
             "external_event_chain_classification": ingestion["external_event_chain_classification"],
             "real_lane_untouched": True,
             "refinement_actions": refinement_actions,
@@ -151,6 +177,8 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         text = json.dumps(artifact, indent=2) + "\n"
         (output_dir / "application.json").write_text(text, encoding="utf-8")
         (output_dir / "requirements.after.json").write_text(copy_reqs_path.read_text(encoding="utf-8"), encoding="utf-8")
+        if rd.lane_digests(lane_dir) != before:
+            return {"schema": SCHEMA, "status": "not_established", "problems": ["REAL LANE BYTES CHANGED by artifact writing — machinery boundary violated, fail closed"]}
         return artifact
 
 
