@@ -300,6 +300,95 @@ class TestPathConfinement:
         assert "pack_presence:readiness_report" in lr["digest_edges_failed"]
 
 
+class TestArtifactPathBinding:
+    """Parent-review regression pins (blocking 4): pack digests pin bytes but
+    never which lane artifact they are — cross-lane and wrong-kind substitution
+    must fail closed even with machine-consistent digests."""
+
+    def _swap_path(self, tmp_path, artifact_id, new_path):
+        """Substitute a pack artifact path and machine-repair the digest —
+        only the binding layer can fire."""
+        import hashlib
+        root = mirror_lane(tmp_path)
+        if "real_migration_ymd2ord" in new_path:
+            shutil.copytree(ROOT / "real_migration_ymd2ord", root / "real_migration_ymd2ord")
+        target = root.parent / new_path
+        pack_path = root / LANE / "evidence" / "pack.json"
+        def mutate(d):
+            for a in d["artifacts"]:
+                if isinstance(a, dict) and a.get("id") == artifact_id:
+                    a["path"] = new_path
+                    a["sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
+        mutate_json(pack_path, mutate)
+        return lane_report(run(root))
+
+    def test_cross_lane_requirements_substitution_fails(self, tmp_path):
+        # exact parent reproduction: ymd2ord requirements pinned as easter3 artifact
+        lr = self._swap_path(tmp_path, "requirements_artifact", "scenarios/real_migration_ymd2ord/requirements.json")
+        assert "pack_binding:requirements_artifact" in lr["digest_edges_failed"]
+        assert not lr["ok"]
+
+    def test_same_lane_wrong_kind_substitution_fails(self, tmp_path):
+        # exact parent reproduction: README pinned as the requirements artifact
+        lr = self._swap_path(tmp_path, "requirements_artifact", f"scenarios/{LANE}/README.md")
+        assert "pack_binding:requirements_artifact" in lr["digest_edges_failed"]
+        assert not lr["ok"]
+
+    def test_decision_packet_wrong_row_path_fails(self, tmp_path):
+        # packet id bound to a different artifact's bytes — machine-repaired digest
+        lr = self._swap_path(tmp_path, "decision_packet_R2", f"scenarios/{LANE}/requirements.json")
+        assert "pack_binding:decision_packet_R2" in lr["digest_edges_failed"]
+        assert not lr["ok"]
+
+    def test_verified_contract_outside_mumei_dir_fails(self, tmp_path):
+        lr = self._swap_path(tmp_path, "verified_contract", f"scenarios/{LANE}/requirements.json")
+        assert "pack_binding:verified_contract" in lr["digest_edges_failed"]
+
+    def test_producer_exception_enforced_in_ymd2ord(self, tmp_path):
+        # ymd2ord carries the exception artifact — corrupting its path shape fails
+        lane = "real_migration_ymd2ord"
+        root = mirror_lane(tmp_path, lane)
+        import hashlib
+        pack_path = root / lane / "evidence" / "pack.json"
+        target = root / lane / "requirements.json"
+        def mutate(d):
+            for a in d["artifacts"]:
+                if isinstance(a, dict) and a.get("id") == "agent_spec_quality_producer":
+                    a["path"] = f"scenarios/{lane}/requirements.json"
+                    a["sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
+        mutate_json(pack_path, mutate)
+        lr = lane_report(mtr.build_report(root, [lane]), lane)
+        assert "pack_binding:agent_spec_quality_producer" in lr["digest_edges_failed"]
+
+    def test_input_pack_binding_divergence_fails(self, tmp_path):
+        # report input pin and pack entry for the same artifact must agree
+        root = mirror_lane(tmp_path)
+        import hashlib
+        report_path = root / LANE / "readiness_report.json"
+        pack_path = root / LANE / "evidence" / "pack.json"
+        # shift the input ref to point at the README while the pack keeps requirements.json
+        readme = root / LANE / "README.md"
+        def mutate(d):
+            d["inputs"]["requirements"] = {"path": f"scenarios/{LANE}/README.md", "sha256": hashlib.sha256(readme.read_bytes()).hexdigest()}
+        mutate_json(report_path, mutate)
+        # repair the readiness_report pack digest (outer layer machine-consistent)
+        pack = json.loads(pack_path.read_text())
+        for a in pack["artifacts"]:
+            if a.get("id") == "readiness_report":
+                a["sha256"] = hashlib.sha256(report_path.read_bytes()).hexdigest()
+        pack_path.write_text(json.dumps(pack, indent=2))
+        lr = lane_report(run(root))
+        assert not lr["ok"]
+        assert "input_pack_binding:requirements" in lr["digest_edges_failed"] or "report_input_pin:requirements" in lr["digest_edges_failed"]
+
+    def test_input_pack_binding_agrees_on_honest_lanes(self):
+        for lane in LANES:
+            lr = lane_report(mtr.build_report(ROOT, [lane]), lane)
+            binding_edges = [e for e in lr["edges"] if e["name"].startswith("input_pack_binding:")]
+            assert binding_edges, f"{lane}: binding edges must exist non-vacuously"
+            assert all(e["established"] for e in binding_edges), json.dumps([e["name"] for e in binding_edges if not e["established"]])
+
+
 class TestTaxonomyDrift:
     def test_unknown_input_key_fails_closed(self, tmp_path):
         root = mirror_lane(tmp_path)

@@ -45,7 +45,9 @@ from scripts.evidence_edges import (  # noqa: E402
     EDGE_CLASSES,
     INDEPENDENTLY_ESTABLISHED_CLASSES,
     MIGRATION_ARTIFACT_KIND_PATTERNS,
+    MIGRATION_ARTIFACT_PATH_RULES,
     MIGRATION_CHAIN_EDGE_CLASSES,
+    MIGRATION_INPUT_PACK_BINDINGS,
     MIGRATION_LINKS_NOT_ESTABLISHED,
     MIGRATION_SEMANTIC_EDGE_CLASSES,
     PRODUCER_DECLARED,
@@ -308,6 +310,29 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
     else:
         problems.append(f"{lane}: evidence/pack.json missing — pack edge layer absent")
 
+    # input-ref ↔ pack-entry binding: when both surfaces describe the same
+    # artifact they must agree on the path — silent divergence fails closed
+    if isinstance(pack, dict) and isinstance(pack.get("artifacts"), list) and isinstance(report, dict):
+        entries_by_id = {}
+        for a in pack["artifacts"]:
+            if isinstance(a, dict) and isinstance(a.get("id"), str):
+                entries_by_id[a["id"]] = a
+        for key, pack_ids in sorted(MIGRATION_INPUT_PACK_BINDINGS.items()):
+            ref = input_refs.get(key)
+            if not isinstance(ref, dict):
+                continue
+            ref_path = ref.get("path")
+            hit = next((entries_by_id[pid] for pid in pack_ids if pid in entries_by_id), None)
+            if hit is None:
+                continue  # absence is already covered by the presence floor
+            pack_path = hit.get("path")
+            digest_edge(
+                f"input_pack_binding:{key}",
+                isinstance(ref_path, str) and ref_path == pack_path,
+                "report input pin and pack artifact entry bind the same path" if ref_path == pack_path else
+                f"input ref path {ref_path!r} diverges from pack entry path {pack_path!r} — the two pin surfaces never silently disagree",
+            )
+
     # presence floor: deleting a pack entry must never make tampering
     # invisible. Core artifacts are required exactly-once; decision packets
     # are required exactly-once per on-disk packet file (the pinned lane
@@ -386,6 +411,38 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
                     f"{lane}: pack artifact {aid!r} matches no pinned taxonomy pattern — unclassified artifact kinds fail closed, never silently pass"
                 )
                 continue
+
+            # id↔path binding: the digest pins bytes, the taxonomy pins which
+            # lane artifact those bytes must be. cross-lane or wrong-kind
+            # substitution fails closed even with a machine-consistent digest.
+            rule = None
+            if aid in MIGRATION_ARTIFACT_PATH_RULES:
+                rule = MIGRATION_ARTIFACT_PATH_RULES[aid]
+            elif aid.startswith("decision_packet_"):
+                rule = MIGRATION_ARTIFACT_PATH_RULES["decision_packet_*"]
+            if rule is not None:
+                mode, shape = rule
+                suffix = aid[len("decision_packet_"):] if aid.startswith("decision_packet_") else ""
+                expected = shape.replace("{lane}", lane).replace("{suffix}", suffix)
+                binding_ok = False
+                if isinstance(rel, str):
+                    if mode == "exact":
+                        binding_ok = rel == expected
+                    elif mode == "lane_glob":
+                        import fnmatch
+                        lane_prefix = f"scenarios/{lane}/"
+                        binding_ok = rel.startswith(lane_prefix) and fnmatch.fnmatch(rel[len(lane_prefix):], expected) and lane_confined(rel) is not None
+                    elif mode == "producer_script_exception":
+                        import fnmatch
+                        # the only artifact kind allowed outside the lane —
+                        # pinned to scripts/*.py, never evidence bytes
+                        binding_ok = fnmatch.fnmatch(rel, expected) and repo_confined(rel) is not None
+                digest_edge(
+                    f"pack_binding:{aid}",
+                    binding_ok,
+                    f"artifact id binds its canonical path ({mode}: {expected})" if binding_ok else
+                    f"artifact id {aid!r} path {rel!r} violates the pinned canonical binding ({mode}: {expected}) — wrong-lane or wrong-kind substitution never reads as a pass",
+                )
             seen_kinds.add(kind)
             semantic_edge(
                 f"pack_content:{aid}",

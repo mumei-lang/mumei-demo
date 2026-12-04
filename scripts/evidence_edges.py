@@ -232,6 +232,46 @@ MIGRATION_ARTIFACT_KIND_PATTERNS: dict[str, str] = {
     "decision_packet_*": "decision_packet_content",
 }
 
+# Canonical artifact-id → path binding. A pack digest pins bytes but never
+# says WHICH lane artifact those bytes are — the id/path binding is part of
+# the taxonomy and drift fails closed. `{lane}` interpolates the lane name.
+# Exact rules pin the full repo-relative path; lane-glob rules confine to the
+# lane with a shape constraint (validation epoch names vary by lane design);
+# the producer-script exception is the only kind allowed outside the lane,
+# and it is pinned to scripts/*.py explicitly.
+MIGRATION_ARTIFACT_PATH_RULES: dict[str, tuple[str, str]] = {
+    "readiness_report": ("exact", "scenarios/{lane}/readiness_report.json"),
+    "requirements_artifact": ("exact", "scenarios/{lane}/requirements.json"),
+    "mutation_control_matrix": ("exact", "scenarios/{lane}/mutation_controls.json"),
+    "spec_refinement_candidates": ("exact", "scenarios/{lane}/spec_refinement_candidates.json"),
+    "curated_traceability": ("exact", "scenarios/{lane}/agent_traceability.json"),
+    "agent_fixture_traceability": ("exact", "scenarios/{lane}/agent_traceability.json"),
+    "epoch_refinement_before_traceability": ("exact", "scenarios/{lane}/agent_traceability_before_epoch_refinement.json"),
+    "epoch_ordinal_refinement_review": ("exact", "scenarios/{lane}/epoch_ordinal_refinement_review.json"),
+    "fixture_documentation": ("exact", "scenarios/{lane}/README.md"),
+    "generated_weak_true_true_provenance": ("exact", "scenarios/{lane}/generated_weak_true_true.mm"),
+    "template_split_cents_provenance": ("exact", "scenarios/{lane}/template_split_cents_provenance.mm"),
+    "spec_validation_current": ("exact", "scenarios/{lane}/spec_validation_current.json"),
+    "spec_validation_current_reqlinked": ("exact", "scenarios/{lane}/spec_validation_current_reqlinked.json"),
+    "spec_validation_before_epoch_refinement": ("exact", "scenarios/{lane}/spec_validation_before_epoch_refinement.json"),
+    "spec_validation_after_epoch_refinement": ("exact", "scenarios/{lane}/spec_validation_after_epoch_refinement.json"),
+    "spec_validation_after_epoch_refinement_reqlinked": ("exact", "scenarios/{lane}/spec_validation_after_epoch_refinement_reqlinked.json"),
+    "verified_contract": ("lane_glob", "mumei/*.mm"),
+    "agent_spec_quality_producer": ("producer_script_exception", "scripts/*.py"),
+    "decision_packet_*": ("exact", "scenarios/{lane}/decision_packets/{suffix}.json"),
+}
+
+# Report input-ref key → pack artifact id(s) that must bind the same path.
+# When both surfaces describe the same artifact, disagreement is a fail —
+# a pin in one surface never silently diverges from the other.
+MIGRATION_INPUT_PACK_BINDINGS: dict[str, tuple[str, ...]] = {
+    "requirements": ("requirements_artifact",),
+    "mutation_controls": ("mutation_control_matrix",),
+    "refinement_candidates": ("spec_refinement_candidates",),
+    "traceability": ("curated_traceability", "agent_fixture_traceability"),
+    "validation_reqlinked": ("spec_validation_current_reqlinked", "spec_validation_after_epoch_refinement_reqlinked"),
+}
+
 # Links the migration evidence explicitly does not establish, with the kind
 # of evidence missing. Pinned; the report emits them machine-readably and
 # any drift (entries added/removed in the lane boundary texts is not the
