@@ -7,16 +7,19 @@ expression inside a bounded fragment. The evaluator is outcome-blind: it takes
 candidate bytes (and an optional plan digest binding) only — never measurement
 outcomes or reports.
 
-Verdicts:
-- retained: witness present, provenance complete, replay inside the bounded
-  fragment evaluates the requires clause to true — requires-region
-  non-emptiness scaffolding ONLY, never correctness, adequacy, detection,
-  separation, resolution, or semantic-equivalence evidence
-- excluded: replay inside the bounded fragment evaluates the requires clause
-  to false — the witness is inconsistent with the requires expression it
-  claims to satisfy; the scaffolding claim collapses
+Verdicts — deliberately disjoint from the iteration-2 admission vocabulary:
+`retained`/`excluded` there mean pinned BASELINE defect witness retention, a
+different unimplemented lane. This evaluator NEVER emits those words.
+- nonempty_witness_replayed: witness present, provenance complete, replay
+  inside the bounded fragment evaluates the requires clause to true —
+  requires-region non-emptiness scaffolding ONLY, never correctness, adequacy,
+  detection, separation, resolution, baseline-witness retention, or
+  semantic-equivalence evidence
+- witness_inconsistent: replay inside the bounded fragment evaluates the
+  requires clause to false — the producer witness contradicts the requires
+  expression it claims to satisfy; the scaffolding claim collapses
 - unknown: unsupported syntax/type, incomplete provenance, division by zero in
-  replay, or any ambiguity — fail closed
+  replay, missing or non-scaffolding boundary text, or any ambiguity — fail closed
 - not_established: witness absent, verifier output missing/unparseable, binary
   too old to carry the witness surface, or solver never produced a definitive
   sat — fail closed; control failure is NEVER promoted to resolution
@@ -38,6 +41,11 @@ BOUNDARY = (
     "detection, separation, resolution, or semantic-equivalence evidence; control "
     "failure is never promoted to resolution"
 )
+
+VERDICT_VOCABULARY = {"nonempty_witness_replayed", "witness_inconsistent", "unknown", "not_established"}
+# the iteration-2 admission validator's retained/excluded vocabulary is pinned
+# BASELINE defect witness retention only — this evaluator must never emit it
+ADMISSION_ONLY_VOCABULARY = {"retained", "excluded"}
 
 INTEGER_TYPES = {"i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "isize", "usize"}
 
@@ -339,6 +347,10 @@ def extract_control_witness(control_spec_bytes: str, mumei_bin: str) -> dict:
         return {"status": "not_established", "reason": f"witness present but failure_type {failure_type!r} is not ensures_unsat — unexpected surface shape, fail closed"}
     if not isinstance(provenance, dict) or provenance.get("complete") is not True:
         return {"status": "not_established", "reason": "witness provenance incomplete — producer claim insufficient for replay, fail closed"}
+    # never trust producer wording implicitly: the boundary text must carry the
+    # scaffolding non-claim shape, or the surface is not the contract we replay against
+    if not isinstance(boundary, str) or "scaffolding" not in boundary or "not correctness" not in boundary:
+        return {"status": "not_established", "reason": "requires_witness_boundary missing or lacks the scaffolding non-claim shape — producer surface not the pinned contract, fail closed"}
     return {
         "status": "measured",
         "witness": witness,
@@ -387,27 +399,15 @@ def evaluate_replay_witness(candidate: dict, mumei_bin: str, *, plan_digest: str
         artifact["verdict"] = "unknown"
         artifact["reason"] = "replay inconclusive — fail closed: " + "; ".join(replay["unknown"])
     elif replay["consistent"] is True:
-        artifact["verdict"] = "retained"
-        artifact["reason"] = "witness replay inside the bounded fragment satisfies the requires expression — requires-region non-emptiness scaffolding only, never resolution or adequacy"
+        artifact["verdict"] = "nonempty_witness_replayed"
+        artifact["reason"] = "witness replay inside the bounded fragment satisfies the requires expression — requires-region non-emptiness scaffolding only, never resolution, adequacy, or baseline-witness retention"
     elif replay["consistent"] is False:
-        artifact["verdict"] = "excluded"
+        artifact["verdict"] = "witness_inconsistent"
         artifact["reason"] = "witness replay inside the bounded fragment contradicts the requires expression — the producer witness is inconsistent; scaffolding claim collapses"
     else:
         artifact["verdict"] = "unknown"
         artifact["reason"] = "replay produced no consistency verdict — fail closed"
     return artifact
-
-
-def admission_witness_diagnostic(candidate: dict, mumei_bin: str, *, plan_digest: str | None = None) -> tuple:
-    """Additive connection to the iteration-2 admission validator: derives the
-    (witness_status, witness_basis) pair admission_record records. Never changes
-    validator behavior; callers opt in explicitly. not_established maps to
-    unknown because the validator vocabulary has no not_established status."""
-    artifact = evaluate_replay_witness(candidate, mumei_bin, plan_digest=plan_digest)
-    verdict = artifact["verdict"]
-    status = verdict if verdict in ("retained", "excluded") else "unknown"
-    basis = f"pinned replay-witness evaluator ({SCHEMA}): {artifact['reason']}"
-    return status, basis
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -427,7 +427,7 @@ def main(argv=None):
     if args.output:
         args.output.write_text(text, encoding="utf-8")
     print(json.dumps({"verdict": artifact["verdict"], "reason": artifact["reason"]}, indent=2))
-    return 0 if artifact["verdict"] in ("retained", "excluded", "unknown", "not_established") else 1
+    return 0 if artifact["verdict"] in VERDICT_VOCABULARY else 1
 
 
 if __name__ == "__main__":

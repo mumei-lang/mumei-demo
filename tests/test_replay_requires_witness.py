@@ -49,8 +49,8 @@ def _fake_verifier(tmp_path, payload):
 @needs_mumei
 class TestPositivePath:
     def test_retained_fixture_verdict(self):
-        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), MUMEI)
-        assert art["verdict"] == "retained"
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), MUMEI)
+        assert art["verdict"] == "nonempty_witness_replayed"
         assert art["boundary"] == rw.BOUNDARY
         assert art["replay"]["consistent"] is True
         assert art["witness_sha256"]
@@ -58,19 +58,10 @@ class TestPositivePath:
 
     def test_division_modulo_fixture_retained(self):
         art = rw.evaluate_replay_witness(_candidate("division-fixture"), MUMEI)
-        assert art["verdict"] == "retained", "truncating division/modulo requires must replay consistently for a solver witness"
-
-    def test_admission_connection_additive(self):
-        status, basis = rw.admission_witness_diagnostic(_candidate("retained-fixture"), MUMEI)
-        assert status == "retained"
-        assert rw.SCHEMA in basis
-        # the admission validator accepts exactly this pair — additive connection
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import validate_iteration2_evaluation_plan as vp
-        assert status in vp.WITNESS_STATUSES
+        assert art["verdict"] == "nonempty_witness_replayed", "truncating division/modulo requires must replay consistently for a solver witness"
 
     def test_plan_digest_binding_recorded(self):
-        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), MUMEI, plan_digest="abc123")
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), MUMEI, plan_digest="abc123")
         assert art["plan_digest"] == "abc123"
 
 
@@ -84,7 +75,7 @@ class TestFailClosedPaths:
 
     def test_witness_absence_never_promoted(self):
         art = rw.evaluate_replay_witness(_candidate("unsat-requires"), MUMEI)
-        assert art["verdict"] != "retained", "control failure/witness absence must never promote to any positive claim"
+        assert art["verdict"] != "nonempty_witness_replayed", "control failure/witness absence must never promote to any positive claim"
 
 
 class TestFakeVerifierNegative:
@@ -92,7 +83,7 @@ class TestFakeVerifierNegative:
         """a verifier failing ensures_unsat without any witness keys = old binary —
         explicit not_established, never a silent skip."""
         fake = _fake_verifier(tmp_path, {"failure_type": "ensures_unsat", "exit_code": 1})
-        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), fake)
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), fake)
         assert art["verdict"] == "not_established"
         assert "witness surface absent" in art["reason"] or "never a success signal" in art["reason"]
 
@@ -109,10 +100,11 @@ class TestFakeVerifierNegative:
                     "recipient_count": {"status": "raised", "lowering": "int", "source_type": "i64"},
                 },
             },
+            "requires_witness_boundary": "requires-region non-emptiness scaffolding only — not correctness, adequacy, detection, separation, or semantic equivalence evidence"
         }
         fake = _fake_verifier(tmp_path, payload)
-        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), fake)
-        assert art["verdict"] == "excluded", "witness violating requires (amount <= 1e9, count > 0) must be excluded by replay"
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), fake)
+        assert art["verdict"] == "witness_inconsistent", "witness violating requires (amount <= 1e9, count > 0) must be witness_inconsistent by replay"
         assert art["replay"]["consistent"] is False
 
     def test_incomplete_provenance_not_established(self, tmp_path):
@@ -120,9 +112,10 @@ class TestFakeVerifierNegative:
             "failure_type": "ensures_unsat",
             "requires_witness": {"amount_cents": "5", "recipient_count": "1"},
             "requires_witness_provenance": {"complete": False, "values": {}},
+            "requires_witness_boundary": "requires-region non-emptiness scaffolding only — not correctness, adequacy, detection, separation, or semantic equivalence evidence"
         }
         fake = _fake_verifier(tmp_path, payload)
-        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), fake)
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), fake)
         assert art["verdict"] == "not_established"
         assert "provenance incomplete" in art["reason"]
 
@@ -130,12 +123,12 @@ class TestFakeVerifierNegative:
         script = tmp_path / "garbage.sh"
         script.write_text("#!/bin/sh\necho 'not json at all'\n")
         script.chmod(0o755)
-        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), str(script))
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), str(script))
         assert art["verdict"] == "not_established"
         assert "unparseable" in art["reason"]
 
     def test_missing_binary_not_established(self):
-        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), "/nonexistent/mumei-binary")
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), "/nonexistent/mumei-binary")
         assert art["verdict"] == "not_established"
         assert "failed to run" in art["reason"]
 
@@ -150,9 +143,10 @@ class TestFakeVerifierNegative:
                     "recipient_count": {"status": "approximate", "lowering": "int", "source_type": "i64"},
                 },
             },
+            "requires_witness_boundary": "requires-region non-emptiness scaffolding only — not correctness, adequacy, detection, separation, or semantic equivalence evidence"
         }
         fake = _fake_verifier(tmp_path, payload)
-        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), fake)
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), fake)
         assert art["verdict"] == "unknown"
         assert "non-raised" in art["reason"]
 
@@ -233,11 +227,77 @@ class TestOutcomeBlindAndVocabulary:
     def test_no_positive_claims_in_retained_reason(self):
         if MUMEI is None:
             pytest.skip("mumei binary unavailable")
-        art = rw.evaluate_replay_witness(_candidate("retained-fixture"), MUMEI)
-        assert art["verdict"] == "retained"
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), MUMEI)
+        assert art["verdict"] == "nonempty_witness_replayed"
         # even a retained verdict must carry only the scaffolding claim
-        assert "never resolution or adequacy" in art["reason"]
+        assert "never resolution, adequacy" in art["reason"]
         assert "separation" not in art["reason"] or "never" in art["reason"]
+
+
+class TestVocabularyDisjointness:
+    def test_verdict_vocabulary_never_collides_with_admission(self):
+        """structural pin: `retained`/`excluded` are the iteration-2 admission
+        validator's pinned BASELINE defect witness retention vocabulary — this
+        evaluator must never emit them, or vacuity scaffolding would launder
+        into baseline-witness retention claims."""
+        assert rw.VERDICT_VOCABULARY == {"nonempty_witness_replayed", "witness_inconsistent", "unknown", "not_established"}
+        assert rw.VERDICT_VOCABULARY.isdisjoint(rw.ADMISSION_ONLY_VOCABULARY)
+        assert rw.ADMISSION_ONLY_VOCABULARY == {"retained", "excluded"}
+
+    def test_machinery_source_never_emits_admission_verdicts(self):
+        import inspect
+        src = inspect.getsource(rw.evaluate_replay_witness)
+        assert '"retained"' not in src and '"excluded"' not in src,             "the evaluator body must never construct admission-vocabulary verdicts"
+
+    def test_no_admission_connection_exists(self):
+        """the admission_diagnostic mapping was removed: requires-region
+        non-emptiness scaffolding must NEVER map to baseline-witness retention.
+        baseline defect witness retention evaluation is a separate unimplemented lane."""
+        assert not hasattr(rw, "admission_witness_diagnostic"),             "semantic laundering vector — the connection must stay deleted"
+
+    def test_validator_vocabulary_is_baseline_witness_only(self):
+        """pin the semantics the orchestrator requires: the admission validator's
+        retained/excluded mean pinned baseline replay witness retention, nothing else."""
+        import validate_iteration2_evaluation_plan as vp
+        doc = (ROOT / "docs" / "analysis" / "2026-12-04-iteration2-evaluation-plan-freeze.md").read_text()
+        assert "pinned baseline replay witness" in doc
+        assert vp.WITNESS_STATUSES == {"retained", "excluded", "unknown"}
+
+    def test_missing_boundary_text_not_established(self, tmp_path):
+        """producer wording is never trusted implicitly: witness without the
+        scaffolding non-claim boundary fails closed."""
+        payload = {
+            "failure_type": "ensures_unsat",
+            "requires_witness": {"amount_cents": "5", "recipient_count": "1"},
+            "requires_witness_provenance": {
+                "complete": True,
+                "values": {
+                    "amount_cents": {"status": "raised", "lowering": "int", "source_type": "i64"},
+                    "recipient_count": {"status": "raised", "lowering": "int", "source_type": "i64"},
+                },
+            },
+        }
+        fake = _fake_verifier(tmp_path, payload)
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), fake)
+        assert art["verdict"] == "not_established"
+        assert "boundary" in art["reason"]
+
+    def test_non_scaffolding_boundary_text_not_established(self, tmp_path):
+        payload = {
+            "failure_type": "ensures_unsat",
+            "requires_witness": {"amount_cents": "5", "recipient_count": "1"},
+            "requires_witness_provenance": {
+                "complete": True,
+                "values": {
+                    "amount_cents": {"status": "raised", "lowering": "int", "source_type": "i64"},
+                    "recipient_count": {"status": "raised", "lowering": "int", "source_type": "i64"},
+                },
+            },
+            "requires_witness_boundary": "this witness proves correctness",
+        }
+        fake = _fake_verifier(tmp_path, payload)
+        art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), fake)
+        assert art["verdict"] == "not_established", "a boundary lacking the scaffolding non-claim shape must fail closed"
 
 
 class TestFixtureHonesty:
@@ -248,7 +308,7 @@ class TestFixtureHonesty:
             assert "never a real candidate" in c["provenance"]["note"] or "synthetic" in c["provenance"]["note"]
 
     def test_control_spec_shape(self):
-        c = _candidate("retained-fixture")
+        c = _candidate("nonempty-fixture")
         spec = rw.build_control_spec(c)
         assert "ensures: false;" in spec
         assert c["requires"] in spec, "control requires must be the candidate requires verbatim"

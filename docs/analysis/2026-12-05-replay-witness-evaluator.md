@@ -28,8 +28,8 @@ iteration-1 measurement report are unmodified.
    mumei integer semantics (divergence pinned by negative tests). Everything
    else — `result`, unknown identifiers, non-integer types/values, unsupported
    syntax — is `unknown` fail closed; division by zero in replay is `unknown`.
-4. **Verdicts**: replay true → `retained` (requires-region non-emptiness
-   scaffolding ONLY); replay false → `excluded` (producer witness inconsistent,
+4. **Verdicts**: replay true → `nonempty_witness_replayed` (requires-region non-emptiness
+   scaffolding ONLY); replay false → `witness_inconsistent` (producer witness inconsistent,
    scaffolding collapses); any ambiguity → `unknown`; witness-level failures →
    `not_established`.
 
@@ -42,18 +42,31 @@ file reads in the evaluator body; measurement outcomes/reports are never read.
 
 ## Boundary
 
-`retained` is requires-region non-emptiness scaffolding ONLY — never
+`nonempty_witness_replayed` is requires-region non-emptiness scaffolding ONLY — never
 correctness, adequacy, detection, separation, resolution, or
 semantic-equivalence evidence. The exact boundary string is pinned verbatim in
-the artifact and by structure test; even the retained verdict reason carries
+the artifact and by structure test; even the positive verdict reason carries
 the non-claim.
 
-## Additive admission connection
+## No admission connection — deliberate (review-driven correction)
 
-`admission_witness_diagnostic` derives the `(witness_status, witness_basis)`
-pair the existing admission validator records — validator behavior unchanged,
-callers opt in; `not_established` maps to `unknown` because the validator
-vocabulary has no `not_established` status. No cohort application.
+The first revision mapped this evaluator's verdicts into the iteration-2
+admission validator's `retained`/`excluded`/`unknown` vocabulary. That was
+**semantic laundering**: admission `retained` means a pinned BASELINE defect
+replay witness is inside the candidate-admitted input region, while the
+mumei#1682 `requires_witness` is a solver-chosen arbitrary requires-region SAT
+witness — replaying it against requires says nothing about baseline witness
+retention. The connection was removed entirely and the removal is pinned by
+structure test. The verdict vocabulary is deliberately disjoint:
+`nonempty_witness_replayed` / `witness_inconsistent` / `unknown` /
+`not_established` — the words `retained`/`excluded` never appear as verdicts.
+
+The baseline defect witness retention evaluator is a **separate unimplemented
+lane**. This lane is vacuity-control scaffolding only.
+
+Additionally, producer boundary wording is never trusted implicitly: a witness
+whose `requires_witness_boundary` is missing or lacks the scaffolding
+non-claim shape fails closed as `not_established`.
 
 ## Negative-heavy coverage (28 tests)
 
