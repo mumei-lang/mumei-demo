@@ -27,6 +27,21 @@ candidates, no real iteration-2 outcomes, no freeze execution.
    accepts `--executor-identity`; default remains synthetic_no_measurement —
    generator output is never a freeze execution.
 
+## Review-blocking refinements (independent re-review)
+
+1. Executor identity is mandatory and coherence-bound: synthetic provenance requires
+   synthetic_no_measurement plus null policy_document; producer_declared requires
+   pinned_binary plus a pinned policy document. source_commit is exact 40-char hex.
+2. `post_outcome_invalidation` is exact-keys `{rules}` — no extra keys.
+3. A candidate manifest pin without the canonical manifest document is prohibited;
+   only synthetic dry-run may omit it. The generator fails closed.
+4. `candidate_bytes.manifest_digest`/`byte_count` pin the raw manifest artifact bytes
+   (matching the consumer re-check lane); canonical re-serialization is schema
+   validation only, never the digest basis. Entry sha256/byte_count pin individual
+   candidate artifacts.
+5. The independent validator CLI cross-checks exact coverage between the union of
+   plan cohort keys and the manifest (`validate_plan_manifest_coverage`).
+
 ## Boundaries
 
 Digest pinning binds bytes, never truth of content. Candidate honesty and the

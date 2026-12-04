@@ -622,23 +622,44 @@ def validate_plan_v2(plan: object) -> list:
             problems.append("digest_manifest.plan_digest_algorithm: must be sha256")
 
     executor = plan.get("measurement_executor")
+    executor_mode = None
     if isinstance(executor, dict):
-        mode = executor.get("mode")
-        if mode == "synthetic_no_measurement":
+        executor_mode = executor.get("mode")
+        if executor_mode == "synthetic_no_measurement":
             if not _exact_keys(executor, {"mode"}, "measurement_executor", problems):
                 pass
-        elif mode == "pinned_binary":
+        elif executor_mode == "pinned_binary":
             if _exact_keys(executor, {"mode", "source_commit", "binary_sha256", "version"}, "measurement_executor", problems):
-                if not isinstance(executor.get("source_commit"), str) or not executor.get("source_commit"):
-                    problems.append("measurement_executor.source_commit: required")
+                commit = executor.get("source_commit")
+                if not isinstance(commit, str) or len(commit) != 40 or not all(c in "0123456789abcdef" for c in commit):
+                    problems.append("measurement_executor.source_commit: must be exact 40-char lowercase hex commit")
                 if not _sha256(executor.get("binary_sha256")):
                     problems.append("measurement_executor.binary_sha256: malformed")
                 if not isinstance(executor.get("version"), str) or not executor.get("version"):
                     problems.append("measurement_executor.version: required")
-        elif mode is not None:
+        elif executor_mode is None:
+            problems.append("measurement_executor.mode: required — mode must be explicitly declared")
+        else:
             problems.append("measurement_executor.mode: unknown mode — synthetic mode must never disguise a real executor")
     elif executor is not None:
         problems.append("measurement_executor: expected object")
+    else:
+        problems.append("measurement_executor: required")
+
+    # executor/provenance coherence: synthetic machinery must never mix with real-mode pins
+    provenance = plan.get("candidate_generation", {}).get("provenance", {})
+    provenance_class = provenance.get("class") if isinstance(provenance, dict) else None
+    policy_doc = plan.get("candidate_generation", {}).get("policy_document", "UNSET")
+    if provenance_class == "synthetic":
+        if executor_mode != "synthetic_no_measurement":
+            problems.append("executor/provenance coherence: synthetic candidate provenance requires measurement_executor synthetic_no_measurement — real executor pinned against synthetic candidates is a measurement-integrity violation")
+        if policy_doc is not None and policy_doc != "UNSET":
+            problems.append("executor/provenance coherence: synthetic dry-run must carry null policy_document")
+    elif provenance_class == "producer_declared":
+        if executor_mode != "pinned_binary":
+            problems.append("executor/provenance coherence: producer_declared candidate provenance requires measurement_executor pinned_binary — synthetic machinery output must never impersonate a real measurement plan")
+        if not isinstance(policy_doc, dict):
+            problems.append("executor/provenance coherence: producer_declared requires a pinned policy_document {reference, sha256}")
 
     assumption = plan.get("arithmetic_semantics_assumption")
     if not isinstance(assumption, str) or "unpinned" not in assumption:
@@ -647,6 +668,8 @@ def validate_plan_v2(plan: object) -> list:
     if not isinstance(plan.get("negative_controls"), (list, dict)) or not plan.get("negative_controls"):
         problems.append("plan.negative_controls: required non-empty structure")
     inv = plan.get("post_outcome_invalidation")
+    if isinstance(inv, dict):
+        _exact_keys(inv, {"rules"}, "post_outcome_invalidation", problems)
     if not isinstance(inv, dict) or not isinstance(inv.get("rules"), list) or not inv.get("rules"):
         problems.append("post_outcome_invalidation.rules: required non-empty array of verbatim rule strings")
     elif isinstance(inv.get("rules"), list):
@@ -944,6 +967,33 @@ def validate_report_rows_against_manifest(report: dict, manifest: dict) -> list:
     return problems
 
 
+def validate_plan_manifest_coverage(plan: dict, manifest: dict) -> list:
+    """Freeze-preparation floor: the manifest must cover exactly the union of all
+    cohort keys declared in the plan — no missing, no extra. Independent of the
+    generator so consumers can re-verify coverage before any freeze."""
+    problems: list = []
+    cohorts = plan.get("cohorts")
+    if not isinstance(cohorts, dict):
+        return problems
+    expected = set()
+    for cohort in cohorts.values():
+        for key in cohort.get("keys", []) if isinstance(cohort, dict) else []:
+            expected.add((key.get("id"), key.get("run")))
+    entries = manifest.get("entries")
+    if not isinstance(entries, list):
+        return problems
+    actual = set()
+    for entry in entries:
+        key = entry.get("cohort_key") if isinstance(entry, dict) else None
+        if isinstance(key, dict):
+            actual.add((key.get("id"), key.get("run")))
+    for missing in sorted(expected - actual):
+        problems.append(f"manifest/plan coverage: plan cohort key {missing} missing from candidate manifest")
+    for extra in sorted(actual - expected):
+        problems.append(f"manifest/plan coverage: manifest key {extra} not present in any plan cohort")
+    return problems
+
+
 def main() -> int:
     args = build_parser().parse_args()
     if not args.plan and not args.report:
@@ -975,6 +1025,8 @@ def main() -> int:
         problems.extend(validate_candidate_manifest(manifest))
         if report is not None and not problems:
             problems.extend(validate_report_rows_against_manifest(report, manifest))
+        if plan is not None and not problems:
+            problems.extend(validate_plan_manifest_coverage(plan, manifest))
     if problems:
         for problem in problems:
             print(f"FAIL: {problem}")

@@ -105,7 +105,7 @@ def assign_cohorts(rows: list[dict], visible_defect_ids: set[str]) -> tuple[dict
 
 def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
                candidate_manifest: dict | None, visible_defect_ids: set[str] | None = None,
-               executor_identity: dict | None = None, candidate_manifest_doc: dict | None = None) -> tuple[dict | None, list[str]]:
+               executor_identity: dict | None = None, candidate_manifest_bytes: bytes | None = None) -> tuple[dict | None, list[str]]:
     problems: list[str] = []
     rows = report["rows"]
 
@@ -174,22 +174,35 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
         }
         provenance = {"class": candidate_manifest.get("provenance_class", "producer_declared"), "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS, "note": "candidate manifest pinned from generator input — declared, never machine-verified"}
         policy_document = candidate_manifest.get("policy_document")
-        # canonical manifest document validation: schema/coverage/digest/byte_count consistency
-        if candidate_manifest_doc is not None:
-            expected = set()
-            for name in v2.COHORT_NAMES:
-                for key in cohorts[name]["keys"]:
-                    rendered = f"{key['id']}/run{key['run']}"
-                    expected.add(rendered)
-            manifest_problems = v2.validate_candidate_manifest(candidate_manifest_doc, expected_keys=expected)
-            problems.extend(manifest_problems)
-            if not manifest_problems:
-                canonical = json.dumps(candidate_manifest_doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-                if hashlib.sha256(canonical).hexdigest() != candidate_manifest["manifest_digest"]:
-                    problems.append("candidate manifest digest does not match the canonical document bytes")
-                total_bytes = sum(e["byte_count"] for e in candidate_manifest_doc["entries"] if isinstance(e.get("byte_count"), int))
-                if total_bytes != candidate_manifest["byte_count"]:
-                    problems.append("candidate byte_count does not match the sum of manifest entry byte counts")
+        # manifest document validation: schema/exact coverage plus raw-artifact-bytes
+        # digest and byte_count consistency. the pin binds the manifest file bytes
+        # themselves (matching the consumer re-check lane); canonical re-serialization
+        # is a schema-validation aid only, never the digest basis.
+        if candidate_manifest_bytes is not None:
+            try:
+                candidate_manifest_doc = json.loads(candidate_manifest_bytes.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                problems.append(f"candidate manifest document bytes are not valid JSON: {exc}")
+                candidate_manifest_doc = None
+            if isinstance(candidate_manifest_doc, dict):
+                expected = set()
+                for name in v2.COHORT_NAMES:
+                    for key in cohorts[name]["keys"]:
+                        rendered = f"{key['id']}/run{key['run']}"
+                        expected.add(rendered)
+                problems.extend(v2.validate_candidate_manifest(candidate_manifest_doc, expected_keys=expected))
+                if hashlib.sha256(candidate_manifest_bytes).hexdigest() != candidate_manifest["manifest_digest"]:
+                    problems.append("candidate manifest digest does not match the raw manifest artifact bytes")
+                if len(candidate_manifest_bytes) != candidate_manifest["byte_count"]:
+                    problems.append("candidate byte_count does not match the raw manifest artifact byte length")
+            elif candidate_manifest_doc is not None:
+                problems.append("candidate manifest document: not a JSON object")
+        else:
+            problems.append("candidate manifest pin without the manifest document is prohibited — exact cohort-key coverage cannot be machine-verified")
+        # executor coherence: a real (producer_declared) pin must never ride on synthetic machinery
+        active_executor = executor_identity if executor_identity is not None else {"mode": "synthetic_no_measurement"}
+        if active_executor.get("mode") != "pinned_binary":
+            problems.append("candidate manifest pin requires measurement_executor pinned_binary — synthetic machinery output must never impersonate a real measurement plan")
     else:
         candidate_bytes = {
             "manifest_digest": "0" * 64,
@@ -300,13 +313,19 @@ def main() -> int:
             if key not in candidate_manifest:
                 print(f"FAIL: candidate manifest missing {key}")
                 return 1
-    manifest_doc = None
+    manifest_bytes = None
     if args.candidate_manifest_document:
         try:
-            manifest_doc = json.loads(Path(args.candidate_manifest_document).read_text())
-        except (OSError, json.JSONDecodeError) as exc:
-            print(f"FAIL: candidate manifest document unreadable or malformed JSON: {exc}")
+            manifest_bytes = Path(args.candidate_manifest_document).read_bytes()
+        except OSError as exc:
+            print(f"FAIL: candidate manifest document unreadable: {exc}")
             return 1
+    if candidate_manifest is not None and manifest_bytes is None:
+        print("FAIL: --candidate-manifest requires --candidate-manifest-document — exact cohort-key coverage must be machine-verified; only synthetic dry-run may omit the document")
+        return 1
+    if manifest_bytes is not None and candidate_manifest is None:
+        print("FAIL: --candidate-manifest-document without --candidate-manifest pin is meaningless")
+        return 1
     executor_identity = None
     if args.executor_identity:
         try:
@@ -318,7 +337,7 @@ def main() -> int:
             print("FAIL: executor identity is not a JSON object")
             return 1
     plan, problems = build_plan(report, data, args.artifact_reference, candidate_manifest,
-                                executor_identity=executor_identity, candidate_manifest_doc=manifest_doc)
+                                executor_identity=executor_identity, candidate_manifest_bytes=manifest_bytes)
     if problems or plan is None:
         for problem in problems:
             print(f"FAIL: {problem}")
