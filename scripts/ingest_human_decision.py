@@ -1,0 +1,286 @@
+"""Offline ingestion validation of externally inspectable human decision events (mumei-demo#560).
+
+The ingestion path verifies a PINNED external-event record — a fixture-recorded
+or retrieval-recorded GitHub issue-comment / PR-review event — against every
+check that can be performed offline, and decides whether the event carries a
+valid structured migration-row decision.
+
+Hard boundaries, machine-enforced:
+
+- OFFLINE ONLY. This validator never performs network access and never will;
+  live retrieval is a separate concern and its output is just another pinned
+  record, never independent verification. A copied API response is
+  producer-declared evidence about the event, classified honestly — retrieval
+  metadata is recorded, not trusted.
+- No LLM interpretation, ever. A decision exists only as an exact structured
+  command block inside the event body. Unstructured natural language is never
+  interpreted as a decision — bodies without exactly one well-formed command
+  block carry no decision.
+- GitHub comment ability is not decision authority: the actor must be in the
+  pinned authorized-actor policy, and bot/agent accounts are rejected even if
+  allowlisted by mistake.
+- A Devin session message, commit authorship, or PR author identity is never
+  decision evidence — only the exact external event pinned in the record.
+- Even a fully valid human decision is a business/domain decision record.
+  It is never approval, correctness, production or business adequacy, or
+  semantic-equivalence evidence.
+
+Structured command format: the comment/review body IS the decision. The
+entire body must be exactly one JSON object of schema
+``mumei-demo.human-decision-command/v0`` with exactly the keys ``schema``,
+``lane``, ``requirement_id``, ``decision``, ``rationale``, ``affected_rows`` — no more, no less.
+No natural language around it, no Markdown fences, no line-oriented
+extraction: anything that is not exactly one well-formed command object is
+not a decision at all. Multiple decisions in one event are impossible by
+construction; any deviation fails closed. Because the whole body is the
+command, the pinned body digest binds the decision content exactly.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import validate_decision_record as vdr  # noqa: E402
+
+class DuplicateKeyError(ValueError):
+    pass
+
+
+def _no_duplicate_object(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise DuplicateKeyError(f"duplicate key {k!r}")
+        out[k] = v
+    return out
+
+
+def strict_loads(text: str):
+    """JSON with duplicate keys rejected — at a trust boundary, parser-dependent
+    last-wins ambiguity is never acceptable."""
+    return json.loads(text, object_pairs_hook=_no_duplicate_object)
+
+
+EVENT_SCHEMA = "mumei-demo.external-decision-event/v0"
+INGESTION_SCHEMA = "mumei-demo.human-decision-ingestion/v0"
+POLICY_SCHEMA = "mumei-demo.decision-actor-policy/v0"
+COMMAND_SCHEMA = "mumei-demo.human-decision-command/v0"
+COMMAND_KEYS_EXACT = {"schema", "lane", "requirement_id", "decision", "rationale", "affected_rows"}
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+LAUNDERING = vdr.APPROVAL_LAUNDERING
+
+ROOT = Path(__file__).resolve().parents[1]
+POLICY_PATH = ROOT / "policy" / "authorized_decision_actors.json"
+
+
+def load_policy(path: Path = POLICY_PATH) -> dict:
+    doc = strict_loads(path.read_text(encoding="utf-8"))
+    if doc.get("schema") != POLICY_SCHEMA or not isinstance(doc.get("authorized_actors"), list):
+        raise ValueError("decision actor policy malformed — fail closed")
+    return doc
+
+
+def actor_forbidden(actor: str, policy: dict) -> str | None:
+    """Bot/agent accounts are never authorized, even if allowlisted by mistake."""
+    low = actor.lower()
+    if low.endswith("[bot]") or "[bot]" in low:
+        return "bot account — bot/agent actors are never decision authority regardless of the allowlist"
+    if low.startswith("devin") or "devin-ai" in low or low.endswith("-agent") or low.endswith("_agent"):
+        return "agent-shaped account — agent actors are never decision authority regardless of the allowlist"
+    if actor not in policy.get("authorized_actors", []):
+        return "actor not in the authorized-decision-actor policy — GitHub comment ability is not decision authority"
+    return None
+
+
+def extract_command(body: str) -> tuple[dict | None, str | None]:
+    """Parse the whole body as exactly one human-decision-command object.
+    Returns (command, None) or (None, problem). No natural language, no
+    Markdown fences, no extra keys, no partial interpretation — anything
+    else is not a decision."""
+    try:
+        doc = strict_loads(body)
+    except DuplicateKeyError as exc:
+        return None, f"command body contains a duplicate key ({exc}) — parser-dependent ambiguity is never a decision, fail closed"
+    except json.JSONDecodeError:
+        return None, "body is not a single JSON object — the whole body must be the structured command; natural language is never interpreted"
+    if not isinstance(doc, dict):
+        return None, "body JSON is not an object — malformed shapes fail closed"
+    keys = set(doc)
+    if keys != COMMAND_KEYS_EXACT:
+        extra = sorted(keys - COMMAND_KEYS_EXACT)
+        missing = sorted(COMMAND_KEYS_EXACT - keys)
+        return None, f"command keys must be exactly {sorted(COMMAND_KEYS_EXACT)} — extra {extra}, missing {missing}; extra keys or natural-language-shaped contamination fail closed"
+    if doc["schema"] != COMMAND_SCHEMA:
+        return None, f"command schema {doc['schema']!r} — must be exactly {COMMAND_SCHEMA!r}"
+    for key in ("lane", "requirement_id", "decision", "rationale"):
+        if not isinstance(doc[key], str) or not doc[key].strip():
+            return None, f"command {key} missing or not a non-empty string — malformed commands fail closed"
+    if not isinstance(doc["affected_rows"], list) or any(not isinstance(r, str) for r in doc["affected_rows"]):
+        return None, "command affected_rows must be a list of row-id strings — cross-row effects are part of the human-decided content, never machinery-invented"
+    return doc, None
+
+
+def validate_event(event: object, *, policy: dict) -> list[str]:
+    """Validate the pinned external-event record shape and authorization.
+    Returns problems; empty means the event record is shape-valid and the
+    actor is authorized. Does NOT validate the decision's lane/row/packet
+    binding — that is validate_decision's job."""
+    problems: list[str] = []
+    if not isinstance(event, dict):
+        return ["event record top level is not an object — malformed shapes fail closed"]
+    if event.get("schema") != EVENT_SCHEMA:
+        problems.append(f"schema {event.get('schema')!r} — must be exactly {EVENT_SCHEMA!r}")
+
+    prov = event.get("record_provenance")
+    if not isinstance(prov, dict) or prov.get("kind") not in {"test-fixture", "retrieval-recorded"}:
+        problems.append("record_provenance missing or kind outside {test-fixture, retrieval-recorded} — the record must declare honestly how it was obtained; undeclared provenance is never trusted")
+    elif prov.get("kind") == "test-fixture" and not prov.get("explicitly_synthetic"):
+        problems.append("test-fixture provenance without explicit synthetic marking — fixture records must never pose as real events")
+
+    ev = event.get("event")
+    if not isinstance(ev, dict):
+        problems.append("event object missing — malformed shapes fail closed")
+        return problems
+    kind = ev.get("kind")
+    if kind not in {"github_issue_comment", "github_pr_review", "github_pr_approval"}:
+        problems.append(f"event kind {kind!r} outside the pinned vocabulary")
+    url = ev.get("url")
+    if not isinstance(url, str) or not vdr._valid_provenance_url(url, kind):
+        problems.append("event url missing or not a concrete github.com issue-comment/PR-review reference — floating or malformed references fail closed")
+    actor = ev.get("actor")
+    if not isinstance(actor, str) or not actor.strip():
+        problems.append("event actor missing — actorless claims fail closed")
+    else:
+        why = actor_forbidden(actor, policy)
+        if why:
+            problems.append(f"actor {actor!r} rejected: {why}")
+    body = ev.get("body")
+    if not isinstance(body, str) or not body.strip():
+        problems.append("event body missing — a decision exists only as structured content of the exact external text")
+    else:
+        bsha = ev.get("body_sha256")
+        if not isinstance(bsha, str) or not HEX64.match(bsha):
+            problems.append("body_sha256 missing or malformed — the pinned content digest is mandatory")
+        elif hashlib.sha256(body.encode()).hexdigest() != bsha:
+            problems.append("body digest mismatch — the pinned bytes differ from the recorded digest; edited bodies fail closed")
+
+    # laundering scan over every string in the record
+    def scan(node, path):
+        if isinstance(node, str) and LAUNDERING.search(node):
+            problems.append(f"approval-shaped laundering at {path} — decision events never carry correctness or approval claims")
+        elif isinstance(node, dict):
+            for k, v in node.items():
+                scan(v, f"{path}.{k}")
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                scan(v, f"{path}[{i}]")
+    scan(event, "event")
+    return problems
+
+
+def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lane: str, row: str, policy: dict, all_rows: set[str] | None = None) -> dict:
+    """Full offline ingestion: event validation -> structured command extraction
+    -> decision-record construction and validation. Returns the ingestion
+    artifact. Never touches any lane; application is a separate step."""
+    base = {
+        "schema": INGESTION_SCHEMA,
+        "report_only": True,
+        "external_event_chain_classification": (
+            "the pinned event record is producer-declared/fixture evidence about an external event — offline "
+            "validation verifies internal consistency and authorization policy, never the event's existence; "
+            "retrieval metadata is recorded, not trusted"
+        ),
+    }
+    problems = validate_event(event, policy=policy)
+    if problems:
+        return {**base, "status": "not_established", "problems": problems}
+
+    ev = event["event"]
+    cmd, problem = extract_command(ev["body"])
+    if problem:
+        return {**base, "status": "not_established", "problems": [problem]}
+    record = {
+        "schema": vdr.SCHEMA,
+        "lane": cmd["lane"],
+        "row": cmd["requirement_id"],
+        "decision": cmd["decision"],
+        "rationale": cmd["rationale"],
+        "affected_rows": cmd["affected_rows"],
+        "authority": {
+            "class": "human-external",
+            "provenance": {
+                "kind": ev["kind"],
+                "url": ev["url"],
+                "actor": ev["actor"],
+                "decision_text": ev["body"],
+                "decision_text_sha256": ev["body_sha256"],
+            },
+        },
+        # machinery-derived binding: the human does not type digests; the
+        # machinery binds the decision to the exact packet bytes it answers.
+        # This is never part of the human-authored content.
+        "packet_binding": event.get("packet_binding"),
+    }
+    rec_problems = vdr.validate_record(record, packet_bytes=packet_bytes, open_rows=open_rows, lane=lane)
+    if all_rows is not None:
+        nonexistent = sorted(r for r in (cmd["affected_rows"] or []) if r not in all_rows)
+        if nonexistent:
+            rec_problems.append(f"affected_rows reference nonexistent rows {nonexistent} — the human-decided content must be faithful to the lane; silently dropping or inventing rows fails closed")
+    elif cmd["affected_rows"]:
+        rec_problems.append("affected_rows is non-empty but no lane row set was supplied — cross-row existence cannot be verified, fail closed")
+    if cmd["lane"] != lane or cmd["requirement_id"] != row:
+        rec_problems.append(f"structured command targets {cmd['lane']}/{cmd['requirement_id']} but ingestion was invoked for {lane}/{row} — cross-target decisions never apply")
+    if rec_problems:
+        return {**base, "status": "not_established", "problems": rec_problems}
+    return {
+        **base,
+        "status": "validated",
+        "decision_record": record,
+        "boundary": (
+            "a validated human decision is a business/domain decision record only — never approval, correctness, "
+            "production or business adequacy, or semantic-equivalence evidence"
+        ),
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--event", type=Path, required=True, help="pinned external-event record (offline — never fetched)")
+    parser.add_argument("--packet", type=Path, required=True)
+    parser.add_argument("--open-rows", default="")
+    parser.add_argument("--lane", required=True)
+    parser.add_argument("--row", required=True)
+    parser.add_argument("--policy", type=Path, default=POLICY_PATH)
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    try:
+        event = strict_loads(args.event.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(json.dumps({"schema": INGESTION_SCHEMA, "status": "not_established", "problems": [f"event record unreadable or ambiguous: {exc}"]}, indent=2))
+        return 1
+    try:
+        policy = load_policy(args.policy)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(json.dumps({"schema": INGESTION_SCHEMA, "status": "not_established", "problems": [f"actor policy unusable: {exc}"]}, indent=2))
+        return 1
+    packet_bytes = args.packet.read_bytes() if args.packet.is_file() else None
+    if packet_bytes is None:
+        print(json.dumps({"schema": INGESTION_SCHEMA, "status": "not_established", "problems": ["packet bytes unavailable — digest binding is unverifiable, fail closed"]}, indent=2))
+        return 1
+    open_rows = {r.strip() for r in args.open_rows.split(",") if r.strip()}
+    result = ingest_event(event, packet_bytes=packet_bytes, open_rows=open_rows, lane=args.lane, row=args.row, policy=policy)
+    print(json.dumps({k: v for k, v in result.items() if k != "decision_record"}, indent=2))
+    return 0 if result.get("status") == "validated" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

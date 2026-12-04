@@ -41,6 +41,8 @@ CLI_SCRIPTS = (
     ("scripts/extract_guarddrop_audit_input.py", "extract_guarddrop_audit_input"),
     ("scripts/validate_decision_record.py", "validate_decision_record"),
     ("scripts/run_decision_rehearsal.py", "run_decision_rehearsal"),
+    ("scripts/ingest_human_decision.py", "ingest_human_decision"),
+    ("scripts/apply_ingested_decision.py", "apply_ingested_decision"),
     ("scripts/measure_guarddrop_full_cohort.py", "measure_guarddrop_full_cohort"),
     ("scripts/audit_guarddrop_survivors.py", "audit_guarddrop_survivors"),
     ("scripts/join_guarddrop_decision.py", "join_guarddrop_decision"),
