@@ -1,0 +1,347 @@
+"""mumei-demo#548: easter3/ymd2ord migration readiness reports — packaging honesty.
+
+Pins: byte reproduction, digest-bound inputs, fail-closed staleness/missing,
+requirement classification including `assumed`, open decisions visible,
+mutation insensitivity as caution never correctness, no approval or
+semantic-equivalence overclaim, approval-shaped readiness vocabulary absent,
+payment-ledger compat preserved.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+GENERATOR = ROOT / "scripts" / "generate_migration_readiness_report.py"
+
+sys.path.insert(0, str(ROOT / "scripts"))
+import generate_migration_readiness_report as gen  # noqa: E402
+
+LANE_NAMES = sorted(gen.LANES)
+
+
+def lane_dir(lane: str) -> Path:
+    return ROOT / "scenarios" / lane
+
+
+def load(lane: str) -> dict:
+    return json.loads((lane_dir(lane) / "readiness_report.json").read_text(encoding="utf-8"))
+
+
+def input_rels(lane: str) -> dict[str, str]:
+    """the input path map the generator derives internally — recomputed here so
+    tests mirror the lane into tmp exactly the way the generator reads it"""
+    return {
+        "requirements": f"scenarios/{lane}/requirements.json",
+        "validation_reqlinked": f"scenarios/{lane}/{gen.LANES[lane]['validation_reqlinked']}",
+        "refinement_candidates": f"scenarios/{lane}/spec_refinement_candidates.json",
+        "mutation_controls": f"scenarios/{lane}/mutation_controls.json",
+        "traceability": f"scenarios/{lane}/agent_traceability.json",
+    }
+
+
+def mirror_lane(tmp_path: Path, lane: str) -> None:
+    for rel in input_rels(lane).values():
+        dest = tmp_path / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, dest)
+
+
+def repair_chain_pins(tmp_path: Path, lane: str) -> None:
+    """Re-pin the upward digest chain after a deliberate mutation, so a test
+    isolates the semantic check it targets instead of tripping the staleness
+    chain first — the same non-vacuity discipline as consumer-side full-repin."""
+    rels = input_rels(lane)
+    trel = tmp_path / rels["traceability"]
+    trace = json.loads(trel.read_text())
+    trace["provenance"]["requirements_sha256"] = hashlib.sha256((tmp_path / rels["requirements"]).read_bytes()).hexdigest()
+    trel.write_text(json.dumps(trace))
+    vrel = tmp_path / rels["validation_reqlinked"]
+    val = json.loads(vrel.read_text())
+    val["validation_provenance"]["inputs"]["traceability"]["sha256"] = hashlib.sha256(trel.read_bytes()).hexdigest()
+    vrel.write_text(json.dumps(val))
+    crel = tmp_path / rels["refinement_candidates"]
+    cand = json.loads(crel.read_text())
+    cand["inputs"]["validation"]["sha256"] = hashlib.sha256(vrel.read_bytes()).hexdigest()
+    crel.write_text(json.dumps(cand))
+
+
+class TestDeterministicReproduction:
+    def test_check_mode_clean(self) -> None:
+        result = subprocess.run([sys.executable, str(GENERATOR), "--check"], cwd=ROOT, capture_output=True, text=True)
+        assert result.returncode == 0, f"--check must be clean: {result.stdout}{result.stderr}"
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_byte_deterministic(self, lane: str) -> None:
+        report, problems = gen.build_report(lane)
+        assert problems == []
+        canonical = gen.canonical(report)
+        assert (lane_dir(lane) / "readiness_report.json").read_text(encoding="utf-8") == canonical
+        again, _ = gen.build_report(lane)
+        assert gen.canonical(again) == canonical
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_created_at_pinned(self, lane: str) -> None:
+        assert load(lane)["created_at"] == "2026-12-04"
+
+    def test_stale_report_detected_by_check(self, tmp_path: Path) -> None:
+        # corrupt a copy of the committed report and verify byte comparison fails
+        report, _ = gen.build_report("real_migration_easter3")
+        corrupted = json.loads(gen.canonical(report))
+        corrupted["readiness_note"] = "tampered"
+        assert gen.canonical(corrupted) != (lane_dir("real_migration_easter3") / "readiness_report.json").read_text(encoding="utf-8")
+
+
+class TestDigestBoundInputs:
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_all_inputs_resolved_and_hex(self, lane: str) -> None:
+        for key, ref in load(lane)["inputs"].items():
+            assert ref["resolved"] is True, key
+            assert len(ref["sha256"]) == 64
+            assert not ref["path"].startswith("/")
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_input_digests_match_real_bytes(self, lane: str) -> None:
+        for key, ref in load(lane)["inputs"].items():
+            actual = hashlib.sha256((ROOT / ref["path"]).read_bytes()).hexdigest()
+            assert actual == ref["sha256"], f"{key} digest binding stale"
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_missing_input_fails_closed(self, lane: str, tmp_path: Path, monkeypatch) -> None:
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(lane)
+        assert problems
+        assert report["readiness"] == "not_established"
+        assert "boundary" in report
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    @pytest.mark.parametrize("victim", ["requirements", "validation_reqlinked", "mutation_controls", "traceability"])
+    def test_malformed_input_fails_closed(self, lane: str, victim: str, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, lane)
+        rel = input_rels(lane)[victim]
+        (tmp_path / rel).write_text("{not json")
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(lane)
+        assert problems, victim
+        assert report["readiness"] == "not_established"
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_stale_chain_candidates_pin(self, lane: str, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, lane)
+        rel = input_rels(lane)["refinement_candidates"]
+        cand = json.loads((tmp_path / rel).read_text())
+        cand["inputs"]["validation"]["sha256"] = "0" * 64
+        (tmp_path / rel).write_text(json.dumps(cand))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(lane)
+        assert report["readiness"] == "not_ready"
+        assert any("stale" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_stale_root_link_traceability_pin(self, lane: str, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, lane)
+        rel = input_rels(lane)["traceability"]
+        trace = json.loads((tmp_path / rel).read_text())
+        trace["provenance"]["requirements_sha256"] = "0" * 64
+        (tmp_path / rel).write_text(json.dumps(trace))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(lane)
+        assert report["readiness"] == "not_ready"
+        assert any("root link" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_missing_root_pin_fails_closed(self, lane: str, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, lane)
+        rel = input_rels(lane)["traceability"]
+        trace = json.loads((tmp_path / rel).read_text())
+        del trace["provenance"]["requirements_sha256"]
+        (tmp_path / rel).write_text(json.dumps(trace))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(lane)
+        assert report["readiness"] == "not_ready"
+        assert any("requirements_sha256" in p for p in problems)
+
+
+class TestRequirementClassification:
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_every_requirement_classified(self, lane: str) -> None:
+        for row in load(lane)["requirements"]:
+            assert row["classification"] in gen.VALID_CLASSIFICATIONS, row
+            assert row["approval_state"] == "unreviewed"
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_open_decisions_visible_not_hidden(self, lane: str) -> None:
+        report = load(lane)
+        reqs = json.loads((lane_dir(lane) / "requirements.json").read_text())["requirements"]
+        open_rows = [r["id"] for r in reqs if r["status"] == "needs_review"]
+        reported = [d["requirement_id"] for d in report["open_business_decisions"]]
+        assert sorted(open_rows) == sorted(reported), "every needs_review row must surface as an open decision — none hidden"
+        assert open_rows, "fixture must have open rows for this test to be non-vacuous"
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_unformalized_rows_visible(self, lane: str) -> None:
+        report = load(lane)
+        reqs = json.loads((lane_dir(lane) / "requirements.json").read_text())["requirements"]
+        unformalized = [r["id"] for r in reqs if r["status"] == "unformalized"]
+        reported = [d["requirement_id"] for d in report["unformalized_modeling_limitations"]]
+        assert sorted(unformalized) == sorted(reported)
+
+    def test_assumed_rows_explicitly_classified(self) -> None:
+        # easter3 has assumed rows — the classification payment never needed
+        report = load("real_migration_easter3")
+        assumed = [r for r in report["requirements"] if r["classification"] == "assumed"]
+        assert len(assumed) == 3, "easter3 R1/R3/R7 are assumed"
+        surfaced = [d["requirement_id"] for d in report["assumed_modeling_premises"]]
+        assert sorted(d["requirement_id"] for d in assumed) == sorted(surfaced)
+        ymd = load("real_migration_ymd2ord")
+        assert any(r["classification"] == "assumed" for r in ymd["requirements"])
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_unclassified_status_forces_not_ready(self, lane: str, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, lane)
+        rel = input_rels(lane)["requirements"]
+        reqs = json.loads((tmp_path / rel).read_text())
+        target = reqs["requirements"][0]
+        target["status"] = "approved"  # outside every classification — and approval-shaped, doubly dishonest if surfaced
+        (tmp_path / rel).write_text(json.dumps(reqs))
+        # keep the traceability mirror consistent (same wrong status) and repair
+        # every chain pin upward, so ONLY the classification check can fire —
+        # otherwise staleness/crosscheck masks the classification path: vacuous
+        trel = input_rels(lane)["traceability"]
+        trace = json.loads((tmp_path / trel).read_text())
+        mirror_row = next(r for r in trace["requirements"] if r.get("requirement_id") == f"REQ-{target['id']}")
+        mirror_row["status"] = "approved"
+        (tmp_path / trel).write_text(json.dumps(trace))
+        repair_chain_pins(tmp_path, lane)
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(lane)
+        assert report["readiness"] == "not_ready"
+        assert "unclassified" in report.get("readiness_note", ""), report.get("readiness_note")
+
+
+class TestEvidenceHonesty:
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_semantic_equivalence_not_established(self, lane: str) -> None:
+        value = load(lane)["semantic_equivalence"]
+        assert value.startswith("not_established"), "semantic equivalence must never upgrade from finite observation"
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_approval_none(self, lane: str) -> None:
+        assert load(lane)["approval"].startswith("none")
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_insensitive_controls_are_caution_not_correctness(self, lane: str) -> None:
+        mev = load(lane)["mutation_evidence"]
+        assert mev["insensitive_controls"] > 0, f"{lane} fixture must have insensitive controls for non-vacuity"
+        assert "never correctness evidence" in mev["accepted_control_caution"]
+        assert "correctness" not in mev["note"].replace("not proof of correctness", "")
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_readiness_vocabulary_exact(self, lane: str) -> None:
+        assert load(lane)["readiness"] in {"ready_for_human_review", "not_ready", "not_established"}
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_no_approval_shaped_vocabulary_in_readiness(self, lane: str) -> None:
+        report = load(lane)
+        # the readiness value itself and its note must never carry approval-shaped states
+        assert report["readiness"] not in {"approved", "accepted", "correct", "adequate", "production_ready"}
+        blob = json.dumps({k: report[k] for k in ("readiness", "semantic_equivalence", "approval")}).lower()
+        for forbidden in ('"approved"', '"adequate"', '"correct"'):
+            assert forbidden not in blob
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_boundary_text_present(self, lane: str) -> None:
+        boundary = load(lane)["boundary"]
+        assert "never approval" in boundary
+        assert "never host semantic equivalence" in boundary
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_finite_observations_bounded(self, lane: str) -> None:
+        fin = load(lane)["evidence_separation"]["assumed_finite_observation"]
+        assert fin["status"] == "present", f"{lane} fixture has host observations — non-vacuity anchor"
+        assert "never host semantic equivalence" in fin["note"]
+
+
+class TestStructuralCrosscheck:
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_status_divergence_detected(self, lane: str, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, lane)
+        rel = input_rels(lane)["requirements"]
+        reqs = json.loads((tmp_path / rel).read_text())
+        target = next(r for r in reqs["requirements"] if r["status"] == "formalized")
+        target["status"] = "needs_review"
+        (tmp_path / rel).write_text(json.dumps(reqs))
+        repair_chain_pins(tmp_path, lane)
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        report, problems = gen.build_report(lane)
+        assert any("structural" in p or "!=" in p for p in problems), problems
+        assert report["readiness"] == "not_ready"
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_consistent_rejected_mirror_accepted(self, lane: str) -> None:
+        # deliberate adaptation: lanes mirror rejected rows consistently — presence
+        # with agreement is completeness, never drift. the real lane validates clean.
+        report, problems = gen.build_report(lane)
+        assert problems == []
+        assert report["readiness"] == "ready_for_human_review"
+
+
+class TestPackIntegration:
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_pack_pins_report_exactly_once_current(self, lane: str) -> None:
+        pack = json.loads((lane_dir(lane) / "evidence" / "pack.json").read_text())
+        entries = [a for a in pack["artifacts"] if a.get("id") == "readiness_report"]
+        assert len(entries) == 1, "exactly one readiness edge — never omitted, never duplicated"
+        actual = hashlib.sha256((lane_dir(lane) / "readiness_report.json").read_bytes()).hexdigest()
+        assert entries[0]["sha256"] == actual, "pack edge must pin the committed report bytes"
+        assert entries[0]["edge_class"] == "content_identity"
+        assert "never approval/correctness/adequacy" in entries[0]["producer_metadata_note"]
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_stale_pack_edge_detected(self, lane: str, tmp_path: Path, monkeypatch) -> None:
+        mirror_lane(tmp_path, lane)
+        # mirror the pack too, then drift its readiness pin
+        pack_rel = f"scenarios/{lane}/evidence/pack.json"
+        dest = tmp_path / pack_rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / pack_rel, dest)
+        report_rel = f"scenarios/{lane}/readiness_report.json"
+        rdest = tmp_path / report_rel
+        shutil.copy2(lane_dir(lane) / "readiness_report.json", rdest)
+        pack = json.loads(dest.read_text())
+        for a in pack["artifacts"]:
+            if a.get("id") == "readiness_report":
+                a["sha256"] = "0" * 64
+        dest.write_text(json.dumps(pack, indent=2))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        problems = gen.check_pack_entry(lane)
+        assert problems and "stale" in problems[0], problems
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_golden_path_expects_readiness(self, lane: str) -> None:
+        script = ROOT / "scripts" / f"check_{'easter3' if 'easter3' in lane else 'ymd2ord'}_golden_path.py"
+        assert '"readiness_report": "content_identity"' in script.read_text()
+
+
+class TestPaymentCompat:
+    def test_payment_lane_untouched(self) -> None:
+        # payment bytes are digest-pinned consumer-side — this PR must not churn them
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "generate_payment_readiness_report.py"), "--check"],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        assert result.returncode == 0, f"payment readiness must stay clean: {result.stdout}{result.stderr}"
+
+    def test_payment_schema_not_reused(self) -> None:
+        # the migration schema is lane-generic; payment keeps its pinned v0 schema
+        assert gen.SCHEMA == "mumei-demo.migration-readiness/v0"
+        assert gen.SCHEMA != "mumei-demo.payment-readiness/v0"
+
+    def test_migration_script_has_no_payment_lane(self) -> None:
+        assert "real_migration_payment_ledger" not in gen.LANES

@@ -104,6 +104,7 @@ EXPECTED_PRODUCER_CLASSES = {
     "spec_validation_after_epoch_refinement": "content_identity",
     "spec_validation_after_epoch_refinement_reqlinked": "content_identity",
     "spec_refinement_candidates": "content_identity",
+    "readiness_report": "content_identity",
 }
 
 # decision-packet edges (mumei-demo#546) are derived mechanically from open
