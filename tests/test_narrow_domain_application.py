@@ -24,14 +24,22 @@ import validate_decision_record as vdr  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LANE = "real_migration_ymd2ord"
-MUMEI_BIN = os.environ.get("MUMEI_BIN") or next(
-    (str(c) for c in (
-        Path("/home/ubuntu/repos/mumei/target/debug/mumei"),
+def _find_mumei_bin():
+    if os.environ.get("MUMEI_BIN"):
+        return os.environ["MUMEI_BIN"]
+    for candidate in (
         ROOT.parent / "mumei" / "target" / "release" / "mumei",
         ROOT.parent / "mumei" / "target" / "debug" / "mumei",
-    ) if c.is_file()),
-    "mumei",
-)
+    ):
+        try:
+            if candidate.is_file():
+                return str(candidate)
+        except OSError:
+            continue
+    return "mumei"
+
+
+MUMEI_BIN = _find_mumei_bin()
 
 SPEC = (ROOT / "scenarios" / LANE / "mumei" / "ymd2ord.mm").read_text()
 
