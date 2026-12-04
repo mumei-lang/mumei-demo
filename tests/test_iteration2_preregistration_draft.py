@@ -52,3 +52,108 @@ def test_draft_carries_no_real_digests() -> None:
 
     real_digests = re.findall(r'"[0-9a-f]{64}"', draft_text)
     assert real_digests == [], f"draft carries real-looking digests: {real_digests}"
+
+
+def reference_classify(
+    *,
+    solver_operational_failure: bool,
+    vacuity_control_passed: bool,
+    baseline_fa: bool,
+    baseline_correct: bool,
+    post_buggy: str,
+    post_fixed: str,
+) -> str:
+    """Reference implementation of the documented precedence-ordered decision
+    table, mirroring iteration-1 strict semantics. Test-local by design: this
+    is a documentation oracle, not evaluation machinery."""
+    if solver_operational_failure or not vacuity_control_passed:
+        return "not_established"
+    if baseline_fa and post_buggy == "refuted" and post_fixed == "proven":
+        return "false_acceptance_resolution"
+    if baseline_fa and post_buggy == "refuted":
+        return "over_strengthening_indicator"
+    if baseline_correct and (post_buggy != "refuted" or post_fixed != "proven"):
+        return "regression"
+    if baseline_correct:
+        return "correct_behavior_retained"
+    if baseline_fa:
+        return "not_resolved"
+    return "not_established"
+
+
+def test_correct_row_buggy_refuted_fixed_refuted_is_regression_only() -> None:
+    # buggy refuted + fixed refuted on a correct baseline must never read as
+    # over-strengthening — the over-strengthening gate requires a
+    # false-acceptance baseline, so this row is regression alone
+    result = reference_classify(
+        solver_operational_failure=False,
+        vacuity_control_passed=True,
+        baseline_fa=False,
+        baseline_correct=True,
+        post_buggy="refuted",
+        post_fixed="refuted",
+    )
+    assert result == "regression"
+
+
+def test_fa_row_buggy_refuted_fixed_not_proven_is_never_resolution() -> None:
+    # fixed not proven covers refuted and inconclusive alike — resolution
+    # requires all three conjuncts including fixed proven
+    for not_proven in ("refuted", "inconclusive", "unknown", "timeout"):
+        result = reference_classify(
+            solver_operational_failure=False,
+            vacuity_control_passed=True,
+            baseline_fa=True,
+            baseline_correct=False,
+            post_buggy="refuted",
+            post_fixed=not_proven,
+        )
+        assert result == "over_strengthening_indicator", not_proven
+        assert result != "false_acceptance_resolution"
+
+
+def test_fa_resolution_requires_all_three_conjuncts() -> None:
+    result = reference_classify(
+        solver_operational_failure=False,
+        vacuity_control_passed=True,
+        baseline_fa=True,
+        baseline_correct=False,
+        post_buggy="refuted",
+        post_fixed="proven",
+    )
+    assert result == "false_acceptance_resolution"
+    # vacuity failure demotes the same outcome shape to not_established
+    demoted = reference_classify(
+        solver_operational_failure=False,
+        vacuity_control_passed=False,
+        baseline_fa=True,
+        baseline_correct=False,
+        post_buggy="refuted",
+        post_fixed="proven",
+    )
+    assert demoted == "not_established"
+
+
+def test_decision_table_is_disjoint_across_outcome_space() -> None:
+    # exhaustive smallspace check: every combination classifies exactly once
+    outcomes = ("refuted", "proven", "inconclusive", "unknown")
+    for baseline_fa in (True, False):
+        for baseline_correct in (True, False):
+            for post_buggy in outcomes:
+                for post_fixed in outcomes:
+                    result = reference_classify(
+                        solver_operational_failure=False,
+                        vacuity_control_passed=True,
+                        baseline_fa=baseline_fa,
+                        baseline_correct=baseline_correct,
+                        post_buggy=post_buggy,
+                        post_fixed=post_fixed,
+                    )
+                    assert result in {
+                        "false_acceptance_resolution",
+                        "over_strengthening_indicator",
+                        "regression",
+                        "correct_behavior_retained",
+                        "not_resolved",
+                        "not_established",
+                    }

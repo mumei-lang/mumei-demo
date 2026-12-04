@@ -91,32 +91,66 @@ presentation choice.
 
 ## 4. Classification decision table
 
-Exactly six classifications, each defined exactly once in the frozen table;
-anything not matched is `not_established`:
+Exactly six classifications, applied by strict precedence — the first matching
+row wins, so no row can classify twice. Anything unmatched is
+`not_established`. The table restates the iteration-1 strict semantics
+(`measure_replacement_recheck.py` `CLASSIFICATION_FREEZE`) and sharpens the
+`refuted` / `not proven` distinction: `refuted` is a definite negative solver
+verdict on the rendered spec, while `not proven` is the complement of `proven`
+and includes inconclusive, unknown, timeout, and skipped outcomes.
 
-- `false_acceptance_resolution` — baseline verbatim labels show the row was a
-  false acceptance **and** the post-replacement outcome refutes the buggy
-  variant; correct-behavior rows are irrelevant to this classification.
-- `over_strengthening_indicator` — a baseline correct-behavior row becomes
-  refuted under the replacement while its buggy sibling is also refuted,
-  suggesting the contract rejects behavior it should admit.
-- `regression` — a baseline correct-behavior row degrades under the
-  replacement (any transition away from its verbatim baseline-positive label).
-- `correct_behavior_retained` — a baseline correct-behavior row keeps its
-  verbatim positive label under the replacement.
-- `not_resolved` — a false-acceptance row whose buggy variant is not refuted
-  post-replacement and no stronger classification applies.
-- `not_established` — anything else: missing evidence, control failure,
-  vacuity failure, unreadable or replay-failed witness, unknown outcomes.
+Post-replacement outcomes are measurement outcomes — **not** baseline labels.
+Baseline outcomes are pinned verbatim from the iteration-1 corpus; the merged-field prohibition exists precisely to keep the post-replacement buggy and
+fixed outcomes in their own separate fields so the buggy/fixed distinction the
+measurement exists to probe cannot collapse.
+
+Precedence-ordered table:
+
+1. solver operational failure (environment failure or budget exhaustion on
+   control, buggy, or fixed render) **or** vacuity control failure →
+   `not_established`. Vacuity control failure is always `not_established`;
+   resolution promotion from control failure is prohibited.
+2. baseline false-acceptance row AND post-replacement buggy outcome is
+   `refuted` AND post-replacement fixed outcome is `proven` →
+   `false_acceptance_resolution`. All three conjuncts are mandatory: a
+   contract that refutes the buggy render but fails to prove the fixed render
+   is over-strengthened, not a resolution.
+3. baseline false-acceptance row AND post-replacement buggy outcome is
+   `refuted` AND post-replacement fixed outcome is **not** `proven` (including
+   refuted, inconclusive, unknown, or timeout) → `over_strengthening_indicator`.
+   Never counted as resolution.
+4. baseline correct-behavior row AND (post-replacement buggy outcome is not
+   `refuted` OR post-replacement fixed outcome is not `proven`) →
+   `regression`. A correct row degrades if the separation power it carried at
+   baseline is not fully retained.
+5. baseline correct-behavior row otherwise (buggy `refuted` AND fixed
+   `proven`) → `correct_behavior_retained`.
+6. baseline false-acceptance row otherwise → `not_resolved`.
+7. anything else — neither-FA-nor-correct baseline, missing evidence,
+   digest mismatch, unreadable outcomes → `not_established`.
+
+Disjointness by construction: rule 2 and rule 3 partition on `proven` vs
+not-`proven` for the same prefix, so a row cannot be both resolution and
+over-strengthening. Rule 4 fires for correct-behavior rows even when the buggy
+render is refuted and the fixed render is refuted — that combination is a
+regression (separation degraded), never an over-strengthening indicator,
+because rule 3 is gated on false-acceptance baselines. Rule 5 is the strict
+complement of rule 4 within correct-behavior rows.
 
 `not_established` is terminal-honest: it never aggregates upward, never counts
 toward resolution rates in either numerator or denominator adjustments, and
-never converts to another classification post-hoc.
+never converts to another classification post-hoc. It appears at both ends of
+the precedence chain — as the guard for operational/vacuity failure and as the
+catch-all — which is one classification with two trigger positions, not two
+classifications. The current freeze machinery expects each classification
+exactly once in the table; a frozen plan derived from this design must either
+express the guard and the catch-all as one combined entry or the freeze schema
+must explicitly admit precedence-ordered entries. That decision belongs to the
+freeze step, not this draft.
 
 **Merged-outcome prohibition**: outcome evidence is per-rendered-spec —
 `post_replacement_buggy_outcome` and `post_replacement_fixed_outcome` are the
-only admissible post-replacement fields, and they appear only as verbatim
-baseline labels inside cohort definitions. Any merged field
+only admissible post-replacement measurement fields. Any merged field
 (`outcome`, `merged_outcome`, `post_replacement_outcome`) anywhere in plan or
 report bytes fails closed, because merging collapses the buggy/fixed
 distinction the measurement exists to probe.
