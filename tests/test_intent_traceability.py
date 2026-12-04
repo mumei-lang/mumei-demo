@@ -62,10 +62,19 @@ class TestBuildPositive:
     def test_decision_packet_digest_bound(self):
         import hashlib
         art = bit.build("real_migration_ymd2ord")
-        row = next(r for r in art["rows"] if r["requirement_id"] == "R11")
+        # R10 is the live open-row packet surface post-R11-application
+        row = next(r for r in art["rows"] if r["requirement_id"] == "R10")
         assert row["decision"]["packet_present"] is True
-        actual = hashlib.sha256((ROOT / "scenarios" / "real_migration_ymd2ord" / "decision_packets" / "R11.json").read_bytes()).hexdigest()
+        actual = hashlib.sha256((ROOT / "scenarios" / "real_migration_ymd2ord" / "decision_packets" / "R10.json").read_bytes()).hexdigest()
         assert row["decision"]["packet_sha256"] == actual
+
+    def test_consumed_packet_absent_post_decision(self):
+        # R11 narrow_domain decision applied 2026-12-04 — the consumed packet
+        # is retired; a decided row must never re-present a live packet
+        art = bit.build("real_migration_ymd2ord")
+        row = next(r for r in art["rows"] if r["requirement_id"] == "R11")
+        assert row["decision"]["packet_present"] is False
+        assert row["decision"]["packet_sha256"] is None
 
     def test_no_lane_without_packets_honest(self):
         art = bit.build("real_migration_easter3")
