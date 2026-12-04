@@ -233,11 +233,13 @@ class TestRehearsalIntegration:
         rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert rd.lane_digests(ROOT / "scenarios" / LANE) == before
 
-    def test_reformulate_still_not_established_recorded(self, tmp_path):
+    def test_reformulate_without_revised_clauses_fails_closed(self, tmp_path):
+        # reformulate without exact human-typed revised clauses is never
+        # fabricated — validation fails closed before any application
         rec = _record(decision="reformulate")
         out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
-        assert out["revalidation"]["status"] == "not_established"
-        assert "re-derivation" in out["revalidation"]["reason"]
+        assert out["status"] == "not_established"
+        assert any("revised_clauses" in p for p in out["problems"])
 
 
 def _event_for(cmd_body: str, tmp_path) -> Path:

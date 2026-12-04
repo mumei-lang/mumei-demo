@@ -35,6 +35,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import narrow_domain as nd
+import reformulate as rf
 
 SCHEMA = "mumei-demo.migration-decision-record/v0"
 DECISION_VOCABULARY = {"accept", "reject", "narrow_domain", "defer", "reformulate"}
@@ -106,6 +107,20 @@ def validate_record(record: object, *, packet_bytes: bytes | None, open_rows: se
             )
         else:
             problems.extend(nd.validate_domain_restriction(restriction))
+    revised = record.get("revised_clauses")
+    if revised is not None:
+        if decision != "reformulate":
+            problems.append(
+                f"revised_clauses present but decision is {decision!r} — revised clause content is exactly "
+                "the reformulate command shape; schema/decision mismatches fail closed"
+            )
+        else:
+            problems.extend(rf.validate_revised_clauses(revised))
+    elif decision == "reformulate":
+        problems.append(
+            "decision is reformulate but revised_clauses absent — reformulation content is exactly the "
+            "human-typed clauses, never invented; fail closed"
+        )
     rationale = record.get("rationale")
     if not isinstance(rationale, str) or len(rationale.strip()) < 20:
         problems.append("rationale missing or trivially short — a decision without reasoning is never consumable")

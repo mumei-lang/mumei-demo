@@ -72,8 +72,10 @@ INGESTION_SCHEMA = "mumei-demo.human-decision-ingestion/v0"
 POLICY_SCHEMA = "mumei-demo.decision-actor-policy/v0"
 COMMAND_SCHEMA = "mumei-demo.human-decision-command/v0"
 COMMAND_SCHEMA_V1 = "mumei-demo.human-decision-command/v1"
+COMMAND_SCHEMA_V2 = "mumei-demo.human-decision-command/v2"
 COMMAND_KEYS_EXACT = {"schema", "lane", "requirement_id", "decision", "rationale", "affected_rows"}
 COMMAND_KEYS_V1_EXACT = COMMAND_KEYS_EXACT | {"domain_restriction"}
+COMMAND_KEYS_V2_EXACT = COMMAND_KEYS_EXACT | {"revised_clauses"}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 LAUNDERING = vdr.APPROVAL_LAUNDERING
 
@@ -118,8 +120,10 @@ def extract_command(body: str) -> tuple[dict | None, str | None]:
         expected_keys = COMMAND_KEYS_EXACT
     elif schema == COMMAND_SCHEMA_V1:
         expected_keys = COMMAND_KEYS_V1_EXACT
+    elif schema == COMMAND_SCHEMA_V2:
+        expected_keys = COMMAND_KEYS_V2_EXACT
     else:
-        return None, f"command schema {schema!r} — must be exactly {COMMAND_SCHEMA!r} or {COMMAND_SCHEMA_V1!r}"
+        return None, f"command schema {schema!r} — must be exactly {COMMAND_SCHEMA!r}, {COMMAND_SCHEMA_V1!r} or {COMMAND_SCHEMA_V2!r}"
     keys = set(doc)
     if keys != expected_keys:
         extra = sorted(keys - expected_keys)
@@ -141,6 +145,17 @@ def extract_command(body: str) -> tuple[dict | None, str | None]:
         shape_problems = nd.validate_domain_restriction(doc["domain_restriction"])
         if shape_problems:
             return None, "command domain_restriction malformed: " + "; ".join(shape_problems)
+    if schema == COMMAND_SCHEMA_V2:
+        # v2 carries the human-typed exact revised clauses and is exactly the
+        # reformulate command shape — a v2 command whose decision is anything
+        # else is a schema/decision mismatch and fails closed
+        if doc["decision"] != "reformulate":
+            return None, f"command schema {COMMAND_SCHEMA_V2} requires decision exactly 'reformulate' — schema/decision mismatches fail closed"
+        import reformulate as rf  # local import — scripts dir layout
+
+        shape_problems = rf.validate_revised_clauses(doc["revised_clauses"])
+        if shape_problems:
+            return None, "command revised_clauses malformed: " + "; ".join(shape_problems)
     return doc, None
 
 
@@ -272,6 +287,7 @@ def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lan
         # the human-typed exact restriction content, copied verbatim when the
         # command carries it — never machinery-derived, never interpreted
         **({"domain_restriction": dict(cmd["domain_restriction"])} if isinstance(cmd.get("domain_restriction"), dict) else {}),
+        **({"revised_clauses": [dict(c) for c in cmd["revised_clauses"]]} if isinstance(cmd.get("revised_clauses"), list) else {}),
         "authority": {
             "class": "human-external",
             "provenance": {
