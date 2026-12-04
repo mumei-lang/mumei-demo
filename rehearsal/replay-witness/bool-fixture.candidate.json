@@ -1,0 +1,27 @@
+{
+  "schema_version": "mumei-demo.iteration2-candidate/v1",
+  "atom": "boolcheck",
+  "params": [
+    {
+      "name": "flag",
+      "type": "bool"
+    },
+    {
+      "name": "x",
+      "type": "i64"
+    }
+  ],
+  "types": {
+    "flag": "bool",
+    "x": "i64"
+  },
+  "struct_defs": [],
+  "requires": "flag == true && x > 0",
+  "ensures": "result >= 0",
+  "provenance": {
+    "kind": "test-fixture",
+    "explicitly_synthetic": true,
+    "note": "synthetic fixture exercising bool witness replay \u2014 never a real candidate cohort member"
+  },
+  "policy_id": "test-fixture-policy"
+}

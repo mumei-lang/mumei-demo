@@ -1,0 +1,22 @@
+{
+  "schema_version": "mumei-demo.iteration2-candidate/v1",
+  "atom": "impossible",
+  "params": [
+    {
+      "name": "a",
+      "type": "i64"
+    }
+  ],
+  "types": {
+    "a": "i64"
+  },
+  "struct_defs": [],
+  "requires": "a > 0 && a < 0",
+  "ensures": "result >= 0",
+  "provenance": {
+    "kind": "test-fixture",
+    "explicitly_synthetic": true,
+    "note": "synthetic fixture \u2014 unsat requires must produce not_established, never a witness"
+  },
+  "policy_id": "test-fixture-policy"
+}

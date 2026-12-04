@@ -1,0 +1,27 @@
+{
+  "schema_version": "mumei-demo.iteration2-candidate/v1",
+  "atom": "split_cents",
+  "params": [
+    {
+      "name": "amount_cents",
+      "type": "i64"
+    },
+    {
+      "name": "recipient_count",
+      "type": "i64"
+    }
+  ],
+  "types": {
+    "amount_cents": "i64",
+    "recipient_count": "i64"
+  },
+  "struct_defs": [],
+  "requires": "amount_cents >= 0 && recipient_count > 0 && amount_cents <= 1000000000",
+  "ensures": "result >= 0 && result <= amount_cents",
+  "provenance": {
+    "kind": "test-fixture",
+    "explicitly_synthetic": true,
+    "note": "synthetic rehearsal fixture for the replay-witness evaluator \u2014 never a real candidate cohort member"
+  },
+  "policy_id": "test-fixture-policy"
+}

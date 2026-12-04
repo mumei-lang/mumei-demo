@@ -342,6 +342,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
     "scripts/audit_guarddrop_survivors.py": ["--audit-input", "--output"],
     "scripts/join_guarddrop_decision.py": ["--measurement", "--audit-input", "--audit", "--results", "--output"],
         "scripts/generate_migration_readiness_report.py": ["--check", "--lane"],
+        "scripts/replay_requires_witness.py": ["--mumei-bin", "--plan-digest", "--output"],
     }
     for script_path, parser in capture_parsers():
         option_strings = [

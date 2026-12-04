@@ -1,0 +1,27 @@
+{
+  "schema_version": "mumei-demo.iteration2-candidate/v1",
+  "atom": "divcheck",
+  "params": [
+    {
+      "name": "x",
+      "type": "i64"
+    },
+    {
+      "name": "y",
+      "type": "i64"
+    }
+  ],
+  "types": {
+    "x": "i64",
+    "y": "i64"
+  },
+  "struct_defs": [],
+  "requires": "y != 0 && x / y >= 0 && x % y == 0",
+  "ensures": "result == x / y",
+  "provenance": {
+    "kind": "test-fixture",
+    "explicitly_synthetic": true,
+    "note": "synthetic fixture exercising truncating division/modulo replay"
+  },
+  "policy_id": "test-fixture-policy"
+}
