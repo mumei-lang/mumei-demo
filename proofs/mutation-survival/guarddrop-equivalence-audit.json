@@ -3,7 +3,7 @@
   "status": "audited",
   "report_only": true,
   "label_blind": true,
-  "trust_boundary": "audit decisions use only mutant diffs, bodies, and contracts \u2014 never benchmark outcome labels; written rationales where present are AGENT-authored, externally inspectable, never human-reviewed; inconclusive outcomes fail closed, never favorable",
+  "trust_boundary": "audit decisions use only mutant diffs, bodies, and verdicts from the label-free audit-input artifact \u2014 never benchmark outcome labels; written rationales where present are AGENT-authored, externally inspectable, never human-reviewed; inconclusive outcomes fail closed, never favorable",
   "survivor_audit": [
     {
       "case_id": "PY03-D05",
@@ -13,9 +13,10 @@
       "dropped_clause": "limit < 0",
       "kept_clause": "offset < 0",
       "connector": "||",
+      "visible_context_size": 2,
       "outcome": "weakness-by-omission",
       "probe": "sat",
-      "reason": "a counterexample exists where the dropped clause matters \u2014 the contract genuinely fails to distinguish"
+      "reason": "a counterexample exists where the dropped clause matters even under every visible constraint \u2014 the contract genuinely fails to distinguish"
     },
     {
       "case_id": "PY03-D05",
@@ -25,9 +26,10 @@
       "dropped_clause": "offset < 0",
       "kept_clause": "limit < 0",
       "connector": "||",
+      "visible_context_size": 2,
       "outcome": "weakness-by-omission",
       "probe": "sat",
-      "reason": "a counterexample exists where the dropped clause matters \u2014 the contract genuinely fails to distinguish"
+      "reason": "a counterexample exists where the dropped clause matters even under every visible constraint \u2014 the contract genuinely fails to distinguish"
     }
   ]
 }

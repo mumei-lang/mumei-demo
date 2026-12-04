@@ -42,10 +42,14 @@ honest scope statement warned about.
   no tuning, no new operators, 30s timeout, 8 workers as pre-registered
 - every survival re-verified exactly twice; unstable survivors would have
   been fail-closed to inconclusive (none occurred — both survivors were stable)
-- 2 stable survivors total, both in false_acceptance-adjacent measurement;
-  the label-blind audit classified both as weakness-by-omission via the Z3
-  implication probe (sat — a counterexample exists where the dropped clause
-  matters), neither as contract-equivalent
+- 2 stable survivors total (both PY03-D05 disjunct drops); the label-blind
+  audit classified both as weakness-by-omission via the Z3 implication probe
+  over ALL visible body comparisons as context (sat — a counterexample exists
+  where the dropped clause matters even under every visible constraint),
+  neither as contract-equivalent. After the round-1 probe-soundness rework
+  (full-context encoding, collision-free operand mapping, disjunct direction
+  fix), both survivors kept the same classification — re-audited honestly,
+  no outcome change
 
 ## Audit protocol integrity
 

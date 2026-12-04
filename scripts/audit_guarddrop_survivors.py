@@ -1,23 +1,24 @@
 """Label-blind equivalent-mutant audit of guard-drop survivors (mumei-demo#554).
 
-Pre-registered protocol: reads the raw measurement artifact, audits every
-stable survivor using ONLY the mutant diff, the case body, and the contract —
-NEVER the bucket label. This script does not read benchmark outcome labels at
-all; the audit artifact carries no bucket labels, and joining outcomes to
-labels is a separate mechanical step. Audit outcomes per survivor:
-weakness-by-omission / contract-equivalent / inconclusive — inconclusive
-stays visible, never resolved in the favorable direction.
+Consumes ONLY the label-free audit-input artifact
+(mumei-demo.guarddrop-audit-input/v0) produced by
+extract_guarddrop_audit_input.py — mutant diffs, original/mutant bodies, and
+verdicts. Any label key anywhere in the input fails closed. Audit outcomes
+per survivor: weakness-by-omission / contract-equivalent / inconclusive —
+inconclusive stays visible, never resolved in the favorable direction.
 
-Equivalence probe (pre-registered input shape): a dropped guard disjunct or
-conjunct preserves semantics iff the surviving body context logically entails
-the dropped clause. Mechanically: collect the surviving comparisons in the
-mutated body as context C and the dropped clause D; the mutation is
-contract-equivalent if (C AND NOT D) is UNSAT over the visible constraints.
-Probe construction uses z3 via a simple translation of the integer
-comparisons; rows the probe cannot handle (nonlinear arithmetic, unparseable
-context, solver timeout, unmapped variables) are inconclusive — fail closed.
-Where the probe is inconclusive an AGENT-authored rationale may be recorded;
-it is externally inspectable hand-authored text, never human-reviewed.
+Probe soundness discipline (pre-registered conservative direction):
+- context = ALL simple comparisons visible in the mutated body, encoded as
+  Z3 integer constraints; dropping visible constraints could misclassify a
+  contract-equivalent survivor as weakness, so if the body carries guard
+  content the probe cannot soundly encode (dotted operands, non-simple
+  expressions, unparseable comparisons), the outcome is inconclusive —
+  never weakness-by-omission;
+- operand mapping is collision-free: any dotted operand makes the probe
+  unconstructible, since `a.x` and `b.x` must never collapse to one symbol;
+- conjunct drop `a && b` -> `a`: equivalent iff (context AND NOT dropped) is
+  unsat; disjunct drop `a || b` -> `a`: equivalent iff (dropped AND NOT kept
+  AND other-context) is unsat.
 """
 from __future__ import annotations
 
@@ -29,13 +30,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import run_contract_bench as cb  # noqa: E402
 import measure_defect_directed_mutation as dd  # noqa: E402
 
 SCHEMA = "mumei-demo.guarddrop-equivalence-audit/v0"
+AUDIT_INPUT_SCHEMA = "mumei-demo.guarddrop-audit-input/v0"
 CMP = dd.CMP
 GUARD_PAIR = dd.GUARD_PAIR
 PROVE_TIMEOUT_MS = 10000
+LABEL_KEYS = {"outcome_bucket", "bucket", "label", "outcome_label"}
 
 
 def _parse_comparison(text: str):
@@ -45,16 +47,12 @@ def _parse_comparison(text: str):
     return m.group("l"), m.group("op"), m.group("r")
 
 
-def z3_implication_probe(context_clauses: list[str], dropped_clause: str, connector: str) -> dict:
-    """Pre-registered probe: is (context AND NOT dropped) unsat?
+def z3_implication_probe(context_clauses: list[str], dropped_clause: str, connector: str, kept_clause: str = "") -> dict:
+    """Pre-registered probe over ALL visible body comparisons as context.
 
-    For a dropped CONJUNCT (a && b -> a): semantics preserved iff a implies b,
-    i.e. (a AND NOT b) unsat with context = surviving conjuncts.
-    For a dropped DISJUNCT (a || b -> a): dropping a disjunct STRENGTHENS the
-    guard, which never preserves semantics of an omission defect — the probe
-    still runs uniformly: semantics preserved iff the mutated expression is
-    logically equivalent, approximated by (surviving AND NOT dropped-disjunct-
-    weakened) shape. Rows the translation cannot handle are inconclusive.
+    conjunct: unsat(context AND NOT dropped) => contract-equivalent
+    disjunct: unsat(dropped AND NOT kept AND other-context) => contract-equivalent
+    sat => weakness-by-omission; anything unconstructible => inconclusive.
     """
     try:
         import z3  # type: ignore
@@ -65,12 +63,15 @@ def z3_implication_probe(context_clauses: list[str], dropped_clause: str, connec
         term = term.strip()
         if term.isdigit():
             return z3.IntVal(int(term))
-        name = term.split(".")[-1]
-        if not re.match(r"^[A-Za-z_]\w*$", name):
+        if "." in term:
+            # collision hazard: a.x and b.x must never collapse to one symbol —
+            # dotted operands make the probe unconstructible, fail closed
+            raise ValueError(f"dotted operand {term!r} — collision hazard, unconstructible")
+        if not re.match(r"^[A-Za-z_]\w*$", term):
             raise ValueError(f"unmapped operand {term!r}")
-        if name not in env:
-            env[name] = z3.Int(name)
-        return env[name]
+        if term not in env:
+            env[term] = z3.Int(term)
+        return env[term]
 
     def build(clause, env):
         parsed = _parse_comparison(clause)
@@ -84,25 +85,24 @@ def z3_implication_probe(context_clauses: list[str], dropped_clause: str, connec
     try:
         ctx = [build(c, env) for c in context_clauses]
         drop = build(dropped_clause, env)
+        kept = build(kept_clause, env) if kept_clause else None
     except ValueError as exc:
         return {"probe": "unconstructible", "outcome": "inconclusive", "reason": f"{exc} — fail closed"}
 
     solver = z3.Solver()
     solver.set("timeout", PROVE_TIMEOUT_MS)
     if connector == "||":
-        # disjunct drop `a || b` -> `a`: equivalent iff the DROPPED disjunct
-        # implies the kept one (then a||b collapses to a) — probe unsat of
-        # (dropped AND NOT kept). testing the converse direction would
-        # misclassify equivalence
+        if kept is None:
+            return {"probe": "unconstructible", "outcome": "inconclusive", "reason": "disjunct probe requires the kept clause — fail closed"}
+        # equivalence iff dropped implies kept UNDER the remaining context:
+        # unsat(dropped AND NOT kept AND other-context)
         solver.add(drop)
-        if len(ctx) == 1:
-            solver.add(z3.Not(ctx[0]))
-        if len(ctx) > 1:
-            # multi-clause context is only sound for conjuncts — fail closed
-            return {"probe": "unconstructible", "outcome": "inconclusive", "reason": "disjunct probe with multi-clause context is not sound — fail closed"}
+        solver.add(z3.Not(kept))
+        for c in ctx:
+            solver.add(c)
     else:
-        # conjunct drop `a && b` -> `a`: equivalent iff the kept conjunct
-        # entails the dropped one — probe unsat of (kept AND NOT dropped)
+        # equivalence iff context entails the dropped conjunct:
+        # unsat(context AND NOT dropped)
         for c in ctx:
             solver.add(c)
         solver.add(z3.Not(drop))
@@ -111,30 +111,31 @@ def z3_implication_probe(context_clauses: list[str], dropped_clause: str, connec
     except z3.Z3Exception as exc:
         return {"probe": "solver_error", "outcome": "inconclusive", "reason": f"{type(exc).__name__} — fail closed"}
     if res == z3.unsat:
-        return {"probe": "unsat", "outcome": "contract-equivalent", "reason": "surviving context entails the dropped clause — the drop preserves semantics"}
+        return {"probe": "unsat", "outcome": "contract-equivalent", "reason": "visible context entails the semantic content of the dropped clause — the drop preserves semantics"}
     if res == z3.sat:
-        return {"probe": "sat", "outcome": "weakness-by-omission", "reason": "a counterexample exists where the dropped clause matters — the contract genuinely fails to distinguish"}
+        return {"probe": "sat", "outcome": "weakness-by-omission", "reason": "a counterexample exists where the dropped clause matters even under every visible constraint — the contract genuinely fails to distinguish"}
     return {"probe": "unknown", "outcome": "inconclusive", "reason": "solver returned unknown — fail closed"}
 
 
-def audit(measurement_path: Path, cases: list[dict]) -> dict:
+def audit(audit_input_path: Path) -> dict:
     try:
-        doc = json.loads(measurement_path.read_text(encoding="utf-8"))
+        raw = audit_input_path.read_text(encoding="utf-8")
+        doc = json.loads(raw)
     except (OSError, json.JSONDecodeError) as exc:
-        return {"schema": SCHEMA, "status": "not_established", "reason": f"measurement artifact unreadable: {exc}"}
-    if doc.get("schema") != "mumei-demo.guarddrop-full-cohort-measurement/v0":
-        return {"schema": SCHEMA, "status": "not_established", "reason": "measurement schema mismatch — fail closed"}
-    bench_by_id = {c["id"]: c for c in cases}
+        return {"schema": SCHEMA, "status": "not_established", "reason": f"audit-input artifact unreadable: {exc}"}
+    if doc.get("schema") != AUDIT_INPUT_SCHEMA:
+        return {"schema": SCHEMA, "status": "not_established", "reason": "audit-input schema mismatch — the audit accepts only the label-free input artifact, fail closed"}
+    if doc.get("label_free") is not True:
+        return {"schema": SCHEMA, "status": "not_established", "reason": "audit input does not declare label_free — fail closed"}
+    for key in LABEL_KEYS:
+        if f'"{key}"' in raw:
+            return {"schema": SCHEMA, "status": "not_established", "reason": f"label key {key!r} present in audit input — label blindness violated, fail closed"}
+
     audits = []
-    for entry in doc.get("cases") or []:
-        if entry.get("status") != "measured":
-            continue
-        case_id = entry["id"]
-        bc = bench_by_id.get(case_id)
-        if bc is None:
-            continue
-        # the audit sees structure only — never any label input
-        for row in entry.get("rows") or []:
+    for case in doc.get("cases") or []:
+        case_id = case.get("case_id")
+        body = case.get("original_body") or ""
+        for row in case.get("rows") or []:
             if row.get("outcome") != "survived":
                 continue
             if row.get("stability") != "stable":
@@ -144,10 +145,7 @@ def audit(measurement_path: Path, cases: list[dict]) -> dict:
                     "reason": "unstable survivor — pre-registered fail-closed, never weakness or equivalence",
                 })
                 continue
-            # reconstruct body and extract the dropped clause mechanically
-            # from the recorded replacement span — no labels involved
-            body = cb.split_port(bc["ports"]["fixed"], bc["atom"])[2]
-            mutated_text = body[: row["at"]] + row["replacement"] + body[row["end"]:]
+            mutated_text = row.get("mutated_body") or ""
             original_segment = body[row["at"]:row["end"]]
             pair = GUARD_PAIR.search(original_segment)
             if pair is None:
@@ -160,13 +158,19 @@ def audit(measurement_path: Path, cases: list[dict]) -> dict:
             kept = row["replacement"].strip()
             dropped = (pair.group("b") if kept == pair.group("a").strip() else pair.group("a")).strip()
             connector = pair.group("conn")
+            # context: ALL simple comparisons visible in the mutated body.
+            # soundness direction: omitting visible constraints could flip a
+            # contract-equivalent survivor to weakness (favorable), so the
+            # probe encodes every visible comparison — and anything it cannot
+            # soundly encode fails closed to inconclusive, never weakness
+            all_visible = [m.group(0).strip() for m in re.finditer(CMP, mutated_text)]
             if connector == "&&":
-                # dropped conjunct: semantics preserved iff surviving context entails dropped
-                context = [c.strip() for c in re.findall(CMP, mutated_text) if c.strip() != dropped][:6]
-                context = [kept] + [c for c in context if c != kept]
+                # context = all visible comparisons (the kept conjunct among them)
+                context = all_visible[:8]
+                probe = z3_implication_probe(context, dropped, connector)
             else:
-                context = [kept]
-            probe = z3_implication_probe(context, dropped, connector)
+                others = [c for c in all_visible if c != kept][:8]
+                probe = z3_implication_probe(others, dropped, connector, kept_clause=kept)
             audits.append({
                 "case_id": case_id,
                 "mutant": row.get("mutant"),
@@ -175,6 +179,7 @@ def audit(measurement_path: Path, cases: list[dict]) -> dict:
                 "dropped_clause": dropped,
                 "kept_clause": kept,
                 "connector": connector,
+                "visible_context_size": len(all_visible),
                 "outcome": probe["outcome"],
                 "probe": probe["probe"],
                 "reason": probe["reason"],
@@ -185,9 +190,9 @@ def audit(measurement_path: Path, cases: list[dict]) -> dict:
         "report_only": True,
         "label_blind": True,
         "trust_boundary": (
-            "audit decisions use only mutant diffs, bodies, and contracts — never benchmark outcome labels; "
-            "written rationales where present are AGENT-authored, externally inspectable, never human-reviewed; "
-            "inconclusive outcomes fail closed, never favorable"
+            "audit decisions use only mutant diffs, bodies, and verdicts from the label-free audit-input "
+            "artifact — never benchmark outcome labels; written rationales where present are AGENT-authored, "
+            "externally inspectable, never human-reviewed; inconclusive outcomes fail closed, never favorable"
         ),
         "survivor_audit": audits,
     }
@@ -195,18 +200,14 @@ def audit(measurement_path: Path, cases: list[dict]) -> dict:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--measurement", type=Path, required=True)
+    parser.add_argument("--audit-input", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     return parser
 
 
 def main() -> int:
     args = build_parser().parse_args()
-    cases, errors = cb.load_cases()
-    if errors:
-        print(json.dumps({"schema": SCHEMA, "status": "not_established", "reason": f"benchmark cases inconsistent: {errors[:2]}"}, indent=2))
-        return 0
-    result = audit(args.measurement, cases)
+    result = audit(args.audit_input)
     text = json.dumps(result, indent=2) + "\n"
     if args.output:
         args.output.write_text(text, encoding="utf-8")

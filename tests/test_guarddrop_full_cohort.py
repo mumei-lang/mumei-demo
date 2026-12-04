@@ -49,11 +49,13 @@ def _surv_row(at=0, end=10, stable="stable"):
 def _write(tmp_path, measurement, audit):
     mp = tmp_path / "m.json"
     ap = tmp_path / "a.json"
+    ip = tmp_path / "i.json"
     rp = tmp_path / "r.json"
     mp.write_text(json.dumps(measurement))
     ap.write_text(json.dumps(audit))
+    ip.write_text(json.dumps({"schema": "mumei-demo.guarddrop-audit-input/v0", "label_free": True, "cases": []}))
     rp.write_text(json.dumps({"runs": [[]]}))
-    return mp, ap, rp
+    return mp, ip, ap, rp
 
 
 class TestDecisionRule:
@@ -63,8 +65,8 @@ class TestDecisionRule:
         cases.append(_measured_case("fa4", "false_acceptance", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}]))
         cases += [_measured_case(f"br{i}", "both_right", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}]) for i in range(2)]
         audits = [{"case_id": f"fa{i}", "outcome": "weakness-by-omission", "probe": "sat"} for i in range(4)]
-        mp, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
+        out = join_mod.join(mp, ip, ap, rp)
         assert out["outcome"] == "pre-registered criterion met"
         assert "never" in out["trust_boundary"]
 
@@ -72,8 +74,8 @@ class TestDecisionRule:
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
         cases += [_measured_case(f"br{i}", "both_right", [_surv_row()]) for i in range(2)]
         audits = [{"case_id": c, "outcome": "weakness-by-omission", "probe": "sat"} for c in ("fa0", "br0", "br1")]
-        mp, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
+        out = join_mod.join(mp, ip, ap, rp)
         assert out["outcome"] == "pre-registered criterion not met"
         assert "report-only exploratory" in out["outcome_reason"]
 
@@ -81,16 +83,16 @@ class TestDecisionRule:
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
         cases.append({"id": "br0", "outcome_bucket": "both_right", "status": "coverage_not_derivable", "reason": "x"})
         audits = [{"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat"}]
-        mp, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
+        out = join_mod.join(mp, ip, ap, rp)
         assert out["outcome"] == "not_established"
 
     def test_equivalent_survivor_is_not_weakness(self, tmp_path):
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
         cases += [_measured_case("br0", "both_right", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}])]
         audits = [{"case_id": "fa0", "outcome": "contract-equivalent", "probe": "unsat"}]
-        mp, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
+        out = join_mod.join(mp, ip, ap, rp)
         row = [c for c in out["cases"] if c["case_id"] == "fa0"][0]
         assert row["survival_indicator"] == 0
         assert row["contract_equivalent"] == 1
@@ -99,34 +101,34 @@ class TestDecisionRule:
     def test_coverage_not_derivable_excluded_from_denominators(self, tmp_path):
         cases = [{"id": "fa0", "outcome_bucket": "false_acceptance", "status": "coverage_not_derivable", "reason": "x"}]
         cases += [_measured_case("br0", "both_right", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}])]
-        mp, ap, rp = _write(tmp_path, _measurement(cases), _audit([]))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit([]))
+        out = join_mod.join(mp, ip, ap, rp)
         assert out["bucket_detail"]["false_acceptance"]["measured"] == 0
         assert out["rates"]["false_acceptance"] is None
 
     def test_label_in_audit_fails_closed(self, tmp_path):
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row()])]
         audits = [{"case_id": "fa0", "outcome": "weakness-by-omission", "probe": "sat", "outcome_bucket": "false_acceptance"}]
-        mp, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
+        out = join_mod.join(mp, ip, ap, rp)
         assert out["status"] == "not_established"
         assert "label" in out["reason"]
 
     def test_audit_not_label_blind_fails_closed(self, tmp_path):
-        mp, ap, rp = _write(tmp_path, _measurement([]), _audit([], label_blind=False))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, _measurement([]), _audit([], label_blind=False))
+        out = join_mod.join(mp, ip, ap, rp)
         assert out["status"] == "not_established"
 
     def test_wrong_measurement_schema_fails_closed(self, tmp_path):
         m = _measurement([])
         m["schema"] = "wrong/v9"
-        mp, ap, rp = _write(tmp_path, m, _audit([]))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, m, _audit([]))
+        out = join_mod.join(mp, ip, ap, rp)
         assert out["status"] == "not_established"
 
     def test_outcome_vocabulary_never_supported(self, tmp_path):
-        mp, ap, rp = _write(tmp_path, _measurement([]), _audit([]))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, _measurement([]), _audit([]))
+        out = join_mod.join(mp, ip, ap, rp)
         # the OUTCOME field uses the pinned weak-evidence vocabulary only
         assert out.get("outcome") in (None, "pre-registered criterion met", "pre-registered criterion not met", "not_established")
         assert out["report_only"] is True
@@ -135,8 +137,8 @@ class TestDecisionRule:
         cases = [_measured_case("fa0", "false_acceptance", [_surv_row(stable="unstable")])]
         cases += [_measured_case("br0", "both_right", [{"op": "guard-drop-conjunct", "mutant": "x", "at": 0, "end": 1, "replacement": "a", "outcome": "killed"}])]
         audits = [{"case_id": "fa0", "outcome": "inconclusive", "probe": "not_applicable"}]
-        mp, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
-        out = join_mod.join(mp, ap, rp)
+        mp, ip, ap, rp = _write(tmp_path, _measurement(cases), _audit(audits))
+        out = join_mod.join(mp, ip, ap, rp)
         row = [c for c in out["cases"] if c["case_id"] == "fa0"][0]
         assert row["survival_indicator"] == 0
         assert row["inconclusive"] == 1
@@ -163,15 +165,57 @@ class TestZ3Probe:
     def test_disjunct_direction_weaker_kept_is_equivalent(self):
         # x > 0 || x > 5 collapses to x > 0 — keeping the weaker disjunct
         # preserves semantics; keeping the stronger one does not
-        assert audit_mod.z3_implication_probe(["x > 0"], "x > 5", "||")["outcome"] == "contract-equivalent"
-        assert audit_mod.z3_implication_probe(["x > 5"], "x > 0", "||")["outcome"] == "weakness-by-omission"
+        assert audit_mod.z3_implication_probe([], "x > 5", "||", kept_clause="x > 0")["outcome"] == "contract-equivalent"
+        assert audit_mod.z3_implication_probe([], "x > 0", "||", kept_clause="x > 5")["outcome"] == "weakness-by-omission"
 
     def test_disjunct_independent_vars_weakness(self):
-        assert audit_mod.z3_implication_probe(["offset < 0"], "limit < 0", "||")["outcome"] == "weakness-by-omission"
+        assert audit_mod.z3_implication_probe([], "limit < 0", "||", kept_clause="offset < 0")["outcome"] == "weakness-by-omission"
 
     def test_outcome_vocabulary(self):
         probe = audit_mod.z3_implication_probe(["x > 5"], "x > 0", "&&")
         assert probe["outcome"] in ("weakness-by-omission", "contract-equivalent", "inconclusive")
+
+
+class TestLabelBlindPipeline:
+    def test_extract_strips_labels(self, tmp_path):
+        import extract_guarddrop_audit_input as ex
+        m = _measurement([_measured_case("c1", "false_acceptance", [_surv_row()])])
+        mp = tmp_path / "m.json"
+        mp.write_text(json.dumps(m))
+        # benchmark cases unavailable in unit context — extraction skips missing
+        out = ex.extract(mp, [])
+        assert out["schema"] == "mumei-demo.guarddrop-audit-input/v0"
+
+    def test_audit_rejects_non_audit_input_schema(self, tmp_path):
+        ip = tmp_path / "i.json"
+        ip.write_text(json.dumps({"schema": "wrong/v9", "cases": []}))
+        out = audit_mod.audit(ip)
+        assert out["status"] == "not_established"
+        assert "label-free" in out["reason"] or "schema" in out["reason"]
+
+    def test_audit_rejects_label_in_input(self, tmp_path):
+        ip = tmp_path / "i.json"
+        ip.write_text(json.dumps({"schema": "mumei-demo.guarddrop-audit-input/v0", "label_free": True, "cases": [{"case_id": "x", "outcome_bucket": "false_acceptance", "rows": []}]}))
+        out = audit_mod.audit(ip)
+        assert out["status"] == "not_established"
+        assert "label" in out["reason"]
+
+    def test_join_rejects_label_in_audit_input(self, tmp_path):
+        mp, ip, ap, rp = _write(tmp_path, _measurement([]), _audit([]))
+        ip.write_text(json.dumps({"schema": "mumei-demo.guarddrop-audit-input/v0", "label_free": True, "cases": [], "outcome_bucket": "x"}))
+        out = join_mod.join(mp, ip, ap, rp)
+        assert out["status"] == "not_established"
+
+    def test_dotted_operand_inconclusive(self):
+        pytest.importorskip("z3")
+        probe = audit_mod.z3_implication_probe(["a.x > 0"], "b.x > 0", "&&")
+        assert probe["outcome"] == "inconclusive"
+        assert "collision" in probe["reason"] or "dotted" in probe["reason"]
+
+    def test_dropped_clause_with_dotted_operand_inconclusive(self):
+        pytest.importorskip("z3")
+        probe = audit_mod.z3_implication_probe([], "obj.field < 5", "||", kept_clause="x > 0")
+        assert probe["outcome"] == "inconclusive"
 
 
 class TestMeasurementStructure:

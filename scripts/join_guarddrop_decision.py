@@ -23,13 +23,20 @@ SCHEMA = "mumei-demo.guarddrop-validation-decision/v0"
 MARGIN = 0.40  # pre-fixed, see pre-registration honest scope statement
 
 
-def join(measurement_path: Path, audit_path: Path, results_path: Path) -> dict:
+def join(measurement_path: Path, audit_input_path: Path, audit_path: Path, results_path: Path) -> dict:
     try:
         measurement = json.loads(measurement_path.read_text(encoding="utf-8"))
+        audit_input_raw = audit_input_path.read_text(encoding="utf-8")
+        audit_input = json.loads(audit_input_raw)
         audit = json.loads(audit_path.read_text(encoding="utf-8"))
         outcomes = json.loads(results_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return {"schema": SCHEMA, "status": "not_established", "reason": f"input artifact unreadable: {exc}"}
+    if audit_input.get("schema") != "mumei-demo.guarddrop-audit-input/v0":
+        return {"schema": SCHEMA, "status": "not_established", "reason": "audit-input schema mismatch — the pipeline ordering is structural: measurement, audit input, audit, join"}
+    for key in ("outcome_bucket", "outcome_label"):
+        if f'"{key}"' in audit_input_raw:
+            return {"schema": SCHEMA, "status": "not_established", "reason": f"label key {key!r} inside the audit-input artifact — label blindness violated, fail closed"}
     if measurement.get("schema") != "mumei-demo.guarddrop-full-cohort-measurement/v0":
         return {"schema": SCHEMA, "status": "not_established", "reason": "measurement schema mismatch — fail closed"}
     if audit.get("schema") != "mumei-demo.guarddrop-equivalence-audit/v0":
@@ -135,6 +142,7 @@ def join(measurement_path: Path, audit_path: Path, results_path: Path) -> dict:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--measurement", type=Path, required=True)
+    parser.add_argument("--audit-input", type=Path, required=True)
     parser.add_argument("--audit", type=Path, required=True)
     parser.add_argument("--results", type=Path, default=first_order.RESULTS)
     parser.add_argument("--output", type=Path)
@@ -143,7 +151,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    result = join(args.measurement, args.audit, args.results)
+    result = join(args.measurement, args.audit_input, args.audit, args.results)
     text = json.dumps(result, indent=2) + "\n"
     if args.output:
         args.output.write_text(text, encoding="utf-8")
