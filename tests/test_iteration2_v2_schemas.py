@@ -65,6 +65,13 @@ def cohort(name):
             "sha256": DIGEST,
             "row_mapping": {f"{defect}/run1": "artifact-row-0"},
         },
+        "baseline_composition": {
+            "false_acceptance_rows": 1,
+            "correct_behavior_rows": 0,
+            "false_acceptance_distinct_defects": 1,
+            "correct_behavior_distinct_defects": 0,
+            "unclassified_rows": 0,
+        },
         "role": name,
         "selection_rule": {"kind": "deterministic_outcome_blind", "rule_text": "defect-id hash ordering fixed at freeze", "outcome_blind": True},
     }
@@ -587,7 +594,7 @@ def test_real_provenance_class_positive():
 def test_unknown_provenance_class_negative():
     report = valid_report()
     report["rows"][0]["baseline_witness_retention"]["witness_provenance_classification"] = "replay_captured"
-    assert "declared provenance class" in rproblems(report)
+    assert "declared witness provenance class" in rproblems(report)
 
 
 def test_identity_prefix_suffix_spoofing():
@@ -729,3 +736,168 @@ def test_outcome_pair_never_rederives_classification_inputs():
     # FA booleans + buggy refuted + fixed proven -> false_acceptance_resolution,
     # NEVER correct_behavior_retained regardless of the outcome pair pattern
     assert got == "false_acceptance_resolution"
+
+
+# ---------------------------------------------------------------------------
+# provenance vocabulary separation (v2 refinement)
+# ---------------------------------------------------------------------------
+
+
+def test_candidate_producer_declared_positive():
+    plan = valid_plan()
+    plan["candidate_generation"]["provenance"] = {
+        "class": "producer_declared",
+        "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS,
+    }
+    assert problems_of(plan) == ""
+
+
+def test_candidate_producer_declared_missing_trust_basis():
+    plan = valid_plan()
+    plan["candidate_generation"]["provenance"] = {"class": "producer_declared"}
+    assert "trust_basis" in problems_of(plan)
+    plan2 = valid_plan()
+    plan2["candidate_generation"]["provenance"] = {
+        "class": "producer_declared",
+        "trust_basis": "verified provenance",
+    }
+    assert "never presented as verified" in problems_of(plan2)
+
+
+def test_candidate_synthetic_marker_positive():
+    plan = valid_plan()
+    assert plan["candidate_generation"]["provenance"]["class"] == "synthetic"
+    assert problems_of(plan) == ""
+
+
+def test_candidate_witness_class_contamination_negative():
+    for witness_class in ("mumei_counterexample_on_buggy", "hand_picked", "undeclared"):
+        plan = valid_plan()
+        plan["candidate_generation"]["provenance"] = {"class": witness_class}
+        assert "witness retention provenance classes are never valid here" in problems_of(plan)
+
+
+def test_witness_candidate_class_contamination_negative():
+    report = valid_report()
+    report["rows"][0]["baseline_witness_retention"]["witness_provenance_classification"] = "producer_declared"
+    assert "candidate generation provenance classes are never valid here" in rproblems(report)
+
+
+def _move_auxiliary_out_of_the_way(plan):
+    """The default auxiliary fixture cohort uses TS03-D09; real-corpus-shaped
+    confirmatory cohorts need that defect id, so reseat auxiliary."""
+    aux = plan["cohorts"]["auxiliary"]
+    for key in list(aux["baseline_labels"]):
+        label = aux["baseline_labels"].pop(key)
+        aux["baseline_labels"]["ZZ01-D99/run1"] = label
+    aux["keys"] = [{"id": "ZZ01-D99", "run": 1}]
+    aux["baseline_labels_binding"]["row_mapping"] = {"ZZ01-D99/run1": "artifact-row-aux"}
+    return plan
+
+
+# ---------------------------------------------------------------------------
+# machine-readable cohort composition (v2 refinement)
+# ---------------------------------------------------------------------------
+
+
+def real_corpus_shaped_cohort():
+    """Cohort mirroring the real iteration-1 corpus semantics: false-acceptance
+    rows are (proven, proven), correct-behavior rows are (refuted, proven)."""
+    labels = {}
+    keys = []
+    mapping = {}
+    # one false-acceptance defect with 3 runs — matches TS03-D09 in the real corpus
+    for run in (1, 2, 3):
+        key = f"TS03-D09/run{run}"
+        keys.append({"id": "TS03-D09", "run": run})
+        labels[key] = {
+            "buggy_outcome": "proven", "fixed_outcome": "proven",
+            "is_false_acceptance": True, "is_correct_behavior": False,
+        }
+        mapping[key] = f"artifact-row-{run}"
+    # two correct-behavior defects, multiple runs
+    for defect, runs in (("GO03-D06", 3), ("PY01-D10", 2)):
+        for run in range(1, runs + 1):
+            key = f"{defect}/run{run}"
+            keys.append({"id": defect, "run": run})
+            labels[key] = {
+                "buggy_outcome": "refuted", "fixed_outcome": "proven",
+                "is_false_acceptance": False, "is_correct_behavior": True,
+            }
+            mapping[key] = f"artifact-row-{defect}-{run}"
+    return {
+        "keys": keys,
+        "denominators": {"rows": 8, "distinct_defects": 3},
+        "baseline_labels": labels,
+        "baseline_labels_binding": {
+            "artifact_schema": "mumei-demo.iteration1-measurement-report/v1",
+            "artifact_reference": "synthetic://iteration1-report",
+            "sha256": DIGEST,
+            "row_mapping": mapping,
+        },
+        "baseline_composition": {
+            "false_acceptance_rows": 3,
+            "correct_behavior_rows": 5,
+            "false_acceptance_distinct_defects": 1,
+            "correct_behavior_distinct_defects": 2,
+            "unclassified_rows": 0,
+        },
+        "role": "confirmatory",
+        "selection_rule": {"kind": "deterministic_outcome_blind", "rule_text": "defect-id hash ordering fixed at freeze", "outcome_blind": True},
+    }
+
+
+def test_composition_recompute_positive_real_corpus_shape():
+    plan = _move_auxiliary_out_of_the_way(valid_plan())
+    plan["cohorts"]["confirmatory"] = real_corpus_shaped_cohort()
+    assert problems_of(plan) == ""
+
+
+def test_composition_tampered_negative():
+    plan = valid_plan()
+    plan["cohorts"]["training"]["baseline_composition"]["false_acceptance_rows"] = 0
+    assert "recomputed 1 from baseline labels" in problems_of(plan)
+
+
+def test_composition_distinct_defects_tampered_negative():
+    plan = _move_auxiliary_out_of_the_way(valid_plan())
+    cohort = real_corpus_shaped_cohort()
+    cohort["baseline_composition"]["correct_behavior_distinct_defects"] = 5
+    plan["cohorts"]["confirmatory"] = cohort
+    assert "correct_behavior_distinct_defects: recomputed 2" in problems_of(plan)
+
+
+def test_composition_rows_mismatch_negative():
+    plan = _move_auxiliary_out_of_the_way(valid_plan())
+    cohort = real_corpus_shaped_cohort()
+    cohort["baseline_composition"]["correct_behavior_rows"] = 4
+    plan["cohorts"]["confirmatory"] = cohort
+    assert "correct_behavior_rows: recomputed 5" in problems_of(plan)
+
+
+def test_composition_unclassified_rows_positive():
+    plan = _move_auxiliary_out_of_the_way(valid_plan())
+    cohort = real_corpus_shaped_cohort()
+    # add a neither-fa-nor-correct row — honest unclassified evidence position
+    cohort["keys"].append({"id": "RS01-D04", "run": 1})
+    cohort["baseline_labels"]["RS01-D04/run1"] = {
+        "buggy_outcome": "inconclusive", "fixed_outcome": "inconclusive",
+        "is_false_acceptance": False, "is_correct_behavior": False,
+    }
+    cohort["baseline_labels_binding"]["row_mapping"]["RS01-D04/run1"] = "artifact-row-rs"
+    cohort["denominators"] = {"rows": 9, "distinct_defects": 4}
+    cohort["baseline_composition"]["unclassified_rows"] = 1
+    plan["cohorts"]["confirmatory"] = cohort
+    assert problems_of(plan) == ""
+
+
+def test_composition_missing_negative():
+    plan = valid_plan()
+    del plan["cohorts"]["training"]["baseline_composition"]
+    assert "shape mismatch" in problems_of(plan)
+
+
+def test_composition_non_integer_negative():
+    plan = valid_plan()
+    plan["cohorts"]["training"]["baseline_composition"]["false_acceptance_rows"] = True
+    assert "non-negative integer" in problems_of(plan)

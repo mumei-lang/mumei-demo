@@ -112,3 +112,46 @@ Every fixture is synthetic and carries an explicit synthetic marker.
   consumer-side re-check lane (recomputing digests from actual bytes and
   re-verifying verdicts), which is mandatory separately and does not exist in
   this lane. Nothing here claims that level of exactness.
+
+## v2 refinement round 3 (in-place schema fix — pre-freeze rationale)
+
+This schema is refined **in place** as `v2` rather than versioned to `v3` because
+no real freeze has ever been executed against it: pre-registration means the
+schema may evolve freely until the first real measurement freeze binds evidence
+to it. Multiplying schema versions before any evidence exists would only
+fragment the validation surface without protecting any frozen artifact. Once a
+real freeze occurs, any further schema change requires a new version.
+
+Two gaps closed in this round:
+
+1. **Provenance vocabulary separation.** Candidate generation provenance and
+   baseline witness retention provenance are different domains and now use
+   disjoint validator constants:
+   - `WITNESS_PROVENANCE_CLASSES` — verbatim from the merged #589 evaluator
+     (`mumei_counterexample_on_buggy`, `hand_picked`, `undeclared`, `synthetic`);
+     valid only in `baseline_witness_retention.witness_provenance_classification`.
+   - `CANDIDATE_PROVENANCE_CLASSES` — `synthetic` (explicit fixture marker) and
+     `producer_declared` (real candidates); valid only in
+     `candidate_generation.provenance.class`.
+   `producer_declared` candidates must carry
+   `trust_basis: "producer_declaration_only_not_machine_verified"` verbatim —
+   declared provenance is never presented as verified. Cross-contamination in
+   either direction is rejected by enum membership. `synthetic` exists in both
+   vocabularies as the fixture marker only and never conflates roles.
+
+2. **Machine-readable cohort composition.** Each cohort carries
+   `baseline_composition` with exactly five non-negative integer facts:
+   `false_acceptance_rows`, `correct_behavior_rows`,
+   `false_acceptance_distinct_defects`, `correct_behavior_distinct_defects`,
+   `unclassified_rows`. The validator recomputes every fact from the pinned
+   `baseline_labels` and rejects any mismatch — composition facts are
+   machine-consistent, never producer-adjusted. Consumers recompute structural
+   measurability directly from these facts: a cohort whose
+   `false_acceptance_distinct_defects` is zero can never measure
+   `false_acceptance_resolution`, however the measurement is executed. This is
+   deliberately chosen over producer-declared `measurable_classifications`:
+   declared measurability could be laundered, pinned composition facts cannot.
+
+Weakening check: decision table precedence semantics, frozen boolean verbatim
+comparison, artifact shape binding, canonicalization, retention/vacuity
+vocabulary separation, and all round-2 hardening are unchanged.
