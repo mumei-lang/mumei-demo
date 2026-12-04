@@ -347,6 +347,22 @@ class TestSolverFailureAndDeterminism:
         assert report["aggregation"]["not_established"] == 26
         assert all("solver operational failure" in row["classification_reason"] for row in report["rows"])
 
+    def test_solver_timeout_is_not_established(self, monkeypatch) -> None:
+        def timeout_verify(mumei_bin, text, timeout):
+            return {"outcome": "inconclusive", "status": "timeout",
+                    "failure_kind": "budget_exhausted", "diagnostics": []}
+        monkeypatch.setattr(meas, "verify_text", timeout_verify)
+        report = meas.measure(sys.executable, "primary", "0" * 40)
+        assert report["aggregation"]["not_established"] == 26
+        assert all("solver operational failure" in row["classification_reason"] for row in report["rows"])
+
+    def test_substitution_failure_row_uses_report_schema_fields(self, monkeypatch) -> None:
+        monkeypatch.setattr(meas, "substitute_contract", lambda *args: None)
+        monkeypatch.setattr(meas, "verify_text", FakeVerify())
+        report = meas.measure(sys.executable, "primary", "0" * 40)
+        assert report["aggregation"]["not_established"] == 26
+        assert all("classification_reason" in row and "reason" not in row for row in report["rows"])
+
     def test_manifest_and_report_are_deterministic(self, monkeypatch) -> None:
         monkeypatch.setattr(meas, "verify_text", FakeVerify())
         first = meas.measure(sys.executable, "primary", "0" * 40)

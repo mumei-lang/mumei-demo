@@ -445,7 +445,7 @@ def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | No
                 break
             rendered[variant] = rendered_text
         if integrity_fail:
-            row_results.append({"id": cid, "run": run, "classification": "not_established", "reason": integrity_fail})
+            row_results.append(row_not_established(key, bench, integrity_fail))
             continue
 
         vacuity_control_text = re.sub(
@@ -471,7 +471,7 @@ def measure(mumei_bin: str, rows_scope: str = "primary", source_commit: str | No
 
         classification = None
         solver_operational_failure = any(
-            res.get("failure_kind") == "environment_failure"
+            res.get("failure_kind") in ("environment_failure", "budget_exhausted")
             for res in (control, buggy_res, fixed_res)
         )
         if solver_operational_failure:
