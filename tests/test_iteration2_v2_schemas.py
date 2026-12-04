@@ -38,7 +38,7 @@ def valid_table():
         {"precedence": 5, "classification": "not_resolved", "role": "decision",
          "conditions": {"baseline_false_acceptance": True, "post_buggy": "not_refuted"}},
         {"precedence": 6, "classification": "correct_behavior_retained", "role": "decision",
-         "conditions": {"baseline_correct_behavior": True, "post_buggy": "not_refuted", "post_fixed": "proven"}},
+         "conditions": {"baseline_correct_behavior": True, "post_buggy": "refuted", "post_fixed": "proven"}},
         {"precedence": 7, "classification": "regression", "role": "decision",
          "conditions": {"baseline_correct_behavior": True}},
         {"precedence": 8, "classification": "not_established", "role": "catchall", "conditions": {}},
@@ -622,3 +622,47 @@ def test_cli_duplicate_keys_rejected(tmp_path):
     )
     assert proc.returncode != 0
     assert "duplicate" in proc.stdout
+
+
+# ---------------------------------------------------------------------------
+# correct_behavior oracle pins — #586 strict semantics, never inverted
+# ---------------------------------------------------------------------------
+
+def oracle(**kw):
+    state = {"solver_operational_failure": False, "vacuity_control_failure": False,
+             "baseline_false_acceptance": False, "baseline_correct_behavior": True,
+             "post_buggy": False, "post_fixed": False}
+    state.update(kw)
+    return v2._canonical_oracle(state)
+
+
+def test_oracle_pin_correct_retained_requires_buggy_refuted_and_fixed_proven():
+    assert oracle(post_buggy=True, post_fixed=True) == "correct_behavior_retained"
+
+
+def test_oracle_pin_buggy_not_refuted_is_regression():
+    assert oracle(post_buggy=False, post_fixed=True) == "regression"
+
+
+def test_oracle_pin_fixed_not_proven_is_regression():
+    assert oracle(post_buggy=True, post_fixed=False) == "regression"
+
+
+def test_oracle_pin_fa_resolution_requires_both():
+    fa = {"baseline_false_acceptance": True, "baseline_correct_behavior": False}
+    assert oracle(**fa, post_buggy=True, post_fixed=True) == "false_acceptance_resolution"
+    assert oracle(**fa, post_buggy=True, post_fixed=False) == "over_strengthening_indicator"
+    assert oracle(**fa, post_buggy=False, post_fixed=True) == "not_resolved"
+
+
+def test_fixture_table_matches_oracle_on_correct_rows():
+    table = valid_table()
+    state = {"solver_operational_failure": False, "vacuity_control_failure": False,
+             "baseline_false_acceptance": False, "baseline_correct_behavior": True,
+             "post_buggy": True, "post_fixed": True}
+    assert v2._classify_with_table(table, state) == "correct_behavior_retained"
+    state["post_buggy"] = False
+    assert v2._classify_with_table(table, state) == "regression"
+    state["post_buggy"] = True
+    state["post_fixed"] = False
+    assert v2._classify_with_table(table, state) == "regression"

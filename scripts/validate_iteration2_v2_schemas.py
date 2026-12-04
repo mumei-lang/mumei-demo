@@ -187,7 +187,10 @@ def _canonical_oracle(state: dict) -> str:
             return "false_acceptance_resolution" if state["post_fixed"] is True else "over_strengthening_indicator"
         return "not_resolved"
     if state["baseline_correct_behavior"]:
-        if state["post_buggy"] is not True and state["post_fixed"] is True:
+        # correct behavior is retained only when the replacement still refutes the
+        # buggy version AND still proves the fixed version — anything less is a
+        # regression of the correct baseline, never a weaker notion of retention
+        if state["post_buggy"] is True and state["post_fixed"] is True:
             return "correct_behavior_retained"
         return "regression"
     return "not_established"

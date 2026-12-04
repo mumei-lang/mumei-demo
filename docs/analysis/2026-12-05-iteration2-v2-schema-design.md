@@ -22,6 +22,10 @@ Every fixture is synthetic and carries an explicit synthetic marker.
    inconclusive/unknown/timeout — the tokens are disjoint by construction.
    `validate_report_against_plan` re-applies the frozen table to each report
    row's measurement position and requires exact classification agreement.
+   Correct-baseline retention semantics: `correct_behavior_retained` requires
+   post buggy REFUTED and post fixed PROVEN — the replacement must still
+   separate the defect. Anything less is `regression`; retention is never a
+   weaker notion.
    Baseline `false_acceptance`/`correct_behavior` are mutually exclusive in
    cohort labels. The validator exhaustively checks oracle conformance over the
    full input state space.
@@ -97,3 +101,9 @@ Every fixture is synthetic and carries an explicit synthetic marker.
   assumption, not a machine proof (item 5).
 - Validators never execute solver or binary artifacts; digest equality is byte
   identity, never truth of content.
+- **Artifact binding in this lane is schema/sha256 shape binding only.** Exact
+  correspondence between a cited artifact's bytes, its recomputed digest, and
+  its declared verdict is NOT established here — that requires an independent
+  consumer-side re-check lane (recomputing digests from actual bytes and
+  re-verifying verdicts), which is mandatory separately and does not exist in
+  this lane. Nothing here claims that level of exactness.
