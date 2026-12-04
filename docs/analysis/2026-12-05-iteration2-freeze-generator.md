@@ -77,3 +77,60 @@ correct-behavior. Consequences the machinery must not hide:
   a real freeze — that decision belongs to the human/orchestrator freeze
   review, not to machinery.
 - Binary identity pinning of any future measurement executor.
+
+## Generation freeze handoff binding (task: freeze handoff lane)
+
+The freeze generator no longer hardcodes `iteration2-generation-policy-v1`.
+The generation runner emits a machine-readable `freeze_handoff.json` into its
+workspace (`mumei-demo.iteration2-generation-freeze-handoff/v0`, exact keys
+`{schema_version, manifest_digest, manifest_reference, byte_count,
+policy_document{reference, sha256}, policy_id, provenance_class}`), covered by
+the evidence workspace manifest — the handoff is emitted BEFORE the evidence
+scan so no self-digest circularity exists.
+
+`--generation-freeze-handoff` is the supported real-freeze input path. The
+freeze generator re-validates fail-closed against raw workspace artifact bytes:
+
+- manifest raw bytes sha256/byte_count vs the handoff pin (never canonical
+  re-serialization — digest semantics pin the file bytes themselves)
+- policy raw bytes sha256 vs `policy_document.sha256`; policy document schema
+  valid per the generation policy validator; handoff `policy_id` exact-matches
+  the validated policy document
+- every manifest entry: artifact exists, digest/byte_count match raw bytes,
+  candidate schema shape valid, candidate `policy_id` exact-matches the policy
+  document, candidate provenance class exact-matches the handoff provenance
+  class — synthetic rehearsal and producer_declared real artifacts never mix
+- `artifact://` references resolve workspace-relative; traversal outside the
+  workspace fails closed
+
+The plan's `candidate_generation.policy_id` comes from the validated policy
+document — never a hardcoded constant. Legacy `--candidate-manifest` input
+remains for compatibility but is superseded by (and never mixed with) the
+handoff path.
+
+### Mechanical metadata rendering
+
+LLM draft output is untrusted for CONTRACT FIELDS ONLY
+(`atom/params/types/struct_defs/requires/ensures`). `schema_version`,
+`policy_id` and `provenance` are mechanically rendered by the runner — an LLM
+claiming `producer_declared` provenance or a foreign policy id has zero effect
+on the adopted artifact. The provenance class is machine-decided from the
+actual runner/adapter mode: mock generation is honestly `synthetic`, never
+dressed up as real.
+
+### Schema coherence amendment
+
+`validate_iteration2_v2_schemas` previously required synthetic provenance to
+carry a null `policy_document`. That rule predates generation machinery: a
+synthetic rehearsal that honestly follows a uniform-blind policy SHOULD pin it
+— binding is evidence, never impersonation, because the provenance class stays
+honestly `synthetic`. The coherence rule now permits (shape-validated) policy
+documents for synthetic provenance; `producer_declared` still requires them.
+The executor coherence directions are unchanged: synthetic ⇔
+synthetic_no_measurement, producer_declared ⇔ pinned_binary.
+
+### Workspace hygiene
+
+The runner rejects a non-empty workspace (stale prompt/draft/candidate
+contamination risk) unless `overwrite=True`/`--overwrite` is explicitly passed,
+in which case the workspace is cleaned first.

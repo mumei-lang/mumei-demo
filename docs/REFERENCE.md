@@ -164,10 +164,9 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_iteration2_v2_schemas.py` | 3 | iteration-2 v2 plan/report schema validator |
 | `scripts/validate_iteration2_measurement_manifests.py` | 4 | iteration-2 measurement manifest / invalidation record validator |
 | `scripts/validate_iteration2_generation_evidence.py` | 2 | iteration-2 generation policy / evidence package validator |
-| `scripts/generate_iteration2_candidates.py` | 5 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
+| `scripts/generate_iteration2_candidates.py` | 6 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
 | `scripts/measure_iteration2.py` | 11 | iteration-2 measurement executor — frozen plan measurement machinery |
-| `scripts/package_iteration2_bundle.py` | 11 | iteration-2 evidence bundle packaging — outcome-blind producer machinery |
-| `scripts/generate_iteration2_freeze_plan.py` | 6 | iteration-2 v2 freeze plan generator machinery |
+| `scripts/generate_iteration2_freeze_plan.py` | 7 | iteration-2 v2 freeze plan generator machinery |
 | `scripts/replay_requires_witness.py` | 3 | Pinned replay-witness evaluator — requires-region non-emptiness scaffolding only |
 | `scripts/evaluate_baseline_witness_retention.py` | 5 | independent pinned baseline defect witness retention evaluator |
 | `scripts/check_test_lane_registration.py` | 2 | Fail-closed CI lane registration gate for top-level pytest files. |
@@ -668,6 +667,7 @@ iteration-2 candidate generation runner — uniform-blind, mock-provider machine
 | `--mock` | — | yes | `false` | mock provider is mandatory — real LLM adapters are never executed by this CLI |
 | `--actor` | `<ACTOR>` | no | `generation-runner` | — |
 | `--timestamp` | `<TIMESTAMP>` | no | `undeclared` | — |
+| `--overwrite` | — | no | `false` | clean a non-empty workspace — required because stale artifacts are contamination |
 
 ### `scripts/measure_iteration2.py`
 
@@ -687,24 +687,6 @@ iteration-2 measurement executor — frozen plan measurement machinery
 | `--actor` | `<ACTOR>` | no | `measurement-executor` | — |
 | `--timestamp` | `<TIMESTAMP>` | no | `undeclared` | — |
 
-### `scripts/package_iteration2_bundle.py`
-
-iteration-2 evidence bundle packaging — outcome-blind producer machinery
-
-| Option | Value | Required | Default | Description |
-|---|---|---|---|---|
-| `--plan` | `<PLAN>` | yes | — | — |
-| `--executor-output` | `<EXECUTOR_OUTPUT>` | yes | — | — |
-| `--candidate-dir` | `<CANDIDATE_DIR>` | yes | — | — |
-| `--iteration1-artifact` | `<ITERATION1_ARTIFACT>` | yes | — | — |
-| `--candidate-manifest` | `<CANDIDATE_MANIFEST>` | no | — | — |
-| `--output-dir` | `<OUTPUT_DIR>` | yes | — | — |
-| `--producer-merge-commit` | `<PRODUCER_MERGE_COMMIT>` | yes | — | — |
-| `--synthetic` | — | no | `false` | mark the bundle as an explicit synthetic fixture |
-| `--generation-workspace` | `<GENERATION_WORKSPACE>` | no | — | — |
-| `--generation-evidence` | `<GENERATION_EVIDENCE>` | no | — | — |
-| `--producer-note` | `<PRODUCER_NOTE>` | no | `iteration-2 evidence bundle packaging` | — |
-
 ### `scripts/generate_iteration2_freeze_plan.py`
 
 iteration-2 v2 freeze plan generator machinery
@@ -715,6 +697,7 @@ iteration-2 v2 freeze plan generator machinery
 | `--artifact-reference` | `<ARTIFACT_REFERENCE>` | yes | — | canonical reference string for the artifact |
 | `--candidate-manifest` | `<CANDIDATE_MANIFEST>` | no | — | optional JSON file with manifest_digest/manifest_reference/byte_count for real candidate pinning |
 | `--candidate-manifest-document` | `<CANDIDATE_MANIFEST_DOCUMENT>` | no | — | optional canonical candidate manifest document JSON to validate against the pin |
+| `--generation-freeze-handoff` | `<GENERATION_FREEZE_HANDOFF>` | no | — | path to a generation runner freeze_handoff.json — validated fail-closed against raw workspace artifact bytes; the supported real-freeze path |
 | `--executor-identity` | `<EXECUTOR_IDENTITY>` | no | — | optional JSON file pinning the measurement executor identity; absent means synthetic_no_measurement |
 | `--output` | `<OUTPUT>` | yes | — | output path for the generated plan JSON |
 

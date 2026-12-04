@@ -112,10 +112,13 @@ def sanitize_case_metadata(case: dict) -> dict:
 
 class MockProvider:
     """Deterministic mock LLM provider. Never a real model. Output is still
-    treated as untrusted draft bytes by the runner pipeline."""
+    treated as untrusted draft bytes by the runner pipeline. The provenance
+    class is machine-determined from the actual mode — mock generation is
+    honestly synthetic, never dressed up as producer_declared."""
 
     provider = "mock"
     model = "mock-deterministic-v0"
+    provenance_class = "synthetic"
 
     def complete(self, prompt: str, decode_parameters: dict) -> str:
         raise NotImplementedError  # overridden in tests / synthetic runner
@@ -201,28 +204,82 @@ def scan_draft_secret(text: str) -> bool:
     )
 
 
-def adopt_draft(raw: str) -> tuple[dict | None, str | None]:
+CONTRACT_FIELDS = ("atom", "params", "types", "struct_defs", "requires", "ensures")
+
+
+def validate_contract_fields(draft: dict) -> list:
+    """Contract-content validation for untrusted drafts. Only these fields are
+    ever adopted from LLM output — metadata is runner-rendered, never trusted."""
+    problems: list = []
+    if not isinstance(draft.get("atom"), str) or not draft.get("atom"):
+        problems.append("atom: non-empty string required")
+    params = draft.get("params")
+    if not isinstance(params, list) or not params or not all(
+        isinstance(p, dict) and set(p) == {"name", "type"} and isinstance(p["name"], str) and p["name"] and isinstance(p["type"], str) and p["type"]
+        for p in params
+    ):
+        problems.append("params: non-empty array of {name, type} non-empty strings required")
+    types = draft.get("types")
+    if not isinstance(types, dict) or not all(isinstance(v, str) and v for v in types.values()):
+        problems.append("types: object of non-empty strings required")
+    elif isinstance(params, list):
+        param_names = [p["name"] for p in params if isinstance(p, dict)]
+        param_types = {p["name"]: p["type"] for p in params if isinstance(p, dict) and isinstance(p.get("name"), str)}
+        if set(types) != set(param_names):
+            problems.append("types keys must exactly equal params names — executor/retention compatibility requires exact correspondence")
+        else:
+            for name, declared in param_types.items():
+                if types.get(name) != declared:
+                    problems.append(f"types[{name}] must equal the param declaration type — mismatched types break substitution compatibility")
+                    break
+    if not isinstance(draft.get("struct_defs"), list) or not all(isinstance(s, str) and s for s in draft["struct_defs"]):
+        problems.append("struct_defs: array of non-empty strings required")
+    for field in ("requires", "ensures"):
+        if not isinstance(draft.get(field), str) or not draft.get(field):
+            problems.append(f"{field}: non-empty string required")
+    return problems
+
+
+def adopt_draft(raw: str, provenance_class: str, policy_id: str) -> tuple[dict | None, str | None]:
     """Untrusted draft bytes → validated normalized candidate, or rejection
-    reason. Bytes failing any gate are never adopted."""
+    reason. Only contract fields are adopted from the draft; schema_version,
+    policy_id, and provenance are mechanically rendered by the runner — the
+    LLM's own metadata claims are never trusted. Bytes failing any gate are
+    never adopted."""
     if scan_draft_secret(raw):
         return None, "draft contains secret-looking material — rejected fail closed, never written"
     try:
         draft = json.loads(raw)
     except json.JSONDecodeError as exc:
         return None, f"draft is not valid JSON: {exc}"
-    problems = validate_candidate_shape(draft)
+    if not isinstance(draft, dict):
+        return None, "draft is not a JSON object"
+    problems = validate_contract_fields(draft)
     if problems:
-        return None, f"draft fails candidate shape validation: {problems[0]}"
-    # normalization: canonical serialization round-trip, secret scan on values
+        return None, f"draft fails contract validation: {problems[0]}"
+    candidate = {
+        "schema_version": CANDIDATE_SCHEMA,
+        "atom": draft["atom"],
+        "params": draft["params"],
+        "types": draft["types"],
+        "struct_defs": draft["struct_defs"],
+        "requires": draft["requires"],
+        "ensures": draft["ensures"],
+        "provenance": {"class": provenance_class, "rendered_by": RUNNER_IDENTITY},
+        "policy_id": policy_id,
+    }
+    shape_problems = validate_candidate_shape(candidate)
+    if shape_problems:
+        return None, f"rendered candidate fails shape validation: {shape_problems[0]}"
     scan_problems: list = []
-    ge._scan_secrets(draft, "candidate", scan_problems)
+    ge._scan_secrets(candidate, "candidate", scan_problems)
     if scan_problems:
         return None, f"draft contains secret-looking content: {scan_problems[0]}"
     float_problems: list = []
-    ge._scan_floats(draft, "candidate", float_problems)
+    ge._scan_floats(candidate, "candidate", float_problems)
     if float_problems:
         return None, "draft contains floats — canonicalization-unsafe"
-    return draft, None
+    return candidate, None
 
 
 # ---------------------------------------------------------------------------
@@ -277,11 +334,17 @@ def run_generation(
     rows: list | None = None,
     actor: str = "generation-runner",
     timestamp: str = "undeclared",
+    overwrite: bool = False,
 ) -> dict:
     """Run the generation session. Returns a summary; artifacts are written to
     the workspace. Fail-closed: any row whose draft is rejected makes the whole
     run incomplete — partial candidate sets never ship as a manifest."""
     rows = rows or CORPUS_ROWS
+    if workspace.exists() and any(workspace.iterdir()):
+        if not overwrite:
+            return {"status": "incomplete", "rejections": ["workspace is non-empty — stale prompt/draft/candidate contamination risk; pass overwrite explicitly to clean"], "boundary": "workspace hygiene fail-closed"}
+        import shutil
+        shutil.rmtree(workspace)
     workspace.mkdir(parents=True, exist_ok=True)
     candidates_dir = workspace / "candidates"
     candidates_dir.mkdir(exist_ok=True)
@@ -318,7 +381,7 @@ def run_generation(
         prompt_path.parent.mkdir(parents=True, exist_ok=True)
         prompt_bytes = prompt.encode("utf-8")
         prompt_path.write_bytes(prompt_bytes)
-        candidate, reason = adopt_draft(raw)
+        candidate, reason = adopt_draft(raw, provider.provenance_class, POLICY_ID)
         if candidate is None:
             rejections.append(f"{cid}/run{run}: {reason}")
             continue
@@ -377,6 +440,22 @@ def run_generation(
     policy_bytes = canonical_json(policy)
     policy_path = workspace / POLICY_RELATIVE_PATH
     policy_path.write_bytes(policy_bytes)
+
+    # freeze handoff: machine-readable binding the freeze generator validates
+    # fail-closed. emitted before the evidence workspace scan so the handoff
+    # itself is covered by the workspace manifest; the evidence chain never
+    # needs the handoff's own digest.
+    handoff = {
+        "schema_version": "mumei-demo.iteration2-generation-freeze-handoff/v0",
+        "manifest_digest": sha256_bytes(manifest_bytes),
+        "manifest_reference": "artifact://candidates/manifest.json",
+        "byte_count": len(manifest_bytes),
+        "policy_document": {"reference": "artifact://policy.json", "sha256": sha256_bytes(policy_bytes)},
+        "policy_id": policy["policy_id"],
+        "provenance_class": provider.provenance_class,
+    }
+    handoff_path = workspace / "freeze_handoff.json"
+    handoff_path.write_bytes(canonical_json(handoff))
 
     # generation evidence v0 — workspace manifest covers every file written
     workspace_manifest = []
@@ -439,6 +518,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mock", action="store_true", required=True, help="mock provider is mandatory — real LLM adapters are never executed by this CLI")
     parser.add_argument("--actor", default="generation-runner")
     parser.add_argument("--timestamp", default="undeclared")
+    parser.add_argument("--overwrite", action="store_true", help="clean a non-empty workspace — required because stale artifacts are contamination")
     return parser
 
 
@@ -452,7 +532,7 @@ def main() -> int:
     provider = TemplateMockProvider()
     result = run_generation(
         cases, reference, digest, provider, {"seed": 0, "temperature": "0"},
-        args.workspace, actor=args.actor, timestamp=args.timestamp,
+        args.workspace, actor=args.actor, timestamp=args.timestamp, overwrite=args.overwrite,
     )
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["status"] == "completed" else 1
