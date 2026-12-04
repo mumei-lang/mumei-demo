@@ -344,8 +344,8 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/generate_migration_readiness_report.py": ["--check", "--lane"],
         "scripts/replay_requires_witness.py": ["--mumei-bin", "--plan-digest", "--output"],
         "scripts/evaluate_baseline_witness_retention.py": ["--requires", "--params", "--types", "--defect", "--root"],
-        "scripts/validate_iteration2_v2_schemas.py": ["--plan", "--report"],
-        "scripts/generate_iteration2_freeze_plan.py": ["--iteration1-report", "--artifact-reference", "--candidate-manifest", "--output"],
+        "scripts/validate_iteration2_v2_schemas.py": ["--plan", "--report", "--candidate-manifest"],
+        "scripts/generate_iteration2_freeze_plan.py": ["--iteration1-report", "--artifact-reference", "--candidate-manifest", "--candidate-manifest-document", "--executor-identity", "--output"],
     }
     for script_path, parser in capture_parsers():
         option_strings = [
