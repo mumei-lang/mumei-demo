@@ -389,6 +389,79 @@ class TestArtifactPathBinding:
             assert all(e["established"] for e in binding_edges), json.dumps([e["name"] for e in binding_edges if not e["established"]])
 
 
+class TestPacketCoverageBinding:
+    """Parent-review regression pins (blocking 5): packet coverage derives
+    from the requirements open-row set, never from on-disk files."""
+
+    def test_file_and_entry_both_deleted_fails_closed(self, tmp_path):
+        # exact parent reproduction: deleting both must not erase the expectation
+        root = mirror_lane(tmp_path)
+        (root / LANE / "decision_packets" / "R2.json").unlink()
+        pack_path = root / LANE / "evidence" / "pack.json"
+        def mutate(d):
+            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R2")]
+        mutate_json(pack_path, mutate)
+        lr = lane_report(run(root))
+        assert "pack_presence:decision_packet_R2" in lr["digest_edges_failed"]
+        assert not lr["ok"]
+
+    def test_file_only_deletion_fails_closed(self, tmp_path):
+        root = mirror_lane(tmp_path)
+        (root / LANE / "decision_packets" / "R2.json").unlink()
+        lr = lane_report(run(root))
+        assert not lr["ok"]
+        assert any("decision_packet_R2" in e for e in lr["digest_edges_failed"])
+
+    def test_pack_only_deletion_fails_closed(self, tmp_path):
+        root = mirror_lane(tmp_path)
+        pack_path = root / LANE / "evidence" / "pack.json"
+        def mutate(d):
+            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R2")]
+        mutate_json(pack_path, mutate)
+        lr = lane_report(run(root))
+        assert "pack_presence:decision_packet_R2" in lr["digest_edges_failed"]
+
+    def test_closed_row_fabricated_packet_fails(self, tmp_path):
+        # exact parent reproduction: duplicate R2 packet bytes as closed-row R1
+        root = mirror_lane(tmp_path)
+        import hashlib
+        pkt_bytes = (root / LANE / "decision_packets" / "R2.json").read_bytes()
+        fabricated = root / LANE / "decision_packets" / "R1.json"
+        fabricated.write_bytes(pkt_bytes)
+        pack_path = root / LANE / "evidence" / "pack.json"
+        def mutate(d):
+            d["artifacts"].append({
+                "id": "decision_packet_R1",
+                "path": f"scenarios/{LANE}/decision_packets/R1.json",
+                "sha256": hashlib.sha256(pkt_bytes).hexdigest(),
+            })
+        mutate_json(pack_path, mutate)
+        lr = lane_report(run(root))
+        assert "pack_presence:decision_packet_R1" in lr["digest_edges_failed"]
+        assert not lr["ok"]
+
+    def test_nonexistent_row_fabricated_packet_fails(self, tmp_path):
+        root = mirror_lane(tmp_path)
+        import hashlib
+        pkt_bytes = (root / LANE / "decision_packets" / "R2.json").read_bytes()
+        fabricated = root / LANE / "decision_packets" / "R999.json"
+        fabricated.write_bytes(pkt_bytes)
+        lr = lane_report(run(root))
+        # file-only fabrication (no pack entry) must still fail — fabricated inclusion
+        assert "pack_presence:decision_packet_R999" in lr["digest_edges_failed"]
+
+    def test_open_rows_require_packet_presence_on_honest_lanes(self):
+        # non-vacuity: every lane has open rows with packets, all passing
+        for lane in LANES:
+            lr = lane_report(mtr.build_report(ROOT, [lane]), lane)
+            packet_edges = [e for e in lr["edges"] if e["name"].startswith("pack_presence:decision_packet_")]
+            assert packet_edges, f"{lane}: packet presence edges must exist non-vacuously"
+            passing = [e for e in packet_edges if e["established"]]
+            assert passing, f"{lane}: at least one open-row packet edge must pass on honest evidence"
+            assert all(e["established"] for e in packet_edges), json.dumps(
+                [(e["name"], e["detail"][:80]) for e in packet_edges if not e["established"]])[:400]
+
+
 class TestTaxonomyDrift:
     def test_unknown_input_key_fails_closed(self, tmp_path):
         root = mirror_lane(tmp_path)

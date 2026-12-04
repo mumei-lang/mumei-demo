@@ -370,17 +370,45 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
             "exactly one reqlinked validation artifact present" if len(reqlinked) == 1 else
             f"reqlinked validation artifact count {len(reqlinked)} — exactly-once presence enforced",
         )
+        # packet coverage binds to the requirements open-row set, never to
+        # on-disk files: deleting file+entry together must not erase the
+        # expectation. requirements bytes are themselves digest-pinned through
+        # the report input layer, so the derivation root is pinned evidence.
+        open_rows: set[str] = set()
+        all_row_ids: set[str] = set()
+        if isinstance(requirements, dict) and isinstance(requirements.get("requirements"), list):
+            for row in requirements["requirements"]:
+                if isinstance(row, dict) and isinstance(row.get("id"), str):
+                    all_row_ids.add(row["id"])
+                    if row.get("status") in {"needs_review", "unformalized"}:
+                        open_rows.add(row["id"])
         packets_dir = lane_dir / "decision_packets"
-        if packets_dir.is_dir():
-            for pkt in sorted(packets_dir.glob("*.json")):
-                expected = f"decision_packet_{pkt.stem}"
-                n = counts.get(expected, 0)
-                digest_edge(
-                    f"pack_presence:{expected}",
-                    n == 1,
-                    "on-disk decision packet covered exactly once in the pack" if n == 1 else
-                    f"decision packet {pkt.name} pack coverage count {n} — deletion or duplication never reads as a pass",
-                )
+        on_disk = {p.stem for p in packets_dir.glob("*.json")} if packets_dir.is_dir() else set()
+        pack_packet_rows = {i[len("decision_packet_"):] for i in ids if i.startswith("decision_packet_")}
+
+        for row in sorted(open_rows):
+            expected = f"decision_packet_{row}"
+            n = counts.get(expected, 0)
+            file_present = row in on_disk
+            digest_edge(
+                f"pack_presence:{expected}",
+                n == 1 and file_present,
+                "open-row decision packet present on disk and covered exactly once in the pack" if (n == 1 and file_present) else
+                f"open row {row} packet coverage broken (pack entries: {n}, file present: {file_present}) — an open row never loses its packet silently",
+            )
+        # fabricated inclusion: packets for closed or nonexistent rows never pass
+        for row in sorted((on_disk | pack_packet_rows) - open_rows):
+            verdict = "closed row" if row in all_row_ids else "nonexistent row"
+            present_where = []
+            if row in on_disk:
+                present_where.append("file")
+            if row in pack_packet_rows:
+                present_where.append("pack entry")
+            digest_edge(
+                f"pack_presence:decision_packet_{row}",
+                False,
+                f"decision packet for {verdict} {row} present ({' + '.join(present_where)}) — fabricated inclusion of closed or nonexistent rows fails closed",
+            )
 
     seen_kinds: set[str] = set()
     if isinstance(pack, dict) and isinstance(pack.get("artifacts"), list):
