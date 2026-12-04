@@ -164,6 +164,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_iteration2_v2_schemas.py` | 3 | iteration-2 v2 plan/report schema validator |
 | `scripts/validate_iteration2_measurement_manifests.py` | 4 | iteration-2 measurement manifest / invalidation record validator |
 | `scripts/validate_iteration2_generation_evidence.py` | 2 | iteration-2 generation policy / evidence package validator |
+| `scripts/generate_iteration2_candidates.py` | 5 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
 | `scripts/measure_iteration2.py` | 11 | iteration-2 measurement executor — frozen plan measurement machinery |
 | `scripts/generate_iteration2_freeze_plan.py` | 6 | iteration-2 v2 freeze plan generator machinery |
 | `scripts/replay_requires_witness.py` | 3 | Pinned replay-witness evaluator — requires-region non-emptiness scaffolding only |
@@ -654,6 +655,18 @@ iteration-2 generation policy / evidence package validator
 |---|---|---|---|---|
 | `--policy` | `<POLICY>` | no | — | path to a generation policy document JSON |
 | `--evidence` | `<EVIDENCE>` | no | — | path to a generation evidence package JSON |
+
+### `scripts/generate_iteration2_candidates.py`
+
+iteration-2 candidate generation runner — uniform-blind, mock-provider machinery
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--benchmark` | `<BENCHMARK>` | yes | — | pinned benchmark metadata artifact (outcome fields stripped before use) |
+| `--workspace` | `<WORKSPACE>` | yes | — | generation workspace output directory |
+| `--mock` | — | yes | `false` | mock provider is mandatory — real LLM adapters are never executed by this CLI |
+| `--actor` | `<ACTOR>` | no | `generation-runner` | — |
+| `--timestamp` | `<TIMESTAMP>` | no | `undeclared` | — |
 
 ### `scripts/measure_iteration2.py`
 

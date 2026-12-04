@@ -1,0 +1,63 @@
+# Iteration-2 candidate generation runner
+
+Date: 2026-12-05. Lane: task 55 — producer-side generation machinery.
+Mock providers only in CI: no real LLM call, no real candidates, no real
+generation. Real LLM adapters may exist in future but are never executed by
+the CLI (`--mock` is mandatory).
+
+## Uniform-blind input discipline
+
+Generation inputs are exactly the policy allowlist: original benchmark defect
+metadata, baseline contract text, reference port signatures, defect-agnostic
+strengthening principles. The benchmark artifact carries outcome-bearing
+fields (`buggy_outcome`, `fixed_outcome`, `vacuity_control_outcome`,
+`vacuity_flag`, `classification`-adjacent data); `sanitize_case_metadata`
+strips them before any prompt construction. The runner never reads the
+iteration-1 measurement report, never reads iteration-2 plans, cohort
+assignments, decision tables, or any prior measurement artifact. The frozen
+corpus row set pinned in `CORPUS_ROWS` is defect-selection metadata (the 26
+iteration-1 corpus rows), never outcome data; exact coverage is enforced
+against the freeze plan downstream, never assumed here.
+
+## Untrusted draft pipeline
+
+LLM output is untrusted draft bytes. `adopt_draft` gates every draft through:
+secret-material scan (rejected drafts are never written anywhere), JSON parse,
+`iteration2-candidate/v1` exact-keys shape validation, recursive secret scan,
+float scan. Only passing drafts are normalized (canonical JSON: sorted keys,
+UTF-8, no floats) and written. Any rejection makes the whole run incomplete —
+partial candidate sets never ship as a manifest.
+
+## Deterministic artifact reference scheme (pinned)
+
+Candidate references follow `artifact://candidates/{id}/run{run}.json` —
+compatible with the measurement executor's location-addressed
+`artifact://<relative-path>` resolution against the candidate root, and with
+consumer bundle artifact references. Byte reuse across rows is never forced;
+when identical bytes occur, entries share sha256 but keep distinct cohort_key
+entries, recorded honestly in the manifest.
+
+## Emitted artifacts
+
+- candidate artifacts `candidates/<id>/run<run>.json` (26 rows)
+- candidate manifest `candidates/manifest.json` — schema
+  `mumei-demo.iteration2-candidate-manifest/v0`, validated before shipping
+- policy document `policy.json` — schema
+  `mumei-demo.iteration2-generation-policy/v0`, self-validated
+- evidence package `evidence.json` — schema
+  `mumei-demo.iteration2-generation-evidence/v0`; workspace manifest covers
+  every written file with repo-relative paths, sha256 and byte_count; the
+  policy digest pin binds the raw policy bytes (CLI cross-check passes);
+  `timestamped_commitment` stays null (optional future strengthening per the
+  external-dependency decision)
+
+## Boundaries
+
+- Candidates are untested draft contracts. Generation says nothing about
+  candidate quality, contract adequacy, or measurement outcomes.
+- Workspace manifest completeness, access log completeness, and declared
+  timestamps remain producer declarations — never machine-verified.
+- The synthetic end-to-end test proves layout compatibility with the
+  executor's artifact resolution only; it is not measurement evidence.
+- Secret scanning is phrasing-limited; it is a floor, never a proof of
+  secret-free output.

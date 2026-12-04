@@ -1,0 +1,403 @@
+"""Iteration-2 candidate generation runner — producer-side machinery (mock/synthetic only in CI).
+
+Uniform-blind generation: inputs are limited to original benchmark defect
+metadata (never its outcome fields), baseline contract text, reference port
+signatures, and defect-agnostic strengthening principles. The runner never
+reads iteration-1 outcome fields, iteration-2 plans, cohort assignments,
+decision tables, or any prior measurement artifact. LLM output is untrusted
+draft bytes: only bytes that pass deterministic validation, normalization,
+schema-shape checks, and secret scanning are adopted as candidates.
+
+This module never performs real measurement and never claims candidate quality.
+CI exercises the mock provider only; real LLM adapters are never executed here.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import validate_iteration2_generation_evidence as ge  # noqa: E402
+import validate_iteration2_v2_schemas as v2  # noqa: E402
+
+CANDIDATE_SCHEMA = "mumei-demo.iteration2-candidate/v1"
+RUNNER_IDENTITY = "generate_iteration2_candidates.py@v0"
+POLICY_ID = "iteration2-generation-policy-v0-uniform-blind"
+
+# deterministic artifact reference scheme — pinned in
+# docs/analysis/2026-12-05-iteration2-generation-runner.md; compatible with the
+# executor's location-addressed artifact://<relative-path> resolution and with
+# consumer bundle artifact references.
+CANDIDATE_REFERENCE_SCHEME = "artifact://candidates/{id}/run{run}.json"
+MANIFEST_RELATIVE_PATH = "candidates/manifest.json"
+POLICY_RELATIVE_PATH = "policy.json"
+
+# defect-agnostic strengthening principles — generation input allowlist item,
+# never derived from any outcome. verbatime pinned.
+STRENGTHENING_PRINCIPLES = (
+    "defect-agnostic strengthening principles: tighten underspecified outputs with exact-result "
+    "equalities; conjoin boundary exclusions for overflow-adjacent arithmetic; require explicit "
+    "failure conditions for degenerate inputs; never weaken any existing conjunct"
+)
+
+# frozen iteration-1 corpus row set — defect-selection metadata only, never
+# outcome data. mirrors the pinned PRIMARY+AUXILIARY cohort keys of
+# measure_replacement_recheck.py; coverage is machine-checked against the
+# freeze plan at freeze time, never assumed here.
+CORPUS_ROWS = [
+    ("GO03-D06", 1), ("GO03-D06", 2), ("GO03-D06", 3),
+    ("PY01-D10", 1), ("PY01-D10", 2),
+    ("PY03-D03", 1), ("PY03-D03", 2), ("PY03-D03", 3),
+    ("RS01-D04", 1), ("RS01-D04", 2), ("RS01-D04", 3),
+    ("RS03-D02", 1), ("RS03-D02", 2), ("RS03-D02", 3),
+    ("SOL01-D07", 1), ("SOL01-D07", 2), ("SOL01-D07", 3),
+    ("SOL03-D08", 2), ("SOL03-D08", 3),
+    ("TS01-D07", 3),
+    ("TS03-D04", 1), ("TS03-D04", 2), ("TS03-D04", 3),
+    ("TS03-D09", 1), ("TS03-D09", 2), ("TS03-D09", 3),
+]
+# exact coverage is enforced against the freeze plan downstream; this pinned
+# set mirrors the frozen iteration-1 corpus rows (defect-selection metadata only).
+
+UNTRUSTED_INPUT_FIELDS = {"buggy_outcome", "fixed_outcome", "vacuity_control_outcome", "vacuity_flag", "classification"}
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical_json(obj) -> bytes:
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+# ---------------------------------------------------------------------------
+# metadata sanitization — uniform-blind input construction
+# ---------------------------------------------------------------------------
+
+def sanitize_case_metadata(case: dict) -> dict:
+    """Strip every outcome-bearing field from benchmark metadata. What remains
+    is the uniform-blind generation input: defect identity, specimen reference,
+    function signature, baseline contract text, type structure."""
+    if not isinstance(case, dict):
+        raise ValueError("benchmark case is not an object")
+    dropped = sorted(UNTRUSTED_INPUT_FIELDS & set(case))
+    clean = {k: v for k, v in case.items() if k not in UNTRUSTED_INPUT_FIELDS}
+    return {"metadata": clean, "stripped_fields": dropped}
+
+
+# ---------------------------------------------------------------------------
+# LLM provider abstraction — mock only in CI
+# ---------------------------------------------------------------------------
+
+class MockProvider:
+    """Deterministic mock LLM provider. Never a real model. Output is still
+    treated as untrusted draft bytes by the runner pipeline."""
+
+    provider = "mock"
+    model = "mock-deterministic-v0"
+
+    def complete(self, prompt: str, decode_parameters: dict) -> str:
+        raise NotImplementedError  # overridden in tests / synthetic runner
+
+
+class TemplateMockProvider(MockProvider):
+    """Mock that drafts a strengthened contract from the sanitized case
+    metadata embedded in the prompt envelope. Deterministic and offline."""
+
+    def complete(self, prompt: str, decode_parameters: dict) -> str:
+        envelope = json.loads(prompt)
+        meta = envelope["case_metadata"]
+        requires = meta.get("requires", "true")
+        ensures = meta.get("ensures", "true")
+        draft = {
+            "schema_version": CANDIDATE_SCHEMA,
+            "atom": meta.get("function", "unknown"),
+            "params": meta.get("params") or [],
+            "types": meta.get("types") or {},
+            "struct_defs": meta.get("struct_defs") or [],
+            "requires": requires,
+            "ensures": ensures,
+            "provenance": {"class": "synthetic", "mock": True},
+            "policy_id": POLICY_ID,
+        }
+        return json.dumps(draft)
+
+
+# ---------------------------------------------------------------------------
+# candidate validation — deterministic gate for untrusted draft bytes
+# ---------------------------------------------------------------------------
+
+def validate_candidate_shape(candidate) -> list:
+    """Shape-check a draft candidate against iteration2-candidate/v1 essentials.
+    A draft failing any check is never adopted."""
+    problems: list = []
+    if not isinstance(candidate, dict):
+        return ["draft is not a JSON object"]
+    required = {"schema_version", "atom", "params", "types", "struct_defs", "requires", "ensures", "provenance", "policy_id"}
+    keys = set(candidate)
+    if keys != required:
+        problems.append(f"candidate exact keys violation — missing={sorted(required - keys)} unexpected={sorted(keys - required)}")
+        return problems
+    if candidate["schema_version"] != CANDIDATE_SCHEMA:
+        problems.append("schema_version mismatch")
+    if not isinstance(candidate["atom"], str) or not candidate["atom"]:
+        problems.append("atom: non-empty string required")
+    if not isinstance(candidate["params"], list) or not all(
+        isinstance(p, dict) and set(p) == {"name", "type"} and isinstance(p["name"], str) and p["name"] and isinstance(p["type"], str) and p["type"]
+        for p in candidate["params"]
+    ):
+        problems.append("params: array of {name, type} non-empty strings required")
+    if not isinstance(candidate["types"], dict) or not all(isinstance(v, str) and v for v in candidate["types"].values()):
+        problems.append("types: object of non-empty strings required")
+    if not isinstance(candidate["struct_defs"], list) or not all(isinstance(s, str) and s for s in candidate["struct_defs"]):
+        problems.append("struct_defs: array of non-empty strings required")
+    for field in ("requires", "ensures"):
+        if not isinstance(candidate[field], str) or not candidate[field]:
+            problems.append(f"{field}: non-empty string required")
+    if not isinstance(candidate["provenance"], dict) or not candidate["provenance"]:
+        problems.append("provenance: non-empty object required")
+    if not isinstance(candidate["policy_id"], str) or not candidate["policy_id"]:
+        problems.append("policy_id: non-empty string required")
+    return problems
+
+
+def scan_draft_secret(text: str) -> bool:
+    """True when draft bytes contain secret-looking material — such drafts are
+    never adopted and never written anywhere."""
+    return bool(ge._SECRET_LOOKING.search(text)) and len(text) > 20 and any(
+        marker in text.lower() for marker in ("secret", "token", "password", "api_key", "apikey", "credential")
+    )
+
+
+def adopt_draft(raw: str) -> tuple[dict | None, str | None]:
+    """Untrusted draft bytes → validated normalized candidate, or rejection
+    reason. Bytes failing any gate are never adopted."""
+    if scan_draft_secret(raw):
+        return None, "draft contains secret-looking material — rejected fail closed, never written"
+    try:
+        draft = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        return None, f"draft is not valid JSON: {exc}"
+    problems = validate_candidate_shape(draft)
+    if problems:
+        return None, f"draft fails candidate shape validation: {problems[0]}"
+    # normalization: canonical serialization round-trip, secret scan on values
+    scan_problems: list = []
+    ge._scan_secrets(draft, "candidate", scan_problems)
+    if scan_problems:
+        return None, f"draft contains secret-looking content: {scan_problems[0]}"
+    float_problems: list = []
+    ge._scan_floats(draft, "candidate", float_problems)
+    if float_problems:
+        return None, "draft contains floats — canonicalization-unsafe"
+    return draft, None
+
+
+# ---------------------------------------------------------------------------
+# generation session
+# ---------------------------------------------------------------------------
+
+def build_prompt(case_metadata: dict) -> str:
+    """Prompt envelope bytes. Only sanitized metadata + strengthening principles —
+    never outcome data. The prompt is pinned via template digest in the policy."""
+    envelope = {
+        "instruction": STRENGTHENING_PRINCIPLES,
+        "case_metadata": case_metadata,
+    }
+    return json.dumps(envelope, ensure_ascii=False, sort_keys=True)
+
+
+PROMPT_TEMPLATE_TEXT = '{"instruction": <strengthening-principles>, "case_metadata": <sanitized-benchmark-case>} — see build_prompt'
+PROMPT_TEMPLATE_SHA256 = hashlib.sha256(PROMPT_TEMPLATE_TEXT.encode("utf-8")).hexdigest()
+
+
+def build_policy_document(provider_name: str, model: str, decode_parameters: dict) -> dict:
+    return {
+        "schema_version": ge.POLICY_SCHEMA,
+        "policy_id": POLICY_ID,
+        "inputs_allowlist": list(ge.REQUIRED_INPUTS_ALLOWLIST),
+        "forbidden_inputs": list(ge.REQUIRED_FORBIDDEN_INPUTS),
+        "uniform_blind_declaration": ge.POLICY_UNIFORM_BLIND_DECLARATION,
+        "cohort_independence_declaration": ge.POLICY_COHORT_INDEPENDENCE_DECLARATION,
+        "llm_identity": {
+            "provider": provider_name,
+            "model": model,
+            "prompt_template_sha256": PROMPT_TEMPLATE_SHA256,
+            "decode_parameters": decode_parameters,
+        },
+        "output_artifact_rule": {
+            "artifact_format": CANDIDATE_SCHEMA,
+            "digest_algorithm": "sha256",
+            "per_row_artifacts": True,
+        },
+        "candidate_artifact_format": CANDIDATE_SCHEMA,
+        "llm_output_boundary": ge.POLICY_LLM_BOUNDARY,
+    }
+
+
+def run_generation(
+    benchmark_cases: list,
+    benchmark_reference: str,
+    benchmark_sha256: str,
+    provider,
+    decode_parameters: dict,
+    workspace: Path,
+    rows: list | None = None,
+    actor: str = "generation-runner",
+    timestamp: str = "undeclared",
+) -> dict:
+    """Run the generation session. Returns a summary; artifacts are written to
+    the workspace. Fail-closed: any row whose draft is rejected makes the whole
+    run incomplete — partial candidate sets never ship as a manifest."""
+    rows = rows or CORPUS_ROWS
+    workspace.mkdir(parents=True, exist_ok=True)
+    candidates_dir = workspace / "candidates"
+    candidates_dir.mkdir(exist_ok=True)
+    access_log: list = [{
+        "artifact_reference": benchmark_reference,
+        "artifact_sha256": benchmark_sha256,
+        "declared_purpose": "original benchmark defect metadata input (outcome fields stripped before use)",
+    }]
+
+    by_key = {}
+    for case in benchmark_cases:
+        if isinstance(case, dict) and "id" in case and "run" in case:
+            by_key[(case["id"], case["run"])] = case
+
+    rejections: list = []
+    written: dict = {}
+    for cid, run in rows:
+        case = by_key.get((cid, run))
+        if case is None:
+            rejections.append(f"{cid}/run{run}: no benchmark case metadata")
+            continue
+        sanitized = sanitize_case_metadata(case)
+        prompt = build_prompt(sanitized["metadata"])
+        raw = provider.complete(prompt, decode_parameters)
+        candidate, reason = adopt_draft(raw)
+        if candidate is None:
+            rejections.append(f"{cid}/run{run}: {reason}")
+            continue
+        candidate_bytes = canonical_json(candidate)
+        rel = CANDIDATE_REFERENCE_SCHEME.format(id=cid, run=run)
+        path = workspace / "candidates" / cid / f"run{run}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(candidate_bytes)
+        written[f"{cid}/run{run}"] = {
+            "reference": rel,
+            "sha256": sha256_bytes(candidate_bytes),
+            "byte_count": len(candidate_bytes),
+            "cohort_key": {"id": cid, "run": run},
+        }
+
+    if rejections:
+        return {"status": "incomplete", "rejections": rejections, "boundary": "partial candidate sets never ship — fail closed"}
+
+    # candidate manifest v0
+    entries = []
+    for cid, run in rows:
+        item = written[f"{cid}/run{run}"]
+        entries.append({
+            "cohort_key": item["cohort_key"],
+            "artifact_reference": item["reference"],
+            "sha256": item["sha256"],
+            "byte_count": item["byte_count"],
+        })
+    manifest = {"schema_version": v2.CANDIDATE_MANIFEST_SCHEMA, "entries": entries}
+    manifest_problems = v2.validate_candidate_manifest(manifest, expected_keys={f"{cid}/run{run}" for cid, run in rows})
+    if manifest_problems:
+        return {"status": "incomplete", "rejections": [f"manifest invalid: {manifest_problems[0]}"], "boundary": "invalid manifest never ships"}
+    manifest_bytes = canonical_json(manifest)
+    manifest_path = workspace / MANIFEST_RELATIVE_PATH
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_bytes(manifest_bytes)
+
+    # policy document
+    policy = build_policy_document(provider.provider, provider.model, decode_parameters)
+    policy_problems = ge.validate_generation_policy(policy)
+    if policy_problems:
+        return {"status": "incomplete", "rejections": [f"self-emitted policy invalid: {policy_problems[0]}"], "boundary": "invalid policy never ships"}
+    policy_bytes = canonical_json(policy)
+    policy_path = workspace / POLICY_RELATIVE_PATH
+    policy_path.write_bytes(policy_bytes)
+
+    # generation evidence v0 — workspace manifest covers every file written
+    workspace_manifest = []
+    for file in sorted(workspace.rglob("*")):
+        if file.is_file() and file.name != "evidence.json":
+            data = file.read_bytes()
+            workspace_manifest.append({
+                "path": str(file.relative_to(workspace)),
+                "sha256": sha256_bytes(data),
+                "byte_count": len(data),
+            })
+    evidence = {
+        "schema_version": ge.EVIDENCE_SCHEMA,
+        "policy_document": {"reference": POLICY_RELATIVE_PATH, "sha256": sha256_bytes(policy_bytes)},
+        "workspace_manifest": workspace_manifest,
+        "access_log": access_log,
+        "completion_declaration": {
+            "declared_timestamp": timestamp,
+            "candidate_manifest_digest": sha256_bytes(manifest_bytes),
+            "actor_identity": actor,
+        },
+        "trust_boundary": ge.EVIDENCE_TRUST_BOUNDARY,
+        "timestamped_commitment": None,
+    }
+    evidence_problems = ge.validate_generation_evidence(evidence)
+    if evidence_problems:
+        return {"status": "incomplete", "rejections": [f"self-emitted evidence invalid: {evidence_problems[0]}"], "boundary": "invalid evidence never ships"}
+    evidence_path = workspace / "evidence.json"
+    evidence_path.write_bytes(canonical_json(evidence))
+
+    return {
+        "status": "completed",
+        "rows": len(rows),
+        "distinct_candidate_digests": len({e["sha256"] for e in entries}),
+        "manifest": str(manifest_path),
+        "policy": str(policy_path),
+        "evidence": str(evidence_path),
+        "boundary": "synthetic/mock generation rehearsal — candidates are untested draft contracts, never verified or quality-assessed",
+    }
+
+
+def load_benchmark(path: Path) -> tuple[list, str, str]:
+    data = path.read_bytes()
+    doc = json.loads(data.decode("utf-8"))
+    cases = doc.get("cases") if isinstance(doc, dict) else None
+    if not isinstance(cases, list):
+        raise ValueError("benchmark artifact has no cases array")
+    return cases, str(path), sha256_bytes(data)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="iteration-2 candidate generation runner — uniform-blind, mock-provider machinery")
+    parser.add_argument("--benchmark", type=Path, required=True, help="pinned benchmark metadata artifact (outcome fields stripped before use)")
+    parser.add_argument("--workspace", type=Path, required=True, help="generation workspace output directory")
+    parser.add_argument("--mock", action="store_true", required=True, help="mock provider is mandatory — real LLM adapters are never executed by this CLI")
+    parser.add_argument("--actor", default="generation-runner")
+    parser.add_argument("--timestamp", default="undeclared")
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    try:
+        cases, reference, digest = load_benchmark(args.benchmark)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(json.dumps({"status": "incomplete", "rejections": [f"benchmark unreadable: {exc}"]}, indent=2))
+        return 2
+    provider = TemplateMockProvider()
+    result = run_generation(
+        cases, reference, digest, provider, {"seed": 0, "temperature": "0"},
+        args.workspace, actor=args.actor, timestamp=args.timestamp,
+    )
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0 if result["status"] == "completed" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
