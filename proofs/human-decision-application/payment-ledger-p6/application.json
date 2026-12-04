@@ -1,0 +1,140 @@
+{
+  "schema": "mumei-demo.human-decision-application/v0",
+  "status": "applied_to_copy",
+  "report_only": true,
+  "lane": "real_migration_payment_ledger",
+  "row": "P6",
+  "decision": "defer",
+  "event_record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "input_identities": {
+    "event_record_sha256": "174f70b077947363534e6d9573ffceea1a7e7c391fe5842f389fbf35a9e7beea",
+    "actor_policy_sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+    "actor_policy_schema": "mumei-demo.decision-actor-policy/v0",
+    "authorized_actors": [
+      "AkiraTamai"
+    ]
+  },
+  "verifier_binary": {
+    "path": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "sha256": "feb946dcfc43f0d867804045ddef1ac97353db8039653a5341beb3c3716e0d01"
+  },
+  "external_event_chain_classification": "the pinned event record is producer-declared/fixture evidence about an external event \u2014 offline validation verifies internal consistency and authorization policy, never the event's existence; retrieval metadata is recorded, not trusted",
+  "real_lane_untouched": true,
+  "refinement_actions": [
+    "P6: deferred \u2014 row stays open, no status change; defer effect recorded after measured successful re-validation"
+  ],
+  "row_field_changes": [],
+  "document_field_changes": [],
+  "cross_row_effects": [],
+  "defer": {
+    "established": true,
+    "semantics": "decision to postpone \u2014 business/domain decision record only, never approval, correctness, adequacy, or semantic-equivalence evidence",
+    "packet_disposition": "retained_open",
+    "packet_disposition_note": "the packet is never consumed, retired, or superseded by a defer: the row stays open and a future accept/reject/narrow_domain/reformulate decision on the exact same packet bytes remains possible; repeated defers are harmless because no lane state changes"
+  },
+  "copy_mutation_proof": {
+    "files_changed": [],
+    "copy_additions": [],
+    "nature": "producer-local pipeline self-check \u2014 never independent consumer verification",
+    "consumer_recheck": "both full digest manifests are pinned in input_manifest/after_manifest; the diff is recomputable from them, and the pipeline itself is re-runnable from the fixture",
+    "input_manifest": {
+      ".mumei_cache": "d639d8e7433b4f1121a55353ae260cc47397641a5fb6ef3bc1ebe0fb3972fc61",
+      "README.md": "1f542c9e451b35c8403c33dbcf4ca7cb5ecc503822f9d4287173debbd4369aee",
+      "agent_traceability.json": "cdf1bef0fe2b2f56d90bc445e5c1d449dcc4975750d61eeed85360e17c652b8a",
+      "decision_packets/L3.json": "bfb8f7e02aebe377e398d38b64fdbfe260f226808bbc8b605094cd2e61e31680",
+      "decision_packets/L3.md": "522eef15116f9b6045d742757d8da895966062816c55851153d084c359a4d104",
+      "decision_packets/L5.json": "85158b0cc55222c45618740267f7f9047d2ad91f971283fef8f7dab7b5d15419",
+      "decision_packets/L5.md": "aaaac4343e12a3354db3cd27ae528ac1821f10d6b1bcdeac19c9566ee4a50961",
+      "decision_packets/L6.json": "36122ba995adb84762ede9b1de1295e0e6ceabf44b9cb335ab7312d8c63e7f94",
+      "decision_packets/L6.md": "daebae4526a9f5396d13d14b41c91be656729c1feec478dc801cf7560d0736d6",
+      "decision_packets/P6.json": "d336ec6ca0f5e859460af7b9ac830ddd59c634428dd5e2a31103db46c05d4f5b",
+      "decision_packets/P6.md": "8b7fa527c73074ebd15d3ac989f0d1fe398a25fa38fc274171ceab0a58e63fe7",
+      "decision_packets/P7.json": "220bf26df8f884359d0147698fb04de1025295d7842400a64b8903d352ade3f3",
+      "decision_packets/P7.md": "d89dcbe315033c0a9668f32b9b9f1d5ef969776b8bd90a5c7b40a98e1920a0f9",
+      "evidence/pack.json": "dc94563b5c06685ca2fc15b94eeb9f8caf2c516186fce5bcc7eff18816e68595",
+      "mumei/.mumei_cache": "d639d8e7433b4f1121a55353ae260cc47397641a5fb6ef3bc1ebe0fb3972fc61",
+      "mumei/payment_ledger.mm": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951",
+      "mumei/report.json": "eea089738219b850f6ebc91bc036be28639318058fd33bb268c70f5868e51383",
+      "mutation_controls.json": "14dfffcfbd6589cd44e467fe25b8de1142f0b99b5b26f3f807b3d586cb1fcfce",
+      "readiness_report.json": "7428f9dbaa93e2f76eb2237316e8741c3be87dade999e6598dacfcd96b97e901",
+      "requirements.json": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e",
+      "scenario.json": "3aedbcfa13f371e7c32b86badb3106b46591fdbc56c4f60ca9c9b4b87171eded",
+      "spec_refinement_candidates.json": "066986d03f11e797d068228c3143b244af87c6a3a4435e7b9b542bd730d2f299",
+      "spec_validation_current.json": "4201694806037ecf1744d56306a9ab73583fb7ae4a5a241bbb0628704fc82e4a",
+      "spec_validation_current_reqlinked.json": "ce2da1f16fded1e482efefb33878750ed88a4b6d65c00a5c14717a7ecf1205a4",
+      "template_split_cents_provenance.mm": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7"
+    },
+    "after_manifest": {
+      ".mumei_cache": "d639d8e7433b4f1121a55353ae260cc47397641a5fb6ef3bc1ebe0fb3972fc61",
+      "README.md": "1f542c9e451b35c8403c33dbcf4ca7cb5ecc503822f9d4287173debbd4369aee",
+      "agent_traceability.json": "cdf1bef0fe2b2f56d90bc445e5c1d449dcc4975750d61eeed85360e17c652b8a",
+      "decision_packets/L3.json": "bfb8f7e02aebe377e398d38b64fdbfe260f226808bbc8b605094cd2e61e31680",
+      "decision_packets/L3.md": "522eef15116f9b6045d742757d8da895966062816c55851153d084c359a4d104",
+      "decision_packets/L5.json": "85158b0cc55222c45618740267f7f9047d2ad91f971283fef8f7dab7b5d15419",
+      "decision_packets/L5.md": "aaaac4343e12a3354db3cd27ae528ac1821f10d6b1bcdeac19c9566ee4a50961",
+      "decision_packets/L6.json": "36122ba995adb84762ede9b1de1295e0e6ceabf44b9cb335ab7312d8c63e7f94",
+      "decision_packets/L6.md": "daebae4526a9f5396d13d14b41c91be656729c1feec478dc801cf7560d0736d6",
+      "decision_packets/P6.json": "d336ec6ca0f5e859460af7b9ac830ddd59c634428dd5e2a31103db46c05d4f5b",
+      "decision_packets/P6.md": "8b7fa527c73074ebd15d3ac989f0d1fe398a25fa38fc274171ceab0a58e63fe7",
+      "decision_packets/P7.json": "220bf26df8f884359d0147698fb04de1025295d7842400a64b8903d352ade3f3",
+      "decision_packets/P7.md": "d89dcbe315033c0a9668f32b9b9f1d5ef969776b8bd90a5c7b40a98e1920a0f9",
+      "evidence/pack.json": "dc94563b5c06685ca2fc15b94eeb9f8caf2c516186fce5bcc7eff18816e68595",
+      "mumei/.mumei_cache": "d639d8e7433b4f1121a55353ae260cc47397641a5fb6ef3bc1ebe0fb3972fc61",
+      "mumei/payment_ledger.mm": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951",
+      "mumei/report.json": "eea089738219b850f6ebc91bc036be28639318058fd33bb268c70f5868e51383",
+      "mutation_controls.json": "14dfffcfbd6589cd44e467fe25b8de1142f0b99b5b26f3f807b3d586cb1fcfce",
+      "readiness_report.json": "7428f9dbaa93e2f76eb2237316e8741c3be87dade999e6598dacfcd96b97e901",
+      "requirements.json": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e",
+      "scenario.json": "3aedbcfa13f371e7c32b86badb3106b46591fdbc56c4f60ca9c9b4b87171eded",
+      "spec_refinement_candidates.json": "066986d03f11e797d068228c3143b244af87c6a3a4435e7b9b542bd730d2f299",
+      "spec_validation_current.json": "4201694806037ecf1744d56306a9ab73583fb7ae4a5a241bbb0628704fc82e4a",
+      "spec_validation_current_reqlinked.json": "ce2da1f16fded1e482efefb33878750ed88a4b6d65c00a5c14717a7ecf1205a4",
+      "template_split_cents_provenance.mm": "806435c5f833671a09e8d876fd8f9f849cda5e9f9db68eee7770f90a0555c4a7"
+    },
+    "requirements_input_sha256": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e",
+    "requirements_after_sha256": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e",
+    "measurement_isolation": "verification ran in a throwaway copy \u2014 verifier build artifacts never entered the state copy, so any files_changed/copy_additions entry is a real pipeline anomaly, never measurement noise"
+  },
+  "narrowing": null,
+  "reformulation": null,
+  "spec_edit": null,
+  "revalidation": {
+    "status": "measured",
+    "verifier_status": "success",
+    "per_file": [
+      {
+        "spec_file": "payment_ledger.mm",
+        "verifier_status": "success",
+        "spec_sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951"
+      }
+    ],
+    "note": "re-validation of the copied spec \u2014 finite verifier output, never correctness evidence; every edited file must verify for measured success",
+    "spec_sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951",
+    "spec_unchanged": true
+  },
+  "readiness_diff": {
+    "before_open_rows": [
+      "L3",
+      "L5",
+      "L6",
+      "P6",
+      "P7"
+    ],
+    "after_open_rows": [
+      "L3",
+      "L5",
+      "L6",
+      "P6",
+      "P7"
+    ],
+    "row_status_change": {
+      "row": "P6",
+      "before": "needs_review",
+      "after": "needs_review"
+    }
+  },
+  "boundary": "application evidence for a copied lane \u2014 even a verified human decision is a business/domain decision record only: never approval, correctness, production or business adequacy, or semantic-equivalence evidence. Real-lane closure requires the same pipeline with a real qualifying external event and is a separate operational act"
+}
