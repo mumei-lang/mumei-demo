@@ -49,6 +49,7 @@ CLI_SCRIPTS = (
     ("scripts/join_guarddrop_decision.py", "join_guarddrop_decision"),
     ("scripts/measure_llm_contract_mutation_survival.py", "measure_llm_contract_mutation_survival"),
     ("scripts/measure_replacement_recheck.py", "measure_replacement_recheck"),
+    ("scripts/validate_iteration2_evaluation_plan.py", "validate_iteration2_evaluation_plan"),
     ("scripts/generate_decision_packets.py", "generate_decision_packets"),
     ("scripts/generate_migration_readiness_report.py", "generate_migration_readiness_report"),
     ("scripts/integrate_decision_packet_edges.py", "integrate_decision_packet_edges"),

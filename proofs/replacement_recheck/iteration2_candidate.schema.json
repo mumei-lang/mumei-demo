@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mumei-lang/mumei-demo/proofs/replacement_recheck/iteration2_candidate.schema.json",
+  "title": "Mumei iteration-2 replacement candidate admission shape",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "atom", "params", "types", "struct_defs", "requires", "ensures", "provenance", "policy_id"],
+  "properties": {
+    "schema_version": {"const": "mumei-demo.iteration2-candidate/v1"},
+    "atom": {"type": "string", "minLength": 1},
+    "params": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "type"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "type": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "types": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "struct_defs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "requires": {"type": "string", "minLength": 1},
+    "ensures": {"type": "string", "minLength": 1},
+    "provenance": {"type": "object", "minProperties": 1},
+    "policy_id": {"type": "string", "minLength": 1}
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mumei-lang/mumei-demo/proofs/replacement_recheck/iteration2_evaluation_plan.schema.json",
+  "title": "Mumei iteration-2 replacement measurement evaluation plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "candidate_generation",
+    "cohorts",
+    "classification",
+    "vacuity_control",
+    "digest_manifest",
+    "negative_controls",
+    "post_outcome_invalidation"
+  ],
+  "properties": {
+    "schema_version": {"const": "mumei-demo.iteration2-evaluation-plan/v1"},
+    "plan_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "candidate_generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy_id", "candidate_bytes", "provenance"],
+      "properties": {
+        "policy_id": {"type": "string", "minLength": 1},
+        "candidate_bytes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["manifest_digest", "manifest_reference", "byte_count"],
+          "properties": {
+            "manifest_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "manifest_reference": {"type": "string", "minLength": 1},
+            "byte_count": {"type": "integer", "minimum": 1}
+          }
+        },
+        "provenance": {"type": "object", "minProperties": 1}
+      }
+    },
+    "cohorts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["training", "confirmatory", "held_out", "auxiliary"],
+      "properties": {
+        "training": {"$ref": "#/$defs/cohort"},
+        "confirmatory": {"$ref": "#/$defs/cohort"},
+        "held_out": {"$ref": "#/$defs/cohort"},
+        "auxiliary": {"$ref": "#/$defs/cohort"}
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "decision_table", "not_established_rules", "merged_outcome_fields_prohibited"],
+      "properties": {
+        "schema_version": {"const": "mumei-demo.iteration2-classification/v1"},
+        "decision_table": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["classification", "when"],
+            "properties": {
+              "classification": {"enum": ["false_acceptance_resolution", "over_strengthening_indicator", "regression", "correct_behavior_retained", "not_resolved", "not_established"]},
+              "when": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "not_established_rules": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "merged_outcome_fields_prohibited": {"type": "array", "items": {"type": "string"}, "minItems": 2}
+      }
+    },
+    "vacuity_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["procedure", "failure_classification", "resolution_promotion_prohibited", "direct_requires_witness"],
+      "properties": {
+        "procedure": {"type": "string", "minLength": 1},
+        "failure_classification": {"const": "not_established"},
+        "resolution_promotion_prohibited": {"const": true},
+        "direct_requires_witness": {"type": "string", "minLength": 1}
+      }
+    },
+    "digest_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalization", "plan_digest_algorithm", "artifacts"],
+      "properties": {
+        "canonicalization": {"const": "json-utf8-sort-keys-compact-excluding-plan_digest"},
+        "plan_digest_algorithm": {"const": "sha256"},
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256", "bytes"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "bytes": {"type": "integer", "minimum": 1}
+            }
+          }
+        }
+      }
+    },
+    "negative_controls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "invariant"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "invariant": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "post_outcome_invalidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conditions", "effect"],
+      "properties": {
+        "conditions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "effect": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "$defs": {
+    "cohort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["keys", "denominators", "baseline_labels"],
+      "properties": {
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/cohort_key"}
+        },
+        "denominators": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rows", "distinct_defects"],
+          "properties": {
+            "rows": {"type": "integer", "minimum": 1},
+            "distinct_defects": {"type": "integer", "minimum": 1}
+          }
+        },
+        "baseline_labels": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["buggy_outcome", "fixed_outcome", "is_false_acceptance", "is_correct_behavior"],
+            "properties": {
+              "buggy_outcome": {"enum": ["proven", "refuted", "inconclusive"]},
+              "fixed_outcome": {"enum": ["proven", "refuted", "inconclusive"]},
+              "is_false_acceptance": {"type": "boolean"},
+              "is_correct_behavior": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "cohort_key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "run"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z0-9]+-D[0-9]+$"},
+        "run": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}
