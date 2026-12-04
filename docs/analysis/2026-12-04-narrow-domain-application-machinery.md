@@ -54,7 +54,7 @@ content exactly as designed.
 The initial push swept two verifier-generated `cross_spec.json` files into
 `scenarios/real_migration_payment_ledger/mumei/` and
 `scenarios/real_migration_ymd2ord/mumei/`, both embedding the machine-specific
-absolute path `/home/ubuntu/repos/mumei/std/prelude.mm`. Root cause: during
+absolute path `<local-checkout>/std/prelude.mm`. Root cause: during
 development the verifier was probe-run directly inside the real lane
 directories (not only in copied lanes), generating artifacts there, and a
 broad `git add -A` committed them without a generated-output check. This
