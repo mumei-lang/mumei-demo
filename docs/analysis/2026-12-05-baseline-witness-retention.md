@@ -59,7 +59,10 @@ witness input inside the candidate contract's admitted input region?
    entries, missing required keys, duplicate defect ids) are `not_established`
    because no evaluation can happen; malformed pinned witness content (bad
    JSON, `inputs` not a list, `values` not an object) is `unknown` because the
-   pin is valid but the witness is unusable. The vendored producer chain
+   pin is valid but the witness is unusable. Exactly one input named
+   `counterexample` is required — there is no first-input fallback — and
+   `replay_path` must be a relative path inside `proofs/`; absolute paths and
+   traversal are malformed evidence references even when digests match. The vendored producer chain
    (`measure_replacement_recheck.py`) exempts the manifest by exact name only —
    The manifest lives OUTSIDE `vendored/` (`proofs/replacement_recheck/`), so
    the measurement chain's fail-closed invariant — every file in `vendored/` is

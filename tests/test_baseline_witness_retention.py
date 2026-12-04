@@ -404,3 +404,56 @@ def test_cli_valid_invocation_exits_zero():
     assert proc.returncode == 0
     out = json.loads(proc.stdout)
     assert out["verdict"] == "retained"
+
+
+# ---------------------------------------------------------------------------
+# counterexample uniqueness / path traversal fail-closed
+# ---------------------------------------------------------------------------
+
+def test_unknown_on_missing_named_counterexample(tmp_path):
+    def bad(b):
+        doc = json.loads(b)
+        doc["inputs"][0]["name"] = "renamed_input"
+        return json.dumps(doc).encode()
+    root = _mirror(tmp_path / "repo", mutate_witness=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "unknown"
+    assert "exactly one counterexample" in result["reason"]
+
+
+def test_unknown_on_duplicate_counterexample(tmp_path):
+    def bad(b):
+        doc = json.loads(b)
+        doc["inputs"].append(dict(doc["inputs"][0]))
+        return json.dumps(doc).encode()
+    root = _mirror(tmp_path / "repo", mutate_witness=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "unknown"
+    assert "exactly one counterexample" in result["reason"]
+
+
+def test_unknown_on_absolute_replay_path(tmp_path):
+    def bad(manifest):
+        manifest["witnesses"][0]["replay_path"] = "/etc/passwd"
+    root = _mirror(tmp_path / "repo", mutate_manifest=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "unknown"
+    assert "malformed evidence reference" in result["reason"]
+
+
+def test_unknown_on_path_traversal_replay_path(tmp_path):
+    def bad(manifest):
+        manifest["witnesses"][0]["replay_path"] = "proofs/../proofs/python/py-03-ledger-api/PY03-D05/replay.json"
+    root = _mirror(tmp_path / "repo", mutate_manifest=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "unknown"
+    assert "malformed evidence reference" in result["reason"]
+
+
+def test_unknown_on_non_proofs_replay_path(tmp_path):
+    def bad(manifest):
+        manifest["witnesses"][0]["replay_path"] = "scripts/evaluate_baseline_witness_retention.py"
+    root = _mirror(tmp_path / "repo", mutate_manifest=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "unknown"
+    assert "malformed evidence reference" in result["reason"]

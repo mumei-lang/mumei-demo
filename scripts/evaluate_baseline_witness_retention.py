@@ -33,7 +33,7 @@ import hashlib
 import json
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0"
 MANIFEST_SCHEMA = "mumei-demo.baseline-defect-witnesses/v0"
@@ -292,7 +292,18 @@ def load_pinned_witness(root: Path, defect_id: str) -> dict:
     if not entries:
         raise ReplayUnknown(f"no pinned witness for defect {defect_id}")
     entry = entries[0]
-    path = root / entry["replay_path"]
+    # replay_path must be a relative path inside the repo's proofs/ tree —
+    # absolute paths or traversal outside the repository are malformed evidence
+    # references even when the digest happens to match
+    rel = PurePosixPath(entry["replay_path"])
+    if (
+        rel.is_absolute()
+        or ".." in rel.parts
+        or not rel.parts
+        or rel.parts[0] != "proofs"
+    ):
+        raise ReplayUnknown(f"witness replay_path {entry['replay_path']!r} is not a repo-relative proofs/ path — malformed evidence reference")
+    path = root / Path(*rel.parts)
     try:
         data = path.read_bytes()
     except OSError as exc:
@@ -308,8 +319,13 @@ def load_pinned_witness(root: Path, defect_id: str) -> dict:
     inputs = doc.get("inputs")
     if not isinstance(inputs, list):
         raise ReplayUnknown("pinned witness inputs missing or not a list")
-    cx = next((i for i in inputs if isinstance(i, dict) and i.get("name") == "counterexample"), inputs[0] if inputs else None)
-    if not isinstance(cx, dict) or not isinstance(cx.get("values"), dict):
+    # exactly one input named "counterexample" is required — a missing or
+    # duplicated counterexample is ambiguous/malformed, never a silent fallback
+    counterexamples = [i for i in inputs if isinstance(i, dict) and i.get("name") == "counterexample"]
+    if len(counterexamples) != 1:
+        raise ReplayUnknown(f"pinned witness must declare exactly one counterexample input, found {len(counterexamples)} — ambiguous or malformed")
+    cx = counterexamples[0]
+    if not isinstance(cx.get("values"), dict):
         raise ReplayUnknown("witness input values missing or malformed")
     return {
         "values": cx["values"],
