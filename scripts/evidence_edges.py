@@ -135,3 +135,117 @@ REPLAY_EDGE_CLASSES: dict[str, str] = {
     "strict_audit_reference_certificate": FINITE_OBSERVATION,
     "bench_accept_object": FINITE_OBSERVATION,
 }
+
+# ---------------------------------------------------------------------------
+# Migration evidence packs (mumei-demo#557)
+#
+# Two layers that must never be conflated:
+#
+# - the DIGEST layer: digest-pin and chain-pin edges the consumer recomputes
+#   byte-exactly. Their class is content_identity — they establish which
+#   bytes the evidence is about, never what those bytes mean.
+# - the SEMANTIC layer: what kind of evidence stands behind the artifact
+#   CONTENT. Requirements documents, decision packets, readiness verdicts
+#   and traceability correspondences are producer-declared or assumed even
+#   when their bytes are perfectly pinned. Classifying artifact content as
+#   content_identity because it is digest-pinned is a semantic overclaim.
+#
+# Edge names are pinned here; the migration trust report fails closed on any
+# artifact kind or edge it cannot classify from this vocabulary.
+
+# Digest-layer edges, keyed by the report-inputs ref key they pin. Every one
+# is content_identity: the report recomputes the digest of the referenced
+# bytes and compares — bit identity, never meaning.
+MIGRATION_REPORT_INPUT_EDGE_CLASS = CONTENT_IDENTITY
+
+# Chain-pin edges between migration artifacts (digest-of-digest bindings).
+# Keys are the canonical chain edge names; all are content_identity for the
+# same reason — they bind bytes to bytes.
+MIGRATION_CHAIN_EDGE_CLASSES: dict[str, str] = {
+    "candidates_pin_validation": CONTENT_IDENTITY,
+    "traceability_pin_requirements": CONTENT_IDENTITY,
+    "validation_provenance_pin_original": CONTENT_IDENTITY,
+    "pack_crosslink_readiness_report": CONTENT_IDENTITY,
+    "pack_artifact_digest": CONTENT_IDENTITY,
+}
+
+# Semantic-layer classification of artifact content, keyed by artifact kind.
+# Kinds are pinned deliberately: pack artifact ids are matched to kinds by
+# the pinned patterns in MIGRATION_ARTIFACT_KIND_PATTERNS, and any artifact
+# matching no pinned pattern fails closed as unclassified — never silently
+# inherits a class.
+#
+# Class rationale:
+# - readiness verdict, approval surfaces, requirement classification,
+#   decision packet content, provenance records, fixture documentation and
+#   refinement candidates are producer-declared: the producer asserts them;
+#   no consumer recomputation establishes them; a passing structural or
+#   digest check never upgrades them.
+# - validation atom verdicts are producer-declared solver descriptors in
+#   this slice — the consumer-side replay that would make them finite
+#   re-observation is the consumer-pilot lane's evidence, not this pack's.
+# - mutation controls and host observations are finite_observation: bounded
+#   execution/input-output evidence, never correctness.
+# - traceability correspondences are assumed_correspondence: which clause is
+#   linked to which requirement is agent-curated; the correspondence is
+#   assumed by construction, never proven.
+MIGRATION_SEMANTIC_EDGE_CLASSES: dict[str, str] = {
+    "readiness_verdict": PRODUCER_DECLARED,
+    "approval_surfaces": PRODUCER_DECLARED,
+    "requirement_classification": PRODUCER_DECLARED,
+    "requirements_content": PRODUCER_DECLARED,
+    "decision_packet_content": PRODUCER_DECLARED,
+    "provenance_record": PRODUCER_DECLARED,
+    "fixture_documentation": PRODUCER_DECLARED,
+    "refinement_candidates_content": PRODUCER_DECLARED,
+    "spec_quality_producer": PRODUCER_DECLARED,
+    "validation_verdicts": PRODUCER_DECLARED,
+    "verified_contract_verdict": PRODUCER_DECLARED,
+    "mutation_control_observations": FINITE_OBSERVATION,
+    "host_observations": FINITE_OBSERVATION,
+    "refinement_review_observations": FINITE_OBSERVATION,
+    "traceability_correspondence": ASSUMED_CORRESPONDENCE,
+}
+
+# Pack artifact id → semantic kind patterns. Exact ids and prefixes are both
+# pinned explicitly; matching is deliberate, and anything unmatched fails
+# closed. Prefix entries end with '*'.
+MIGRATION_ARTIFACT_KIND_PATTERNS: dict[str, str] = {
+    "readiness_report": "readiness_verdict",
+    "requirements_artifact": "requirements_content",
+    "mutation_control_matrix": "mutation_control_observations",
+    "spec_validation_current": "validation_verdicts",
+    "spec_validation_current_reqlinked": "validation_verdicts",
+    "spec_validation_before_epoch_refinement": "validation_verdicts",
+    "spec_validation_after_epoch_refinement": "validation_verdicts",
+    "spec_validation_after_epoch_refinement_reqlinked": "validation_verdicts",
+    "spec_refinement_candidates": "refinement_candidates_content",
+    "curated_traceability": "traceability_correspondence",
+    "agent_fixture_traceability": "traceability_correspondence",
+    "verified_contract": "verified_contract_verdict",
+    "fixture_documentation": "fixture_documentation",
+    "epoch_ordinal_refinement_review": "refinement_review_observations",
+    "epoch_refinement_before_traceability": "refinement_review_observations",
+    "template_split_cents_provenance": "provenance_record",
+    "generated_weak_true_true_provenance": "provenance_record",
+    "agent_spec_quality_producer": "spec_quality_producer",
+    "decision_packet_*": "decision_packet_content",
+}
+
+# Links the migration evidence explicitly does not establish, with the kind
+# of evidence missing. Pinned; the report emits them machine-readably and
+# any drift (entries added/removed in the lane boundary texts is not the
+# point — this list is the vocabulary) is deliberate.
+MIGRATION_LINKS_NOT_ESTABLISHED: dict[str, str] = {
+    "host_semantic_equivalence": NOT_ESTABLISHED,
+    "approval_or_human_review": NOT_ESTABLISHED,
+    "implementation_correctness": NOT_ESTABLISHED,
+    "business_or_production_adequacy": NOT_ESTABLISHED,
+    "requirements_intent_fidelity": NOT_ESTABLISHED,
+    "extraction_fidelity": UNSUPPORTED,
+    "decision_packet_human_adoption": NOT_ESTABLISHED,
+    "natural_language_to_clause_correspondence": ASSUMED_CORRESPONDENCE,
+    "validation_consumer_replay_in_this_pack": NOT_ESTABLISHED,
+    "mutation_controls_finite_not_correctness": FINITE_OBSERVATION,
+    "host_observations_finite_not_equivalence": FINITE_OBSERVATION,
+}
