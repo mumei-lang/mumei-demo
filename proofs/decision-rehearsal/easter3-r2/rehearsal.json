@@ -1,0 +1,63 @@
+{
+  "schema": "mumei-demo.decision-refinement-rehearsal/v0",
+  "status": "rehearsed",
+  "report_only": true,
+  "rehearsal_only": true,
+  "lane": "real_migration_easter3",
+  "row": "R2",
+  "decision": "accept",
+  "authority_class": "agent-authored-rehearsal",
+  "authority_boundary": "REHEARSAL ONLY \u2014 the decision is synthetic and agent-authored; commit authorship is not human review; nothing here is approval, correctness, adequacy, or semantic-equivalence evidence; the real lane's open rows are unchanged; closing any real row requires a separate externally inspectable human decision event ingested through machinery that does not exist yet",
+  "real_lane_untouched": true,
+  "packet_binding": {
+    "packet_path": "scenarios/real_migration_easter3/decision_packets/R2.json",
+    "packet_sha256": "e1848e39ee97af34c14c449ec3f8b8e8ef04e0548d9810f60793a119a5a3c09c"
+  },
+  "refinement_actions": [
+    "R2: status needs_review -> formalized (rehearsal)"
+  ],
+  "cross_row_effects": [
+    {
+      "row": "R1",
+      "status": "assumed",
+      "effect": "enumerated by the decision record \u2014 no silent reclassification applied"
+    }
+  ],
+  "revalidation": {
+    "status": "measured",
+    "verifier_status": "success",
+    "spec_sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315",
+    "spec_unchanged": true,
+    "note": "rehearsal re-validation of the byte-identical copied spec \u2014 finite verifier output, never correctness evidence"
+  },
+  "readiness_diff": {
+    "before_open_rows": [
+      "R2"
+    ],
+    "after_open_rows": [],
+    "row_status_change": {
+      "row": "R2",
+      "before": "needs_review",
+      "after": "formalized"
+    }
+  },
+  "decision_record": {
+    "schema": "mumei-demo.migration-decision-record/v0",
+    "lane": "real_migration_easter3",
+    "row": "R2",
+    "decision": "accept",
+    "rationale": "REHEARSAL FIXTURE \u2014 synthetic agent-authored decision exercising the decision-to-refinement machinery end-to-end. Adopting R2 as written: the year range 1583..4099 is already encoded in the spec requires clause, so acceptance aligns the requirements row with existing clause structure. This is NOT a human decision and never authority for the real lane.",
+    "affected_rows": [
+      "R1"
+    ],
+    "authority": {
+      "class": "agent-authored-rehearsal",
+      "note": "synthetic rehearsal input \u2014 commit authorship is not human review; this record is never human approval evidence"
+    },
+    "packet_binding": {
+      "packet_path": "scenarios/real_migration_easter3/decision_packets/R2.json",
+      "packet_sha256": "e1848e39ee97af34c14c449ec3f8b8e8ef04e0548d9810f60793a119a5a3c09c"
+    },
+    "boundary": "rehearsal-only synthetic decision \u2014 never approval, correctness, adequacy, or semantic-equivalence evidence; the real lane is unchanged"
+  }
+}
