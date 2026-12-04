@@ -42,9 +42,17 @@ VACUITY_VOCABULARY = {"nonempty_witness_replayed", "witness_inconsistent", "unkn
 # exact boundary of the v0 replay-witness artifact — must match verbatim
 BASELINE_RETENTION_SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0"
 
-# provenance classes — the baseline witness classes are verbatim from the merged
-# #589 evaluator manifest; synthetic is a separate explicit fixture marker class
-PROVENANCE_CLASSES = {"mumei_counterexample_on_buggy", "hand_picked", "undeclared", "synthetic"}
+# provenance vocabularies are deliberately SEPARATE per position — contamination
+# in either direction is rejected by disjoint enum membership:
+# - witness retention classes are verbatim from the merged #589 evaluator manifest
+# - candidate generation classes distinguish synthetic fixtures from real
+#   producer-declared candidates; producer_declared is a DECLARATION, never
+#   machine-verified provenance — the trust_basis pin makes that structural
+# - "synthetic" exists in both vocabularies as the explicit fixture marker only;
+#   it never conflates the two roles
+WITNESS_PROVENANCE_CLASSES = {"mumei_counterexample_on_buggy", "hand_picked", "undeclared", "synthetic"}
+CANDIDATE_PROVENANCE_CLASSES = {"synthetic", "producer_declared"}
+PRODUCER_DECLARED_TRUST_BASIS = "producer_declaration_only_not_machine_verified"
 
 CANONICALIZATION_SPEC = (
     "portable canonical JSON: UTF-8 encoding, object keys sorted lexicographically at every depth, "
@@ -321,7 +329,7 @@ def _validate_visible_rows(obj: object, problems: list) -> None:
 def _validate_cohort_v2(name: str, cohort: object, problems: list) -> set:
     path = f"cohorts.{name}"
     keys: set = set()
-    if not _exact_keys(cohort, {"keys", "denominators", "baseline_labels", "baseline_labels_binding", "role", "selection_rule"}, path, problems):
+    if not _exact_keys(cohort, {"keys", "denominators", "baseline_labels", "baseline_labels_binding", "baseline_composition", "role", "selection_rule"}, path, problems):
         return keys
     assert isinstance(cohort, dict)
     if cohort["role"] != name:
@@ -381,6 +389,37 @@ def _validate_cohort_v2(name: str, cohort: object, problems: list) -> set:
             elif label["is_false_acceptance"] and label["is_correct_behavior"]:
                 problems.append(f"{path}.baseline_labels.{key}: false_acceptance and correct_behavior are mutually exclusive")
 
+    composition = cohort.get("baseline_composition")
+    cpath = f"{path}.baseline_composition"
+    if _exact_keys(
+        composition,
+        {"false_acceptance_rows", "correct_behavior_rows", "false_acceptance_distinct_defects",
+         "correct_behavior_distinct_defects", "unclassified_rows"},
+        cpath,
+        problems,
+    ) and isinstance(labels, dict) and set(labels) == keys:
+        # machine-readable composition facts: recomputed from baseline_labels —
+        # the pinned facts let consumers recompute structural measurability
+        # (e.g. a cohort with zero false-acceptance defects can never measure
+        # false_acceptance_resolution) instead of trusting producer declarations
+        assert isinstance(composition, dict)
+        fa_keys = [k for k, label in labels.items() if label.get("is_false_acceptance") is True]
+        correct_keys = [k for k, label in labels.items() if label.get("is_correct_behavior") is True]
+        unclassified = [k for k, label in labels.items() if not label.get("is_false_acceptance") and not label.get("is_correct_behavior")]
+        expected = {
+            "false_acceptance_rows": len(fa_keys),
+            "correct_behavior_rows": len(correct_keys),
+            "false_acceptance_distinct_defects": len({k.split("/run", 1)[0] for k in fa_keys}),
+            "correct_behavior_distinct_defects": len({k.split("/run", 1)[0] for k in correct_keys}),
+            "unclassified_rows": len(unclassified),
+        }
+        for fact, want in expected.items():
+            got = composition.get(fact)
+            if not isinstance(got, int) or isinstance(got, bool) or got < 0:
+                problems.append(f"{cpath}.{fact}: must be a non-negative integer")
+            elif got != want:
+                problems.append(f"{cpath}.{fact}: recomputed {want} from baseline labels, got {got} — composition facts must be machine-consistent, never producer-adjusted")
+
     binding = cohort.get("baseline_labels_binding")
     bpath = f"{path}.baseline_labels_binding"
     if not isinstance(cohort.get("baseline_labels"), dict):
@@ -433,10 +472,18 @@ def validate_plan_v2(plan: object) -> list:
         prov = generation.get("provenance")
         if not isinstance(prov, dict) or not prov:
             problems.append("candidate_generation.provenance: required non-empty object")
-        elif "class" in prov and prov["class"] not in PROVENANCE_CLASSES:
-            problems.append(f"candidate_generation.provenance.class: must be one of {sorted(PROVENANCE_CLASSES)}")
+        elif "class" in prov and prov["class"] not in CANDIDATE_PROVENANCE_CLASSES:
+            problems.append(
+                f"candidate_generation.provenance.class: must be one of {sorted(CANDIDATE_PROVENANCE_CLASSES)}"
+                " — witness retention provenance classes are never valid here"
+            )
         elif "class" not in prov:
             problems.append("candidate_generation.provenance.class: required — provenance class enum pin")
+        elif prov["class"] == "producer_declared" and prov.get("trust_basis") != PRODUCER_DECLARED_TRUST_BASIS:
+            problems.append(
+                "candidate_generation.provenance.trust_basis: producer_declared candidates must carry the exact"
+                f" trust basis {PRODUCER_DECLARED_TRUST_BASIS!r} — declared provenance is never presented as verified"
+            )
 
     cohorts = plan.get("cohorts")
     all_keys: dict = {}
@@ -640,8 +687,8 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
                 if ret.get("artifact_schema") != BASELINE_RETENTION_SCHEMA:
                     problems.append(f"{path}.baseline_witness_retention.artifact_schema: must be exactly the baseline retention evaluator artifact schema — a vacuity replay artifact is never retention evidence")
                 prov = ret.get("witness_provenance_classification")
-                if prov not in PROVENANCE_CLASSES:
-                    problems.append(f"{path}.baseline_witness_retention.witness_provenance_classification: must be a declared provenance class")
+                if prov not in WITNESS_PROVENANCE_CLASSES:
+                    problems.append(f"{path}.baseline_witness_retention.witness_provenance_classification: must be a declared witness provenance class — candidate generation provenance classes are never valid here")
                 elif prov in ("undeclared",) and verdict in ("retained", "excluded"):
                     problems.append(f"{path}.baseline_witness_retention: undeclared provenance never yields retained/excluded — it is unknown and never feeds resolution denominators")
 
