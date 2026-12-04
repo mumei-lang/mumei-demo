@@ -136,6 +136,15 @@ jobs:
         run: |
           python3 -m pip install pytest cryptography
           python3 -m pytest tests/test_output_equivalence.py -q
+      - name: Run replay-witness evaluator tests against the release binary
+        working-directory: mumei-demo
+        env:
+          MUMEI_BIN: ${{ github.workspace }}/mumei/target/release/mumei
+        run: |
+          # the real-surface integration tests (positive/unsat) execute only when
+          # MUMEI_BIN points at a witness-capable binary — the evidence-contract
+          # lane builds no binary and exercises the fake-verifier/negative shape only
+          python3 -m pytest tests/test_replay_requires_witness.py -q
       - name: Install mumei-agent deps
         run: |
           python -m venv "$GITHUB_WORKSPACE/.venv"
