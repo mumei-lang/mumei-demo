@@ -139,29 +139,35 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
         if not isinstance(inputs, dict):
             problems.append(f"{lane}: report inputs missing or not an object — pin edges absent, never vacuous")
         else:
-            input_refs = {k: v for k, v in inputs.items() if isinstance(v, dict)}
             unknown_keys = sorted(set(inputs) - CANONICAL_INPUT_KEYS)
             if unknown_keys:
                 problems.append(
                     f"{lane}: report inputs keys outside the canonical classified set: {unknown_keys} — unclassified drift fails closed"
                 )
-            missing_keys = sorted(CANONICAL_INPUT_KEYS - set(inputs))
-            for key in missing_keys:
-                digest_edge(
-                    f"report_input_pin:{key}",
-                    False,
-                    "canonical input ref absent — a missing pin is never an established edge",
-                )
-            for key in sorted(input_refs):
-                ref = input_refs[key]
-                target = Path(ref.get("path", ""))
+            # canonical keys are judged by well-formedness, never presence:
+            # a malformed ref is a failed edge, never a vanished one
+            for key in sorted(CANONICAL_INPUT_KEYS):
+                ref = inputs.get(key)
+                if not isinstance(ref, dict):
+                    digest_edge(
+                        f"report_input_pin:{key}",
+                        False,
+                        "canonical input ref absent or not an object — a missing or malformed pin is never an established edge",
+                    )
+                    continue
+                target = ref.get("path")
                 pinned = ref.get("sha256")
-                fpath = root.parent / target if not target.is_absolute() else target
-                if not str(target).startswith(f"scenarios/{lane}/"):
+                if not isinstance(target, str) or not isinstance(pinned, str) or len(pinned) != 64:
+                    digest_edge(f"report_input_pin:{key}", False, "pin ref malformed — path/sha256 must be explicit strings")
+                    continue
+                input_refs[key] = ref
+                tpath = Path(target)
+                fpath = root.parent / tpath if not tpath.is_absolute() else tpath
+                if not target.startswith(f"scenarios/{lane}/"):
                     digest_edge(f"report_input_pin:{key}", False, f"pin path {target} outside the lane — cross-lane pins fail closed")
                     continue
-                if not isinstance(pinned, str) or not fpath.is_file():
-                    digest_edge(f"report_input_pin:{key}", False, "pin ref malformed or target missing")
+                if not fpath.is_file():
+                    digest_edge(f"report_input_pin:{key}", False, "pin target missing")
                     continue
                 actual = _sha256(fpath)
                 digest_edge(
@@ -198,15 +204,17 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
             return root.parent / rel
         return None
 
-    requirements_path = input_path("requirements") or lane_dir / "requirements.json"
-    validation_path = input_path("validation_reqlinked") or lane_dir / "spec_validation_current_reqlinked.json"
-    candidates_path = input_path("refinement_candidates") or lane_dir / "spec_refinement_candidates.json"
-    traceability_path = input_path("traceability") or lane_dir / "agent_traceability.json"
+    # no hardcoded fallback: a malformed or missing canonical ref means the
+    # artifact is unreachable and every dependent chain edge fails closed
+    requirements_path = input_path("requirements")
+    validation_path = input_path("validation_reqlinked")
+    candidates_path = input_path("refinement_candidates")
+    traceability_path = input_path("traceability")
 
     validation = candidates = traceability = requirements = None
     for var, path in (("requirements", requirements_path), ("validation", validation_path), ("candidates", candidates_path), ("traceability", traceability_path)):
         try:
-            doc = _load_json(path) if path.is_file() else None
+            doc = _load_json(path) if path is not None and path.is_file() else None
         except (json.JSONDecodeError, UnicodeDecodeError):
             doc = None
         if var == "requirements":
@@ -268,6 +276,7 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
         for artifact in pack["artifacts"]:
             if not isinstance(artifact, dict) or not isinstance(artifact.get("id"), str):
                 problems.append(f"{lane}: pack artifact entry malformed — unclassified entries fail closed")
+                digest_edge("pack_artifact_digest:<malformed-entry>", False, "pack artifact entry malformed — malformed entries are failed edges, never skipped")
                 continue
             aid = artifact["id"]
             rel = artifact.get("path")

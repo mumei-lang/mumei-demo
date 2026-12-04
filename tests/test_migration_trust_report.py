@@ -143,6 +143,69 @@ class TestDigestLayerFailures:
         assert "report_input_pin:requirements" in lr["digest_edges_failed"]
 
 
+class TestMalformedInputRefs:
+    """Parent-review regression pins: malformed canonical input refs must be
+    failed edges, never vanished ones — even with the pack digest layer
+    machine-repaired."""
+
+    def _attack(self, tmp_path, mutate):
+        root = mirror_lane(tmp_path)
+        report_path = root / LANE / "readiness_report.json"
+        mutate_json(report_path, mutate)
+        # machine-repair the pack digest for readiness_report so only the
+        # semantic/pin layer can fire — a vacuous pass would mean the pin
+        # layer never checked the malformed ref
+        import hashlib
+        pack_path = root / LANE / "evidence" / "pack.json"
+        pack = json.loads(pack_path.read_text())
+        for a in pack["artifacts"]:
+            if a.get("id") == "readiness_report":
+                a["sha256"] = hashlib.sha256(report_path.read_bytes()).hexdigest()
+        pack_path.write_text(json.dumps(pack, indent=2))
+        return lane_report(run(root))
+
+    def test_null_input_ref_is_failed_edge_not_vanished(self, tmp_path):
+        lr = self._attack(tmp_path, lambda d: d["inputs"].__setitem__("requirements", None))
+        assert "report_input_pin:requirements" in lr["digest_edges_failed"]
+        assert not lr["ok"]
+
+    def test_string_input_ref_is_failed_edge(self, tmp_path):
+        lr = self._attack(tmp_path, lambda d: d["inputs"].__setitem__("mutation_controls", "just-a-string"))
+        assert "report_input_pin:mutation_controls" in lr["digest_edges_failed"]
+
+    def test_ref_missing_sha256_is_failed_edge(self, tmp_path):
+        def mutate(d):
+            d["inputs"]["traceability"] = {"path": f"scenarios/{LANE}/agent_traceability.json"}
+        lr = self._attack(tmp_path, mutate)
+        assert "report_input_pin:traceability" in lr["digest_edges_failed"]
+
+    def test_ref_missing_path_is_failed_edge(self, tmp_path):
+        def mutate(d):
+            d["inputs"]["requirements"] = {"sha256": "0" * 64}
+        lr = self._attack(tmp_path, mutate)
+        assert "report_input_pin:requirements" in lr["digest_edges_failed"]
+
+    def test_malformed_ref_never_falls_back_to_hardcoded_path(self, tmp_path):
+        # the canonical-key failure must not be laundered by chain pins still
+        # resolving through hardcoded lane filenames: with requirements
+        # malformed, traceability→requirements recompute happens against
+        # artifact-internal pins only, and the pin edge itself stays failed
+        lr = self._attack(tmp_path, lambda d: d["inputs"].__setitem__("requirements", 42))
+        assert not lr["ok"]
+        assert "report_input_pin:requirements" in lr["digest_edges_failed"]
+
+    def test_malformed_pack_entry_is_failed_edge_not_skipped(self, tmp_path):
+        root = mirror_lane(tmp_path)
+        pack_path = root / LANE / "evidence" / "pack.json"
+        def mutate(d):
+            d["artifacts"].append("not-a-dict-entry")
+        mutate_json(pack_path, mutate)
+        lr = lane_report(run(root))
+        assert not lr["ok"]
+        assert lr["taxonomy_problems"]
+        assert any("<malformed-entry>" in e for e in lr["digest_edges_failed"])
+
+
 class TestTaxonomyDrift:
     def test_unknown_input_key_fails_closed(self, tmp_path):
         root = mirror_lane(tmp_path)
