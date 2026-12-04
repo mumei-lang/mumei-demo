@@ -95,7 +95,7 @@ def test_required_references_digest_match():
 # ---------- negative tests ----------
 
 def test_negative_digest_mismatch():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     broken = copy.deepcopy(packet)
     for ref in broken["digest_bound_references"]:
         if ref["present"]:
@@ -106,7 +106,7 @@ def test_negative_digest_mismatch():
 
 
 def test_negative_missing_referenced_artifact():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     broken = copy.deepcopy(packet)
     for ref in broken["digest_bound_references"]:
         if ref["present"]:
@@ -119,12 +119,12 @@ def test_negative_missing_referenced_artifact():
 def test_negative_omitted_open_row_detected_by_validator():
     """Non-vacuous: removing a committed packet must make validate_coverage flag the omission."""
     lane = "real_migration_ymd2ord"
-    path = REPO / "scenarios" / lane / "decision_packets" / "R11.json"
+    path = REPO / "scenarios" / lane / "decision_packets" / "R10.json"
     original = path.read_bytes()
     try:
         path.unlink()
         problems = gdp.validate_coverage(REPO)
-        assert any("R11" in p and "omitted open row" in p for p in problems), problems
+        assert any("R10" in p and "omitted open row" in p for p in problems), problems
     finally:
         path.write_bytes(original)
     assert gdp.validate_coverage(REPO) == []
@@ -137,7 +137,7 @@ def test_negative_extra_packet_for_closed_row_detected():
     fabricated = packet_dir / "R1.json"
     assert not fabricated.exists()
     try:
-        fabricated.write_bytes((packet_dir / "R11.json").read_bytes())
+        fabricated.write_bytes((packet_dir / "R10.json").read_bytes())
         problems = gdp.validate_coverage(REPO)
         assert any("R1" in p and "not open" in p for p in problems), problems
     finally:
@@ -147,7 +147,7 @@ def test_negative_extra_packet_for_closed_row_detected():
 
 def test_ymd2ord_validation_evidence_is_after_epoch_reqlinked():
     """Pin: ymd2ord's current validation evidence is the post-epoch-refinement artifact."""
-    for rid in ("R7", "R10", "R11"):
+    for rid in ("R7", "R10", "R10"):
         packet = committed_packet("real_migration_ymd2ord", rid)
         entries = [r for r in packet["digest_bound_references"] if r["label"] == "validation_evidence"]
         assert len(entries) == 1
@@ -166,7 +166,7 @@ def test_validation_evidence_at_most_one_entry_per_packet():
 
 
 def test_negative_fabricated_human_decision():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     for key in ("decision_record", "approval", "human_decision", "signoff"):
         broken = copy.deepcopy(packet)
         broken[key] = {"by": "someone", "decision": "accept"}
@@ -175,7 +175,7 @@ def test_negative_fabricated_human_decision():
 
 
 def test_negative_approval_vocabulary_in_status():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     for bad in ("approved", "adequate", "correct", "resolved", "accepted", "endorsed"):
         broken = copy.deepcopy(packet)
         broken["state"] = bad
@@ -185,7 +185,7 @@ def test_negative_approval_vocabulary_in_status():
 
 
 def test_negative_decision_surface_keys_rejected():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     for key in ("decision", "outcome", "verdict", "resolution"):
         broken = copy.deepcopy(packet)
         broken[key] = "accept"
@@ -194,7 +194,7 @@ def test_negative_decision_surface_keys_rejected():
 
 
 def test_negative_malformed_alternative_set():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     broken = copy.deepcopy(packet)
     broken["alternatives"] = broken["alternatives"][:3]
     assert any("canonical set" in p for p in gdp.validate_packet(broken, REPO))
@@ -209,21 +209,21 @@ def test_negative_malformed_alternative_set():
 def test_negative_stale_check_mode():
     # corrupt a copy in tmp and confirm --check semantics via check_all on drifted bytes
     lane = "real_migration_ymd2ord"
-    path = REPO / "scenarios" / lane / "decision_packets" / "R11.json"
+    path = REPO / "scenarios" / lane / "decision_packets" / "R10.json"
     original = path.read_bytes()
     try:
         packet = json.loads(original)
         packet["rationale"] = packet["rationale"] + " tampered"
         path.write_bytes((json.dumps(packet, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode())
         problems = gdp.check_all(REPO)
-        assert any("R11.json" in p and "drift" in p for p in problems)
+        assert any("R10.json" in p and "drift" in p for p in problems)
     finally:
         path.write_bytes(original)
     assert gdp.check_all(REPO) == []
 
 
 def test_negative_evidence_absence_not_zero():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     broken = copy.deepcopy(packet)
     broken["digest_bound_references"] = [
         {**r, "absence_reason": ""} if not r["present"] else r for r in broken["digest_bound_references"]
@@ -235,7 +235,7 @@ def test_negative_evidence_absence_not_zero():
 
 
 def test_negative_closed_status_in_packet():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     broken = copy.deepcopy(packet)
     for bad in ("validated", "formalized", "approved"):
         broken["current_status"] = bad
@@ -244,7 +244,7 @@ def test_negative_closed_status_in_packet():
 
 
 def test_negative_schema_and_missing_keys():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     broken = copy.deepcopy(packet)
     broken["schema"] = "anything/v9"
     assert any("schema" in p for p in gdp.validate_packet(broken, REPO))
@@ -256,7 +256,7 @@ def test_negative_schema_and_missing_keys():
 
 def test_negative_absent_validation_evidence_fails_closed():
     """A packet whose validation_evidence reference is absent must never validate clean."""
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     broken = copy.deepcopy(packet)
     for ref in broken["digest_bound_references"]:
         if ref["label"] == "validation_evidence":
@@ -268,7 +268,7 @@ def test_negative_absent_validation_evidence_fails_closed():
 
 
 def test_negative_missing_required_reference_labels():
-    packet = committed_packet("real_migration_ymd2ord", "R11")
+    packet = committed_packet("real_migration_ymd2ord", "R10")
     broken = copy.deepcopy(packet)
     broken["digest_bound_references"] = [r for r in broken["digest_bound_references"] if r["label"] != "traceability_artifact"]
     assert any("traceability_artifact" in p for p in gdp.validate_packet(broken, REPO))

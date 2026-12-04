@@ -99,6 +99,7 @@ EXPECTED_PRODUCER_CLASSES = {
     "agent_spec_quality_producer": "content_identity",
     "epoch_refinement_before_traceability": "content_identity",
     "agent_fixture_traceability": "content_identity",
+    "agent_traceability_after_epoch_refinement": "content_identity",
     "epoch_ordinal_refinement_review": "content_identity",
     "spec_validation_before_epoch_refinement": "content_identity",
     "spec_validation_after_epoch_refinement": "content_identity",

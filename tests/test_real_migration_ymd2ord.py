@@ -88,7 +88,7 @@ def test_requirement_rows_are_complete_fail_closed_and_rationalized():
     assert statuses["R4"] == "formalized"
     assert statuses["R7"] == "unformalized"
     assert statuses["R9"] == "rejected"
-    assert statuses["R11"] == "needs_review"
+    assert statuses["R11"] == "formalized"  # R11 narrow_domain decision applied 2026-12-04 — confirmatory narrow, business/domain record only
 
 
 def test_host_observation_boundaries_are_pinned():
@@ -192,6 +192,11 @@ def copy_consumer_tree(tmp_path: Path) -> Path:
     producer = ROOT / "scripts" / "agent_spec_quality_ymd2ord.py"
     if producer.is_file():
         shutil.copy2(producer, root / "scripts" / producer.name)
+    # the decision-application evidence is part of the lane evidentiary chain —
+    # the chain-extension validation needs it to explain post-epoch divergence
+    evidence = ROOT / "proofs" / "human-decision-application" / "ymd2ord-r11"
+    if evidence.is_dir():
+        shutil.copytree(evidence, root / "proofs" / "human-decision-application" / "ymd2ord-r11")
     return root
 
 
@@ -256,7 +261,7 @@ def test_evidence_pack_digests_are_current():
 
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.ymd2ord-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 17  # +spec_refinement_candidates (#531), +3 decision_packet edges (#546), +readiness_report (#548)
+    assert len(pack["artifacts"]) == 17  # +spec_refinement_candidates (#531), +2 decision_packet edges post-R11-retirement (#546), +readiness_report (#548), +frozen post-epoch traceability snapshot (R11 chain extension)
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"]
@@ -264,6 +269,209 @@ def test_evidence_pack_digests_are_current():
     provenance = next(artifact for artifact in pack["artifacts"] if artifact["id"] == "generated_weak_true_true_provenance")
     assert provenance["role"] == "provenance_only"
     assert provenance["adoption_evidence"] is False
+
+
+
+
+# --- decision-application chain-extension validation (R11 narrow_domain) ----
+
+
+def _chain_extension(report):
+    return next(edge for edge in report["edges"] if edge["name"] == "decision_application_chain_extension")
+
+
+def test_chain_extension_established_on_committed_state():
+    module = load_rechecker()
+    report = module.recheck(ROOT)
+    edge = _chain_extension(report)
+    assert edge["status"] == "established", edge["detail"]
+    epoch = next(edge for edge in report["edges"] if edge["name"] == "epoch_ordinal_refinement_chain_validation")
+    assert epoch["status"] == "established", epoch["detail"]
+
+
+def test_chain_extension_frozen_snapshot_mismatch_fails(tmp_path, monkeypatch):
+    """Tampering the frozen post-epoch snapshot breaks the epoch chain closed."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    frozen = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_after_epoch_refinement.json"
+    doc = json.loads(frozen.read_text())
+    doc["requirements"][0]["status"] = "tampered"
+    frozen.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    epoch = next(edge for edge in report["edges"] if edge["name"] == "epoch_ordinal_refinement_chain_validation")
+    assert epoch["status"] == "failed"
+
+
+def test_chain_extension_hidden_status_edit_fails(tmp_path, monkeypatch):
+    """A status edit the decision evidence does not disclose is a hidden edit."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+    doc = json.loads(current.read_text())
+    for row in doc["requirements"]:
+        if row["requirement_id"] == "REQ-R7":
+            row["status"] = "formalized"
+    current.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "hidden" in edge["detail"]
+
+
+def test_chain_extension_frozen_byte_mismatch_fails(tmp_path, monkeypatch):
+    """A semantically-identical but byte-divergent frozen artifact is not a
+    byte-exact pre-decision snapshot — encoding drift must fail closed."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    frozen = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_after_epoch_refinement.json"
+    doc = json.loads(frozen.read_text())
+    # same semantic content, different encoding — must not pass
+    frozen.write_text(json.dumps(doc, indent=4) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "byte-exact" in edge["detail"]
+
+
+def test_chain_extension_frozen_provenance_absent_fails(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    provenance = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_after_epoch_refinement.provenance.json"
+    provenance.unlink()
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+
+
+def test_chain_extension_pinned_digest_tampered_fails(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    provenance = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_after_epoch_refinement.provenance.json"
+    doc = json.loads(provenance.read_text())
+    doc["source_digest_sha256"] = "0" * 64
+    provenance.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "byte-exact" in edge["detail"]
+
+
+def test_chain_extension_linkage_edit_fails(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    current = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability.json"
+    doc = json.loads(current.read_text())
+    for row in doc["requirements"]:
+        if row["requirement_id"] == "REQ-R11":
+            row["linked_clauses"] = [{"atom": "ghost", "clause_type": "requires", "clause_text": "x"}]
+    current.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+
+
+def test_chain_extension_missing_evidence_fails(tmp_path, monkeypatch):
+    """Divergence without extension evidence is an unexplained mutation — failed,
+    never silently not_established."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    shutil.rmtree(root / "proofs" / "human-decision-application" / "ymd2ord-r11")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "unexplained mutation" in edge["detail"]
+
+
+def test_chain_extension_command_inconsistency_fails(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    event_path = root / "proofs" / "human-decision-application" / "ymd2ord-r11" / "external-event.retrieval-recorded.json"
+    event = json.loads(event_path.read_text())
+    command = json.loads(event["event"]["body"])
+    command["requirement_id"] = "R10"
+    event["event"]["body"] = json.dumps(command, sort_keys=True)
+    event_path.write_text(json.dumps(event, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+
+
+def test_chain_extension_wrong_requirements_digest_fails(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    after_path = root / "proofs" / "human-decision-application" / "ymd2ord-r11" / "requirements.after.json"
+    doc = json.loads(after_path.read_text())
+    doc["boundary_checks"] = {"tampered": True}
+    after_path.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+
+
+def test_chain_extension_missing_revalidation_success_fails(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    app_path = root / "proofs" / "human-decision-application" / "ymd2ord-r11" / "application.json"
+    app = json.loads(app_path.read_text())
+    app["revalidation"]["verifier_status"] = "failed"
+    app_path.write_text(json.dumps(app, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+
+
+def test_chain_extension_stale_packet_fails(tmp_path, monkeypatch):
+    """A consumed packet pinning the wrong row is stale retirement evidence."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    pkt_path = root / "proofs" / "human-decision-application" / "ymd2ord-r11" / "decision-packet.consumed.json"
+    pkt = json.loads(pkt_path.read_text())
+    pkt["requirement_id"] = "R10"
+    pkt_path.write_text(json.dumps(pkt, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "packet" in edge["detail"]
+
+
+def test_historical_review_artifact_tampering_fails(tmp_path, monkeypatch):
+    """The epoch review artifact is immutable history — any edit fails the chain."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    review_path = root / "scenarios" / "real_migration_ymd2ord" / "epoch_ordinal_refinement_review.json"
+    review = json.loads(review_path.read_text())
+    for entry in review["refinements"]:
+        if entry["requirement_id"] == "REQ-R11":
+            entry["after"]["status"] = "formalized"
+    review_path.write_text(json.dumps(review, indent=2) + "\n")
+    report = module.recheck(root)
+    epoch = next(edge for edge in report["edges"] if edge["name"] == "epoch_ordinal_refinement_chain_validation")
+    assert epoch["status"] == "failed"
+
 
 
 # --- agent specification-quality evidence (mumei-demo#483) ------------------
@@ -409,7 +617,7 @@ def test_traceability_preserves_honest_gap_rows() -> None:
     assert statuses["REQ-R7"] == "unformalized"
     assert statuses["REQ-R10"] == "unformalized"
     assert statuses["REQ-R9"] == "rejected"
-    assert statuses["REQ-R11"] == "needs_review"
+    assert statuses["REQ-R11"] == "formalized"  # decision applied — approval still unreviewed
     r11 = next(r for r in doc["requirements"] if r["requirement_id"] == "REQ-R11")
     assert r11["approval"]["state"] == "unreviewed"
 

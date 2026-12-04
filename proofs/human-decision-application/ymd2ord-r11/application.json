@@ -1,0 +1,74 @@
+{
+  "schema": "mumei-demo.human-decision-application/v0",
+  "status": "applied_to_copy",
+  "report_only": true,
+  "lane": "real_migration_ymd2ord",
+  "row": "R11",
+  "decision": "narrow_domain",
+  "event_record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "input_identities": {
+    "event_record_sha256": "d15fbe6104f74c819468a3fa34c0a97856f12a30cbc9dfdfa9c325438524075a",
+    "actor_policy_sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+    "actor_policy_schema": "mumei-demo.decision-actor-policy/v0",
+    "authorized_actors": [
+      "AkiraTamai"
+    ]
+  },
+  "verifier_binary": {
+    "path": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "sha256": "ca123255a47a96b68a48c224ac47aa9db199ecd67d19eaf3610720d9266ae083"
+  },
+  "external_event_chain_classification": "the pinned event record is producer-declared/fixture evidence about an external event \u2014 offline validation verifies internal consistency and authorization policy, never the event's existence; retrieval metadata is recorded, not trusted",
+  "real_lane_untouched": true,
+  "refinement_actions": [
+    "R11: narrowing already exact in copied spec \u2014 confirmatory narrow, no edit, never double-strengthened",
+    "R11: status needs_review -> formalized \u2014 edited spec re-validated by the real verifier (finite internal-consistency measurement only)"
+  ],
+  "cross_row_effects": [],
+  "narrowing": {
+    "status": "confirmatory",
+    "spec_text": "atom is_leap_year(year: i64) -> i64\n  requires: year >= 1970 && year <= 9999;\n  ensures: (result == 0 || result == 1) &&\n    ((year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) => result == 1) &&\n    ((year % 4 != 0 || (year % 100 == 0 && year % 400 != 0)) => result == 0);\n  body: {\n    if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { 1 } else { 0 }\n  }\n\natom days_before_month(month: i64) -> i64\n  requires: month >= 1 && month <= 12;\n  ensures: result == (if month == 1 { 0 } else if month == 2 { 31 } else if month == 3 { 59 } else if month == 4 { 90 } else if month == 5 { 120 } else if month == 6 { 151 } else if month == 7 { 181 } else if month == 8 { 212 } else if month == 9 { 243 } else if month == 10 { 273 } else if month == 11 { 304 } else { 334 });\n  body: {\n    if month == 1 { 0 } else if month == 2 { 31 } else if month == 3 { 59 } else if month == 4 { 90 } else if month == 5 { 120 } else if month == 6 { 151 } else if month == 7 { 181 } else if month == 8 { 212 } else if month == 9 { 243 } else if month == 10 { 273 } else if month == 11 { 304 } else { 334 }\n  }\n\natom ymd2ord_epoch_day(year: i64, month: i64, day: i64) -> i64\n  requires: year >= 1970 && year <= 9999 && month >= 1 && month <= 12 && day >= 1 &&\n    ((month == 1 || month == 3 || month == 5 || month == 7 || month == 8 || month == 10 || month == 12) => day <= 31) &&\n    ((month == 4 || month == 6 || month == 9 || month == 11) => day <= 30) &&\n    (month == 2 => (day <= 28 || (day == 29 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))));\n  ensures: result == (year - 1) * 365 + (year - 1) / 4 - (year - 1) / 100 + (year - 1) / 400 + 1 - 719163 +\n    (if month == 1 { 0 } else if month == 2 { 31 } else if month == 3 { 59 } else if month == 4 { 90 } else if month == 5 { 120 } else if month == 6 { 151 } else if month == 7 { 181 } else if month == 8 { 212 } else if month == 9 { 243 } else if month == 10 { 273 } else if month == 11 { 304 } else { 334 }) +\n    (if month > 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { 1 } else { 0 }) + day - 1;\n  body: {\n    let y = year - 1;\n    let days_before_year = y * 365 + y / 4 - y / 100 + y / 400 + 1 - 719163;\n    let before_month = if month == 1 { 0 } else if month == 2 { 31 } else if month == 3 { 59 } else if month == 4 { 90 } else if month == 5 { 120 } else if month == 6 { 151 } else if month == 7 { 181 } else if month == 8 { 212 } else if month == 9 { 243 } else if month == 10 { 273 } else if month == 11 { 304 } else { 334 };\n    let leap_day = if month > 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { 1 } else { 0 };\n    days_before_year + before_month + leap_day + day - 1\n  }\n",
+    "detail": "the added constraint is already an exact top-level conjunct of the requires clause \u2014 confirmatory narrow, no edit, never a double strengthening"
+  },
+  "reformulation": null,
+  "spec_edit": {
+    "mode": "confirmatory",
+    "spec_file": "ymd2ord.mm",
+    "atom": "ymd2ord_epoch_day",
+    "detail": "the added constraint is already an exact top-level conjunct of the requires clause \u2014 confirmatory narrow, no edit, never a double strengthening"
+  },
+  "revalidation": {
+    "status": "measured",
+    "verifier_status": "success",
+    "per_file": [
+      {
+        "spec_file": "ymd2ord.mm",
+        "verifier_status": "success",
+        "spec_sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a"
+      }
+    ],
+    "note": "re-validation of the copied spec \u2014 finite verifier output, never correctness evidence; every edited file must verify for measured success",
+    "spec_sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
+    "spec_unchanged": true
+  },
+  "readiness_diff": {
+    "before_open_rows": [
+      "R10",
+      "R11",
+      "R7"
+    ],
+    "after_open_rows": [
+      "R10",
+      "R7"
+    ],
+    "row_status_change": {
+      "row": "R11",
+      "before": "needs_review",
+      "after": "formalized"
+    }
+  },
+  "boundary": "application evidence for a copied lane \u2014 even a verified human decision is a business/domain decision record only: never approval, correctness, production or business adequacy, or semantic-equivalence evidence. Real-lane closure requires the same pipeline with a real qualifying external event and is a separate operational act"
+}

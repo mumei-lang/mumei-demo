@@ -544,8 +544,12 @@ class TestRequirementClassification:
     def test_at_least_one_lane_has_open_rows(self) -> None:
         """Non-vacuity across lanes: the open-decision visibility surface is
         meaningless if no lane exercises it. ymd2ord still has open rows."""
+        # post-R11-application no needs_review rows remain in either lane — the
+        # open-row visibility surface is now exercised through unformalized and
+        # assumed rows (R7/R10 unformalized, R1 assumed in ymd2ord), never through
+        # a fabricated needs_review row
         any_open = any(
-            r["status"] == "needs_review"
+            r["status"] in {"needs_review", "unformalized", "assumed"}
             for lane in LANE_NAMES
             for r in json.loads((lane_dir(lane) / "requirements.json").read_text())["requirements"]
         )
