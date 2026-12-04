@@ -32,6 +32,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 SCHEMA = "mumei-demo.migration-decision-record/v0"
 DECISION_VOCABULARY = {"accept", "reject", "narrow_domain", "defer", "reformulate"}
@@ -39,6 +40,32 @@ AUTHORITY_CLASSES = {"agent-authored-rehearsal", "human-external"}
 HUMAN_PROVENANCE_KINDS = {"github_issue_comment", "github_pr_review", "github_pr_approval"}
 APPROVAL_LAUNDERING = re.compile(r"\b(approved|accepted as correct|production.?ready|sign.?off|lgtm|correctness verified)\b", re.I)
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _valid_provenance_url(url: str, kind: object) -> bool:
+    """Strict concrete-shape check: host exactly github.com, no query, path
+    /owner/repo/issues/<digits> or /owner/repo/pull/<digits>, fragment (if
+    present) exactly issuecomment-<digits> / pullrequestreview-<digits> /
+    discussion_r<digits>. Kind must match the surface it names."""
+    try:
+        parts = urlparse(url)
+    except ValueError:
+        return False
+    if parts.scheme != "https" or parts.netloc != "github.com" or parts.query or parts.params:
+        return False
+    path = parts.path
+    frag = parts.fragment
+    issue = re.fullmatch(r"/[^/]+/[^/]+/issues/[0-9]+", path)
+    pull = re.fullmatch(r"/[^/]+/[^/]+/pull/[0-9]+", path)
+    if issue:
+        if kind != "github_issue_comment":
+            return False
+        return frag == "" or re.fullmatch(r"issuecomment-[0-9]+", frag) is not None
+    if pull:
+        if kind not in {"github_pr_review", "github_pr_approval"}:
+            return False
+        return frag == "" or re.fullmatch(r"pullrequestreview-[0-9]+", frag) is not None or re.fullmatch(r"discussion_r[0-9]+", frag) is not None
+    return False
 
 
 def validate_record(record: object, *, packet_bytes: bytes | None, open_rows: set[str], lane: str) -> list[str]:
@@ -98,7 +125,7 @@ def validate_record(record: object, *, packet_bytes: bytes | None, open_rows: se
                 if kind not in HUMAN_PROVENANCE_KINDS:
                     problems.append(f"provenance kind {kind!r} outside {sorted(HUMAN_PROVENANCE_KINDS)} — unverifiable authority claims fail closed")
                 url = prov.get("url")
-                if not isinstance(url, str) or not re.match(r"^https://github\.com/[^/]+/[^/]+/(issues|pull)/\d+(-review|#issuecomment-|/pull/)?", url):
+                if not isinstance(url, str) or not _valid_provenance_url(url, kind):
                     problems.append("provenance url missing or not a concrete github.com issue/PR reference — self-referential or floating claims fail closed")
                 actor = prov.get("actor")
                 if not isinstance(actor, str) or not actor.strip():
@@ -142,12 +169,12 @@ def main() -> int:
         record = json.loads(args.record.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"status": "invalid", "problems": [f"record unreadable: {exc}"]}, indent=2))
-        return 0
+        return 1
     packet_bytes = args.packet.read_bytes() if args.packet and args.packet.is_file() else None
     open_rows = {r.strip() for r in args.open_rows.split(",") if r.strip()}
     problems = validate_record(record, packet_bytes=packet_bytes, open_rows=open_rows, lane=args.lane)
     print(json.dumps({"status": "invalid" if problems else "valid", "problems": problems}, indent=2))
-    return 0
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

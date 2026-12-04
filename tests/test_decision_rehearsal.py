@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -175,7 +177,13 @@ class TestRehearsalExecution:
     def test_byte_stable_regeneration(self, tmp_path):
         if not ARTIFACT.is_file():
             pytest.skip("rehearsal artifact not yet generated")
-        out = rd.run_rehearsal(LANE, "R2", FIXTURE, str(ROOT.parent / "mumei" / "target" / "debug" / "mumei"), tmp_path / "out")
+        mumei_bin = os.environ.get("MUMEI_BIN") or next(
+            (str(c) for c in (ROOT.parent / "mumei" / "target" / b / "mumei" for b in ("release", "debug")) if c.is_file()),
+            None,
+        )
+        if not mumei_bin:
+            pytest.skip("mumei binary unavailable — regeneration not checkable here")
+        out = rd.run_rehearsal(LANE, "R2", FIXTURE, mumei_bin, tmp_path / "out")
         regen = (tmp_path / "out" / "rehearsal.json").read_text()
         assert regen == ARTIFACT.read_text()
 
@@ -189,3 +197,104 @@ class TestRealLaneUntouched:
     def test_real_readiness_unchanged(self):
         rep = json.loads((ROOT / "scenarios" / LANE / "readiness_report.json").read_text())
         assert any(e.get("requirement_id") == "R2" for e in rep.get("open_business_decisions", []))
+
+
+def _human_record(url):
+    r = _valid_record()
+    r["authority"] = {
+        "class": "human-external",
+        "provenance": {
+            "kind": "github_issue_comment",
+            "url": url,
+            "actor": "some-reviewer",
+            "decision_text": "accepting R2 as written",
+        },
+    }
+    r["authority"]["provenance"]["decision_text_sha256"] = hashlib.sha256(b"accepting R2 as written").hexdigest()
+    return r
+
+
+class TestProvenanceUrlStrictness:
+    GOOD = "https://github.com/mumei-lang/mumei-demo/issues/556#issuecomment-12345"
+
+    def _problems(self, url, kind="github_issue_comment"):
+        r = _human_record(url)
+        r["authority"]["provenance"]["kind"] = kind
+        return vdr.validate_record(r, packet_bytes=None, open_rows=OPEN, lane=LANE)
+
+    def test_good_issue_comment_url_passes(self):
+        assert self._problems(self.GOOD) == []
+
+    def test_trailing_garbage_digits_fail(self):
+        assert any("url" in p for p in self._problems("https://github.com/mumei-lang/mumei-demo/issues/1evil"))
+
+    def test_query_string_fails(self):
+        assert any("url" in p for p in self._problems(self.GOOD + "?approved=true"))
+
+    def test_other_host_fails(self):
+        assert any("url" in p for p in self._problems("https://github.com.evil.example/mumei-lang/mumei-demo/issues/1#issuecomment-1"))
+
+    def test_http_scheme_fails(self):
+        assert any("url" in p for p in self._problems(self.GOOD.replace("https://", "http://")))
+
+    def test_bad_fragment_fails(self):
+        assert any("url" in p for p in self._problems("https://github.com/mumei-lang/mumei-demo/issues/1#approval-note"))
+
+    def test_kind_surface_mismatch_fails(self):
+        # issue-comment kind must not point at a pull url
+        assert any("url" in p for p in self._problems("https://github.com/mumei-lang/mumei-demo/pull/1#pullrequestreview-9"))
+
+    def test_pr_review_kind_accepts_pull_review_url(self):
+        assert self._problems("https://github.com/mumei-lang/mumei-demo/pull/558#pullrequestreview-123", kind="github_pr_review") == []
+
+    def test_no_fragment_plain_issue_url_passes(self):
+        assert self._problems("https://github.com/mumei-lang/mumei-demo/issues/556") == []
+
+
+class TestOpenRowStatuses:
+    def test_unformalized_rows_are_open(self):
+        doc = {"requirements": [{"id": "R1", "status": "unformalized"}, {"id": "R2", "status": "needs_review"}, {"id": "R3", "status": "formalized"}]}
+        assert rd.open_row_ids(doc) == {"R1", "R2"}
+
+    def test_closed_statuses_not_open(self):
+        doc = {"requirements": [{"id": "R1", "status": "rejected"}, {"id": "R2", "status": "assumed"}]}
+        assert rd.open_row_ids(doc) == set()
+
+
+class TestExitCodes:
+    def test_validator_cli_invalid_exits_nonzero(self, tmp_path):
+        r = _valid_record()
+        del r["packet_binding"]
+        rp = tmp_path / "r.json"
+        rp.write_text(json.dumps(r))
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "validate_decision_record.py"), "--record", str(rp), "--lane", LANE, "--open-rows", "R2"],
+            capture_output=True, text=True, check=False,
+        )
+        assert proc.returncode != 0
+
+    def test_validator_cli_valid_exits_zero(self):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "validate_decision_record.py"), "--record", str(FIXTURE), "--lane", LANE, "--open-rows", "R2", "--packet", str(PACKET)],
+            capture_output=True, text=True, check=False,
+        )
+        assert proc.returncode == 0, proc.stdout
+
+    def test_validator_cli_unreadable_exits_nonzero(self, tmp_path):
+        rp = tmp_path / "nope.json"
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "validate_decision_record.py"), "--record", str(rp), "--lane", LANE],
+            capture_output=True, text=True, check=False,
+        )
+        assert proc.returncode != 0
+
+    def test_rehearsal_cli_not_established_exits_nonzero(self, tmp_path):
+        r = _valid_record()
+        r["decision"] = "approve_for_production"
+        rp = tmp_path / "r.json"
+        rp.write_text(json.dumps(r))
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "run_decision_rehearsal.py"), "--lane", LANE, "--row", "R2", "--record", str(rp), "--output-dir", str(tmp_path / "o")],
+            capture_output=True, text=True, check=False,
+        )
+        assert proc.returncode != 0

@@ -47,6 +47,16 @@ def lane_digests(lane_dir: Path) -> dict[str, str]:
     return out
 
 
+OPEN_STATUSES = {"needs_review", "unformalized"}
+
+
+def open_row_ids(reqs_doc: dict) -> set[str]:
+    """Open rows a decision may target: both needs_review and unformalized.
+    Decision packets exist for both statuses — treating unformalized rows as
+    closed would silently reject legitimate decisions."""
+    return {r["id"] for r in reqs_doc.get("requirements", []) if r.get("status") in OPEN_STATUSES}
+
+
 def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output_dir: Path) -> dict:
     lane_dir = ROOT / "scenarios" / lane
     problems: list[str] = []
@@ -64,7 +74,7 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
             "problems": [f"authority class {authority!r} — the rehearsal loop accepts only agent-authored-rehearsal records; real-lane ingestion of human decisions does not exist yet by design"],
         }
     reqs_doc = json.loads((lane_dir / "requirements.json").read_text(encoding="utf-8"))
-    open_rows = {r["id"] for r in reqs_doc.get("requirements", []) if r.get("status") == "needs_review"}
+    open_rows = open_row_ids(reqs_doc)
     packet_path = lane_dir / "decision_packets" / f"{row}.json"
     packet_bytes = packet_path.read_bytes() if packet_path.is_file() else None
     problems.extend(vdr.validate_record(record, packet_bytes=packet_bytes, open_rows=open_rows, lane=lane))
@@ -87,15 +97,16 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
         if target is None:
             return {"schema": SCHEMA, "status": "not_established", "problems": [f"row {row} absent from copied requirements — fail closed"]}
 
+        before_status = target.get("status")
         refinement_actions = []
         if decision == "accept":
             target["status"] = "formalized"
             target["decision_provenance"] = "REHEARSAL ONLY — synthetic agent-authored decision, never human approval"
-            refinement_actions.append(f"{row}: status needs_review -> formalized (rehearsal)")
+            refinement_actions.append(f"{row}: status {before_status} -> formalized (rehearsal)")
         elif decision == "reject":
             target["status"] = "rejected"
             target["decision_provenance"] = "REHEARSAL ONLY — synthetic agent-authored decision, never human approval"
-            refinement_actions.append(f"{row}: status needs_review -> rejected (rehearsal)")
+            refinement_actions.append(f"{row}: status {before_status} -> rejected (rehearsal)")
         elif decision == "defer":
             refinement_actions.append(f"{row}: deferred — row stays open, no status change")
         elif decision in ("narrow_domain", "reformulate"):
@@ -141,11 +152,11 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
         # --- regenerated readiness for the copy: recompute classification
         # visibility honestly — the copy's readiness is derived, never edited
         copy_rows = copy_reqs.get("requirements", [])
-        still_open = sorted(r["id"] for r in copy_rows if r.get("status") == "needs_review")
+        still_open = sorted(r["id"] for r in copy_rows if r.get("status") in OPEN_STATUSES)
         classification_diff = {
-            "before_open_rows": sorted(r["id"] for r in reqs_doc.get("requirements", []) if r.get("status") == "needs_review"),
+            "before_open_rows": sorted(open_row_ids(reqs_doc)),
             "after_open_rows": still_open,
-            "row_status_change": {"row": row, "before": "needs_review", "after": target["status"]},
+            "row_status_change": {"row": row, "before": before_status, "after": target["status"]},
         }
 
         after = lane_digests(lane_dir)
@@ -197,7 +208,7 @@ def main() -> int:
     args = build_parser().parse_args()
     result = run_rehearsal(args.lane, args.row, args.record, args.mumei_bin, args.output_dir)
     print(json.dumps({k: v for k, v in result.items() if k != "decision_record"}, indent=2)[:2000])
-    return 0
+    return 0 if result.get("status") == "rehearsed" else 1
 
 
 if __name__ == "__main__":
