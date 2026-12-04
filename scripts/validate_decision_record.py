@@ -34,6 +34,8 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
+import narrow_domain as nd
+
 SCHEMA = "mumei-demo.migration-decision-record/v0"
 DECISION_VOCABULARY = {"accept", "reject", "narrow_domain", "defer", "reformulate"}
 AUTHORITY_CLASSES = {"agent-authored-rehearsal", "human-external"}
@@ -91,6 +93,19 @@ def validate_record(record: object, *, packet_bytes: bytes | None, open_rows: se
     decision = record.get("decision")
     if decision not in DECISION_VOCABULARY:
         problems.append(f"decision {decision!r} outside the pinned vocabulary {sorted(DECISION_VOCABULARY)}")
+
+    # --- domain restriction content: exactly narrow_domain may carry it, and
+    # only in the validated exact shape — mismatched or malformed content is
+    # never consumable
+    restriction = record.get("domain_restriction")
+    if restriction is not None:
+        if decision != "narrow_domain":
+            problems.append(
+                f"domain_restriction present but decision is {decision!r} — restriction content is exactly "
+                "the narrow_domain command shape; schema/decision mismatches fail closed"
+            )
+        else:
+            problems.extend(nd.validate_domain_restriction(restriction))
     rationale = record.get("rationale")
     if not isinstance(rationale, str) or len(rationale.strip()) < 20:
         problems.append("rationale missing or trivially short — a decision without reasoning is never consumable")
