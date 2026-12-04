@@ -132,13 +132,17 @@ def join(measurement_path: Path, audit_path: Path, results_path: Path) -> dict:
     }
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--measurement", type=Path, required=True)
     parser.add_argument("--audit", type=Path, required=True)
     parser.add_argument("--results", type=Path, default=first_order.RESULTS)
     parser.add_argument("--output", type=Path)
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
     result = join(args.measurement, args.audit, args.results)
     text = json.dumps(result, indent=2) + "\n"
     if args.output:

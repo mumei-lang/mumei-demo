@@ -193,11 +193,15 @@ def audit(measurement_path: Path, cases: list[dict]) -> dict:
     }
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--measurement", type=Path, required=True)
     parser.add_argument("--output", type=Path)
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
     cases, errors = cb.load_cases()
     if errors:
         print(json.dumps({"schema": SCHEMA, "status": "not_established", "reason": f"benchmark cases inconsistent: {errors[:2]}"}, indent=2))
