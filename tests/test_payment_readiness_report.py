@@ -96,9 +96,12 @@ class TestRequirementClassification:
 
     def test_open_business_decisions_visible(self) -> None:
         decisions = {d["requirement_id"] for d in load()["open_business_decisions"]}
-        # rounding (P7), remainder ownership (P6), overdraft legality (L2), fee treatment (L6)
-        for required_open in ("P6", "P7", "L2", "L6"):
+        # rounding (P7), remainder ownership (P6), fee treatment (L6) remain open;
+        # overdraft legality (L2) was decided accept 2026-12-04 (mumei-demo#575) and
+        # must NOT surface as open anymore — a decided row is never an open decision
+        for required_open in ("P6", "P7", "L6"):
             assert required_open in decisions, f"{required_open} must stay visible as open"
+        assert "L2" not in decisions, "L2 was decided — decided rows never surface as open"
         for d in load()["open_business_decisions"]:
             assert "OPEN" in d["note"]
             assert "never approval" in d["note"]
@@ -106,7 +109,7 @@ class TestRequirementClassification:
     def test_open_decision_text_is_mirrored_not_dropped(self) -> None:
         # business decision text must be mirrored — null here would silently hide what is open
         decisions = {d["requirement_id"]: d for d in load()["open_business_decisions"]}
-        for required in ("P6", "P7", "L2", "L6"):
+        for required in ("P6", "P7", "L6"):
             assert decisions[required]["business_decision"], f"{required} business_decision must be mirrored non-empty"
             assert decisions[required]["business_decision"].startswith("OPEN"), required
             assert decisions[required]["rationale"], f"{required} rationale must be mirrored"
@@ -235,10 +238,11 @@ class TestTraceabilityCoverageSurfacing:
     def test_coverage_summary_facts(self) -> None:
         cov = load()["traceability_coverage"]
         by = cov["coverage_by_status"]
-        # P1 moved needs_review -> formalized (linked) by the 2026-12-04 human decision
-        # application (mumei-demo#570): formalized 7->8, needs_review 5->4 rows / 2->1 linked
-        assert by["formalized"] == {"count": 8, "linked": 8, "unlinked": 0}
-        assert by["needs_review"] == {"count": 4, "linked": 1, "unlinked": 3}
+        # P1 and L2 moved needs_review -> formalized (both linked) by the 2026-12-04
+        # human decision applications (mumei-demo#570/#575): formalized 7->9,
+        # needs_review 5->3 rows / 2->0 linked — L2 was the last linked open row
+        assert by["formalized"] == {"count": 9, "linked": 9, "unlinked": 0}
+        assert by["needs_review"] == {"count": 3, "linked": 0, "unlinked": 3}
         assert by["unformalized"] == {"count": 2, "linked": 0, "unlinked": 2}
         assert sorted(cov["unlinked_open_or_unformalized"]) == ["REQ-L3", "REQ-L5", "REQ-L6", "REQ-P6", "REQ-P7"]
 
