@@ -44,9 +44,10 @@ HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 def _valid_provenance_url(url: str, kind: object) -> bool:
     """Strict concrete-shape check: host exactly github.com, no query, path
-    /owner/repo/issues/<digits> or /owner/repo/pull/<digits>, fragment (if
-    present) exactly issuecomment-<digits> / pullrequestreview-<digits> /
-    discussion_r<digits>. Kind must match the surface it names."""
+    /owner/repo/issues/<digits> or /owner/repo/pull/<digits>, fragment exactly
+    issuecomment-<digits> / pullrequestreview-<digits> / discussion_r<digits>
+    — the fragment is mandatory because a floating issue/PR url is not a
+    concrete externally inspectable event. Kind must match the surface."""
     try:
         parts = urlparse(url)
     except ValueError:
@@ -60,11 +61,13 @@ def _valid_provenance_url(url: str, kind: object) -> bool:
     if issue:
         if kind != "github_issue_comment":
             return False
-        return frag == "" or re.fullmatch(r"issuecomment-[0-9]+", frag) is not None
+        # a floating issue url is not concrete externally inspectable provenance —
+        # the exact comment is mandatory
+        return re.fullmatch(r"issuecomment-[0-9]+", frag) is not None
     if pull:
         if kind not in {"github_pr_review", "github_pr_approval"}:
             return False
-        return frag == "" or re.fullmatch(r"pullrequestreview-[0-9]+", frag) is not None or re.fullmatch(r"discussion_r[0-9]+", frag) is not None
+        return re.fullmatch(r"pullrequestreview-[0-9]+", frag) is not None or re.fullmatch(r"discussion_r[0-9]+", frag) is not None
     return False
 
 
@@ -105,7 +108,9 @@ def validate_record(record: object, *, packet_bytes: bytes | None, open_rows: se
         digest = binding.get("packet_sha256")
         if not isinstance(digest, str) or not HEX64.match(digest):
             problems.append("packet_binding.packet_sha256 missing or malformed — digest binding must be explicit")
-        elif packet_bytes is not None and hashlib.sha256(packet_bytes).hexdigest() != digest:
+        elif packet_bytes is None:
+            problems.append("packet bytes unavailable — the digest binding is unverifiable and a decision answers exact packet bytes; absence of bytes is never verification, fail closed")
+        elif hashlib.sha256(packet_bytes).hexdigest() != digest:
             problems.append("packet digest mismatch — the record answers different bytes than the lane's packet; stale decisions fail closed")
 
     # --- authority
@@ -170,7 +175,13 @@ def main() -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"status": "invalid", "problems": [f"record unreadable: {exc}"]}, indent=2))
         return 1
-    packet_bytes = args.packet.read_bytes() if args.packet and args.packet.is_file() else None
+    packet_bytes = None
+    if args.packet:
+        if args.packet.is_file():
+            packet_bytes = args.packet.read_bytes()
+        else:
+            print(json.dumps({"status": "invalid", "problems": ["--packet path does not exist — packet bytes are mandatory for digest verification, fail closed"]}, indent=2))
+            return 1
     open_rows = {r.strip() for r in args.open_rows.split(",") if r.strip()}
     problems = validate_record(record, packet_bytes=packet_bytes, open_rows=open_rows, lane=args.lane)
     print(json.dumps({"status": "invalid" if problems else "valid", "problems": problems}, indent=2))

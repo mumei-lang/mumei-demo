@@ -76,7 +76,9 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
     reqs_doc = json.loads((lane_dir / "requirements.json").read_text(encoding="utf-8"))
     open_rows = open_row_ids(reqs_doc)
     packet_path = lane_dir / "decision_packets" / f"{row}.json"
-    packet_bytes = packet_path.read_bytes() if packet_path.is_file() else None
+    if not packet_path.is_file():
+        return {"schema": SCHEMA, "status": "not_established", "problems": [f"decision packet {row}.json absent or unreadable in the lane — a decision answers exact packet bytes, fail closed"]}
+    packet_bytes = packet_path.read_bytes()
     problems.extend(vdr.validate_record(record, packet_bytes=packet_bytes, open_rows=open_rows, lane=lane))
     if problems:
         return {"schema": SCHEMA, "status": "not_established", "problems": problems}

@@ -52,6 +52,9 @@ and no clause content is invented by the machinery.
 ## Evidence
 
 - `proofs/decision-rehearsal/easter3-r2/rehearsal.json` — byte-stable
-  rehearsal artifact (regeneration-verified in tests)
+  rehearsal artifact (regeneration-verified in tests). Byte-stability holds
+  for regeneration in the same environment with the same verifier binary and
+  inputs — it is a determinism property of the loop, not a cross-environment
+  reproducibility guarantee
 - real lane untouched: open rows before `["R2"]`, rehearsal-copy after `[]`,
   real-lane R2 status unchanged

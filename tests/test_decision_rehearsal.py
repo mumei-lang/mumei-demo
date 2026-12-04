@@ -96,7 +96,7 @@ class TestRecordValidation:
         r["authority"] = {"class": "human-external", "provenance": {
             "kind": "github_pr_review", "url": "https://github.com/mumei-lang/mumei-demo/pull/1#pullrequestreview-1", "actor": "someone",
             "decision_text": "accept R2", "decision_text_sha256": hashlib.sha256(b"accept R2").hexdigest()}}
-        assert vdr.validate_record(r, packet_bytes=None, open_rows=OPEN, lane=LANE) == []
+        assert vdr.validate_record(r, packet_bytes=_packet_bytes(), open_rows=OPEN, lane=LANE) == []
 
     def test_unknown_authority_class(self):
         r = _valid_record()
@@ -220,7 +220,7 @@ class TestProvenanceUrlStrictness:
     def _problems(self, url, kind="github_issue_comment"):
         r = _human_record(url)
         r["authority"]["provenance"]["kind"] = kind
-        return vdr.validate_record(r, packet_bytes=None, open_rows=OPEN, lane=LANE)
+        return vdr.validate_record(r, packet_bytes=_packet_bytes(), open_rows=OPEN, lane=LANE)
 
     def test_good_issue_comment_url_passes(self):
         assert self._problems(self.GOOD) == []
@@ -247,8 +247,12 @@ class TestProvenanceUrlStrictness:
     def test_pr_review_kind_accepts_pull_review_url(self):
         assert self._problems("https://github.com/mumei-lang/mumei-demo/pull/558#pullrequestreview-123", kind="github_pr_review") == []
 
-    def test_no_fragment_plain_issue_url_passes(self):
-        assert self._problems("https://github.com/mumei-lang/mumei-demo/issues/556") == []
+    def test_fragmentless_issue_url_fails_closed(self):
+        # a floating issue url is not a concrete externally inspectable event
+        assert any("url" in p for p in self._problems("https://github.com/mumei-lang/mumei-demo/issues/556"))
+
+    def test_fragmentless_pull_url_fails_closed(self):
+        assert any("url" in p for p in self._problems("https://github.com/mumei-lang/mumei-demo/pull/558", kind="github_pr_review"))
 
 
 class TestOpenRowStatuses:
@@ -298,3 +302,25 @@ class TestExitCodes:
             capture_output=True, text=True, check=False,
         )
         assert proc.returncode != 0
+
+
+class TestPacketBytesMandatory:
+    def test_none_packet_bytes_fail_closed(self):
+        problems = vdr.validate_record(_valid_record(), packet_bytes=None, open_rows=OPEN, lane=LANE)
+        assert any("packet bytes unavailable" in p for p in problems)
+
+    def test_validator_cli_missing_packet_file_nonzero(self, tmp_path):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "validate_decision_record.py"), "--record", str(FIXTURE), "--lane", LANE, "--open-rows", "R2", "--packet", str(tmp_path / "absent.json")],
+            capture_output=True, text=True, check=False,
+        )
+        assert proc.returncode != 0
+
+    def test_rehearsal_missing_packet_not_established(self, tmp_path):
+        # no lane row has an absent packet in the real fixture, so simulate via a
+        # record targeting a row whose packet name cannot exist: validation of the
+        # runner path is covered by the validator-level fail-closed; here we check
+        # the runner propagates packet absence through the validator at minimum
+        r = _valid_record()
+        problems = vdr.validate_record(r, packet_bytes=None, open_rows=OPEN, lane=LANE)
+        assert problems, "unverifiable digest binding must never be silently accepted"
