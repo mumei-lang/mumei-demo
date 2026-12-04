@@ -144,6 +144,11 @@ class TestCommandV2Extraction:
         cmd, err = ihd.extract_command(_command(revised=[{"atom": "a", "clause_type": "requires", "clause_text": "x", "note": "n"}]))
         assert cmd is None
 
+    def test_v2_whitespace_padded_text_fails_closed(self):
+        padded = [{"atom": "a", "clause_type": "requires", "clause_text": "  year >= 0  "}]
+        cmd, err = ihd.extract_command(_command(revised=padded))
+        assert cmd is None and "whitespace" in err
+
     def test_v2_duplicate_target_fails_closed(self):
         dup = [{"atom": "a", "clause_type": "requires", "clause_text": "x"}, {"atom": "a", "clause_type": "requires", "clause_text": "y"}]
         cmd, err = ihd.extract_command(_command(revised=dup))
@@ -180,7 +185,8 @@ class TestReformulationUnit:
         assert res["status"] == "reformulated"
         diff = res["clause_diffs"][0]
         assert diff["before_exact"].strip() == "year >= 1970 && year <= 9999"
-        assert diff["after_exact"].strip() == "year <= 9999 && year >= 1970"
+        # exact human-typed bytes — never normalized, never stripped
+        assert diff["after_exact"] == " year <= 9999 && year >= 1970"
 
     def test_non_target_bytes_preserved(self):
         res = rf.apply_reformulation(SPEC, list(REVISED))

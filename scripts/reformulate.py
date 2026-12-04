@@ -53,6 +53,11 @@ def validate_revised_clauses(obj: object) -> list[str]:
             )
         text = item.get("clause_text")
         if isinstance(text, str):
+            if text != text.strip():
+                problems.append(
+                    f"revised_clauses[{index}].clause_text has leading/trailing whitespace — the replacement must be "
+                    "exactly the human-typed bytes; normalization is never invented, fail closed"
+                )
             if ";" in text:
                 problems.append(
                     f"revised_clauses[{index}].clause_text contains ';' — the clause terminator can never be part of "
@@ -124,7 +129,7 @@ def apply_reformulation(spec_text: str, replacements: list[dict]) -> dict:
             }
         start, end = region
         before_text = new_text[start:end]
-        replacement_content = " " + item["clause_text"].strip()
+        replacement_content = " " + item["clause_text"]
         spliced = new_text[:start] + replacement_content + new_text[end:]
         # splice boundary proof obligation discharged by construction
         if spliced[:start] != new_text[:start] or spliced[start + len(replacement_content):] != new_text[end:]:

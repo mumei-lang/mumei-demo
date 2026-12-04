@@ -165,7 +165,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                     "status": "measured",
                     "verifier_status": "success" if all(f["verifier_status"] == "success" for f in per_file) else "failed",
                     "per_file": per_file,
-                    "note": "re-validation of the edited copied spec — finite verifier output, never correctness evidence; every edited file must verify for measured success",
+                    "note": "re-validation of the copied spec — finite verifier output, never correctness evidence; every edited file must verify for measured success",
                 }
                 if len(per_file) == 1:
                     # consumer-compatible top-level shape (mumei-audit-consumer-pilot#115
@@ -173,7 +173,6 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                     # spec_sha256 is the sha of the verified copied spec bytes after any
                     # edit; spec_unchanged is the byte comparison against the real lane
                     single = per_file[0]
-                    spec_path = work / "mumei" / single["spec_file"]
                     revalidation["spec_sha256"] = single["spec_sha256"]
                     revalidation["spec_unchanged"] = single["spec_sha256"] == _sha256((lane_dir / "mumei" / single["spec_file"]).read_bytes())
                 # multi-file: top-level single-file fields are intentionally absent —

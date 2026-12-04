@@ -84,3 +84,14 @@ strengthened/confirmatory, and reformulate paths in both rehearsal and
 real-event application. An independent-review defect note: the first version
 of this slice restructured revalidation around `per_file` only, which broke
 the contract — caught before merge, fixed, and pinned by the regression tests.
+
+## Exactness of the human-typed bytes
+
+`clause_text` with leading/trailing whitespace fails closed at schema
+validation: the replacement must be exactly the human-typed bytes as they
+appear in the digest-bound command. The machinery never normalizes, strips,
+or re-formats — whitespace is not semantics, but it IS part of the exactness
+contract, and inventing a normalization rule the consumer would have to
+replicate silently is worse than rejection. The applied region content is
+`" " + clause_text` verbatim (one structural space after the clause label),
+disclosed exactly in `clause_diffs[].after_exact`.

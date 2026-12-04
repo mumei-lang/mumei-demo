@@ -174,7 +174,7 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
                     "status": "measured",
                     "verifier_status": "success" if all(f["verifier_status"] == "success" for f in per_file) else "failed",
                     "per_file": per_file,
-                    "note": "rehearsal re-validation of the edited copied spec — finite verifier output, never correctness evidence; every edited file must verify for measured success",
+                    "note": "rehearsal re-validation of the copied spec — finite verifier output, never correctness evidence; every edited file must verify for measured success",
                 }
                 if len(per_file) == 1:
                     # consumer-compatible top-level shape (see apply_ingested_decision) —
