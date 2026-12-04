@@ -185,11 +185,12 @@ def make_iteration1_fixture(tmp_path: Path, plan: dict, fixture: dict) -> Path:
     artifact_bytes = json.dumps(artifact, sort_keys=True).encode()
     path = tmp_path / "iteration1.json"
     path.write_bytes(artifact_bytes)
-    # re-pin the plan baseline binding to the modified artifact bytes
-    binding = ((plan.get("cohorts") or {}).get("training") or {}).get("baseline_labels_binding")
-    if binding is not None and "sha256" in binding:
-        binding["sha256"] = hashlib.sha256(artifact_bytes).hexdigest()
-        plan["plan_digest"] = v2.plan_digest(plan)
+    # re-pin every cohort baseline binding to the modified artifact bytes
+    for cohort in (plan.get("cohorts") or {}).values():
+        binding = cohort.get("baseline_labels_binding")
+        if binding is not None and "sha256" in binding:
+            binding["sha256"] = hashlib.sha256(artifact_bytes).hexdigest()
+    plan["plan_digest"] = v2.plan_digest(plan)
     return path
 
 
@@ -515,3 +516,58 @@ def test_port_compatibility_failure_incomplete(fixture):
         buggy_file.write_bytes(original_buggy)
     assert result["status"] == "incomplete"
     assert "compatibility" in result["reason"]
+
+
+# ---------------------------------------------------------------------------
+# all-cohort baseline binding preflight negatives
+# ---------------------------------------------------------------------------
+
+def test_heldout_binding_stale_digest_incomplete(fixture):
+    plan = fixture["plan"]
+    iteration1 = make_iteration1_fixture(fixture["tmp"], plan, fixture["fx"])
+    binding = plan["cohorts"]["held_out"]["baseline_labels_binding"]
+    binding["sha256"] = "0" * 64
+    plan["plan_digest"] = v2.plan_digest(plan)
+    result, _ = run_measurement(fixture["tmp"], plan, fixture["fx"], fixture["binary"], iteration1=iteration1)
+    assert result["status"] == "incomplete"
+    assert "held_out" in result["reason"] and "digest" in result["reason"]
+
+
+def test_confirmatory_binding_row_mapping_mismatch_incomplete(fixture):
+    plan = fixture["plan"]
+    binding = plan["cohorts"]["confirmatory"]["baseline_labels_binding"]
+    key = sorted(binding["row_mapping"])[0]
+    binding["row_mapping"][key] = "rows[id=WRONG,run=99]"
+    plan["plan_digest"] = v2.plan_digest(plan)
+    result, _ = run_measurement(fixture["tmp"], plan, fixture["fx"], fixture["binary"])
+    assert result["status"] == "incomplete"
+    assert "canonical" in result["reason"] or "row_mapping" in result["reason"]
+
+
+def test_binding_row_mapping_key_missing_incomplete(fixture):
+    plan = fixture["plan"]
+    binding = plan["cohorts"]["auxiliary"]["baseline_labels_binding"]
+    key = sorted(binding["row_mapping"])[0]
+    del binding["row_mapping"][key]
+    plan["plan_digest"] = v2.plan_digest(plan)
+    result, _ = run_measurement(fixture["tmp"], plan, fixture["fx"], fixture["binary"])
+    assert result["status"] == "incomplete"
+    assert "row_mapping" in result["reason"]
+
+
+def test_contradictory_references_across_cohorts_incomplete(fixture):
+    plan = fixture["plan"]
+    plan["cohorts"]["training"]["baseline_labels_binding"]["artifact_reference"] = "artifact://other-artifact"
+    plan["plan_digest"] = v2.plan_digest(plan)
+    result, _ = run_measurement(fixture["tmp"], plan, fixture["fx"], fixture["binary"])
+    assert result["status"] == "incomplete"
+    assert "disagree" in result["reason"]
+
+
+def test_binding_wrong_artifact_schema_incomplete(fixture):
+    plan = fixture["plan"]
+    plan["cohorts"]["confirmatory"]["baseline_labels_binding"]["artifact_schema"] = "wrong-schema"
+    plan["plan_digest"] = v2.plan_digest(plan)
+    result, _ = run_measurement(fixture["tmp"], plan, fixture["fx"], fixture["binary"])
+    assert result["status"] == "incomplete"
+    assert "artifact_schema" in result["reason"]

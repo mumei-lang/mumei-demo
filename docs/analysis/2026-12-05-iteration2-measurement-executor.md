@@ -114,3 +114,20 @@ All tests use a mock verifier binary and synthetic candidates. Reports produced 
 are marked `"synthetic": true`. No real candidates exist, no real measurement has run, and no
 real freeze has been executed. The machinery's own validation (schema validation of produced
 reports and manifests against the v2/v0 validators) is tested as part of the suite.
+
+
+## All-cohort baseline binding preflight (integration-audit amendment)
+
+The executor validates `baseline_labels_binding` for **every** cohort, not only
+training: artifact_schema exact (`mumei-demo.replacement-implementation-recheck/v0`),
+sha256 matching the actual input artifact bytes, row_mapping covering exactly
+the cohort keys with canonical `rows[id=X,run=Y]` references. Divergent
+references across cohorts are never reconciled — a plan whose cohorts bind to
+different references is incomplete fail-closed, as is any stale digest in
+confirmatory/held_out/auxiliary.
+
+Reference schemes are location addressing only, never evidence class: both
+real measurement and synthetic rehearsal use `artifact://` for producer
+filesystem artifacts. Evidence class is machine-enforced through the bundle
+synthetic_fixture/boundary, the report synthetic boolean, and plan
+provenance/executor mode — never through URI prefixes.

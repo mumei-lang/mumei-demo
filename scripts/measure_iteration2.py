@@ -201,13 +201,45 @@ def validate_inputs(plan: dict, plan_path: Path, manifest_doc: dict, manifest_by
     if len(manifest_bytes) != candidate_pin.get("byte_count"):
         problems.append("candidate manifest byte_count mismatch against frozen plan pin")
 
-    binding = ((plan.get("cohorts") or {}).get("training") or {}).get("baseline_labels_binding") or {}
-    if binding.get("sha256") and sha256_bytes(iteration1_bytes) != binding.get("sha256"):
-        problems.append("iteration-1 artifact digest mismatch against frozen plan binding")
     if iteration1.get("schema") != "mumei-demo.replacement-implementation-recheck/v0":
         problems.append("iteration-1 artifact schema mismatch")
     if not isinstance(iteration1.get("rows"), list):
         problems.append("iteration-1 artifact rows missing")
+
+    # all-cohort baseline binding preflight: every cohort must bind consistently
+    # to the same input artifact — schema exact, digest matching the actual input
+    # bytes, row_mapping covering exactly the cohort keys with canonical row
+    # references. Contradictory references across cohorts are never reconciled;
+    # stale digests in any cohort fail closed.
+    expected_schema = "mumei-demo.replacement-implementation-recheck/v0"
+    actual_digest = sha256_bytes(iteration1_bytes)
+    seen_references: set = set()
+    for cohort_name in v2.COHORT_NAMES:
+        cohort = (plan.get("cohorts") or {}).get(cohort_name) or {}
+        keys = {f"{item['id']}/run{item['run']}" for item in cohort.get("keys") or [] if isinstance(item, dict)}
+        binding = cohort.get("baseline_labels_binding") or {}
+        bpath = f"cohorts.{cohort_name}.baseline_labels_binding"
+        if binding.get("artifact_schema") != expected_schema:
+            problems.append(f"{bpath}.artifact_schema: must exactly be {expected_schema}")
+        reference = binding.get("artifact_reference")
+        if isinstance(reference, str) and reference:
+            seen_references.add(reference)
+        else:
+            problems.append(f"{bpath}.artifact_reference: required")
+        if binding.get("sha256") != actual_digest:
+            problems.append(f"{bpath}.sha256: digest does not match the actual iteration-1 input bytes — stale or foreign binding")
+        mapping = binding.get("row_mapping") or {}
+        if set(mapping) != keys:
+            problems.append(f"{bpath}.row_mapping: must map exactly the cohort keys")
+        else:
+            for rendered, target in mapping.items():
+                cid, _, runpart = rendered.partition("/run")
+                canonical = f"rows[id={cid},run={runpart}]"
+                if target != canonical:
+                    problems.append(f"{bpath}.row_mapping[{rendered}]: must be the canonical row reference {canonical}")
+                    break
+    if len(seen_references) > 1:
+        problems.append(f"baseline bindings disagree across cohorts — references {sorted(seen_references)} must be a single consistent input artifact")
     _ = plan_path
     _ = manifest_doc
     return problems
