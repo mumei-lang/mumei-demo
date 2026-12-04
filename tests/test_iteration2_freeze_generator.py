@@ -215,3 +215,21 @@ def test_canonical_constants_shared_with_validator():
     assert plan["declared_iteration1_visible_rows"]["boundary"] == v2.VISIBLE_ROWS_BOUNDARY
     assert set(plan["admission_vocabulary_boundary"]["retention_vocabulary"]) == v2.RETENTION_VOCABULARY
     assert "unpinned" in plan["arithmetic_semantics_assumption"]
+
+
+def test_resolution_unmeasurable_outside_training_is_structural():
+    # corpus reality: only TS03-D09 is FA; confirmatory/held_out carry correct
+    # baselines only, so false_acceptance_resolution is structurally
+    # unmeasurable there — the machinery must not hide this distribution
+    plan, _ = build()
+    for name in ("confirmatory", "held_out"):
+        labels = plan["cohorts"][name]["baseline_labels"]
+        assert not any(l["is_false_acceptance"] for l in labels.values()), f"{name} unexpectedly carries FA rows"
+    training_labels = plan["cohorts"]["training"]["baseline_labels"]
+    assert any(l["is_false_acceptance"] for l in training_labels.values())
+
+
+def test_selection_rule_never_references_outcome_labels():
+    rule = gen.SELECTION_RULE_TEXT.lower()
+    for banned in ("false acceptance", "false_acceptance", "correct behavior", "correct_behavior", "outcome label"):
+        assert banned not in rule
