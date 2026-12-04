@@ -29,7 +29,7 @@ The checker does not evaluate shell arithmetic or boolean values, command substi
 
 `tests/test_check_scenario_contracts.py` previously appeared only in the pinned composite action's `check_command` input. That input is opaque to this repository's structural extraction, so the file is now also explicitly registered in the `integration.yml` evidence-contract pytest lane. This adds direct CI execution without removing or weakening the path-filtered contract-vocabulary lane.
 
-At implementation time the gate covers 67 top-level test files across 19 usable pytest invocations, with no uncovered files and no exemptions.
+At implementation time the gate covers 68 top-level test files across 19 usable pytest invocations, with no uncovered files and no exemptions.
 
 ## Exemption mechanism
 
