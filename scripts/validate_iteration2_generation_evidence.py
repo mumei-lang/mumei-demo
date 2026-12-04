@@ -197,7 +197,7 @@ def validate_generation_evidence(evidence: object) -> list:
     problems: list = []
     expected = {
         "schema_version", "policy_document", "workspace_manifest", "access_log",
-        "completion_declaration", "trust_boundary", "timestamped_commitment",
+        "completion_declaration", "trust_boundary", "timestamped_commitment", "row_artifact_chain",
     }
     if not _exact_keys(evidence, expected, "evidence", problems):
         return problems
@@ -272,6 +272,37 @@ def validate_generation_evidence(evidence: object) -> list:
             problems.append("evidence.completion_declaration.candidate_manifest_digest: malformed sha256 — must bind the emitted candidate manifest")
         if not isinstance(completion["actor_identity"], str) or not completion["actor_identity"]:
             problems.append("evidence.completion_declaration.actor_identity: required non-empty declared string")
+
+    chain = evidence["row_artifact_chain"]
+    if not isinstance(chain, list):
+        problems.append("evidence.row_artifact_chain: array required — empty array declares no rows generated")
+    else:
+        chain_keys = {"cohort_key", "prompt_reference", "prompt_sha256", "draft_reference", "draft_sha256", "candidate_reference", "candidate_sha256"}
+        seen_chain = set()
+        for index, entry in enumerate(chain):
+            epath = f"evidence.row_artifact_chain[{index}]"
+            if not _exact_keys(entry, chain_keys, epath, problems):
+                continue
+            assert isinstance(entry, dict)
+            ck = entry["cohort_key"]
+            if not isinstance(ck, dict) or set(ck) != {"id", "run"} or not isinstance(ck.get("id"), str) or not isinstance(ck.get("run"), int):
+                problems.append(f"{epath}.cohort_key: malformed")
+            else:
+                rendered = f"{ck['id']}/run{ck['run']}"
+                if rendered in seen_chain:
+                    problems.append(f"{epath}.cohort_key: duplicate {rendered}")
+                seen_chain.add(rendered)
+            for field in ("prompt_reference", "draft_reference", "candidate_reference"):
+                value = entry[field]
+                if not isinstance(value, str) or not value or value.startswith("/") or ".." in value.split("/"):
+                    problems.append(f"{epath}.{field}: repo-relative non-empty reference required")
+            for field in ("prompt_sha256", "draft_sha256", "candidate_sha256"):
+                if not _sha256(entry[field]):
+                    problems.append(f"{epath}.{field}: malformed sha256")
+            if isinstance(entry.get("candidate_sha256"), str) and isinstance(entry.get("draft_sha256"), str):
+                # draft is the raw provider output; candidate is its normalized form — digests may
+                # legitimately differ (normalization) or coincide (already-canonical drafts).
+                pass
 
     if evidence["trust_boundary"] != EVIDENCE_TRUST_BOUNDARY:
         problems.append("evidence.trust_boundary: must match the pinned verbatim trust boundary")

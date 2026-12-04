@@ -11,8 +11,13 @@ Generation inputs are exactly the policy allowlist: original benchmark defect
 metadata, baseline contract text, reference port signatures, defect-agnostic
 strengthening principles. The benchmark artifact carries outcome-bearing
 fields (`buggy_outcome`, `fixed_outcome`, `vacuity_control_outcome`,
-`vacuity_flag`, `classification`-adjacent data); `sanitize_case_metadata`
-strips them before any prompt construction. The runner never reads the
+`vacuity_flag`, `classification`-adjacent data); `sanitize_case_metadata` uses
+an explicit **allowlist** — the ten schema-known input keys pass, the five
+schema-known outcome keys are recognized-and-stripped, and any other key
+(including future outcome-bearing keys like `baseline_buggy_outcome_verbatim`
+or `post_replacement_buggy_outcome`) fails the case closed. Nested param
+objects are constrained to their declared `{name, type}` shape; other nested
+free-form objects are rejected. The runner never reads the
 iteration-1 measurement report, never reads iteration-2 plans, cohort
 assignments, decision tables, or any prior measurement artifact. The frozen
 corpus row set pinned in `CORPUS_ROWS` is defect-selection metadata (the 26
@@ -36,6 +41,25 @@ compatible with the measurement executor's location-addressed
 consumer bundle artifact references. Byte reuse across rows is never forced;
 when identical bytes occur, entries share sha256 but keep distinct cohort_key
 entries, recorded honestly in the manifest.
+
+## Candidate type correspondence
+
+`types` keys must exactly equal `params` names, and each type must equal the
+param declaration type — substitution and witness-retention evaluation depend
+on this exact correspondence. Mismatched, missing, or extra type entries are
+rejected at the deterministic gate.
+
+## Prompt/draft digest chain
+
+Every row writes deterministic-path evidence before adoption:
+`generation/prompts/{id}/run{run}.txt` (always) and
+`generation/drafts/{id}/run{run}.json` (only after the secret scan passes —
+secret-bearing drafts are never written anywhere). The evidence package's
+`row_artifact_chain` array binds each cohort key to its
+prompt/draft/candidate reference+digest tuple, so the relationship between
+raw provider output and the normalized candidate bytes is inspectable per row.
+Draft and candidate digests may legitimately differ (normalization) or
+coincide (already-canonical drafts).
 
 ## Emitted artifacts
 

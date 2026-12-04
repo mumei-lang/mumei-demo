@@ -62,7 +62,14 @@ CORPUS_ROWS = [
 # exact coverage is enforced against the freeze plan downstream; this pinned
 # set mirrors the frozen iteration-1 corpus rows (defect-selection metadata only).
 
-UNTRUSTED_INPUT_FIELDS = {"buggy_outcome", "fixed_outcome", "vacuity_control_outcome", "vacuity_flag", "classification"}
+# explicit allowlist of benchmark metadata keys permitted into generation inputs —
+# anything else fails closed. blacklist stripping is structurally unable to stop
+# unknown outcome-bearing keys, so it is never used.
+ALLOWED_CASE_FIELDS = {"run", "id", "language", "specimen", "function", "requires", "ensures", "params", "struct_defs", "reference_fixed_mm_sha256"}
+# outcome-bearing keys recognized in the current benchmark schema — explicitly
+# stripped, never passed through. keys in neither set fail closed.
+KNOWN_STRIPPED_FIELDS = {"buggy_outcome", "fixed_outcome", "vacuity_control_outcome", "vacuity_flag", "classification"}
+ALLOWED_PARAM_FIELDS = {"name", "type"}
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -78,14 +85,25 @@ def canonical_json(obj) -> bytes:
 # ---------------------------------------------------------------------------
 
 def sanitize_case_metadata(case: dict) -> dict:
-    """Strip every outcome-bearing field from benchmark metadata. What remains
-    is the uniform-blind generation input: defect identity, specimen reference,
-    function signature, baseline contract text, type structure."""
+    """Allowlist-filter benchmark metadata into the uniform-blind generation
+    input. Unknown keys — including any outcome-bearing key, present or future —
+    fail closed: the case is rejected, never filtered silently. Nested param
+    objects are constrained to their declared shape; other nested free-form
+    objects are rejected."""
     if not isinstance(case, dict):
         raise ValueError("benchmark case is not an object")
-    dropped = sorted(UNTRUSTED_INPUT_FIELDS & set(case))
-    clean = {k: v for k, v in case.items() if k not in UNTRUSTED_INPUT_FIELDS}
-    return {"metadata": clean, "stripped_fields": dropped}
+    unknown = sorted(set(case) - ALLOWED_CASE_FIELDS - KNOWN_STRIPPED_FIELDS)
+    if unknown:
+        raise ValueError(f"benchmark case carries keys outside the uniform-blind allowlist: {unknown} — rejected fail closed, never stripped silently")
+    stripped = sorted(set(case) & KNOWN_STRIPPED_FIELDS)
+    for param in case.get("params") or []:
+        if not isinstance(param, dict) or set(param) != ALLOWED_PARAM_FIELDS:
+            raise ValueError("benchmark case params deviate from the declared {name, type} shape — rejected fail closed")
+    for key in ("run", "id", "language", "specimen", "function", "requires", "ensures", "reference_fixed_mm_sha256"):
+        if key in case and (not isinstance(case[key], (str, int)) or isinstance(case[key], bool)):
+            raise ValueError(f"benchmark case field {key} must be a scalar — nested free-form objects are rejected")
+    clean = {k: v for k, v in case.items() if k in ALLOWED_CASE_FIELDS}
+    return {"metadata": clean, "stripped_fields": stripped}
 
 
 # ---------------------------------------------------------------------------
@@ -112,11 +130,12 @@ class TemplateMockProvider(MockProvider):
         meta = envelope["case_metadata"]
         requires = meta.get("requires", "true")
         ensures = meta.get("ensures", "true")
+        params = meta.get("params") or []
         draft = {
             "schema_version": CANDIDATE_SCHEMA,
             "atom": meta.get("function", "unknown"),
-            "params": meta.get("params") or [],
-            "types": meta.get("types") or {},
+            "params": params,
+            "types": {p["name"]: p["type"] for p in params if isinstance(p, dict)},
             "struct_defs": meta.get("struct_defs") or [],
             "requires": requires,
             "ensures": ensures,
@@ -152,6 +171,16 @@ def validate_candidate_shape(candidate) -> list:
         problems.append("params: array of {name, type} non-empty strings required")
     if not isinstance(candidate["types"], dict) or not all(isinstance(v, str) and v for v in candidate["types"].values()):
         problems.append("types: object of non-empty strings required")
+    elif isinstance(candidate["params"], list):
+        param_names = [p["name"] for p in candidate["params"] if isinstance(p, dict)]
+        param_types = {p["name"]: p["type"] for p in candidate["params"] if isinstance(p, dict) and isinstance(p.get("name"), str)}
+        if set(candidate["types"]) != set(param_names):
+            problems.append("types keys must exactly equal params names — executor/retention compatibility requires exact correspondence")
+        else:
+            for name, declared in param_types.items():
+                if candidate["types"].get(name) != declared:
+                    problems.append(f"types[{name}] must equal the param declaration type — mismatched types break substitution compatibility")
+                    break
     if not isinstance(candidate["struct_defs"], list) or not all(isinstance(s, str) and s for s in candidate["struct_defs"]):
         problems.append("struct_defs: array of non-empty strings required")
     for field in ("requires", "ensures"):
@@ -274,13 +303,30 @@ def run_generation(
         if case is None:
             rejections.append(f"{cid}/run{run}: no benchmark case metadata")
             continue
-        sanitized = sanitize_case_metadata(case)
+        try:
+            sanitized = sanitize_case_metadata(case)
+        except ValueError as exc:
+            rejections.append(f"{cid}/run{run}: {exc}")
+            continue
         prompt = build_prompt(sanitized["metadata"])
         raw = provider.complete(prompt, decode_parameters)
+        # digest chain: prompt bytes are always preserved; raw draft bytes are
+        # preserved only after passing the secret scan — secret-bearing drafts
+        # are never written anywhere.
+        prompt_rel = f"generation/prompts/{cid}/run{run}.txt"
+        prompt_path = workspace / prompt_rel
+        prompt_path.parent.mkdir(parents=True, exist_ok=True)
+        prompt_bytes = prompt.encode("utf-8")
+        prompt_path.write_bytes(prompt_bytes)
         candidate, reason = adopt_draft(raw)
         if candidate is None:
             rejections.append(f"{cid}/run{run}: {reason}")
             continue
+        draft_rel = f"generation/drafts/{cid}/run{run}.json"
+        draft_path = workspace / draft_rel
+        draft_path.parent.mkdir(parents=True, exist_ok=True)
+        draft_bytes = raw.encode("utf-8")
+        draft_path.write_bytes(draft_bytes)
         candidate_bytes = canonical_json(candidate)
         rel = CANDIDATE_REFERENCE_SCHEME.format(id=cid, run=run)
         path = workspace / "candidates" / cid / f"run{run}.json"
@@ -291,6 +337,14 @@ def run_generation(
             "sha256": sha256_bytes(candidate_bytes),
             "byte_count": len(candidate_bytes),
             "cohort_key": {"id": cid, "run": run},
+            "chain": {
+                "prompt_reference": prompt_rel,
+                "prompt_sha256": sha256_bytes(prompt_bytes),
+                "draft_reference": draft_rel,
+                "draft_sha256": sha256_bytes(draft_bytes),
+                "candidate_reference": rel,
+                "candidate_sha256": sha256_bytes(candidate_bytes),
+            },
         }
 
     if rejections:
@@ -334,11 +388,16 @@ def run_generation(
                 "sha256": sha256_bytes(data),
                 "byte_count": len(data),
             })
+    row_artifact_chain = []
+    for cid, run in rows:
+        item = written[f"{cid}/run{run}"]
+        row_artifact_chain.append({"cohort_key": item["cohort_key"], **item["chain"]})
     evidence = {
         "schema_version": ge.EVIDENCE_SCHEMA,
         "policy_document": {"reference": POLICY_RELATIVE_PATH, "sha256": sha256_bytes(policy_bytes)},
         "workspace_manifest": workspace_manifest,
         "access_log": access_log,
+        "row_artifact_chain": row_artifact_chain,
         "completion_declaration": {
             "declared_timestamp": timestamp,
             "candidate_manifest_digest": sha256_bytes(manifest_bytes),

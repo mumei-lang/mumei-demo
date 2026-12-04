@@ -60,6 +60,17 @@ def valid_evidence():
         },
         "trust_boundary": ge.EVIDENCE_TRUST_BOUNDARY,
         "timestamped_commitment": None,
+        "row_artifact_chain": [
+            {
+                "cohort_key": {"id": "PY03-D05", "run": 1},
+                "prompt_reference": "generation/prompts/PY03-D05/run1.txt",
+                "prompt_sha256": DIGEST,
+                "draft_reference": "generation/drafts/PY03-D05/run1.json",
+                "draft_sha256": DIGEST2,
+                "candidate_reference": "artifact://candidates/PY03-D05/run1.json",
+                "candidate_sha256": DIGEST,
+            }
+        ],
     }
 
 
@@ -329,3 +340,24 @@ def test_allowlist_forbidden_concept_contradiction():
         policy["inputs_allowlist"] = ge.REQUIRED_INPUTS_ALLOWLIST + [bad]
         problems = ge.validate_generation_policy(policy)
         assert any("forbidden concept" in p for p in problems), bad
+
+
+def test_row_artifact_chain_required():
+    evidence = valid_evidence()
+    del evidence["row_artifact_chain"]
+    assert any("exact keys" in p for p in ge.validate_generation_evidence(evidence))
+
+
+def test_row_artifact_chain_malformed_entries():
+    evidence = valid_evidence()
+    evidence["row_artifact_chain"][0]["prompt_reference"] = "/absolute"
+    assert any("prompt_reference" in p for p in ge.validate_generation_evidence(evidence))
+    evidence2 = valid_evidence()
+    evidence2["row_artifact_chain"][0]["draft_sha256"] = "bad"
+    assert any("draft_sha256" in p for p in ge.validate_generation_evidence(evidence2))
+    evidence3 = valid_evidence()
+    evidence3["row_artifact_chain"].append(dict(evidence3["row_artifact_chain"][0]))
+    assert any("duplicate" in p for p in ge.validate_generation_evidence(evidence3))
+    evidence4 = valid_evidence()
+    evidence4["row_artifact_chain"][0]["prompt_reference"] = "../escape"
+    assert any("prompt_reference" in p for p in ge.validate_generation_evidence(evidence4))

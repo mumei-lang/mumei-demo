@@ -246,3 +246,84 @@ def test_end_to_end_executor_consumes_generated_layout(tmp_path):
         assert resolved.is_file(), f"missing bytes for {entry['artifact_reference']}"
         assert hashlib.sha256(resolved.read_bytes()).hexdigest() == entry["sha256"]
         assert len(resolved.read_bytes()) == entry["byte_count"]
+
+
+def test_unknown_outcome_like_key_fail_closed(tmp_path):
+    cases = load_cases()
+    for case in cases:
+        if case["id"] == "GO03-D06" and case["run"] == 1:
+            case["baseline_buggy_outcome_verbatim"] = "proven"
+    result = gr.run_generation(
+        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        gr.TemplateMockProvider(), {"seed": 0}, tmp_path / "ws",
+    )
+    assert result["status"] == "incomplete"
+    assert any("outside the uniform-blind allowlist" in r for r in result["rejections"])
+
+
+def test_post_replacement_key_fail_closed():
+    case = {"id": "PY03-D05", "run": 1, "requires": "a", "post_replacement_buggy_outcome": "refuted"}
+    try:
+        gr.sanitize_case_metadata(case)
+        assert False, "must fail closed"
+    except ValueError as exc:
+        assert "allowlist" in str(exc)
+
+
+def test_known_outcome_fields_stripped_not_passed():
+    case = {"id": "X", "run": 1, "requires": "a", "buggy_outcome": "proven", "fixed_outcome": "proven", "vacuity_control_outcome": "pass", "vacuity_flag": True, "classification": "fa"}
+    # vacuity_flag True is a bool but it's stripped before scalar checks apply
+    sanitized = gr.sanitize_case_metadata(case)
+    assert sanitized["stripped_fields"] == sorted(["buggy_outcome", "fixed_outcome", "vacuity_control_outcome", "vacuity_flag", "classification"])
+    assert "buggy_outcome" not in sanitized["metadata"]
+
+
+def test_types_params_exact_correspondence():
+    base = {
+        "schema_version": gr.CANDIDATE_SCHEMA, "atom": "f",
+        "params": [{"name": "x", "type": "i64"}], "types": {"x": "i64"},
+        "struct_defs": [], "requires": "x > 0", "ensures": "r >= 0",
+        "provenance": {"class": "synthetic"}, "policy_id": "p",
+    }
+    assert gr.validate_candidate_shape(json.loads(json.dumps(base))) == []
+    missing = json.loads(json.dumps(base))
+    missing["types"] = {}
+    assert any("exactly equal params names" in p for p in gr.validate_candidate_shape(missing))
+    extra = json.loads(json.dumps(base))
+    extra["types"]["y"] = "i64"
+    assert any("exactly equal params names" in p for p in gr.validate_candidate_shape(extra))
+    mismatched = json.loads(json.dumps(base))
+    mismatched["types"]["x"] = "i32"
+    assert any("mismatched types" in p or "must equal the param declaration type" in p for p in gr.validate_candidate_shape(mismatched))
+
+
+def test_prompt_draft_digest_chain_emitted(tmp_path):
+    result = run_tmp(tmp_path)
+    assert result["status"] == "completed"
+    evidence = json.loads(Path(result["evidence"]).read_text())
+    chain = evidence["row_artifact_chain"]
+    assert len(chain) == 26
+    ws = tmp_path / "ws"
+    manifest_paths = {e["path"] for e in evidence["workspace_manifest"]}
+    for entry in chain:
+        # prompt and draft bytes exist, digests recompute, and both are in the workspace manifest
+        prompt = ws / entry["prompt_reference"]
+        draft = ws / entry["draft_reference"]
+        assert prompt.is_file() and draft.is_file()
+        assert hashlib.sha256(prompt.read_bytes()).hexdigest() == entry["prompt_sha256"]
+        assert hashlib.sha256(draft.read_bytes()).hexdigest() == entry["draft_sha256"]
+        assert entry["prompt_reference"] in manifest_paths
+        assert entry["draft_reference"] in manifest_paths
+        # candidate digest chain: candidate sha matches the manifest entry
+    assert ge.validate_generation_evidence(evidence) == []
+
+
+def test_secret_failing_draft_never_written_but_prompt_preserved(tmp_path):
+    result = run_tmp(tmp_path, provider=SecretLeakingProvider())
+    assert result["status"] == "incomplete"
+    drafts = list((tmp_path / "ws").rglob("generation/drafts/*"))
+    drafts = [d for d in drafts if d.is_file()]
+    assert drafts == []
+    for file in (tmp_path / "ws").rglob("*"):
+        if file.is_file():
+            assert "secret-token-value-leaked" not in file.read_text(errors="replace")

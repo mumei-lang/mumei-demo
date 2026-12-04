@@ -49,6 +49,10 @@ Evidence package emitted by the generation session. Exact keys:
   cohort-assignment access fail closed.
 - `completion_declaration` — declared_timestamp (never machine-verified),
   candidate_manifest_digest, actor_identity.
+- `row_artifact_chain` — per-row array binding each cohort key to its
+  prompt/draft/candidate reference+sha256 tuple (added in the task-55 review
+  round; the digest chain between raw provider output and normalized candidate
+  bytes is inspectable per row).
 - `trust_boundary` — pinned verbatim producer-declaration boundary.
 - `timestamped_commitment` — null or `{kind, reference, note}`; kinds
   sigsum/tsa/other. Presence is NEVER a verified-authenticity claim in this
