@@ -92,21 +92,58 @@ MUTATION_SCHEMAS = {
 }
 
 
+# approval/decision-shaped key tokens for the normalized recursive scan —
+# substring-in-segment matching, same discipline as the packet scanner:
+# approvalState, humanApproval, approved_by, finaldecision all launder through
+# exact-key matching but never through this scan
+APPROVAL_SHAPED_KEY_TOKENS = (
+    "approval", "approved", "accepted", "rejected", "decided", "adopted",
+    "decision", "outcome", "verdict", "resolution", "signoff", "endorsed",
+)
+# canonical keys that legitimately carry a token segment: approval/approval_state
+# are the validated surfaces themselves; domain_decisions is requirements
+# metadata describing the decision DOMAIN (contract treatment, host evidence) —
+# it encodes no approval state, so it is allowlisted by exact key identity
+SCAN_ALLOWLIST = {"approval", "approval_state", "domain_decisions"}
+
+
+def key_segments(key: str) -> list[str]:
+    import re as _re
+    snake = _re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", key).lower()
+    return [s for s in _re.split(r"[^a-z0-9]+", snake) if s]
+
+
 def scan_approval_states(node: object, path: str, label: str, problems: list[str]) -> None:
-    """Approval-state surfaces anywhere in any input: wherever an approval
-    claim exists structurally (approval_state keys or approval.state objects)
-    it must be exactly 'unreviewed' — absence is honest (no claim), but a
-    present approval-shaped state contradicts the top-level approval boundary
-    no matter which artifact carries it, mirrored or not."""
+    """Approval-state surfaces anywhere in any input, normalized recursive scan:
+
+    (a) canonical approval_state keys and approval.state objects must be exactly
+    'unreviewed' when present — absence is honest because it claims nothing;
+    (b) any OTHER key whose normalized segments contain an approval-shaped
+    token (approvalState, humanApproval, approved, approved_by, nested variants)
+    fails closed on presence alone — no externally inspectable human review
+    event exists, so approval-shaped content never enters the readiness package;
+    (c) a malformed approval surface (approval key whose value is not an object
+    carrying a state string) fails closed — shape confusion is not an escape hatch.
+    """
     if isinstance(node, dict):
         for key, value in node.items():
+            if not isinstance(key, str):
+                scan_approval_states(value, path, label, problems)
+                continue
             where = f"{path}.{key}" if path else key
+            canonical = key in SCAN_ALLOWLIST
             if key == "approval_state":
                 if value != "unreviewed":
                     problems.append(f"{label}: approval_state at {where} is {value!r} — present approval states must be exactly 'unreviewed'; absence-only or unreviewed, never approval-shaped")
-            elif key == "approval" and isinstance(value, dict) and "state" in value:
-                if value.get("state") != "unreviewed":
+            elif key == "approval":
+                if not isinstance(value, dict) or not isinstance(value.get("state"), str):
+                    problems.append(f"{label}: approval surface at {where} is malformed — a non-object or stateless approval key never launders approval content")
+                elif value.get("state") != "unreviewed":
                     problems.append(f"{label}: approval.state at {where} is {value.get('state')!r} — present approval states must be exactly 'unreviewed'")
+            elif not canonical:
+                segments = key_segments(key)
+                if any(token in seg for seg in segments for token in APPROVAL_SHAPED_KEY_TOKENS):
+                    problems.append(f"{label}: approval/decision-shaped key {key!r} at {where} — nesting, casing, or affixes never launder an approval surface into readiness packaging")
             scan_approval_states(value, where, label, problems)
     elif isinstance(node, list):
         for index, item in enumerate(node):

@@ -364,6 +364,60 @@ class TestStructuralShapeFailClosed:
         assert any("approval" in p for p in problems)
 
     @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_camelcase_approval_state_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["validation_reqlinked"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"][0]["approvalState"] = "approved"
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("approvalState" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_string_approval_malformed_surface_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["validation_reqlinked"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"][0]["approval"] = "approved"  # string, not object — shape confusion is not an escape hatch
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("malformed" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_deep_nested_approval_key_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["validation_reqlinked"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"][0]["meta"] = {"deep": {"humanApproval": {"state": "approved"}}}
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("humanApproval" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    @pytest.mark.parametrize("smuggled", ["approved_by", "approvedBy", "human_approval", "final_decision", "outcome"])
+    def test_affixed_and_variant_keys_fail_closed(self, lane, smuggled, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["requirements"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"][0][smuggled] = "x"
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established", smuggled
+        assert any(smuggled in p or "approval/decision-shaped" in p for p in problems), (smuggled, problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_canonical_domain_decisions_key_no_false_positive(self, lane):
+        # positive control for the allowlist: requirements carry domain_decisions
+        # metadata describing the decision domain — never an approval state
+        reqs = json.loads((lane_dir(lane) / "requirements.json").read_text())
+        assert "domain_decisions" in reqs, "fixture must carry the canonical key for non-vacuity"
+        report, problems = gen.build_report(lane)
+        assert problems == []
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
     def test_input_schemas_pinned_positive_control(self, lane):
         # positive control: real artifacts carry exactly the pinned schemas
         for key, expected in gen.INPUT_SCHEMAS.items():
