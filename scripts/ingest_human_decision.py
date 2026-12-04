@@ -224,8 +224,14 @@ def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lan
         },
         # machinery-derived binding: the human does not type digests; the
         # machinery binds the decision to the exact packet bytes it answers.
-        # This is never part of the human-authored content.
-        "packet_binding": event.get("packet_binding"),
+        # retrieval-recorded events legitimately carry no binding — it is
+        # derived here from the lane packet bytes. When the record supplies
+        # one, it is validated as-is (staleness detection). Never part of
+        # the human-authored content.
+        "packet_binding": event.get("packet_binding") or {
+            "packet_sha256": hashlib.sha256(packet_bytes).hexdigest(),
+            "derivation": "machinery-derived-at-ingestion — bound to the lane packet bytes supplied at validation time",
+        },
     }
     rec_problems = vdr.validate_record(record, packet_bytes=packet_bytes, open_rows=open_rows, lane=lane)
     if all_rows is not None:
