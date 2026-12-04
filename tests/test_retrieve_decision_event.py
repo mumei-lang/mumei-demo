@@ -325,7 +325,11 @@ class TestEndToEndCopiedLane:
         assert out["status"] == "validated", out.get("problems")
         # 3. copied-lane application succeeds and the real lane is untouched
         solver = "/home/ubuntu/repos/mumei/target/debug/mumei"
-        if not Path(solver).is_file():
+        try:
+            solver_present = Path(solver).is_file()
+        except PermissionError:
+            solver_present = False
+        if not solver_present:
             pytest.skip("trusted solver binary absent")
         before = rd.lane_digests(lane_dir)
         applied = ad.apply_decision("real_migration_easter3", "R2", event_path, solver, tmp_path / "applied")
