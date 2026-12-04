@@ -270,6 +270,61 @@ class TestStructuredCommand:
         )
         assert proc.returncode != 0
 
+    def test_duplicate_decision_key_fails_closed(self):
+        ev = _event()
+        cmd = json.loads(ev["event"]["body"])
+        # hand-craft a body with the decision key twice — last-wins must never apply
+        raw = ev["event"]["body"].replace(
+            f'"decision": "{cmd["decision"]}"',
+            '"decision": "reject",\n  "decision": "accept"',
+        )
+        ev["event"]["body"] = raw
+        _sync_digest(ev)
+        out = _ingest(ev)
+        assert out["status"] == "not_established"
+        assert any("duplicate key" in p for p in out["problems"])
+
+    def test_duplicate_affected_rows_key_fails_closed(self):
+        ev = _event()
+        raw = ev["event"]["body"].replace(
+            '"affected_rows": []',
+            '"affected_rows": ["R1"],\n  "affected_rows": []',
+        )
+        ev["event"]["body"] = raw
+        _sync_digest(ev)
+        out = _ingest(ev)
+        assert out["status"] == "not_established"
+
+    def test_event_record_duplicate_actor_key_fails_closed(self, tmp_path):
+        raw = FIXTURE.read_text().replace(
+            '"actor": "AkiraTamai"',
+            '"actor": "SomeForger",\n    "actor": "AkiraTamai"',
+        )
+        ep = tmp_path / "dup.json"
+        ep.write_text(raw)
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "ingest_human_decision.py"), "--event", str(ep), "--packet", str(PACKET), "--lane", LANE, "--row", "R2", "--open-rows", "R2"],
+            capture_output=True, text=True, check=False,
+        )
+        assert proc.returncode != 0
+
+    def test_event_record_duplicate_body_key_fails_closed(self, tmp_path):
+        body = json.loads(FIXTURE.read_text())["event"]["body"].replace("\n", "\\n").replace('"', '\\"')
+        raw = FIXTURE.read_text().replace(
+            '"body_sha256"',
+            f'"body": "forged",\n    "body_sha256"', 1,
+        ) if False else FIXTURE.read_text()
+        # simpler: duplicate the body key textually
+        first_body_pos = raw.index('"body":')
+        raw = raw[:first_body_pos] + '"body": "x",\n    ' + raw[first_body_pos:]
+        ep = tmp_path / "dup.json"
+        ep.write_text(raw)
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "ingest_human_decision.py"), "--event", str(ep), "--packet", str(PACKET), "--lane", LANE, "--row", "R2", "--open-rows", "R2"],
+            capture_output=True, text=True, check=False,
+        )
+        assert proc.returncode != 0
+
     def test_existing_closed_affected_row_is_faithful(self):
         # R1 exists (assumed/closed) — enumerating it as an affected row is faithful
         ev = self._cmd_body(_event(), affected_rows=["R1"])

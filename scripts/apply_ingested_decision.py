@@ -48,9 +48,9 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
     before = rd.lane_digests(lane_dir)
 
     try:
-        event = json.loads(event_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        return {"schema": SCHEMA, "status": "not_established", "problems": [f"event record unreadable: {exc}"]}
+        event = ihd.strict_loads(event_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        return {"schema": SCHEMA, "status": "not_established", "problems": [f"event record unreadable or ambiguous: {exc}"]}
     try:
         event_bytes = event_path.read_bytes()
     except OSError as exc:

@@ -48,6 +48,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import validate_decision_record as vdr  # noqa: E402
 
+class DuplicateKeyError(ValueError):
+    pass
+
+
+def _no_duplicate_object(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise DuplicateKeyError(f"duplicate key {k!r}")
+        out[k] = v
+    return out
+
+
+def strict_loads(text: str):
+    """JSON with duplicate keys rejected — at a trust boundary, parser-dependent
+    last-wins ambiguity is never acceptable."""
+    return json.loads(text, object_pairs_hook=_no_duplicate_object)
+
+
 EVENT_SCHEMA = "mumei-demo.external-decision-event/v0"
 INGESTION_SCHEMA = "mumei-demo.human-decision-ingestion/v0"
 POLICY_SCHEMA = "mumei-demo.decision-actor-policy/v0"
@@ -61,7 +80,7 @@ POLICY_PATH = ROOT / "policy" / "authorized_decision_actors.json"
 
 
 def load_policy(path: Path = POLICY_PATH) -> dict:
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc = strict_loads(path.read_text(encoding="utf-8"))
     if doc.get("schema") != POLICY_SCHEMA or not isinstance(doc.get("authorized_actors"), list):
         raise ValueError("decision actor policy malformed — fail closed")
     return doc
@@ -85,7 +104,9 @@ def extract_command(body: str) -> tuple[dict | None, str | None]:
     Markdown fences, no extra keys, no partial interpretation — anything
     else is not a decision."""
     try:
-        doc = json.loads(body)
+        doc = strict_loads(body)
+    except DuplicateKeyError as exc:
+        return None, f"command body contains a duplicate key ({exc}) — parser-dependent ambiguity is never a decision, fail closed"
     except json.JSONDecodeError:
         return None, "body is not a single JSON object — the whole body must be the structured command; natural language is never interpreted"
     if not isinstance(doc, dict):
@@ -242,9 +263,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     try:
-        event = json.loads(args.event.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(json.dumps({"schema": INGESTION_SCHEMA, "status": "not_established", "problems": [f"event record unreadable: {exc}"]}, indent=2))
+        event = strict_loads(args.event.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(json.dumps({"schema": INGESTION_SCHEMA, "status": "not_established", "problems": [f"event record unreadable or ambiguous: {exc}"]}, indent=2))
         return 1
     try:
         policy = load_policy(args.policy)
