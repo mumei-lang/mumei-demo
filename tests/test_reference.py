@@ -281,6 +281,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/evidence_completeness_matrix.py": ["--json-out", "--markdown-out"],
         "scripts/measure_llm_contract_mutation_survival.py": ["--results", "--mumei-bin", "--timeout", "--max-cases", "--max-mutants", "--output"],
         "scripts/measure_replacement_recheck.py": ["--mumei-bin", "--mumei-source-commit", "--out", "--scope"],
+        "scripts/validate_iteration2_evaluation_plan.py": ["--report", "--candidate", "--witness-status", "--witness-basis"],
         "scripts/verify_ymd2ord_evidence.py": ["--json"],
         "scripts/agent_spec_quality_ymd2ord.py": ["--output"],
         "scripts/publish_execution_chain_head.py": ["--lane"],
