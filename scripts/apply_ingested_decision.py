@@ -79,7 +79,8 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
     if not packet_path.is_file():
         return {"schema": SCHEMA, "status": "not_established", "problems": ["decision packet absent — a decision answers exact packet bytes, fail closed"]}
 
-    ingestion = ihd.ingest_event(event, packet_bytes=packet_path.read_bytes(), open_rows=open_rows, lane=lane, row=row, policy=policy)
+    all_rows = {r["id"] for r in reqs_doc.get("requirements", []) if isinstance(r.get("id"), str)}
+    ingestion = ihd.ingest_event(event, packet_bytes=packet_path.read_bytes(), open_rows=open_rows, lane=lane, row=row, policy=policy, all_rows=all_rows)
     if ingestion["status"] != "validated":
         return {"schema": SCHEMA, "status": "not_established", "problems": ingestion.get("problems", []), "ingestion": {k: v for k, v in ingestion.items() if k != "decision_record"}}
     record = ingestion["decision_record"]

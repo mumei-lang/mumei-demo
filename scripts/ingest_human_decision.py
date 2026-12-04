@@ -163,7 +163,7 @@ def validate_event(event: object, *, policy: dict) -> list[str]:
     return problems
 
 
-def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lane: str, row: str, policy: dict) -> dict:
+def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lane: str, row: str, policy: dict, all_rows: set[str] | None = None) -> dict:
     """Full offline ingestion: event validation -> structured command extraction
     -> decision-record construction and validation. Returns the ingestion
     artifact. Never touches any lane; application is a separate step."""
@@ -207,6 +207,10 @@ def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lan
         "packet_binding": event.get("packet_binding"),
     }
     rec_problems = vdr.validate_record(record, packet_bytes=packet_bytes, open_rows=open_rows, lane=lane)
+    if all_rows is not None:
+        nonexistent = sorted(r for r in (cmd["affected_rows"] or []) if r not in all_rows)
+        if nonexistent:
+            rec_problems.append(f"affected_rows reference nonexistent rows {nonexistent} — the human-decided content must be faithful to the lane; silently dropping or inventing rows fails closed")
     if cmd["lane"] != lane or cmd["requirement_id"] != row:
         rec_problems.append(f"structured command targets {cmd['lane']}/{cmd['requirement_id']} but ingestion was invoked for {lane}/{row} — cross-target decisions never apply")
     if rec_problems:

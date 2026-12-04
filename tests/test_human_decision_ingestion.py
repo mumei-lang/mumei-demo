@@ -29,8 +29,11 @@ def _policy():
     return ihd.load_policy()
 
 
+ALL_ROWS = {r["id"] for r in json.loads((ROOT / "scenarios" / LANE / "requirements.json").read_text())["requirements"]}
+
+
 def _ingest(ev):
-    return ihd.ingest_event(ev, packet_bytes=PACKET.read_bytes(), open_rows=OPEN, lane=LANE, row="R2", policy=_policy())
+    return ihd.ingest_event(ev, packet_bytes=PACKET.read_bytes(), open_rows=OPEN, lane=LANE, row="R2", policy=_policy(), all_rows=ALL_ROWS)
 
 
 def _mutate(fn):
@@ -238,6 +241,18 @@ class TestStructuredCommand:
         ev = self._cmd_body(_event(), affected_rows="R1")
         out = _ingest(ev)
         assert out["status"] == "not_established"
+
+    def test_nonexistent_affected_row_fails_closed(self):
+        ev = self._cmd_body(_event(), affected_rows=["R999"])
+        out = _ingest(ev)
+        assert out["status"] == "not_established"
+        assert any("nonexistent" in p for p in out["problems"])
+
+    def test_existing_closed_affected_row_is_faithful(self):
+        # R1 exists (assumed/closed) — enumerating it as an affected row is faithful
+        ev = self._cmd_body(_event(), affected_rows=["R1"])
+        out = _ingest(ev)
+        assert out["status"] == "validated", out.get("problems")
 
     def test_closed_row_fails(self):
         out = ihd.ingest_event(_event(), packet_bytes=PACKET.read_bytes(), open_rows=set(), lane=LANE, row="R2", policy=_policy())
