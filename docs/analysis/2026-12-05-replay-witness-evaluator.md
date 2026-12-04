@@ -21,9 +21,16 @@ iteration-1 measurement report are unmodified.
    signal (pinned for the unsat-requires fixture end-to-end).
 3. **Independent replay** (`replay_witness_values`): the witness values are
    re-evaluated against the requires expression by a bounded-fragment
-   recursive-descent evaluator — never producer trust. Fragment: integer
-   literals, boolean literals, parameter identifiers, `&&`/`||`/`!`,
-   `==`/`!=`/`<`/`<=`/`>`/`>=`, `+`/`-`/`*`/`/`/`%`, parentheses, unary minus.
+   recursive-descent evaluator — never producer trust. Fragment: integer and
+   boolean literals, integer-typed and bool-typed parameter identifiers,
+   `&&`/`||`/`!`, `==`/`!=`/`<`/`<=`/`>`/`>=`, `+`/`-`/`*`/`/`/`%`,
+   parentheses, unary minus. Boolean witnesses surface as exactly
+   `"true"`/`"false"` strings (verified against the real binary); any other
+   spelling or numeric form is malformed → `unknown`. Boolean values replay
+   through the connectives and equality only — arithmetic/comparison on
+   booleans is unsupported, and mixed boolean/integer equality is unsupported
+   because Python's `True == 1` conflation must never leak into replay
+   semantics.
    Division truncates toward zero and modulo is Rust-style remainder, matching
    mumei integer semantics (divergence pinned by negative tests). Everything
    else — `result`, unknown identifiers, non-integer types/values, unsupported
@@ -73,7 +80,7 @@ non-claim shape fails closed as `not_established`.
 old-binary surface absence, unparseable/missing verifier, incomplete
 provenance, non-raised witness values, tampered witness → witness_inconsistent, unsat
 requires end-to-end, unsupported syntax/types/`result`/missing variables,
-division-by-zero replay, division/modulo sign semantics, boolean combinators,
+division-by-zero replay, division/modulo sign semantics, boolean combinators, bool witness positive/malformed/mixed-type fragment pins,
 fixture honesty, control-spec shape, outcome-blind structure.
 
 ## Unverified remainder

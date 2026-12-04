@@ -56,6 +56,11 @@ class TestPositivePath:
         assert art["witness_sha256"]
         assert art["control_spec_sha256"]
 
+    def test_bool_fixture_nonempty(self):
+        art = rw.evaluate_replay_witness(_candidate("bool-fixture"), MUMEI)
+        assert art["verdict"] == "nonempty_witness_replayed",             "bool parameters are core iteration-2 fragment — real-binary witness must replay"
+        assert art["replay"]["consistent"] is True
+
     def test_division_modulo_fixture_nonempty(self):
         art = rw.evaluate_replay_witness(_candidate("division-fixture"), MUMEI)
         assert art["verdict"] == "nonempty_witness_replayed", "truncating division/modulo requires must replay consistently for a solver witness"
@@ -194,6 +199,30 @@ class TestBoundedFragment:
     def test_boolean_combinators(self):
         r = rw.replay_witness_values("(a > 0 || b > 0) && !(a < 0)", {"a": "1", "b": "0"}, {"a": "i64", "b": "i64"})
         assert r["consistent"] is True
+
+    def test_bool_witness_replay(self):
+        r = rw.replay_witness_values("flag == true && x > 0", {"flag": "true", "x": "1"}, {"flag": "bool", "x": "i64"})
+        assert r["consistent"] is True
+        r = rw.replay_witness_values("flag == true", {"flag": "false"}, {"flag": "bool"})
+        assert r["consistent"] is False
+
+    def test_bool_connectives_replay(self):
+        r = rw.replay_witness_values("(flag || other) && !other", {"flag": "true", "other": "false"}, {"flag": "bool", "other": "bool"})
+        assert r["consistent"] is True
+
+    def test_malformed_bool_witness_unknown(self):
+        for bad in ("True", "1", "0", "yes", "", 1):
+            r = rw.replay_witness_values("flag == true", {"flag": bad}, {"flag": "bool"})
+            assert r["consistent"] is None, f"malformed bool witness {bad!r} must be unsupported"
+            assert r["unsupported"]
+
+    def test_bool_arithmetic_unsupported(self):
+        r = rw.replay_witness_values("flag + 1 > 0", {"flag": "true"}, {"flag": "bool"})
+        assert r["consistent"] is None, "arithmetic on booleans stays outside the fragment"
+
+    def test_mixed_bool_int_equality_unsupported(self):
+        r = rw.replay_witness_values("flag == x", {"flag": "true", "x": "1"}, {"flag": "bool", "x": "i64"})
+        assert r["consistent"] is None, "python True==1 conflation must never leak into replay semantics"
 
     def test_comparison_operators(self):
         for expr, expect in [("a == 5", True), ("a != 5", False), ("a <= 5", True), ("a >= 6", False), ("a < 6", True), ("a > 4", True)]:

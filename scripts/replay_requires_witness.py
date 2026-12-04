@@ -230,6 +230,10 @@ def _eval(node, values: dict) -> object:
     a = _eval(node[1], values)
     b = _eval(node[2], values)
     if isinstance(a, bool) or isinstance(b, bool):
+        if isinstance(a, bool) != isinstance(b, bool):
+            # python conflates True == 1 — mumei typing never equates bool with
+            # integer, so mixed equality is outside the honest fragment
+            raise Unsupported("mixed boolean/integer equality")
         if tag in ("eq", "ne"):
             return (a == b) if tag == "eq" else (a != b)
         raise Unsupported("arithmetic/comparison on boolean operand")
@@ -268,8 +272,18 @@ def replay_witness_values(requires_expr: str, witness: dict, types: dict) -> dic
     problems = []
     for name, raw in witness.items():
         ptype = types.get(name)
+        if ptype == "bool":
+            # solver witnesses surface booleans as exactly "true"/"false" — any
+            # other spelling, numeric form, or non-string is malformed input
+            if raw == "true":
+                typed_values[name] = True
+            elif raw == "false":
+                typed_values[name] = False
+            else:
+                problems.append(f"{name}: bool witness value {raw!r} is not exactly 'true' or 'false'")
+            continue
         if ptype not in INTEGER_TYPES:
-            problems.append(f"{name}: type {ptype!r} outside the integer bounded fragment")
+            problems.append(f"{name}: type {ptype!r} outside the integer/boolean bounded fragment")
             continue
         if not isinstance(raw, str) or not re.fullmatch(r"-?\d+", raw):
             problems.append(f"{name}: witness value {raw!r} not an integer string")
