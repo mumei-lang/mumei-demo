@@ -157,6 +157,22 @@ def apply_decided_row_transition(text: str, row: str, decision: str, url: str):
     return new_text, changes, doc_changes
 
 
+def _classify_copy_mutations(before: dict, after: dict) -> dict:
+    """Classify the byte-diff of the copied lane with zero name-based exceptions.
+
+    Every pre-existing input file whose digest changed or which was deleted is a
+    mutation — regardless of its name. A file sharing a name with a verifier build
+    artifact gets no exemption: if a lane tracks such a file as an input, its
+    modification is honestly listed. Additions (absent at input, present after) are
+    reported under the provenance-neutral key copy_additions: bytes alone cannot
+    establish what generated them, so the machinery never asserts a provenance it
+    cannot prove.
+    """
+    files_changed = sorted(rel for rel in before if before.get(rel) != after.get(rel))
+    copy_additions = sorted(rel for rel in after if rel not in before)
+    return {"files_changed": files_changed, "copy_additions": copy_additions}
+
+
 def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output_dir: Path, *, policy_path: Path = ihd.POLICY_PATH) -> dict:
     lane_dir = ROOT / "scenarios" / lane
     # output must never land inside the lane — writing after the digest check
@@ -268,16 +284,25 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         revalidation = {"status": "not_established", "reason": "no spec file in copied lane"}
         spec_edit_needed = decision in ("narrow_domain", "reformulate") and spec_edit is not None
         if spec_files and (decision in ("accept", "defer", "reject") or spec_edit_needed):
+            verify_root = work / "mumei"
+            if decision == "defer":
+                # measurement isolation: a defer never edits specs, so verification
+                # runs in a throwaway copy — verifier build artifacts land there and
+                # never contaminate the state copy the mutation proof diffs
+                verify_root = Path(tmp) / "verify_copy_mumei"
+                shutil.copytree(work / "mumei", verify_root)
             if spec_edit_needed and spec_edit is not None:
                 edited_names = sorted(spec_edit.get("spec_files") or [spec_edit.get("spec_file")])
-                verify_specs = [work / "mumei" / n for n in edited_names]
+                verify_specs = [verify_root / n for n in edited_names]
+            elif decision == "defer":
+                verify_specs = [verify_root / spec_files[0].name]
             else:
                 verify_specs = [spec_files[0]]
             per_file = []
             run_error = None
             for spec in verify_specs:
                 try:
-                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=work / "mumei", text=True, capture_output=True, timeout=60, check=False)
+                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=verify_root, text=True, capture_output=True, timeout=60, check=False)
                     try:
                         verdict = json.loads(proc.stdout)
                         per_file.append({
@@ -390,28 +415,28 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                 ),
             }
 
-        # independent copy-mutation proof for defer: a no-op must never hide a mutation —
-        # diff every copied file digest before vs after the pipeline
+        # copy-mutation proof for defer: a no-op must never hide a mutation.
+        # producer-local pipeline self-check, NOT independent consumer verification —
+        # both full digest manifests are pinned in the artifact so a consumer can
+        # recompute the same diff and check internal consistency (or re-run the
+        # pipeline). classification is pure and name-blind: every pre-existing input
+        # file modified or deleted is a mutation with zero exceptions, even if its
+        # name matches a verifier build artifact — a lane that tracks such a file as
+        # an input sees its modification honestly listed. additions are
+        # provenance-neutral because bytes alone cannot establish what generated them.
         copy_mutation_proof = None
         if decision == "defer":
             after_digests = rd.lane_digests(work)
-            # mutations = modified or deleted INPUT files — the only shape a hidden
-            # no-op mutation can take against pre-existing lane bytes. the verifier
-            # regenerates its own build artifacts as measurement byproducts whenever it
-            # runs — they derive deterministically from spec bytes (whose digests are
-            # pinned in revalidation.per_file) and are never lane inputs
-            verifier_byproducts = {"mumei/cross_spec.json", "mumei/report.json"}
-            mutated = sorted(rel for rel in copy_input_digests
-                             if copy_input_digests.get(rel) != after_digests.get(rel)
-                             and rel not in verifier_byproducts)
-            added = sorted(rel for rel in after_digests if rel not in copy_input_digests)
+            classification = _classify_copy_mutations(copy_input_digests, after_digests)
             copy_mutation_proof = {
-                "files_changed": mutated,
-                "verifier_generated_additions": added,
-                "additions_note": "enumerated transparently — verifier build artifacts regenerated inside the ephemeral copy during re-validation, never lane input mutations; verifier byproducts (cross_spec.json/report.json) derive deterministically from the pinned spec bytes and are excluded from mutation classification",
+                **classification,
+                "nature": "producer-local pipeline self-check — never independent consumer verification",
+                "consumer_recheck": "both full digest manifests are pinned in input_manifest/after_manifest; the diff is recomputable from them, and the pipeline itself is re-runnable from the fixture",
+                "input_manifest": copy_input_digests,
+                "after_manifest": after_digests,
                 "requirements_input_sha256": copy_input_digests.get("requirements.json"),
                 "requirements_after_sha256": after_digests.get("requirements.json"),
-                "proof": "independent byte-diff of the copied lane — a defer no-op carries no hidden mutation of any pre-existing lane file",
+                "measurement_isolation": "verification ran in a throwaway copy — verifier build artifacts never entered the state copy, so any files_changed/copy_additions entry is a real pipeline anomaly, never measurement noise",
             }
 
         copy_rows = copy_reqs.get("requirements", [])

@@ -81,8 +81,36 @@ class TestDeferHappyPath:
         _apply(tmp_path, MUMEI)
         art = json.loads((tmp_path / "out" / "application.json").read_text())
         proof = art["copy_mutation_proof"]
-        assert proof["files_changed"] == [], "independent byte-diff must show zero mutations of pre-existing lane files"
+        assert proof["files_changed"] == [], "the byte-diff must show zero mutations of pre-existing lane files"
         assert proof["requirements_input_sha256"] == proof["requirements_after_sha256"]
+
+    def test_measurement_isolation_zero_additions(self, tmp_path):
+        """verification runs in a throwaway copy, so not even verifier build artifacts
+        may appear in the state copy — any addition is a real pipeline anomaly."""
+        _apply(tmp_path, MUMEI)
+        art = json.loads((tmp_path / "out" / "application.json").read_text())
+        proof = art["copy_mutation_proof"]
+        assert proof["copy_additions"] == [], "measurement isolation: the state copy must gain zero files, verifier artifacts included"
+        assert "measurement_isolation" in proof
+
+    def test_proof_is_honest_producer_local_with_full_manifests(self, tmp_path):
+        _apply(tmp_path, MUMEI)
+        art = json.loads((tmp_path / "out" / "application.json").read_text())
+        proof = art["copy_mutation_proof"]
+        assert "producer-local pipeline self-check" in proof["nature"]
+        assert "never independent consumer verification" in proof["nature"],             "the artifact must never overclaim independence — consumers re-verify via pinned manifests"
+        assert proof["input_manifest"], "full input digest manifest must be pinned"
+        assert proof["after_manifest"], "full after digest manifest must be pinned"
+        # the pinned manifests must be internally consistent with the classification
+        recomputed = aid._classify_copy_mutations(proof["input_manifest"], proof["after_manifest"])
+        assert recomputed["files_changed"] == proof["files_changed"]
+        assert recomputed["copy_additions"] == proof["copy_additions"],             "a consumer recomputing the diff from the pinned manifests must get the same classification"
+
+    def test_no_provenance_assertion_on_additions(self, tmp_path):
+        _apply(tmp_path, MUMEI)
+        art = json.loads((tmp_path / "out" / "application.json").read_text())
+        proof_keys = " ".join(art["copy_mutation_proof"].keys())
+        assert "verifier_generated" not in proof_keys,             "provenance-neutral naming: bytes alone cannot establish what generated an addition"
 
     def test_defer_openness_honest_in_readiness_diff(self, tmp_path):
         _apply(tmp_path, MUMEI)
@@ -231,6 +259,50 @@ class TestDeferNegativeProbes:
         art = json.loads((tmp_path / "out" / "application.json").read_text())
         assert art["decision"] == "accept", "the command content governs — never the file name or caller intent"
         assert art["defer"] is None, "defer evidence must be absent for non-defer decisions"
+
+
+class TestMutationClassificationPure:
+    def test_byproduct_named_input_mutation_is_listed(self):
+        """negative: a pre-existing input file named like a verifier artifact
+        (mumei/report.json) whose digest changed MUST be classified as a mutation —
+        no name-based exemption exists, or tampering could hide behind the name."""
+        before = {"mumei/report.json": "aaa", "requirements.json": "bbb"}
+        after = {"mumei/report.json": "ccc", "requirements.json": "bbb"}
+        out = aid._classify_copy_mutations(before, after)
+        assert "mumei/report.json" in out["files_changed"]
+
+    def test_byproduct_named_input_deletion_is_listed(self):
+        before = {"mumei/cross_spec.json": "aaa", "requirements.json": "bbb"}
+        after = {"requirements.json": "bbb"}
+        out = aid._classify_copy_mutations(before, after)
+        assert "mumei/cross_spec.json" in out["files_changed"], "deletion of a pre-existing input is a mutation regardless of name"
+
+    def test_additions_are_provenance_neutral(self):
+        before = {"requirements.json": "bbb"}
+        after = {"requirements.json": "bbb", "mumei/report.json": "ccc"}
+        out = aid._classify_copy_mutations(before, after)
+        assert out["copy_additions"] == ["mumei/report.json"]
+        assert out["files_changed"] == [], "a pure addition is not a mutation of pre-existing bytes"
+        assert "verifier_generated" not in out, "the classifier never asserts provenance it cannot prove"
+
+    def test_identical_manifests_zero_diff(self):
+        same = {"requirements.json": "bbb", "mumei/a.mm": "ccc"}
+        out = aid._classify_copy_mutations(same, dict(same))
+        assert out == {"files_changed": [], "copy_additions": []}
+
+
+class TestNoGenericExclusionStructural:
+    def test_machinery_has_no_name_based_exclusion(self):
+        """structural pin: the mutation classification path must not special-case
+        any filename — a generic exclusion would let tampering hide behind it."""
+        src = (ROOT / "scripts" / "apply_ingested_decision.py").read_text()
+        assert "verifier_byproducts" not in src, "no byproduct exclusion set may exist"
+        # the classifier itself must be name-blind: scan the code body, not the docstring
+        import inspect
+        cls_src = inspect.getsource(aid._classify_copy_mutations)
+        body = cls_src.split('"""', 2)[-1]  # drop the docstring — scan executable code only
+        assert "report.json" not in body and "cross_spec" not in body, "no filename literal may appear in the classifier"
+        assert "except" not in body and "exempt" not in body, "no exemption logic in the classifier"
 
 
 class TestDeferFixtureHonesty:
