@@ -332,6 +332,11 @@ def test_parser_option_strings_match_golden_lists() -> None:
     "scripts/ingest_human_decision.py": ["--event", "--packet", "--open-rows", "--lane", "--row", "--policy"],
     "scripts/apply_ingested_decision.py": ["--lane", "--row", "--event", "--mumei-bin", "--output-dir"],
     "scripts/retrieve_decision_event.py": ["--url", "--output", "--overwrite"],
+        "scripts/build_intent_traceability.py": [
+            "--lane",
+            "--output",
+            "--validate",
+        ],
 "scripts/measure_guarddrop_full_cohort.py": ["--results", "--mumei-bin", "--timeout", "--output"],
     "scripts/audit_guarddrop_survivors.py": ["--audit-input", "--output"],
     "scripts/join_guarddrop_decision.py": ["--measurement", "--audit-input", "--audit", "--results", "--output"],
