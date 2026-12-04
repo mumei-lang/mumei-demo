@@ -160,6 +160,15 @@ class TestZ3Probe:
         probe = audit_mod.z3_implication_probe(["x > 5"], "f(x) > 0", "&&")
         assert probe["outcome"] == "inconclusive"
 
+    def test_disjunct_direction_weaker_kept_is_equivalent(self):
+        # x > 0 || x > 5 collapses to x > 0 — keeping the weaker disjunct
+        # preserves semantics; keeping the stronger one does not
+        assert audit_mod.z3_implication_probe(["x > 0"], "x > 5", "||")["outcome"] == "contract-equivalent"
+        assert audit_mod.z3_implication_probe(["x > 5"], "x > 0", "||")["outcome"] == "weakness-by-omission"
+
+    def test_disjunct_independent_vars_weakness(self):
+        assert audit_mod.z3_implication_probe(["offset < 0"], "limit < 0", "||")["outcome"] == "weakness-by-omission"
+
     def test_outcome_vocabulary(self):
         probe = audit_mod.z3_implication_probe(["x > 5"], "x > 0", "&&")
         assert probe["outcome"] in ("weakness-by-omission", "contract-equivalent", "inconclusive")

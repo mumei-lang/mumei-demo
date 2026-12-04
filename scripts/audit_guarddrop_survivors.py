@@ -89,9 +89,23 @@ def z3_implication_probe(context_clauses: list[str], dropped_clause: str, connec
 
     solver = z3.Solver()
     solver.set("timeout", PROVE_TIMEOUT_MS)
-    for c in ctx:
-        solver.add(c)
-    solver.add(z3.Not(drop))
+    if connector == "||":
+        # disjunct drop `a || b` -> `a`: equivalent iff the DROPPED disjunct
+        # implies the kept one (then a||b collapses to a) — probe unsat of
+        # (dropped AND NOT kept). testing the converse direction would
+        # misclassify equivalence
+        solver.add(drop)
+        if len(ctx) == 1:
+            solver.add(z3.Not(ctx[0]))
+        if len(ctx) > 1:
+            # multi-clause context is only sound for conjuncts — fail closed
+            return {"probe": "unconstructible", "outcome": "inconclusive", "reason": "disjunct probe with multi-clause context is not sound — fail closed"}
+    else:
+        # conjunct drop `a && b` -> `a`: equivalent iff the kept conjunct
+        # entails the dropped one — probe unsat of (kept AND NOT dropped)
+        for c in ctx:
+            solver.add(c)
+        solver.add(z3.Not(drop))
     try:
         res = solver.check()
     except z3.Z3Exception as exc:
