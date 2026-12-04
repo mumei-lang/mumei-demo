@@ -136,6 +136,30 @@ either declare no invalidation falsely (rejected) or carry a valid record
 quoting the exact held_out access rule — the trigger cannot be silently
 ignored.
 
+### 7. Executor coherence across plan and manifest
+
+The frozen plan's `measurement_executor` is the pinned identity of the binary
+that may produce outcomes. Cross-validation enforces it exactly: a
+`pinned_binary` plan requires the manifest to declare `pin_status: pinned`
+with `binary_sha256`, `source_commit` and `binary_version` byte-identical to
+the plan's `binary_sha256`/`source_commit`/`version` (field names differ
+deliberately between the schemas; the bytes must not). An honest unpinned
+manifest declaration cannot satisfy a pinned plan — it fails closed rather
+than degrading the pin silently. A `synthetic_no_measurement` plan admits no
+completion manifest at all: no measurement exists, so there is nothing to
+complete. Record-only validation is unaffected — invalidation records are
+shape/digest evidence independent of measurement existence.
+
+### 8. CLI boundary notes (producer-side only)
+
+The `--record` CLI paths inject record bytes into the cross-validation bundle
+map under `record:<path>` keys. This is a producer-side convenience wiring;
+the consumer lane derives its own bundle mapping from the bundle pin manifest
+and never trusts producer-side file arrangement. Record digests in
+`invalidation_declaration` always commit to the **raw bytes** of the record
+file as-is — never re-serialized canonical JSON — so digest verification is a
+pure byte identity check independent of any canonicalization rules.
+
 ## Trust boundary summary (verbatim-pinned in both schemas)
 
 - `actor_identity` and `declared_timestamp` are producer declarations, never

@@ -27,13 +27,25 @@ _PLAN_CACHE = {}
 
 
 def valid_plan():
-    """A schema-valid frozen plan from the real generator (synthetic no-measurement
-    executor mode) — never hand-built, so cross-validation exercises the real shape."""
+    """A schema-valid frozen real-shaped plan — built by the real generator, then
+    coherently amended to pinned_binary executor + producer_declared provenance with
+    pinned policy document (the generator only emits synthetic dry-run mode)."""
     if "plan" not in _PLAN_CACHE:
         report, data, problems = gen.load_iteration1_report(REAL_REPORT)
         assert problems == []
         plan, problems = gen.build_plan(report, data, REF, None)
         assert problems == []
+        plan["measurement_executor"] = {
+            "mode": "pinned_binary",
+            "source_commit": COMMIT,
+            "binary_sha256": DIGEST2,
+            "version": "mumei 0.1.0",
+        }
+        plan["candidate_generation"]["provenance"] = {
+            "class": "producer_declared",
+            "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS,
+        }
+        plan["candidate_generation"]["policy_document"] = {"reference": "policy.json", "sha256": "d" * 64}
         plan["plan_digest"] = v2.plan_digest(plan)
         assert v2.validate_plan_v2(plan) == []
         _PLAN_CACHE["plan"] = plan
@@ -569,6 +581,84 @@ def test_cross_pre_measurement_held_out_access_true_with_record_positive():
     manifest["invalidation_declaration"] = {"invalidation_occurred": True, "record_digests": [hashlib.sha256(record_bytes).hexdigest()]}
     bundle = {"records/r0.json": record_bytes, "executor-log.json": evidence}
     problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], bundle)
+    assert problems == []
+
+
+
+
+def synthetic_plan():
+    """The generator's native dry-run output — synthetic_no_measurement executor."""
+    plan = valid_plan()
+    plan["measurement_executor"] = {"mode": "synthetic_no_measurement"}
+    plan["candidate_generation"]["provenance"] = {"class": "synthetic", "note": "synthetic dry-run placeholder — no real candidate bytes exist; this plan is never a real freeze"}
+    plan["candidate_generation"]["policy_document"] = None
+    plan["plan_digest"] = v2.plan_digest(plan)
+    assert v2.validate_plan_v2(plan) == []
+    return plan
+
+
+def test_cross_synthetic_plan_rejects_completion_manifest():
+    """43-blocking reproduction: a completion manifest must never bind to a
+    synthetic_no_measurement plan — no measurement exists to complete."""
+    plan = synthetic_plan()
+    manifest = valid_manifest()
+    manifest["evaluation_plan_digest"] = v2.plan_digest(plan)
+    problems = mm.validate_manifests_against_plan(plan, v2.plan_digest(plan), manifest, [], {})
+    assert any("synthetic_no_measurement" in p for p in problems)
+
+
+def test_cross_synthetic_plan_record_only_validation_unaffected():
+    """Record-only validation against a synthetic plan is fine — records are
+    shape/digest evidence independent of measurement existence."""
+    plan = synthetic_plan()
+    record = valid_record()
+    record["evaluation_plan_digest"] = v2.plan_digest(plan)
+    evidence = b"executor log bytes"
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": hashlib.sha256(evidence).hexdigest()}
+    problems = mm.validate_manifests_against_plan(plan, v2.plan_digest(plan), None, [record], {"executor-log.json": evidence})
+    assert problems == []
+
+
+def test_cross_executor_binary_sha256_mismatch_rejected():
+    plan = valid_plan()
+    manifest = valid_manifest()
+    manifest["executor_identity"]["binary_sha256"] = "0" * 64
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], {})
+    assert any("binary_sha256" in p for p in problems)
+
+
+def test_cross_executor_source_commit_mismatch_rejected():
+    plan = valid_plan()
+    manifest = valid_manifest()
+    manifest["executor_identity"]["source_commit"] = "0" * 40
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], {})
+    assert any("source_commit" in p for p in problems)
+
+
+def test_cross_executor_version_mismatch_rejected():
+    plan = valid_plan()
+    manifest = valid_manifest()
+    manifest["executor_identity"]["binary_version"] = "mumei 9.9.9"
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], {})
+    assert any("binary_version" in p for p in problems)
+
+
+def test_cross_executor_unpinned_against_pinned_plan_rejected():
+    """43-blocking reproduction: an honest unpinned declaration cannot satisfy a
+    pinned_binary plan — fail closed."""
+    plan = valid_plan()
+    manifest = valid_manifest()
+    manifest["executor_identity"]["pin_status"] = "unpinned"
+    manifest["executor_identity"]["binary_sha256"] = None
+    manifest["executor_identity"]["pin_declaration"] = mm.UNPINNED_PIN_DECLARATION
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], {})
+    assert any("unpinned" in p for p in problems)
+
+
+def test_cross_executor_exact_match_positive():
+    plan = valid_plan()
+    manifest = valid_manifest()
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], {"x": b"y"})
     assert problems == []
 
 

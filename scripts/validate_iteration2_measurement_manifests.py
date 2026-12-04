@@ -349,6 +349,27 @@ def validate_manifests_against_plan(
     if manifest is not None:
         if manifest.get("evaluation_plan_digest") != plan_digest_value:
             problems.append("cross: manifest evaluation_plan_digest does not match the frozen plan digest")
+        plan_executor = plan.get("measurement_executor") or {}
+        plan_mode = plan_executor.get("mode")
+        if plan_mode == "synthetic_no_measurement":
+            problems.append(
+                "cross: plan declares synthetic_no_measurement — no measurement exists, so binding a "
+                "completion manifest to it is impossible; record-only validation is unaffected"
+            )
+        elif plan_mode == "pinned_binary":
+            executor = manifest.get("executor_identity") or {}
+            if executor.get("pin_status") != "pinned":
+                problems.append(
+                    "cross: plan pins a binary executor but the manifest declares unpinned — "
+                    "an honest unpinned declaration cannot satisfy a pinned plan"
+                )
+            else:
+                if executor.get("binary_sha256") != plan_executor.get("binary_sha256"):
+                    problems.append("cross: manifest executor binary_sha256 does not exactly match the frozen plan measurement_executor")
+                if executor.get("source_commit") != plan_executor.get("source_commit"):
+                    problems.append("cross: manifest executor source_commit does not exactly match the frozen plan measurement_executor")
+                if executor.get("binary_version") != plan_executor.get("version"):
+                    problems.append("cross: manifest executor binary_version does not exactly match the frozen plan measurement_executor version")
         declaration = manifest.get("invalidation_declaration") or {}
         declared_digests = declaration.get("record_digests") or []
         bundle_found = valid_records_in_bundle(bundle_bytes, plan_digest_value, rule_strings) if bundle_bytes else {}
