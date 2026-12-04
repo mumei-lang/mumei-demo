@@ -617,3 +617,68 @@ class TestOutputShape:
             for e in packet_edges:
                 assert e["edge_class"] == "producer_declared"
             assert not lr["taxonomy_problems"], json.dumps(lr["taxonomy_problems"])[:400]
+
+
+class TestHumanReadablePrintPath:
+    """mumei-demo#568: the CLI print path must never crash on semantic edges,
+    which carry `present` and deliberately lack `established`."""
+
+    @pytest.mark.parametrize("lane", LANES)
+    def test_print_path_never_crashes(self, lane, capsys):
+        rc = mtr.main(["--root", str(ROOT), "--lane", lane])
+        out = capsys.readouterr().out
+        assert rc in (0, 1)
+        assert f"lane {lane}:" in out
+
+    def test_semantic_edges_print_as_presence_never_established(self, capsys):
+        mtr.main(["--root", str(ROOT), "--lane", LANE])
+        out = capsys.readouterr().out
+        report = mtr.build_report(ROOT, [LANE])
+        lr = report["lanes"][LANE]
+        semantic_edges = [e for e in lr["edges"] if "established" not in e]
+        assert semantic_edges, "lane must carry semantic edges for this test to mean anything"
+        for edge in semantic_edges:
+            line = next(
+                (printed for printed in out.splitlines() if edge["name"] in printed),
+                None,
+            )
+            assert line is not None, f"{edge['name']} missing from print output"
+            # the printed state token is presence vocabulary, never establishment
+            state_token = line.strip().split(" ")[0]
+            assert state_token in ("present", "absent"), line
+            assert "never an established edge" in line
+            assert not line.strip().startswith("established"), line
+
+    def test_digest_edges_keep_established_vocabulary(self, capsys):
+        mtr.main(["--root", str(ROOT), "--lane", LANE])
+        out = capsys.readouterr().out
+        report = mtr.build_report(ROOT, [LANE])
+        lr = report["lanes"][LANE]
+        digest_edges = [e for e in lr["edges"] if "established" in e]
+        assert digest_edges
+        for edge in digest_edges:
+            line = next(
+                (printed for printed in out.splitlines() if edge["name"] in printed),
+                None,
+            )
+            assert line is not None
+            state_token = line.strip().split(" ")[0]
+            assert state_token in ("established", "FAILED"), line
+            assert "semantic presence" not in line
+
+    def test_print_output_does_not_mutate_json_shape(self, capsys):
+        # JSON output is the consumer contract — the print fix never touches it
+        report = mtr.build_report(ROOT, [LANE])
+        for edge in report["lanes"][LANE]["edges"]:
+            if edge["layer"] == "semantic":
+                assert "established" not in edge
+                assert "present" in edge
+            else:
+                assert "established" in edge
+
+    def test_all_lanes_full_print_run(self, capsys):
+        rc = mtr.main(["--root", str(ROOT)])
+        out = capsys.readouterr().out
+        assert rc in (0, 1)
+        for lane in LANES:
+            assert f"lane {lane}:" in out

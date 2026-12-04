@@ -613,8 +613,15 @@ def main(argv: list[str] | None = None) -> int:
         for lane, lr in report["lanes"].items():
             print(f"lane {lane}:")
             for edge in lr["edges"]:
-                state = "established" if edge["established"] else "FAILED"
-                print(f"  {state} [{edge['edge_class']}] {edge['name']}")
+                # digest edges carry `established`; semantic edges carry
+                # `present` instead — the two layers print distinctly and a
+                # semantic presence never reads as an established edge
+                if "established" in edge:
+                    state = "established" if edge["established"] else "FAILED"
+                    print(f"  {state} [{edge['edge_class']}] {edge['name']}")
+                else:
+                    state = "present" if edge.get("present") else "absent"
+                    print(f"  {state} [{edge['edge_class']}] {edge['name']} (semantic presence — never an established edge)")
             print(f"  links not established: {len(lr['edges_not_established'])} (fail-closed unless opted in)")
     if report["taxonomy_problems"]:
         print("taxonomy drift: " + "; ".join(report["taxonomy_problems"][:5]), file=sys.stderr)
