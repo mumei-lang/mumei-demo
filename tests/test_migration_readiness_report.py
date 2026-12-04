@@ -174,10 +174,17 @@ class TestStructuralShapeFailClosed:
     applied with full chain repair so the shape check is what fires, not the
     staleness chain."""
 
-    def _run(self, lane, tmp_path, monkeypatch, mutate):
+    def _run(self, lane, tmp_path, monkeypatch, mutate, repair_first=False):
         mirror_lane(tmp_path, lane)
-        mutate(tmp_path, lane)
-        repair_chain_pins(tmp_path, lane)
+        if repair_first:
+            # when the mutation destroys the provenance structure the repair
+            # itself navigates, repair first — the shape check must fire before
+            # any chain use, so binding state is irrelevant to non-vacuity here
+            repair_chain_pins(tmp_path, lane)
+            mutate(tmp_path, lane)
+        else:
+            mutate(tmp_path, lane)
+            repair_chain_pins(tmp_path, lane)
         monkeypatch.setattr(gen, "ROOT", tmp_path)
         return gen.build_report(lane)
 
@@ -436,7 +443,7 @@ class TestStructuralShapeFailClosed:
                 node = node[seg]
             node[path[-1]] = bad
             (tp / rel).write_text(json.dumps(doc))
-        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate, repair_first=True)
         assert report["readiness"] == "not_established", (victim, path, bad)
         assert any("must be an object" in p for p in problems), (victim, path, problems)
 
