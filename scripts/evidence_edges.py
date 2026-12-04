@@ -203,7 +203,7 @@ MIGRATION_SEMANTIC_EDGE_CLASSES: dict[str, str] = {
     "verified_contract_verdict": PRODUCER_DECLARED,
     "mutation_control_observations": FINITE_OBSERVATION,
     "host_observations": FINITE_OBSERVATION,
-    "refinement_review_observations": FINITE_OBSERVATION,
+    "refinement_review_record": PRODUCER_DECLARED,
     "traceability_correspondence": ASSUMED_CORRESPONDENCE,
 }
 
@@ -224,8 +224,8 @@ MIGRATION_ARTIFACT_KIND_PATTERNS: dict[str, str] = {
     "agent_fixture_traceability": "traceability_correspondence",
     "verified_contract": "verified_contract_verdict",
     "fixture_documentation": "fixture_documentation",
-    "epoch_ordinal_refinement_review": "refinement_review_observations",
-    "epoch_refinement_before_traceability": "refinement_review_observations",
+    "epoch_ordinal_refinement_review": "refinement_review_record",
+    "epoch_refinement_before_traceability": "traceability_correspondence",
     "template_split_cents_provenance": "provenance_record",
     "generated_weak_true_true_provenance": "provenance_record",
     "agent_spec_quality_producer": "spec_quality_producer",
