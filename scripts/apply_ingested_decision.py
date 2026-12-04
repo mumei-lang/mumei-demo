@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ingest_human_decision as ihd  # noqa: E402
 import narrow_domain as nd  # noqa: E402
+import reformulate as rf  # noqa: E402
 import run_decision_rehearsal as rd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,7 +113,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         elif decision == "narrow_domain":
             pass  # narrowing edit is applied after the copy write — see below
         elif decision == "reformulate":
-            refinement_actions.append(f"{row}: reformulate requires clause re-derivation — recorded as required work, never fabricated")
+            pass  # reformulation edit is applied after the copy write — see below
 
         affected = []
         for r in copy_reqs.get("requirements", []):
@@ -123,45 +124,73 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         spec_files = list((work / "mumei").glob("*.mm")) if (work / "mumei").is_dir() else []
         spec_edit = None
         narrowing_status = None
+        reformulation_status = None
         if decision == "narrow_domain":
             narrowing_status, spec_edit, narrow_actions = nd.apply_decision_narrowing(record, spec_files)
             refinement_actions.extend(narrow_actions)
-        revalidation = {"status": "not_established", "reason": "no spec file in copied lane"}
-        narrow_revalidation_needed = decision == "narrow_domain" and spec_edit is not None
-        if spec_files and (decision in ("accept", "defer", "reject") or narrow_revalidation_needed):
-            spec = spec_files[0]
-            if narrow_revalidation_needed and spec_edit is not None:
-                spec = work / "mumei" / spec_edit["spec_file"]
-            try:
-                proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=work / "mumei", text=True, capture_output=True, timeout=60, check=False)
-                try:
-                    verdict = json.loads(proc.stdout)
-                    revalidation = {
-                        "status": "measured",
-                        "verifier_status": verdict.get("status"),
-                        "spec_sha256": _sha256(spec.read_bytes()),
-                        "spec_unchanged": _sha256(spec.read_bytes()) == _sha256((lane_dir / "mumei" / spec.name).read_bytes()),
-                        "note": "re-validation of the byte-identical copied spec — finite verifier output, never correctness evidence",
-                    }
-                except json.JSONDecodeError:
-                    revalidation = {"status": "not_established", "reason": "verifier output unparseable — fail closed"}
-            except (subprocess.TimeoutExpired, OSError) as exc:
-                revalidation = {"status": "not_established", "reason": f"verifier failed to run: {type(exc).__name__} — fail closed"}
-        elif decision == "narrow_domain":
-            revalidation = {"status": "not_established", "reason": "narrowing edit not applied — re-validation never run over an unapplied or fabricated narrowing"}
         elif decision == "reformulate":
-            revalidation = {"status": "not_established", "reason": "reformulate requires clause re-derivation before re-validation — recorded, never fabricated"}
+            reformulation_status, spec_edit, reform_actions = rf.apply_decision_reformulation(record, spec_files)
+            refinement_actions.extend(reform_actions)
+        revalidation = {"status": "not_established", "reason": "no spec file in copied lane"}
+        spec_edit_needed = decision in ("narrow_domain", "reformulate") and spec_edit is not None
+        if spec_files and (decision in ("accept", "defer", "reject") or spec_edit_needed):
+            if spec_edit_needed and spec_edit is not None:
+                edited_names = sorted(spec_edit.get("spec_files") or [spec_edit.get("spec_file")])
+                verify_specs = [work / "mumei" / n for n in edited_names]
+            else:
+                verify_specs = [spec_files[0]]
+            per_file = []
+            run_error = None
+            for spec in verify_specs:
+                try:
+                    proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=work / "mumei", text=True, capture_output=True, timeout=60, check=False)
+                    try:
+                        verdict = json.loads(proc.stdout)
+                        per_file.append({
+                            "spec_file": spec.name,
+                            "verifier_status": verdict.get("status"),
+                            "spec_sha256": _sha256(spec.read_bytes()),
+                        })
+                    except json.JSONDecodeError:
+                        per_file.append({"spec_file": spec.name, "verifier_status": "unparseable"})
+                except (subprocess.TimeoutExpired, OSError) as exc:
+                    run_error = type(exc).__name__
+                    break
+            if run_error is not None:
+                revalidation = {"status": "not_established", "reason": f"verifier failed to run: {run_error} — fail closed"}
+            elif any(f["verifier_status"] in (None, "unparseable") for f in per_file):
+                revalidation = {"status": "not_established", "reason": "verifier output unparseable — fail closed", "per_file": per_file}
+            elif per_file:
+                revalidation = {
+                    "status": "measured",
+                    "verifier_status": "success" if all(f["verifier_status"] == "success" for f in per_file) else "failed",
+                    "per_file": per_file,
+                    "note": "re-validation of the copied spec — finite verifier output, never correctness evidence; every edited file must verify for measured success",
+                }
+                if len(per_file) == 1:
+                    # consumer-compatible top-level shape (mumei-audit-consumer-pilot#115
+                    # re-computes these exact fields as a digest-binding contract):
+                    # spec_sha256 is the sha of the verified copied spec bytes after any
+                    # edit; spec_unchanged is the byte comparison against the real lane
+                    single = per_file[0]
+                    revalidation["spec_sha256"] = single["spec_sha256"]
+                    revalidation["spec_unchanged"] = single["spec_sha256"] == _sha256((lane_dir / "mumei" / single["spec_file"]).read_bytes())
+                # multi-file: top-level single-file fields are intentionally absent —
+                # a single sha cannot represent multiple edited files honestly; consumers
+                # must read per_file. Never a fabricated aggregate.
+        elif decision in ("narrow_domain", "reformulate"):
+            revalidation = {"status": "not_established", "reason": "spec edit not applied — re-validation never run over an unapplied or fabricated edit"}
 
-        if decision == "narrow_domain" and spec_edit is not None:
+        if decision in ("narrow_domain", "reformulate") and spec_edit is not None:
             verifier_ok = (
                 revalidation.get("status") == "measured"
                 and revalidation.get("verifier_status") == "success"
             )
             if verifier_ok:
-                before_status_narrow = target.get("status")
+                before_status_edit = target.get("status")
                 target["status"] = "formalized"
                 copy_reqs_path.write_text(json.dumps(copy_reqs, indent=2) + "\n", encoding="utf-8")
-                refinement_actions.append(f"{row}: status {before_status_narrow} -> formalized — narrowed domain re-validated by the real verifier (finite internal-consistency measurement only)")
+                refinement_actions.append(f"{row}: status {before_status_edit} -> formalized — edited spec re-validated by the real verifier (finite internal-consistency measurement only)")
             else:
                 refinement_actions.append(f"{row}: re-validation not measured-success — row stays {target.get('status')!r}, never closed on failed or absent verification")
 
@@ -193,6 +222,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
             "refinement_actions": refinement_actions,
             "cross_row_effects": affected,
             "narrowing": narrowing_status if decision == "narrow_domain" else None,
+            "reformulation": reformulation_status if decision == "reformulate" else None,
             "spec_edit": spec_edit,
             "revalidation": revalidation,
             "readiness_diff": readiness_diff,
