@@ -1,0 +1,81 @@
+# Iteration-2 bundle packaging — design, reference conventions, trust assumptions
+
+Date: 2026-12-05. Implementation: `scripts/package_iteration2_bundle.py` (producer-side machinery).
+Packaging is byte aggregation only — it never creates evidence, never repairs measurement
+shapes, and never inspects outcomes.
+
+## What the packager does
+
+The packager collects executor outputs, candidate workspace bytes, and generation evidence
+into a bundle directory and emits `PINNED_SOURCE.json` in the exact v1 shape the independent
+consumer re-check (`mumei-audit-consumer-pilot`) expects:
+
+- exactly one `plan` role entry (frozen plan v2 bytes, verbatim)
+- 0–4 `report` role entries (cohort reports as the executor wrote them)
+- 0–1 `measurement_manifest` role entry
+- 0+ `invalidation_record` role entries
+- `artifact` role entries with `reference` keys: candidate artifacts, candidate manifest,
+  policy document, iteration-1 baseline artifact, generated vacuity/retention/row-evidence,
+  invalidation trigger evidence, generation evidence package and workspace bytes
+
+## Outcome-blindness
+
+The packager copies bytes, measures digests, and applies the deterministic reference/path
+mapping. It never parses report rows, never reads classifications, never inspects verifier
+outcomes, and never selects content by judgment. Structural test: mutating report row content
+does not change packaging behavior. This is what permits the measurement actor (M) to also
+package — packaging adds no new observation over what M already produced. Generation (G) must
+never package (it would touch measurement outputs); the consumer (C) must never package (it
+would choose what it later verifies).
+
+## Reference/path convention (pinned)
+
+- `artifact://<path>` references resolve to `<path>` inside the bundle root, byte-for-byte
+  the same convention as executor input resolution. Generated artifacts
+  (`artifact://iteration2/vacuity|retention|row-evidence/<id>/run<N>`) are packaged at the
+  matching `iteration2/...` paths. Candidate artifacts keep their candidate-manifest
+  references verbatim at the matching `candidates/<id>/run<N>` paths.
+- Generation workspace bytes are packaged under `generation/<workspace-relative-path>` with
+  references `artifact://generation/<workspace-relative-path>` — the workspace relative path
+  is preserved verbatim so generation evidence `workspace_manifest` entries remain
+  cross-checkable.
+- Non-`artifact://` references (the iteration-1 baseline binding reference, e.g.
+  `proofs/replacement_recheck/measurement_report.json`) are preserved verbatim as artifact
+  references while bytes live at a deterministic bundle path (`iteration1.json`). Consumer
+  resolution is by reference string equality, never by path shape.
+- `PINNED_SOURCE.json` files entries are sorted by path for byte-deterministic output.
+
+## Abort and completed shapes
+
+The packager never repairs. A completed measurement packages with one measurement manifest,
+four reports, and no invalidation records. An aborted measurement packages with invalidation
+record(s), preserved cohort reports, no completion manifest, and missing cohort reports
+simply absent. Wholesale demotion judgment belongs to the consumer; the packager's job ends
+at byte-faithful aggregation.
+
+## Digest chain coherence preconditions (tested)
+
+For the consumer's strict resolution to pass, the bundle must satisfy: every measurement
+manifest access-log reference resolves to a bundle artifact entry whose bytes recompute to
+the logged digest; every report row `candidate_artifact`/`evidence_artifacts` reference
+resolves with matching digest; the invalidation record `evidence_reference` resolves with
+matching digest. These are packaging invariants enforced by test, not by the packager
+interpreting content.
+
+## Boundary strings
+
+`PINNED_SOURCE.json` boundary is emitted verbatim from the consumer-pinned strings
+(synthetic fixture vs real-shaped). Changing either string is a schema change on both sides
+of the producer/consumer boundary.
+
+## Residual trust assumptions
+
+1. Packaging completeness is producer-declared: the packager can omit bytes. Omission of a
+   referenced artifact is consumer-detectable (strict resolution fails); omission of
+   unreferenced bytes is not.
+2. The packager does not verify that executor outputs are genuine measurement products —
+   it aggregates whatever bytes exist in the input directories.
+3. LLM raw transcript content honesty is producer-declared; transcripts are included so their
+   bytes are digest-pinned and inspectable, never because their content is verified.
+4. `producer_reference.merge_commit` is a packaging-time declaration of provenance, not a
+   machine-verified fact.

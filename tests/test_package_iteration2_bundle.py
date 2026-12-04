@@ -1,0 +1,274 @@
+"""Synthetic-fixture tests for iteration-2 bundle packaging machinery.
+
+All bundles produced here are explicit synthetic fixtures — never real
+measurement evidence. The packager is outcome-blind: tests assert byte/digest
+mapping and reference resolution, never outcome content.
+"""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).parent))
+import measure_iteration2 as meas  # noqa: E402
+import package_iteration2_bundle as pkg  # noqa: E402
+import validate_iteration2_v2_schemas as v2  # noqa: E402
+import test_measure_iteration2 as mfix  # noqa: E402
+
+ROOT = Path(__file__).parent.parent
+COMMIT = "c" * 40
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+@pytest.fixture()
+def measured(tmp_path):
+    """Run the executor synthetic rehearsal, then package its outputs."""
+    binary = mfix.write_mock_binary(tmp_path)
+    plan = mfix.make_plan(binary)
+    fx = mfix.build_fixture(tmp_path, plan)
+    iteration1 = mfix.make_iteration1_fixture(tmp_path, plan, fx)
+    result, out = mfix.run_measurement(tmp_path, plan, fx, binary, iteration1=iteration1)
+    assert result["status"] == "completed", result
+    plan_path = tmp_path / "plan.json"
+    return {"binary": binary, "plan": plan, "fx": fx, "tmp": tmp_path, "out": out, "plan_path": plan_path, "iteration1": iteration1}
+
+
+def make_generation_workspace(tmp_path: Path) -> tuple[Path, Path]:
+    workspace = tmp_path / "gen-workspace"
+    workspace.mkdir(parents=True, exist_ok=True)
+    (workspace / "prompt_template.txt").write_bytes(b"synthetic prompt template bytes")
+    row_out = workspace / "rows"
+    row_out.mkdir(exist_ok=True)
+    (row_out / "TS03-D09_run1.draft.txt").write_bytes(b"synthetic llm draft output bytes")
+    evidence = {
+        "schema_version": "mumei-demo.iteration2-generation-evidence/v0",
+        "policy_document": {"reference": "artifact://policy-document", "sha256": "0" * 64},
+        "workspace_manifest": [
+            {"path": "prompt_template.txt", "sha256": sha(b"synthetic prompt template bytes"), "byte_count": len(b"synthetic prompt template bytes")},
+        ],
+        "access_log": [],
+        "completion_declaration": "synthetic fixture declaration",
+        "trust_boundary": "synthetic fixture boundary",
+        "timestamped_commitment": None,
+    }
+    evidence_path = tmp_path / "generation_evidence.json"
+    evidence_path.write_bytes(json.dumps(evidence, sort_keys=True).encode())
+    return workspace, evidence_path
+
+
+def package_bundle(measured, tmp_path, synthetic=True, with_generation=True):
+    workspace, evidence_path = make_generation_workspace(tmp_path)
+    bundle = tmp_path / "bundle"
+    result = pkg.package(
+        measured["plan_path"], measured["out"], measured["fx"]["candidate_dir"], measured["iteration1"], bundle,
+        candidate_manifest_path=measured["fx"]["manifest_path"],
+        producer_merge_commit=COMMIT, synthetic=synthetic,
+        generation_workspace=workspace if with_generation else None,
+        generation_evidence_path=evidence_path if with_generation else None,
+    )
+    return result, bundle
+
+
+def load_pin(bundle: Path) -> dict:
+    return json.loads((bundle / "PINNED_SOURCE.json").read_text())
+
+
+def test_pinned_source_exact_shape(measured, tmp_path):
+    result, bundle = package_bundle(measured, tmp_path)
+    assert result["status"] == "packaged"
+    pin = load_pin(bundle)
+    assert set(pin) == {"schema", "synthetic_fixture", "boundary", "producer_reference", "files"}
+    assert pin["schema"] == "mumei-audit-consumer-pilot.iteration2-v2-evidence-bundle/v1"
+    assert pin["synthetic_fixture"] is True
+    assert pin["boundary"] == pkg.SYNTHETIC_BUNDLE_BOUNDARY
+    assert pin["producer_reference"]["repository"] == "mumei-lang/mumei-demo"
+    assert pin["producer_reference"]["merge_commit"] == COMMIT
+
+
+def test_file_digests_match_bytes(measured, tmp_path):
+    result, bundle = package_bundle(measured, tmp_path)
+    pin = load_pin(bundle)
+    for entry in pin["files"]:
+        data = (bundle / entry["path"]).read_bytes()
+        assert sha(data) == entry["sha256"], entry["path"]
+        if entry["role"] == "artifact":
+            assert set(entry) == {"path", "sha256", "role", "reference"}
+        else:
+            assert set(entry) == {"path", "sha256", "role"}
+
+
+def test_roles_present_for_completed_measurement(measured, tmp_path):
+    result, bundle = package_bundle(measured, tmp_path)
+    pin = load_pin(bundle)
+    roles = {}
+    for entry in pin["files"]:
+        roles.setdefault(entry["role"], []).append(entry)
+    assert len(roles["plan"]) == 1
+    assert len(roles["measurement_manifest"]) == 1
+    assert len(roles["report"]) == 4
+    assert "invalidation_record" not in roles
+
+
+def test_access_log_references_resolve_with_matching_digests(measured, tmp_path):
+    """Every measurement-manifest access log entry resolves to a bundle artifact
+    whose bytes recompute to the logged digest — the consumer strict-resolution precondition."""
+    result, bundle = package_bundle(measured, tmp_path)
+    pin = load_pin(bundle)
+    artifacts = {e["reference"]: e for e in pin["files"] if e["role"] == "artifact"}
+    manifest = json.loads((measured["out"] / "measurement_manifest.json").read_text())
+    unresolved = []
+    mismatched = []
+    for entry in manifest["artifact_access_log"]:
+        target = artifacts.get(entry["artifact_reference"])
+        if target is None:
+            unresolved.append(entry["artifact_reference"])
+        elif target["sha256"] != entry["artifact_sha256"]:
+            mismatched.append(entry["artifact_reference"])
+    assert unresolved == [], f"unresolved: {unresolved[:3]}"
+    assert mismatched == [], f"mismatched: {mismatched[:3]}"
+
+
+def test_report_evidence_references_resolve(measured, tmp_path):
+    result, bundle = package_bundle(measured, tmp_path)
+    pin = load_pin(bundle)
+    artifacts = {e["reference"]: e for e in pin["files"] if e["role"] == "artifact"}
+    report = json.loads((measured["out"] / "report.training.json").read_text())
+    for row in report["rows"]:
+        target = artifacts.get(row["candidate_artifact"]["reference"])
+        assert target is not None
+        assert target["sha256"] == row["candidate_artifact"]["sha256"]
+        for evidence in row["evidence_artifacts"]:
+            target = artifacts.get(evidence["reference"])
+            assert target is not None, evidence["reference"]
+            assert target["sha256"] == evidence["sha256"]
+
+
+def test_reference_path_convention(measured, tmp_path):
+    """artifact:// references resolve to the same relative path inside the bundle."""
+    result, bundle = package_bundle(measured, tmp_path)
+    pin = load_pin(bundle)
+    for entry in pin["files"]:
+        if entry["role"] == "artifact" and entry["reference"].startswith("artifact://"):
+            expected = entry["reference"][len("artifact://"):]
+            # generation workspace files keep exact relative paths; generated/input artifacts follow the same convention
+            assert entry["path"] == expected or entry["path"] in {"candidate-manifest", "iteration1.json"}, (entry["path"], expected)
+
+
+def test_aborted_measurement_packaged_as_is(tmp_path):
+    """Abort shape: record present, no completion manifest, missing cohort reports — packager never repairs."""
+    binary = mfix.write_mock_binary(tmp_path)
+    plan = mfix.make_plan(binary)
+    fx = mfix.build_fixture(tmp_path, plan)
+    iteration1 = mfix.make_iteration1_fixture(tmp_path, plan, fx)
+    key = mfix.all_cohort_keys(plan)[0]
+    target = fx["candidate_dir"] / "candidates" / key["id"] / f"run{key['run']}"
+    mfix.tampered_same_length(target)
+    result, out = mfix.run_measurement(tmp_path, plan, fx, binary, iteration1=iteration1)
+    assert result["status"] == "aborted"
+    bundle = tmp_path / "bundle"
+    pkg.package(
+        tmp_path / "plan.json", out, fx["candidate_dir"], iteration1, bundle,
+        candidate_manifest_path=fx["manifest_path"],
+        producer_merge_commit=COMMIT, synthetic=True,
+    )
+    pin = load_pin(bundle)
+    roles = {}
+    for entry in pin["files"]:
+        roles.setdefault(entry["role"], []).append(entry)
+    assert len(roles.get("invalidation_record", [])) == 1
+    assert "measurement_manifest" not in roles
+    # invalidation record evidence_reference resolves inside the bundle
+    artifacts = {e["reference"]: e for e in pin["files"] if e["role"] == "artifact"}
+    record = json.loads((bundle / roles["invalidation_record"][0]["path"]).read_text())
+    ev = record["evidence_reference"]
+    assert artifacts[ev["reference"]]["sha256"] == ev["sha256"]
+
+
+def test_real_shaped_boundary_when_not_synthetic(measured, tmp_path):
+    result, bundle = package_bundle(measured, tmp_path, synthetic=False)
+    pin = load_pin(bundle)
+    assert pin["synthetic_fixture"] is False
+    assert pin["boundary"] == pkg.REAL_SHAPED_BUNDLE_BOUNDARY
+
+
+def test_packaging_deterministic(measured, tmp_path):
+    result1, bundle1 = package_bundle(measured, tmp_path / "a")
+    result2, bundle2 = package_bundle(measured, tmp_path / "b")
+    pin1 = (bundle1 / "PINNED_SOURCE.json").read_bytes()
+    pin2 = (bundle2 / "PINNED_SOURCE.json").read_bytes()
+    assert pin1 == pin2
+
+
+def test_missing_executor_outputs_not_fabricated(measured, tmp_path):
+    """A missing cohort report is never fabricated — the bundle simply lacks it."""
+    (measured["out"] / "report.held_out.json").unlink()
+    result, bundle = package_bundle(measured, tmp_path)
+    pin = load_pin(bundle)
+    reports = [e for e in pin["files"] if e["role"] == "report"]
+    assert len(reports) == 3
+    assert not any("held_out" in e["path"] for e in reports)
+
+
+def test_generation_workspace_paths_preserved(measured, tmp_path):
+    result, bundle = package_bundle(measured, tmp_path)
+    pin = load_pin(bundle)
+    paths = {e["path"] for e in pin["files"]}
+    assert "generation/prompt_template.txt" in paths
+    assert "generation/rows/TS03-D09_run1.draft.txt" in paths
+    assert "generation/generation_evidence.json" in paths
+    for entry in pin["files"]:
+        if entry["path"].startswith("generation/"):
+            assert entry["reference"] == f"artifact://{entry['path']}"
+
+
+def test_packager_never_reads_outcome_content(measured, tmp_path):
+    """Outcome-blindness structural test: corrupting report row CONTENT (not the
+    file name or byte structure) must not change packaging behavior — the
+    packager copies bytes without interpreting them."""
+    report_path = measured["out"] / "report.training.json"
+    original = report_path.read_bytes()
+    mutated = original.replace(b"proven", b"pr0ven")
+    if mutated != original:
+        report_path.write_bytes(mutated)
+    result, bundle = package_bundle(measured, tmp_path)
+    pin = load_pin(bundle)
+    report_entries = [e for e in pin["files"] if e["role"] == "report"]
+    assert len(report_entries) == 4  # packaged regardless of content mutations
+
+
+def test_cli_end_to_end(measured, tmp_path):
+    import subprocess
+    workspace, evidence_path = make_generation_workspace(tmp_path)
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "package_iteration2_bundle.py"),
+         "--plan", str(measured["plan_path"]),
+         "--executor-output", str(measured["out"]),
+         "--candidate-dir", str(measured["fx"]["candidate_dir"]),
+         "--iteration1-artifact", str(measured["iteration1"]),
+         "--candidate-manifest", str(measured["fx"]["manifest_path"]),
+         "--output-dir", str(tmp_path / "cli-bundle"),
+         "--producer-merge-commit", COMMIT,
+         "--synthetic",
+         "--generation-workspace", str(workspace),
+         "--generation-evidence", str(evidence_path)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stderr[-300:]
+    result = json.loads(proc.stdout)
+    assert result["status"] == "packaged"
+    assert (tmp_path / "cli-bundle" / "PINNED_SOURCE.json").is_file()
+
+
+def test_plan_role_bytes_match_frozen_plan(measured, tmp_path):
+    result, bundle = package_bundle(measured, tmp_path)
+    pin = load_pin(bundle)
+    plan_entry = [e for e in pin["files"] if e["role"] == "plan"][0]
+    assert (bundle / plan_entry["path"]).read_bytes() == measured["plan_path"].read_bytes()
+    plan_doc = json.loads(measured["plan_path"].read_text())
+    assert v2.validate_plan_v2(plan_doc) == []
