@@ -164,6 +164,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_iteration2_v2_schemas.py` | 3 | iteration-2 v2 plan/report schema validator |
 | `scripts/validate_iteration2_measurement_manifests.py` | 4 | iteration-2 measurement manifest / invalidation record validator |
 | `scripts/validate_iteration2_generation_evidence.py` | 2 | iteration-2 generation policy / evidence package validator |
+| `scripts/measure_iteration2.py` | 11 | iteration-2 measurement executor — frozen plan measurement machinery |
 | `scripts/generate_iteration2_freeze_plan.py` | 6 | iteration-2 v2 freeze plan generator machinery |
 | `scripts/replay_requires_witness.py` | 3 | Pinned replay-witness evaluator — requires-region non-emptiness scaffolding only |
 | `scripts/evaluate_baseline_witness_retention.py` | 5 | independent pinned baseline defect witness retention evaluator |
@@ -653,6 +654,24 @@ iteration-2 generation policy / evidence package validator
 |---|---|---|---|---|
 | `--policy` | `<POLICY>` | no | — | path to a generation policy document JSON |
 | `--evidence` | `<EVIDENCE>` | no | — | path to a generation evidence package JSON |
+
+### `scripts/measure_iteration2.py`
+
+iteration-2 measurement executor — frozen plan measurement machinery
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--plan` | `<PLAN>` | yes | — | — |
+| `--candidate-manifest` | `<CANDIDATE_MANIFEST>` | yes | — | — |
+| `--candidate-dir` | `<CANDIDATE_DIR>` | yes | — | — |
+| `--iteration1-artifact` | `<ITERATION1_ARTIFACT>` | yes | — | — |
+| `--ports-root` | `<PORTS_ROOT>` | yes | — | — |
+| `--witness-root` | `<WITNESS_ROOT>` | yes | — | — |
+| `--mumei-bin` | `<MUMEI_BIN>` | yes | — | — |
+| `--output-dir` | `<OUTPUT_DIR>` | yes | — | — |
+| `--synthetic` | — | no | `false` | mark all reports synthetic — rehearsal only, never real evidence |
+| `--actor` | `<ACTOR>` | no | `measurement-executor` | — |
+| `--timestamp` | `<TIMESTAMP>` | no | `undeclared` | — |
 
 ### `scripts/generate_iteration2_freeze_plan.py`
 
