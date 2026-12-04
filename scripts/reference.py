@@ -52,6 +52,7 @@ CLI_SCRIPTS = (
     ("scripts/measure_replacement_recheck.py", "measure_replacement_recheck"),
     ("scripts/validate_iteration2_evaluation_plan.py", "validate_iteration2_evaluation_plan"),
     ("scripts/replay_requires_witness.py", "replay_requires_witness"),
+    ("scripts/evaluate_baseline_witness_retention.py", "evaluate_baseline_witness_retention"),
     ("scripts/check_test_lane_registration.py", "check_test_lane_registration"),
     ("scripts/generate_decision_packets.py", "generate_decision_packets"),
     ("scripts/generate_migration_readiness_report.py", "generate_migration_readiness_report"),

@@ -391,14 +391,18 @@ def evaluate_retention(
     return result
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="independent pinned baseline defect witness retention evaluator")
     parser.add_argument("--requires", required=True, help="candidate requires expression text")
     parser.add_argument("--params", required=True, help="comma-separated candidate parameter names")
     parser.add_argument("--types", default="{}", help="JSON object mapping parameter names to types")
     parser.add_argument("--defect", required=True, help="defect id, e.g. TS03-D09")
     parser.add_argument("--root", default=".", help="repository root containing proofs/")
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
 
     types = json.loads(args.types)
     if not isinstance(types, dict):
