@@ -537,7 +537,19 @@ class TestRequirementClassification:
         open_rows = [r["id"] for r in reqs if r["status"] == "needs_review"]
         reported = [d["requirement_id"] for d in report["open_business_decisions"]]
         assert sorted(open_rows) == sorted(reported), "every needs_review row must surface as an open decision — none hidden"
-        assert open_rows, "fixture must have open rows for this test to be non-vacuous"
+        # post-decision state (mumei-demo#561 issuecomment-7405836083): easter3
+        # has zero open rows — R2 was decided accept. non-vacuity is asserted
+        # across lanes in test_at_least_one_lane_has_open_rows below
+
+    def test_at_least_one_lane_has_open_rows(self) -> None:
+        """Non-vacuity across lanes: the open-decision visibility surface is
+        meaningless if no lane exercises it. ymd2ord still has open rows."""
+        any_open = any(
+            r["status"] == "needs_review"
+            for lane in LANE_NAMES
+            for r in json.loads((lane_dir(lane) / "requirements.json").read_text())["requirements"]
+        )
+        assert any_open, "no lane exercises open-decision visibility — test surface vacuous"
 
     @pytest.mark.parametrize("lane", LANE_NAMES)
     def test_unformalized_rows_visible(self, lane: str) -> None:

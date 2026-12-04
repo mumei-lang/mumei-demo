@@ -96,7 +96,10 @@ def test_requirement_rows_are_complete_and_rationalized():
     assert statuses["R5"] == "formalized"
     assert statuses["R6"] == "formalized"
     assert statuses["R8"] == "rejected"
-    assert statuses["R2"] == "needs_review"
+    # post-decision state: R2 was decided accept by the real external human
+    # decision (mumei-demo#561 issuecomment-7405836083) — status formalized.
+    # business/domain decision only, never correctness or adequacy approval
+    assert statuses["R2"] == "formalized"
 
 
 def test_host_observation_boundaries_are_pinned():
@@ -378,8 +381,11 @@ def test_curated_traceability_honest_shape():
     # statuses mirror requirements.json exactly — curation never upgrades a status
     for r in reqs:
         assert rows[f"REQ-{r['id']}"]["status"] == r["status"], r["id"]
-    # needs_review stays unreviewed even though its clause exists
-    assert rows["REQ-R2"]["status"] == "needs_review"
+    # post-decision state: REQ-R2 mirrors the decided requirements row —
+    # formalized, approval state still unreviewed (decision mirroring never
+    # upgrades approval)
+    assert rows["REQ-R2"]["status"] == "formalized"
+    assert rows["REQ-R2"]["approval"]["state"] == "unreviewed"
     assert rows["REQ-R2"]["approval"]["state"] == "unreviewed"
     assert rows["REQ-R2"]["linked_clauses"], "the requires clause exists and is linked — but linkage never approves"
     # post-#525: no approved rows exist — no recorded human review event ever happened;

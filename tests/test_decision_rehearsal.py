@@ -18,7 +18,11 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "rehearsal" / "easter3-r2" / "synthetic-decision.json"
 ARTIFACT = ROOT / "proofs" / "decision-rehearsal" / "easter3-r2" / "rehearsal.json"
 LANE = "real_migration_easter3"
-PACKET = ROOT / "scenarios" / LANE / "decision_packets" / "R2.json"
+# post-decision state: the R2 packet was consumed by the real decision
+# (mumei-demo#561 issuecomment-7405836083) and retired from decision_packets/;
+# its bytes are preserved in the lane's decision evidence — record-validation
+# machinery tests read them there, never re-injecting a stale packet
+PACKET = ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json"
 
 
 def _valid_record():
@@ -184,19 +188,26 @@ class TestRehearsalExecution:
         if not mumei_bin:
             pytest.skip("mumei binary unavailable — regeneration not checkable here")
         out = rd.run_rehearsal(LANE, "R2", FIXTURE, mumei_bin, tmp_path / "out")
-        regen = (tmp_path / "out" / "rehearsal.json").read_text()
-        assert regen == ARTIFACT.read_text()
+        # post-decision state: R2 was decided accept by the real external
+        # decision (mumei-demo#561 issuecomment-7405836083) — rehearsal of a
+        # closed row must refuse honestly and write nothing, never silently
+        # rehearse a decision already made
+        assert out["status"] == "not_established", out.get("status")
+        assert not (tmp_path / "out" / "rehearsal.json").exists(), "no artifact for a refused rehearsal"
 
 
 class TestRealLaneUntouched:
     def test_open_rows_unchanged_in_real_lane(self):
         reqs = json.loads((ROOT / "scenarios" / LANE / "requirements.json").read_text())
         r2 = [r for r in reqs["requirements"] if r["id"] == "R2"][0]
-        assert r2["status"] == "needs_review"
+        # post-decision state: rehearsal never reverted or mutated the decided row
+        assert r2["status"] == "formalized"
 
-    def test_real_readiness_unchanged(self):
+    def test_real_readiness_post_decision(self):
         rep = json.loads((ROOT / "scenarios" / LANE / "readiness_report.json").read_text())
-        assert any(e.get("requirement_id") == "R2" for e in rep.get("open_business_decisions", []))
+        # post-decision state: R2 no longer surfaces as an open decision —
+        # it was decided accept per the real external decision record
+        assert not any(e.get("requirement_id") == "R2" for e in rep.get("open_business_decisions", []))
 
 
 def _human_record(url):

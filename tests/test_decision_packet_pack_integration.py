@@ -21,6 +21,56 @@ ROOT = Path(__file__).resolve().parents[1]
 EASTER3 = ROOT / "scenarios" / "real_migration_easter3"
 
 
+
+def _reinject_predecision_packet(lane_dir):
+    """Post-decision state (mumei-demo#561 issuecomment-7405836083): the real
+    easter3 R2 packet was consumed by the real decision and retired. These
+    tests exercise the packet-integration MACHINERY against tmp mirrors —
+    re-inject the consumed packet surface (bytes preserved in
+    proofs/human-decision-application/easter3-r2/) and flip the row back to
+    needs_review in the MIRROR ONLY. Synthetic test fixture in tmp; never
+    writes to the real lane."""
+    import hashlib
+    consumed = ROOT / "proofs" / "human-decision-application" / "easter3-r2"
+    pkt_dir = lane_dir / "decision_packets"
+    pkt_dir.mkdir(exist_ok=True)
+    import shutil as _sh
+    _sh.copyfile(consumed / "decision-packet.consumed.json", pkt_dir / "R2.json")
+    if (consumed / "decision-packet.consumed.md").is_file():
+        _sh.copyfile(consumed / "decision-packet.consumed.md", pkt_dir / "R2.md")
+    reqs_path = lane_dir / "requirements.json"
+    reqs = json.loads(reqs_path.read_text())
+    for row in reqs["requirements"]:
+        if row["id"] == "R2":
+            row["status"] = "needs_review"
+    reqs_path.write_text(json.dumps(reqs, indent=4) + "\n")
+    pack_path = lane_dir / "evidence" / "pack.json"
+    pack = json.loads(pack_path.read_text())
+    if not any(a.get("id") == "decision_packet_R2" for a in pack["artifacts"]):
+        pack["artifacts"].append({
+            "id": "decision_packet_R2",
+            "path": "scenarios/real_migration_easter3/decision_packets/R2.json",
+            "sha256": hashlib.sha256((pkt_dir / "R2.json").read_bytes()).hexdigest(),
+            "edge_class": "content_identity",
+            "producer_classification": "content_identity",
+            "evidence_role": "review_preparation",
+            "not_evidence_for": ["approval", "adequacy", "correctness", "resolution", "requirement_status"],
+        })
+        pack_path.write_text(json.dumps(pack, indent=2, ensure_ascii=True) + "\n")
+
+
+
+def _mirror_with_pack(tmp_path):
+    """Tmp mirror of easter3 with the pre-decision packet surface re-injected
+    (synthetic fixture — see _reinject_predecision_packet); returns
+    (lane_dir, pack) for machinery mutation tests."""
+    import shutil
+    lane_dir = tmp_path / "real_migration_easter3"
+    shutil.copytree(EASTER3, lane_dir)
+    _reinject_predecision_packet(lane_dir)
+    return lane_dir, load_pack(lane_dir)
+
+
 def load_pack(lane_dir=EASTER3):
     return json.loads((lane_dir / "evidence" / "pack.json").read_text())
 
@@ -91,39 +141,39 @@ class TestCommittedPacksValid:
 
 
 class TestNegativeCoverage:
-    def test_negative_omitted_packet_edge_detected(self):
-        pack = load_pack()
+    def test_negative_omitted_packet_edge_detected(self, tmp_path):
+        lane_dir, pack = _mirror_with_pack(tmp_path)
         pack["artifacts"] = [a for a in pack["artifacts"] if not a["id"].startswith("decision_packet_")]
-        problems = validate(pack)
+        problems = validate(pack, lane_dir)
         assert any("omitted" in p for p in problems)
 
-    def test_negative_closed_row_packet_inclusion_detected(self):
-        pack = load_pack()
+    def test_negative_closed_row_packet_inclusion_detected(self, tmp_path):
+        lane_dir, pack = _mirror_with_pack(tmp_path)
         edge = dict(packet_edges(pack)[0])
         edge["id"] = "decision_packet_R1"  # R1 is a closed row in easter3
         pack["artifacts"].append(edge)
-        problems = validate(pack)
+        problems = validate(pack, lane_dir)
         assert any("closed or absent row" in p for p in problems)
 
-    def test_negative_extra_stale_packet_edge_detected(self):
-        pack = load_pack()
+    def test_negative_extra_stale_packet_edge_detected(self, tmp_path):
+        lane_dir, pack = _mirror_with_pack(tmp_path)
         edge = dict(packet_edges(pack)[0])
         edge["id"] = "decision_packet_R999_NOPE"
         pack["artifacts"].append(edge)
-        problems = validate(pack)
+        problems = validate(pack, lane_dir)
         assert any("closed or absent row" in p or "extra/stale" in p for p in problems)
 
-    def test_negative_digest_mismatch_detected(self):
-        pack = load_pack()
+    def test_negative_digest_mismatch_detected(self, tmp_path):
+        lane_dir, pack = _mirror_with_pack(tmp_path)
         for edge in packet_edges(pack):
             edge["sha256"] = "0" * 64
-        problems = validate(pack)
+        problems = validate(pack, lane_dir)
         assert any("digest mismatch" in p for p in problems)
 
-    def test_negative_duplicate_edge_id_detected(self):
-        pack = load_pack()
+    def test_negative_duplicate_edge_id_detected(self, tmp_path):
+        lane_dir, pack = _mirror_with_pack(tmp_path)
         pack["artifacts"].append(dict(packet_edges(pack)[0]))
-        problems = validate(pack)
+        problems = validate(pack, lane_dir)
         assert any("duplicate artifact edge id" in p for p in problems)
 
 
@@ -134,6 +184,7 @@ class TestNegativeApprovalShapedPacketContent:
         import shutil
         lane_dir = tmp_path / "real_migration_easter3"
         shutil.copytree(EASTER3, lane_dir)
+        _reinject_predecision_packet(lane_dir)
         packet_path = lane_dir / "decision_packets" / "R2.json"
         packet = json.loads(packet_path.read_text())
         packet["state"] = "approved"
@@ -157,6 +208,7 @@ class TestNegativeApprovalShapedPacketContent:
         import shutil
         lane_dir = tmp_path / "real_migration_easter3"
         shutil.copytree(EASTER3, lane_dir)
+        _reinject_predecision_packet(lane_dir)
         packet_path = lane_dir / "decision_packets" / "R2.json"
         packet = json.loads(packet_path.read_text())
         packet["state"] = "pending_human_decision approved"  # vocabulary smuggled into the one allowed key
@@ -171,6 +223,7 @@ class TestNegativeApprovalShapedPacketContent:
         import shutil
         lane_dir = tmp_path / "real_migration_easter3"
         shutil.copytree(EASTER3, lane_dir)
+        _reinject_predecision_packet(lane_dir)
         packet_path = lane_dir / "decision_packets" / "R2.json"
         packet = json.loads(packet_path.read_text())
         packet["approved"] = True
@@ -188,6 +241,7 @@ class TestNegativeApprovalShapedPacketContent:
         for smuggled in ("accepted", "rejected", "decided", "adopted", "approval_status", "human_approval"):
             lane_dir = tmp_path / f"lane_{smuggled}"
             shutil.copytree(EASTER3, lane_dir)
+            _reinject_predecision_packet(lane_dir)
             packet_path = lane_dir / "decision_packets" / "R2.json"
             packet = json.loads(packet_path.read_text())
             packet[smuggled] = True
@@ -202,7 +256,7 @@ class TestNegativeApprovalShapedPacketContent:
         lane_dir = EASTER3
         entries, coverage = I.expected_packet_entries("easter3", lane_dir)
         pack = json.loads((lane_dir / "evidence" / "pack.json").read_text())
-        packet = json.loads((lane_dir / "decision_packets" / "R2.json").read_text())
+        packet = json.loads((ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json").read_text())
         alt_blob = json.dumps(packet.get("alternatives", []))
         assert "accept" in alt_blob and "reject" in alt_blob, "fixture must contain the legitimate values"
         assert not (coverage + I.validate_merged_pack("easter3", lane_dir, pack, entries))
@@ -219,6 +273,7 @@ class TestNegativeApprovalShapedPacketContent:
         for name, mutate in variants.items():
             lane_dir = tmp_path / f"lane_{name}"
             shutil.copytree(EASTER3, lane_dir)
+            _reinject_predecision_packet(lane_dir)
             packet_path = lane_dir / "decision_packets" / "R2.json"
             packet = json.loads(packet_path.read_text())
             mutate(packet)
@@ -244,6 +299,7 @@ class TestNegativeApprovalShapedPacketContent:
         for name, mutate in variants.items():
             lane_dir = tmp_path / f"lane_{name}"
             shutil.copytree(EASTER3, lane_dir)
+            _reinject_predecision_packet(lane_dir)
             packet_path = lane_dir / "decision_packets" / "R2.json"
             packet = json.loads(packet_path.read_text())
             mutate(packet)
@@ -274,7 +330,7 @@ class TestNegativeApprovalShapedPacketContent:
         # the schema's own decision_question asks the question — it must never
         # false-positive, or honest packets become unverifiable
         lane_dir = EASTER3
-        packet = json.loads((lane_dir / "decision_packets" / "R2.json").read_text())
+        packet = json.loads((ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json").read_text())
         assert "decision_question" in packet, "fixture must carry the canonical key"
         assert not I.validate_packet_bytes(packet, "easter3", "R2")
 
@@ -287,25 +343,25 @@ class TestNegativeApprovalShapedPacketContent:
 
 
 class TestNegativeClassificationLaundering:
-    def test_negative_approval_shaped_role_detected(self):
-        pack = load_pack()
+    def test_negative_approval_shaped_role_detected(self, tmp_path):
+        lane_dir, pack = _mirror_with_pack(tmp_path)
         for edge in packet_edges(pack):
             edge["evidence_role"] = "approval"
-        problems = validate(pack)
+        problems = validate(pack, lane_dir)
         assert any("evidence_role" in p for p in problems)
 
-    def test_negative_approval_shaped_edge_class_detected(self):
-        pack = load_pack()
+    def test_negative_approval_shaped_edge_class_detected(self, tmp_path):
+        lane_dir, pack = _mirror_with_pack(tmp_path)
         for edge in packet_edges(pack):
             edge["edge_class"] = "approved"
-        problems = validate(pack)
+        problems = validate(pack, lane_dir)
         assert any("approval-shaped vocabulary" in p or "drifted" in p for p in problems)
 
-    def test_negative_weakened_negation_list_detected(self):
-        pack = load_pack()
+    def test_negative_weakened_negation_list_detected(self, tmp_path):
+        lane_dir, pack = _mirror_with_pack(tmp_path)
         for edge in packet_edges(pack):
             edge["not_evidence_for"] = ["adequacy"]  # approval dropped — weakened boundary
-        problems = validate(pack)
+        problems = validate(pack, lane_dir)
         assert any("not_evidence_for" in p for p in problems)
 
     def test_negative_requirement_status_laundering_detected(self, tmp_path):
@@ -315,6 +371,7 @@ class TestNegativeClassificationLaundering:
         lane_dir = tmp_path / "real_migration_copy"
         import shutil
         shutil.copytree(EASTER3, lane_dir)
+        _reinject_predecision_packet(lane_dir)
         reqs_path = lane_dir / "requirements.json"
         reqs = json.loads(reqs_path.read_text())
         victim = None
@@ -334,15 +391,18 @@ class TestNegativeClassificationLaundering:
 
     def test_negative_missing_packet_file_is_coverage_problem_not_zero(self):
         lane_dirname = "real_migration_easter3"
-        entries, problems = I.expected_packet_entries("easter3", EASTER3)
-        assert not problems, "committed lane has full coverage"
         # absence of the packet file must surface as a coverage problem —
-        # never as silent zero coverage
+        # never as silent zero coverage. post-decision: the real lane has zero
+        # open rows, so the mirror re-injects the pre-decision packet surface
+        # (synthetic tmp fixture) and the baseline derives there
         import shutil
         import tempfile
         with tempfile.TemporaryDirectory() as td:
             copied = Path(td) / lane_dirname
             shutil.copytree(EASTER3, copied)
+            _reinject_predecision_packet(copied)
+            entries, problems = I.expected_packet_entries("easter3", copied)
+            assert not problems, "re-injected mirror has full coverage"
             victim = sorted((copied / "decision_packets").glob("*.json"))[0]
             victim.unlink()
             entries2, problems2 = I.expected_packet_entries("easter3", copied)
@@ -356,8 +416,14 @@ class TestCompletenessMatrixAdditive:
         for lane, lane_dir in M.LANES.items():
             cells = M.lane_cells(lane_dir)
             rp = cells["review_preparation"]
-            assert rp["status"] == "producer_declared", f"{lane}: {rp}"
-            assert rp["independence"] == "producer_declared"
+            # post-decision state: easter3 has zero open rows — honestly
+            # not_established, nothing prepared nothing claimed; lanes with
+            # open rows keep producer_declared review preparation
+            if lane == "easter3":
+                assert rp["status"] == "not_established", f"{lane}: {rp}"
+            else:
+                assert rp["status"] == "producer_declared", f"{lane}: {rp}"
+                assert rp["independence"] == "producer_declared"
 
     def test_business_approval_unchanged_not_established(self):
         import evidence_completeness_matrix as M
@@ -372,6 +438,7 @@ class TestCompletenessMatrixAdditive:
         import evidence_completeness_matrix as M
         copied = tmp_path / "real_migration_easter3"
         shutil.copytree(M.LANES["easter3"], copied)
+        _reinject_predecision_packet(copied)
         pack_path = copied / "evidence" / "pack.json"
         pack = json.loads(pack_path.read_text())
         pack["artifacts"] = [a for a in pack["artifacts"] if not a["id"].startswith("decision_packet_")]
@@ -390,6 +457,17 @@ class TestGoldenPathCrossCheck:
     def test_negative_packet_edge_overclaim_detected(self, tmp_path):
         import check_easter3_golden_path as G
         pack = load_pack()
+        if not packet_edges(pack):
+            # post-decision: real pack has no packet edges — inject the
+            # consumed-packet edge shape synthetically for the mutation
+            pack["artifacts"].append({
+                "id": "decision_packet_R2",
+                "path": "scenarios/real_migration_easter3/decision_packets/R2.json",
+                "sha256": "0" * 64,
+                "edge_class": "content_identity",
+                "producer_classification": "content_identity",
+                "evidence_role": "review_preparation",
+            })
         for edge in packet_edges(pack):
             edge["producer_classification"] = "semantic_equality"
         pack_path = tmp_path / "pack.json"
@@ -423,11 +501,11 @@ class TestProducerMetadataExpectations:
 
 
 @pytest.mark.parametrize("word", sorted(I.APPROVAL_SHAPED_VOCABULARY & {"approval", "correctness", "adequacy"}))
-def test_negative_approval_vocabulary_in_surface_detected(word):
-    pack = load_pack()
+def test_negative_approval_vocabulary_in_surface_detected(word, tmp_path):
+    lane_dir, pack = _mirror_with_pack(tmp_path)
     for edge in packet_edges(pack):
         edge["evidence_role"] = f"review_preparation_{word}"
-    problems = validate(pack)
+    problems = validate(pack, lane_dir)
     assert any("approval-shaped vocabulary" in p or "evidence_role" in p for p in problems)
 
 
@@ -440,6 +518,7 @@ class TestPacketIdentityBinding:
         import shutil
         dest = tmp_path / name
         shutil.copytree(lane_dir, dest)
+        _reinject_predecision_packet(dest if "dest" in dir() else lane_dir)
         return dest
 
     def _realign_digest(self, lane_dir, row_id):
@@ -454,7 +533,7 @@ class TestPacketIdentityBinding:
     def test_negative_cross_lane_packet_copy_consistent_digest(self, tmp_path):
         """parent reproduction: easter3 R2 bytes copied over a ymd2ord packet,
         digest mechanically aligned — coverage is laundered unless identity-bound"""
-        easter_bytes = (EASTER3 / "decision_packets" / "R2.json").read_bytes()
+        easter_bytes = (ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json").read_bytes()
         ymd_src = ROOT / "scenarios" / "real_migration_ymd2ord"
         lane_dir = self._copy_lane(tmp_path, ymd_src, "real_migration_ymd2ord")
         victim = sorted((lane_dir / "decision_packets").glob("*.json"))[0]

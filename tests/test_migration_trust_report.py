@@ -20,6 +20,7 @@ import build_migration_trust_report as mtr  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1] / "scenarios"
 LANES = list(mtr.LANES)
 LANE = "real_migration_easter3"
+YMD = "real_migration_ymd2ord"
 
 
 def mirror_lane(tmp_path: Path, lane: str = LANE) -> Path:
@@ -278,15 +279,16 @@ class TestPathConfinement:
         assert not lr["ok"]
 
     def test_decision_packet_entry_deletion_fails_closed(self, tmp_path):
-        root = mirror_lane(tmp_path)
-        pack_path = root / LANE / "evidence" / "pack.json"
+        # post-decision: exercised on ymd2ord — easter3 packets consumed/retired
+        root = mirror_lane(tmp_path, YMD)
+        pack_path = root / YMD / "evidence" / "pack.json"
         packet_ids = [a["id"] for a in json.loads(pack_path.read_text())["artifacts"] if isinstance(a, dict) and a.get("id", "").startswith("decision_packet_")]
         assert packet_ids, "lane must have decision packets for this test to be non-vacuous"
         victim = packet_ids[0]
         def mutate(d):
             d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == victim)]
         mutate_json(pack_path, mutate)
-        lr = lane_report(run(root))
+        lr = lane_report(run(root, [YMD]), YMD)
         assert f"pack_presence:{victim}" in lr["digest_edges_failed"]
 
     def test_duplicate_core_entry_fails_closed(self, tmp_path):
@@ -305,22 +307,25 @@ class TestArtifactPathBinding:
     never which lane artifact they are — cross-lane and wrong-kind substitution
     must fail closed even with machine-consistent digests."""
 
-    def _swap_path(self, tmp_path, artifact_id, new_path):
+    def _swap_path(self, tmp_path, artifact_id, new_path, lane=LANE):
         """Substitute a pack artifact path and machine-repair the digest —
         only the binding layer can fire."""
         import hashlib
-        root = mirror_lane(tmp_path)
-        if "real_migration_ymd2ord" in new_path:
-            shutil.copytree(ROOT / "real_migration_ymd2ord", root / "real_migration_ymd2ord")
+        root = mirror_lane(tmp_path, lane)
+        # cross-lane substitution targets need the other lane mirrored too —
+        # mirror both, cheap at this size
+        for other in LANES:
+            if other != lane and not (root / other).exists():
+                shutil.copytree(ROOT / other, root / other)
         target = root.parent / new_path
-        pack_path = root / LANE / "evidence" / "pack.json"
+        pack_path = root / lane / "evidence" / "pack.json"
         def mutate(d):
             for a in d["artifacts"]:
                 if isinstance(a, dict) and a.get("id") == artifact_id:
                     a["path"] = new_path
                     a["sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
         mutate_json(pack_path, mutate)
-        return lane_report(run(root))
+        return lane_report(run(root, [lane]), lane)
 
     def test_cross_lane_requirements_substitution_fails(self, tmp_path):
         # exact parent reproduction: ymd2ord requirements pinned as easter3 artifact
@@ -336,8 +341,9 @@ class TestArtifactPathBinding:
 
     def test_decision_packet_wrong_row_path_fails(self, tmp_path):
         # packet id bound to a different artifact's bytes — machine-repaired digest
-        lr = self._swap_path(tmp_path, "decision_packet_R2", f"scenarios/{LANE}/requirements.json")
-        assert "pack_binding:decision_packet_R2" in lr["digest_edges_failed"]
+        # post-decision: exercised on ymd2ord — easter3 packets consumed/retired
+        lr = self._swap_path(tmp_path, "decision_packet_R11", f"scenarios/{YMD}/requirements.json", lane=YMD)
+        assert "pack_binding:decision_packet_R11" in lr["digest_edges_failed"]
         assert not lr["ok"]
 
     def test_verified_contract_outside_mumei_dir_fails(self, tmp_path):
@@ -395,67 +401,76 @@ class TestPacketCoverageBinding:
 
     def test_file_and_entry_both_deleted_fails_closed(self, tmp_path):
         # exact parent reproduction: deleting both must not erase the expectation
-        root = mirror_lane(tmp_path)
-        (root / LANE / "decision_packets" / "R2.json").unlink()
-        pack_path = root / LANE / "evidence" / "pack.json"
+        root = mirror_lane(tmp_path, YMD)
+        (root / YMD / "decision_packets" / "R11.json").unlink()
+        pack_path = root / YMD / "evidence" / "pack.json"
         def mutate(d):
-            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R2")]
+            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R11")]
         mutate_json(pack_path, mutate)
-        lr = lane_report(run(root))
-        assert "pack_presence:decision_packet_R2" in lr["digest_edges_failed"]
+        lr = lane_report(run(root, [YMD]), YMD)
+        assert "pack_presence:decision_packet_R11" in lr["digest_edges_failed"]
         assert not lr["ok"]
 
     def test_file_only_deletion_fails_closed(self, tmp_path):
-        root = mirror_lane(tmp_path)
-        (root / LANE / "decision_packets" / "R2.json").unlink()
-        lr = lane_report(run(root))
+        root = mirror_lane(tmp_path, YMD)
+        (root / YMD / "decision_packets" / "R11.json").unlink()
+        lr = lane_report(run(root, [YMD]), YMD)
         assert not lr["ok"]
-        assert any("decision_packet_R2" in e for e in lr["digest_edges_failed"])
+        assert any("decision_packet_R11" in e for e in lr["digest_edges_failed"])
 
     def test_pack_only_deletion_fails_closed(self, tmp_path):
-        root = mirror_lane(tmp_path)
-        pack_path = root / LANE / "evidence" / "pack.json"
+        root = mirror_lane(tmp_path, YMD)
+        pack_path = root / YMD / "evidence" / "pack.json"
         def mutate(d):
-            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R2")]
+            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R11")]
         mutate_json(pack_path, mutate)
-        lr = lane_report(run(root))
-        assert "pack_presence:decision_packet_R2" in lr["digest_edges_failed"]
+        lr = lane_report(run(root, [YMD]), YMD)
+        assert "pack_presence:decision_packet_R11" in lr["digest_edges_failed"]
 
     def test_closed_row_fabricated_packet_fails(self, tmp_path):
         # exact parent reproduction: duplicate R2 packet bytes as closed-row R1
-        root = mirror_lane(tmp_path)
+        root = mirror_lane(tmp_path, YMD)
         import hashlib
-        pkt_bytes = (root / LANE / "decision_packets" / "R2.json").read_bytes()
-        fabricated = root / LANE / "decision_packets" / "R1.json"
+        pkt_bytes = (root / YMD / "decision_packets" / "R11.json").read_bytes()
+        fabricated = root / YMD / "decision_packets" / "R1.json"
         fabricated.write_bytes(pkt_bytes)
-        pack_path = root / LANE / "evidence" / "pack.json"
+        pack_path = root / YMD / "evidence" / "pack.json"
         def mutate(d):
             d["artifacts"].append({
                 "id": "decision_packet_R1",
-                "path": f"scenarios/{LANE}/decision_packets/R1.json",
+                "path": f"scenarios/{YMD}/decision_packets/R1.json",
                 "sha256": hashlib.sha256(pkt_bytes).hexdigest(),
             })
         mutate_json(pack_path, mutate)
-        lr = lane_report(run(root))
+        lr = lane_report(run(root, [YMD]), YMD)
         assert "pack_presence:decision_packet_R1" in lr["digest_edges_failed"]
         assert not lr["ok"]
 
     def test_nonexistent_row_fabricated_packet_fails(self, tmp_path):
-        root = mirror_lane(tmp_path)
+        root = mirror_lane(tmp_path, YMD)
         import hashlib
-        pkt_bytes = (root / LANE / "decision_packets" / "R2.json").read_bytes()
-        fabricated = root / LANE / "decision_packets" / "R999.json"
+        pkt_bytes = (root / YMD / "decision_packets" / "R11.json").read_bytes()
+        fabricated = root / YMD / "decision_packets" / "R999.json"
         fabricated.write_bytes(pkt_bytes)
-        lr = lane_report(run(root))
+        lr = lane_report(run(root, [YMD]), YMD)
         # file-only fabrication (no pack entry) must still fail — fabricated inclusion
         assert "pack_presence:decision_packet_R999" in lr["digest_edges_failed"]
 
     def test_open_rows_require_packet_presence_on_honest_lanes(self):
-        # non-vacuity: every lane has open rows with packets, all passing
+        # non-vacuity: lanes with open rows have packet presence edges, all passing.
+        # post-decision: easter3 has zero open rows (R2 decided accept per the real
+        # external decision) — zero packet edges there is correct, non-vacuity is
+        # asserted across the lane set: at least one lane must exercise the surface
+        exercised = 0
         for lane in LANES:
             lr = lane_report(mtr.build_report(ROOT, [lane]), lane)
             packet_edges = [e for e in lr["edges"] if e["name"].startswith("pack_presence:decision_packet_")]
-            assert packet_edges, f"{lane}: packet presence edges must exist non-vacuously"
+            open_rows = [r for r in json.loads((ROOT / lane / "requirements.json").read_text())["requirements"] if r["status"] in ("needs_review", "unformalized")]
+            if not open_rows:
+                assert not packet_edges, f"{lane}: no open rows — no packet edges expected"
+                continue
+            exercised += 1
+            assert packet_edges, f"{lane}: open rows exist — packet presence edges must exist non-vacuously"
             passing = [e for e in packet_edges if e["established"]]
             assert passing, f"{lane}: at least one open-row packet edge must pass on honest evidence"
             assert all(e["established"] for e in packet_edges), json.dumps(
@@ -610,13 +625,19 @@ class TestOutputShape:
     def test_decision_packet_pattern_classifies_all_lane_packets(self):
         # ymd2ord/payment have multiple decision packets — every one must match
         # the pinned pattern rather than drifting unclassified
+        exercised = 0
         for lane in LANES:
             lr = lane_report(mtr.build_report(ROOT, [lane]), lane)
             packet_edges = [e for e in lr["edges"] if e["name"].startswith("pack_content:decision_packet_")]
-            assert packet_edges, f"{lane} has decision packets in pack but none classified"
+            # post-decision: easter3 has zero packets (consumed/retired) — skip
+            # lanes with no packet surface, assert non-vacuity across the set
+            if not packet_edges:
+                continue
+            exercised += 1
             for e in packet_edges:
                 assert e["edge_class"] == "producer_declared"
             assert not lr["taxonomy_problems"], json.dumps(lr["taxonomy_problems"])[:400]
+        assert exercised, "no lane exercises packet classification — test surface vacuous"
 
 
 class TestHumanReadablePrintPath:

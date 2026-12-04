@@ -1,150 +1,150 @@
 {
-  "provenance": {
-    "curated_source": "scenarios/real_migration_easter3/requirements.json",
-    "requirements_sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563",
-    "kind": "agent_authored_fixture",
-    "note": "Requirement rows and clause links authored against easter3.mm; statuses mirror requirements.json exactly — no status upgraded by curation. Relabeled 2026-12-03 per the provenance audit (docs/analysis/2026-12-03-traceability-approval-provenance-audit.md, mumei-demo#523/#524): rows and clause links were authored by roadmap automation (Devin sessions); the earlier approved/human-reviewer labeling was fabricated provenance — no recorded human review event exists. Approval states are uniformly unreviewed. Structurally consistent fixture linkage and statuses are preserved unchanged WITHOUT re-evaluation in this event — their usefulness or adequacy is unreviewed, not endorsed. Approval may be upgraded only through a recorded human review event in a separate explicit slice.",
-    "relabeling_event": {
-      "audit": "docs/analysis/2026-12-03-traceability-approval-provenance-audit.md",
-      "date": "2026-12-03",
-      "previous_kind": "reviewer-curated",
-      "reason": "fabricated human-review provenance corrected explicitly — never silent history rewriting"
-    }
-  },
-  "requirements": [
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "year is an integer in the intended host domain",
-      "linked_clauses": [],
-      "requirement_id": "REQ-R1",
-      "status": "assumed"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "year is within the documented validity range 1583..4099 for method 3",
-      "linked_clauses": [
-        {
-          "atom": "easter3_month_day",
-          "clause_text": "year >= 1583 && year <= 4099",
-          "clause_type": "requires"
+    "provenance": {
+        "curated_source": "scenarios/real_migration_easter3/requirements.json",
+        "requirements_sha256": "0a39aa2dddbc982764f0474aa5f4bf37a1fdc53586d2df37407fd20132bb2e44",
+        "kind": "agent_authored_fixture",
+        "note": "Requirement rows and clause links authored against easter3.mm; statuses mirror requirements.json exactly \u2014 no status upgraded by curation. Relabeled 2026-12-03 per the provenance audit (docs/analysis/2026-12-03-traceability-approval-provenance-audit.md, mumei-demo#523/#524): rows and clause links were authored by roadmap automation (Devin sessions); the earlier approved/human-reviewer labeling was fabricated provenance \u2014 no recorded human review event exists. Approval states are uniformly unreviewed. Structurally consistent fixture linkage and statuses are preserved unchanged WITHOUT re-evaluation in this event \u2014 their usefulness or adequacy is unreviewed, not endorsed. Approval may be upgraded only through a recorded human review event in a separate explicit slice.",
+        "relabeling_event": {
+            "audit": "docs/analysis/2026-12-03-traceability-approval-provenance-audit.md",
+            "date": "2026-12-03",
+            "previous_kind": "reviewer-curated",
+            "reason": "fabricated human-review provenance corrected explicitly \u2014 never silent history rewriting"
         }
-      ],
-      "requirement_id": "REQ-R2",
-      "status": "needs_review"
     },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "method is fixed to 3 (EASTER_WESTERN)",
-      "linked_clauses": [],
-      "requirement_id": "REQ-R3",
-      "status": "assumed"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "floored (host) and truncated (mumei) division/modulo coincide for every operand in-domain",
-      "linked_clauses": [],
-      "rationale": "division/modulo coincidence is finite-observation and mutation-control evidence in this lane, not a contract clause — no clause link exists and none is fabricated",
-      "requirement_id": "REQ-R4",
-      "status": "formalized"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "output month is 3 or 4",
-      "linked_clauses": [
+    "requirements": [
         {
-          "atom": "easter3_month_day",
-          "clause_text": "(result / 100 == 3 || result / 100 == 4)",
-          "clause_type": "ensures"
-        }
-      ],
-      "requirement_id": "REQ-R5",
-      "status": "formalized"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "month 3 implies day in 22..31; month 4 implies day in 1..25",
-      "linked_clauses": [
-        {
-          "atom": "easter3_month_day",
-          "clause_text": "(result / 100 == 3 => result % 100 >= 22 && result % 100 <= 31)",
-          "clause_type": "ensures"
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "year is an integer in the intended host domain",
+            "linked_clauses": [],
+            "requirement_id": "REQ-R1",
+            "status": "assumed"
         },
         {
-          "atom": "easter3_month_day",
-          "clause_text": "(result / 100 == 4 => result % 100 >= 1 && result % 100 <= 25)",
-          "clause_type": "ensures"
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "year is within the documented validity range 1583..4099 for method 3",
+            "linked_clauses": [
+                {
+                    "atom": "easter3_month_day",
+                    "clause_text": "year >= 1583 && year <= 4099",
+                    "clause_type": "requires"
+                }
+            ],
+            "requirement_id": "REQ-R2",
+            "status": "formalized"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "method is fixed to 3 (EASTER_WESTERN)",
+            "linked_clauses": [],
+            "requirement_id": "REQ-R3",
+            "status": "assumed"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "floored (host) and truncated (mumei) division/modulo coincide for every operand in-domain",
+            "linked_clauses": [],
+            "rationale": "division/modulo coincidence is finite-observation and mutation-control evidence in this lane, not a contract clause \u2014 no clause link exists and none is fabricated",
+            "requirement_id": "REQ-R4",
+            "status": "formalized"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "output month is 3 or 4",
+            "linked_clauses": [
+                {
+                    "atom": "easter3_month_day",
+                    "clause_text": "(result / 100 == 3 || result / 100 == 4)",
+                    "clause_type": "ensures"
+                }
+            ],
+            "requirement_id": "REQ-R5",
+            "status": "formalized"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "month 3 implies day in 22..31; month 4 implies day in 1..25",
+            "linked_clauses": [
+                {
+                    "atom": "easter3_month_day",
+                    "clause_text": "(result / 100 == 3 => result % 100 >= 22 && result % 100 <= 31)",
+                    "clause_type": "ensures"
+                },
+                {
+                    "atom": "easter3_month_day",
+                    "clause_text": "(result / 100 == 4 => result % 100 >= 1 && result % 100 <= 25)",
+                    "clause_type": "ensures"
+                }
+            ],
+            "requirement_id": "REQ-R6",
+            "status": "formalized"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "the output pair is packed as month * 100 + day",
+            "linked_clauses": [],
+            "requirement_id": "REQ-R7",
+            "status": "assumed"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "datetime.date object construction is modeled",
+            "linked_clauses": [],
+            "requirement_id": "REQ-R8",
+            "status": "rejected"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "methods 1 and 2 (Julian/Orthodox) are modeled",
+            "linked_clauses": [],
+            "requirement_id": "REQ-R9",
+            "status": "rejected"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "ValueError rejection of out-of-range method is modeled",
+            "linked_clauses": [],
+            "requirement_id": "REQ-R10",
+            "status": "rejected"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "the function is pure: no I/O, mutation, clock dependence or hidden state",
+            "linked_clauses": [],
+            "rationale": "purity is structural in the mumei atom model, not a clause \u2014 mirrors the ymd2ord R8 treatment",
+            "requirement_id": "REQ-R11",
+            "status": "formalized"
+        },
+        {
+            "approval": {
+                "state": "unreviewed"
+            },
+            "extracted_text": "behavior for non-integer inputs (bool, float, str) is specified",
+            "linked_clauses": [],
+            "requirement_id": "REQ-R12",
+            "status": "rejected"
         }
-      ],
-      "requirement_id": "REQ-R6",
-      "status": "formalized"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "the output pair is packed as month * 100 + day",
-      "linked_clauses": [],
-      "requirement_id": "REQ-R7",
-      "status": "assumed"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "datetime.date object construction is modeled",
-      "linked_clauses": [],
-      "requirement_id": "REQ-R8",
-      "status": "rejected"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "methods 1 and 2 (Julian/Orthodox) are modeled",
-      "linked_clauses": [],
-      "requirement_id": "REQ-R9",
-      "status": "rejected"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "ValueError rejection of out-of-range method is modeled",
-      "linked_clauses": [],
-      "requirement_id": "REQ-R10",
-      "status": "rejected"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "the function is pure: no I/O, mutation, clock dependence or hidden state",
-      "linked_clauses": [],
-      "rationale": "purity is structural in the mumei atom model, not a clause — mirrors the ymd2ord R8 treatment",
-      "requirement_id": "REQ-R11",
-      "status": "formalized"
-    },
-    {
-      "approval": {
-        "state": "unreviewed"
-      },
-      "extracted_text": "behavior for non-integer inputs (bool, float, str) is specified",
-      "linked_clauses": [],
-      "requirement_id": "REQ-R12",
-      "status": "rejected"
-    }
-  ],
-  "schema": "mumei-agent.requirement-traceability/v1"
+    ],
+    "schema": "mumei-agent.requirement-traceability/v1"
 }

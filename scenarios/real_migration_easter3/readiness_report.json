@@ -36,7 +36,7 @@
     },
     "spec_refinement_open_decisions": {
       "assumed_modeling_premise_count": 3,
-      "open_decision_count": 1,
+      "open_decision_count": 0,
       "refinement_candidates": {
         "candidate_count": 1,
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
@@ -64,22 +64,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_easter3/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "11d2df73517a149ad52b1e0095a4eb5f6e794738f375a9c6b4d9f00cccf29c6b"
+      "sha256": "98f089d6a575d9de7eec62ec4e500376469793cea0254c2cc8a66a5e6393dbe1"
     },
     "requirements": {
       "path": "scenarios/real_migration_easter3/requirements.json",
       "resolved": true,
-      "sha256": "f65df67bdc98ba87d20f60caf879d079167fbdb8f2ac4ed55fe7128605729563"
+      "sha256": "0a39aa2dddbc982764f0474aa5f4bf37a1fdc53586d2df37407fd20132bb2e44"
     },
     "traceability": {
       "path": "scenarios/real_migration_easter3/agent_traceability.json",
       "resolved": true,
-      "sha256": "def1b822267ec27a79554cb4681dc9ca7d4acb93d6fb7e7fe8731b25d5c790b8"
+      "sha256": "2172dc9c69c9eda0589fa5ccc3901110f7541b53d34091a2821ad1c4fad51aec"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_easter3/spec_validation_current_reqlinked.json",
       "resolved": true,
-      "sha256": "6c209c783b50f93453291a7cb00124769d7359c2240a891c85fdd1310cac11cc"
+      "sha256": "c36963eb885216029cb7b12bb4dcd50e643f00cca84db43f2a533f1ce93253f5"
     }
   },
   "lane": "real_migration_easter3",
@@ -97,17 +97,7 @@
     "total_controls": 7,
     "unclassified_controls": 0
   },
-  "open_business_decisions": [
-    {
-      "business_decision": null,
-      "classification": "needs_review",
-      "decision": null,
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "rationale": "docstring-documented, not host-enforced; formalizing as requires is a modeling decision",
-      "requirement": "year is within the documented validity range 1583..4099 for method 3",
-      "requirement_id": "R2"
-    }
-  ],
+  "open_business_decisions": [],
   "readiness": "ready_for_human_review",
   "readiness_note": "all required evidence inputs resolve digest-exact and every atomic requirement carries an explicit classification \u2014 the bundle is complete enough for a human reviewer to inspect the open decisions and trust boundaries. This is reviewer-ready packaging only, never approval.",
   "requirements": [
@@ -120,7 +110,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "needs_review",
+      "classification": "formalized",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "year is within the documented validity range 1583..4099 for method 3",
       "requirement_id": "R2"
@@ -206,14 +196,9 @@
         "unlinked": 3
       },
       "formalized": {
-        "count": 4,
-        "linked": 2,
+        "count": 5,
+        "linked": 3,
         "unlinked": 2
-      },
-      "needs_review": {
-        "count": 1,
-        "linked": 1,
-        "unlinked": 0
       },
       "rejected": {
         "count": 4,
@@ -240,7 +225,7 @@
           }
         ],
         "requirement_id": "REQ-R2",
-        "status": "needs_review"
+        "status": "formalized"
       },
       {
         "approval_state": "unreviewed",

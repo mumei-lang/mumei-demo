@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "rehearsal" / "easter3-r2-human" / "external-event.fixture.json"
 ARTIFACT = ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "application.json"
 LANE = "real_migration_easter3"
-PACKET = ROOT / "scenarios" / LANE / "decision_packets" / "R2.json"
+# post-decision: consumed packet bytes preserved in decision evidence
+PACKET = ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "decision-packet.consumed.json"
 OPEN = {"R2"}
 
 
@@ -363,14 +364,28 @@ class TestApplication:
         assert doc["schema"] == "mumei-demo.human-decision-application/v0"
         assert doc["status"] == "applied_to_copy"
         assert doc["real_lane_untouched"] is True
-        assert doc["event_record_provenance"]["explicitly_synthetic"] is True
+        # post-decision state: the artifact is the REAL retrieval-recorded
+        # application (mumei-demo#561 issuecomment-7405836083), never the
+        # synthetic fixture — provenance honestly records acquisition process
+        assert doc["event_record_provenance"]["kind"] == "retrieval-recorded"
+        assert doc["event_record_provenance"].get("explicitly_synthetic") is not True
         assert doc["readiness_diff"]["after_open_rows"] == []
         assert doc["revalidation"]["verifier_status"] == "success"
 
-    def test_real_lane_r2_still_open(self):
+    def test_real_lane_r2_decided_formalized(self):
+        """Post-decision regression pin: R2 was decided accept by the real
+        externally inspectable human decision (mumei-demo#561
+        issuecomment-7405836083) — status formalized with honest provenance.
+        A business/domain decision record only, never correctness approval."""
         reqs = json.loads((ROOT / "scenarios" / LANE / "requirements.json").read_text())
         r2 = [r for r in reqs["requirements"] if r["id"] == "R2"][0]
-        assert r2["status"] == "needs_review"
+        assert r2["status"] == "formalized"
+        # the readiness input scanner correctly bans decision-shaped keys from
+        # packaging inputs — provenance lives in the evidence chain instead:
+        # the retrieval-recorded event artifact binds the exact external URL
+        ev = json.loads((ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "external-event.retrieval-recorded.json").read_text())
+        assert "issuecomment-7405836083" in ev["event"]["url"]
+        assert "decision_provenance" not in r2, "decision-shaped keys never enter readiness packaging inputs"
 
     def test_application_rejects_invalid_event(self, tmp_path):
         ev = _event()
@@ -380,13 +395,16 @@ class TestApplication:
         out = ad.apply_decision(LANE, "R2", ep, "mumei", tmp_path / "out")
         assert out["status"] == "not_established"
 
-    def test_application_never_touches_real_lane(self, tmp_path):
+    def test_reapplication_after_decision_fails_closed(self, tmp_path):
+        """Post-decision idempotency guard: R2 is already decided, so the
+        machinery must refuse re-application honestly — never silently
+        re-decide a closed row, and the real lane stays untouched."""
         import run_decision_rehearsal as rd
         before = rd.lane_digests(ROOT / "scenarios" / LANE)
         out = ad.apply_decision(LANE, "R2", FIXTURE, str(ROOT.parent / "mumei" / "target" / "debug" / "mumei"), tmp_path / "out")
         after = rd.lane_digests(ROOT / "scenarios" / LANE)
         assert before == after
-        assert out["status"] == "applied_to_copy"
+        assert out["status"] == "not_established", out.get("status")
 
     def test_cli_invalid_event_exits_nonzero(self, tmp_path):
         ev = _event()
@@ -441,7 +459,13 @@ class TestApplicationBoundaryRegression:
         assert len(ids["actor_policy_sha256"]) == 64
         assert ids["actor_policy_schema"] == "mumei-demo.decision-actor-policy/v0"
         assert ids["authorized_actors"] == ["AkiraTamai"]
-        assert ids["event_record_sha256"] == hashlib.sha256(FIXTURE.read_bytes()).hexdigest()
+        # post-decision state: the artifact binds the REAL retrieval-recorded
+        # event bytes (issuecomment-7405836083), not the synthetic fixture —
+        # cross-checked against the committed evidence file byte-for-byte
+        real_event = ROOT / "proofs" / "human-decision-application" / "easter3-r2" / "external-event.retrieval-recorded.json"
+        assert real_event.is_file(), "real retrieval-recorded event record missing from lane evidence"
+        assert ids["event_record_sha256"] == hashlib.sha256(real_event.read_bytes()).hexdigest()
+        assert ids["event_record_sha256"] != hashlib.sha256(FIXTURE.read_bytes()).hexdigest()
         assert ids["actor_policy_sha256"] == hashlib.sha256((ROOT / "policy" / "authorized_decision_actors.json").read_bytes()).hexdigest()
 
     def test_artifact_records_verifier_binary_digest(self):
