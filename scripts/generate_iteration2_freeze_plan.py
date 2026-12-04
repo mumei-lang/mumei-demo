@@ -60,7 +60,7 @@ def load_iteration1_report(path: Path) -> tuple[dict, bytes, list[str]]:
         report = json.loads(data)
     except json.JSONDecodeError as exc:
         return {}, b"", [f"input artifact malformed JSON: {exc}"]
-    if not isinstance(report, dict) or report.get("schema") != INPUT_SCHEMA and report.get("schema_version") != INPUT_SCHEMA:
+    if not isinstance(report, dict) or report.get("schema") != INPUT_SCHEMA:
         problems.append(f"input artifact schema must be exactly {INPUT_SCHEMA}")
         return {}, b"", problems
     rows = report.get("rows")
@@ -139,9 +139,19 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             }
             row_mapping[rendered] = f"rows[id={row['id']},run={row['run']}]"
         distinct = len({row["id"] for row in cohort_rows})
+        fa_keys = [k for k in labels if labels[k]["is_false_acceptance"] is True]
+        correct_keys = [k for k in labels if labels[k]["is_correct_behavior"] is True]
+        unclassified = [k for k in labels if not labels[k]["is_false_acceptance"] and not labels[k]["is_correct_behavior"]]
         cohorts[name] = {
             "keys": keys,
             "denominators": {"rows": len(keys), "distinct_defects": distinct},
+            "baseline_composition": {
+                "false_acceptance_rows": len(fa_keys),
+                "correct_behavior_rows": len(correct_keys),
+                "false_acceptance_distinct_defects": len({k.split("/run", 1)[0] for k in fa_keys}),
+                "correct_behavior_distinct_defects": len({k.split("/run", 1)[0] for k in correct_keys}),
+                "unclassified_rows": len(unclassified),
+            },
             "baseline_labels": labels,
             "baseline_labels_binding": {
                 "artifact_schema": INPUT_SCHEMA,
@@ -163,7 +173,7 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             "manifest_reference": candidate_manifest["manifest_reference"],
             "byte_count": candidate_manifest["byte_count"],
         }
-        provenance = {"class": candidate_manifest.get("provenance_class", "producer_declared"), "note": "candidate manifest pinned from generator input"}
+        provenance = {"class": candidate_manifest.get("provenance_class", "producer_declared"), "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS, "note": "candidate manifest pinned from generator input — declared, never machine-verified"}
     else:
         candidate_bytes = {
             "manifest_digest": "0" * 64,
@@ -256,7 +266,14 @@ def main() -> int:
         return 1
     candidate_manifest = None
     if args.candidate_manifest:
-        candidate_manifest = json.loads(Path(args.candidate_manifest).read_text())
+        try:
+            candidate_manifest = json.loads(Path(args.candidate_manifest).read_text())
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"FAIL: candidate manifest unreadable or malformed JSON: {exc}")
+            return 1
+        if not isinstance(candidate_manifest, dict):
+            print("FAIL: candidate manifest is not a JSON object")
+            return 1
         for key in ("manifest_digest", "manifest_reference", "byte_count"):
             if key not in candidate_manifest:
                 print(f"FAIL: candidate manifest missing {key}")

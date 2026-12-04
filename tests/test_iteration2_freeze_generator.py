@@ -233,3 +233,62 @@ def test_selection_rule_never_references_outcome_labels():
     rule = gen.SELECTION_RULE_TEXT.lower()
     for banned in ("false acceptance", "false_acceptance", "correct behavior", "correct_behavior", "outcome label"):
         assert banned not in rule
+
+
+def test_producer_declared_trust_basis_positive_validates():
+    report, data = load_real()
+    manifest = {"manifest_digest": "b" * 64, "manifest_reference": "synthetic://test-candidates", "byte_count": 42}
+    plan, problems = gen.build_plan(report, data, REF, manifest)
+    assert problems == []
+    prov = plan["candidate_generation"]["provenance"]
+    assert prov["class"] == "producer_declared"
+    assert prov["trust_basis"] == v2.PRODUCER_DECLARED_TRUST_BASIS
+    plan["plan_digest"] = v2.plan_digest(plan)
+    assert v2.validate_plan_v2(plan) == []
+
+
+def test_trust_basis_missing_or_invalid_negative():
+    report, data = load_real()
+    manifest = {"manifest_digest": "b" * 64, "manifest_reference": "x", "byte_count": 1}
+    plan, _ = gen.build_plan(report, data, REF, manifest)
+    tampered = json.loads(json.dumps(plan))
+    del tampered["candidate_generation"]["provenance"]["trust_basis"]
+    assert any("trust_basis" in p for p in v2.validate_plan_v2(tampered))
+    tampered2 = json.loads(json.dumps(plan))
+    tampered2["candidate_generation"]["provenance"]["trust_basis"] = "verified"
+    assert any("trust_basis" in p for p in v2.validate_plan_v2(tampered2))
+
+
+def test_composition_reflects_real_corpus():
+    plan, _ = build()
+    training = plan["cohorts"]["training"]["baseline_composition"]
+    assert training["false_acceptance_rows"] == 3
+    assert training["false_acceptance_distinct_defects"] == 1
+    for name in ("confirmatory", "held_out", "auxiliary"):
+        comp = plan["cohorts"][name]["baseline_composition"]
+        assert comp["false_acceptance_rows"] == 0
+        assert comp["false_acceptance_distinct_defects"] == 0
+        assert comp["correct_behavior_rows"] > 0
+
+
+def test_composition_tamper_detected():
+    plan, _ = build()
+    tampered = json.loads(json.dumps(plan))
+    tampered["cohorts"]["training"]["baseline_composition"]["false_acceptance_rows"] = 0
+    assert any("baseline_composition" in p for p in v2.validate_plan_v2(tampered))
+
+
+def test_cli_malformed_candidate_manifest_fail_closed(tmp_path):
+    import subprocess
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    out = tmp_path / "plan.json"
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "generate_iteration2_freeze_plan.py"),
+         "--iteration1-report", str(REAL_REPORT), "--artifact-reference", REF,
+         "--candidate-manifest", str(bad), "--output", str(out)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+    assert "malformed" in proc.stdout
+    assert not out.exists()
