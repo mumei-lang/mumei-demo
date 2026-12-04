@@ -157,3 +157,33 @@ def test_decision_table_is_disjoint_across_outcome_space() -> None:
                         "not_resolved",
                         "not_established",
                     }
+
+
+def test_requires_witness_never_binds_to_admission_vocabulary() -> None:
+    # the admission retained/excluded/unknown vocabulary is reserved for
+    # pinned baseline-defect-witness retention; the requires witness is not
+    # a baseline defect witness and its replay verdict must never be
+    # expressed in that vocabulary
+    draft = json.loads(DRAFT_PATH.read_text())
+    procedure = draft["vacuity_control"]["procedure"].lower()
+    assert "retained" not in procedure
+    assert "excluded" not in procedure
+    assert "never connected to admission" in procedure or "never connected to admission diagnostics" in draft["vacuity_control"]["procedure"]
+
+
+def test_draft_declares_retention_evaluator_separate_lane() -> None:
+    draft_text = DRAFT_PATH.read_text().lower()
+    assert "baseline defect witness retention" in draft_text
+    assert "unimplemented" in draft_text
+    # and the boundary must prohibit deriving admission diagnostics from
+    # requires-witness evidence
+    assert "never derived from the requires-witness replay verdict" in draft_text or "never derived from requires-witness evidence" in draft_text
+
+
+def test_design_doc_section5_vocabulary_separation() -> None:
+    import re
+
+    text = re.sub(r"\s+", " ", DESIGN_DOC.read_text())
+    assert "not a baseline defect witness" in text
+    assert "reserved exclusively for pinned baseline-defect-witness retention" in text
+    assert "separate lane" in text

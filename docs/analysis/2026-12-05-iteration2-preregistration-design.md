@@ -155,35 +155,46 @@ only admissible post-replacement measurement fields. Any merged field
 report bytes fails closed, because merging collapses the buggy/fixed
 distinction the measurement exists to probe.
 
-## 5. Vacuity control and the requires-witness evaluator linkage
+## 5. Vacuity control and the requires-witness surface
 
 mumei#1682 (merged) surfaces `requires_witness` / `requires_witness_provenance`
-on the `ensures_unsat` spec-contradiction path. The iteration-2 linkage:
+on the `ensures_unsat` spec-contradiction path. The iteration-2 usage is
+**vacuity-control scaffolding only**, and it is deliberately disconnected from
+the admission vocabulary:
 
 1. For each candidate contract, an `ensures: false` control atom shares the
    candidate's `requires`. If the requires region is empty, the contract
    admits no input and any "resolution" is vacuous.
 2. The control's `requires_witness`, when present, is independently replayed:
    the witness values are substituted into the candidate's requires clause
-   and re-evaluated. Replay success yields admission diagnostic `retained`;
-   replay failure or contradiction yields `excluded`; witness absent (unsat,
-   unknown, timeout, skipped lowering) or replay impossible yields `unknown`.
-3. The diagnostic is recorded in the candidate admission record as
-   caller-supplied unverified evidence — the admission validator never
-   re-executes the replay itself and never upgrades the diagnostic.
-4. `excluded` means the candidate cannot resolve the baseline defect witness
-   and must not be counted as resolving it. `unknown` means no witness claim
-   is established. Neither is a failure of the candidate as a contract; they
-   constrain what may be claimed from outcomes.
+   and re-evaluated. Replay success means the requires region is non-empty —
+   the vacuity control passes. Replay failure, witness absence (unsat,
+   unknown, timeout, skipped lowering), or impossible replay means the
+   vacuity control fails or is indeterminate, and the row classifies
+   `not_established`.
+3. **The requires witness is not a baseline defect witness.** The admission
+   vocabulary `retained` / `excluded` / `unknown` is reserved exclusively for
+   pinned baseline-defect-witness retention: whether the concrete input that
+   witnesses a baseline defect is still admitted by the candidate contract.
+   The requires witness demonstrates region non-emptiness; it says nothing
+   about any defect witness, nothing about separation, and nothing about
+   resolution. The two verdicts must never share vocabulary.
+4. The baseline defect witness retention evaluator is unimplemented future
+   work — a separate lane. In this design the admission record's witness
+   diagnostic therefore stays `unknown` (caller-supplied, unevaluated), and
+   it must never be derived from the requires-witness replay verdict. A
+   `retained` or `excluded` value is admissible only when a real baseline
+   defect witness retention evaluator produced it.
 5. **Vacuity control failure is always `not_established`** and resolution
    promotion from control failure is prohibited
    (`resolution_promotion_prohibited: true`). A vacuous contract that refutes
    everything is not a resolution — it is nothing.
 
-Boundary restated for every plan consumer: the witness establishes
+Boundary restated for every plan consumer: the requires witness establishes
 requires-region non-emptiness scaffolding only. It does not establish that the
 contract is correct, adequate, separating buggy from fixed, detecting defects,
-resolving anything, or semantically equivalent to any reference.
+resolving anything, retaining any baseline defect witness, or semantically
+equivalent to any reference.
 
 ## 6. Post-outcome invalidation
 

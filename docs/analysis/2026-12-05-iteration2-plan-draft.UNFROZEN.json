@@ -131,10 +131,10 @@
     "post_outcome_fields_note": "baseline outcomes are pinned verbatim from the iteration-1 corpus; post-replacement outcomes are measurement outcomes, never baseline labels, and must stay in separate buggy/fixed fields"
   },
   "vacuity_control": {
-    "procedure": "ensures:false control atom shares the candidate requires clause; requires_witness from the ensures_unsat contradiction path is independently replayed by substituting witness values into the candidate requires clause; replay success records admission diagnostic retained, replay failure excluded, absent or unreplayable witness unknown",
+    "procedure": "ensures:false control atom shares the candidate requires clause; the requires_witness from the ensures_unsat contradiction path is independently replayed by substituting witness values into the candidate requires clause; replay success means the requires region is non-empty and the vacuity control passes; replay failure, witness absence, or impossible replay means the control fails or is indeterminate and the row classifies not_established. this verdict is vacuity-control scaffolding only and is never connected to admission diagnostics",
     "failure_classification": "not_established",
     "resolution_promotion_prohibited": true,
-    "direct_requires_witness": "requires_witness is requires-region non-emptiness scaffolding only — never correctness, adequacy, separation, detection, resolution, or semantic-equivalence evidence; the admission validator records the diagnostic as caller-supplied unverified evidence and never re-executes or upgrades it"
+    "direct_requires_witness": "requires_witness is requires-region non-emptiness scaffolding only — never correctness, adequacy, separation, detection, resolution, baseline defect witness retention, or semantic-equivalence evidence; it is not a baseline defect witness and its replay verdict must never be expressed in the admission vocabulary retained/excluded/unknown"
   },
   "digest_manifest": {
     "canonicalization": "json-utf8-sort-keys-compact-excluding-plan_digest",
@@ -163,6 +163,14 @@
     {
       "name": "merged_field_absent",
       "invariant": "no merged outcome field appears anywhere in plan or report bytes"
+    },
+    {
+      "name": "requires_witness_never_admission_vocabulary",
+      "invariant": "the requires-witness replay verdict never appears as retained/excluded/unknown in any admission record — that vocabulary is reserved for baseline defect witness retention, which requires the unimplemented evaluator"
+    },
+    {
+      "name": "witness_diagnostic_stays_unknown",
+      "invariant": "without a baseline defect witness retention evaluator, admission witness diagnostics remain caller-supplied unknown and are never derived from requires-witness evidence"
     }
   ],
   "post_outcome_invalidation": {
@@ -173,5 +181,8 @@
       "any digest mismatch in the digest manifest"
     ],
     "effect": "the plan and every outcome bound to it demote to not_established wholesale; no partial salvage"
+  },
+  "admission_vocabulary_boundary": {
+    "note": "retained/excluded/unknown in candidate admission records is reserved exclusively for pinned baseline-defect-witness retention; the baseline defect witness retention evaluator is unimplemented future work (a separate lane), so witness diagnostics in this design stay caller-supplied unknown and are never derived from the requires-witness replay verdict"
   }
 }
