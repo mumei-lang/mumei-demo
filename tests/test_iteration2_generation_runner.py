@@ -126,7 +126,7 @@ def test_malformed_llm_output_fail_closed(tmp_path):
 def test_schema_invalid_candidate_fail_closed(tmp_path):
     result = run_tmp(tmp_path, provider=SchemaInvalidProvider())
     assert result["status"] == "incomplete"
-    assert any("shape validation" in r for r in result["rejections"])
+    assert any("contract validation" in r or "shape validation" in r for r in result["rejections"])
 
 
 def test_secret_like_output_fail_closed_never_written(tmp_path):
@@ -179,12 +179,15 @@ def test_duplicate_key_rejected_by_validator():
 
 def test_float_in_draft_rejected():
     draft = json.dumps({
-        "schema_version": gr.CANDIDATE_SCHEMA, "atom": "f",
+        "atom": "f",
         "params": [{"name": "x", "type": "i64"}], "types": {"x": "i64"},
-        "struct_defs": [], "requires": "x > 0", "ensures": "result >= 0",
-        "provenance": {"class": "synthetic"}, "policy_id": "p", "extra_float": 0.5,
+        "struct_defs": [], "requires": "x > 0.5", "ensures": "result >= 0",
     })
-    candidate, reason = gr.adopt_draft(draft)
+    # floats only appear in string values here; the gate is on parsed float
+    # values, so inject one directly in a contract field position
+    parsed = json.loads(draft)
+    parsed["struct_defs"] = [0.5]
+    candidate, reason = gr.adopt_draft(json.dumps(parsed), "synthetic", "p")
     assert candidate is None
     assert reason is not None
 

@@ -533,7 +533,7 @@ def validate_plan_v2(plan: object) -> list:
                 "candidate_generation.provenance.trust_basis: producer_declared candidates must carry the exact"
                 f" trust basis {PRODUCER_DECLARED_TRUST_BASIS!r} — declared provenance is never presented as verified"
             )
-        # generation policy document pin: required for real/producer_declared, null for synthetic dry-run
+        # generation policy document pin: required for real/producer_declared; optional for synthetic (null in legacy dry-run, pinned when generation machinery produced the candidates)
         policy_doc = generation.get("policy_document")
         is_synthetic = isinstance(prov, dict) and prov.get("class") == "synthetic"
         if policy_doc is None:
@@ -653,8 +653,11 @@ def validate_plan_v2(plan: object) -> list:
     if provenance_class == "synthetic":
         if executor_mode != "synthetic_no_measurement":
             problems.append("executor/provenance coherence: synthetic candidate provenance requires measurement_executor synthetic_no_measurement — real executor pinned against synthetic candidates is a measurement-integrity violation")
-        if policy_doc is not None and policy_doc != "UNSET":
-            problems.append("executor/provenance coherence: synthetic dry-run must carry null policy_document")
+        # synthetic rehearsal MAY pin a policy document: generation machinery
+        # honestly labeled synthetic still follows a real uniform-blind policy,
+        # and binding it is evidence, never impersonation — the provenance class
+        # stays synthetic regardless. the shape check above already applies.
+        # (null remains valid for the legacy document-less dry-run placeholder.)
     elif provenance_class == "producer_declared":
         if executor_mode != "pinned_binary":
             problems.append("executor/provenance coherence: producer_declared candidate provenance requires measurement_executor pinned_binary — synthetic machinery output must never impersonate a real measurement plan")
