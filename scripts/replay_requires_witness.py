@@ -23,6 +23,7 @@ Verdicts:
 """
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -39,6 +40,11 @@ BOUNDARY = (
 )
 
 INTEGER_TYPES = {"i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "isize", "usize"}
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
 
 
 class Unsupported(Exception):
@@ -352,7 +358,7 @@ def evaluate_replay_witness(candidate: dict, mumei_bin: str, *, plan_digest: str
         "schema": SCHEMA,
         "atom": candidate.get("atom"),
         "plan_digest": plan_digest,
-        "control_spec_sha256": __import__("hashlib").sha256(control.encode()).hexdigest(),
+        "control_spec_sha256": _sha256(control.encode()),
         "extraction": {k: v for k, v in extraction.items() if k != "witness"},
         "boundary": BOUNDARY,
         "outcome_blind": "inputs are candidate bytes, the optional plan digest, and the control witness only — measurement outcomes/reports are never read",
@@ -369,10 +375,10 @@ def evaluate_replay_witness(candidate: dict, mumei_bin: str, *, plan_digest: str
     if not raised:
         artifact["verdict"] = "unknown"
         artifact["reason"] = "provenance reports non-raised witness values — fail closed"
-        artifact["witness_sha256"] = __import__("hashlib").sha256(json.dumps(witness, sort_keys=True).encode()).hexdigest()
+        artifact["witness_sha256"] = _sha256(json.dumps(witness, sort_keys=True).encode())
         return artifact
     replay = replay_witness_values(candidate["requires"], witness, types)
-    artifact["witness_sha256"] = __import__("hashlib").sha256(json.dumps(witness, sort_keys=True).encode()).hexdigest()
+    artifact["witness_sha256"] = _sha256(json.dumps(witness, sort_keys=True).encode())
     artifact["replay"] = replay
     if replay.get("unsupported"):
         artifact["verdict"] = "unknown"
