@@ -48,3 +48,20 @@ breakage detection. Some operator-like token sequences (e.g. `@@`) parse as
 valid mumei syntax; syntactic validity is the verifier's domain, not the
 machinery's — adequacy of the constraint remains the human decision's
 content exactly as designed.
+
+## Self-review defect record (caught in independent review, fixed pre-merge)
+
+The initial push swept two verifier-generated `cross_spec.json` files into
+`scenarios/real_migration_payment_ledger/mumei/` and
+`scenarios/real_migration_ymd2ord/mumei/`, both embedding the machine-specific
+absolute path `/home/ubuntu/repos/mumei/std/prelude.mm`. Root cause: during
+development the verifier was probe-run directly inside the real lane
+directories (not only in copied lanes), generating artifacts there, and a
+broad `git add -A` committed them without a generated-output check. This
+violated three standing constraints at once: real lanes are never touched,
+generated output stays out of diffs, machine-specific paths never persist in
+artifacts. Fix: both files removed, `cross_spec.json` added to `.gitignore`
+(the verifier emits it wherever it runs), and a mechanical grep for
+environment-dependent paths over the PR diff added to the pre-push routine.
+The machinery itself always runs the verifier in copied lanes only — the
+leak was a development-process probe, not an application-path write.
