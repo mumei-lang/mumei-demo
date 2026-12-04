@@ -349,6 +349,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/validate_iteration2_generation_evidence.py": ["--policy", "--evidence"],
         "scripts/generate_iteration2_candidates.py": ["--benchmark", "--workspace", "--mock", "--actor", "--timestamp"],
         "scripts/measure_iteration2.py": ["--plan", "--candidate-manifest", "--candidate-dir", "--iteration1-artifact", "--ports-root", "--witness-root", "--mumei-bin", "--output-dir", "--synthetic", "--actor", "--timestamp"],
+        "scripts/package_iteration2_bundle.py": ["--plan", "--executor-output", "--candidate-dir", "--iteration1-artifact", "--candidate-manifest", "--output-dir", "--producer-merge-commit", "--synthetic", "--generation-workspace", "--generation-evidence", "--producer-note"],
         "scripts/generate_iteration2_freeze_plan.py": ["--iteration1-report", "--artifact-reference", "--candidate-manifest", "--candidate-manifest-document", "--executor-identity", "--output"],
     }
     for script_path, parser in capture_parsers():
