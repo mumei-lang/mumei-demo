@@ -61,6 +61,16 @@ class TestPinnedSourceValidation:
         assert meas.load_vendored(problems) is None
         assert any("unpinned" in p for p in problems)
 
+    def test_witness_manifest_exemption_is_exact_name_only(self, tmp_path, monkeypatch) -> None:
+        # baseline_defect_witnesses.json is exempt as a separate-lane pin manifest,
+        # but the exemption must never generalize to lookalike or additional files
+        bundle = mirror_vendored(tmp_path)
+        (bundle / "baseline_defect_witnesses_extra.json").write_text("{}")
+        monkeypatch.setattr(meas, "VENDORED", bundle)
+        problems: list[str] = []
+        assert meas.load_vendored(problems) is None
+        assert any("unpinned" in p for p in problems)
+
     def test_missing_required_entry_fails_closed(self, tmp_path, monkeypatch) -> None:
         bundle = mirror_vendored(tmp_path)
         pin = json.loads((bundle / "PINNED_SOURCE.json").read_text())

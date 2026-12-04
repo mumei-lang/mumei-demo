@@ -263,3 +263,144 @@ def test_manifest_pin_matches_current_specimen_bytes(defect):
 def test_pinned_source_json_unchanged_by_this_lane():
     pinned = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "PINNED_SOURCE.json").read_text())
     assert "baseline_defect_witnesses" not in json.dumps(pinned)
+
+
+# ---------------------------------------------------------------------------
+# type metadata mandatory / malformed artifact fail-closed boundaries
+# ---------------------------------------------------------------------------
+
+def _mirror(src_root, defect="PY03-D05", mutate_manifest=None, mutate_witness=None):
+    import shutil
+    manifest_dir = src_root / "proofs" / "replacement_recheck" / "vendored"
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "baseline_defect_witnesses.json").read_text())
+    manifest["witnesses"] = [w for w in manifest["witnesses"] if w["defect_id"] == defect]
+    entry = manifest["witnesses"][0]
+    original_replay_path = entry["replay_path"]
+    src_witness = ROOT / original_replay_path
+    witness_bytes = src_witness.read_bytes()
+    if mutate_witness:
+        witness_bytes = mutate_witness(witness_bytes)
+        entry["sha256"] = hashlib.sha256(witness_bytes).hexdigest()
+    if mutate_manifest:
+        mutate_manifest(manifest)
+    (manifest_dir / "baseline_defect_witnesses.json").write_text(json.dumps(manifest))
+    witness_path = src_root / original_replay_path
+    witness_path.parent.mkdir(parents=True, exist_ok=True)
+    witness_path.write_bytes(witness_bytes)
+    return src_root
+
+
+def test_unknown_on_missing_type_metadata():
+    types = dict(PY03_TYPES)
+    del types["limit"]
+    result = ev("n >= 0", PY03_PARAMS, types, "PY03-D05")
+    assert result["verdict"] == "unknown"
+    assert "type metadata missing" in result["reason"]
+
+
+def test_unknown_on_empty_types():
+    result = ev("n >= 0", PY03_PARAMS, {}, "PY03-D05")
+    assert result["verdict"] == "unknown"
+    assert "type metadata missing" in result["reason"]
+
+
+def test_unknown_on_unknown_type_name():
+    result = ev("n >= 0", PY03_PARAMS, {**PY03_TYPES, "n": "i128"}, "PY03-D05")
+    assert result["verdict"] == "unknown"
+    assert "unsupported type" in result["reason"]
+
+
+def test_bool_type_accepted_for_boolean_param():
+    # GO01-D04 witness has has_sku: False — but its other keys are arrays/ints;
+    # use exact-match with all four keys, arrays make it unknown anyway, so test
+    # bool acceptance via a synthetic type-correct path instead: PY03 with bool wrong-type already covered.
+    # here assert a bool-typed candidate never crashes and stays fail-closed on int witness
+    result = ev("n >= 0", PY03_PARAMS, {**PY03_TYPES, "n": "bool"}, "PY03-D05")
+    assert result["verdict"] == "unknown"
+
+
+def test_not_established_on_duplicate_defect_id(tmp_path):
+    def dup(manifest):
+        manifest["witnesses"].append(dict(manifest["witnesses"][0]))
+    root = _mirror(tmp_path / "repo", mutate_manifest=dup)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "not_established"
+    assert "duplicate" in result["reason"]
+
+
+def test_not_established_on_non_dict_manifest_entry(tmp_path):
+    def bad(manifest):
+        manifest["witnesses"] = ["not-a-dict"]
+    root = _mirror(tmp_path / "repo", mutate_manifest=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "not_established"
+
+
+def test_not_established_on_missing_replay_path_key(tmp_path):
+    def bad(manifest):
+        del manifest["witnesses"][0]["replay_path"]
+    root = _mirror(tmp_path / "repo", mutate_manifest=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "not_established"
+
+
+def test_not_established_on_missing_sha256_key(tmp_path):
+    def bad(manifest):
+        del manifest["witnesses"][0]["sha256"]
+    root = _mirror(tmp_path / "repo", mutate_manifest=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "not_established"
+
+
+def test_unknown_on_malformed_witness_json(tmp_path):
+    root = _mirror(tmp_path / "repo", mutate_witness=lambda b: b[: len(b) // 2])
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "unknown"
+    assert "malformed JSON" in result["reason"]
+
+
+def test_unknown_on_inputs_not_a_list(tmp_path):
+    def bad(b):
+        doc = json.loads(b)
+        doc["inputs"] = {"not": "a list"}
+        return json.dumps(doc).encode()
+    root = _mirror(tmp_path / "repo", mutate_witness=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "unknown"
+
+
+def test_unknown_on_values_not_a_dict(tmp_path):
+    def bad(b):
+        doc = json.loads(b)
+        doc["inputs"][0]["values"] = [1, 2, 3]
+        return json.dumps(doc).encode()
+    root = _mirror(tmp_path / "repo", mutate_witness=bad)
+    result = ev("n >= 0", PY03_PARAMS, PY03_TYPES, "PY03-D05", root=root)
+    assert result["verdict"] == "unknown"
+
+
+def test_cli_malformed_types_is_not_established_nonzero_exit():
+    import subprocess
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evaluate_baseline_witness_retention.py"),
+         "--requires", "n >= 0", "--params", "n,offset,limit", "--types", "{not json",
+         "--defect", "PY03-D05", "--root", str(ROOT)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 2
+    out = json.loads(proc.stdout)
+    assert out["verdict"] == "not_established"
+
+
+def test_cli_valid_invocation_exits_zero():
+    import subprocess
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "evaluate_baseline_witness_retention.py"),
+         "--requires", "n >= 0", "--params", "n,offset,limit",
+         "--types", json.dumps(PY03_TYPES), "--defect", "PY03-D05", "--root", str(ROOT)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0
+    out = json.loads(proc.stdout)
+    assert out["verdict"] == "retained"

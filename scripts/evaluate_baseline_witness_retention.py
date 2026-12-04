@@ -271,6 +271,16 @@ def load_manifest(root: Path) -> dict:
         raise NotEstablished("witness manifest schema mismatch")
     if not isinstance(manifest.get("witnesses"), list):
         raise NotEstablished("witness manifest missing witnesses list")
+    seen: set[str] = set()
+    for entry in manifest["witnesses"]:
+        if not isinstance(entry, dict):
+            raise NotEstablished("witness manifest entry is not an object")
+        for key in ("defect_id", "replay_path", "sha256"):
+            if not isinstance(entry.get(key), str) or not entry[key]:
+                raise NotEstablished(f"witness manifest entry missing required string key {key!r}")
+        if entry["defect_id"] in seen:
+            raise NotEstablished(f"duplicate defect_id {entry['defect_id']} in manifest — ambiguous pin, fail closed")
+        seen.add(entry["defect_id"])
     return manifest
 
 
@@ -289,9 +299,16 @@ def load_pinned_witness(root: Path, defect_id: str) -> dict:
         raise ReplayUnknown(f"witness bytes unreadable: {exc}") from exc
     if hashlib.sha256(data).hexdigest() != entry.get("sha256"):
         raise ReplayUnknown(f"witness digest mismatch for {defect_id} — pinned bytes were modified")
-    doc = json.loads(data)
-    inputs = doc.get("inputs") or []
-    cx = next((i for i in inputs if i.get("name") == "counterexample"), inputs[0] if inputs else None)
+    try:
+        doc = json.loads(data)
+    except json.JSONDecodeError as exc:
+        raise ReplayUnknown(f"pinned witness bytes are malformed JSON: {exc}") from exc
+    if not isinstance(doc, dict):
+        raise ReplayUnknown("pinned witness document is not an object")
+    inputs = doc.get("inputs")
+    if not isinstance(inputs, list):
+        raise ReplayUnknown("pinned witness inputs missing or not a list")
+    cx = next((i for i in inputs if isinstance(i, dict) and i.get("name") == "counterexample"), inputs[0] if inputs else None)
     if not isinstance(cx, dict) or not isinstance(cx.get("values"), dict):
         raise ReplayUnknown("witness input values missing or malformed")
     return {
@@ -343,8 +360,16 @@ def evaluate_retention(
     for name in candidate_params:
         raw = values[name]
         ptype = candidate_types.get(name)
+        # type metadata is mandatory for every candidate parameter — untyped
+        # evaluation is never allowed to reach a verdict, fail closed
+        if ptype is None:
+            result.update(verdict="unknown", reason=f"param {name}: type metadata missing — evaluation without declared types is unsupported")
+            return result
+        if ptype != "bool" and ptype not in INTEGER_TYPES:
+            result.update(verdict="unknown", reason=f"param {name}: unsupported type {ptype}")
+            return result
         if isinstance(raw, bool):
-            if ptype not in ("bool", None):
+            if ptype != "bool":
                 result.update(verdict="unknown", reason=f"param {name}: boolean witness value for non-boolean type {ptype}")
                 return result
             typed_values[name] = raw
@@ -352,13 +377,9 @@ def evaluate_retention(
             if ptype == "bool":
                 result.update(verdict="unknown", reason=f"param {name}: integer witness value for boolean type — bool witnesses must be exactly true/false")
                 return result
-            if ptype in INTEGER_TYPES:
-                lo, hi = INT_RANGES[ptype]
-                if not (lo <= raw <= hi):
-                    result.update(verdict="unknown", reason=f"param {name}: witness value {raw} outside {ptype} range — overflow is unsupported, never silently wrapped")
-                    return result
-            elif ptype not in INTEGER_TYPES and ptype is not None:
-                result.update(verdict="unknown", reason=f"param {name}: unsupported type {ptype}")
+            lo, hi = INT_RANGES[ptype]
+            if not (lo <= raw <= hi):
+                result.update(verdict="unknown", reason=f"param {name}: witness value {raw} outside {ptype} range — overflow is unsupported, never silently wrapped")
                 return result
             typed_values[name] = raw
         else:
@@ -404,9 +425,13 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
 
-    types = json.loads(args.types)
-    if not isinstance(types, dict):
-        print(json.dumps({"schema": SCHEMA, "verdict": "not_established", "reason": "types mapping malformed", "boundary": BOUNDARY}))
+    try:
+        types = json.loads(args.types)
+    except json.JSONDecodeError:
+        print(json.dumps({"schema": SCHEMA, "verdict": "not_established", "reason": "types argument is not valid JSON — no evaluation happened", "boundary": BOUNDARY}))
+        return 2
+    if not isinstance(types, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in types.items()):
+        print(json.dumps({"schema": SCHEMA, "verdict": "not_established", "reason": "types mapping malformed — must be a JSON object of string parameter names to string types", "boundary": BOUNDARY}))
         return 2
     params = [p.strip() for p in args.params.split(",") if p.strip()]
     verdict = evaluate_retention(args.requires, params, types, args.defect, Path(args.root))

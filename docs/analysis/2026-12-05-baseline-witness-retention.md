@@ -52,7 +52,18 @@ witness input inside the candidate contract's admitted input region?
    `mumei_counterexample_on_buggy` (44) and `hand_picked` (27). Both are
    caller-supplied fixture witnesses. Neither is stronger evidence than the
    other; the classification is recorded for audit transparency only.
-6. **Verdict vocabulary.** `retained` / `excluded` / `unknown` /
+6. **Type metadata is mandatory.** Every candidate parameter must carry a
+   declared type of exactly `bool` or one of the integer types — evaluation
+   without types never reaches a verdict. Malformed artifacts are fail-closed
+   at two distinct boundaries: structurally invalid pin manifests (non-dict
+   entries, missing required keys, duplicate defect ids) are `not_established`
+   because no evaluation can happen; malformed pinned witness content (bad
+   JSON, `inputs` not a list, `values` not an object) is `unknown` because the
+   pin is valid but the witness is unusable. The vendored producer chain
+   (`measure_replacement_recheck.py`) exempts the manifest by exact name only —
+   it is never a measurement input, and the exemption never generalizes to
+   other unpinned files (pinned by test).
+7. **Verdict vocabulary.** `retained` / `excluded` / `unknown` /
    `not_established`. `not_established` means the evaluation never happened —
    the pin manifest itself is unreadable or schema-invalid. An executed
    evaluation hitting a fail-closed boundary (param mismatch, fragment-outside

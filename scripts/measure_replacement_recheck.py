@@ -125,6 +125,12 @@ def load_vendored(problems: list[str]) -> dict | None:
         str(p.relative_to(VENDORED))
         for p in VENDORED.rglob("*") if p.is_file() and p.name != "PINNED_SOURCE.json"
     }
+    # baseline_defect_witnesses.json is a separate-lane digest-pin manifest for
+    # specimen-level defect witnesses (evaluate_baseline_witness_retention.py).
+    # it is NEVER a measurement input — the producer-chain fail-closed check
+    # below must still reject any other unpinned file, so the exemption is by
+    # exact name only and does not weaken the pin discipline for measurement bytes.
+    actual.discard("baseline_defect_witnesses.json")
     extra = sorted(actual - set(recorded))
     if extra:
         problems.append(f"unpinned vendored files present — fail closed: {extra[:3]}")
