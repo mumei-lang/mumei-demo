@@ -194,7 +194,12 @@ class TestBuilderNegative:
     def test_contradiction_trace_status_fails_closed(self, tmp_path, monkeypatch):
         dest = self._copy_lane(tmp_path, monkeypatch)
         trace = json.loads((dest / "agent_traceability.json").read_text())
-        trace["requirements"][0]["status"] = "formalized"  # contradict requirements.json
+        # pick a status guaranteed to contradict requirements.json — decision-state-independent:
+        # a decided row may legitimately be formalized, so never hard-code the contradiction value
+        reqs = json.loads((dest / "requirements.json").read_text())
+        true_status = {r["id"]: r["status"] for r in reqs["requirements"]}[trace["requirements"][0]["requirement_id"].replace("REQ-", "")]
+        contradictions = [s for s in ("rejected", "unformalized", "needs_review") if s != true_status]
+        trace["requirements"][0]["status"] = contradictions[0]  # contradict requirements.json
         (dest / "agent_traceability.json").write_text(json.dumps(trace, indent=2))
         art = bit.build("real_migration_payment_ledger")
         assert art["status"] == "not_established"
@@ -255,7 +260,10 @@ class TestCliSurface:
 
     def test_cli_validate_tampered_roundtrip(self, tmp_path, capsys):
         art = bit.build("real_migration_payment_ledger")
-        art["rows"][0]["machine_status"] = "formalized"
+        # tamper to any canonical status different from the honest one — never hard-code,
+        # since a decided row may legitimately be formalized already
+        honest = art["rows"][0]["machine_status"]
+        art["rows"][0]["machine_status"] = next(s for s in ("rejected", "unformalized", "needs_review") if s != honest)
         p = tmp_path / "art.json"
         p.write_text(json.dumps(art))
         rc = bit.main(["--lane", "real_migration_payment_ledger", "--validate", str(p)])

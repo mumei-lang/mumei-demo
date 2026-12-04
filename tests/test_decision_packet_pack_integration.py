@@ -324,7 +324,11 @@ class TestNegativeApprovalShapedPacketContent:
             probs = I.validate_packet_bytes(json.loads(f.read_text()), lane, f.stem)
             assert not probs, (str(f), probs)
             count += 1
-        assert count >= 9, f"positive control must cover real packets, saw {count}"  # 9 post-R11-retirement — threshold tracks consumed-packet retirements honestly
+        # >= 8 after TWO consumed-packet retirements on 2026-12-04: ymd2ord R11
+        # (mumei-demo#572, #579) and payment_ledger P1 (mumei-demo#570, this lane) —
+        # the threshold tracks consumed-packet retirements honestly, never erasing them;
+        # bytes are preserved in the proofs directories
+        assert count >= 8, f"positive control must cover real packets, saw {count}"
 
     def test_canonical_decision_question_key_allowed(self):
         # the schema's own decision_question asks the question — it must never

@@ -1,0 +1,20 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/570#issuecomment-7412877348",
+    "actor": "AkiraTamai",
+    "body": "{\n  \"schema\": \"mumei-demo.human-decision-command/v0\",\n  \"lane\": \"real_migration_payment_ledger\",\n  \"requirement_id\": \"P1\",\n  \"decision\": \"accept\",\n  \"affected_rows\": [],\n  \"rationale\": \"Non-negative bounded integer cents are a deliberate caller safety precondition; negative host amounts silently reverse flow and are outside the verified payment domain.\"\n}",
+    "body_sha256": "f3d9351a4238258586cbd597646f0210e36738f4c53773254f00d7f73d761ea5"
+  },
+  "retrieval": {
+    "api_endpoint": "repos/mumei-lang/mumei-demo/issues/comments/7412877348",
+    "response_sha256": "2a96597597265ddc8dcaa723e56402db6f6c24a6ac82b39df984c7243db94ac5",
+    "retrieved_at": "2026-12-04T13:46:18Z",
+    "transport": "github-api-read-only"
+  }
+}

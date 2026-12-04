@@ -1,0 +1,72 @@
+{
+  "schema": "mumei-demo.human-decision-application/v0",
+  "status": "applied_to_copy",
+  "report_only": true,
+  "lane": "real_migration_payment_ledger",
+  "row": "P1",
+  "decision": "accept",
+  "event_record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "input_identities": {
+    "event_record_sha256": "131b3e56da608af4a88feed1a2b4c33dede8208bfc02b63f4019c61bc46127d7",
+    "actor_policy_sha256": "e04a373adf3a9b9fb69ac092cc2f7d48af2c03af731879587c30f37d8fddc74e",
+    "actor_policy_schema": "mumei-demo.decision-actor-policy/v0",
+    "authorized_actors": [
+      "AkiraTamai"
+    ]
+  },
+  "verifier_binary": {
+    "path": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "sha256": "ce52954bc69a2bc9bd6a3a87c22e68dc001c675e6d390dce7686933403e7684c"
+  },
+  "external_event_chain_classification": "the pinned event record is producer-declared/fixture evidence about an external event \u2014 offline validation verifies internal consistency and authorization policy, never the event's existence; retrieval metadata is recorded, not trusted",
+  "real_lane_untouched": true,
+  "refinement_actions": [
+    "P1: status needs_review -> formalized"
+  ],
+  "cross_row_effects": [],
+  "narrowing": null,
+  "reformulation": null,
+  "spec_edit": null,
+  "revalidation": {
+    "status": "measured",
+    "verifier_status": "success",
+    "per_file": [
+      {
+        "spec_file": "payment_ledger.mm",
+        "verifier_status": "success",
+        "spec_sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951"
+      }
+    ],
+    "note": "re-validation of the copied spec \u2014 finite verifier output, never correctness evidence; every edited file must verify for measured success",
+    "spec_sha256": "88742dd64cc3211ed3a5204b853b4c806265aa8272421da031127de5b20f3951",
+    "spec_unchanged": true
+  },
+  "readiness_diff": {
+    "before_open_rows": [
+      "L2",
+      "L3",
+      "L5",
+      "L6",
+      "P1",
+      "P6",
+      "P7"
+    ],
+    "after_open_rows": [
+      "L2",
+      "L3",
+      "L5",
+      "L6",
+      "P6",
+      "P7"
+    ],
+    "row_status_change": {
+      "row": "P1",
+      "before": "needs_review",
+      "after": "formalized"
+    }
+  },
+  "boundary": "application evidence for a copied lane \u2014 even a verified human decision is a business/domain decision record only: never approval, correctness, production or business adequacy, or semantic-equivalence evidence. Real-lane closure requires the same pipeline with a real qualifying external event and is a separate operational act"
+}
