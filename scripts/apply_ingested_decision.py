@@ -396,13 +396,10 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         if decision == "defer":
             after_digests = rd.lane_digests(work)
             # mutations = modified or deleted INPUT files — the only shape a hidden
-            # no-op mutation can take against pre-existing lane bytes. additions are
-            # enumerated separately and honestly: the verifier regenerates its own
-            # build artifacts (cross_spec.json/report.json) inside the ephemeral copy
-            # during re-validation, which is measurement output, never lane mutation
-            # the verifier regenerates its own build artifacts as measurement byproducts
-            # whenever it runs — they derive deterministically from spec bytes (whose
-            # digests are pinned in revalidation.per_file) and are never lane inputs
+            # no-op mutation can take against pre-existing lane bytes. the verifier
+            # regenerates its own build artifacts as measurement byproducts whenever it
+            # runs — they derive deterministically from spec bytes (whose digests are
+            # pinned in revalidation.per_file) and are never lane inputs
             verifier_byproducts = {"mumei/cross_spec.json", "mumei/report.json"}
             mutated = sorted(rel for rel in copy_input_digests
                              if copy_input_digests.get(rel) != after_digests.get(rel)
