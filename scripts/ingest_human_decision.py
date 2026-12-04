@@ -71,7 +71,9 @@ EVENT_SCHEMA = "mumei-demo.external-decision-event/v0"
 INGESTION_SCHEMA = "mumei-demo.human-decision-ingestion/v0"
 POLICY_SCHEMA = "mumei-demo.decision-actor-policy/v0"
 COMMAND_SCHEMA = "mumei-demo.human-decision-command/v0"
+COMMAND_SCHEMA_V1 = "mumei-demo.human-decision-command/v1"
 COMMAND_KEYS_EXACT = {"schema", "lane", "requirement_id", "decision", "rationale", "affected_rows"}
+COMMAND_KEYS_V1_EXACT = COMMAND_KEYS_EXACT | {"domain_restriction"}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 LAUNDERING = vdr.APPROVAL_LAUNDERING
 
@@ -111,18 +113,34 @@ def extract_command(body: str) -> tuple[dict | None, str | None]:
         return None, "body is not a single JSON object — the whole body must be the structured command; natural language is never interpreted"
     if not isinstance(doc, dict):
         return None, "body JSON is not an object — malformed shapes fail closed"
+    schema = doc.get("schema")
+    if schema == COMMAND_SCHEMA:
+        expected_keys = COMMAND_KEYS_EXACT
+    elif schema == COMMAND_SCHEMA_V1:
+        expected_keys = COMMAND_KEYS_V1_EXACT
+    else:
+        return None, f"command schema {schema!r} — must be exactly {COMMAND_SCHEMA!r} or {COMMAND_SCHEMA_V1!r}"
     keys = set(doc)
-    if keys != COMMAND_KEYS_EXACT:
-        extra = sorted(keys - COMMAND_KEYS_EXACT)
-        missing = sorted(COMMAND_KEYS_EXACT - keys)
-        return None, f"command keys must be exactly {sorted(COMMAND_KEYS_EXACT)} — extra {extra}, missing {missing}; extra keys or natural-language-shaped contamination fail closed"
-    if doc["schema"] != COMMAND_SCHEMA:
-        return None, f"command schema {doc['schema']!r} — must be exactly {COMMAND_SCHEMA!r}"
+    if keys != expected_keys:
+        extra = sorted(keys - expected_keys)
+        missing = sorted(expected_keys - keys)
+        return None, f"command keys must be exactly {sorted(expected_keys)} for {schema} — extra {extra}, missing {missing}; extra keys or natural-language-shaped contamination fail closed"
     for key in ("lane", "requirement_id", "decision", "rationale"):
         if not isinstance(doc[key], str) or not doc[key].strip():
             return None, f"command {key} missing or not a non-empty string — malformed commands fail closed"
     if not isinstance(doc["affected_rows"], list) or any(not isinstance(r, str) for r in doc["affected_rows"]):
         return None, "command affected_rows must be a list of row-id strings — cross-row effects are part of the human-decided content, never machinery-invented"
+    if schema == COMMAND_SCHEMA_V1:
+        # v1 carries the human-typed exact domain restriction and is exactly
+        # the narrow_domain command shape — a v1 command whose decision is
+        # anything else is a schema/decision mismatch and fails closed
+        if doc["decision"] != "narrow_domain":
+            return None, f"command schema {COMMAND_SCHEMA_V1} requires decision exactly 'narrow_domain' — schema/decision mismatches fail closed"
+        import narrow_domain as nd  # local import — scripts dir layout
+
+        shape_problems = nd.validate_domain_restriction(doc["domain_restriction"])
+        if shape_problems:
+            return None, "command domain_restriction malformed: " + "; ".join(shape_problems)
     return doc, None
 
 
@@ -251,6 +269,9 @@ def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lan
         "decision": cmd["decision"],
         "rationale": cmd["rationale"],
         "affected_rows": cmd["affected_rows"],
+        # the human-typed exact restriction content, copied verbatim when the
+        # command carries it — never machinery-derived, never interpreted
+        **({"domain_restriction": dict(cmd["domain_restriction"])} if isinstance(cmd.get("domain_restriction"), dict) else {}),
         "authority": {
             "class": "human-external",
             "provenance": {

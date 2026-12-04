@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ingest_human_decision as ihd  # noqa: E402
+import narrow_domain as nd  # noqa: E402
 import run_decision_rehearsal as rd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,8 +109,10 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
             refinement_actions.append(f"{row}: status {before_status} -> rejected")
         elif decision == "defer":
             refinement_actions.append(f"{row}: deferred — row stays open, no status change")
-        elif decision in ("narrow_domain", "reformulate"):
-            refinement_actions.append(f"{row}: {decision} requires clause re-derivation — recorded as required work, never fabricated")
+        elif decision == "narrow_domain":
+            pass  # narrowing edit is applied after the copy write — see below
+        elif decision == "reformulate":
+            refinement_actions.append(f"{row}: reformulate requires clause re-derivation — recorded as required work, never fabricated")
 
         affected = []
         for r in copy_reqs.get("requirements", []):
@@ -118,9 +121,17 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         copy_reqs_path.write_text(json.dumps(copy_reqs, indent=2) + "\n", encoding="utf-8")
 
         spec_files = list((work / "mumei").glob("*.mm")) if (work / "mumei").is_dir() else []
+        spec_edit = None
+        narrowing_status = None
+        if decision == "narrow_domain":
+            narrowing_status, spec_edit, narrow_actions = nd.apply_decision_narrowing(record, spec_files)
+            refinement_actions.extend(narrow_actions)
         revalidation = {"status": "not_established", "reason": "no spec file in copied lane"}
-        if spec_files and decision in ("accept", "defer", "reject"):
+        narrow_revalidation_needed = decision == "narrow_domain" and spec_edit is not None
+        if spec_files and (decision in ("accept", "defer", "reject") or narrow_revalidation_needed):
             spec = spec_files[0]
+            if narrow_revalidation_needed and spec_edit is not None:
+                spec = work / "mumei" / spec_edit["spec_file"]
             try:
                 proc = subprocess.run([mumei_bin, "verify", str(spec), "--json"], cwd=work / "mumei", text=True, capture_output=True, timeout=60, check=False)
                 try:
@@ -136,8 +147,23 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                     revalidation = {"status": "not_established", "reason": "verifier output unparseable — fail closed"}
             except (subprocess.TimeoutExpired, OSError) as exc:
                 revalidation = {"status": "not_established", "reason": f"verifier failed to run: {type(exc).__name__} — fail closed"}
-        elif decision in ("narrow_domain", "reformulate"):
-            revalidation = {"status": "not_established", "reason": f"{decision} requires clause re-derivation before re-validation — recorded, never fabricated"}
+        elif decision == "narrow_domain":
+            revalidation = {"status": "not_established", "reason": "narrowing edit not applied — re-validation never run over an unapplied or fabricated narrowing"}
+        elif decision == "reformulate":
+            revalidation = {"status": "not_established", "reason": "reformulate requires clause re-derivation before re-validation — recorded, never fabricated"}
+
+        if decision == "narrow_domain" and spec_edit is not None:
+            verifier_ok = (
+                revalidation.get("status") == "measured"
+                and revalidation.get("verifier_status") == "success"
+            )
+            if verifier_ok:
+                before_status_narrow = target.get("status")
+                target["status"] = "formalized"
+                copy_reqs_path.write_text(json.dumps(copy_reqs, indent=2) + "\n", encoding="utf-8")
+                refinement_actions.append(f"{row}: status {before_status_narrow} -> formalized — narrowed domain re-validated by the real verifier (finite internal-consistency measurement only)")
+            else:
+                refinement_actions.append(f"{row}: re-validation not measured-success — row stays {target.get('status')!r}, never closed on failed or absent verification")
 
         copy_rows = copy_reqs.get("requirements", [])
         still_open = sorted(r["id"] for r in copy_rows if r.get("status") in rd.OPEN_STATUSES)
@@ -166,6 +192,8 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
             "real_lane_untouched": True,
             "refinement_actions": refinement_actions,
             "cross_row_effects": affected,
+            "narrowing": narrowing_status if decision == "narrow_domain" else None,
+            "spec_edit": spec_edit,
             "revalidation": revalidation,
             "readiness_diff": readiness_diff,
             "boundary": (
