@@ -668,7 +668,16 @@ def check_pack_entry(lane: str) -> list[str]:
     if not pack_path.exists() or not report_path.exists():
         return []
     pack = json.loads(pack_path.read_text(encoding="utf-8"))
-    entries = [a for a in pack.get("artifacts", []) if a.get("id") == "readiness_report"]
+    # the pack is itself committed evidence: a valid-JSON malformed shape is a
+    # problem, never a traceback — malformed evidence fails closed everywhere
+    if not isinstance(pack, dict):
+        return [f"{lane}: pack.json top level must be an object — malformed pack evidence never verifies"]
+    artifacts = pack.get("artifacts")
+    if not isinstance(artifacts, list):
+        return [f"{lane}: pack artifacts must be a list — malformed pack evidence never verifies"]
+    if any(not isinstance(a, dict) for a in artifacts):
+        return [f"{lane}: pack artifact entries must be objects — malformed pack evidence never verifies"]
+    entries = [a for a in artifacts if a.get("id") == "readiness_report"]
     if len(entries) != 1:
         return [f"{lane}: pack must pin readiness_report exactly once"]
     actual = hashlib.sha256(report_path.read_bytes()).hexdigest()

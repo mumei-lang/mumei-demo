@@ -460,6 +460,24 @@ class TestStructuralShapeFailClosed:
         assert any("linked_clauses" in p for p in problems)
 
     @pytest.mark.parametrize("lane", LANE_NAMES)
+    @pytest.mark.parametrize("kind", ["top_level_list", "artifacts_string", "entry_string"])
+    def test_malformed_pack_shape_fail_closed(self, lane, kind, tmp_path, monkeypatch):
+        mirror_lane(tmp_path, lane)
+        ev = tmp_path / "scenarios" / lane / "evidence"
+        pack = json.loads((ev / "pack.json").read_text())
+        if kind == "top_level_list":
+            mutated = []
+        elif kind == "artifacts_string":
+            mutated = {**pack, "artifacts": "bad"}
+        else:
+            mutated = {**pack, "artifacts": ["bad"] + pack["artifacts"]}
+        (ev / "pack.json").write_text(json.dumps(mutated))
+        monkeypatch.setattr(gen, "ROOT", tmp_path)
+        problems = gen.check_pack_entry(lane)
+        assert problems, kind
+        assert any("malformed pack" in p or "must be" in p for p in problems), (kind, problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
     def test_input_schemas_pinned_positive_control(self, lane):
         # positive control: real artifacts carry exactly the pinned schemas
         for key, expected in gen.INPUT_SCHEMAS.items():
