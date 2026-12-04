@@ -464,6 +464,9 @@ class TestStructuralShapeFailClosed:
     def test_malformed_pack_shape_fail_closed(self, lane, kind, tmp_path, monkeypatch):
         mirror_lane(tmp_path, lane)
         ev = tmp_path / "scenarios" / lane / "evidence"
+        ev.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(lane_dir(lane) / "evidence" / "pack.json", ev / "pack.json")
+        shutil.copy2(lane_dir(lane) / "readiness_report.json", tmp_path / "scenarios" / lane / "readiness_report.json")
         pack = json.loads((ev / "pack.json").read_text())
         if kind == "top_level_list":
             mutated = []
