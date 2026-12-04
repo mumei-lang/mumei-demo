@@ -1,0 +1,736 @@
+"""Iteration-2 v2 freeze/report schema validation machinery.
+
+Validates `mumei-demo.iteration2-evaluation-plan/v2` pre-registration plans and
+`mumei-demo.iteration2-measurement-report/v1` measurement reports as fail-closed
+shape/digest/vocabulary evidence. This module never generates candidates, never
+observes or adjusts real measurement outcomes, and never executes solver or
+binary artifacts. v1 machinery in validate_iteration2_evaluation_plan.py is
+untouched; v2 is a separate schema family with stricter machine-verifiable
+shape for declared iteration-1 visibility, precedence-ordered classification,
+and explicit vocabulary separation between direct requires-witness vacuity
+scaffolding and pinned baseline defect witness retention.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+PLAN_V2_SCHEMA = "mumei-demo.iteration2-evaluation-plan/v2"
+REPORT_V1_SCHEMA = "mumei-demo.iteration2-measurement-report/v1"
+REPLAY_WITNESS_SCHEMA = "mumei-demo.replay-witness-evaluation/v0"
+CANONICALIZATION = "json-utf8-sort-keys-compact-excluding-plan_digest"
+
+ALLOWED_CLASSIFICATIONS = {
+    "false_acceptance_resolution",
+    "over_strengthening_indicator",
+    "regression",
+    "correct_behavior_retained",
+    "not_resolved",
+    "not_established",
+}
+COHORT_NAMES = ("training", "confirmatory", "held_out", "auxiliary")
+MERGED_FIELD_NAMES = {"outcome", "merged_outcome", "post_replacement_outcome"}
+BASELINE_OUTCOMES = {"proven", "refuted", "inconclusive"}
+POST_OUTCOMES = {"proven", "refuted", "inconclusive", "unknown", "timeout"}
+RETENTION_VOCABULARY = {"retained", "excluded", "unknown", "not_established"}
+VACUITY_VOCABULARY = {"nonempty_witness_replayed", "witness_inconsistent", "unknown", "not_established"}
+
+# exact boundary of the v0 replay-witness artifact — must match verbatim
+BASELINE_RETENTION_SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0"
+
+PROVENANCE_CLASSES = {"producer_declared", "replay_captured", "hand_picked", "undeclared", "synthetic"}
+
+CANONICALIZATION_SPEC = (
+    "portable canonical JSON: UTF-8 encoding, object keys sorted lexicographically at every depth, "
+    "compact separators (no whitespace), integers in minimal decimal form, floats prohibited, "
+    "the top-level plan_digest key excluded from the digested payload — implementation-independent"
+)
+
+REPLAY_WITNESS_BOUNDARY = (
+    "requires-region non-emptiness scaffolding only — never correctness, adequacy, "
+    "detection, separation, resolution, or semantic-equivalence evidence; control "
+    "failure is never promoted to resolution"
+)
+
+VISIBLE_ROWS_BOUNDARY = (
+    "iteration-1 outcome knowledge is a declared binary-visibility input to the "
+    "generation policy only — one-way flow, never confirmatory evidence, never "
+    "post-hoc tuning"
+)
+
+
+def canonical_bytes(plan: dict) -> bytes:
+    payload = {key: value for key, value in plan.items() if key != "plan_digest"}
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def plan_digest(plan: dict) -> str:
+    return hashlib.sha256(canonical_bytes(plan)).hexdigest()
+
+
+def _sha256(value: object) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
+def _exact_keys(obj: object, expected: set, path: str, problems: list) -> bool:
+    if not isinstance(obj, dict):
+        problems.append(f"{path}: expected object")
+        return False
+    actual = set(obj)
+    if actual != expected:
+        problems.append(f"{path}: shape mismatch; missing={sorted(expected - actual)} unknown={sorted(actual - expected)}")
+        return False
+    return True
+
+
+def _cohort_key(key: object) -> str | None:
+    if not isinstance(key, dict) or set(key) != {"id", "run"}:
+        return None
+    cid, run = key.get("id"), key.get("run")
+    if (not isinstance(cid, str) or not re.fullmatch(r"[A-Z0-9]+-D[0-9]+", cid)
+            or not isinstance(run, int) or isinstance(run, bool) or run < 1):
+        return None
+    return f"{cid}/run{run}"
+
+
+def _scan_merged_fields(value: object, path: str, problems: list) -> None:
+    """Recursive scan: merged outcome fields and bare outcome names are prohibited
+    anywhere in plan or report evidence rows."""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            child_path = f"{path}.{key}" if path else key
+            if key in MERGED_FIELD_NAMES:
+                problems.append(f"{child_path}: merged outcome fields are prohibited")
+            if key in {"buggy_outcome", "fixed_outcome"} and "baseline_label" not in path:
+                problems.append(f"{child_path}: bare outcome field is prohibited — use baseline_label_reference or post_replacement_* separation")
+            _scan_merged_fields(child, child_path, problems)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            _scan_merged_fields(child, f"{path}[{index}]", problems)
+
+
+# ---------------------------------------------------------------------------
+# classification decision table — machine-verifiable precedence semantics
+# ---------------------------------------------------------------------------
+# each rule: {precedence: int, classification: str, conditions: {...}}
+# condition keys and value domains:
+#   solver_operational_failure: true|false|"any"
+#   vacuity_control_failure:    true|false|"any"
+#   baseline_false_acceptance:  true|false|"any"
+#   baseline_correct_behavior:  true|false|"any"
+#   post_buggy:  "refuted"|"not_refuted"|"any"      — refuted is a definite negative
+#   post_fixed:  "proven"|"not_proven"|"any"        — not proven != refuted: includes inconclusive/unknown/timeout
+
+CONDITION_KEYS = {
+    "solver_operational_failure",
+    "vacuity_control_failure",
+    "baseline_false_acceptance",
+    "baseline_correct_behavior",
+    "post_buggy",
+    "post_fixed",
+}
+
+
+def _matches(conditions: dict, state: dict) -> bool:
+    for key, want in conditions.items():
+        got = state[key]
+        if want == "any":
+            continue
+        if key in ("post_buggy", "post_fixed"):
+            positive = {"post_buggy": "refuted", "post_fixed": "proven"}[key]
+            negative = {"post_buggy": "not_refuted", "post_fixed": "not_proven"}[key]
+            if want == positive and got is not True:
+                return False
+            if want == negative and got is not False:
+                return False
+        elif got is not want:
+            return False
+    return True
+
+
+def _classify_with_table(table: list, state: dict):
+    for rule in sorted(table, key=lambda r: r["precedence"]):
+        if _matches(rule["conditions"], state):
+            return rule["classification"]
+    return None
+
+
+def _canonical_oracle(state: dict) -> str:
+    """The frozen strict precedence semantics from the merged pre-registration
+    design (#586). Solver/vacuity failure first; FA resolution requires buggy
+    refuted AND fixed proven; not proven is never refuted."""
+    if state["solver_operational_failure"] or state["vacuity_control_failure"]:
+        return "not_established"
+    if state["baseline_false_acceptance"]:
+        if state["post_buggy"] is True:
+            return "false_acceptance_resolution" if state["post_fixed"] is True else "over_strengthening_indicator"
+        return "not_resolved"
+    if state["baseline_correct_behavior"]:
+        if state["post_buggy"] is not True and state["post_fixed"] is True:
+            return "correct_behavior_retained"
+        return "regression"
+    return "not_established"
+
+
+def _validate_decision_table(table: object, problems: list) -> None:
+    if not isinstance(table, list) or not table:
+        problems.append("classification.decision_table: expected non-empty array")
+        return
+    precedences = []
+    parsed = []
+    for index, row in enumerate(table):
+        path = f"classification.decision_table[{index}]"
+        if not _exact_keys(row, {"precedence", "classification", "conditions", "role"}, path, problems):
+            continue
+        prec = row["precedence"]
+        if not isinstance(prec, int) or isinstance(prec, bool):
+            problems.append(f"{path}.precedence: must be integer")
+            continue
+        precedences.append(prec)
+        if row["classification"] not in ALLOWED_CLASSIFICATIONS:
+            problems.append(f"{path}.classification: undefined classification")
+            continue
+        conds = row["conditions"]
+        if not isinstance(conds, dict) or not set(conds) <= CONDITION_KEYS:
+            problems.append(f"{path}.conditions: must use declared condition keys only")
+            continue
+        ok = True
+        for key, value in conds.items():
+            if key in ("post_buggy", "post_fixed"):
+                positive = {"post_buggy": "refuted", "post_fixed": "proven"}[key]
+                negative = {"post_buggy": "not_refuted", "post_fixed": "not_proven"}[key]
+                if value not in (positive, negative, "any"):
+                    problems.append(f"{path}.conditions.{key}: must be {positive!r}, {negative!r} or 'any' — refuted and not proven are strictly distinct")
+                    ok = False
+            elif value not in (True, False, "any"):
+                problems.append(f"{path}.conditions.{key}: must be true, false or 'any'")
+                ok = False
+        if ok:
+            parsed.append(row)
+    if len(precedences) != len(set(precedences)):
+        problems.append("classification.decision_table: duplicate precedence — ordering must be strict")
+    # guard/catchall separation: exactly one catchall, last precedence, catchall and
+    # guards are the only not_established-bearing mechanical roles
+    catchalls = [r for r in parsed if r.get("role") == "catchall"]
+    if len(catchalls) != 1:
+        problems.append("classification.decision_table: exactly one catchall rule is required")
+    elif parsed:
+        last = max(parsed, key=lambda r: r["precedence"])
+        if last is not catchalls[0]:
+            problems.append("classification.decision_table: catchall must hold the last precedence")
+        if catchalls[0]["classification"] != "not_established":
+            problems.append("classification.decision_table: catchall classification must be not_established")
+        if catchalls[0]["conditions"] != {}:
+            problems.append("classification.decision_table: catchall conditions must be empty — it is the total fallback")
+    for rule in parsed:
+        if rule.get("role") not in ("guard", "decision", "catchall"):
+            problems.append(f"classification.decision_table[{rule['precedence']}]: role must be guard, decision or catchall")
+        if rule.get("role") == "guard" and rule.get("classification") != "not_established":
+            problems.append("classification.decision_table: guard rules must classify not_established")
+    # exhaustive disjointness + oracle conformance: enumerate the full input space
+    states = []
+    for solver in (True, False):
+        for vacuity in (True, False):
+            for fa in (True, False):
+                for correct in (True, False):
+                    for buggy in (True, False):
+                        for fixed in (True, False):
+                            states.append({
+                                "solver_operational_failure": solver,
+                                "vacuity_control_failure": vacuity,
+                                "baseline_false_acceptance": fa,
+                                "baseline_correct_behavior": correct,
+                                "post_buggy": buggy,
+                                "post_fixed": fixed,
+                            })
+    for state in states:
+        hits = sum(1 for rule in parsed if _matches(rule["conditions"], state))
+        if hits == 0:
+            problems.append("classification.decision_table: some input state matches no rule — must be total")
+            return
+        if hits > 1:
+            # overlaps are allowed only when earlier precedence wins deterministically;
+            # disjointness is enforced by oracle equivalence below
+            pass
+        got = _classify_with_table(parsed, state)
+        want = _canonical_oracle(state)
+        # baseline flags fa/correct are mutually exclusive in reality; skip impossible combos
+        if state["baseline_false_acceptance"] and state["baseline_correct_behavior"]:
+            continue
+        if got != want:
+            problems.append(
+                f"classification.decision_table: precedence semantics diverge from frozen oracle at state {state}: got {got}, want {want}"
+            )
+            return
+
+
+# ---------------------------------------------------------------------------
+# v2 plan validation
+# ---------------------------------------------------------------------------
+
+def _validate_visible_rows(obj: object, problems: list) -> None:
+    path = "declared_iteration1_visible_rows"
+    if not _exact_keys(obj, {"rows", "visibility", "boundary", "post_hoc_tuning_prohibited"}, path, problems):
+        return
+    assert isinstance(obj, dict)
+    if obj["visibility"] != "binary":
+        problems.append(f"{path}.visibility: must be 'binary' — partial visibility is not representable")
+    if obj["boundary"] != VISIBLE_ROWS_BOUNDARY:
+        problems.append(f"{path}.boundary: must match the declared one-way knowledge flow boundary verbatim")
+    if obj["post_hoc_tuning_prohibited"] is not True:
+        problems.append(f"{path}.post_hoc_tuning_prohibited: must be true")
+    rows = obj["rows"]
+    if not isinstance(rows, list):
+        problems.append(f"{path}.rows: expected array")
+        return
+    seen = set()
+    for index, row in enumerate(rows):
+        rendered = _cohort_key(row)
+        if rendered is None:
+            problems.append(f"{path}.rows[{index}]: malformed cohort key — visible rows must be machine-verifiable cohort keys, not free-form objects")
+        elif rendered in seen:
+            problems.append(f"{path}.rows[{index}]: duplicate visible row {rendered}")
+        else:
+            seen.add(rendered)
+
+
+def _validate_cohort_v2(name: str, cohort: object, problems: list) -> set:
+    path = f"cohorts.{name}"
+    keys: set = set()
+    if not _exact_keys(cohort, {"keys", "denominators", "baseline_labels", "baseline_labels_binding", "role", "selection_rule"}, path, problems):
+        return keys
+    assert isinstance(cohort, dict)
+    if cohort["role"] != name:
+        problems.append(f"{path}.role: must exactly match cohort name {name!r}")
+    sel = cohort["selection_rule"]
+    if not _exact_keys(sel, {"kind", "rule_text", "outcome_blind"}, f"{path}.selection_rule", problems):
+        pass
+    else:
+        if sel["kind"] != "deterministic_outcome_blind":
+            problems.append(f"{path}.selection_rule.kind: must be deterministic_outcome_blind")
+        if sel["outcome_blind"] is not True:
+            problems.append(f"{path}.selection_rule.outcome_blind: must be true")
+        if not isinstance(sel["rule_text"], str) or not sel["rule_text"]:
+            problems.append(f"{path}.selection_rule.rule_text: required non-empty string")
+
+    raw_keys = cohort["keys"]
+    if not isinstance(raw_keys, list) or not raw_keys:
+        problems.append(f"{path}.keys: empty cohort denominator is prohibited")
+        return keys
+    parsed = []
+    for index, item in enumerate(raw_keys):
+        rendered = _cohort_key(item)
+        if rendered is None:
+            problems.append(f"{path}.keys[{index}]: malformed cohort key")
+        else:
+            parsed.append(rendered)
+    if len(parsed) != len(set(parsed)):
+        problems.append(f"{path}.keys: duplicate cohort key")
+    keys = set(parsed)
+
+    denominators = cohort["denominators"]
+    if _exact_keys(denominators, {"rows", "distinct_defects"}, f"{path}.denominators", problems):
+        rows = denominators.get("rows")
+        distinct = denominators.get("distinct_defects")
+        defect_count = len({key.split("/run", 1)[0] for key in keys})
+        if rows != len(keys):
+            problems.append(f"{path}.denominators.rows: expected {len(keys)}, got {rows!r}")
+        if distinct != defect_count:
+            problems.append(f"{path}.denominators.distinct_defects: expected {defect_count}, got {distinct!r}")
+        if not rows or not distinct:
+            problems.append(f"{path}.denominators: empty denominator is prohibited")
+
+    labels = cohort["baseline_labels"]
+    if not isinstance(labels, dict):
+        problems.append(f"{path}.baseline_labels: expected object")
+    elif set(labels) != keys:
+        problems.append(f"{path}.baseline_labels: labels must exactly cover cohort keys")
+    else:
+        for key, label in labels.items():
+            if not _exact_keys(label, {"buggy_outcome", "fixed_outcome", "is_false_acceptance", "is_correct_behavior"}, f"{path}.baseline_labels.{key}", problems):
+                continue
+            for outcome_key in ("buggy_outcome", "fixed_outcome"):
+                if label.get(outcome_key) not in BASELINE_OUTCOMES:
+                    problems.append(f"{path}.baseline_labels.{key}.{outcome_key}: unknown baseline outcome")
+            if not isinstance(label.get("is_false_acceptance"), bool) or not isinstance(label.get("is_correct_behavior"), bool):
+                problems.append(f"{path}.baseline_labels.{key}: baseline booleans must be verbatim booleans")
+            elif label["is_false_acceptance"] and label["is_correct_behavior"]:
+                problems.append(f"{path}.baseline_labels.{key}: false_acceptance and correct_behavior are mutually exclusive")
+
+    binding = cohort.get("baseline_labels_binding")
+    bpath = f"{path}.baseline_labels_binding"
+    if not isinstance(cohort.get("baseline_labels"), dict):
+        return keys
+    if _exact_keys(binding, {"artifact_schema", "artifact_reference", "sha256", "row_mapping"}, bpath, problems):
+        assert isinstance(binding, dict)
+        if not binding["artifact_schema"] or not isinstance(binding["artifact_schema"], str):
+            problems.append(f"{bpath}.artifact_schema: required — baseline labels must bind to a declared artifact schema")
+        if not binding["artifact_reference"] or not isinstance(binding["artifact_reference"], str):
+            problems.append(f"{bpath}.artifact_reference: required")
+        if not _sha256(binding["sha256"]):
+            problems.append(f"{bpath}.sha256: malformed — verbatim binding requires the iteration-1 artifact digest")
+        mapping = binding["row_mapping"]
+        if not isinstance(mapping, dict) or set(mapping) != keys:
+            problems.append(f"{bpath}.row_mapping: must map every cohort key to an artifact row reference")
+        elif not all(isinstance(v, str) and v for v in mapping.values()):
+            problems.append(f"{bpath}.row_mapping: row references must be non-empty strings")
+    return keys
+
+
+def validate_plan_v2(plan: object) -> list:
+    problems: list = []
+    if not isinstance(plan, dict):
+        return ["plan: expected object"]
+    expected = {
+        "schema_version", "declared_iteration1_visible_rows", "candidate_generation", "cohorts",
+        "classification", "vacuity_control", "admission_vocabulary_boundary", "digest_manifest",
+        "negative_controls", "post_outcome_invalidation", "arithmetic_semantics_assumption",
+    }
+    if "plan_digest" in plan:
+        expected.add("plan_digest")
+    _exact_keys(plan, expected, "plan", problems)
+    if plan.get("schema_version") != PLAN_V2_SCHEMA:
+        problems.append("plan.schema_version: unknown schema")
+
+    _validate_visible_rows(plan.get("declared_iteration1_visible_rows"), problems)
+
+    generation = plan.get("candidate_generation")
+    if _exact_keys(generation, {"policy_id", "candidate_bytes", "provenance"}, "candidate_generation", problems):
+        assert isinstance(generation, dict)
+        if not generation.get("policy_id") or not isinstance(generation.get("policy_id"), str):
+            problems.append("candidate_generation.policy_id: required non-empty string")
+        candidate_bytes = generation["candidate_bytes"]
+        if _exact_keys(candidate_bytes, {"manifest_digest", "manifest_reference", "byte_count"}, "candidate_generation.candidate_bytes", problems):
+            if not _sha256(candidate_bytes.get("manifest_digest")):
+                problems.append("candidate_generation.candidate_bytes.manifest_digest: malformed sha256")
+            byte_count = candidate_bytes.get("byte_count")
+            if not isinstance(byte_count, int) or isinstance(byte_count, bool) or byte_count < 1:
+                problems.append("candidate_generation.candidate_bytes.byte_count: must be positive integer")
+        prov = generation.get("provenance")
+        if not isinstance(prov, dict) or not prov:
+            problems.append("candidate_generation.provenance: required non-empty object")
+        elif "class" in prov and prov["class"] not in PROVENANCE_CLASSES:
+            problems.append(f"candidate_generation.provenance.class: must be one of {sorted(PROVENANCE_CLASSES)}")
+        elif "class" not in prov:
+            problems.append("candidate_generation.provenance.class: required — provenance class enum pin")
+
+    cohorts = plan.get("cohorts")
+    all_keys: dict = {}
+    cohort_key_sets: dict = {}
+    if _exact_keys(cohorts, set(COHORT_NAMES), "cohorts", problems):
+        assert isinstance(cohorts, dict)
+        for name in COHORT_NAMES:
+            rendered_keys = _validate_cohort_v2(name, cohorts[name], problems)
+            cohort_key_sets[name] = rendered_keys
+            for key in rendered_keys:
+                if key in all_keys:
+                    problems.append(f"cohorts: key {key} overlaps {all_keys[key]} and {name}")
+                all_keys[key] = name
+        # machine-verifiable visibility floor: visible rows are training-only,
+        # conservative superset on ambiguity; held_out never references visible rows
+        visible = plan.get("declared_iteration1_visible_rows")
+        if isinstance(visible, dict) and isinstance(visible.get("rows"), list):
+            visible_keys = set()
+            for row in visible["rows"]:
+                rendered = _cohort_key(row)
+                if rendered:
+                    visible_keys.add(rendered)
+            training_keys = cohort_key_sets.get("training", set())
+            if not visible_keys <= training_keys:
+                problems.append("cohorts.training: declared visible rows must be training-only — conservative superset required, anything visible is never confirmatory")
+            if visible_keys & cohort_key_sets.get("held_out", set()):
+                problems.append("cohorts.held_out: declared visible rows must never enter held_out")
+
+    classification = plan.get("classification")
+    if _exact_keys(classification, {"schema_version", "decision_table", "not_established_rules", "merged_outcome_fields_prohibited"}, "classification", problems):
+        assert isinstance(classification, dict)
+        if classification["schema_version"] != "mumei-demo.iteration2-classification/v2":
+            problems.append("classification.schema_version: unknown schema")
+        _validate_decision_table(classification.get("decision_table"), problems)
+        rules = classification["not_established_rules"]
+        if not isinstance(rules, list) or not rules or not all(isinstance(rule, str) and rule for rule in rules):
+            problems.append("classification.not_established_rules: required non-empty string array")
+        prohibited = classification["merged_outcome_fields_prohibited"]
+        if not isinstance(prohibited, list) or not {"post_replacement_outcome", "merged_outcome", "outcome"}.issubset(set(prohibited) if all(isinstance(x, str) for x in prohibited) else set()):
+            problems.append("classification.merged_outcome_fields_prohibited: must prohibit merged outcome field names")
+
+    vacuity = plan.get("vacuity_control")
+    if _exact_keys(vacuity, {"procedure", "failure_classification", "resolution_promotion_prohibited", "verdict_vocabulary"}, "vacuity_control", problems):
+        assert isinstance(vacuity, dict)
+        if vacuity["failure_classification"] != "not_established":
+            problems.append("vacuity_control.failure_classification: control failure must be not_established")
+        if vacuity["resolution_promotion_prohibited"] is not True:
+            problems.append("vacuity_control.resolution_promotion_prohibited: must be true")
+        if set(vacuity["verdict_vocabulary"]) != VACUITY_VOCABULARY if isinstance(vacuity["verdict_vocabulary"], list) else True:
+            problems.append("vacuity_control.verdict_vocabulary: must be exactly the direct requires-witness vacuity vocabulary")
+        if not isinstance(vacuity.get("procedure"), str) or not vacuity.get("procedure"):
+            problems.append("vacuity_control.procedure: required non-empty string")
+
+    boundary = plan.get("admission_vocabulary_boundary")
+    if _exact_keys(boundary, {"retention_vocabulary", "vacuity_vocabulary", "direct_injection_prohibited", "retention_source"}, "admission_vocabulary_boundary", problems):
+        assert isinstance(boundary, dict)
+        if set(boundary["retention_vocabulary"]) != RETENTION_VOCABULARY if isinstance(boundary["retention_vocabulary"], list) else True:
+            problems.append("admission_vocabulary_boundary.retention_vocabulary: must be exactly the pinned baseline defect witness retention vocabulary")
+        if set(boundary["vacuity_vocabulary"]) != VACUITY_VOCABULARY if isinstance(boundary["vacuity_vocabulary"], list) else True:
+            problems.append("admission_vocabulary_boundary.vacuity_vocabulary: must be exactly the vacuity vocabulary")
+        if boundary["direct_injection_prohibited"] is not True:
+            problems.append("admission_vocabulary_boundary.direct_injection_prohibited: must be true — requires-witness verdicts never enter admission diagnostics directly")
+        if boundary["retention_source"] != "baseline_defect_witness_retention_evaluator_only":
+            problems.append("admission_vocabulary_boundary.retention_source: retention verdicts may only come from the baseline defect witness retention evaluator")
+
+    digest_manifest = plan.get("digest_manifest")
+    if _exact_keys(digest_manifest, {"canonicalization", "canonicalization_spec", "plan_digest_algorithm"}, "digest_manifest", problems):
+        assert isinstance(digest_manifest, dict)
+        if digest_manifest["canonicalization"] != CANONICALIZATION:
+            problems.append("digest_manifest.canonicalization: unknown canonicalization")
+        if digest_manifest["canonicalization_spec"] != CANONICALIZATION_SPEC:
+            problems.append("digest_manifest.canonicalization_spec: must state the portable implementation-independent canonicalization rules verbatim")
+        if digest_manifest["plan_digest_algorithm"] != "sha256":
+            problems.append("digest_manifest.plan_digest_algorithm: must be sha256")
+
+    assumption = plan.get("arithmetic_semantics_assumption")
+    if not isinstance(assumption, str) or "unpinned" not in assumption:
+        problems.append("plan.arithmetic_semantics_assumption: required — must honestly state that witness replay arithmetic semantics (intermediate overflow, bitvector width) is unpinned in this schema lane")
+
+    for section in ("negative_controls", "post_outcome_invalidation"):
+        if not isinstance(plan.get(section), (list, dict)) or not plan.get(section):
+            problems.append(f"plan.{section}: required non-empty structure")
+
+    # merged-field scan applies to evidence-bearing sections
+    for section in ("cohorts", "negative_controls"):
+        if section in plan:
+            _scan_merged_fields(plan[section], f"plan.{section}", problems)
+
+    if "plan_digest" in plan:
+        if not _sha256(plan["plan_digest"]):
+            problems.append("plan.plan_digest: malformed sha256")
+        elif plan["plan_digest"] != plan_digest(plan):
+            problems.append("plan.plan_digest: digest mismatch — plan bytes were modified after freezing")
+    return problems
+
+
+# ---------------------------------------------------------------------------
+# measurement report v1 validation
+# ---------------------------------------------------------------------------
+
+def validate_report(report: object, expected_plan_digest: str | None = None) -> list:
+    problems: list = []
+    if not isinstance(report, dict):
+        return ["report: expected object"]
+    expected = {"schema_version", "evaluation_plan_digest", "cohort", "rows", "aggregation", "synthetic"}
+    _exact_keys(report, expected, "report", problems)
+    if report.get("schema_version") != REPORT_V1_SCHEMA:
+        problems.append("report.schema_version: unknown schema")
+    if not _sha256(report.get("evaluation_plan_digest")):
+        problems.append("report.evaluation_plan_digest: malformed sha256")
+    elif expected_plan_digest is not None and report["evaluation_plan_digest"] != expected_plan_digest:
+        problems.append("report.evaluation_plan_digest: does not match the frozen plan digest")
+    if report.get("cohort") not in COHORT_NAMES:
+        problems.append("report.cohort: must be exactly one cohort key")
+    if not isinstance(report.get("synthetic"), bool):
+        problems.append("report.synthetic: explicit boolean marker required — synthetic reports are never real cohort evidence")
+    # merged-field scan applies to the whole report bytes, not just rows
+    for section in ("aggregation",):
+        if section in report:
+            _scan_merged_fields(report[section], f"report.{section}", problems)
+
+    rows = report.get("rows")
+    if not isinstance(rows, list) or not rows:
+        problems.append("report.rows: expected non-empty array — empty denominator is prohibited")
+        return problems
+
+    row_keys = {
+        "cohort_key", "baseline_label_reference", "post_replacement_buggy_outcome",
+        "post_replacement_fixed_outcome", "operational_failure", "vacuity_control_evidence",
+        "baseline_witness_retention", "classification", "evidence_artifacts",
+    }
+    seen_keys = set()
+    for index, row in enumerate(rows):
+        path = f"report.rows[{index}]"
+        _scan_merged_fields(row, path, problems)
+        if not _exact_keys(row, row_keys, path, problems):
+            continue
+        rendered = _cohort_key(row["cohort_key"])
+        if rendered is None:
+            problems.append(f"{path}.cohort_key: malformed")
+        elif rendered in seen_keys:
+            problems.append(f"{path}.cohort_key: duplicate row {rendered}")
+        else:
+            seen_keys.add(rendered)
+
+        ref = row["baseline_label_reference"]
+        if _exact_keys(ref, {"buggy_outcome", "fixed_outcome"}, f"{path}.baseline_label_reference", problems):
+            if ref.get("buggy_outcome") not in BASELINE_OUTCOMES or ref.get("fixed_outcome") not in BASELINE_OUTCOMES:
+                problems.append(f"{path}.baseline_label_reference: verbatim baseline outcomes only")
+
+        for field in ("post_replacement_buggy_outcome", "post_replacement_fixed_outcome"):
+            if row.get(field) not in POST_OUTCOMES:
+                problems.append(f"{path}.{field}: unknown post-replacement measurement outcome — never a baseline label")
+
+        opf = row["operational_failure"]
+        if opf is not None and (not isinstance(opf, str) or not opf):
+            problems.append(f"{path}.operational_failure: must be null or non-empty reason string")
+
+        vac = row["vacuity_control_evidence"]
+        if _exact_keys(vac, {"verdict", "artifact_schema", "artifact_digest", "boundary"}, f"{path}.vacuity_control_evidence", problems):
+            verdict = vac.get("verdict")
+            if verdict in RETENTION_VOCABULARY - {"unknown", "not_established"}:
+                problems.append(f"{path}.vacuity_control_evidence.verdict: retention vocabulary laundering — {verdict!r} is baseline witness retention only")
+            elif verdict not in VACUITY_VOCABULARY:
+                problems.append(f"{path}.vacuity_control_evidence.verdict: must use the direct requires-witness vacuity vocabulary")
+            if vac.get("artifact_schema") != REPLAY_WITNESS_SCHEMA and verdict in ("nonempty_witness_replayed", "witness_inconsistent"):
+                problems.append(f"{path}.vacuity_control_evidence.artifact_schema: witness verdicts require the v0 replay artifact schema")
+            if verdict in ("nonempty_witness_replayed", "witness_inconsistent"):
+                if not _sha256(vac.get("artifact_digest")):
+                    problems.append(f"{path}.vacuity_control_evidence.artifact_digest: malformed sha256 for witness verdict")
+                if vac.get("boundary") != REPLAY_WITNESS_BOUNDARY:
+                    problems.append(f"{path}.vacuity_control_evidence.boundary: must match the v0 replay boundary verbatim")
+
+        ret = row["baseline_witness_retention"]
+        if not _exact_keys(ret, {"verdict", "evaluator_identity", "artifact_schema", "artifact_digest", "witness_provenance_classification", "not_evaluated_reason"}, f"{path}.baseline_witness_retention", problems):
+            pass
+        else:
+            verdict = ret.get("verdict")
+            if verdict in VACUITY_VOCABULARY - {"unknown", "not_established"}:
+                problems.append(f"{path}.baseline_witness_retention.verdict: vacuity vocabulary laundering — {verdict!r} is requires-witness scaffolding only")
+            elif verdict not in RETENTION_VOCABULARY and verdict != "not_evaluated":
+                problems.append(f"{path}.baseline_witness_retention.verdict: must use the retention vocabulary or not_evaluated")
+            if verdict == "not_evaluated":
+                if not isinstance(ret.get("not_evaluated_reason"), str) or not ret.get("not_evaluated_reason"):
+                    problems.append(f"{path}.baseline_witness_retention.not_evaluated_reason: required when verdict is not_evaluated")
+            else:
+                if ret.get("not_evaluated_reason") is not None:
+                    problems.append(f"{path}.baseline_witness_retention.not_evaluated_reason: must be null when evaluated")
+                if not isinstance(ret.get("evaluator_identity"), str) or "evaluate_baseline_witness_retention" not in ret.get("evaluator_identity", ""):
+                    problems.append(f"{path}.baseline_witness_retention.evaluator_identity: must identify the baseline witness retention evaluator")
+                if not _sha256(ret.get("artifact_digest")):
+                    problems.append(f"{path}.baseline_witness_retention.artifact_digest: malformed sha256 — evaluator artifact digest is mandatory when evaluated")
+                if ret.get("artifact_schema") != BASELINE_RETENTION_SCHEMA:
+                    problems.append(f"{path}.baseline_witness_retention.artifact_schema: must be exactly the baseline retention evaluator artifact schema — a vacuity replay artifact is never retention evidence")
+                prov = ret.get("witness_provenance_classification")
+                if prov not in PROVENANCE_CLASSES:
+                    problems.append(f"{path}.baseline_witness_retention.witness_provenance_classification: must be a declared provenance class")
+                elif prov in ("undeclared",) and verdict in ("retained", "excluded"):
+                    problems.append(f"{path}.baseline_witness_retention: undeclared provenance never yields retained/excluded — it is unknown and never feeds resolution denominators")
+
+        if row.get("classification") not in ALLOWED_CLASSIFICATIONS:
+            problems.append(f"{path}.classification: undefined classification")
+
+        artifacts = row["evidence_artifacts"]
+        if not isinstance(artifacts, list) or not artifacts:
+            problems.append(f"{path}.evidence_artifacts: per-row evidence artifact digests are mandatory")
+        else:
+            for aindex, artifact in enumerate(artifacts):
+                apath = f"{path}.evidence_artifacts[{aindex}]"
+                if not _exact_keys(artifact, {"reference", "sha256"}, apath, problems):
+                    continue
+                if not artifact.get("reference") or not isinstance(artifact.get("reference"), str):
+                    problems.append(f"{apath}.reference: required non-empty string")
+                if not _sha256(artifact.get("sha256")):
+                    problems.append(f"{apath}.sha256: malformed or missing digest")
+
+    agg = report.get("aggregation")
+    if _exact_keys(agg, {"rows_measured", "distinct_defects", "cohort"}, "report.aggregation", problems):
+        assert isinstance(agg, dict)
+        if agg.get("rows_measured") != len(rows):
+            problems.append("report.aggregation.rows_measured: does not match rows length")
+        if agg.get("cohort") != report.get("cohort"):
+            problems.append("report.aggregation.cohort: must match report cohort")
+        distinct = len({k.split("/run", 1)[0] for k in seen_keys})
+        if agg.get("distinct_defects") != distinct:
+            problems.append("report.aggregation.distinct_defects: does not match distinct defect count")
+    return problems
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="iteration-2 v2 plan/report schema validator")
+    parser.add_argument("--plan", help="path to a v2 evaluation plan JSON")
+    parser.add_argument("--report", help="path to a measurement report JSON")
+    return parser
+
+
+def reapply_classification(table: list, row: dict) -> str | None:
+    """Re-apply the frozen decision table to a report row's measurement position.
+    refuted/not proven are strictly distinct: post outcome 'refuted' maps to the
+    positive token; everything else (inconclusive/unknown/timeout/proven) is the
+    negative complement — never a definite negative verdict."""
+    if not isinstance(table, list) or not table:
+        return None
+    baseline_fa = row["baseline_label_reference"]["buggy_outcome"] == "proven" and row["baseline_label_reference"]["fixed_outcome"] == "refuted"
+    baseline_correct = row["baseline_label_reference"]["buggy_outcome"] == "refuted" and row["baseline_label_reference"]["fixed_outcome"] == "proven"
+    state = {
+        "solver_operational_failure": row.get("operational_failure") is not None,
+        "vacuity_control_failure": row["vacuity_control_evidence"]["verdict"] in ("unknown", "not_established", "witness_inconsistent"),
+        "baseline_false_acceptance": baseline_fa,
+        "baseline_correct_behavior": baseline_correct,
+        "post_buggy": row["post_replacement_buggy_outcome"] == "refuted",
+        "post_fixed": row["post_replacement_fixed_outcome"] == "proven",
+    }
+    return _classify_with_table(table, state)
+
+
+def validate_report_against_plan(report: dict, plan: dict) -> list:
+    """Cross-validate a report against its frozen plan: cohort exact coverage,
+    denominator recomputation, and classification re-application. Both artifacts
+    must already be shape-valid; this layer binds them together."""
+    problems: list = []
+    if not isinstance(report, dict) or not isinstance(plan, dict):
+        return ["cross-validation requires shape-valid plan and report"]
+    if report.get("evaluation_plan_digest") != plan_digest(plan):
+        problems.append("cross: report evaluation_plan_digest does not match the supplied frozen plan")
+    cohort_name = report.get("cohort")
+    cohort = (plan.get("cohorts") or {}).get(cohort_name)
+    if not isinstance(cohort, dict):
+        problems.append(f"cross: plan has no cohort {cohort_name!r}")
+        return problems
+    expected_keys = set()
+    for item in cohort.get("keys", []):
+        rendered = _cohort_key(item)
+        if rendered:
+            expected_keys.add(rendered)
+    actual_keys = set()
+    for row in report.get("rows", []):
+        rendered = _cohort_key(row.get("cohort_key"))
+        if rendered:
+            actual_keys.add(rendered)
+    if actual_keys != expected_keys:
+        problems.append(f"cross: report rows do not exactly cover the plan cohort keys; missing={sorted(expected_keys - actual_keys)} unexpected={sorted(actual_keys - expected_keys)}")
+    # classification re-application: row verdicts must be reproducible from the frozen table
+    table = (plan.get("classification") or {}).get("decision_table")
+    for index, row in enumerate(report.get("rows", [])):
+        if not isinstance(row, dict) or "baseline_label_reference" not in row:
+            continue
+        reapplied = reapply_classification(table, row)
+        if reapplied is not None and row.get("classification") != reapplied:
+            problems.append(f"cross: rows[{index}] classification {row.get('classification')!r} does not match frozen table re-application {reapplied!r}")
+    return problems
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    if not args.plan and not args.report:
+        print("error: at least one of --plan or --report is required", file=sys.stderr)
+        return 2
+    problems: list = []
+    digest = None
+    if args.plan:
+        plan = json.loads(Path(args.plan).read_text())
+        problems.extend(validate_plan_v2(plan))
+        digest = plan_digest(plan) if isinstance(plan, dict) else None
+    if args.report:
+        report = json.loads(Path(args.report).read_text())
+        problems.extend(validate_report(report, expected_plan_digest=digest))
+    if problems:
+        for problem in problems:
+            print(f"FAIL: {problem}")
+        return 1
+    print("PASS: iteration-2 v2 schema validation clean")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,507 @@
+"""Synthetic-fixture negative-heavy tests for iteration-2 v2 schema validators.
+
+No real candidate cohorts, no real measurement outcomes — every fixture is
+synthetic. The validators never execute solver or binary artifacts.
+"""
+import copy
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+import validate_iteration2_v2_schemas as v2  # noqa: E402
+
+DIGEST = "a" * 64
+
+
+def canonical_table():
+    return [
+        {"precedence": 1, "classification": "not_established",
+         "conditions": {"solver_operational_failure": "any", "vacuity_control_failure": "any",
+                        "baseline_false_acceptance": "any", "baseline_correct_behavior": "any",
+                        "post_buggy": "any", "post_fixed": "any"}},  # placeholder — replaced below
+    ]
+
+
+def valid_table():
+    """Table exactly expressing the frozen precedence oracle."""
+    return [
+        {"precedence": 1, "classification": "not_established", "role": "guard",
+         "conditions": {"solver_operational_failure": True}},
+        {"precedence": 2, "classification": "not_established", "role": "guard",
+         "conditions": {"vacuity_control_failure": True}},
+        {"precedence": 3, "classification": "false_acceptance_resolution", "role": "decision",
+         "conditions": {"baseline_false_acceptance": True, "post_buggy": "refuted", "post_fixed": "proven"}},
+        {"precedence": 4, "classification": "over_strengthening_indicator", "role": "decision",
+         "conditions": {"baseline_false_acceptance": True, "post_buggy": "refuted", "post_fixed": "not_proven"}},
+        {"precedence": 5, "classification": "not_resolved", "role": "decision",
+         "conditions": {"baseline_false_acceptance": True, "post_buggy": "not_refuted"}},
+        {"precedence": 6, "classification": "correct_behavior_retained", "role": "decision",
+         "conditions": {"baseline_correct_behavior": True, "post_buggy": "not_refuted", "post_fixed": "proven"}},
+        {"precedence": 7, "classification": "regression", "role": "decision",
+         "conditions": {"baseline_correct_behavior": True}},
+        {"precedence": 8, "classification": "not_established", "role": "catchall", "conditions": {}},
+    ]
+
+
+COHORT_DEFECT = {"training": "PY03-D05", "confirmatory": "PY04-D10", "held_out": "SOL03-D02", "auxiliary": "TS03-D09"}
+
+
+def cohort(name):
+    defect = COHORT_DEFECT[name]
+    return {
+        "keys": [{"id": defect, "run": 1}],
+        "denominators": {"rows": 1, "distinct_defects": 1},
+        "baseline_labels": {
+            f"{defect}/run1": {
+                "buggy_outcome": "proven", "fixed_outcome": "refuted",
+                "is_false_acceptance": True, "is_correct_behavior": False,
+            }
+        },
+        "baseline_labels_binding": {
+            "artifact_schema": "mumei-demo.iteration1-measurement-report/v1",
+            "artifact_reference": "synthetic://iteration1-report",
+            "sha256": DIGEST,
+            "row_mapping": {f"{defect}/run1": "artifact-row-0"},
+        },
+        "role": name,
+        "selection_rule": {"kind": "deterministic_outcome_blind", "rule_text": "defect-id hash ordering fixed at freeze", "outcome_blind": True},
+    }
+
+
+def valid_plan():
+    return {
+        "schema_version": v2.PLAN_V2_SCHEMA,
+        "declared_iteration1_visible_rows": {
+            "rows": [{"id": "PY03-D05", "run": 1}],
+            "visibility": "binary",
+            "boundary": v2.VISIBLE_ROWS_BOUNDARY,
+            "post_hoc_tuning_prohibited": True,
+        },
+        "candidate_generation": {
+            "policy_id": "synthetic-policy-v0",
+            "candidate_bytes": {"manifest_digest": DIGEST, "manifest_reference": "synthetic://candidates", "byte_count": 100},
+            "provenance": {"class": "synthetic", "note": "synthetic fixture"},
+        },
+        "cohorts": {name: cohort(name) for name in v2.COHORT_NAMES},
+        "classification": {
+            "schema_version": "mumei-demo.iteration2-classification/v2",
+            "decision_table": valid_table(),
+            "not_established_rules": ["solver operational failure", "vacuity control failure"],
+            "merged_outcome_fields_prohibited": ["outcome", "merged_outcome", "post_replacement_outcome"],
+        },
+        "vacuity_control": {
+            "procedure": "replay pinned witness against candidate requires",
+            "failure_classification": "not_established",
+            "resolution_promotion_prohibited": True,
+            "verdict_vocabulary": sorted(v2.VACUITY_VOCABULARY),
+        },
+        "admission_vocabulary_boundary": {
+            "retention_vocabulary": sorted(v2.RETENTION_VOCABULARY),
+            "vacuity_vocabulary": sorted(v2.VACUITY_VOCABULARY),
+            "direct_injection_prohibited": True,
+            "retention_source": "baseline_defect_witness_retention_evaluator_only",
+        },
+        "digest_manifest": {"canonicalization": v2.CANONICALIZATION, "canonicalization_spec": v2.CANONICALIZATION_SPEC, "plan_digest_algorithm": "sha256"},
+        "negative_controls": ["requires_witness_never_admission_vocabulary"],
+        "post_outcome_invalidation": {"rule": "any outcome access before freeze invalidates"},
+        "arithmetic_semantics_assumption": "witness replay arithmetic semantics (intermediate overflow, bitvector width) is unpinned in this schema lane — cited artifacts carry their own evaluation semantics as a boundary assumption",
+    }
+
+
+def valid_row():
+    return {
+        "cohort_key": {"id": "PY03-D05", "run": 1},
+        "baseline_label_reference": {"buggy_outcome": "proven", "fixed_outcome": "refuted"},
+        "post_replacement_buggy_outcome": "refuted",
+        "post_replacement_fixed_outcome": "proven",
+        "operational_failure": None,
+        "vacuity_control_evidence": {
+            "verdict": "nonempty_witness_replayed",
+            "artifact_schema": v2.REPLAY_WITNESS_SCHEMA,
+            "artifact_digest": DIGEST,
+            "boundary": v2.REPLAY_WITNESS_BOUNDARY,
+        },
+        "baseline_witness_retention": {
+            "verdict": "retained",
+            "evaluator_identity": "evaluate_baseline_witness_retention.py@v0",
+            "artifact_schema": v2.BASELINE_RETENTION_SCHEMA,
+            "artifact_digest": DIGEST,
+            "witness_provenance_classification": "replay_captured",
+            "not_evaluated_reason": None,
+        },
+        "classification": "false_acceptance_resolution",
+        "evidence_artifacts": [{"reference": "synthetic://row-evidence", "sha256": DIGEST}],
+    }
+
+
+def valid_report():
+    return {
+        "schema_version": v2.REPORT_V1_SCHEMA,
+        "evaluation_plan_digest": DIGEST,
+        "cohort": "confirmatory",
+        "rows": [valid_row()],
+        "aggregation": {"rows_measured": 1, "distinct_defects": 1, "cohort": "confirmatory"},
+        "synthetic": True,
+    }
+
+
+# ---------------------------------------------------------------------------
+# positive
+# ---------------------------------------------------------------------------
+
+def test_valid_plan_passes():
+    assert v2.validate_plan_v2(valid_plan()) == []
+
+
+def test_valid_plan_with_correct_digest_passes():
+    plan = valid_plan()
+    plan["plan_digest"] = v2.plan_digest(plan)
+    assert v2.validate_plan_v2(plan) == []
+
+
+def test_valid_report_passes():
+    assert v2.validate_report(valid_report(), expected_plan_digest=DIGEST) == []
+
+
+# ---------------------------------------------------------------------------
+# plan negatives
+# ---------------------------------------------------------------------------
+
+def problems_of(plan):
+    return " | ".join(v2.validate_plan_v2(plan))
+
+
+def test_plan_digest_mismatch():
+    plan = valid_plan()
+    plan["plan_digest"] = "b" * 64
+    assert "digest mismatch" in problems_of(plan)
+
+
+def test_visible_rows_non_machine_verifiable():
+    plan = valid_plan()
+    plan["declared_iteration1_visible_rows"]["rows"] = [{"note": "freeform"}]
+    assert "machine-verifiable" in problems_of(plan)
+
+
+def test_visible_rows_wrong_boundary():
+    plan = valid_plan()
+    plan["declared_iteration1_visible_rows"]["boundary"] = "weakened"
+    assert "boundary" in problems_of(plan)
+
+
+def test_cohort_overlap():
+    plan = valid_plan()
+    plan["cohorts"]["held_out"]["keys"] = [{"id": "PY03-D05", "run": 1}]
+    assert "overlaps" in problems_of(plan)
+
+
+def test_empty_denominator():
+    plan = valid_plan()
+    plan["cohorts"]["training"]["keys"] = []
+    assert "empty cohort denominator" in problems_of(plan)
+
+
+def test_decision_table_dropping_fixed_proven():
+    plan = valid_plan()
+    table = valid_table()
+    table[2]["conditions"] = {"baseline_false_acceptance": True, "post_buggy": "refuted"}  # fixed proven dropped
+    plan["classification"]["decision_table"] = table
+    assert "oracle" in problems_of(plan)
+
+
+def test_decision_table_refuted_not_proven_confusion():
+    plan = valid_plan()
+    table = valid_table()
+    table[2]["conditions"]["post_fixed"] = "not_refuted"  # invalid token — refuted/not proven confusion
+    plan["classification"]["decision_table"] = table
+    out = problems_of(plan)
+    assert "strictly distinct" in out or "oracle" in out
+
+
+def test_decision_table_precedence_reorder_breaks_oracle():
+    plan = valid_plan()
+    table = valid_table()
+    # regression before resolution — resolution would be shadowed for correct rows
+    table[2], table[6] = table[6], table[2]
+    for i, row in enumerate(table):
+        row["precedence"] = i + 1
+    plan["classification"]["decision_table"] = table
+    # reordered table with correct precedence numbering still converges for FA rows;
+    # break oracle by making regression match FA rows too
+    table[2]["conditions"]["baseline_false_acceptance"] = True
+    assert "oracle" in problems_of(plan)
+
+
+def test_merged_field_in_cohort():
+    plan = valid_plan()
+    plan["cohorts"]["training"]["merged_outcome"] = "polluted"
+    assert "merged outcome fields are prohibited" in problems_of(plan)
+
+
+def test_vacuity_vocabulary_wrong():
+    plan = valid_plan()
+    plan["vacuity_control"]["verdict_vocabulary"] = ["retained", "excluded"]
+    assert "vacuity" in problems_of(plan).lower()
+
+
+def test_admission_boundary_wrong_source():
+    plan = valid_plan()
+    plan["admission_vocabulary_boundary"]["retention_source"] = "any witness"
+    assert "retention_source" in problems_of(plan)
+
+
+# ---------------------------------------------------------------------------
+# report negatives
+# ---------------------------------------------------------------------------
+
+def rproblems(report, digest=DIGEST):
+    return " | ".join(v2.validate_report(report, expected_plan_digest=digest))
+
+
+def test_report_plan_digest_mismatch():
+    report = valid_report()
+    assert "does not match the frozen plan digest" in rproblems(report, digest="c" * 64)
+
+
+def test_report_merged_field_in_row():
+    report = valid_report()
+    report["rows"][0]["post_replacement_outcome"] = "merged"
+    assert "merged outcome fields are prohibited" in rproblems(report)
+
+
+def test_report_bare_outcome_field_in_row():
+    report = valid_report()
+    report["rows"][0]["buggy_outcome"] = "proven"
+    assert "bare outcome field" in rproblems(report)
+
+
+def test_witness_vocabulary_laundering_in_vacuity():
+    report = valid_report()
+    report["rows"][0]["vacuity_control_evidence"]["verdict"] = "retained"
+    assert "laundering" in rproblems(report)
+
+
+def test_witness_vocabulary_laundering_in_retention():
+    report = valid_report()
+    report["rows"][0]["baseline_witness_retention"]["verdict"] = "nonempty_witness_replayed"
+    assert "laundering" in rproblems(report)
+
+
+def test_retention_not_evaluated_requires_reason():
+    report = valid_report()
+    report["rows"][0]["baseline_witness_retention"] = {
+        "verdict": "not_evaluated", "evaluator_identity": "evaluate_baseline_witness_retention.py@v0",
+        "artifact_schema": None, "artifact_digest": None,
+        "witness_provenance_classification": "undeclared", "not_evaluated_reason": None,
+    }
+    assert "not_evaluated_reason" in rproblems(report)
+
+
+def test_retention_evaluated_requires_evaluator_identity():
+    report = valid_report()
+    report["rows"][0]["baseline_witness_retention"]["evaluator_identity"] = "some-other-tool"
+    assert "evaluator_identity" in rproblems(report)
+
+
+def test_missing_evidence_artifact_digest():
+    report = valid_report()
+    report["rows"][0]["evidence_artifacts"] = [{"reference": "x", "sha256": "not-a-digest"}]
+    assert "malformed or missing digest" in rproblems(report)
+
+
+def test_empty_evidence_artifacts():
+    report = valid_report()
+    report["rows"][0]["evidence_artifacts"] = []
+    assert "mandatory" in rproblems(report)
+
+
+def test_aggregation_mismatch():
+    report = valid_report()
+    report["aggregation"]["rows_measured"] = 2
+    assert "rows_measured" in rproblems(report)
+
+
+def test_empty_rows_prohibited():
+    report = valid_report()
+    report["rows"] = []
+    assert "empty denominator" in rproblems(report)
+
+
+def test_vacuity_witness_verdict_requires_v0_schema_and_boundary():
+    report = valid_report()
+    report["rows"][0]["vacuity_control_evidence"]["artifact_schema"] = "wrong-schema"
+    assert "artifact_schema" in rproblems(report)
+    report2 = valid_report()
+    report2["rows"][0]["vacuity_control_evidence"]["boundary"] = "weakened boundary"
+    assert "boundary" in rproblems(report2)
+
+
+def test_post_outcomes_never_baseline_labels():
+    report = valid_report()
+    report["rows"][0]["post_replacement_buggy_outcome"] = "false_acceptance"
+    assert "never a baseline label" in rproblems(report)
+
+
+def test_v1_machinery_untouched():
+    # v1 validator must still import and validate independently
+    import validate_iteration2_evaluation_plan as v1
+    assert v1.PLAN_SCHEMA_VERSION == "mumei-demo.iteration2-evaluation-plan/v1"
+    assert v2.PLAN_V2_SCHEMA != v1.PLAN_SCHEMA_VERSION
+
+
+# ---------------------------------------------------------------------------
+# adversarial checklist coverage (67 review)
+# ---------------------------------------------------------------------------
+
+def cross(report, plan):
+    return " | ".join(v2.validate_report_against_plan(report, plan))
+
+
+def cross_fixture():
+    plan = valid_plan()
+    plan["plan_digest"] = v2.plan_digest(plan)
+    report = valid_report()
+    # row must be in confirmatory cohort: PY04-D10/run1
+    row = report["rows"][0]
+    row["cohort_key"] = {"id": "PY04-D10", "run": 1}
+    row["classification"] = "false_acceptance_resolution"
+    report["evaluation_plan_digest"] = v2.plan_digest({k: v for k, v in plan.items() if k != "plan_digest"})
+    return report, plan
+
+
+def test_cross_valid_pair_passes():
+    report, plan = cross_fixture()
+    assert v2.validate_report_against_plan(report, plan) == []
+
+
+def test_cross_classification_reapply_mismatch():
+    report, plan = cross_fixture()
+    report["rows"][0]["classification"] = "not_resolved"
+    assert "re-application" in cross(report, plan)
+
+
+def test_cross_cohort_coverage_missing_row():
+    report, plan = cross_fixture()
+    report["rows"] = []
+    # empty rows caught at shape level; cross coverage with wrong key instead
+    report["rows"] = [dict(report["rows"][0])] if report["rows"] else []
+    report2, plan2 = cross_fixture()
+    report2["rows"][0]["cohort_key"] = {"id": "TS03-D09", "run": 1}
+    assert "exactly cover" in cross(report2, plan2)
+
+
+def test_cross_plan_digest_mismatch():
+    report, plan = cross_fixture()
+    report["evaluation_plan_digest"] = "f" * 64
+    assert "does not match" in cross(report, plan)
+
+
+def test_baseline_labels_mutual_exclusion():
+    plan = valid_plan()
+    label = plan["cohorts"]["training"]["baseline_labels"]["PY03-D05/run1"]
+    label["is_false_acceptance"] = True
+    label["is_correct_behavior"] = True
+    assert "mutually exclusive" in problems_of(plan)
+
+
+def test_baseline_labels_binding_missing_digest():
+    plan = valid_plan()
+    plan["cohorts"]["training"]["baseline_labels_binding"]["sha256"] = "nope"
+    assert "verbatim binding" in problems_of(plan)
+
+
+def test_baseline_labels_binding_row_mapping_incomplete():
+    plan = valid_plan()
+    plan["cohorts"]["training"]["baseline_labels_binding"]["row_mapping"] = {}
+    assert "row_mapping" in problems_of(plan)
+
+
+def test_visible_rows_must_be_training_only():
+    plan = valid_plan()
+    # visible row PY03-D05/run1 is in training — move training cohort key elsewhere
+    plan["cohorts"]["training"]["keys"] = [{"id": "ZZ99-D01", "run": 1}]
+    plan["cohorts"]["training"]["baseline_labels"] = {"ZZ99-D01/run1": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "is_false_acceptance": True, "is_correct_behavior": False}}
+    plan["cohorts"]["training"]["baseline_labels_binding"]["row_mapping"] = {"ZZ99-D01/run1": "artifact-row-0"}
+    assert "training-only" in problems_of(plan)
+
+
+def test_visible_rows_never_in_held_out():
+    plan = valid_plan()
+    plan["cohorts"]["held_out"]["keys"] = [{"id": "PY03-D05", "run": 1}]
+    plan["cohorts"]["held_out"]["baseline_labels"] = {"PY03-D05/run1": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "is_false_acceptance": True, "is_correct_behavior": False}}
+    plan["cohorts"]["held_out"]["baseline_labels_binding"]["row_mapping"] = {"PY03-D05/run1": "artifact-row-0"}
+    plan["cohorts"]["held_out"]["keys"] = [{"id": "PY03-D05", "run": 2}]
+    plan["cohorts"]["held_out"]["baseline_labels"] = {"PY03-D05/run2": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "is_false_acceptance": True, "is_correct_behavior": False}}
+    plan["cohorts"]["held_out"]["baseline_labels_binding"]["row_mapping"] = {"PY03-D05/run2": "artifact-row-1"}
+    plan["declared_iteration1_visible_rows"]["rows"] = [{"id": "PY03-D05", "run": 1}]
+    # run2 in held_out is fine; now poison: declare run1 visible and place it in held_out via overlap trick
+    plan2 = valid_plan()
+    plan2["cohorts"]["held_out"]["keys"] = [{"id": "PY03-D05", "run": 1}]
+    plan2["cohorts"]["held_out"]["baseline_labels"] = {"PY03-D05/run1": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "is_false_acceptance": True, "is_correct_behavior": False}}
+    plan2["cohorts"]["held_out"]["baseline_labels_binding"]["row_mapping"] = {"PY03-D05/run1": "artifact-row-1"}
+    out = problems_of(plan2)
+    assert "held_out" in out
+
+
+def test_provenance_class_enum_pin():
+    plan = valid_plan()
+    plan["candidate_generation"]["provenance"] = {"class": "invented-class"}
+    assert "provenance" in problems_of(plan)
+    plan2 = valid_plan()
+    del plan2["candidate_generation"]["provenance"]["class"]
+    assert "provenance.class" in problems_of(plan2)
+
+
+def test_report_synthetic_marker_required():
+    report = valid_report()
+    del report["synthetic"]
+    assert "synthetic" in rproblems(report)
+
+
+def test_retention_undeclared_provenance_never_retained():
+    report = valid_report()
+    report["rows"][0]["baseline_witness_retention"]["witness_provenance_classification"] = "undeclared"
+    assert "undeclared provenance" in rproblems(report)
+
+
+def test_retention_vacuity_artifact_schema_rejected():
+    report = valid_report()
+    report["rows"][0]["baseline_witness_retention"]["artifact_schema"] = v2.REPLAY_WITNESS_SCHEMA
+    assert "never retention evidence" in rproblems(report)
+
+
+def test_canonicalization_spec_required_verbatim():
+    plan = valid_plan()
+    plan["digest_manifest"]["canonicalization_spec"] = "python json.dumps default"
+    assert "canonicalization_spec" in problems_of(plan)
+
+
+def test_arithmetic_semantics_assumption_required():
+    plan = valid_plan()
+    del plan["arithmetic_semantics_assumption"]
+    assert "arithmetic_semantics_assumption" in problems_of(plan)
+    plan2 = valid_plan()
+    plan2["arithmetic_semantics_assumption"] = "solved"
+    assert "unpinned" in problems_of(plan2)
+
+
+def test_catchall_exactly_once_and_last():
+    plan = valid_plan()
+    table = valid_table()
+    table.append({"precedence": 9, "classification": "not_established", "role": "catchall", "conditions": {}})
+    plan["classification"]["decision_table"] = table
+    assert "exactly one catchall" in problems_of(plan)
+    plan2 = valid_plan()
+    table2 = valid_table()
+    table2[0]["role"] = "catchall"  # wrong position — two catchalls after swap too
+    table2[-1]["role"] = "guard"
+    plan2["classification"]["decision_table"] = table2
+    assert "catchall" in problems_of(plan2)
+
+
+def test_guard_must_be_not_established():
+    plan = valid_plan()
+    table = valid_table()
+    table[0]["classification"] = "regression"
+    plan["classification"]["decision_table"] = table
+    assert "guard" in problems_of(plan)
