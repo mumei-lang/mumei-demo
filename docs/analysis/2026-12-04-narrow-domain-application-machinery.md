@@ -65,3 +65,16 @@ artifacts. Fix: both files removed, `cross_spec.json` added to `.gitignore`
 environment-dependent paths over the PR diff added to the pre-push routine.
 The machinery itself always runs the verifier in copied lanes only — the
 leak was a development-process probe, not an application-path write.
+
+## Cross-field mechanical consistency and shared application helper
+
+`domain_restriction.parameter` is not decorative: validation fails closed when
+the declared parameter never appears as a token inside `added_constraint`.
+This judges nothing about adequacy — it rejects only shape-level contradiction
+between two human-typed fields, so the parameter carries evidential meaning.
+The narrowing application block is shared by rehearsal and real-event
+application paths via `narrow_domain.apply_decision_narrowing` — no duplicated
+divergent implementations. Apply-path integration tests cover strengthened
+transition, unparseable-constraint fail-open prevention, confirmatory
+no-double-strengthening, real-lane byte preservation, and provenance
+laundering absence.

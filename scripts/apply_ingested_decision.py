@@ -124,34 +124,8 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         spec_edit = None
         narrowing_status = None
         if decision == "narrow_domain":
-            restriction = record.get("domain_restriction")
-            shape_problems = nd.validate_domain_restriction(restriction) if restriction is not None else ["domain_restriction absent from the validated decision record — narrowing content is exactly the human-typed restriction, never invented"]
-            if shape_problems:
-                narrowing_status = {"status": "not_established", "problems": shape_problems}
-                refinement_actions.append(f"{row}: narrow_domain restriction absent or malformed — narrowing never invented, row stays open")
-            else:
-                target_spec = None
-                for candidate in spec_files:
-                    if f"atom {restriction['atom']}(" in candidate.read_text(encoding="utf-8"):
-                        if target_spec is not None:
-                            target_spec = "ambiguous"
-                            break
-                        target_spec = candidate
-                if target_spec is None or target_spec == "ambiguous":
-                    narrowing_status = {"status": "not_established", "problems": [f"atom {restriction['atom']!r} not locatable unambiguously in copied spec files — narrowing never guessed"]}
-                    refinement_actions.append(f"{row}: atom not unambiguously locatable — narrowing never guessed, row stays open")
-                else:
-                    original_text = target_spec.read_text(encoding="utf-8")
-                    narrowing_status = nd.apply_narrowing(original_text, atom=restriction["atom"], added_constraint=restriction["added_constraint"])
-                    if narrowing_status["status"] == "strengthened":
-                        target_spec.write_text(narrowing_status["spec_text"], encoding="utf-8")
-                        spec_edit = {"mode": "strengthened", "spec_file": target_spec.name, "atom": restriction["atom"], "detail": narrowing_status.get("detail")}
-                        refinement_actions.append(f"{row}: requires of atom {restriction['atom']} strengthened by exact human-typed constraint — mechanical conjunction only, never fabricated")
-                    elif narrowing_status["status"] == "confirmatory":
-                        spec_edit = {"mode": "confirmatory", "spec_file": target_spec.name, "atom": restriction["atom"], "detail": narrowing_status.get("detail")}
-                        refinement_actions.append(f"{row}: narrowing already exact in copied spec — confirmatory narrow, no edit, never double-strengthened")
-                    else:
-                        refinement_actions.append(f"{row}: narrowing could not be applied — {'; '.join(narrowing_status.get('problems', []))}; row stays open")
+            narrowing_status, spec_edit, narrow_actions = nd.apply_decision_narrowing(record, spec_files)
+            refinement_actions.extend(narrow_actions)
         revalidation = {"status": "not_established", "reason": "no spec file in copied lane"}
         narrow_revalidation_needed = decision == "narrow_domain" and spec_edit is not None
         if spec_files and (decision in ("accept", "defer", "reject") or narrow_revalidation_needed):

@@ -238,3 +238,79 @@ class TestRehearsalIntegration:
         out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert out["revalidation"]["status"] == "not_established"
         assert "re-derivation" in out["revalidation"]["reason"]
+
+
+def _event_for(cmd_body: str, tmp_path) -> Path:
+    """Fixture-recorded external event wrapping a v1 narrow command — the
+    offline ingestion path validates internal consistency and actor policy."""
+    body_sha = hashlib.sha256(cmd_body.encode()).hexdigest()
+    event = {
+        "schema": "mumei-demo.external-decision-event/v0",
+        "record_provenance": {"kind": "test-fixture", "explicitly_synthetic": True, "note": "fixture event for machinery tests — never a real external occurrence claim"},
+        "event": {
+            "kind": "github_issue_comment",
+            "url": "https://github.com/mumei-lang/mumei-demo/issues/565#issuecomment-1",
+            "actor": "AkiraTamai",
+            "body": cmd_body,
+            "body_sha256": body_sha,
+        },
+    }
+    ep = tmp_path / "event.json"
+    ep.write_text(json.dumps(event))
+    return ep
+
+
+@pytest.mark.skipif(not Path(MUMEI_BIN).is_file() and MUMEI_BIN == "mumei", reason="mumei binary unavailable")
+class TestApplyPathIntegration:
+    """The copied-lane application path (apply_ingested_decision) — the real
+    machinery a qualifying external event would use, fixture-event driven."""
+
+    def _apply(self, tmp_path, restriction):
+        cmd_body = _command(restriction=restriction)
+        event_path = _event_for(cmd_body, tmp_path)
+        return aid.apply_decision("real_migration_ymd2ord", "R11", event_path, MUMEI_BIN, tmp_path / "applied")
+
+    def test_apply_strengthened_narrow_formalizes_only_on_measured_success(self, tmp_path):
+        out = self._apply(tmp_path, dict(RESTRICTION))
+        assert out["status"] == "applied_to_copy"
+        assert out["spec_edit"]["mode"] == "strengthened"
+        assert out["revalidation"]["status"] == "measured"
+        assert out["revalidation"]["verifier_status"] == "success"
+        after = json.loads((tmp_path / "applied" / "requirements.after.json").read_text())
+        row = next(r for r in after["requirements"] if r["id"] == "R11")
+        assert row["status"] == "formalized"
+        assert "decision_provenance" not in row
+
+    def test_apply_unparseable_constraint_row_stays_open(self, tmp_path):
+        out = self._apply(tmp_path, {"atom": "is_leap_year", "clause_type": "requires", "parameter": "year", "added_constraint": "year ++++ 5"})
+        assert out["status"] == "applied_to_copy"
+        after = json.loads((tmp_path / "applied" / "requirements.after.json").read_text())
+        row = next(r for r in after["requirements"] if r["id"] == "R11")
+        assert row["status"] == "needs_review"
+        assert out["readiness_diff"]["row_status_change"]["after"] == "needs_review"
+
+    def test_apply_confirmatory_no_double_strengthening(self, tmp_path):
+        out = self._apply(tmp_path, {"atom": "is_leap_year", "clause_type": "requires", "parameter": "year", "added_constraint": "year >= 1970"})
+        assert out["spec_edit"]["mode"] == "confirmatory"
+        assert out["revalidation"]["status"] == "measured"
+
+    def test_apply_real_lane_bytes_untouched(self, tmp_path):
+        lane_dir = ROOT / "scenarios" / "real_migration_ymd2ord"
+        before = rd.lane_digests(lane_dir)
+        self._apply(tmp_path, dict(RESTRICTION))
+        assert rd.lane_digests(lane_dir) == before
+
+    def test_apply_missing_restriction_never_applies(self, tmp_path):
+        body = json.loads(_command())
+        del body["domain_restriction"]
+        body["schema"] = "mumei-demo.human-decision-command/v1"
+        # v1 without restriction fails extraction — ingestion not_established
+        event_path = _event_for(json.dumps(body), tmp_path)
+        out = aid.apply_decision("real_migration_ymd2ord", "R11", event_path, MUMEI_BIN, tmp_path / "applied2")
+        assert out["status"] == "not_established"
+
+    def test_apply_parameter_constraint_contradiction_fails_closed(self, tmp_path):
+        # parameter 'month' never appears in the constraint — cross-field
+        # mechanical contradiction, never reconciled by interpretation
+        out = self._apply(tmp_path, {"atom": "is_leap_year", "clause_type": "requires", "parameter": "month", "added_constraint": "year <= 4099"})
+        assert out["status"] == "not_established" or out.get("narrowing", {}).get("status") == "not_established"
