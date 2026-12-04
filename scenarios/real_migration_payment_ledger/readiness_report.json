@@ -12,7 +12,7 @@
       "note": "no refuted evidence present"
     },
     "spec_refinement_open_decisions": {
-      "open_decision_count": 5,
+      "open_decision_count": 4,
       "refinement_candidates": {
         "candidate_count": 0,
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
@@ -40,22 +40,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "10f35e6477664cd86931b742fd253056e2709deaa0c03f4489d8abeebfc42734"
+      "sha256": "92627727bf1e4113026be36211425f98c43a117e4d18537bdb07bdd1c1103dc4"
     },
     "requirements": {
       "path": "scenarios/real_migration_payment_ledger/requirements.json",
       "resolved": true,
-      "sha256": "940f2efdda187ae14abf332606fb59d22ce969766903d532a1c72ad39244a204"
+      "sha256": "ae862974c5659c41bdcf107247cd2a68b178b7be7a2978e277862a3dfd447e8a"
     },
     "traceability": {
       "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
       "resolved": true,
-      "sha256": "0b427e8373ce09b470621d2dc074fa5fb837aec2fd9b1be6f57c1adee1fa8934"
+      "sha256": "70a6c8866ba66ba5bf19dd174f94358357736e633bcd56a4068f49594a7432c7"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
       "resolved": true,
-      "sha256": "10d93ede8cca4aaa764ef11e0d2963a3eebdfb51e01a459e87a2a000144c03c5"
+      "sha256": "697a0f88aae6c4270959370ac2164d657b36c6062c04c7b997fbcd5e19a88639"
     }
   },
   "lane": "real_migration_payment_ledger",
@@ -75,15 +75,6 @@
     "unclassified_controls": 0
   },
   "open_business_decisions": [
-    {
-      "business_decision": "OPEN \u2014 agent-proposed exclusion formalized, adequacy pending human decision",
-      "classification": "needs_review",
-      "decision": "agent-proposed domain restriction, unendorsed \u2014 negative amounts (flow reversal) are treated as outside the contract domain rather than errors; whether that matches intended business policy is a human business decision with no recorded review \u2014 pending, not endorsed",
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "rationale": "Host never enforces; deliberate caller-precondition refinement. Bounded to 1e9 cents to keep i64 multiplication overflow outside the model.",
-      "requirement": "amounts are non-negative integer cents within a bounded range",
-      "requirement_id": "P1"
-    },
     {
       "business_decision": "OPEN \u2014 recorded as undistributed for this slice",
       "classification": "needs_review",
@@ -126,7 +117,7 @@
   "requirements": [
     {
       "approval_state": "unreviewed",
-      "classification": "needs_review",
+      "classification": "formalized",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "amounts are non-negative integer cents within a bounded range",
       "requirement_id": "P1"
@@ -256,13 +247,13 @@
   "traceability_coverage": {
     "coverage_by_status": {
       "formalized": {
-        "count": 7,
-        "linked": 7,
+        "count": 8,
+        "linked": 8,
         "unlinked": 0
       },
       "needs_review": {
-        "count": 5,
-        "linked": 2,
+        "count": 4,
+        "linked": 1,
         "unlinked": 3
       },
       "unformalized": {
@@ -283,7 +274,7 @@
           }
         ],
         "requirement_id": "REQ-P1",
-        "status": "needs_review"
+        "status": "formalized"
       },
       {
         "approval_state": "unreviewed",

@@ -1,6 +1,7 @@
 """Tests for human-decision ingestion and application (mumei-demo#560)."""
 
 import hashlib
+import os
 import json
 import subprocess
 import sys
@@ -496,3 +497,94 @@ class TestApplicationBoundaryRegression:
         pp.write_text(json.dumps(pol))
         out = ad.apply_decision(LANE, "R2", ep, "mumei", tmp_path / "out", policy_path=pp)
         assert out["status"] == "not_established"
+
+
+class TestAcceptRejectVerifierGate:
+    """accept/reject decided-status transitions gate on measured+success
+    re-validation: a row never closes on failed, unparseable, or absent
+    verification, and the copied-lane evidence never hides a transition."""
+
+    GATE_LANE = "real_migration_ymd2ord"
+    GATE_ROW = "R10"
+
+    def _event(self, tmp_path, decision="accept"):
+        cmd = {
+            "schema": "mumei-demo.human-decision-command/v0",
+            "lane": self.GATE_LANE,
+            "requirement_id": self.GATE_ROW,
+            "decision": decision,
+            "affected_rows": [],
+            "rationale": "verifier-gate test fixture — never a real external decision",
+        }
+        body = json.dumps(cmd)
+        event = {
+            "schema": "mumei-demo.external-decision-event/v0",
+            "record_provenance": {"kind": "test-fixture", "explicitly_synthetic": True, "note": "fixture event for machinery tests — never a real external occurrence claim"},
+            "event": {
+                "kind": "github_issue_comment",
+                "url": "https://github.com/mumei-lang/mumei-demo/issues/565#issuecomment-1",
+                "actor": "AkiraTamai",
+                "body": body,
+                "body_sha256": hashlib.sha256(body.encode()).hexdigest(),
+            },
+        }
+        ep = tmp_path / "event.json"
+        ep.write_text(json.dumps(event))
+        return ep
+
+    def _fake_verifier(self, tmp_path, stdout_text):
+        script = tmp_path / "fake-mumei.sh"
+        script.write_text("#!/bin/sh\ncat <<'FAKEEOF'\n" + stdout_text + "\nFAKEEOF\n")
+        script.chmod(0o755)
+        return str(script)
+
+    def _real_requirements_bytes(self):
+        return (ROOT / "scenarios" / self.GATE_LANE / "requirements.json").read_bytes()
+
+    def test_accept_verifier_failure_row_stays_open(self, tmp_path):
+        fake = self._fake_verifier(tmp_path, '{"status": "failed"}')
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), fake, tmp_path / "out")
+        after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
+        row = next(r for r in after["requirements"] if r["id"] == self.GATE_ROW)
+        assert row["status"] != "formalized", "a row never closes on failed verification"
+        # no hidden transition: the after bytes are the untouched original lane bytes
+        assert (tmp_path / "out" / "requirements.after.json").read_bytes() == self._real_requirements_bytes()
+        # the failure is denominator-visible in the evidence, never silent
+        art = json.loads((tmp_path / "out" / "application.json").read_text())
+        assert art["revalidation"]["status"] == "measured"
+        assert art["revalidation"]["verifier_status"] == "failed"
+        actions = " ".join(art["refinement_actions"])
+        assert "never closed on failed or absent verification" in actions
+        assert art["readiness_diff"]["row_status_change"]["before"] == art["readiness_diff"]["row_status_change"]["after"]
+
+    def test_accept_unparseable_verifier_output_row_stays_open(self, tmp_path):
+        fake = self._fake_verifier(tmp_path, "not json at all")
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), fake, tmp_path / "out")
+        after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
+        row = next(r for r in after["requirements"] if r["id"] == self.GATE_ROW)
+        assert row["status"] != "formalized"
+        assert (tmp_path / "out" / "requirements.after.json").read_bytes() == self._real_requirements_bytes()
+        art = json.loads((tmp_path / "out" / "application.json").read_text())
+        assert art["revalidation"]["status"] == "not_established"
+        assert "never closed on failed or absent verification" in " ".join(art["refinement_actions"])
+
+    def test_reject_verifier_failure_row_not_rejected(self, tmp_path):
+        fake = self._fake_verifier(tmp_path, '{"status": "failed"}')
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path, decision="reject"), fake, tmp_path / "out")
+        after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
+        row = next(r for r in after["requirements"] if r["id"] == self.GATE_ROW)
+        assert row["status"] != "rejected", "a row never closes rejected on failed verification either"
+        assert (tmp_path / "out" / "requirements.after.json").read_bytes() == self._real_requirements_bytes()
+
+    def test_accept_measured_success_applies_transition(self, tmp_path):
+        mumei = os.environ.get("MUMEI_BIN") or str(ROOT.parent / "mumei" / "target" / "debug" / "mumei")
+        if not Path(mumei).is_file():
+            pytest.skip("mumei binary unavailable")
+        out = ad.apply_decision(self.GATE_LANE, self.GATE_ROW, self._event(tmp_path), mumei, tmp_path / "out")
+        after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
+        row = next(r for r in after["requirements"] if r["id"] == self.GATE_ROW)
+        assert row["status"] == "formalized", "measured success must transition — the gate is not a blanket refusal"
+        art = json.loads((tmp_path / "out" / "application.json").read_text())
+        # accept never edits spec bytes — the honest wording is copied-spec revalidation
+        assert "copied spec re-validated" in " ".join(art["refinement_actions"])
+        assert "edited spec" not in " ".join(art["refinement_actions"])

@@ -286,5 +286,7 @@ def test_cli_check_and_validate_green():
 def test_unformalized_rows_have_no_formalization():
     packet = committed_packet("real_migration_ymd2ord", "R7")
     assert packet["formalization"]["state"] == "absent"
-    packet2 = committed_packet("real_migration_payment_ledger", "P1")
+    # P1 was decided+retired (mumei-demo#570 human decision accept, 2026-12-04);
+    # the pre-decision pin migrates to P6, still open and agent-proposed
+    packet2 = committed_packet("real_migration_payment_ledger", "P6")
     assert packet2["formalization"]["state"] == "agent_proposed_unendorsed"

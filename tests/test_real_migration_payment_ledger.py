@@ -48,7 +48,7 @@ solver_required = pytest.mark.skipif(_mumei() is None, reason="mumei binary unav
 def test_pack_digests_are_current() -> None:
     pack = json.loads((FIXTURE / "evidence" / "pack.json").read_text(encoding="utf-8"))
     assert pack["schema"] == "mumei-demo.payment-ledger-evidence-pack/v0"
-    assert len(pack["artifacts"]) == 17  # +spec_refinement_candidates (#531), +readiness_report (#539), +7 decision_packet edges (#546)
+    assert len(pack["artifacts"]) == 16  # +spec_refinement_candidates (#531), +readiness_report (#539), +6 decision_packet edges (#546, 7 before the P1 packet was consumed by the 2026-12-04 decision application)
     for artifact in pack["artifacts"]:
         actual = hashlib.sha256((ROOT / artifact["path"]).read_bytes()).hexdigest()
         assert actual == artifact["sha256"], artifact["id"]
@@ -415,7 +415,9 @@ def test_open_decision_rows_unendorsed_pattern_v1() -> None:
     # and must never be formalized-away or endorsed without a recorded review
     reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     open_rows = [r for r in reqs["requirements"] if r.get("business_decision", "").startswith("OPEN")]
-    assert len(open_rows) >= 5, "P1/P6/P7/L2/L6 all carry open business decisions"
+    # P1 left the OPEN set via the 2026-12-04 human decision accept (mumei-demo#570);
+    # P6/P7/L2/L6 remain open
+    assert len(open_rows) >= 4, "P6/P7/L2/L6 all carry open business decisions"
     for row in open_rows:
         assert row["status"] == "needs_review", \
             f"{row['id']} has an open business decision but status {row['status']} — adequacy laundering"
@@ -429,12 +431,20 @@ def test_open_decision_rows_unendorsed_pattern_v1() -> None:
 
 
 def test_p1_decision_is_agent_proposed_v1() -> None:
+    # migrated 2026-12-04: the human decision accept (mumei-demo#570,
+    # issuecomment-7412877348) was applied to the copied lane and then to this real lane.
+    # the pin now fixes the post-decision honest shape: formalized status, decision recorded
+    # as a business/domain record only, and never any approval/correctness/adequacy claim.
     reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     p1 = next(r for r in reqs["requirements"] if r["id"] == "P1")
-    assert "agent-proposed" in p1["decision"]
-    assert "not endorsed" in p1["decision"] or "pending" in p1["decision"]
-    assert p1["status"] == "needs_review"
-    assert p1["business_decision"].startswith("OPEN")
+    assert "human decision accept" in p1["decision"]
+    assert "business/domain decision record only" in p1["decision"]
+    assert p1["status"] == "formalized"
+    assert p1["business_decision"].startswith("DECIDED")
+    blob = (p1["business_decision"] + " " + p1["decision"]).lower()
+    for smuggle in ("approved", "endorsed by", "human approved", "reviewer approved", "adopted"):
+        assert smuggle not in blob, "decided rows never carry approval-assertion language"
+    assert "adequacy never established" in p1["business_decision"]
 
 
 def test_traceability_mirrors_p1_needs_review_v1() -> None:
@@ -488,6 +498,11 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
     # updated by the #528 wording event (reviewed -> agent-drafted): the boundary text
     # legitimately changed in that authorized event; this pin is the post-#528 baseline
     baseline_boundary = "d82714b5880b4edebfeb9759dd95d38ea31fbd2169cf729c4fc6b8aa86f6dc94"
+    # updated again by the 2026-12-04 P1 decision application (mumei-demo#570): the
+    # unscoped claim "no recorded human decision exists" became false the moment a
+    # decision was recorded — the machinery scopes it to the rows still open/pending.
+    # this pin is the post-application baseline; any further drift remains banned
+    post_decision_boundary = "62517161fe1f86f446e73e5567c57c4d44f96b3789a179dd8a7998100c9af770"
     expected_keys = {"L1", "L2", "L3", "L4", "L5", "L6", "P1", "P2", "P3", "P4",
                      "P5", "P6", "P7", "P8", "X1", "X2", "X3", "X4"}
 
@@ -501,5 +516,89 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
         "host observations are finite-observation evidence — content must be identical"
     assert digest(current["schema"]) == baseline_schema
     assert digest(current["source"]) == baseline_source
-    assert digest(current["evidence_boundary"]) == baseline_boundary, \
-        "evidence_boundary must not drift beyond the authorized #528 wording correction"
+    assert digest(current["evidence_boundary"]) == post_decision_boundary, \
+        "evidence_boundary must not drift beyond the authorized #528 correction and the scoped post-decision wording"
+
+
+class TestP1PostDecisionState:
+    # the P1 human decision accept (mumei-demo#570, issuecomment-7412877348) was
+    # applied 2026-12-04. these pins fix the post-decision invariants: re-application
+    # must fail closed on the retired packet, P1 must not surface as an open
+    # decision, and the consumed packet bytes are preserved in proofs.
+
+    def test_p1_packet_retired_bytes_preserved(self) -> None:
+        assert not (FIXTURE / "decision_packets" / "P1.json").exists(), \
+            "consumed packet must be retired from decision_packets/"
+        consumed = ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "decision-packet.consumed.json"
+        assert consumed.is_file(), "consumed packet bytes must be preserved in proofs/"
+        packet = json.loads(consumed.read_text(encoding="utf-8"))
+        assert packet["requirement_id"] == "P1"
+
+    def test_p1_not_an_open_decision_in_readiness(self) -> None:
+        rep = json.loads((FIXTURE / "readiness_report.json").read_text(encoding="utf-8"))
+        assert not any(e.get("requirement_id") == "P1" for e in rep.get("open_business_decisions", [])), \
+            "a decided row must never surface as an open business decision"
+
+    def test_reapplication_fails_closed_on_retired_packet(self, tmp_path) -> None:
+        mumei = _mumei()
+        if mumei is None:
+            pytest.skip("mumei binary unavailable")
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import apply_ingested_decision as ap
+        rec = ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "external-event.retrieval-recorded.json"
+        out = ap.apply_decision("real_migration_payment_ledger", "P1", rec, mumei, tmp_path / "out")
+        assert out["status"] == "not_established"
+        assert any("packet absent" in p for p in out.get("problems", []))
+        assert not (tmp_path / "out" / "application.json").exists(), \
+            "a refused re-application writes no artifact"
+
+    def test_after_artifact_byte_identical_to_real_lane(self) -> None:
+        # the copied-lane application evidence IS the complete final landing state —
+        # never an approximation the real lane fixes up afterwards (hidden post-application
+        # edits would make the exact landing unreproducible for consumer re-check)
+        after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "requirements.after.json").read_bytes()
+        real = (FIXTURE / "requirements.json").read_bytes()
+        assert after == real, "copied-lane after-state must byte-match the real lane landing"
+
+    def test_application_enumerates_field_changes(self) -> None:
+        art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "application.json").read_text(encoding="utf-8"))
+        fields = {(c["row"], c["field"]) for c in art["row_field_changes"]}
+        assert ("P1", "status") in fields
+        assert ("P1", "decision") in fields
+        assert ("P1", "business_decision") in fields
+        assert any(c["field"] == "evidence_boundary" for c in art["document_field_changes"])
+        for c in art["row_field_changes"]:
+            assert c["before"] != c["after"], "field changes must be exact before/after pairs"
+        # machine-trackable: the artifact actions enumerate every non-status field change
+        actions = " ".join(art["refinement_actions"])
+        assert "field decision updated" in actions
+        assert "field business_decision updated" in actions
+        assert "evidence_boundary" in actions
+
+    def test_decided_row_carries_no_approval_vocabulary(self) -> None:
+        reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+        p1 = next(r for r in reqs["requirements"] if r["id"] == "P1")
+        blob = (p1["decision"] + " " + p1["business_decision"]).lower()
+        for smuggle in ("approved", "endorsed", "adopted", "semantically equivalent"):
+            assert smuggle not in blob, f"decided-row wording must never carry approval/adequacy vocabulary, saw {smuggle!r}"
+        # correctness/adequacy may appear ONLY inside the canonical negation —
+        # pin the negation itself rather than substring-scanning the bare words
+        assert "never correctness, adequacy, approval, or semantic-equivalence evidence" in p1["decision"]
+        assert "adequacy never established" in p1["business_decision"]
+        # the evidence boundary is scoped to the rows still open, never overbroad
+        boundary = reqs["evidence_boundary"]
+        assert "no recorded human decision exists for the rows still recorded open/pending" in boundary
+
+    def test_application_artifact_is_honest_report_only(self) -> None:
+        art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "application.json").read_text(encoding="utf-8"))
+        assert art["status"] == "applied_to_copy"
+        assert art["report_only"] is True
+        assert art["revalidation"]["status"] == "measured"
+        assert art["revalidation"]["verifier_status"] == "success"
+        # the artifact must carry the honest boundary disclaimer verbatim — approval-shaped
+        # claims are caught by scanning for assertions NOT preceded by a negation, which a
+        # naive substring scan cannot do, so the canonical pin is the disclaimer itself
+        assert "never approval, correctness, production or business adequacy, or semantic-equivalence evidence" in art["boundary"]
+        assert art["decision"] == "accept"
+        assert art["row"] == "P1"

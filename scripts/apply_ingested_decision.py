@@ -38,6 +38,125 @@ def _sha256(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+def _find_row_span(text: str, row: str):
+    """Byte-exact span of the row object inside the requirements array, located with a
+    real JSON parser (string-safe) — never regex over structure. Returns (start, end)
+    or None when the row is absent or ambiguous; callers fail closed on None."""
+    import re as _re
+    m = _re.search(r'"requirements"\s*:\s*\[', text)
+    if m is None:
+        return None
+    dec = json.JSONDecoder()
+    pos = m.end()
+    found = None
+    while pos < len(text):
+        while pos < len(text) and text[pos] in " \t\r\n,":
+            pos += 1
+        if pos >= len(text) or text[pos] == "]":
+            break
+        try:
+            obj, end = dec.raw_decode(text, pos)
+        except json.JSONDecodeError:
+            return None
+        if isinstance(obj, dict) and obj.get("id") == row:
+            if found is not None:
+                return None  # duplicate row id — ambiguous, fail closed
+            found = (pos, end)
+        pos = end
+    return found
+
+
+def _escape_json_string(value: str, file_text: str) -> str:
+    """JSON-string escaping matching the file's existing convention: raw non-ASCII
+    when the file already carries raw non-ASCII bytes, ASCII escapes otherwise."""
+    ensure_ascii = not any(ord(c) > 127 for c in file_text)
+    return json.dumps(value, ensure_ascii=ensure_ascii)[1:-1]
+
+
+def _replace_field_value(span: str, field: str, new_value: str, file_text: str):
+    """Replace the JSON string value of `field` inside a row-object byte span,
+    preserving all formatting. Returns (new_span, old_value) or (None, None) when
+    the field is absent or not a simple string — callers treat absence as no-op
+    and never invent keys."""
+    import re as _re
+    m = _re.search(r'"' + _re.escape(field) + r'"\s*:\s*"((?:[^"\\]|\\.)*)"', span)
+    if m is None:
+        return None, None
+    old_raw = m.group(1)
+    try:
+        old_value = json.loads('"' + old_raw + '"')
+    except json.JSONDecodeError:
+        return None, None
+    if not isinstance(old_value, str):
+        return None, None
+    new_raw = _escape_json_string(new_value, file_text)
+    new_span = span[:m.start(1)] + new_raw + span[m.end(1):]
+    return new_span, old_value
+
+
+BOUNDARY_MARKER = "no recorded human decision exists"
+BOUNDARY_SCOPED = "no recorded human decision exists for the rows still recorded open/pending"
+
+
+def apply_decided_row_transition(text: str, row: str, decision: str, url: str):
+    """Byte-exact transition of a decided row inside requirements.json bytes:
+    status flip plus canonical honest rewording of any pre-decision
+    decision/business_decision content fields (leaving OPEN/pending text beside a
+    formalized status would be a stale contradiction). Never inserts keys, never
+    touches other rows, never uses approval/adequacy vocabulary. Also scopes the
+    document-level evidence_boundary marker to the rows still open when present.
+    Returns (new_text, row_field_changes, document_field_changes) or raises
+    ValueError — callers fail closed."""
+    span = _find_row_span(text, row)
+    if span is None:
+        raise ValueError(f"row {row} byte span absent or ambiguous — fail closed")
+    start, end = span
+    row_text = text[start:end]
+    changes = []
+
+    dec = json.JSONDecoder()
+    obj, _ = dec.raw_decode(text, start)
+    old_status = obj.get("status")
+    new_status = {"accept": "formalized", "reject": "rejected", "narrow_domain": "formalized", "reformulate": "formalized"}.get(decision)
+    if new_status is None:
+        raise ValueError(f"decision {decision!r} carries no decided-status transition")
+
+    new_row, old = _replace_field_value(row_text, "status", new_status, text)
+    if new_row is None:
+        raise ValueError(f"row {row} status field absent or non-string — fail closed")
+    changes.append({"row": row, "field": "status", "before": old, "after": new_status,
+                    "reason": "decision transition"})
+    row_text = new_row
+
+    decided_wording = (
+        f"human decision {decision} per {url} — business/domain decision record only; "
+        "never correctness, adequacy, approval, or semantic-equivalence evidence"
+    )
+    business_wording = (
+        f"DECIDED — human decision {decision} recorded; business/domain decision record only, "
+        "adequacy never established"
+    )
+    for field, wording in (("decision", decided_wording), ("business_decision", business_wording)):
+        new_row, old = _replace_field_value(row_text, field, wording, text)
+        if new_row is not None and old != wording:
+            changes.append({"row": row, "field": field, "before": old, "after": wording,
+                            "reason": "pre-decision OPEN/pending content would contradict the decided status — canonical honest rewording, never approval/adequacy vocabulary"})
+            row_text = new_row
+
+    new_text = text[:start] + row_text + text[end:]
+
+    doc_changes = []
+    if BOUNDARY_MARKER in new_text and BOUNDARY_SCOPED not in new_text:
+        new_text = new_text.replace(BOUNDARY_MARKER, BOUNDARY_SCOPED, 1)
+        doc_changes.append({"field": "evidence_boundary", "before": BOUNDARY_MARKER, "after": BOUNDARY_SCOPED,
+                            "reason": "post-decision the unscoped claim is overbroad — scoped to remaining open rows"})
+
+    # integrity: the result must still parse and differ only inside the target row
+    # plus the boundary marker — verified by the caller's downstream validation
+    json.loads(new_text)
+    return new_text, changes, doc_changes
+
+
 def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output_dir: Path, *, policy_path: Path = ihd.POLICY_PATH) -> dict:
     lane_dir = ROOT / "scenarios" / lane
     # output must never land inside the lane — writing after the digest check
@@ -98,16 +217,31 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         if target is None:
             return {"schema": SCHEMA, "status": "not_established", "problems": [f"row {row} absent from copied requirements — fail closed"]}
         before_status = target.get("status")
+        decision_url = record["authority"]["provenance"]["url"]
 
         refinement_actions = []
-        if decision == "accept":
-            target["status"] = "formalized"
-            target["decision_provenance"] = f"human-external decision per {record['authority']['provenance']['url']} — business/domain decision only, never correctness or adequacy approval"
-            refinement_actions.append(f"{row}: status {before_status} -> formalized")
-        elif decision == "reject":
-            target["status"] = "rejected"
-            target["decision_provenance"] = f"human-external decision per {record['authority']['provenance']['url']} — business/domain decision only, never correctness or adequacy approval"
-            refinement_actions.append(f"{row}: status {before_status} -> rejected")
+        row_field_changes = []
+        document_field_changes = []
+
+        def _apply_transition() -> bool:
+            """Byte-exact decided-row transition on the copied requirements bytes:
+            status flip + canonical honest rewording of pre-decision content fields +
+            evidence_boundary scoping — the copy IS the complete final landing state,
+            never an approximation the real lane must fix up afterwards."""
+            cur = copy_reqs_path.read_text(encoding="utf-8")
+            try:
+                new_text, changes, doc_changes = apply_decided_row_transition(cur, row, decision, decision_url)
+            except ValueError as exc:
+                problems.append(str(exc))
+                return False
+            copy_reqs_path.write_text(new_text, encoding="utf-8")
+            row_field_changes.extend(changes)
+            document_field_changes.extend(doc_changes)
+            return True
+
+        problems = []
+        if decision in ("accept", "reject"):
+            pass  # the transition is applied ONLY after measured+success re-validation — see below
         elif decision == "defer":
             refinement_actions.append(f"{row}: deferred — row stays open, no status change")
         elif decision == "narrow_domain":
@@ -119,7 +253,6 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         for r in copy_reqs.get("requirements", []):
             if r.get("id") != row and r.get("id") in (record.get("affected_rows") or []):
                 affected.append({"row": r["id"], "status": r.get("status"), "effect": "enumerated by the decision — no silent reclassification applied"})
-        copy_reqs_path.write_text(json.dumps(copy_reqs, indent=2) + "\n", encoding="utf-8")
 
         spec_files = list((work / "mumei").glob("*.mm")) if (work / "mumei").is_dir() else []
         spec_edit = None
@@ -181,18 +314,45 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         elif decision in ("narrow_domain", "reformulate"):
             revalidation = {"status": "not_established", "reason": "spec edit not applied — re-validation never run over an unapplied or fabricated edit"}
 
-        if decision in ("narrow_domain", "reformulate") and spec_edit is not None:
+        # unified pass gate: EVERY decided-status transition (accept/reject/narrow/reformulate)
+        # is applied only when re-validation is measured AND the verifier succeeded.
+        # failure, unparseable output, absent spec, or not-measured re-validation leaves the
+        # row open — a decision never closes a row on failed or absent verification.
+        transition_candidate = decision in ("accept", "reject") or (
+            decision in ("narrow_domain", "reformulate") and spec_edit is not None
+        )
+        if transition_candidate:
             verifier_ok = (
                 revalidation.get("status") == "measured"
                 and revalidation.get("verifier_status") == "success"
             )
             if verifier_ok:
                 before_status_edit = target.get("status")
-                target["status"] = "formalized"
-                copy_reqs_path.write_text(json.dumps(copy_reqs, indent=2) + "\n", encoding="utf-8")
-                refinement_actions.append(f"{row}: status {before_status_edit} -> formalized — edited spec re-validated by the real verifier (finite internal-consistency measurement only)")
+                if not _apply_transition():
+                    return {"schema": SCHEMA, "status": "not_established", "problems": problems}
+                copy_reqs = json.loads(copy_reqs_path.read_text(encoding="utf-8"))
+                target = next((r for r in copy_reqs.get("requirements", []) if r.get("id") == row), None)
+                new_status = {"accept": "formalized", "reject": "rejected"}.get(decision, "formalized")
+                # honest wording: "edited spec" only when spec bytes actually changed —
+                # confirmatory narrow and accept/reject leave spec bytes untouched
+                spec_bytes_changed = any(
+                    not f.get("spec_sha256") == _sha256((lane_dir / "mumei" / f["spec_file"]).read_bytes())
+                    for f in (revalidation.get("per_file") or [])
+                    if f.get("spec_file") and (lane_dir / "mumei" / f["spec_file"]).is_file()
+                )
+                revalidated_surface = "edited spec" if spec_bytes_changed else "copied spec"
+                refinement_actions.append(f"{row}: status {before_status_edit} -> {new_status} — {revalidated_surface} re-validated by the real verifier (finite internal-consistency measurement only)")
+                for c in row_field_changes:
+                    if c["field"] != "status":
+                        refinement_actions.append(f"{row}: field {c['field']} updated — {c['reason']}")
+                for c in document_field_changes:
+                    refinement_actions.append(f"document: field {c['field']} updated — {c['reason']}")
             else:
-                refinement_actions.append(f"{row}: re-validation not measured-success — row stays {target.get('status')!r}, never closed on failed or absent verification")
+                refinement_actions.append(
+                    f"{row}: re-validation not measured-success (status {revalidation.get('status')!r}, "
+                    f"verifier {revalidation.get('verifier_status', revalidation.get('reason', 'not run'))!r}) — "
+                    f"row stays {target.get('status')!r}, never closed on failed or absent verification"
+                )
 
         copy_rows = copy_reqs.get("requirements", [])
         still_open = sorted(r["id"] for r in copy_rows if r.get("status") in rd.OPEN_STATUSES)
@@ -220,6 +380,8 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
             "external_event_chain_classification": ingestion["external_event_chain_classification"],
             "real_lane_untouched": True,
             "refinement_actions": refinement_actions,
+            "row_field_changes": row_field_changes,
+            "document_field_changes": document_field_changes,
             "cross_row_effects": affected,
             "narrowing": narrowing_status if decision == "narrow_domain" else None,
             "reformulation": reformulation_status if decision == "reformulate" else None,

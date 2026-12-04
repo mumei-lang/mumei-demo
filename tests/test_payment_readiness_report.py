@@ -235,8 +235,10 @@ class TestTraceabilityCoverageSurfacing:
     def test_coverage_summary_facts(self) -> None:
         cov = load()["traceability_coverage"]
         by = cov["coverage_by_status"]
-        assert by["formalized"] == {"count": 7, "linked": 7, "unlinked": 0}
-        assert by["needs_review"] == {"count": 5, "linked": 2, "unlinked": 3}
+        # P1 moved needs_review -> formalized (linked) by the 2026-12-04 human decision
+        # application (mumei-demo#570): formalized 7->8, needs_review 5->4 rows / 2->1 linked
+        assert by["formalized"] == {"count": 8, "linked": 8, "unlinked": 0}
+        assert by["needs_review"] == {"count": 4, "linked": 1, "unlinked": 3}
         assert by["unformalized"] == {"count": 2, "linked": 0, "unlinked": 2}
         assert sorted(cov["unlinked_open_or_unformalized"]) == ["REQ-L3", "REQ-L5", "REQ-L6", "REQ-P6", "REQ-P7"]
 

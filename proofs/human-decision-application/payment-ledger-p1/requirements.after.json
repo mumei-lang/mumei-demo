@@ -1,0 +1,41 @@
+{
+  "schema": "mumei-demo.requirement-traceability-slice/v0",
+  "candidate": "mumei-audit-consumer-pilot payment_ledger (split/payout arithmetic + fixed-account transfer conservation)",
+  "source": {
+    "repository": "mumei-lang/mumei-audit-consumer-pilot",
+    "path": "src/payment_ledger.py",
+    "note": "Teaching fixture, not production payment logic. Host semantics pinned in docs/analysis/2026-12-03-payment-ledger-migration-assessment.md."
+  },
+  "evidence_boundary": "The agent-drafted .mm is verified contract evidence for bounded integer arithmetic. Business rules (rounding policy, remainder ownership, overdraft legality) are open business questions explicitly recorded as open/pending here — no recorded human decision exists for the rows still recorded open/pending, and mathematical validation never evidences their adequacy. Host correspondence rows are finite observations, not host semantic-equivalence proof.",
+  "requirements": [
+    {"id": "P1", "status": "formalized", "requirement": "amounts are non-negative integer cents within a bounded range", "rationale": "Host never enforces; deliberate caller-precondition refinement. Bounded to 1e9 cents to keep i64 multiplication overflow outside the model.", "decision": "human decision accept per https://github.com/mumei-lang/mumei-demo/issues/570#issuecomment-7412877348 — business/domain decision record only; never correctness, adequacy, approval, or semantic-equivalence evidence", "business_decision": "DECIDED — human decision accept recorded; business/domain decision record only, adequacy never established"},
+    {"id": "P2", "status": "formalized", "requirement": "recipient count is positive", "rationale": "Host raises implicitly on zero; the contract makes it a caller precondition — deliberate refinement."},
+    {"id": "P3", "status": "formalized", "requirement": "per-recipient share is exact integer division", "rationale": "ensures pin the share uniquely. Within the non-negative domain Python floor division and mumei truncating division coincide; the divergence is deliberately excluded, not overlooked."},
+    {"id": "P4", "status": "formalized", "requirement": "payout conservation: fee + share*count + remainder == amount", "rationale": "Composite conservation pinned in payout_remainder_cents ensures — the first genuinely business-shaped arithmetic property in the fixture."},
+    {"id": "P5", "status": "formalized", "requirement": "remainder is in [0, recipient_count)", "rationale": "Arithmetic fact pinned in ensures."},
+    {"id": "P6", "status": "needs_review", "requirement": "remainder ownership/distribution policy", "rationale": "The host leaves the remainder undistributed; largest-remainder or first-recipient policies are equally valid business choices. A verifier cannot answer this — requires a human business decision before the contract claims adequacy.", "business_decision": "OPEN — recorded as undistributed for this slice"},
+    {"id": "P7", "status": "needs_review", "requirement": "rounding policy for shares and fees", "rationale": "Host silently truncates; round-half-up/round-half-even are live alternatives with real money impact. The contract formalizes truncation because that is what the host does — adequacy of that policy is a business question, not a mathematical one.", "business_decision": "OPEN — truncation formalized as host-faithful, not endorsed"},
+    {"id": "P8", "status": "formalized", "requirement": "fee is exact integer truncation at basis points", "rationale": "ensures pin result*10000 <= amount*bp < (result+1)*10000 within the non-negative domain."},
+    {"id": "L1", "status": "formalized", "requirement": "transfer conservation: total balance sum invariant", "rationale": "transfer_conservation_residual ensures result == 0 — conservation is mathematical, not business."},
+    {"id": "L2", "status": "needs_review", "requirement": "overdraft legality: source balance never goes negative", "rationale": "THE core business question — host silently allows overdraft. This slice implements the preconditioned variant (source >= amount) as a deliberate refinement; whether overdraft should instead be legal-with-fee is a business decision the contract does not make.", "business_decision": "OPEN — preconditioned variant implemented, divergence from host documented"},
+    {"id": "L3", "status": "unformalized", "requirement": "accounts exist before transfer", "rationale": "Host auto-creates any string key silently. String-keyed dynamic account state cannot be honestly modeled in .mm — outside the bounded domain."},
+    {"id": "L4", "status": "formalized", "requirement": "transfer amounts are non-negative", "rationale": "Negative amounts reverse flow in the host; excluded by precondition — deliberate refinement, same shape as P1."},
+    {"id": "L5", "status": "unformalized", "requirement": "no account is created or destroyed by a transfer", "rationale": "Violated by the host (auto-creation); the fixed-account model makes keys impossible to create — a deliberate model divergence, documented rather than hidden."},
+    {"id": "L6", "status": "needs_review", "requirement": "fee treatment: additive vs netted", "rationale": "Host post_payment transfers the full amount then moves the fee out of the merchant account (merchant net = amount - fee). Whether the recipient should instead receive amount - fee directly is a business decision.", "business_decision": "OPEN — host-faithful additive model only; composite post_payment not yet formalized"},
+    {"id": "X1", "status": "rejected", "requirement": "dynamic string-keyed accounts in scope", "rationale": "Rejected for this slice: no honest .mm representation exists."},
+    {"id": "X2", "status": "rejected", "requirement": "ledger history / persistent state in scope", "rationale": "Rejected: .mm atoms are pure functions; only single state transitions are modeled."},
+    {"id": "X3", "status": "rejected", "requirement": "exception/error paths in scope", "rationale": "Rejected: host error behavior becomes caller preconditions — total functions on a bounded domain."},
+    {"id": "X4", "status": "rejected", "requirement": "production payment-system behavior", "rationale": "Rejected: the fixture is a teaching fixture; nothing here is production payment logic."}
+  ],
+  "host_observations": [
+    {"input": {"function": "split_cents", "amount_cents": 10000, "recipient_count": 3}, "output": 3333, "edge": "finite_observation"},
+    {"input": {"function": "split_cents", "amount_cents": 10000, "recipient_count": 4}, "output": 2500, "edge": "finite_observation"},
+    {"input": {"function": "split_cents", "amount_cents": 1, "recipient_count": 2}, "output": 0, "edge": "finite_observation"},
+    {"input": {"function": "split_cents", "amount_cents": 0, "recipient_count": 5}, "output": 0, "edge": "finite_observation"},
+    {"input": {"function": "fee_cents", "amount_cents": 9999, "basis_points": 100}, "output": 99, "edge": "finite_observation"},
+    {"input": {"function": "fee_cents", "amount_cents": 10000, "basis_points": 100}, "output": 100, "edge": "finite_observation_boundary"},
+    {"input": {"function": "fee_cents", "amount_cents": 100, "basis_points": 1}, "output": 0, "edge": "finite_observation_boundary"},
+    {"input": {"function": "payout_summary", "amount_cents": 10000, "recipient_count": 3, "fee_basis_points": 100}, "output": {"fee_cents": 100, "share_cents": 3300, "remainder_cents": 0}, "edge": "finite_observation"},
+    {"input": {"function": "payout_summary", "amount_cents": 10001, "recipient_count": 3, "fee_basis_points": 100}, "output": {"fee_cents": 100, "share_cents": 3300, "remainder_cents": 1}, "edge": "finite_observation"}
+  ]
+}
