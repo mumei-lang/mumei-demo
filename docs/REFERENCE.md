@@ -161,6 +161,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/measure_llm_contract_mutation_survival.py` | 6 | Report-only mutation-survival measurement for LLM-written contracts (mumei-demo#512). The committed mutation harness (`run_mutation_control.py`) covers reference contracts only. This script parameterizes the measurement by contract source: it places *LLM-written* contracts (digest-pinned benchmark outcomes in `proofs/results/llm-contract-*.json`, never recomputed or re-judged) on the reference port bodies, mutates the bodies with the same operator set as the reference harness, and measures mutant survival under the LLM contract. Survival of defect-adjacent mutants under a contract is weakness-by-omission made observable. This is finite sensitivity evidence only — never semantic equivalence, business adequacy, extraction fidelity, proof of correctness, or a gate. No outcome label is rewritten; absence, malformed input, timeout, and incomplete coverage are explicit `not_established`, never clean. |
 | `scripts/measure_replacement_recheck.py` | 4 | Implementation re-checking of replacement specifications against the reference ports. Measurement lane for mumei-demo#541, implementing the accepted design of mumei-agent `docs/analysis/2026-12-04-implementation-rechecking-feasibility.md`: does a strengthened replacement contract separate the benchmark's reference buggy/fixed implementations? Internal validation clean is not bug detection — this lane re-runs the reference port bodies under the substituted contract. Boundary: the reference ports were hand-written with knowledge of the defects, so results measure contract separation power on reference implementations only — never live defect detection, never original-language implementation correctness, never specification adequacy, approval, or semantic equivalence. No LLM and no network use; nothing is tuned against known false acceptances. Deterministic and offline: every consumed artifact is digest-pinned before any outcome is observed, and the manifest records those pins. |
 | `scripts/validate_iteration2_evaluation_plan.py` | 4 | Validation machinery for frozen iteration-2 replacement-measurement plans. This module only validates pre-registered evidence shape. It does not generate candidates, evaluate replacement contracts, or judge semantic adequacy. |
+| `scripts/validate_iteration2_v2_schemas.py` | 2 | iteration-2 v2 plan/report schema validator |
 | `scripts/replay_requires_witness.py` | 3 | Pinned replay-witness evaluator — requires-region non-emptiness scaffolding only |
 | `scripts/evaluate_baseline_witness_retention.py` | 5 | independent pinned baseline defect witness retention evaluator |
 | `scripts/check_test_lane_registration.py` | 2 | Fail-closed CI lane registration gate for top-level pytest files. |
@@ -619,6 +620,15 @@ Validation machinery for frozen iteration-2 replacement-measurement plans. This 
 | `--candidate` | `<CANDIDATE>` | no | — | optional candidate JSON for outcome-blind admission validation |
 | `--witness-status` | `{excluded, retained, unknown}` | no | `unknown` | — |
 | `--witness-basis` | `<WITNESS_BASIS>` | no | `not evaluated by the outcome-blind skeleton` | — |
+
+### `scripts/validate_iteration2_v2_schemas.py`
+
+iteration-2 v2 plan/report schema validator
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--plan` | `<PLAN>` | no | — | path to a v2 evaluation plan JSON |
+| `--report` | `<REPORT>` | no | — | path to a measurement report JSON |
 
 ### `scripts/replay_requires_witness.py`
 
