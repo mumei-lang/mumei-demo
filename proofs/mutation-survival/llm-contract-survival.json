@@ -327,5 +327,6 @@
         }
       ]
     }
-  ]
+  ],
+  "interpretation_caveat": "corrected_by mumei-demo#553 (2026-12-04): the verdict parser used for this measurement expected verifier status 'verified', but the verifier emits 'success' for surviving mutants \u2014 any survivor would have been misclassified as invalid. Kills remain real kills, but invalid counts may include misclassified survivors: every survived==0 aggregate in this artifact is not_established, never evidence of absence. Corrected measurement: proofs/mutation-survival/defect-directed-sensitivity.json"
 }

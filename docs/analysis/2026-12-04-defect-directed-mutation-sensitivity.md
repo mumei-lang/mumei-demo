@@ -65,7 +65,7 @@ kill and survival shapes.
 ### Coverage limits (explicit, never clean)
 
 - cohort: 25 of 71 cases — false_acceptance complete (5/5), both_right 10/49,
-  false_positive 5/12, inconclusive 5/6, all by sorted id, never outcome-informed;
+  false_positive 5/12, inconclusive 5/5 (complete bucket), all by sorted id, never outcome-informed;
 - several cases (GO03-D07, SOL01-D06) yield no defect-directed mutants — recorded
   `not_established`, never counted as kills;
 - rust-port cases produce only invalid mutants (type errors) — invalid rows are

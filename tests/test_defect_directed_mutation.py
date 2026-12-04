@@ -267,6 +267,20 @@ class TestCommittedArtifact:
         actual = hashlib.sha256((ROOT / "proofs/results/llm-contract-openai__gpt-6-luna.json").read_bytes()).hexdigest()
         assert d["benchmark_digest"] == actual
 
+    def test_analysis_doc_denominators_match_artifact(self):
+        # regression prevention for the 5/6-vs-5/5 denominator mismatch the
+        # review caught: the doc's cohort coverage claims must match the artifact
+        doc_text = (ROOT / "docs/analysis/2026-12-04-defect-directed-mutation-sensitivity.md").read_text()
+        d = json.loads(ARTIFACT.read_text())
+        inc = d["cohort_coverage"]["inconclusive"]
+        assert f"inconclusive {inc['selected']}/{inc['bucket_total']}" in doc_text
+        fa = d["cohort_coverage"]["false_acceptance"]
+        assert f"false_acceptance complete ({fa['selected']}/{fa['bucket_total']})" in doc_text
+        br = d["cohort_coverage"]["both_right"]
+        assert f"both_right {br['selected']}/{br['bucket_total']}" in doc_text
+        fp = d["cohort_coverage"]["false_positive"]
+        assert f"false_positive {fp['selected']}/{fp['bucket_total']}" in doc_text
+
     def test_false_acceptance_coverage_complete(self):
         d = json.loads(ARTIFACT.read_text())
         fa = d["cohort_coverage"].get("false_acceptance", {})
