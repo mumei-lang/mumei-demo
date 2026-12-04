@@ -1,0 +1,727 @@
+{
+  "schema": "mumei-demo.guarddrop-full-cohort-measurement/v0",
+  "status": "measured",
+  "report_only": true,
+  "benchmark_digest": "3d8745d0ea30e75e74202cc5c4694aae6bc73a76dba704696b3d61f2e8b5cdb0",
+  "preregistration": "docs/analysis/2026-12-04-guarddrop-full-cohort-preregistration.md",
+  "operators": [
+    "guard-drop-conjunct",
+    "guard-drop-disjunct"
+  ],
+  "limits": {
+    "verify_timeout_seconds": 30,
+    "parallel_workers": 8,
+    "stability_reverifications": 2
+  },
+  "trust_boundary": "finite mutation survival is contract-sensitivity evidence only \u2014 never correctness, semantic equivalence, extraction fidelity, business adequacy, or a CI gate; benchmark outcome labels are digest-pinned inputs, never re-judged; invalid/timeout mutants count in neither denominator; survival rows here are pre-audit raw observations \u2014 equivalence auditing is label-blind and the decision-rule join is mechanical",
+  "bucket_coverage": {
+    "false_positive": {
+      "cases": 12,
+      "measured": 3,
+      "coverage_not_derivable": 9,
+      "not_established": 0
+    },
+    "both_right": {
+      "cases": 49,
+      "measured": 3,
+      "coverage_not_derivable": 46,
+      "not_established": 0
+    },
+    "inconclusive": {
+      "cases": 5,
+      "measured": 0,
+      "coverage_not_derivable": 5,
+      "not_established": 0
+    },
+    "false_acceptance": {
+      "cases": 5,
+      "measured": 2,
+      "coverage_not_derivable": 3,
+      "not_established": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "GO01-D02",
+      "outcome_bucket": "false_positive",
+      "status": "measured",
+      "guarddrop_mutants": 2,
+      "killed": 2,
+      "survived_stable": 0,
+      "survived_unstable": 0,
+      "invalid": 0,
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 19,
+          "end": 46,
+          "replacement": "packs <= 0",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 19,
+          "end": 46,
+          "replacement": "per_pack <= 0",
+          "outcome": "killed",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "id": "GO01-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "GO01-D04",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "GO01-D05",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "GO01-D06",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "GO01-D07",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "GO02-D01",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "GO02-D02",
+      "outcome_bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "GO02-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "GO03-D06",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "GO03-D07",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY01-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY01-D05",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY01-D08",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY01-D10",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY02-D02",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY02-D04",
+      "outcome_bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY02-D05",
+      "outcome_bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY02-D08",
+      "outcome_bucket": "false_positive",
+      "status": "measured",
+      "guarddrop_mutants": 2,
+      "killed": 0,
+      "survived_stable": 0,
+      "survived_unstable": 0,
+      "invalid": 2,
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 19,
+          "end": 43,
+          "replacement": "hours < 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 19,
+          "end": 43,
+          "replacement": "minutes < 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        }
+      ]
+    },
+    {
+      "id": "PY03-D01",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY03-D02",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY03-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY03-D05",
+      "outcome_bucket": "false_acceptance",
+      "status": "measured",
+      "guarddrop_mutants": 2,
+      "killed": 0,
+      "survived_stable": 2,
+      "survived_unstable": 0,
+      "invalid": 0,
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 19,
+          "end": 42,
+          "replacement": "offset < 0",
+          "outcome": "survived",
+          "reason": null,
+          "stability_reverifications": [
+            "survived",
+            "survived"
+          ],
+          "stability": "stable"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 19,
+          "end": 42,
+          "replacement": "limit < 0",
+          "outcome": "survived",
+          "reason": null,
+          "stability_reverifications": [
+            "survived",
+            "survived"
+          ],
+          "stability": "stable"
+        }
+      ]
+    },
+    {
+      "id": "PY03-D06",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY04-D10",
+      "outcome_bucket": "false_acceptance",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "PY04-D11",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS01-D02",
+      "outcome_bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS01-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS01-D04",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS01-D05",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS01-D06",
+      "outcome_bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS01-D07",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS01-D12",
+      "outcome_bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS02-D01",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS02-D05",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS03-D01",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS03-D02",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS03-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS03-D04",
+      "outcome_bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "RS03-D08",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL01-D01",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL01-D02",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL01-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL01-D05",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL01-D06",
+      "outcome_bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL01-D07",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL01-D08",
+      "outcome_bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL02-D02",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL02-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL02-D06",
+      "outcome_bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL02-D07",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL02-D08",
+      "outcome_bucket": "false_positive",
+      "status": "measured",
+      "guarddrop_mutants": 2,
+      "killed": 2,
+      "survived_stable": 0,
+      "survived_unstable": 0,
+      "invalid": 0,
+      "rows": [
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop right operand of &&",
+          "at": 19,
+          "end": 59,
+          "replacement": "duration > 0",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop left operand of &&",
+          "at": 19,
+          "end": 59,
+          "replacement": "duration <= max_duration",
+          "outcome": "killed",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "id": "SOL02-D11",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL03-D01",
+      "outcome_bucket": "both_right",
+      "status": "measured",
+      "guarddrop_mutants": 2,
+      "killed": 0,
+      "survived_stable": 0,
+      "survived_unstable": 0,
+      "invalid": 2,
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 19,
+          "end": 43,
+          "replacement": "rate == 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 19,
+          "end": 43,
+          "replacement": "supply == 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        }
+      ]
+    },
+    {
+      "id": "SOL03-D02",
+      "outcome_bucket": "false_acceptance",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL03-D03",
+      "outcome_bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL03-D05",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL03-D07",
+      "outcome_bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "SOL03-D08",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS01-D01",
+      "outcome_bucket": "both_right",
+      "status": "measured",
+      "guarddrop_mutants": 8,
+      "killed": 8,
+      "survived_stable": 0,
+      "survived_unstable": 0,
+      "invalid": 0,
+      "rows": [
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop right operand of &&",
+          "at": 18,
+          "end": 38,
+          "replacement": "from == 0",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop left operand of &&",
+          "at": 18,
+          "end": 38,
+          "replacement": "to == 1",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 58,
+          "end": 76,
+          "replacement": "to == 2",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 58,
+          "end": 76,
+          "replacement": "to == 0",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 97,
+          "end": 115,
+          "replacement": "to == 3",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 97,
+          "end": 115,
+          "replacement": "to == 1",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop right operand of &&",
+          "at": 122,
+          "end": 142,
+          "replacement": "from == 3",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop left operand of &&",
+          "at": 122,
+          "end": 142,
+          "replacement": "to == 4",
+          "outcome": "killed",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "id": "TS01-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS01-D04",
+      "outcome_bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS01-D07",
+      "outcome_bucket": "both_right",
+      "status": "measured",
+      "guarddrop_mutants": 2,
+      "killed": 2,
+      "survived_stable": 0,
+      "survived_unstable": 0,
+      "invalid": 0,
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 91,
+          "end": 113,
+          "replacement": "value < 1",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 91,
+          "end": 113,
+          "replacement": "value > 5",
+          "outcome": "killed",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "id": "TS01-D12",
+      "outcome_bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS02-D05",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS02-D08",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS02-D11",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS03-D03",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS03-D04",
+      "outcome_bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS03-D05",
+      "outcome_bucket": "false_acceptance",
+      "status": "coverage_not_derivable",
+      "reason": "no guard-drop mutants derivable from body \u2014 excluded from both denominators, never a kill or survival"
+    },
+    {
+      "id": "TS03-D09",
+      "outcome_bucket": "false_acceptance",
+      "status": "measured",
+      "guarddrop_mutants": 2,
+      "killed": 0,
+      "survived_stable": 0,
+      "survived_unstable": 0,
+      "invalid": 2,
+      "rows": [
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop right operand of &&",
+          "at": 21,
+          "end": 51,
+          "replacement": "percent >= 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop left operand of &&",
+          "at": 21,
+          "end": 51,
+          "replacement": "percent <= 100",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+"""Mechanical decision-rule join for the full-cohort guard-drop validation
+(mumei-demo#554).
+
+Reads the raw measurement artifact, the label-blind audit artifact, and the
+digest-pinned benchmark outcome labels, and applies ONLY the pre-registered
+decision rule. This script is mechanical — it makes no audit judgments.
+Outcome vocabulary is exactly: pre-registered criterion met / not met /
+not_established — never "supported" or "validated" (weak evidence, see the
+honest scope statement in the pre-registration).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import measure_llm_contract_mutation_survival as first_order  # noqa: E402
+
+SCHEMA = "mumei-demo.guarddrop-validation-decision/v0"
+MARGIN = 0.40  # pre-fixed, see pre-registration honest scope statement
+
+
+def join(measurement_path: Path, audit_path: Path, results_path: Path) -> dict:
+    try:
+        measurement = json.loads(measurement_path.read_text(encoding="utf-8"))
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        outcomes = json.loads(results_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"schema": SCHEMA, "status": "not_established", "reason": f"input artifact unreadable: {exc}"}
+    if measurement.get("schema") != "mumei-demo.guarddrop-full-cohort-measurement/v0":
+        return {"schema": SCHEMA, "status": "not_established", "reason": "measurement schema mismatch — fail closed"}
+    if audit.get("schema") != "mumei-demo.guarddrop-equivalence-audit/v0":
+        return {"schema": SCHEMA, "status": "not_established", "reason": "audit schema mismatch — fail closed"}
+    if audit.get("label_blind") is not True:
+        return {"schema": SCHEMA, "status": "not_established", "reason": "audit artifact does not declare label blindness — fail closed"}
+    # the audit artifact must not carry bucket labels anywhere
+    if "outcome_bucket" in json.dumps(audit):
+        return {"schema": SCHEMA, "status": "not_established", "reason": "bucket label detected inside the audit artifact — label-blindness violated, fail closed"}
+
+    audit_by_case: dict[str, list[dict]] = {}
+    for a in audit.get("survivor_audit") or []:
+        audit_by_case.setdefault(a.get("case_id"), []).append(a)
+
+    buckets: dict[str, dict] = {}
+    case_rows = []
+    for entry in measurement.get("cases") or []:
+        bucket = entry.get("outcome_bucket", "not_established")
+        agg = buckets.setdefault(bucket, {
+            "cases": 0, "measured": 0, "coverage_not_derivable": 0,
+            "survival_cases": 0, "equivalent_only_cases": 0, "inconclusive_survivor_cases": 0,
+        })
+        agg["cases"] += 1
+        status = entry.get("status")
+        row = {"case_id": entry.get("id"), "bucket": bucket, "status": status}
+        if status == "coverage_not_derivable":
+            agg["coverage_not_derivable"] += 1
+            row["denominator_role"] = "excluded — coverage_not_derivable"
+        elif status != "measured":
+            row["denominator_role"] = "excluded — not measured"
+        else:
+            agg["measured"] += 1
+            case_audits = audit_by_case.get(entry.get("id"), [])
+            stable_rows = [r for r in entry.get("rows") or [] if r.get("outcome") == "survived" and r.get("stability") == "stable"]
+            weakness = [a for a in case_audits if a.get("outcome") == "weakness-by-omission"]
+            equivalent = [a for a in case_audits if a.get("outcome") == "contract-equivalent"]
+            inconclusive = [a for a in case_audits if a.get("outcome") == "inconclusive"]
+            if inconclusive and not weakness:
+                agg["inconclusive_survivor_cases"] += 1
+            if weakness:
+                agg["survival_cases"] += 1
+                row["survival_indicator"] = 1
+            else:
+                row["survival_indicator"] = 0
+                if equivalent and not weakness:
+                    agg["equivalent_only_cases"] += 1
+            row["stable_survivors"] = len(stable_rows)
+            row["weakness"] = len(weakness)
+            row["contract_equivalent"] = len(equivalent)
+            row["inconclusive"] = len(inconclusive)
+            row["denominator_role"] = "included"
+        case_rows.append(row)
+
+    def rate(bucket: str):
+        agg = buckets.get(bucket)
+        if not agg or not agg["measured"]:
+            return None
+        return agg["survival_cases"] / agg["measured"]
+
+    fa_rate = rate("false_acceptance")
+    br_rate = rate("both_right")
+    br = buckets.get("both_right", {})
+    derivable_in_both_right = br.get("measured", 0) > 0
+
+    if fa_rate is None or br_rate is None or not derivable_in_both_right:
+        verdict = "not_established"
+        verdict_reason = "denominator honesty: both_right yields no derivable guard-drop mutants or no measured cases — comparison cannot be established"
+    elif fa_rate - br_rate >= MARGIN:
+        verdict = "pre-registered criterion met"
+        verdict_reason = (
+            f"false_acceptance case-level survival rate {fa_rate:.3f} exceeds both_right {br_rate:.3f} "
+            f"by margin {fa_rate - br_rate:.3f} >= {MARGIN} — weak evidence only, never validated"
+        )
+    else:
+        verdict = "pre-registered criterion not met"
+        verdict_reason = (
+            f"margin {None if fa_rate is None or br_rate is None else round(fa_rate - br_rate, 3)} below pre-fixed {MARGIN} "
+            "(or both_right survival comparable) — the guard-drop survival pattern is recorded as an artifact "
+            "of the small pilot cohort; defect-directed mutation evidence remains report-only exploratory"
+        )
+
+    return {
+        "schema": SCHEMA,
+        "status": "decided",
+        "report_only": True,
+        "outcome": verdict,
+        "outcome_reason": verdict_reason,
+        "benchmark_digest": measurement.get("benchmark_digest"),
+        "margin_prefixed": MARGIN,
+        "rates": {"false_acceptance": fa_rate, "both_right": br_rate},
+        "bucket_detail": buckets,
+        "secondary_buckets_note": "false_positive and inconclusive are reported for honesty only — the decision rule uses false_acceptance vs both_right exclusively",
+        "trust_boundary": (
+            "weak contract-sensitivity evidence only — pre-registered criterion met/not met is never "
+            "'supported' or 'validated'; never correctness, semantic equivalence, extraction fidelity, "
+            "business adequacy, or a CI gate; the false_acceptance cohort was already complete in the pilot "
+            "so the margin is not statistically independent validation for that bucket"
+        ),
+        "cases": case_rows,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--measurement", type=Path, required=True)
+    parser.add_argument("--audit", type=Path, required=True)
+    parser.add_argument("--results", type=Path, default=first_order.RESULTS)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    result = join(args.measurement, args.audit, args.results)
+    text = json.dumps(result, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(text, encoding="utf-8")
+    print(text, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
