@@ -126,6 +126,21 @@ def extract_command(body: str) -> tuple[dict | None, str | None]:
     return doc, None
 
 
+def expected_api_endpoint(url: str):
+    """Re-derive the pinned API endpoint from the canonical html URL
+    coordinates. Returns None when the URL is not a canonical target —
+    callers treat that as fail-closed, never as a pass."""
+    m = re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/issues/(\d+)#issuecomment-(\d+)", url or "")
+    if m:
+        owner, repo, _issue, cid = m.groups()
+        return f"repos/{owner}/{repo}/issues/comments/{cid}"
+    m = re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/pull/(\d+)#pullrequestreview-(\d+)", url or "")
+    if m:
+        owner, repo, pr, rid = m.groups()
+        return f"repos/{owner}/{repo}/pulls/{pr}/reviews/{rid}"
+    return None
+
+
 def validate_event(event: object, *, policy: dict) -> list[str]:
     """Validate the pinned external-event record shape and authorization.
     Returns problems; empty means the event record is shape-valid and the
@@ -142,6 +157,30 @@ def validate_event(event: object, *, policy: dict) -> list[str]:
         problems.append("record_provenance missing or kind outside {test-fixture, retrieval-recorded} — the record must declare honestly how it was obtained; undeclared provenance is never trusted")
     elif prov.get("kind") == "test-fixture" and not prov.get("explicitly_synthetic"):
         problems.append("test-fixture provenance without explicit synthetic marking — fixture records must never pose as real events")
+    elif prov.get("kind") == "retrieval-recorded":
+        ret = event.get("retrieval")
+        required = {"api_endpoint", "response_sha256", "retrieved_at", "transport"}
+        if not isinstance(ret, dict):
+            problems.append("retrieval-recorded provenance without retrieval metadata — a record claiming live retrieval must bind how it was retrieved, fail closed")
+        elif set(ret) != required:
+            problems.append(f"retrieval metadata keys must be exactly {sorted(required)} — missing keys mean unverifiable provenance, extra keys risk smuggled truth claims, both fail closed")
+        else:
+            if not isinstance(ret["api_endpoint"], str) or not ret["api_endpoint"].startswith("repos/"):
+                problems.append("retrieval api_endpoint missing or malformed — must be the pinned repos/... endpoint")
+            else:
+                nested = event.get("event") if isinstance(event.get("event"), dict) else {}
+                event_url = nested.get("url") if isinstance(nested.get("url"), str) else ""
+                expected = expected_api_endpoint(event_url)
+                if expected is None:
+                    problems.append("event url is not a canonical comment/review target — the endpoint cannot be re-derived, fail closed")
+                elif ret["api_endpoint"] != expected:
+                    problems.append(f"retrieval api_endpoint does not match the endpoint re-derived from the canonical url coordinates — endpoint substitution fails closed (expected {expected!r})")
+            if not isinstance(ret["response_sha256"], str) or not HEX64.match(ret["response_sha256"]):
+                problems.append("retrieval response_sha256 missing or malformed — the api response digest binding is mandatory")
+            if not isinstance(ret["retrieved_at"], str) or not ret["retrieved_at"].strip():
+                problems.append("retrieval retrieved_at missing — retrieval time is mandatory operational metadata")
+            if not isinstance(ret["transport"], str) or not ret["transport"].strip():
+                problems.append("retrieval transport missing — the transport must be declared honestly")
 
     ev = event.get("event")
     if not isinstance(ev, dict):
@@ -224,8 +263,20 @@ def ingest_event(event: object, *, packet_bytes: bytes, open_rows: set[str], lan
         },
         # machinery-derived binding: the human does not type digests; the
         # machinery binds the decision to the exact packet bytes it answers.
-        # This is never part of the human-authored content.
-        "packet_binding": event.get("packet_binding"),
+        # retrieval-recorded events legitimately carry no binding — it is
+        # derived here from the lane packet bytes. When the record supplies
+        # one, it is validated as-is (staleness detection). Never part of
+        # the human-authored content.
+        # derive only when the key is absent or explicitly null — a present
+        # but malformed/empty binding is never silently replaced; it flows
+        # into validate_record and fails closed there
+        "packet_binding": (
+            event["packet_binding"] if isinstance(event, dict) and "packet_binding" in event and event["packet_binding"] is not None
+            else {
+                "packet_sha256": hashlib.sha256(packet_bytes).hexdigest(),
+                "derivation": "machinery-derived-at-ingestion — bound to the lane packet bytes supplied at validation time",
+            }
+        ),
     }
     rec_problems = vdr.validate_record(record, packet_bytes=packet_bytes, open_rows=open_rows, lane=lane)
     if all_rows is not None:
