@@ -67,3 +67,20 @@ Reformulation application evidence — even with a real qualifying external
 event — is a business/domain decision record only. It is never approval,
 correctness, production or business adequacy, or semantic-equivalence
 evidence. The disclosed diff makes weakening visible; it does not judge it.
+
+## Revalidation output shape — consumer compatibility
+
+Single-file revalidation keeps the exact pre-existing top-level shape:
+`spec_sha256` (sha of the verified copied spec bytes after any edit) and
+`spec_unchanged` (byte comparison against the real lane). mumei-audit-consumer
+-pilot#115 re-computes these exact fields as a digest-binding contract, so
+dropping them would silently break independent consumer re-verification of
+narrow/reformulate application artifacts. `per_file` is additive. Multi-file
+reformulation intentionally omits the top-level single-file fields — a single
+sha cannot represent multiple edited files honestly, and a fabricated
+aggregate would be worse than absence; consumers read `per_file` there.
+Regression tests pin the consumer contract for accept, narrow
+strengthened/confirmatory, and reformulate paths in both rehearsal and
+real-event application. An independent-review defect note: the first version
+of this slice restructured revalidation around `per_file` only, which broke
+the contract — caught before merge, fixed, and pinned by the regression tests.

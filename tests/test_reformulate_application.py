@@ -345,3 +345,39 @@ class TestMultiFileAtomicity:
         status, edit, actions = rf.apply_decision_reformulation(record, [f1, f2])
         assert status["status"] == "not_established"
         assert "x >= 10" not in f1.read_text() and "x >= 10" not in f2.read_text()
+
+
+@pytest.mark.skipif(not Path(MUMEI_BIN).is_file() and MUMEI_BIN == "mumei", reason="mumei binary unavailable")
+class TestRevalidationShapeConsumerCompat:
+    """consumer-pilot#115 re-computes revalidation["spec_sha256"] and
+    revalidation["spec_unchanged"] as a digest-binding contract — the producer
+    shape must not regress for single-file verification."""
+
+    def test_apply_reformulate_single_file_top_level_fields(self, tmp_path):
+        event_path = _event_for(_command(revised=list(REVISED)), tmp_path)
+        out = aid.apply_decision(LANE, "R11", event_path, MUMEI_BIN, tmp_path / "applied")
+        rev = out["revalidation"]
+        assert rev["status"] == "measured"
+        assert "spec_sha256" in rev and "spec_unchanged" in rev
+        # spec_sha256 is exactly the per-file sha of the edited copied spec
+        assert rev["spec_sha256"] == rev["per_file"][0]["spec_sha256"]
+        # the spec WAS edited, so it differs from real-lane bytes
+        assert rev["spec_unchanged"] is False
+
+    def test_apply_accepts_accept_decision_top_level_fields(self, tmp_path):
+        body = json.loads(_command(schema="mumei-demo.human-decision-command/v0", decision="accept"))
+        event_path = _event_for(json.dumps(body), tmp_path)
+        out = aid.apply_decision(LANE, "R11", event_path, MUMEI_BIN, tmp_path / "applied2")
+        rev = out["revalidation"]
+        assert rev["status"] == "measured"
+        assert "spec_sha256" in rev and "spec_unchanged" in rev
+        # unedited copy is byte-identical to the real lane
+        assert rev["spec_unchanged"] is True
+
+    def test_rehearsal_reformulate_top_level_fields(self, tmp_path):
+        rec = _record(revised=list(REVISED))
+        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        rev = out["revalidation"]
+        assert rev["status"] == "measured"
+        assert "spec_sha256" in rev and "spec_unchanged" in rev
+        assert rev["spec_unchanged"] is False

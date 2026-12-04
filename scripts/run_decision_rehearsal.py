@@ -176,6 +176,15 @@ def run_rehearsal(lane: str, row: str, record_path: Path, mumei_bin: str, output
                     "per_file": per_file,
                     "note": "rehearsal re-validation of the edited copied spec — finite verifier output, never correctness evidence; every edited file must verify for measured success",
                 }
+                if len(per_file) == 1:
+                    # consumer-compatible top-level shape (see apply_ingested_decision) —
+                    # spec_sha256 is the sha of the verified copied spec bytes after any
+                    # edit; spec_unchanged is the byte comparison against the real lane
+                    single = per_file[0]
+                    revalidation["spec_sha256"] = single["spec_sha256"]
+                    revalidation["spec_unchanged"] = single["spec_sha256"] == _sha256((lane_dir / "mumei" / single["spec_file"]).read_bytes())
+                # multi-file: top-level single-file fields intentionally absent — a single
+                # sha cannot represent multiple edited files honestly; consumers read per_file
         elif decision in ("narrow_domain", "reformulate"):
             revalidation = {"status": "not_established", "reason": "spec edit not applied — re-validation never run over an unapplied or fabricated edit (rehearsal)"}
 

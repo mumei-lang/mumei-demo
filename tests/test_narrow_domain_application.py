@@ -316,3 +316,37 @@ class TestApplyPathIntegration:
         # mechanical contradiction, never reconciled by interpretation
         out = self._apply(tmp_path, {"atom": "is_leap_year", "clause_type": "requires", "parameter": "month", "added_constraint": "year <= 4099"})
         assert out["status"] == "not_established" or out.get("narrowing", {}).get("status") == "not_established"
+
+
+@pytest.mark.skipif(not Path(MUMEI_BIN).is_file() and MUMEI_BIN == "mumei", reason="mumei binary unavailable")
+class TestNarrowRevalidationShapeCompat:
+    """consumer-pilot#115 digest-binding contract: narrow application artifacts
+    must keep top-level spec_sha256/spec_unchanged for single-file revalidation."""
+
+    def test_apply_narrow_strengthened_top_level_fields(self, tmp_path):
+        cmd_body = _command()
+        event_path = _event_for(cmd_body, tmp_path)
+        out = aid.apply_decision(LANE, "R11", event_path, MUMEI_BIN, tmp_path / "applied")
+        rev = out["revalidation"]
+        assert rev["status"] == "measured"
+        assert "spec_sha256" in rev and "spec_unchanged" in rev
+        # strengthened edit changed the copied spec bytes
+        assert rev["spec_unchanged"] is False
+        assert len(rev["spec_sha256"]) == 64
+
+    def test_apply_narrow_confirmatory_spec_unchanged_true(self, tmp_path):
+        cmd_body = _command(restriction={"atom": "is_leap_year", "clause_type": "requires", "parameter": "year", "added_constraint": "year >= 1970"})
+        event_path = _event_for(cmd_body, tmp_path)
+        out = aid.apply_decision(LANE, "R11", event_path, MUMEI_BIN, tmp_path / "applied")
+        rev = out["revalidation"]
+        assert rev["status"] == "measured"
+        # confirmatory narrow performs no edit — copied bytes equal real lane bytes
+        assert rev["spec_unchanged"] is True
+
+    def test_rehearsal_narrow_top_level_fields(self, tmp_path):
+        rec = _record(restriction=dict(RESTRICTION))
+        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        rev = out["revalidation"]
+        assert rev["status"] == "measured"
+        assert "spec_sha256" in rev and "spec_unchanged" in rev
+        assert rev["spec_unchanged"] is False

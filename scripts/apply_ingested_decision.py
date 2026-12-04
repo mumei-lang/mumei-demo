@@ -167,6 +167,18 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                     "per_file": per_file,
                     "note": "re-validation of the edited copied spec — finite verifier output, never correctness evidence; every edited file must verify for measured success",
                 }
+                if len(per_file) == 1:
+                    # consumer-compatible top-level shape (mumei-audit-consumer-pilot#115
+                    # re-computes these exact fields as a digest-binding contract):
+                    # spec_sha256 is the sha of the verified copied spec bytes after any
+                    # edit; spec_unchanged is the byte comparison against the real lane
+                    single = per_file[0]
+                    spec_path = work / "mumei" / single["spec_file"]
+                    revalidation["spec_sha256"] = single["spec_sha256"]
+                    revalidation["spec_unchanged"] = single["spec_sha256"] == _sha256((lane_dir / "mumei" / single["spec_file"]).read_bytes())
+                # multi-file: top-level single-file fields are intentionally absent —
+                # a single sha cannot represent multiple edited files honestly; consumers
+                # must read per_file. Never a fabricated aggregate.
         elif decision in ("narrow_domain", "reformulate"):
             revalidation = {"status": "not_established", "reason": "spec edit not applied — re-validation never run over an unapplied or fabricated edit"}
 
