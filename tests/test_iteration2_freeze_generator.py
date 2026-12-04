@@ -1,0 +1,217 @@
+"""Negative-heavy tests for the iteration-2 freeze plan generator machinery.
+
+Uses the real iteration-1 report READ-ONLY as validation input, plus synthetic
+mutated copies. No real iteration-2 outcomes are generated or observed; running
+the generator is never a freeze execution.
+"""
+import copy
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+import generate_iteration2_freeze_plan as gen  # noqa: E402
+import validate_iteration2_v2_schemas as v2  # noqa: E402
+
+ROOT = Path(__file__).parent.parent
+REAL_REPORT = ROOT / "proofs" / "replacement_recheck" / "measurement_report.json"
+REF = "proofs/replacement_recheck/measurement_report.json"
+
+
+def load_real():
+    report, data, problems = gen.load_iteration1_report(REAL_REPORT)
+    assert problems == []
+    return report, data
+
+
+def build(report=None, data=None):
+    if report is None:
+        report, data = load_real()
+    return gen.build_plan(report, data, REF, None)
+
+
+# ---------------------------------------------------------------------------
+# positive: real artifact read-only input produces a schema-valid plan
+# ---------------------------------------------------------------------------
+
+def test_real_input_produces_valid_plan():
+    plan, problems = build()
+    assert problems == []
+    assert plan is not None
+    plan["plan_digest"] = v2.plan_digest(plan)
+    assert v2.validate_plan_v2(plan) == []
+
+
+def test_visible_rows_are_fa_conservative_superset():
+    plan, _ = build()
+    visible = {f"{r['id']}/run{r['run']}" for r in plan["declared_iteration1_visible_rows"]["rows"]}
+    report, _ = load_real()
+    fa_rows = {f"{r['id']}/run{r['run']}" for r in report["rows"] if r["baseline_is_false_acceptance"]}
+    assert fa_rows <= visible
+    assert visible  # non-empty — real corpus has FA rows
+
+
+def test_visible_subset_training_and_held_out_disjoint():
+    plan, _ = build()
+    visible = {f"{r['id']}/run{r['run']}" for r in plan["declared_iteration1_visible_rows"]["rows"]}
+    training = {f"{k['id']}/run{k['run']}" for k in plan["cohorts"]["training"]["keys"]}
+    held_out = {f"{k['id']}/run{k['run']}" for k in plan["cohorts"]["held_out"]["keys"]}
+    assert visible <= training
+    assert not (visible & held_out)
+
+
+def test_all_cohorts_non_empty_and_no_defect_leak():
+    plan, _ = build()
+    defect_to_cohort = {}
+    for name in v2.COHORT_NAMES:
+        keys = plan["cohorts"][name]["keys"]
+        assert keys, f"cohort {name} empty"
+        for key in keys:
+            defect = key["id"]
+            # multiple runs of the same defect in one cohort are fine; splitting
+            # one defect across DIFFERENT cohorts is a leak
+            if defect in defect_to_cohort:
+                assert defect_to_cohort[defect] == name, f"defect {defect} leaks across cohorts"
+            defect_to_cohort[defect] = name
+
+
+def test_labels_verbatim_not_rederived():
+    plan, _ = build()
+    report, _ = load_real()
+    for name in v2.COHORT_NAMES:
+        for key, label in plan["cohorts"][name]["baseline_labels"].items():
+            row = next(r for r in report["rows"] if f"{r['id']}/run{r['run']}" == key)
+            assert label["buggy_outcome"] == row["baseline_buggy_outcome_verbatim"]
+            assert label["fixed_outcome"] == row["baseline_fixed_outcome_verbatim"]
+            assert label["is_false_acceptance"] == row["baseline_is_false_acceptance"]
+            assert label["is_correct_behavior"] == row["baseline_is_correct_behavior"]
+
+
+def test_row_mapping_mechanical_unique():
+    plan, _ = build()
+    for name in v2.COHORT_NAMES:
+        mapping = plan["cohorts"][name]["baseline_labels_binding"]["row_mapping"]
+        assert len(set(mapping.values())) == len(mapping)
+        assert all(v.startswith("rows[id=") for v in mapping.values())
+
+
+def test_artifact_sha256_binding():
+    plan, _ = build()
+    report, data = load_real()
+    import hashlib
+    for name in v2.COHORT_NAMES:
+        binding = plan["cohorts"][name]["baseline_labels_binding"]
+        assert binding["sha256"] == hashlib.sha256(data).hexdigest()
+        assert binding["artifact_schema"] == gen.INPUT_SCHEMA
+
+
+def test_cli_end_to_end(tmp_path):
+    import subprocess
+    out = tmp_path / "plan.json"
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "generate_iteration2_freeze_plan.py"),
+         "--iteration1-report", str(REAL_REPORT), "--artifact-reference", REF, "--output", str(out)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stdout
+    plan = json.loads(out.read_text())
+    assert v2.validate_plan_v2(plan) == []
+    # and the v2 validator CLI accepts it
+    proc2 = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_iteration2_v2_schemas.py"), "--plan", str(out)],
+        capture_output=True, text=True,
+    )
+    assert proc2.returncode == 0
+
+
+def test_candidate_manifest_pinning(tmp_path):
+    report, data = load_real()
+    manifest = {"manifest_digest": "b" * 64, "manifest_reference": "synthetic://test-candidates", "byte_count": 42}
+    plan, problems = gen.build_plan(report, data, REF, manifest)
+    assert problems == []
+    assert plan["candidate_generation"]["candidate_bytes"]["manifest_digest"] == "b" * 64
+    assert plan["candidate_generation"]["provenance"]["class"] == "producer_declared"
+
+
+def test_default_candidate_bytes_are_synthetic():
+    plan, _ = build()
+    assert plan["candidate_generation"]["provenance"]["class"] == "synthetic"
+    assert "never a real freeze" in plan["candidate_generation"]["provenance"]["note"]
+
+
+# ---------------------------------------------------------------------------
+# negatives
+# ---------------------------------------------------------------------------
+
+def mutated_input(tmp_path, mutate):
+    report, data = load_real()
+    doc = copy.deepcopy(report)
+    mutate(doc)
+    path = tmp_path / "mutated.json"
+    path.write_text(json.dumps(doc))
+    return gen.load_iteration1_report(path)
+
+
+def test_input_schema_mismatch_rejected(tmp_path):
+    def m(doc):
+        doc["schema"] = "wrong-schema"
+    _, _, problems = mutated_input(tmp_path, m)
+    assert any("exactly" in p for p in problems)
+
+
+def test_duplicate_row_rejected(tmp_path):
+    def m(doc):
+        doc["rows"].append(dict(doc["rows"][0]))
+    _, _, problems = mutated_input(tmp_path, m)
+    assert any("duplicate row" in p for p in problems)
+
+
+def test_missing_booleans_rejected(tmp_path):
+    def m(doc):
+        del doc["rows"][0]["baseline_is_false_acceptance"]
+    _, _, problems = mutated_input(tmp_path, m)
+    assert any("never re-derive" in p for p in problems)
+
+
+def test_malformed_json_rejected(tmp_path):
+    path = tmp_path / "bad.json"
+    path.write_text("{not json")
+    _, _, problems = gen.load_iteration1_report(path)
+    assert any("malformed JSON" in p for p in problems)
+
+
+def test_empty_cohort_fails_closed():
+    # craft rows where everything is visible -> non-training cohorts empty
+    report, data = load_real()
+    tiny = {"schema": gen.INPUT_SCHEMA, "rows": [dict(r) for r in report["rows"] if r["id"] == report["rows"][0]["id"]]}
+    for row in tiny["rows"]:
+        row["baseline_is_false_acceptance"] = True
+    plan, problems = gen.build_plan(tiny, data, REF, None)
+    assert plan is None
+    assert any("empty" in p for p in problems)
+
+
+def test_digest_mutation_invalidates_plan():
+    plan, _ = build()
+    plan["plan_digest"] = v2.plan_digest(plan)
+    assert v2.validate_plan_v2(plan) == []
+    plan["classification"]["not_established_rules"].append("mutated after freeze")
+    assert any("digest mismatch" in p for p in v2.validate_plan_v2(plan))
+
+
+def test_selection_rule_is_fixed_verbatim():
+    plan, _ = build()
+    for name in v2.COHORT_NAMES:
+        rule = plan["cohorts"][name]["selection_rule"]
+        assert rule["rule_text"] == gen.SELECTION_RULE_TEXT
+        assert rule["outcome_blind"] is True
+    # the rule text never references outcome labels as selection inputs
+    assert "outcome-dependent" in gen.SELECTION_RULE_TEXT  # only in the negation clause
+
+
+def test_canonical_constants_shared_with_validator():
+    plan, _ = build()
+    assert plan["digest_manifest"]["canonicalization_spec"] == v2.CANONICALIZATION_SPEC
+    assert plan["declared_iteration1_visible_rows"]["boundary"] == v2.VISIBLE_ROWS_BOUNDARY
+    assert set(plan["admission_vocabulary_boundary"]["retention_vocabulary"]) == v2.RETENTION_VOCABULARY
+    assert "unpinned" in plan["arithmetic_semantics_assumption"]
