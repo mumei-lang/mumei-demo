@@ -137,7 +137,9 @@ def package(
     if len(binding_refs) > 1:
         problems.append(f"multiple distinct iteration-1 binding references {sorted(binding_refs)} — refusing to collapse silently")
     elif binding_refs:
-        add("artifact", "iteration1.json", iteration1_bytes, sorted(binding_refs)[0])
+        binding_ref = sorted(binding_refs)[0]
+        binding_rel = binding_ref[len("artifact://"):] if binding_ref.startswith("artifact://") else "iteration1.json"
+        add("artifact", binding_rel, iteration1_bytes, binding_ref)
     else:
         add("artifact", "iteration1.json", iteration1_bytes, artifact_reference("iteration1.json"))
 
@@ -225,10 +227,10 @@ def package(
         required.setdefault(ref, digest)
 
     # measurement manifest access log references (+ declared digests)
-    manifest_file = executor_output / "measurement_manifest.json"
-    if manifest_file.is_file():
-        manifest_doc = json.loads(manifest_file.read_bytes().decode("utf-8"))
-        for entry in (manifest_doc.get("artifact_access_log") or []):
+    measurement_manifest_file = executor_output / "measurement_manifest.json"
+    if measurement_manifest_file.is_file():
+        measurement_manifest_doc = json.loads(measurement_manifest_file.read_bytes().decode("utf-8"))
+        for entry in (measurement_manifest_doc.get("artifact_access_log") or []):
             require(entry.get("artifact_reference"), entry.get("artifact_sha256"), "access log")
     # invalidation record evidence references
     for record in sorted(executor_output.glob("invalidation_record*.json")):
