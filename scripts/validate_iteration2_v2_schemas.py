@@ -53,6 +53,14 @@ BASELINE_RETENTION_SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0
 WITNESS_PROVENANCE_CLASSES = {"mumei_counterexample_on_buggy", "hand_picked", "undeclared", "synthetic"}
 CANDIDATE_PROVENANCE_CLASSES = {"synthetic", "producer_declared"}
 PRODUCER_DECLARED_TRUST_BASIS = "producer_declaration_only_not_machine_verified"
+CANDIDATE_MANIFEST_SCHEMA = "mumei-demo.iteration2-candidate-manifest/v0"
+EXECUTOR_MODES = {"synthetic_no_measurement", "pinned_binary"}
+REQUIRED_INVALIDATION_RULES = [
+    "pre-evaluation access to held_out rows or artifacts invalidates the plan",
+    "post-outcome modification of candidates, cohorts, decision table or denominators invalidates the plan",
+    "post-freeze expansion of declared visible rows invalidates the plan",
+    "any digest mismatch in pinned artifacts invalidates the plan",
+]
 
 CANONICALIZATION_SPEC = (
     "portable canonical JSON: UTF-8 encoding, object keys sorted lexicographically at every depth, "
@@ -440,6 +448,46 @@ def _validate_cohort_v2(name: str, cohort: object, problems: list) -> set:
     return keys
 
 
+def validate_candidate_manifest(manifest: object, expected_keys: set | None = None) -> list:
+    """Validate a canonical candidate manifest: exact cohort-key coverage, per-entry
+    reference/sha256/byte_count. Reuse of identical candidate bytes across runs is
+    allowed; duplicate/missing/extra keys are rejected."""
+    problems: list = []
+    if not isinstance(manifest, dict):
+        return ["candidate manifest: expected object"]
+    if not _exact_keys(manifest, {"schema_version", "entries"}, "candidate_manifest", problems):
+        return problems
+    if manifest.get("schema_version") != CANDIDATE_MANIFEST_SCHEMA:
+        problems.append("candidate_manifest.schema_version: unknown schema")
+    entries = manifest.get("entries")
+    if not isinstance(entries, list) or not entries:
+        problems.append("candidate_manifest.entries: expected non-empty array")
+        return problems
+    seen = set()
+    for index, entry in enumerate(entries):
+        path = f"candidate_manifest.entries[{index}]"
+        if not _exact_keys(entry, {"cohort_key", "artifact_reference", "sha256", "byte_count"}, path, problems):
+            continue
+        rendered = _cohort_key(entry["cohort_key"])
+        if rendered is None:
+            problems.append(f"{path}.cohort_key: malformed")
+        elif rendered in seen:
+            problems.append(f"{path}.cohort_key: duplicate key {rendered}")
+        else:
+            seen.add(rendered)
+        if not isinstance(entry.get("artifact_reference"), str) or not entry.get("artifact_reference"):
+            problems.append(f"{path}.artifact_reference: required non-empty string")
+        if not _sha256(entry.get("sha256")):
+            problems.append(f"{path}.sha256: malformed")
+        bc = entry.get("byte_count")
+        if not isinstance(bc, int) or isinstance(bc, bool) or bc < 1:
+            problems.append(f"{path}.byte_count: must be positive integer")
+    if expected_keys is not None and not problems:
+        if seen != expected_keys:
+            problems.append(f"candidate_manifest: coverage mismatch; missing={sorted(expected_keys - seen)} extra={sorted(seen - expected_keys)}")
+    return problems
+
+
 def validate_plan_v2(plan: object) -> list:
     problems: list = []
     if not isinstance(plan, dict):
@@ -448,6 +496,7 @@ def validate_plan_v2(plan: object) -> list:
         "schema_version", "declared_iteration1_visible_rows", "candidate_generation", "cohorts",
         "classification", "vacuity_control", "admission_vocabulary_boundary", "digest_manifest",
         "negative_controls", "post_outcome_invalidation", "arithmetic_semantics_assumption",
+        "measurement_executor",
     }
     if "plan_digest" in plan:
         expected.add("plan_digest")
@@ -458,7 +507,7 @@ def validate_plan_v2(plan: object) -> list:
     _validate_visible_rows(plan.get("declared_iteration1_visible_rows"), problems)
 
     generation = plan.get("candidate_generation")
-    if _exact_keys(generation, {"policy_id", "candidate_bytes", "provenance"}, "candidate_generation", problems):
+    if _exact_keys(generation, {"policy_id", "candidate_bytes", "provenance", "policy_document"}, "candidate_generation", problems):
         assert isinstance(generation, dict)
         if not generation.get("policy_id") or not isinstance(generation.get("policy_id"), str):
             problems.append("candidate_generation.policy_id: required non-empty string")
@@ -484,6 +533,19 @@ def validate_plan_v2(plan: object) -> list:
                 "candidate_generation.provenance.trust_basis: producer_declared candidates must carry the exact"
                 f" trust basis {PRODUCER_DECLARED_TRUST_BASIS!r} — declared provenance is never presented as verified"
             )
+        # generation policy document pin: required for real/producer_declared, null for synthetic dry-run
+        policy_doc = generation.get("policy_document")
+        is_synthetic = isinstance(prov, dict) and prov.get("class") == "synthetic"
+        if policy_doc is None:
+            if not is_synthetic:
+                problems.append("candidate_generation.policy_document: required for non-synthetic provenance — a policy_id string alone is insufficient")
+        elif not _exact_keys(policy_doc, {"reference", "sha256"}, "candidate_generation.policy_document", problems):
+            pass
+        else:
+            if not isinstance(policy_doc.get("reference"), str) or not policy_doc.get("reference"):
+                problems.append("candidate_generation.policy_document.reference: required non-empty string")
+            if not _sha256(policy_doc.get("sha256")):
+                problems.append("candidate_generation.policy_document.sha256: malformed")
 
     cohorts = plan.get("cohorts")
     all_keys: dict = {}
@@ -559,13 +621,41 @@ def validate_plan_v2(plan: object) -> list:
         if digest_manifest["plan_digest_algorithm"] != "sha256":
             problems.append("digest_manifest.plan_digest_algorithm: must be sha256")
 
+    executor = plan.get("measurement_executor")
+    if isinstance(executor, dict):
+        mode = executor.get("mode")
+        if mode == "synthetic_no_measurement":
+            if not _exact_keys(executor, {"mode"}, "measurement_executor", problems):
+                pass
+        elif mode == "pinned_binary":
+            if _exact_keys(executor, {"mode", "source_commit", "binary_sha256", "version"}, "measurement_executor", problems):
+                if not isinstance(executor.get("source_commit"), str) or not executor.get("source_commit"):
+                    problems.append("measurement_executor.source_commit: required")
+                if not _sha256(executor.get("binary_sha256")):
+                    problems.append("measurement_executor.binary_sha256: malformed")
+                if not isinstance(executor.get("version"), str) or not executor.get("version"):
+                    problems.append("measurement_executor.version: required")
+        elif mode is not None:
+            problems.append("measurement_executor.mode: unknown mode — synthetic mode must never disguise a real executor")
+    elif executor is not None:
+        problems.append("measurement_executor: expected object")
+
     assumption = plan.get("arithmetic_semantics_assumption")
     if not isinstance(assumption, str) or "unpinned" not in assumption:
         problems.append("plan.arithmetic_semantics_assumption: required — must honestly state that witness replay arithmetic semantics (intermediate overflow, bitvector width) is unpinned in this schema lane")
 
-    for section in ("negative_controls", "post_outcome_invalidation"):
-        if not isinstance(plan.get(section), (list, dict)) or not plan.get(section):
-            problems.append(f"plan.{section}: required non-empty structure")
+    if not isinstance(plan.get("negative_controls"), (list, dict)) or not plan.get("negative_controls"):
+        problems.append("plan.negative_controls: required non-empty structure")
+    inv = plan.get("post_outcome_invalidation")
+    if not isinstance(inv, dict) or not isinstance(inv.get("rules"), list) or not inv.get("rules"):
+        problems.append("post_outcome_invalidation.rules: required non-empty array of verbatim rule strings")
+    elif isinstance(inv.get("rules"), list):
+        rules = inv["rules"]
+        if len(rules) != len(set(rules)):
+            problems.append("post_outcome_invalidation.rules: duplicate rules prohibited — invalidation records reference exact rules")
+        for required in REQUIRED_INVALIDATION_RULES:
+            if required not in rules:
+                problems.append(f"post_outcome_invalidation.rules: missing required verbatim rule {required!r}")
 
     # merged-field scan applies to evidence-bearing sections
     for section in ("cohorts", "negative_controls"):
@@ -616,6 +706,7 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
         "cohort_key", "baseline_label_reference", "post_replacement_buggy_outcome",
         "post_replacement_fixed_outcome", "operational_failure", "vacuity_control_evidence",
         "baseline_witness_retention", "classification", "evidence_artifacts",
+        "candidate_artifact",
     }
     seen_keys = set()
     for index, row in enumerate(rows):
@@ -692,6 +783,13 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
                 elif prov in ("undeclared",) and verdict in ("retained", "excluded"):
                     problems.append(f"{path}.baseline_witness_retention: undeclared provenance never yields retained/excluded — it is unknown and never feeds resolution denominators")
 
+        cand = row["candidate_artifact"]
+        if _exact_keys(cand, {"reference", "sha256"}, f"{path}.candidate_artifact", problems):
+            if not isinstance(cand.get("reference"), str) or not cand.get("reference"):
+                problems.append(f"{path}.candidate_artifact.reference: required — the measured candidate must be machine-readably bound")
+            if not _sha256(cand.get("sha256")):
+                problems.append(f"{path}.candidate_artifact.sha256: malformed")
+
         if row.get("classification") not in ALLOWED_CLASSIFICATIONS:
             problems.append(f"{path}.classification: undefined classification")
 
@@ -725,6 +823,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="iteration-2 v2 plan/report schema validator")
     parser.add_argument("--plan", help="path to a v2 evaluation plan JSON")
     parser.add_argument("--report", help="path to a measurement report JSON")
+    parser.add_argument("--candidate-manifest", help="path to a canonical candidate manifest JSON")
     return parser
 
 
@@ -824,6 +923,27 @@ def _load_json(path: str):
     return json.loads(Path(path).read_text(), object_pairs_hook=_reject_duplicate_keys)
 
 
+def validate_report_rows_against_manifest(report: dict, manifest: dict) -> list:
+    """Bind report rows to canonical candidate manifest entries: each row's
+    candidate_artifact must exactly match the manifest entry for its cohort key."""
+    problems: list = []
+    entries = {}
+    for entry in (manifest or {}).get("entries", []):
+        rendered = _cohort_key(entry.get("cohort_key"))
+        if rendered:
+            entries[rendered] = entry
+    for index, row in enumerate((report or {}).get("rows", [])):
+        rendered = _cohort_key(row.get("cohort_key"))
+        cand = row.get("candidate_artifact") or {}
+        entry = entries.get(rendered)
+        if entry is None:
+            problems.append(f"manifest binding: rows[{index}] cohort key {rendered} has no manifest entry")
+            continue
+        if cand.get("reference") != entry.get("artifact_reference") or cand.get("sha256") != entry.get("sha256"):
+            problems.append(f"manifest binding: rows[{index}] candidate_artifact does not match manifest entry — defect/run candidate mismatch")
+    return problems
+
+
 def main() -> int:
     args = build_parser().parse_args()
     if not args.plan and not args.report:
@@ -846,6 +966,15 @@ def main() -> int:
         return 1
     if plan is not None and report is not None and not problems:
         problems.extend(validate_report_against_plan(report, plan))
+    if args.candidate_manifest:
+        try:
+            manifest = _load_json(args.candidate_manifest)
+        except ValueError as exc:
+            print(f"FAIL: {exc}")
+            return 1
+        problems.extend(validate_candidate_manifest(manifest))
+        if report is not None and not problems:
+            problems.extend(validate_report_rows_against_manifest(report, manifest))
     if problems:
         for problem in problems:
             print(f"FAIL: {problem}")

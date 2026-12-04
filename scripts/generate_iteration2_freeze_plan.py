@@ -104,7 +104,8 @@ def assign_cohorts(rows: list[dict], visible_defect_ids: set[str]) -> tuple[dict
 
 
 def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
-               candidate_manifest: dict | None, visible_defect_ids: set[str] | None = None) -> tuple[dict | None, list[str]]:
+               candidate_manifest: dict | None, visible_defect_ids: set[str] | None = None,
+               executor_identity: dict | None = None, candidate_manifest_doc: dict | None = None) -> tuple[dict | None, list[str]]:
     problems: list[str] = []
     rows = report["rows"]
 
@@ -118,9 +119,6 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
 
     assignment, assign_problems = assign_cohorts(rows, visible_defect_ids)
     problems.extend(assign_problems)
-    if problems:
-        return None, problems
-
     digest = _sha256_bytes(artifact_bytes)
     cohorts: dict = {}
     defect_to_cohort = {defect: name for name, defects in assignment.items() for defect in defects}
@@ -167,6 +165,7 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             },
         }
 
+    policy_document = None
     if candidate_manifest is not None:
         candidate_bytes = {
             "manifest_digest": candidate_manifest["manifest_digest"],
@@ -174,6 +173,23 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             "byte_count": candidate_manifest["byte_count"],
         }
         provenance = {"class": candidate_manifest.get("provenance_class", "producer_declared"), "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS, "note": "candidate manifest pinned from generator input — declared, never machine-verified"}
+        policy_document = candidate_manifest.get("policy_document")
+        # canonical manifest document validation: schema/coverage/digest/byte_count consistency
+        if candidate_manifest_doc is not None:
+            expected = set()
+            for name in v2.COHORT_NAMES:
+                for key in cohorts[name]["keys"]:
+                    rendered = f"{key['id']}/run{key['run']}"
+                    expected.add(rendered)
+            manifest_problems = v2.validate_candidate_manifest(candidate_manifest_doc, expected_keys=expected)
+            problems.extend(manifest_problems)
+            if not manifest_problems:
+                canonical = json.dumps(candidate_manifest_doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                if hashlib.sha256(canonical).hexdigest() != candidate_manifest["manifest_digest"]:
+                    problems.append("candidate manifest digest does not match the canonical document bytes")
+                total_bytes = sum(e["byte_count"] for e in candidate_manifest_doc["entries"] if isinstance(e.get("byte_count"), int))
+                if total_bytes != candidate_manifest["byte_count"]:
+                    problems.append("candidate byte_count does not match the sum of manifest entry byte counts")
     else:
         candidate_bytes = {
             "manifest_digest": "0" * 64,
@@ -210,6 +226,7 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             "policy_id": "iteration2-generation-policy-v1",
             "candidate_bytes": candidate_bytes,
             "provenance": provenance,
+            "policy_document": policy_document if candidate_manifest is not None else None,
         },
         "cohorts": cohorts,
         "classification": {
@@ -242,9 +259,12 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             "requires_witness verdicts never enter admission diagnostics directly",
             "held_out keys never referenced by pre-evaluation artifacts (producer-declared trust assumption)",
         ],
-        "post_outcome_invalidation": {"rule": "any measurement outcome access before freeze completion invalidates the plan"},
+        "post_outcome_invalidation": {"rules": list(v2.REQUIRED_INVALIDATION_RULES)},
+        "measurement_executor": executor_identity if executor_identity is not None else {"mode": "synthetic_no_measurement"},
         "arithmetic_semantics_assumption": ARITHMETIC_ASSUMPTION,
     }
+    if problems:
+        return None, problems
     return plan, problems
 
 
@@ -253,6 +273,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--iteration1-report", required=True, help="path to pinned iteration-1 measurement report artifact")
     parser.add_argument("--artifact-reference", required=True, help="canonical reference string for the artifact")
     parser.add_argument("--candidate-manifest", help="optional JSON file with manifest_digest/manifest_reference/byte_count for real candidate pinning")
+    parser.add_argument("--candidate-manifest-document", help="optional canonical candidate manifest document JSON to validate against the pin")
+    parser.add_argument("--executor-identity", help="optional JSON file pinning the measurement executor identity; absent means synthetic_no_measurement")
     parser.add_argument("--output", required=True, help="output path for the generated plan JSON")
     return parser
 
@@ -278,7 +300,25 @@ def main() -> int:
             if key not in candidate_manifest:
                 print(f"FAIL: candidate manifest missing {key}")
                 return 1
-    plan, problems = build_plan(report, data, args.artifact_reference, candidate_manifest)
+    manifest_doc = None
+    if args.candidate_manifest_document:
+        try:
+            manifest_doc = json.loads(Path(args.candidate_manifest_document).read_text())
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"FAIL: candidate manifest document unreadable or malformed JSON: {exc}")
+            return 1
+    executor_identity = None
+    if args.executor_identity:
+        try:
+            executor_identity = json.loads(Path(args.executor_identity).read_text())
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"FAIL: executor identity unreadable or malformed JSON: {exc}")
+            return 1
+        if not isinstance(executor_identity, dict):
+            print("FAIL: executor identity is not a JSON object")
+            return 1
+    plan, problems = build_plan(report, data, args.artifact_reference, candidate_manifest,
+                                executor_identity=executor_identity, candidate_manifest_doc=manifest_doc)
     if problems or plan is None:
         for problem in problems:
             print(f"FAIL: {problem}")

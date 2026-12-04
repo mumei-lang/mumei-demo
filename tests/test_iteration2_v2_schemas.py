@@ -90,6 +90,7 @@ def valid_plan():
             "policy_id": "synthetic-policy-v0",
             "candidate_bytes": {"manifest_digest": DIGEST, "manifest_reference": "synthetic://candidates", "byte_count": 100},
             "provenance": {"class": "synthetic", "note": "synthetic fixture"},
+            "policy_document": None,
         },
         "cohorts": {name: cohort(name) for name in v2.COHORT_NAMES},
         "classification": {
@@ -112,7 +113,8 @@ def valid_plan():
         },
         "digest_manifest": {"canonicalization": v2.CANONICALIZATION, "canonicalization_spec": v2.CANONICALIZATION_SPEC, "plan_digest_algorithm": "sha256"},
         "negative_controls": ["requires_witness_never_admission_vocabulary"],
-        "post_outcome_invalidation": {"rule": "any outcome access before freeze invalidates"},
+        "post_outcome_invalidation": {"rules": list(v2.REQUIRED_INVALIDATION_RULES)},
+        "measurement_executor": {"mode": "synthetic_no_measurement"},
         "arithmetic_semantics_assumption": "witness replay arithmetic semantics (intermediate overflow, bitvector width) is unpinned in this schema lane — cited artifacts carry their own evaluation semantics as a boundary assumption",
     }
 
@@ -140,6 +142,7 @@ def valid_row():
         },
         "classification": "false_acceptance_resolution",
         "evidence_artifacts": [{"reference": "synthetic://row-evidence", "sha256": DIGEST}],
+        "candidate_artifact": {"reference": "synthetic://candidate/PY03-D05/run1", "sha256": DIGEST},
     }
 
 
@@ -749,6 +752,7 @@ def test_candidate_producer_declared_positive():
         "class": "producer_declared",
         "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS,
     }
+    plan["candidate_generation"]["policy_document"] = {"reference": "synthetic://policy", "sha256": DIGEST}
     assert problems_of(plan) == ""
 
 
@@ -901,3 +905,99 @@ def test_composition_non_integer_negative():
     plan = valid_plan()
     plan["cohorts"]["training"]["baseline_composition"]["false_acceptance_rows"] = True
     assert "non-negative integer" in problems_of(plan)
+
+
+# ---------------------------------------------------------------------------
+# task 44: candidate binding + executor identity + invalidation rules
+# ---------------------------------------------------------------------------
+
+def manifest_for(keys):
+    return {
+        "schema_version": v2.CANDIDATE_MANIFEST_SCHEMA,
+        "entries": [
+            {"cohort_key": k, "artifact_reference": f"synthetic://candidate/{k['id']}/run{k['run']}", "sha256": DIGEST, "byte_count": 10}
+            for k in keys
+        ],
+    }
+
+
+def test_manifest_valid_positive():
+    m = manifest_for([{"id": "PY03-D05", "run": 1}])
+    assert v2.validate_candidate_manifest(m, expected_keys={"PY03-D05/run1"}) == []
+
+
+def test_manifest_schema_mismatch():
+    m = manifest_for([{"id": "PY03-D05", "run": 1}])
+    m["schema_version"] = "wrong"
+    assert any("schema" in p for p in v2.validate_candidate_manifest(m))
+
+
+def test_manifest_duplicate_key():
+    m = manifest_for([{"id": "PY03-D05", "run": 1}, {"id": "PY03-D05", "run": 1}])
+    assert any("duplicate" in p for p in v2.validate_candidate_manifest(m))
+
+
+def test_manifest_coverage_missing_extra():
+    m = manifest_for([{"id": "PY03-D05", "run": 1}])
+    out = v2.validate_candidate_manifest(m, expected_keys={"PY03-D05/run1", "PY04-D10/run1"})
+    assert any("missing" in p for p in out)
+    out2 = v2.validate_candidate_manifest(m, expected_keys=set())
+    assert any("extra" in p for p in out2)
+
+
+def test_manifest_wrong_digest_bytecount():
+    m = manifest_for([{"id": "PY03-D05", "run": 1}])
+    m["entries"][0]["sha256"] = "nope"
+    assert any("sha256" in p for p in v2.validate_candidate_manifest(m))
+    m2 = manifest_for([{"id": "PY03-D05", "run": 1}])
+    m2["entries"][0]["byte_count"] = 0
+    assert any("byte_count" in p for p in v2.validate_candidate_manifest(m2))
+
+
+def test_report_candidate_mismatch_binding():
+    report = valid_report()
+    manifest = manifest_for([{"id": "PY03-D05", "run": 1}])
+    assert v2.validate_report_rows_against_manifest(report, manifest) == []
+    report2 = valid_report()
+    report2["rows"][0]["candidate_artifact"]["sha256"] = "c" * 64
+    assert any("mismatch" in p for p in v2.validate_report_rows_against_manifest(report2, manifest))
+
+
+def test_missing_policy_document_for_producer_declared():
+    plan = valid_plan()
+    plan["candidate_generation"]["provenance"] = {"class": "producer_declared", "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS}
+    assert any("policy_document" in p for p in v2.validate_plan_v2(plan))
+
+
+def test_producer_declared_with_policy_document_valid():
+    plan = valid_plan()
+    plan["candidate_generation"]["provenance"] = {"class": "producer_declared", "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS}
+    plan["candidate_generation"]["policy_document"] = {"reference": "synthetic://policy", "sha256": DIGEST}
+    assert v2.validate_plan_v2(plan) == []
+
+
+def test_synthetic_mode_disguise_rejected():
+    plan = valid_plan()
+    plan["measurement_executor"] = {"mode": "real_binary_honest"}
+    assert any("disguise" in p or "unknown mode" in p for p in v2.validate_plan_v2(plan))
+
+
+def test_pinned_binary_executor_valid_and_malformed():
+    plan = valid_plan()
+    plan["measurement_executor"] = {"mode": "pinned_binary", "source_commit": "abc123", "binary_sha256": DIGEST, "version": "v0"}
+    assert v2.validate_plan_v2(plan) == []
+    plan2 = valid_plan()
+    plan2["measurement_executor"] = {"mode": "pinned_binary", "source_commit": "abc123", "binary_sha256": "bad", "version": "v0"}
+    assert any("binary_sha256" in p for p in v2.validate_plan_v2(plan2))
+
+
+def test_invalidation_rules_missing_and_duplicate():
+    plan = valid_plan()
+    plan["post_outcome_invalidation"]["rules"] = []
+    assert any("rules" in p for p in v2.validate_plan_v2(plan))
+    plan2 = valid_plan()
+    plan2["post_outcome_invalidation"]["rules"] = list(v2.REQUIRED_INVALIDATION_RULES) + [v2.REQUIRED_INVALIDATION_RULES[0]]
+    assert any("duplicate" in p for p in v2.validate_plan_v2(plan2))
+    plan3 = valid_plan()
+    plan3["post_outcome_invalidation"]["rules"] = ["something else"]
+    assert any("missing required verbatim rule" in p for p in v2.validate_plan_v2(plan3))

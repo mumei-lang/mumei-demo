@@ -61,7 +61,9 @@ correct-behavior. Consequences the machinery must not hide:
 - **Candidate honesty is producer-declared.** Without `--candidate-manifest`
   the candidate bytes are an explicit synthetic dry-run placeholder; with it,
   the manifest digest/byte_count are pinned as declared, but the machinery
-  never verifies candidate content semantics.
+  never verifies candidate content semantics. (Amended by task 44: canonical
+  manifest documents are additionally validated for schema/coverage/digest/
+  byte_count consistency; see 2026-12-05-iteration2-candidate-binding-amendment.md.)
 - **A real freeze requires a separate operational protocol**: candidate
   generation under the declared policy, measurement execution, report
   production, and independent consumer re-check are all outside this lane.

@@ -126,7 +126,7 @@ def test_cli_end_to_end(tmp_path):
 
 def test_candidate_manifest_pinning(tmp_path):
     report, data = load_real()
-    manifest = {"manifest_digest": "b" * 64, "manifest_reference": "synthetic://test-candidates", "byte_count": 42}
+    manifest = {"manifest_digest": "b" * 64, "manifest_reference": "synthetic://test-candidates", "byte_count": 42, "policy_document": {"reference": "synthetic://policy", "sha256": "a" * 64}}
     plan, problems = gen.build_plan(report, data, REF, manifest)
     assert problems == []
     assert plan["candidate_generation"]["candidate_bytes"]["manifest_digest"] == "b" * 64
@@ -237,7 +237,7 @@ def test_selection_rule_never_references_outcome_labels():
 
 def test_producer_declared_trust_basis_positive_validates():
     report, data = load_real()
-    manifest = {"manifest_digest": "b" * 64, "manifest_reference": "synthetic://test-candidates", "byte_count": 42}
+    manifest = {"manifest_digest": "b" * 64, "manifest_reference": "synthetic://test-candidates", "byte_count": 42, "policy_document": {"reference": "synthetic://policy", "sha256": "a" * 64}}
     plan, problems = gen.build_plan(report, data, REF, manifest)
     assert problems == []
     prov = plan["candidate_generation"]["provenance"]
@@ -249,7 +249,7 @@ def test_producer_declared_trust_basis_positive_validates():
 
 def test_trust_basis_missing_or_invalid_negative():
     report, data = load_real()
-    manifest = {"manifest_digest": "b" * 64, "manifest_reference": "x", "byte_count": 1}
+    manifest = {"manifest_digest": "b" * 64, "manifest_reference": "x", "byte_count": 1, "policy_document": {"reference": "synthetic://policy", "sha256": "a" * 64}}
     plan, _ = gen.build_plan(report, data, REF, manifest)
     tampered = json.loads(json.dumps(plan))
     del tampered["candidate_generation"]["provenance"]["trust_basis"]
@@ -287,6 +287,138 @@ def test_cli_malformed_candidate_manifest_fail_closed(tmp_path):
         [sys.executable, str(ROOT / "scripts" / "generate_iteration2_freeze_plan.py"),
          "--iteration1-report", str(REAL_REPORT), "--artifact-reference", REF,
          "--candidate-manifest", str(bad), "--output", str(out)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+    assert "malformed" in proc.stdout
+    assert not out.exists()
+
+
+# ---------------------------------------------------------------------------
+# task 44: manifest document validation + executor identity
+# ---------------------------------------------------------------------------
+
+def _manifest_doc_for_plan(plan):
+    entries = []
+    for name in v2.COHORT_NAMES:
+        for key in plan["cohorts"][name]["keys"]:
+            entries.append({
+                "cohort_key": key,
+                "artifact_reference": f"synthetic://candidate/{key['id']}/run{key['run']}",
+                "sha256": "b" * 64,
+                "byte_count": 10,
+            })
+    return {"schema_version": v2.CANDIDATE_MANIFEST_SCHEMA, "entries": entries}
+
+
+def _pin_for_doc(doc):
+    import hashlib
+    canonical = json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {
+        "manifest_digest": hashlib.sha256(canonical).hexdigest(),
+        "manifest_reference": "synthetic://candidates",
+        "byte_count": sum(e["byte_count"] for e in doc["entries"]),
+        "policy_document": {"reference": "synthetic://policy", "sha256": "a" * 64},
+    }
+
+
+def test_manifest_document_positive_roundtrip():
+    # two-pass: build once to learn cohort keys, then validate the manifest doc
+    report, data = load_real()
+    plan0, _ = gen.build_plan(report, data, REF, None)
+    doc = _manifest_doc_for_plan(plan0)
+    pin = _pin_for_doc(doc)
+    plan, problems = gen.build_plan(report, data, REF, pin, candidate_manifest_doc=doc)
+    assert problems == []
+    plan["plan_digest"] = v2.plan_digest(plan)
+    assert v2.validate_plan_v2(plan) == []
+
+
+def test_manifest_document_schema_mismatch():
+    report, data = load_real()
+    plan0, _ = gen.build_plan(report, data, REF, None)
+    doc = _manifest_doc_for_plan(plan0)
+    doc["schema_version"] = "wrong"
+    pin = _pin_for_doc(doc)
+    plan, problems = gen.build_plan(report, data, REF, pin, candidate_manifest_doc=doc)
+    assert plan is None
+    assert any("schema" in p for p in problems)
+
+
+def test_manifest_document_duplicate_key():
+    report, data = load_real()
+    plan0, _ = gen.build_plan(report, data, REF, None)
+    doc = _manifest_doc_for_plan(plan0)
+    doc["entries"].append(dict(doc["entries"][0]))
+    pin = _pin_for_doc(doc)
+    plan, problems = gen.build_plan(report, data, REF, pin, candidate_manifest_doc=doc)
+    assert plan is None
+    assert any("duplicate" in p for p in problems)
+
+
+def test_manifest_document_coverage_missing_key():
+    report, data = load_real()
+    plan0, _ = gen.build_plan(report, data, REF, None)
+    doc = _manifest_doc_for_plan(plan0)
+    doc["entries"] = doc["entries"][1:]
+    pin = _pin_for_doc(doc)
+    plan, problems = gen.build_plan(report, data, REF, pin, candidate_manifest_doc=doc)
+    assert plan is None
+    assert any("missing" in p for p in problems)
+
+
+def test_manifest_document_wrong_digest():
+    report, data = load_real()
+    plan0, _ = gen.build_plan(report, data, REF, None)
+    doc = _manifest_doc_for_plan(plan0)
+    pin = _pin_for_doc(doc)
+    pin["manifest_digest"] = "0" * 64
+    plan, problems = gen.build_plan(report, data, REF, pin, candidate_manifest_doc=doc)
+    assert plan is None
+    assert any("digest" in p for p in problems)
+
+
+def test_manifest_document_wrong_byte_count():
+    report, data = load_real()
+    plan0, _ = gen.build_plan(report, data, REF, None)
+    doc = _manifest_doc_for_plan(plan0)
+    pin = _pin_for_doc(doc)
+    pin["byte_count"] = pin["byte_count"] + 1
+    plan, problems = gen.build_plan(report, data, REF, pin, candidate_manifest_doc=doc)
+    assert plan is None
+    assert any("byte_count" in p for p in problems)
+
+
+def test_default_executor_is_synthetic_no_measurement():
+    plan, _ = build()
+    assert plan["measurement_executor"] == {"mode": "synthetic_no_measurement"}
+
+
+def test_pinned_binary_executor_identity_positive():
+    report, data = load_real()
+    executor = {"mode": "pinned_binary", "source_commit": "abc123", "binary_sha256": "a" * 64, "version": "mumei-v0"}
+    plan, problems = gen.build_plan(report, data, REF, None, executor_identity=executor)
+    assert problems == []
+    plan["plan_digest"] = v2.plan_digest(plan)
+    assert v2.validate_plan_v2(plan) == []
+
+
+def test_invalidation_rules_verbatim_present():
+    plan, _ = build()
+    rules = plan["post_outcome_invalidation"]["rules"]
+    assert rules == list(v2.REQUIRED_INVALIDATION_RULES)
+    assert len(rules) == len(set(rules))
+
+
+def test_cli_malformed_executor_identity_fail_closed(tmp_path):
+    import subprocess
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    out = tmp_path / "plan.json"
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "generate_iteration2_freeze_plan.py"),
+         "--iteration1-report", str(REAL_REPORT), "--artifact-reference", REF,
+         "--executor-identity", str(bad), "--output", str(out)],
         capture_output=True, text=True,
     )
     assert proc.returncode != 0
