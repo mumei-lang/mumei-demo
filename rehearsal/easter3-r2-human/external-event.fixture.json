@@ -1,0 +1,22 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "test-fixture",
+    "explicitly_synthetic": true,
+    "note": "SYNTHETIC TEST FIXTURE \u2014 this event does not exist on GitHub. It exercises the ingestion machinery end-to-end. It is never a real human decision and never authority for any real lane."
+  },
+  "affected_rows": [
+    "R1"
+  ],
+  "packet_binding": {
+    "packet_path": "scenarios/real_migration_easter3/decision_packets/R2.json",
+    "packet_sha256": "e1848e39ee97af34c14c449ec3f8b8e8ef04e0548d9810f60793a119a5a3c09c"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/560#issuecomment-999999999",
+    "actor": "AkiraTamai",
+    "body": "{\n  \"schema\": \"mumei-demo.human-decision-command/v0\",\n  \"lane\": \"real_migration_easter3\",\n  \"requirement_id\": \"R2\",\n  \"decision\": \"accept\",\n  \"rationale\": \"adopting R2 as written \\u2014 the year range 1583..4099 is already encoded in the spec requires clause, so acceptance aligns the requirements row with the existing clause structure as a domain decision\"\n}",
+    "body_sha256": "a860823d9dedbffa715e25376f61de7d90fe012a6ae5f1be5e3486f2916edf33"
+  }
+}

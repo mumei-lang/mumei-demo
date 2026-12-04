@@ -1,0 +1,12 @@
+{
+  "schema": "mumei-demo.decision-actor-policy/v0",
+  "authorized_actors": [
+    "AkiraTamai"
+  ],
+  "scope": "migration-row business/domain decisions only — this is decision authority over whether a requirement row is adopted, rejected, narrowed or deferred; it is NOT approval authority, correctness authority, production or business adequacy certification, or review evidence in any correctness sense",
+  "notes": "GitHub comment ability is not decision authority. Actors are allowlisted deliberately. Bot and agent accounts are never authorized regardless of list contents; the policy is consumed offline and never fetched at validation time.",
+  "never_authorized_patterns": [
+    "*[bot]",
+    "devin*"
+  ]
+}

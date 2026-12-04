@@ -1,0 +1,44 @@
+{
+  "schema": "mumei-demo.human-decision-application/v0",
+  "status": "applied_to_copy",
+  "report_only": true,
+  "lane": "real_migration_easter3",
+  "row": "R2",
+  "decision": "accept",
+  "event_record_provenance": {
+    "kind": "test-fixture",
+    "explicitly_synthetic": true,
+    "note": "SYNTHETIC TEST FIXTURE \u2014 this event does not exist on GitHub. It exercises the ingestion machinery end-to-end. It is never a real human decision and never authority for any real lane."
+  },
+  "external_event_chain_classification": "the pinned event record is producer-declared/fixture evidence about an external event \u2014 offline validation verifies internal consistency and authorization policy, never the event's existence; retrieval metadata is recorded, not trusted",
+  "real_lane_untouched": true,
+  "refinement_actions": [
+    "R2: status needs_review -> formalized"
+  ],
+  "cross_row_effects": [
+    {
+      "row": "R1",
+      "status": "assumed",
+      "effect": "enumerated by the decision \u2014 no silent reclassification applied"
+    }
+  ],
+  "revalidation": {
+    "status": "measured",
+    "verifier_status": "success",
+    "spec_sha256": "887f3f356707cd4b3c0fc5792a24ed36dfe00432269d9144067dba0117c09315",
+    "spec_unchanged": true,
+    "note": "re-validation of the byte-identical copied spec \u2014 finite verifier output, never correctness evidence"
+  },
+  "readiness_diff": {
+    "before_open_rows": [
+      "R2"
+    ],
+    "after_open_rows": [],
+    "row_status_change": {
+      "row": "R2",
+      "before": "needs_review",
+      "after": "formalized"
+    }
+  },
+  "boundary": "application evidence for a copied lane \u2014 even a verified human decision is a business/domain decision record only: never approval, correctness, production or business adequacy, or semantic-equivalence evidence. Real-lane closure requires the same pipeline with a real qualifying external event and is a separate operational act"
+}
