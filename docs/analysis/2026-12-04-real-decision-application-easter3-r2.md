@@ -60,12 +60,16 @@ machinery.
    present, vacuity guards) were updated to post-decision reality. Machinery
    regression tests that need an open-row packet surface were converted to
    ymd2ord (R11), the remaining live surface.
-5. **Pre-existing, NOT caused by this application**: both lanes show
-   `chain:candidates_pin_validation`/`chain:traceability_pin_requirements`/
-   `chain:validation_provenance_pin_original` in the trust report's
-   not-established taxonomy on main, and the trust-report CLI print path
-   crashes with `KeyError: 'established'` on main. Both reproduce on the
-   base branch — separate concerns, not regressions from this application.
+5. **Correction (orchestrator review)**: an earlier draft of this section
+   recorded trust-report chain staleness (`chain:candidates_pin_validation`
+   etc.) as pre-existing on main. That was a measurement error on my part —
+   my probe invoked `build_report` with the wrong root (`repo root` instead
+   of `scenarios/`), so every input resolved as absent. With the correct
+   invocation (`--root scenarios`) all chain edges are `established` on both
+   lanes on main and on this branch. No chain staleness exists and none is
+   recorded as a defect. The trust-report CLI print path `KeyError:
+   'established'` crash DOES reproduce on main — filed separately as
+   mumei-demo#568 by the orchestrator, deliberately not mixed into this PR.
 
 ## Consumer impact
 
