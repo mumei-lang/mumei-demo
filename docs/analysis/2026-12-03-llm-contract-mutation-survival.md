@@ -1,5 +1,18 @@
 # LLM-written contract mutation survival — first bounded measurement (2026-12-03)
 
+> **CORRECTION (2026-12-04, added in mumei-demo#553): the "no survival separation
+> observed" conclusion of this document is not reliable evidence.** The verdict
+> parser used for this measurement expects verifier status `"verified"`, but the
+> verifier emits `"success"` for a surviving mutant — any survivor would have been
+> classified as `invalid`, not `survived`. The recorded kills remain real kills,
+> but the invalid counts (5 mutants) may include misclassified survivors, so the
+> absence of survival in every bucket cannot be trusted. Corrected measurement:
+> [2026-12-04-defect-directed-mutation-sensitivity.md](2026-12-04-defect-directed-mutation-sensitivity.md).
+> `corrected_by: mumei-demo#553` — machine-readable caveat: treat every
+> `survived: 0` aggregate in `proofs/mutation-survival/llm-contract-survival.json`
+> as not_established rather than evidence of absence.
+
+
 Report-only measurement for [mumei-demo#512](https://github.com/mumei-lang/mumei-demo/issues/512).
 The mutation harness (`scripts/run_mutation_control.py`) previously covered reference
 contracts only. `scripts/measure_llm_contract_mutation_survival.py` parameterizes the

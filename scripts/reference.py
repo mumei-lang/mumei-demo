@@ -36,6 +36,7 @@ CLI_SCRIPTS = (
     ("scripts/generate_reqlinked_validation.py", "generate_reqlinked_validation"),
     ("scripts/generate_refinement_candidates.py", "generate_refinement_candidates"),
     ("scripts/generate_payment_readiness_report.py", "generate_payment_readiness_report"),
+    ("scripts/measure_defect_directed_mutation.py", "measure_defect_directed_mutation"),
     ("scripts/measure_llm_contract_mutation_survival.py", "measure_llm_contract_mutation_survival"),
     ("scripts/measure_replacement_recheck.py", "measure_replacement_recheck"),
     ("scripts/generate_decision_packets.py", "generate_decision_packets"),

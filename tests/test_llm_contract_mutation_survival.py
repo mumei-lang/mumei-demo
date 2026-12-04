@@ -171,10 +171,13 @@ def test_committed_artifact_is_honest_shape():
     assert doc["schema"] == "mumei-demo.llm-contract-mutation-survival/v0"
     assert doc["report_only"] is True
     assert "false_acceptance" in doc["bucket_separation"]
-    # honest reporting: the bounded slice shows no survival separation —
-    # this must not be hidden, inflated, or tuned away
-    for bucket in doc["bucket_separation"].values():
-        assert bucket["survived"] == 0
+    # corrected interpretation (mumei-demo#553): the verdict parser expected status
+    # 'verified' but the verifier emits 'success' — survivors would have been
+    # misclassified as invalid, so survived==0 aggregates are not_established,
+    # never evidence of absence. the machine-readable caveat is mandatory.
+    assert "interpretation_caveat" in doc
+    assert "not_established" in doc["interpretation_caveat"]
+    assert "never" in doc["interpretation_caveat"] or "not evidence" in doc["interpretation_caveat"] or "evidence of absence" in doc["interpretation_caveat"]
     # vacuity control outcomes stay distinct and visible per case
     for case in doc["cases"]:
         assert case["vacuity_control"] in {"refuted", "proven", "inconclusive", "not_established"}
