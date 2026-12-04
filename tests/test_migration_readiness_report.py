@@ -318,6 +318,62 @@ class TestStructuralShapeFailClosed:
         assert any("unreviewed" in p for p in problems)
 
     @pytest.mark.parametrize("lane", LANE_NAMES)
+    @pytest.mark.parametrize("victim", ["requirements", "validation_reqlinked", "refinement_candidates", "mutation_controls", "traceability"])
+    def test_input_schema_drift_fail_closed(self, lane, victim, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)[victim]
+            doc = json.loads((tp / rel).read_text())
+            doc["schema"] = "wrong.schema/v99"
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established", victim
+        assert any("schema" in p and victim in p for p in problems), (victim, problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_missing_schema_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["requirements"]
+            doc = json.loads((tp / rel).read_text())
+            del doc["schema"]
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("schema" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_validation_internal_approval_state_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["validation_reqlinked"]
+            doc = json.loads((tp / rel).read_text())
+            doc["requirements"][0]["approval_state"] = "approved"
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("approval_state" in p for p in problems)
+
+    def test_candidate_approval_state_fail_closed(self, tmp_path, monkeypatch):
+        lane = "real_migration_easter3"  # only lane with non-empty candidates — non-vacuity requires rows to mutate
+        def mutate(tp, ln):
+            rel = input_rels(ln)["refinement_candidates"]
+            doc = json.loads((tp / rel).read_text())
+            assert doc["candidates"], "fixture must carry candidates for this test to be non-vacuous"
+            doc["candidates"][0]["approval"]["state"] = "approved"
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate)
+        assert report["readiness"] == "not_established"
+        assert any("approval" in p for p in problems)
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_input_schemas_pinned_positive_control(self, lane):
+        # positive control: real artifacts carry exactly the pinned schemas
+        for key, expected in gen.INPUT_SCHEMAS.items():
+            rel = input_rels(lane)[key]
+            doc = json.loads((ROOT / rel).read_text())
+            assert doc.get("schema") == expected, (key, doc.get("schema"))
+        mut = json.loads((lane_dir(lane) / "mutation_controls.json").read_text())
+        assert mut.get("schema") == gen.MUTATION_SCHEMAS[lane]
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
     def test_unreviewed_positive_control(self, lane):
         # positive control: every real traceability row is exactly unreviewed
         # and validates clean — the restriction never punishes honest absence

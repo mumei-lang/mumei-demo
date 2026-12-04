@@ -41,10 +41,13 @@ object; requirements must be non-empty with unique string ids, a status and
 requirement text per row; validation atoms and rollups, traceability mirror
 rows and mutation rows must be lists of objects; the refinement-candidates
 artifact must carry a candidates list — an absent or malformed key is never
-"present with zero", only an explicit empty list is honest absence. Traceability
-approval states must be exactly ``unreviewed``: no externally inspectable human
-review event exists, so an approval-shaped state mirrored into a READY report
-would contradict the top-level approval boundary. Valid-JSON malformed shapes
+"present with zero", only an explicit empty list is honest absence. Input artifact schemas are pinned exactly
+(mutation-control schemas per lane) — a stale or migrated schema is never the
+evidence being packaged. Approval-state surfaces anywhere in any input
+(``approval_state`` keys, ``approval.state`` objects) must be exactly
+``unreviewed`` when present — absence is honest because it claims nothing, but
+a present approval-shaped state contradicts the top-level approval boundary no
+matter which artifact carries it, mirrored or not. Valid-JSON malformed shapes
 degrade readiness to not_established with explicit problems.
 """
 
@@ -72,7 +75,42 @@ LANES = {
     },
 }
 
-VALID_CLASSIFICATIONS = {"formalized", "unformalized", "rejected", "needs_review", "assumed"}
+VALID_CLASSIFICATIONS = {"formalized", "needs_review", "unformalized", "rejected", "assumed"}
+
+# input artifact schema pins — readiness packages "evidence of this artifact
+# kind", so a stale or migrated schema is never the evidence being packaged.
+# mutation-control schemas are lane-specific by design and pinned per lane.
+INPUT_SCHEMAS = {
+    "requirements": "mumei-demo.requirement-traceability-slice/v0",
+    "validation_reqlinked": "mumei-agent.spec-validation/v1",
+    "refinement_candidates": "mumei-agent.spec-refinement-candidates/v1",
+    "traceability": "mumei-agent.requirement-traceability/v1",
+}
+MUTATION_SCHEMAS = {
+    "real_migration_easter3": "mumei-demo.easter3-mutation-controls/v0",
+    "real_migration_ymd2ord": "mumei-demo.ymd2ord-mutation-controls/v0",
+}
+
+
+def scan_approval_states(node: object, path: str, label: str, problems: list[str]) -> None:
+    """Approval-state surfaces anywhere in any input: wherever an approval
+    claim exists structurally (approval_state keys or approval.state objects)
+    it must be exactly 'unreviewed' — absence is honest (no claim), but a
+    present approval-shaped state contradicts the top-level approval boundary
+    no matter which artifact carries it, mirrored or not."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            where = f"{path}.{key}" if path else key
+            if key == "approval_state":
+                if value != "unreviewed":
+                    problems.append(f"{label}: approval_state at {where} is {value!r} — present approval states must be exactly 'unreviewed'; absence-only or unreviewed, never approval-shaped")
+            elif key == "approval" and isinstance(value, dict) and "state" in value:
+                if value.get("state") != "unreviewed":
+                    problems.append(f"{label}: approval.state at {where} is {value.get('state')!r} — present approval states must be exactly 'unreviewed'")
+            scan_approval_states(value, where, label, problems)
+    elif isinstance(node, list):
+        for index, item in enumerate(node):
+            scan_approval_states(item, f"{path}[{index}]", label, problems)
 
 BOUNDARY = (
     "readiness packaging only — ready_for_human_review means required evidence inputs resolve and every "
@@ -238,6 +276,20 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     mut_rows = mutation.get("mutations")
     if not isinstance(mut_rows, list) or any(not isinstance(m, dict) for m in mut_rows):
         shape_problems.append("mutation controls must be a list of objects — malformed mutation evidence never counts as separation observation")
+    # schema exactness: a wrong or missing schema means this is not the artifact
+    # kind readiness claims to package
+    for key, expected in INPUT_SCHEMAS.items():
+        actual = loaded[key].get("schema")
+        if actual != expected:
+            shape_problems.append(f"input {key} schema {actual!r} — must be exactly {expected!r}; a stale or migrated schema is never the evidence being packaged")
+    mutation_schema = loaded["mutation_controls"].get("schema")
+    if mutation_schema != MUTATION_SCHEMAS[lane]:
+        shape_problems.append(f"input mutation_controls schema {mutation_schema!r} — must be exactly {MUTATION_SCHEMAS[lane]!r} for this lane")
+
+    # approval states wherever they structurally appear, across every input
+    for key, doc in loaded.items():
+        scan_approval_states(doc, "", f"input {key}", shape_problems)
+
     # candidates key absent or malformed is never 'present with zero':
     # only an explicit empty list is honest absence of signals
     if "candidates" not in candidates_doc:
