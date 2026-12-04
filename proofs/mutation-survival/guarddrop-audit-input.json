@@ -1,0 +1,287 @@
+{
+  "schema": "mumei-demo.guarddrop-audit-input/v0",
+  "status": "extracted",
+  "report_only": true,
+  "label_free": true,
+  "provenance": "mechanically stripped from the measurement artifact \u2014 mutants, bodies and verdicts only, never labels",
+  "cases": [
+    {
+      "case_id": "GO01-D02",
+      "original_body": "body: {\n        if packs <= 0 || per_pack <= 0 { Stock { ok: false, stock: stock, reserved: reserved } }\n        else { if stock + packs * per_pack > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } }\n        else { Stock { ok: true, stock: stock + packs * per_pack, reserved: reserved } } }\n    }\n",
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 19,
+          "end": 46,
+          "replacement": "packs <= 0",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        if packs <= 0 { Stock { ok: false, stock: stock, reserved: reserved } }\n        else { if stock + packs * per_pack > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } }\n        else { Stock { ok: true, stock: stock + packs * per_pack, reserved: reserved } } }\n    }\n"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 19,
+          "end": 46,
+          "replacement": "per_pack <= 0",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        if per_pack <= 0 { Stock { ok: false, stock: stock, reserved: reserved } }\n        else { if stock + packs * per_pack > 2147483647 { Stock { ok: false, stock: stock, reserved: reserved } }\n        else { Stock { ok: true, stock: stock + packs * per_pack, reserved: reserved } } }\n    }\n"
+        }
+      ]
+    },
+    {
+      "case_id": "PY02-D08",
+      "original_body": "body: {\n        if hours < 0 || minutes < 0 { Parsed { ok: false, value: 0 } } else { if hours * 60 + minutes <= 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: hours * 60 + minutes } } }\n    }\n",
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 19,
+          "end": 43,
+          "replacement": "hours < 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'",
+          "mutated_body": "body: {\n        if hours < 0 { Parsed { ok: false, value: 0 } } else { if hours * 60 + minutes <= 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: hours * 60 + minutes } } }\n    }\n"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 19,
+          "end": 43,
+          "replacement": "minutes < 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'",
+          "mutated_body": "body: {\n        if minutes < 0 { Parsed { ok: false, value: 0 } } else { if hours * 60 + minutes <= 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: hours * 60 + minutes } } }\n    }\n"
+        }
+      ]
+    },
+    {
+      "case_id": "PY03-D05",
+      "original_body": "body: {\n        if offset < 0 || limit < 0 { Window { ok: false, start: 0 } }\n        else { Window { ok: true, start: (if offset > n { n } else { offset }) } }\n    }\n",
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 19,
+          "end": 42,
+          "replacement": "offset < 0",
+          "outcome": "survived",
+          "reason": null,
+          "stability_reverifications": [
+            "survived",
+            "survived"
+          ],
+          "stability": "stable",
+          "mutated_body": "body: {\n        if offset < 0 { Window { ok: false, start: 0 } }\n        else { Window { ok: true, start: (if offset > n { n } else { offset }) } }\n    }\n"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 19,
+          "end": 42,
+          "replacement": "limit < 0",
+          "outcome": "survived",
+          "reason": null,
+          "stability_reverifications": [
+            "survived",
+            "survived"
+          ],
+          "stability": "stable",
+          "mutated_body": "body: {\n        if limit < 0 { Window { ok: false, start: 0 } }\n        else { Window { ok: true, start: (if offset > n { n } else { offset }) } }\n    }\n"
+        }
+      ]
+    },
+    {
+      "case_id": "SOL02-D08",
+      "original_body": "body: {\n        if duration > 0 && duration <= max_duration { Parsed { ok: true, value: now + duration } } else { Parsed { ok: false, value: 0 } }\n    }\n",
+      "rows": [
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop right operand of &&",
+          "at": 19,
+          "end": 59,
+          "replacement": "duration > 0",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        if duration > 0 { Parsed { ok: true, value: now + duration } } else { Parsed { ok: false, value: 0 } }\n    }\n"
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop left operand of &&",
+          "at": 19,
+          "end": 59,
+          "replacement": "duration <= max_duration",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        if duration <= max_duration { Parsed { ok: true, value: now + duration } } else { Parsed { ok: false, value: 0 } }\n    }\n"
+        }
+      ]
+    },
+    {
+      "case_id": "SOL03-D01",
+      "original_body": "body: {\n        if rate == 0 || supply == 0 { stored } else { stored + dt * rate * 1000000000000000000 / supply }\n    }\n",
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 19,
+          "end": 43,
+          "replacement": "rate == 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'",
+          "mutated_body": "body: {\n        if rate == 0 { stored } else { stored + dt * rate * 1000000000000000000 / supply }\n    }\n"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 19,
+          "end": 43,
+          "replacement": "supply == 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'",
+          "mutated_body": "body: {\n        if supply == 0 { stored } else { stored + dt * rate * 1000000000000000000 / supply }\n    }\n"
+        }
+      ]
+    },
+    {
+      "case_id": "TS01-D01",
+      "original_body": "body: {\n        ((from == 0 && to == 1) || (from == 1 && (to == 2 || to == 0)) || (from == 2 && (to == 3 || to == 1)) || (from == 3 && to == 4))\n    }\n",
+      "rows": [
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop right operand of &&",
+          "at": 18,
+          "end": 38,
+          "replacement": "from == 0",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        ((from == 0) || (from == 1 && (to == 2 || to == 0)) || (from == 2 && (to == 3 || to == 1)) || (from == 3 && to == 4))\n    }\n"
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop left operand of &&",
+          "at": 18,
+          "end": 38,
+          "replacement": "to == 1",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        ((to == 1) || (from == 1 && (to == 2 || to == 0)) || (from == 2 && (to == 3 || to == 1)) || (from == 3 && to == 4))\n    }\n"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 58,
+          "end": 76,
+          "replacement": "to == 2",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        ((from == 0 && to == 1) || (from == 1 && (to == 2)) || (from == 2 && (to == 3 || to == 1)) || (from == 3 && to == 4))\n    }\n"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 58,
+          "end": 76,
+          "replacement": "to == 0",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        ((from == 0 && to == 1) || (from == 1 && (to == 0)) || (from == 2 && (to == 3 || to == 1)) || (from == 3 && to == 4))\n    }\n"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 97,
+          "end": 115,
+          "replacement": "to == 3",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        ((from == 0 && to == 1) || (from == 1 && (to == 2 || to == 0)) || (from == 2 && (to == 3)) || (from == 3 && to == 4))\n    }\n"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 97,
+          "end": 115,
+          "replacement": "to == 1",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        ((from == 0 && to == 1) || (from == 1 && (to == 2 || to == 0)) || (from == 2 && (to == 1)) || (from == 3 && to == 4))\n    }\n"
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop right operand of &&",
+          "at": 122,
+          "end": 142,
+          "replacement": "from == 3",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        ((from == 0 && to == 1) || (from == 1 && (to == 2 || to == 0)) || (from == 2 && (to == 3 || to == 1)) || (from == 3))\n    }\n"
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop left operand of &&",
+          "at": 122,
+          "end": 142,
+          "replacement": "to == 4",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        ((from == 0 && to == 1) || (from == 1 && (to == 2 || to == 0)) || (from == 2 && (to == 3 || to == 1)) || (to == 4))\n    }\n"
+        }
+      ]
+    },
+    {
+      "case_id": "TS01-D07",
+      "original_body": "body: {\n        if missing { Parsed { ok: true, value: 3 } }\n        else { if !numeric || value < 1 || value > 5 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: value } } }\n    }\n",
+      "rows": [
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop right operand of ||",
+          "at": 91,
+          "end": 113,
+          "replacement": "value < 1",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        if missing { Parsed { ok: true, value: 3 } }\n        else { if !numeric || value < 1 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: value } } }\n    }\n"
+        },
+        {
+          "op": "guard-drop-disjunct",
+          "mutant": "guard-drop-disjunct: drop left operand of ||",
+          "at": 91,
+          "end": 113,
+          "replacement": "value > 5",
+          "outcome": "killed",
+          "reason": null,
+          "mutated_body": "body: {\n        if missing { Parsed { ok: true, value: 3 } }\n        else { if !numeric || value > 5 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: value } } }\n    }\n"
+        }
+      ]
+    },
+    {
+      "case_id": "TS03-D09",
+      "original_body": "body: {\n        if !(percent >= 0 && percent <= 100) { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: amount - amount * percent / 100 } }\n    }\n",
+      "rows": [
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop right operand of &&",
+          "at": 21,
+          "end": 51,
+          "replacement": "percent >= 0",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'",
+          "mutated_body": "body: {\n        if !(percent >= 0) { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: amount - amount * percent / 100 } }\n    }\n"
+        },
+        {
+          "op": "guard-drop-conjunct",
+          "mutant": "guard-drop-conjunct: drop left operand of &&",
+          "at": 21,
+          "end": 51,
+          "replacement": "percent <= 100",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'",
+          "mutated_body": "body: {\n        if !(percent <= 100) { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: amount - amount * percent / 100 } }\n    }\n"
+        }
+      ]
+    }
+  ]
+}

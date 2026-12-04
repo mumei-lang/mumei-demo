@@ -1,0 +1,517 @@
+{
+  "schema": "mumei-demo.guarddrop-validation-decision/v0",
+  "status": "decided",
+  "report_only": true,
+  "outcome": "pre-registered criterion met",
+  "outcome_reason": "false_acceptance case-level survival rate 0.500 exceeds both_right 0.000 by margin 0.500 >= 0.4 \u2014 weak evidence only, never validated",
+  "benchmark_digest": "3d8745d0ea30e75e74202cc5c4694aae6bc73a76dba704696b3d61f2e8b5cdb0",
+  "margin_prefixed": 0.4,
+  "rates": {
+    "false_acceptance": 0.5,
+    "both_right": 0.0
+  },
+  "bucket_detail": {
+    "false_positive": {
+      "cases": 12,
+      "measured": 3,
+      "coverage_not_derivable": 9,
+      "survival_cases": 0,
+      "equivalent_only_cases": 0,
+      "inconclusive_survivor_cases": 0
+    },
+    "both_right": {
+      "cases": 49,
+      "measured": 3,
+      "coverage_not_derivable": 46,
+      "survival_cases": 0,
+      "equivalent_only_cases": 0,
+      "inconclusive_survivor_cases": 0
+    },
+    "inconclusive": {
+      "cases": 5,
+      "measured": 0,
+      "coverage_not_derivable": 5,
+      "survival_cases": 0,
+      "equivalent_only_cases": 0,
+      "inconclusive_survivor_cases": 0
+    },
+    "false_acceptance": {
+      "cases": 5,
+      "measured": 2,
+      "coverage_not_derivable": 3,
+      "survival_cases": 1,
+      "equivalent_only_cases": 0,
+      "inconclusive_survivor_cases": 0
+    }
+  },
+  "secondary_buckets_note": "false_positive and inconclusive are reported for honesty only \u2014 the decision rule uses false_acceptance vs both_right exclusively",
+  "trust_boundary": "weak contract-sensitivity evidence only \u2014 pre-registered criterion met/not met is never 'supported' or 'validated'; never correctness, semantic equivalence, extraction fidelity, business adequacy, or a CI gate; the false_acceptance cohort was already complete in the pilot so the margin is not statistically independent validation for that bucket",
+  "cases": [
+    {
+      "case_id": "GO01-D02",
+      "bucket": "false_positive",
+      "status": "measured",
+      "survival_indicator": 0,
+      "stable_survivors": 0,
+      "weakness": 0,
+      "contract_equivalent": 0,
+      "inconclusive": 0,
+      "denominator_role": "included"
+    },
+    {
+      "case_id": "GO01-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "GO01-D04",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "GO01-D05",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "GO01-D06",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "GO01-D07",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "GO02-D01",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "GO02-D02",
+      "bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "GO02-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "GO03-D06",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "GO03-D07",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY01-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY01-D05",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY01-D08",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY01-D10",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY02-D02",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY02-D04",
+      "bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY02-D05",
+      "bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY02-D08",
+      "bucket": "false_positive",
+      "status": "measured",
+      "survival_indicator": 0,
+      "stable_survivors": 0,
+      "weakness": 0,
+      "contract_equivalent": 0,
+      "inconclusive": 0,
+      "denominator_role": "included"
+    },
+    {
+      "case_id": "PY03-D01",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY03-D02",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY03-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY03-D05",
+      "bucket": "false_acceptance",
+      "status": "measured",
+      "survival_indicator": 1,
+      "stable_survivors": 2,
+      "weakness": 2,
+      "contract_equivalent": 0,
+      "inconclusive": 0,
+      "denominator_role": "included"
+    },
+    {
+      "case_id": "PY03-D06",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY04-D10",
+      "bucket": "false_acceptance",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "PY04-D11",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS01-D02",
+      "bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS01-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS01-D04",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS01-D05",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS01-D06",
+      "bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS01-D07",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS01-D12",
+      "bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS02-D01",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS02-D05",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS03-D01",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS03-D02",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS03-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS03-D04",
+      "bucket": "inconclusive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "RS03-D08",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL01-D01",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL01-D02",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL01-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL01-D05",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL01-D06",
+      "bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL01-D07",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL01-D08",
+      "bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL02-D02",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL02-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL02-D06",
+      "bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL02-D07",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL02-D08",
+      "bucket": "false_positive",
+      "status": "measured",
+      "survival_indicator": 0,
+      "stable_survivors": 0,
+      "weakness": 0,
+      "contract_equivalent": 0,
+      "inconclusive": 0,
+      "denominator_role": "included"
+    },
+    {
+      "case_id": "SOL02-D11",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL03-D01",
+      "bucket": "both_right",
+      "status": "measured",
+      "survival_indicator": 0,
+      "stable_survivors": 0,
+      "weakness": 0,
+      "contract_equivalent": 0,
+      "inconclusive": 0,
+      "denominator_role": "included"
+    },
+    {
+      "case_id": "SOL03-D02",
+      "bucket": "false_acceptance",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL03-D03",
+      "bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL03-D05",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL03-D07",
+      "bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "SOL03-D08",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS01-D01",
+      "bucket": "both_right",
+      "status": "measured",
+      "survival_indicator": 0,
+      "stable_survivors": 0,
+      "weakness": 0,
+      "contract_equivalent": 0,
+      "inconclusive": 0,
+      "denominator_role": "included"
+    },
+    {
+      "case_id": "TS01-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS01-D04",
+      "bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS01-D07",
+      "bucket": "both_right",
+      "status": "measured",
+      "survival_indicator": 0,
+      "stable_survivors": 0,
+      "weakness": 0,
+      "contract_equivalent": 0,
+      "inconclusive": 0,
+      "denominator_role": "included"
+    },
+    {
+      "case_id": "TS01-D12",
+      "bucket": "false_positive",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS02-D05",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS02-D08",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS02-D11",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS03-D03",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS03-D04",
+      "bucket": "both_right",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS03-D05",
+      "bucket": "false_acceptance",
+      "status": "coverage_not_derivable",
+      "denominator_role": "excluded \u2014 coverage_not_derivable"
+    },
+    {
+      "case_id": "TS03-D09",
+      "bucket": "false_acceptance",
+      "status": "measured",
+      "survival_indicator": 0,
+      "stable_survivors": 0,
+      "weakness": 0,
+      "contract_equivalent": 0,
+      "inconclusive": 0,
+      "denominator_role": "included"
+    }
+  ]
+}
