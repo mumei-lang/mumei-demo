@@ -35,13 +35,17 @@ INVALIDATION_RECORD_SCHEMA = "mumei-demo.iteration2-invalidation-record/v0"
 
 COHORT_NAMES = ("training", "confirmatory", "held_out", "auxiliary")
 COHORT_SCOPES = {"training", "confirmatory", "held_out", "auxiliary", "all"}
+ACCESS_PHASES = {"pre_measurement", "measurement", "post_measurement"}
 
 # verbatim pinned trust-boundary text — changing these strings is a schema change
 MANIFEST_TRUST_BOUNDARY = (
     "actor_identity, declared_timestamp, executor_identity declarations, and "
-    "artifact_access_log completeness are producer declarations, not machine-verified; "
+    "artifact_access_log completeness and access_phase declarations are producer declarations, "
+    "not machine-verified; "
     "digest chains verify byte integrity only — never the truth of a declaration, "
-    "the time, or the identity; access log omissions are undetectable"
+    "the time, or the identity; access log omissions are undetectable; "
+    "a measurement-phase declaration is honest only because pre-measurement access "
+    "would be a self-defeating false declaration pinned in a permanent artifact"
 )
 RECORD_TRUST_BOUNDARY = (
     "actor_identity and declared_timestamp are producer declarations, not machine-verified; "
@@ -175,8 +179,9 @@ def validate_measurement_manifest(manifest: object) -> list:
         assert isinstance(executor, dict)
         if not isinstance(executor["binary_version"], str) or not executor["binary_version"]:
             problems.append("manifest.executor_identity.binary_version: required non-empty string")
-        if not isinstance(executor["source_commit"], str) or not executor["source_commit"]:
-            problems.append("manifest.executor_identity.source_commit: required non-empty string")
+        commit = executor["source_commit"]
+        if not isinstance(commit, str) or len(commit) != 40 or not all(c in "0123456789abcdef" for c in commit):
+            problems.append("manifest.executor_identity.source_commit: must be exact 40-char lowercase hex commit")
         status = executor["pin_status"]
         if status == "pinned":
             if not _sha256(executor["binary_sha256"]):
@@ -200,10 +205,12 @@ def validate_measurement_manifest(manifest: object) -> list:
     log = manifest["artifact_access_log"]
     if not isinstance(log, list):
         problems.append("manifest.artifact_access_log: array required — empty array is a declaration of no access")
+    elif not log and isinstance(measured, list) and measured:
+        problems.append("manifest.artifact_access_log: empty log contradicts non-empty cohorts_measured — measurement necessarily accesses cohort artifacts")
     else:
         for index, entry in enumerate(log):
             epath = f"manifest.artifact_access_log[{index}]"
-            if not _exact_keys(entry, {"script_identity", "artifact_reference", "artifact_sha256", "cohort_scope"}, epath, problems):
+            if not _exact_keys(entry, {"script_identity", "artifact_reference", "artifact_sha256", "cohort_scope", "access_phase"}, epath, problems):
                 continue
             assert isinstance(entry, dict)
             if not isinstance(entry["script_identity"], str) or not entry["script_identity"]:
@@ -214,6 +221,18 @@ def validate_measurement_manifest(manifest: object) -> list:
                 problems.append(f"{epath}.artifact_sha256: malformed sha256")
             if entry["cohort_scope"] not in COHORT_SCOPES:
                 problems.append(f"{epath}.cohort_scope: must be one of {sorted(COHORT_SCOPES)} — timestamps are deliberately absent, never declared-precision theater")
+            if entry["access_phase"] not in ACCESS_PHASES:
+                problems.append(f"{epath}.access_phase: must be one of {sorted(ACCESS_PHASES)} — measurement-phase held_out access is legitimate; only pre-measurement access is forbidden")
+
+    if isinstance(log, list) and isinstance(measured, list):
+        for cohort in measured:
+            if cohort in COHORT_NAMES and not any(
+                isinstance(entry, dict)
+                and entry.get("access_phase") == "measurement"
+                and entry.get("cohort_scope") in (cohort, "all")
+                for entry in log
+            ):
+                problems.append(f"manifest.artifact_access_log: no measurement-phase entry covers measured cohort {cohort!r} — measurement without access is impossible")
 
     declaration = manifest["invalidation_declaration"]
     if _exact_keys(declaration, {"invalidation_occurred", "record_digests"}, "manifest.invalidation_declaration", problems):
@@ -248,25 +267,44 @@ def validate_measurement_manifest(manifest: object) -> list:
 # ---------------------------------------------------------------------------
 
 def plan_invalidation_rule_strings(plan: dict) -> set:
-    """Collect every rule string in the plan's post_outcome_invalidation structure.
-    trigger_verbatim must exactly equal one of these strings — byte-for-byte,
-    never paraphrased. The structure may be a single {rule: str} object or a
-    list of rule-bearing entries; strings are collected recursively."""
-    rules: set = set()
+    """Exact members of the frozen plan's post_outcome_invalidation.rules array —
+    byte-for-byte, never paraphrased. Only the pinned array shape is read;
+    legacy single-rule objects or stray strings elsewhere in the structure are
+    never collected."""
+    if not isinstance(plan, dict):
+        return set()
+    inv = plan.get("post_outcome_invalidation")
+    if not isinstance(inv, dict) or not isinstance(inv.get("rules"), list):
+        return set()
+    return {rule for rule in inv["rules"] if isinstance(rule, str)}
 
-    def collect(obj):
-        if isinstance(obj, str):
-            rules.add(obj)
-        elif isinstance(obj, dict):
-            for value in obj.values():
-                collect(value)
-        elif isinstance(obj, list):
-            for item in obj:
-                collect(item)
 
-    if isinstance(plan, dict):
-        collect(plan.get("post_outcome_invalidation"))
-    return rules
+def _strict_parse(data: bytes):
+    """Parse bytes as strict JSON (duplicate keys rejected). None when unparseable."""
+    try:
+        return json.loads(data.decode("utf-8"), object_pairs_hook=_reject_duplicate_keys)
+    except (ValueError, UnicodeDecodeError):
+        return None
+
+
+def valid_records_in_bundle(bundle_bytes: dict, plan_digest_value: str, rule_strings: set) -> dict:
+    """Digest → parsed record for every bundle byte-string that parses as a
+    shape-valid invalidation record binding this plan digest with an exact-rule
+    trigger. Random files whose bytes merely hash to a declared digest never
+    count — the bytes must parse and validate as a record."""
+    found: dict = {}
+    for raw in bundle_bytes.values():
+        obj = _strict_parse(raw)
+        if not isinstance(obj, dict):
+            continue
+        if validate_invalidation_record(obj):
+            continue
+        if obj.get("evaluation_plan_digest") != plan_digest_value:
+            continue
+        if obj.get("trigger_verbatim") not in rule_strings:
+            continue
+        found[sha256_bytes(raw)] = obj
+    return found
 
 
 def validate_manifests_against_plan(
@@ -278,22 +316,34 @@ def validate_manifests_against_plan(
 ) -> list:
     """Cross-validate measurement operational artifacts against the frozen plan.
 
-    - manifest/record evaluation_plan_digest must equal the supplied frozen plan digest
+    The plan itself must be schema-valid (validate_plan_v2) — binding a manifest
+    or record to a schema-invalid plan fails closed. Then:
+    - manifest/record evaluation_plan_digest must equal the frozen plan digest
     - every record's trigger_verbatim must be an exact member of the plan's
-      post_outcome_invalidation rule strings
-    - every record digest declared in the manifest must match the sha256 of the
-      canonical JSON bytes of exactly one supplied record whose own bytes are in
-      bundle_bytes (reference → raw bytes)
-
-    bundle_bytes maps artifact reference strings to raw bytes; digests are
-    recomputed over raw bytes, never re-serialized JSON, except for records
-    passed as parsed objects where the caller supplies their canonical bytes
-    through the same map keyed by 'record:<index>'.
+      post_outcome_invalidation.rules array
+    - when invalidation_occurred is true, the declared digest set must EXACTLY
+      equal the sha256 set of shape-valid plan-bound records found in the
+      bundle bytes — undeclared valid records and declared-but-missing digests
+      both fail closed
+    - every record's evidence_reference must exist in the bundle bytes and its
+      sha256 must match the raw bytes — a digest pin without byte presence is
+      meaningless
     """
     problems: list = []
+    try:
+        from validate_iteration2_v2_schemas import validate_plan_v2  # noqa: PLC0415
+    except ImportError:
+        problems.append("cross: v2 plan schema validator unavailable — cannot bind to an unvalidated plan")
+        return problems
+    plan_problems = validate_plan_v2(plan)
+    if plan_problems:
+        problems.append(f"cross: frozen plan is schema-invalid — binding to it is meaningless ({len(plan_problems)} plan problems)")
+        return problems
+
+    rule_strings = plan_invalidation_rule_strings(plan)
     valid_records = []
     for index, record in enumerate(records):
-        if not validate_invalidation_record(record):
+        if isinstance(record, dict) and not validate_invalidation_record(record):
             valid_records.append((index, record))
 
     if manifest is not None:
@@ -307,12 +357,27 @@ def validate_manifests_against_plan(
                 "declaration contradiction, fail closed"
             )
         if declaration.get("invalidation_occurred") is True:
-            available = {sha256_bytes(raw) for raw in bundle_bytes.values()}
-            for digest in declared_digests:
-                if digest not in available:
-                    problems.append(f"cross: declared invalidation record digest {digest[:16]}… not found in bundle bytes — declared evidence must be byte-present")
+            if not bundle_bytes:
+                problems.append("cross: invalidation_occurred true requires bundle bytes — declared digests are unverifiable without byte presence")
+            else:
+                found = valid_records_in_bundle(bundle_bytes, plan_digest_value, rule_strings)
+                declared_set = set(declared_digests)
+                if declared_set != set(found):
+                    missing = declared_set - set(found)
+                    undeclared = set(found) - declared_set
+                    problems.append(
+                        "cross: declared record digests must exactly equal the shape-valid plan-bound records in the bundle — "
+                        f"declared-but-not-valid-present={sorted(d[:12] for d in missing)} undeclared-valid-present={sorted(d[:12] for d in undeclared)}"
+                    )
+                else:
+                    for digest, obj in found.items():
+                        evidence = obj.get("evidence_reference") or {}
+                        reference = evidence.get("reference")
+                        if reference not in bundle_bytes:
+                            problems.append(f"cross: bundle record {digest[:12]}… evidence_reference {reference!r} not present in bundle bytes")
+                        elif sha256_bytes(bundle_bytes[reference]) != evidence.get("sha256"):
+                            problems.append(f"cross: bundle record {digest[:12]}… evidence_reference sha256 does not match the raw bundle bytes")
 
-    rule_strings = plan_invalidation_rule_strings(plan) if isinstance(plan, dict) else set()
     for index, record in enumerate(records):
         if not isinstance(record, dict):
             continue
@@ -323,8 +388,17 @@ def validate_manifests_against_plan(
         if record.get("trigger_verbatim") not in rule_strings:
             problems.append(
                 f"cross: record[{index}] trigger_verbatim is not an exact member of the plan's "
-                "post_outcome_invalidation rules — paraphrased or invented triggers are rejected"
+                "post_outcome_invalidation.rules array — paraphrased or invented triggers are rejected"
             )
+        evidence = record.get("evidence_reference") or {}
+        reference = evidence.get("reference")
+        if bundle_bytes:
+            if reference not in bundle_bytes:
+                problems.append(f"cross: record[{index}] evidence_reference {reference!r} not present in bundle bytes — a digest pin without byte presence is meaningless")
+            elif sha256_bytes(bundle_bytes[reference]) != evidence.get("sha256"):
+                problems.append(f"cross: record[{index}] evidence_reference sha256 does not match the raw bundle bytes — digest binding broken")
+        else:
+            problems.append(f"cross: record[{index}] evidence_reference cannot be verified without bundle bytes — fail closed")
     return problems
 
 
@@ -348,7 +422,12 @@ def held_out_access_fail_closed(manifest: dict) -> bool:
     log = manifest.get("artifact_access_log")
     if not isinstance(log, list):
         return False
-    return any(isinstance(entry, dict) and entry.get("cohort_scope") in ("held_out", "all") for entry in log)
+    return any(
+        isinstance(entry, dict)
+        and entry.get("cohort_scope") in ("held_out", "all")
+        and entry.get("access_phase") == "pre_measurement"
+        for entry in log
+    )
 
 
 # ---------------------------------------------------------------------------

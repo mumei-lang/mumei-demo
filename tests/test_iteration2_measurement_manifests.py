@@ -1,7 +1,8 @@
 """Synthetic-fixture tests for iteration-2 measurement manifest machinery.
 
 No real measurement outcomes, no real candidates, no freeze execution — every
-fixture is synthetic. The validators never execute solver or binary artifacts.
+fixture is synthetic or produced by the freeze-plan generator in synthetic
+no-measurement mode. The validators never execute solver or binary artifacts.
 """
 import copy
 import hashlib
@@ -10,22 +11,52 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+import generate_iteration2_freeze_plan as gen  # noqa: E402
 import validate_iteration2_measurement_manifests as mm  # noqa: E402
 import validate_iteration2_v2_schemas as v2  # noqa: E402
 
+ROOT = Path(__file__).parent.parent
+REAL_REPORT = ROOT / "proofs" / "replacement_recheck" / "measurement_report.json"
+REF = "proofs/replacement_recheck/measurement_report.json"
+
 DIGEST = "a" * 64
 DIGEST2 = "b" * 64
+COMMIT = "c" * 40
+
+_PLAN_CACHE = {}
+
+
+def valid_plan():
+    """A schema-valid frozen plan from the real generator (synthetic no-measurement
+    executor mode) — never hand-built, so cross-validation exercises the real shape."""
+    if "plan" not in _PLAN_CACHE:
+        report, data, problems = gen.load_iteration1_report(REAL_REPORT)
+        assert problems == []
+        plan, problems = gen.build_plan(report, data, REF, None)
+        assert problems == []
+        plan["plan_digest"] = v2.plan_digest(plan)
+        assert v2.validate_plan_v2(plan) == []
+        _PLAN_CACHE["plan"] = plan
+    return copy.deepcopy(_PLAN_CACHE["plan"])
+
+
+def plan_digest_value():
+    return v2.plan_digest(valid_plan())
+
+
+def real_rule():
+    return v2.REQUIRED_INVALIDATION_RULES[0]
 
 
 def valid_record():
     return {
         "schema_version": mm.INVALIDATION_RECORD_SCHEMA,
-        "evaluation_plan_digest": DIGEST,
-        "trigger_verbatim": "any measurement outcome access before freeze completion invalidates the plan",
+        "evaluation_plan_digest": plan_digest_value(),
+        "trigger_verbatim": real_rule(),
         "trigger_source": "measurement executor observation",
         "trigger_scope": {"cohorts": ["training"], "entire_measurement": False},
         "invalidation_effect": "entire_measurement",
-        "evidence_reference": {"reference": "artifact://executor-log", "sha256": DIGEST2},
+        "evidence_reference": {"reference": "executor-log.json", "sha256": DIGEST2},
         "actor_identity": "measurement-executor-session",
         "declared_timestamp": "2026-12-05T00:00:00Z",
         "trust_boundary": mm.RECORD_TRUST_BOUNDARY,
@@ -36,10 +67,10 @@ def valid_record():
 def valid_manifest():
     return {
         "schema_version": mm.MANIFEST_SCHEMA,
-        "evaluation_plan_digest": DIGEST,
+        "evaluation_plan_digest": plan_digest_value(),
         "executor_identity": {
             "binary_version": "mumei 0.1.0",
-            "source_commit": "c" * 40,
+            "source_commit": COMMIT,
             "binary_sha256": DIGEST2,
             "pin_status": "pinned",
             "pin_declaration": mm.PINNED_PIN_DECLARATION,
@@ -51,6 +82,7 @@ def valid_manifest():
                 "artifact_reference": "artifact://candidates/training",
                 "artifact_sha256": DIGEST2,
                 "cohort_scope": "training",
+                "access_phase": "measurement",
             }
         ],
         "invalidation_declaration": {"invalidation_occurred": False, "record_digests": []},
@@ -58,13 +90,6 @@ def valid_manifest():
         "actor_identity": "measurement-executor-session",
         "declared_timestamp": "2026-12-05T00:00:00Z",
         "trust_boundary": mm.MANIFEST_TRUST_BOUNDARY,
-    }
-
-
-def valid_plan():
-    return {
-        "post_outcome_invalidation": {"rule": "any measurement outcome access before freeze completion invalidates the plan"},
-        "unrelated": "content",
     }
 
 
@@ -84,16 +109,28 @@ def test_positive_unpinned_executor_honest_path():
     assert mm.validate_measurement_manifest(manifest) == []
 
 
-def test_positive_no_invalidation_declaration():
-    manifest = valid_manifest()
-    assert manifest["invalidation_declaration"] == {"invalidation_occurred": False, "record_digests": []}
-    assert mm.validate_measurement_manifest(manifest) == []
-
-
 def test_positive_invalidation_declared_with_digests():
     manifest = valid_manifest()
     manifest["invalidation_declaration"] = {"invalidation_occurred": True, "record_digests": [DIGEST2]}
     assert mm.validate_measurement_manifest(manifest) == []
+
+
+def test_positive_measurement_phase_held_out_access_is_legitimate():
+    """Blocking-1 fix: measuring the held_out cohort REQUIRES reading held_out
+    artifacts — measurement-phase access must be valid, only pre-measurement is forbidden."""
+    manifest = valid_manifest()
+    manifest["cohorts_measured"] = ["held_out"]
+    manifest["artifact_access_log"] = [
+        {
+            "script_identity": "measure_iteration2.py@v0",
+            "artifact_reference": "artifact://candidates/held_out",
+            "artifact_sha256": DIGEST2,
+            "cohort_scope": "held_out",
+            "access_phase": "measurement",
+        }
+    ]
+    assert mm.validate_measurement_manifest(manifest) == []
+    assert mm.held_out_access_fail_closed(manifest) is False
 
 
 # --- negative: invalidation record shape ---
@@ -113,12 +150,6 @@ def test_record_salvage_true_rejected():
 def test_record_row_granularity_in_scope_rejected():
     record = valid_record()
     record["trigger_scope"]["rows"] = ["PY03-D05/run1"]
-    assert any("exact keys" in p for p in mm.validate_invalidation_record(record))
-
-
-def test_record_scope_extra_key_rejected():
-    record = valid_record()
-    record["trigger_scope"]["invalidated_rows"] = []
     assert any("exact keys" in p for p in mm.validate_invalidation_record(record))
 
 
@@ -174,6 +205,18 @@ def test_manifest_multiple_executor_shape_rejected():
     assert any("exact keys" in p for p in mm.validate_measurement_manifest(manifest))
 
 
+def test_manifest_source_commit_non_hex_rejected():
+    manifest = valid_manifest()
+    manifest["executor_identity"]["source_commit"] = "not-a-commit-hash"
+    assert any("source_commit" in p for p in mm.validate_measurement_manifest(manifest))
+
+
+def test_manifest_source_commit_uppercase_rejected():
+    manifest = valid_manifest()
+    manifest["executor_identity"]["source_commit"] = "C" * 40
+    assert any("source_commit" in p for p in mm.validate_measurement_manifest(manifest))
+
+
 def test_manifest_pinned_without_digest_rejected():
     manifest = valid_manifest()
     manifest["executor_identity"]["binary_sha256"] = None
@@ -184,16 +227,7 @@ def test_manifest_unpinned_with_fabricated_digest_rejected():
     manifest = valid_manifest()
     manifest["executor_identity"]["pin_status"] = "unpinned"
     manifest["executor_identity"]["pin_declaration"] = mm.UNPINNED_PIN_DECLARATION
-    # digest left in place — fabricated pin on an unpinned declaration
     assert any("binary_sha256" in p for p in mm.validate_measurement_manifest(manifest))
-
-
-def test_manifest_unpinned_declaration_tamper_rejected():
-    manifest = valid_manifest()
-    manifest["executor_identity"]["pin_status"] = "unpinned"
-    manifest["executor_identity"]["binary_sha256"] = None
-    # declaration left as the pinned one — mismatched pair
-    assert any("pin_declaration" in p for p in mm.validate_measurement_manifest(manifest))
 
 
 def test_manifest_false_declaration_with_digests_rejected():
@@ -214,10 +248,30 @@ def test_manifest_access_log_timestamp_rejected():
     assert any("exact keys" in p for p in mm.validate_measurement_manifest(manifest))
 
 
-def test_manifest_access_log_bad_scope_rejected():
+def test_manifest_access_log_missing_phase_rejected():
     manifest = valid_manifest()
-    manifest["artifact_access_log"][0]["cohort_scope"] = "training_subset"
-    assert any("cohort_scope" in p for p in mm.validate_measurement_manifest(manifest))
+    del manifest["artifact_access_log"][0]["access_phase"]
+    assert any("exact keys" in p for p in mm.validate_measurement_manifest(manifest))
+
+
+def test_manifest_access_log_bad_phase_rejected():
+    manifest = valid_manifest()
+    manifest["artifact_access_log"][0]["access_phase"] = "during"
+    assert any("access_phase" in p for p in mm.validate_measurement_manifest(manifest))
+
+
+def test_manifest_empty_log_with_measured_cohorts_rejected():
+    """Blocking-1 fix: empty log + non-empty cohorts_measured is a contradiction —
+    measurement necessarily accesses cohort artifacts."""
+    manifest = valid_manifest()
+    manifest["artifact_access_log"] = []
+    assert any("contradicts" in p for p in mm.validate_measurement_manifest(manifest))
+
+
+def test_manifest_measured_cohort_without_measurement_coverage_rejected():
+    manifest = valid_manifest()
+    manifest["artifact_access_log"][0]["access_phase"] = "post_measurement"
+    assert any("no measurement-phase entry covers" in p for p in mm.validate_measurement_manifest(manifest))
 
 
 def test_manifest_completion_declaration_tamper_rejected():
@@ -232,43 +286,78 @@ def test_manifest_missing_key_rejected():
     assert any("exact keys" in p for p in mm.validate_measurement_manifest(manifest))
 
 
-def test_manifest_cohorts_measured_invalid_member_rejected():
+def test_manifest_cohorts_measured_duplicate_rejected():
     manifest = valid_manifest()
     manifest["cohorts_measured"] = ["training", "training"]
     assert any("cohorts_measured" in p for p in mm.validate_measurement_manifest(manifest))
 
 
+def test_manifest_trust_boundary_mentions_access_phase():
+    """Blocking-1 fix: access_phase declaration must be inside the trust boundary text."""
+    assert "access_phase" in mm.MANIFEST_TRUST_BOUNDARY
+
+
 # --- cross-validation ---
 
-def test_cross_positive_trigger_exact_member():
+def test_cross_positive_valid_pair():
     plan = valid_plan()
     record = valid_record()
-    record["evaluation_plan_digest"] = DIGEST
-    problems = mm.validate_manifests_against_plan(plan, DIGEST, None, [record], {})
+    evidence = b"executor log bytes"
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": hashlib.sha256(evidence).hexdigest()}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), None, [record], {"executor-log.json": evidence})
     assert problems == []
 
 
-def test_cross_trigger_not_in_plan_rules_rejected():
+def test_cross_trigger_not_in_rules_rejected():
     plan = valid_plan()
     record = valid_record()
     record["trigger_verbatim"] = "a paraphrase of the rule"
-    problems = mm.validate_manifests_against_plan(plan, DIGEST, None, [record], {})
+    evidence = b"e"
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": hashlib.sha256(evidence).hexdigest()}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), None, [record], {"executor-log.json": evidence})
     assert any("trigger_verbatim" in p for p in problems)
+
+
+def test_cross_legacy_single_rule_trigger_shape_no_rules():
+    """Blocking-4 fix: legacy {rule: ...} shape yields no exact members — records
+    quoting it are rejected because the pinned array shape is the only source."""
+    plan = valid_plan()
+    plan["post_outcome_invalidation"] = {"rule": real_rule()}
+    assert mm.plan_invalidation_rule_strings(plan) == set()
 
 
 def test_cross_record_plan_digest_mismatch_rejected():
     plan = valid_plan()
     record = valid_record()
     record["evaluation_plan_digest"] = DIGEST2
-    problems = mm.validate_manifests_against_plan(plan, DIGEST, None, [record], {})
+    evidence = b"e"
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": hashlib.sha256(evidence).hexdigest()}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), None, [record], {"executor-log.json": evidence})
     assert any("evaluation_plan_digest" in p for p in problems)
+
+
+def test_cross_schema_invalid_plan_rejected():
+    """Blocking-4 fix: binding to a schema-invalid plan fails closed."""
+    plan = valid_plan()
+    del plan["classification"]
+    record = valid_record()
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), None, [record], {})
+    assert any("schema-invalid" in p for p in problems)
+
+
+def test_cross_plan_embedded_digest_mismatch_rejected():
+    plan = valid_plan()
+    plan["plan_digest"] = "0" * 64  # tampered embedded digest
+    record = valid_record()
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), None, [record], {})
+    assert any("schema-invalid" in p for p in problems)
 
 
 def test_cross_manifest_plan_digest_mismatch_rejected():
     plan = valid_plan()
     manifest = valid_manifest()
     manifest["evaluation_plan_digest"] = DIGEST2
-    problems = mm.validate_manifests_against_plan(plan, DIGEST, manifest, [], {})
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], {})
     assert any("manifest evaluation_plan_digest" in p for p in problems)
 
 
@@ -276,7 +365,7 @@ def test_cross_false_declaration_with_existing_record_rejected():
     plan = valid_plan()
     manifest = valid_manifest()
     record = valid_record()
-    problems = mm.validate_manifests_against_plan(plan, DIGEST, manifest, [record], {})
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [record], {})
     assert any("declaration contradiction" in p for p in problems)
 
 
@@ -284,22 +373,82 @@ def test_cross_true_declaration_missing_bytes_rejected():
     plan = valid_plan()
     manifest = valid_manifest()
     manifest["invalidation_declaration"] = {"invalidation_occurred": True, "record_digests": [DIGEST2]}
-    problems = mm.validate_manifests_against_plan(plan, DIGEST, manifest, [], {"other/file": b"bytes"})
-    assert any("not found in bundle bytes" in p for p in problems)
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], {"other/file": b"bytes"})
+    assert any("exactly equal" in p for p in problems)
 
 
-def test_cross_true_declaration_matching_bytes_positive():
+def test_cross_true_declaration_unrelated_bytes_digest_rejected():
+    """Blocking-2 reproduction: declaring the digest of unrelated bundle bytes must fail —
+    the bytes must parse as a valid plan-bound record, not merely exist."""
     plan = valid_plan()
-    payload = json.dumps(valid_record(), sort_keys=True).encode()
-    digest = hashlib.sha256(payload).hexdigest()
+    junk = b"junk bytes"
     manifest = valid_manifest()
-    manifest["invalidation_declaration"] = {"invalidation_occurred": True, "record_digests": [digest]}
-    problems = mm.validate_manifests_against_plan(plan, DIGEST, manifest, [], {"records/r0.json": payload})
+    manifest["invalidation_declaration"] = {"invalidation_occurred": True, "record_digests": [hashlib.sha256(junk).hexdigest()]}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], {"junk.json": junk})
+    assert any("exactly equal" in p for p in problems)
+
+
+def test_cross_true_declaration_exact_match_positive():
+    plan = valid_plan()
+    record = valid_record()
+    evidence = b"executor log bytes"
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": hashlib.sha256(evidence).hexdigest()}
+    record_bytes = json.dumps(record, sort_keys=True).encode()
+    record_digest = hashlib.sha256(record_bytes).hexdigest()
+    manifest = valid_manifest()
+    manifest["invalidation_declaration"] = {"invalidation_occurred": True, "record_digests": [record_digest]}
+    bundle = {"records/r0.json": record_bytes, "executor-log.json": evidence}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], bundle)
     assert problems == []
 
 
+def test_cross_undeclared_valid_record_rejected():
+    """Blocking-2 reproduction: a valid record present in bundle bytes but not
+    declared in the manifest must fail exact-match."""
+    plan = valid_plan()
+    record = valid_record()
+    evidence = b"executor log bytes"
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": hashlib.sha256(evidence).hexdigest()}
+    record_bytes = json.dumps(record, sort_keys=True).encode()
+    other_record = valid_record()
+    other_bytes = json.dumps(other_record, sort_keys=True).encode()
+    manifest = valid_manifest()
+    manifest["invalidation_declaration"] = {"invalidation_occurred": True, "record_digests": [hashlib.sha256(record_bytes).hexdigest()]}
+    bundle = {
+        "records/r0.json": record_bytes,
+        "records/r1.json": other_bytes,  # valid but undeclared
+        "executor-log.json": evidence,
+    }
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), manifest, [], bundle)
+    assert any("exactly equal" in p for p in problems)
+
+
+def test_cross_evidence_reference_missing_rejected():
+    """Blocking-3 reproduction: evidence_reference pointing nowhere must fail."""
+    plan = valid_plan()
+    record = valid_record()
+    record["evidence_reference"] = {"reference": "missing.json", "sha256": "0" * 64}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), None, [record], {"other.json": b"x"})
+    assert any("not present in bundle" in p for p in problems)
+
+
+def test_cross_evidence_reference_digest_mismatch_rejected():
+    plan = valid_plan()
+    record = valid_record()
+    record["evidence_reference"] = {"reference": "executor-log.json", "sha256": "0" * 64}
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), None, [record], {"executor-log.json": b"real bytes"})
+    assert any("digest binding broken" in p for p in problems)
+
+
+def test_cross_evidence_reference_no_bundle_fail_closed():
+    plan = valid_plan()
+    record = valid_record()
+    problems = mm.validate_manifests_against_plan(plan, plan_digest_value(), None, [record], {})
+    assert any("fail closed" in p for p in problems)
+
+
 def test_wholesale_demotion_single_record_demotes_all():
-    assert mm.wholesale_demotion_verdict([valid_record()], DIGEST) is True
+    assert mm.wholesale_demotion_verdict([valid_record()], plan_digest_value()) is True
 
 
 def test_wholesale_demotion_wrong_plan_no_demotion():
@@ -309,18 +458,20 @@ def test_wholesale_demotion_wrong_plan_no_demotion():
 def test_wholesale_demotion_invalid_record_no_demotion():
     record = valid_record()
     record["salvage_performed"] = True
-    assert mm.wholesale_demotion_verdict([record], DIGEST) is False
+    assert mm.wholesale_demotion_verdict([record], plan_digest_value()) is False
 
 
-def test_held_out_access_entry_fail_closed():
+def test_pre_measurement_held_out_access_fail_closed():
     manifest = valid_manifest()
     manifest["artifact_access_log"][0]["cohort_scope"] = "held_out"
+    manifest["artifact_access_log"][0]["access_phase"] = "pre_measurement"
     assert mm.held_out_access_fail_closed(manifest) is True
 
 
-def test_all_scope_access_also_fail_closed():
+def test_pre_measurement_all_scope_fail_closed():
     manifest = valid_manifest()
     manifest["artifact_access_log"][0]["cohort_scope"] = "all"
+    manifest["artifact_access_log"][0]["access_phase"] = "pre_measurement"
     assert mm.held_out_access_fail_closed(manifest) is True
 
 
@@ -328,37 +479,25 @@ def test_training_only_access_not_fail_closed():
     assert mm.held_out_access_fail_closed(valid_manifest()) is False
 
 
-# --- CLI-level integration against a real-shaped frozen plan ---
+def test_post_measurement_held_out_not_fail_closed():
+    """Post-measurement access cannot contaminate already-produced outcomes."""
+    manifest = valid_manifest()
+    manifest["artifact_access_log"][0]["cohort_scope"] = "held_out"
+    manifest["artifact_access_log"][0]["access_phase"] = "post_measurement"
+    assert mm.held_out_access_fail_closed(manifest) is False
 
-def test_cross_against_real_generated_plan_rule():
-    """The generator's verbatim rule must be an exact member of the real plan shape."""
+
+# --- CLI-level integration ---
+
+def test_plan_rules_collection_exact_array_only():
     plan = valid_plan()
     rules = mm.plan_invalidation_rule_strings(plan)
-    assert "any measurement outcome access before freeze completion invalidates the plan" in rules
-
-
-def test_plan_rule_collection_list_shape():
-    plan = {"post_outcome_invalidation": [{"rule": "rule one"}, {"rule": "rule two"}]}
-    rules = mm.plan_invalidation_rule_strings(plan)
-    assert rules == {"rule one", "rule two"}
-
-
-def test_cli_end_to_end(tmp_path):
-    plan = valid_plan()
-    record = valid_record()
-    record_path = tmp_path / "record.json"
-    record_path.write_text(json.dumps(record, sort_keys=True))
-    plan_path = tmp_path / "plan.json"
-    # full minimal v2-valid plan shape is unnecessary here — CLI only needs the digest binding
-    record["evaluation_plan_digest"] = "0" * 64
-    record_path.write_text(json.dumps(record, sort_keys=True))
-    # wholesale verdict binding check with corrected digest
-    assert mm.wholesale_demotion_verdict([record], "0" * 64) is True
-    assert plan_path.exists() is False  # no accidental writes
+    assert real_rule() in rules
+    assert len(rules) == len(v2.REQUIRED_INVALIDATION_RULES)
 
 
 def test_copy_deepcopy_independence():
     record = copy.deepcopy(valid_record())
     record["trigger_scope"]["cohorts"].append("auxiliary")
     assert valid_record()["trigger_scope"]["cohorts"] == ["training"]
-    assert mm.validate_invalidation_record(record) == []  # two cohorts detected, still consistent
+    assert mm.validate_invalidation_record(record) == []

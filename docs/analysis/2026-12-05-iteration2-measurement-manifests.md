@@ -77,15 +77,27 @@ remains a trust assumption.
 ### 4. Access log without timestamps
 
 `artifact_access_log` entries carry exact keys `{script_identity,
-artifact_reference, artifact_sha256, cohort_scope}` and deliberately **no
-timestamps**. Timestamps in logs are producer-declared precision theater —
-unverifiable either way — so the schema omits them; any timestamp key is an
-exact-keys violation.
+artifact_reference, artifact_sha256, cohort_scope, access_phase}` and
+deliberately **no timestamps**. Timestamps in logs are producer-declared
+precision theater — unverifiable either way — so the schema omits them; any
+timestamp key is an exact-keys violation.
 
-`cohort_scope` is one of `training / confirmatory / held_out / auxiliary /
-all`. A single `held_out` (or `all`) entry is a timestamp-independent
-fail-closed trigger: held_out evidence is never admissible once any such entry
-exists, and protocol treats it as a post-outcome invalidation trigger.
+`access_phase` is one of `pre_measurement / measurement / post_measurement`.
+This is what makes real measurement logically possible at all: measuring the
+held_out cohort *requires* reading held_out artifacts, so a blanket
+held_out-entry prohibition would make measurement impossible. The fail-closed
+trigger is scoped precisely: a single `pre_measurement` entry with
+`held_out` (or `all`) scope forbids held_out evidence — measurement-phase and
+post-measurement access are legitimate. The phase is producer-declared like
+everything else in the log; honesty is enforced structurally because a false
+measurement-phase declaration is a permanent signed artifact, and this is
+pinned in `trust_boundary`.
+
+Two consistency requirements close the remaining holes: an empty log combined
+with non-empty `cohorts_measured` is a contradiction (measurement necessarily
+accesses cohort artifacts), and every measured cohort must be covered by at
+least one measurement-phase entry scoped to it or to `all`.
+
 Completeness of the log is a producer declaration — omitted accesses are
 undetectable. This is the residual trust assumption, pinned in
 `trust_boundary`.
@@ -93,11 +105,27 @@ undetectable. This is the residual trust assumption, pinned in
 ### 5. trigger_verbatim exact-match semantics
 
 `trigger_verbatim` must be a byte-for-byte member of the frozen plan's
-`post_outcome_invalidation` rule strings (collected recursively from the plan
-structure, whether the single `{rule: str}` form or a list of entries).
-Paraphrases, summaries, or invented triggers are rejected by cross-validation.
-This is exact byte membership, not semantic equivalence — the consumer
-re-collects the same strings from plan bytes.
+`post_outcome_invalidation.rules` array — only the pinned array shape is read;
+legacy single-rule objects or stray strings elsewhere in plan bytes are never
+collected. Paraphrases, summaries, or invented triggers are rejected. This is
+exact byte membership, not semantic equivalence — the consumer re-collects the
+same strings from plan bytes.
+
+### 6. Cross-validation binds bytes, not claims
+
+Cross-validation first requires the frozen plan itself to be schema-valid
+under `validate_plan_v2` — binding evidence to a schema-invalid plan is
+meaningless, and an embedded `plan_digest` that disagrees with the canonical
+digest already fails there.
+
+When `invalidation_occurred` is true, the declared digest set must **exactly
+equal** the sha256 set of bundle byte-strings that parse as shape-valid
+invalidation records binding the plan digest with exact-rule triggers. Random
+files whose bytes merely hash to a declared digest never count; undeclared
+valid records in the bundle fail the exact match. Every record's
+`evidence_reference` — whether passed directly or discovered in the bundle —
+must be present in the bundle bytes and its sha256 must match the raw bytes:
+a digest pin without byte presence is meaningless.
 
 ## Trust boundary summary (verbatim-pinned in both schemas)
 
