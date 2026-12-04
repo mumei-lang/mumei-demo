@@ -53,7 +53,7 @@ def _command(decision="reformulate", schema=V2, revised=None, **overrides):
     cmd = {
         "schema": schema,
         "lane": LANE,
-        "requirement_id": "R11",
+        "requirement_id": "R10",
         "decision": decision,
         "rationale": "the requires ordering is restated in the house style for readability",
         "affected_rows": [],
@@ -68,12 +68,12 @@ def _record(decision="reformulate", revised=None):
     rec = {
         "schema": vdr.SCHEMA,
         "lane": LANE,
-        "row": "R11",
+        "row": "R10",
         "decision": decision,
         "rationale": "the requires ordering is restated in the house style for readability",
         "affected_rows": [],
         "authority": {"class": "agent-authored-rehearsal"},
-        "packet_binding": {"packet_sha256": hashlib.sha256((ROOT / "scenarios" / LANE / "decision_packets" / "R11.json").read_bytes()).hexdigest()},
+        "packet_binding": {"packet_sha256": hashlib.sha256((ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes()).hexdigest()},
     }
     if revised is not None:
         rec["revised_clauses"] = revised
@@ -155,7 +155,7 @@ class TestCommandV2Extraction:
         assert cmd is None and "uplicate" in err
 
     def test_v1_regression_still_narrow_only(self):
-        narrow = {"schema": "mumei-demo.human-decision-command/v1", "lane": LANE, "requirement_id": "R11", "decision": "reformulate",
+        narrow = {"schema": "mumei-demo.human-decision-command/v1", "lane": LANE, "requirement_id": "R10", "decision": "reformulate",
                   "rationale": "x" * 25, "affected_rows": [],
                   "domain_restriction": {"atom": "a", "clause_type": "requires", "parameter": "year", "added_constraint": "year <= 5"}}
         cmd, err = ihd.extract_command(json.dumps(narrow))
@@ -165,17 +165,17 @@ class TestCommandV2Extraction:
 class TestRecordValidation:
     def test_reformulate_without_clauses_fails_closed(self):
         rec = _record()
-        problems = vdr.validate_record(rec, packet_bytes=(ROOT / "scenarios" / LANE / "decision_packets" / "R11.json").read_bytes(), open_rows={"R11"}, lane=LANE)
+        problems = vdr.validate_record(rec, packet_bytes=(ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes(), open_rows={"R10"}, lane=LANE)
         assert any("revised_clauses" in p for p in problems)
 
     def test_clauses_with_wrong_decision_fail_closed(self):
         rec = _record(decision="accept", revised=list(REVISED))
-        problems = vdr.validate_record(rec, packet_bytes=(ROOT / "scenarios" / LANE / "decision_packets" / "R11.json").read_bytes(), open_rows={"R11"}, lane=LANE)
+        problems = vdr.validate_record(rec, packet_bytes=(ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes(), open_rows={"R10"}, lane=LANE)
         assert any("schema/decision mismatch" in p or "revised_clauses present" in p for p in problems)
 
     def test_valid_reformulate_record_passes(self):
         rec = _record(revised=list(REVISED))
-        problems = vdr.validate_record(rec, packet_bytes=(ROOT / "scenarios" / LANE / "decision_packets" / "R11.json").read_bytes(), open_rows={"R11"}, lane=LANE)
+        problems = vdr.validate_record(rec, packet_bytes=(ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes(), open_rows={"R10"}, lane=LANE)
         assert problems == []
 
 
@@ -225,29 +225,29 @@ class TestReformulationUnit:
 class TestRehearsalIntegration:
     def test_reformulate_measured_success_formalizes(self, tmp_path):
         rec = _record(revised=list(REVISED))
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert out["status"] == "rehearsed"
         assert out["reformulation"]["status"] == "reformulated"
         assert out["revalidation"]["status"] == "measured"
         assert out["revalidation"]["verifier_status"] == "success"
         after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
         assert row["status"] == "formalized"
         assert "decision_provenance" not in row
 
     def test_reformulate_unparseable_row_stays_open(self, tmp_path):
         bad = [{"atom": "is_leap_year", "clause_type": "requires", "clause_text": "year ++++ 5"}]
         rec = _record(revised=bad)
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert out["status"] == "rehearsed"
         after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
-        assert row["status"] == "needs_review"
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
+        assert row["status"] == "unformalized"
 
     def test_reformulate_weakening_disclosed_not_promoted(self, tmp_path):
         weaker = [{"atom": "is_leap_year", "clause_type": "requires", "clause_text": "year >= 0"}]
         rec = _record(revised=weaker)
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         diff = out["spec_edit"]["clause_diffs"][0]
         assert "1970" in diff["before_exact"] and "1970" not in diff["after_exact"]
         # weakening is never promoted: the artifact carries explicit boundary
@@ -260,7 +260,7 @@ class TestRehearsalIntegration:
         lane_dir = ROOT / "scenarios" / LANE
         before = rd.lane_digests(lane_dir)
         rec = _record(revised=list(REVISED))
-        rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert rd.lane_digests(lane_dir) == before
 
 
@@ -268,7 +268,7 @@ class TestRehearsalIntegration:
 class TestApplyPathIntegration:
     def _apply(self, tmp_path, revised):
         event_path = _event_for(_command(revised=revised), tmp_path)
-        return aid.apply_decision(LANE, "R11", event_path, MUMEI_BIN, tmp_path / "applied")
+        return aid.apply_decision(LANE, "R10", event_path, MUMEI_BIN, tmp_path / "applied")
 
     def test_apply_reformulate_measured_success_formalizes(self, tmp_path):
         out = self._apply(tmp_path, list(REVISED))
@@ -276,7 +276,7 @@ class TestApplyPathIntegration:
         assert out["spec_edit"]["mode"] == "reformulated"
         assert out["revalidation"]["verifier_status"] == "success"
         after = json.loads((tmp_path / "applied" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
         assert row["status"] == "formalized"
         assert "decision_provenance" not in row
 
@@ -284,8 +284,8 @@ class TestApplyPathIntegration:
         out = self._apply(tmp_path, [{"atom": "is_leap_year", "clause_type": "requires", "clause_text": "year ++++ 5"}])
         assert out["status"] == "applied_to_copy"
         after = json.loads((tmp_path / "applied" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
-        assert row["status"] == "needs_review"
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
+        assert row["status"] == "unformalized"
 
     def test_apply_real_lane_bytes_untouched(self, tmp_path):
         lane_dir = ROOT / "scenarios" / LANE
@@ -304,8 +304,8 @@ class TestApplyPathIntegration:
         assert out["status"] == "applied_to_copy"
         assert out["spec_edit"] is None
         after = json.loads((tmp_path / "applied" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
-        assert row["status"] == "needs_review"
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
+        assert row["status"] == "unformalized"
 
 
 class TestMultiFileAtomicity:
@@ -318,7 +318,7 @@ class TestMultiFileAtomicity:
         f1.write_text(self._spec("alpha", "x >= 1"))
         f2.write_text(self._spec("beta", "x >= 2"))
         before1, before2 = f1.read_text(), f2.read_text()
-        record = {"row": "R11", "revised_clauses": [
+        record = {"row": "R10", "revised_clauses": [
             {"atom": "alpha", "clause_type": "requires", "clause_text": "x >= 10"},
             {"atom": "beta", "clause_type": "requires", "clause_text": "x >= 20"},
             {"atom": "ghost", "clause_type": "requires", "clause_text": "x"},
@@ -333,7 +333,7 @@ class TestMultiFileAtomicity:
         f2 = tmp_path / "b.mm"
         f1.write_text(self._spec("alpha", "x >= 1"))
         f2.write_text(self._spec("beta", "x >= 2"))
-        record = {"row": "R11", "revised_clauses": [
+        record = {"row": "R10", "revised_clauses": [
             {"atom": "alpha", "clause_type": "requires", "clause_text": "x >= 10"},
             {"atom": "beta", "clause_type": "requires", "clause_text": "x >= 20"},
         ]}
@@ -347,7 +347,7 @@ class TestMultiFileAtomicity:
         f2 = tmp_path / "b.mm"
         f1.write_text(self._spec("alpha", "x >= 1"))
         f2.write_text(self._spec("alpha", "x >= 2"))
-        record = {"row": "R11", "revised_clauses": [{"atom": "alpha", "clause_type": "requires", "clause_text": "x >= 10"}]}
+        record = {"row": "R10", "revised_clauses": [{"atom": "alpha", "clause_type": "requires", "clause_text": "x >= 10"}]}
         status, edit, actions = rf.apply_decision_reformulation(record, [f1, f2])
         assert status["status"] == "not_established"
         assert "x >= 10" not in f1.read_text() and "x >= 10" not in f2.read_text()
@@ -361,7 +361,7 @@ class TestRevalidationShapeConsumerCompat:
 
     def test_apply_reformulate_single_file_top_level_fields(self, tmp_path):
         event_path = _event_for(_command(revised=list(REVISED)), tmp_path)
-        out = aid.apply_decision(LANE, "R11", event_path, MUMEI_BIN, tmp_path / "applied")
+        out = aid.apply_decision(LANE, "R10", event_path, MUMEI_BIN, tmp_path / "applied")
         rev = out["revalidation"]
         assert rev["status"] == "measured"
         assert "spec_sha256" in rev and "spec_unchanged" in rev
@@ -373,7 +373,7 @@ class TestRevalidationShapeConsumerCompat:
     def test_apply_accepts_accept_decision_top_level_fields(self, tmp_path):
         body = json.loads(_command(schema="mumei-demo.human-decision-command/v0", decision="accept"))
         event_path = _event_for(json.dumps(body), tmp_path)
-        out = aid.apply_decision(LANE, "R11", event_path, MUMEI_BIN, tmp_path / "applied2")
+        out = aid.apply_decision(LANE, "R10", event_path, MUMEI_BIN, tmp_path / "applied2")
         rev = out["revalidation"]
         assert rev["status"] == "measured"
         assert "spec_sha256" in rev and "spec_unchanged" in rev
@@ -382,7 +382,7 @@ class TestRevalidationShapeConsumerCompat:
 
     def test_rehearsal_reformulate_top_level_fields(self, tmp_path):
         rec = _record(revised=list(REVISED))
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         rev = out["revalidation"]
         assert rev["status"] == "measured"
         assert "spec_sha256" in rev and "spec_unchanged" in rev

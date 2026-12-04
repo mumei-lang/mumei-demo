@@ -1,6 +1,6 @@
 # Real human-decision application — ymd2ord R11 narrow_domain (mumei-demo#572)
 
-Date: 2026-12-04. Work-in-progress checkpoint — test-suite migration incomplete.
+Date: 2026-12-04.
 
 ## What happened so far
 
@@ -23,12 +23,34 @@ Date: 2026-12-04. Work-in-progress checkpoint — test-suite migration incomplet
    (ready_for_human_review) → pack re-pinning → decision-packet edge integration.
    All generator `--check` modes clean.
 
-## Incomplete: test-suite state migration
+## Chain compatibility correction (orchestrator-reviewed design)
 
-Pre-decision state pins across the test suite (R11 open, packet present,
-vacuity/rehearsal fixtures using the R11 packet surface) fail post-decision —
-the same migration #567 performed for easter3. 73 failures at checkpoint time,
-all in the expected coupled surface. No machinery defect identified so far.
+The epoch refinement chain validator originally read the LIVE
+`agent_traceability.json` as the epoch review's after artifact — a design
+defect: the live traceability legitimately evolves through later decision
+applications, so any post-epoch decision fails the epoch chain closed even
+when completely honest. Correction, per orchestrator direction:
+
+1. Historical artifacts are NEVER rewritten — `epoch_ordinal_refinement_review.json`
+   and the before-epoch artifact are byte-untouched.
+2. Pre-decision traceability bytes were restored exactly from git history into
+   the additive frozen artifact `agent_traceability_after_epoch_refinement.json`
+   (freeze provenance recorded in `frozen_copy_provenance`; not a review event).
+   The epoch validator now binds review after-snapshots to the frozen bytes.
+3. New `decision_application_chain_extension` validation: the divergence
+   between frozen post-epoch bytes and the live traceability must be EXACTLY
+   the recorded R11 narrow_domain application — the R11 status flip
+   (needs_review -> formalized) plus the requirements digest re-pin matching
+   the application's requirements.after.json bytes, nothing else. Hidden
+   status/linkage edits, command inconsistency, missing extension evidence,
+   wrong digests, stale packets, and absent revalidation success all fail
+   closed. A divergence the evidence cannot explain is never downgraded to
+   not_established.
+4. Test-suite state migration: machinery regression fixtures converted from
+   R11 to R10 (remaining live open-row packet surface); committed-state pins
+   migrated to post-decision reality; pack content-identity re-pinning
+   extended to the frozen artifact; trust-report taxonomy extended for the
+   new artifact kind.
 
 ## Boundary
 

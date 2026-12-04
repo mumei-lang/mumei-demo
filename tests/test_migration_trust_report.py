@@ -342,8 +342,8 @@ class TestArtifactPathBinding:
     def test_decision_packet_wrong_row_path_fails(self, tmp_path):
         # packet id bound to a different artifact's bytes — machine-repaired digest
         # post-decision: exercised on ymd2ord — easter3 packets consumed/retired
-        lr = self._swap_path(tmp_path, "decision_packet_R11", f"scenarios/{YMD}/requirements.json", lane=YMD)
-        assert "pack_binding:decision_packet_R11" in lr["digest_edges_failed"]
+        lr = self._swap_path(tmp_path, "decision_packet_R10", f"scenarios/{YMD}/requirements.json", lane=YMD)
+        assert "pack_binding:decision_packet_R10" in lr["digest_edges_failed"]
         assert not lr["ok"]
 
     def test_verified_contract_outside_mumei_dir_fails(self, tmp_path):
@@ -402,36 +402,36 @@ class TestPacketCoverageBinding:
     def test_file_and_entry_both_deleted_fails_closed(self, tmp_path):
         # exact parent reproduction: deleting both must not erase the expectation
         root = mirror_lane(tmp_path, YMD)
-        (root / YMD / "decision_packets" / "R11.json").unlink()
+        (root / YMD / "decision_packets" / "R10.json").unlink()
         pack_path = root / YMD / "evidence" / "pack.json"
         def mutate(d):
-            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R11")]
+            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R10")]
         mutate_json(pack_path, mutate)
         lr = lane_report(run(root, [YMD]), YMD)
-        assert "pack_presence:decision_packet_R11" in lr["digest_edges_failed"]
+        assert "pack_presence:decision_packet_R10" in lr["digest_edges_failed"]
         assert not lr["ok"]
 
     def test_file_only_deletion_fails_closed(self, tmp_path):
         root = mirror_lane(tmp_path, YMD)
-        (root / YMD / "decision_packets" / "R11.json").unlink()
+        (root / YMD / "decision_packets" / "R10.json").unlink()
         lr = lane_report(run(root, [YMD]), YMD)
         assert not lr["ok"]
-        assert any("decision_packet_R11" in e for e in lr["digest_edges_failed"])
+        assert any("decision_packet_R10" in e for e in lr["digest_edges_failed"])
 
     def test_pack_only_deletion_fails_closed(self, tmp_path):
         root = mirror_lane(tmp_path, YMD)
         pack_path = root / YMD / "evidence" / "pack.json"
         def mutate(d):
-            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R11")]
+            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "decision_packet_R10")]
         mutate_json(pack_path, mutate)
         lr = lane_report(run(root, [YMD]), YMD)
-        assert "pack_presence:decision_packet_R11" in lr["digest_edges_failed"]
+        assert "pack_presence:decision_packet_R10" in lr["digest_edges_failed"]
 
     def test_closed_row_fabricated_packet_fails(self, tmp_path):
         # exact parent reproduction: duplicate R2 packet bytes as closed-row R1
         root = mirror_lane(tmp_path, YMD)
         import hashlib
-        pkt_bytes = (root / YMD / "decision_packets" / "R11.json").read_bytes()
+        pkt_bytes = (root / YMD / "decision_packets" / "R10.json").read_bytes()
         fabricated = root / YMD / "decision_packets" / "R1.json"
         fabricated.write_bytes(pkt_bytes)
         pack_path = root / YMD / "evidence" / "pack.json"
@@ -449,7 +449,7 @@ class TestPacketCoverageBinding:
     def test_nonexistent_row_fabricated_packet_fails(self, tmp_path):
         root = mirror_lane(tmp_path, YMD)
         import hashlib
-        pkt_bytes = (root / YMD / "decision_packets" / "R11.json").read_bytes()
+        pkt_bytes = (root / YMD / "decision_packets" / "R10.json").read_bytes()
         fabricated = root / YMD / "decision_packets" / "R999.json"
         fabricated.write_bytes(pkt_bytes)
         lr = lane_report(run(root, [YMD]), YMD)

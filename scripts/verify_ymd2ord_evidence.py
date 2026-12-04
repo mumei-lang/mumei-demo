@@ -279,7 +279,10 @@ def validate_epoch_refinement(root: Path) -> dict:
     """
     fixture = root / "scenarios" / "real_migration_ymd2ord"
     before_path = fixture / "agent_traceability_before_epoch_refinement.json"
-    after_path = fixture / "agent_traceability.json"
+    # the after artifact is the FROZEN post-epoch snapshot — never the live
+    # agent_traceability.json, which legitimately evolves through later
+    # decision applications; confusing the two was a validator design defect
+    after_path = fixture / "agent_traceability_after_epoch_refinement.json"
     review_path = fixture / "epoch_ordinal_refinement_review.json"
     name = "epoch_ordinal_refinement_chain_validation"
     edge_class = "finite_observation"
@@ -406,6 +409,151 @@ def validate_epoch_refinement(root: Path) -> dict:
     }
 
 
+
+
+def _diff_paths(obj_a, obj_b, path=""):
+    """Recursive exact-shape diff — returns sorted list of leaf paths that differ.
+    Used to prove that post-epoch divergence is exactly the disclosed decision
+    application and nothing else; any additional differing path is a hidden edit."""
+    diffs = []
+    if type(obj_a) is not type(obj_b):
+        return [path or "$"]
+    if isinstance(obj_a, dict):
+        for key in sorted(set(obj_a) | set(obj_b)):
+            child = f"{path}.{key}" if path else key
+            if key not in obj_a or key not in obj_b:
+                diffs.append(child)
+            else:
+                diffs.extend(_diff_paths(obj_a[key], obj_b[key], child))
+    elif isinstance(obj_a, list):
+        if len(obj_a) != len(obj_b):
+            diffs.append((path or "$") + ".length")
+        else:
+            for index, (item_a, item_b) in enumerate(zip(obj_a, obj_b)):
+                diffs.extend(_diff_paths(item_a, item_b, f"{path}[{index}]"))
+    elif obj_a != obj_b:
+        diffs.append(path or "$")
+    return diffs
+
+
+def validate_decision_chain_extension(root: Path) -> dict:
+    """Validate that post-epoch divergence of the live traceability from the
+    frozen post-epoch snapshot is exactly the recorded decision application —
+    nothing more. Historical artifacts are never rewritten: a divergence the
+    decision evidence cannot explain is a hidden edit and fails closed. This
+    is internal-consistency evidence only — never approval, correctness,
+    adequacy, or semantic equivalence."""
+    fixture = root / "scenarios" / "real_migration_ymd2ord"
+    frozen_path = fixture / "agent_traceability_after_epoch_refinement.json"
+    current_path = fixture / "agent_traceability.json"
+    evidence_dir = root / "proofs" / "human-decision-application" / "ymd2ord-r11"
+    name = "decision_application_chain_extension"
+    edge_class = "finite_observation"
+
+    if not frozen_path.is_file() or not current_path.is_file():
+        return {"name": name, "edge_class": edge_class, "status": "not_established",
+                "detail": "frozen or current traceability artifact absent — divergence cannot be evaluated"}
+    try:
+        frozen = load_json(frozen_path)
+        current = load_json(current_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": f"traceability artifact unreadable: {exc}"}
+    if not isinstance(frozen, dict) or not isinstance(current, dict):
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "traceability artifacts must be objects"}
+
+    frozen_normalized = {k: v for k, v in frozen.items() if k != "frozen_copy_provenance"}
+    diffs = _diff_paths(frozen_normalized, current)
+    if not diffs:
+        return {"name": name, "edge_class": edge_class, "status": "established",
+                "detail": "no post-epoch divergence — live traceability exactly matches the frozen post-epoch snapshot"}
+
+    # a divergence exists: it must be exactly the recorded R11 narrow_domain
+    # application — missing or contradicting extension evidence never explains it
+    if not evidence_dir.is_dir():
+        return {"name": name, "edge_class": edge_class, "status": "failed",
+                "detail": f"post-epoch divergence {diffs[:5]} present but no decision-application evidence directory exists — unexplained mutation fails closed"}
+    try:
+        event = load_json(evidence_dir / "external-event.retrieval-recorded.json")
+        application = load_json(evidence_dir / "application.json")
+        requirements_after_bytes = (evidence_dir / "requirements.after.json").read_bytes()
+        packet_bytes = (evidence_dir / "decision-packet.consumed.json").read_bytes()
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"name": name, "edge_class": edge_class, "status": "failed",
+                "detail": f"post-epoch divergence present but extension evidence unreadable: {exc} — unexplained mutation fails closed"}
+
+    problems: list[str] = []
+    body = event.get("event", {}).get("body", "") if isinstance(event, dict) else ""
+    try:
+        command = json.loads(body) if isinstance(body, str) else {}
+    except json.JSONDecodeError:
+        command = {}
+        problems.append("extension event command body unparseable")
+    if command.get("decision") != "narrow_domain" or command.get("requirement_id") != "R11" or command.get("lane") != "real_migration_ymd2ord":
+        problems.append("extension event command does not pin exactly narrow_domain/R11/real_migration_ymd2ord")
+    if application.get("decision") != "narrow_domain" or application.get("row") != "R11":
+        problems.append("application artifact does not bind narrow_domain/R11")
+    actions = application.get("refinement_actions") or []
+    if not any("R11" in str(a) and "formalized" in str(a) for a in actions):
+        problems.append("application records no R11 formalization transition")
+    revalidation = application.get("revalidation") or {}
+    if revalidation.get("status") != "measured" or revalidation.get("verifier_status") != "success":
+        problems.append("application revalidation was not measured-success — a status transition without it contradicts the application contract")
+    narrowing = application.get("narrowing") or {}
+    if narrowing.get("status") not in ("confirmatory", "strengthened"):
+        problems.append(f"application narrowing status {narrowing.get('status')!r} is not a successful mechanical outcome")
+
+    import hashlib as _hl
+    after_digest = _hl.sha256(requirements_after_bytes).hexdigest()
+    try:
+        current_req_digest = _hl.sha256((fixture / "requirements.json").read_bytes()).hexdigest()
+    except OSError:
+        current_req_digest = None
+        problems.append("live requirements.json unreadable")
+    if after_digest != current_req_digest:
+        problems.append("application requirements.after.json digest does not match live requirements bytes — post-application drift or fabricated transition")
+    pinned = (current.get("provenance") or {}).get("requirements_sha256")
+    if pinned != after_digest:
+        problems.append("live traceability requirements digest pin does not match the application after-bytes digest")
+    try:
+        packet_doc = json.loads(packet_bytes)
+    except json.JSONDecodeError:
+        packet_doc = None
+        problems.append("consumed packet bytes unparseable — stale or fabricated retirement evidence")
+    if isinstance(packet_doc, dict) and (packet_doc.get("requirement_id") != "R11" or packet_doc.get("lane") != "real_migration_ymd2ord"):
+        problems.append("consumed packet does not pin exactly R11/real_migration_ymd2ord — wrong or stale packet")
+
+    # exact-divergence closure: only the R11 row status and the digest re-pin
+    # may differ — anything else is a hidden edit, and even the expected
+    # divergence absent from this list means the transition is not actually applied
+    r11_indices = [i for i, r in enumerate(current.get("requirements", [])) if isinstance(r, dict) and r.get("requirement_id") == "REQ-R11"]
+    allowed = {"provenance.requirements_sha256"}
+    for i in r11_indices:
+        allowed.add(f"requirements[{i}].status")
+    unexpected = [d for d in diffs if d not in allowed]
+    missing = sorted(allowed - set(diffs)) if len(r11_indices) == 1 else []
+    if unexpected:
+        problems.append(f"hidden post-epoch edits outside the disclosed decision application: {unexpected[:5]}")
+    if len(r11_indices) != 1:
+        problems.append("REQ-R11 row not exactly once in live traceability")
+    elif missing:
+        problems.append(f"disclosed decision application not actually reflected: {missing}")
+    else:
+        idx = r11_indices[0]
+        before_status = (frozen_normalized.get("requirements") or [{}])[idx].get("status") if len(frozen_normalized.get("requirements") or []) > idx else None
+        after_status = current["requirements"][idx].get("status")
+        if before_status != "needs_review" or after_status != "formalized":
+            problems.append(f"R11 transition {before_status!r} -> {after_status!r} is not exactly needs_review -> formalized")
+        frozen_links = _trace_snapshot((frozen_normalized.get("requirements") or [{}])[idx])
+        current_links = _trace_snapshot(current["requirements"][idx])
+        if (frozen_links or {}).get("linked_clauses") != (current_links or {}).get("linked_clauses"):
+            problems.append("R11 linked clauses changed — linkage edits are not part of the disclosed decision application")
+
+    if problems:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "; ".join(problems)[:500]}
+    return {"name": name, "edge_class": edge_class, "status": "established",
+            "detail": "post-epoch divergence is exactly the recorded R11 narrow_domain decision application — confirmatory narrow, status transition only, no hidden edits; internal consistency only, never approval/correctness/adequacy"}
+
+
 def recheck(root: Path = ROOT) -> dict:
     fixture = root / "scenarios" / "real_migration_ymd2ord"
     pack_path = fixture / "evidence" / "pack.json"
@@ -480,6 +628,10 @@ def recheck(root: Path = ROOT) -> dict:
     if refinement["status"] == "failed":
         errors.append("epoch ordinal refinement-chain validation failed")
 
+    chain_extension = validate_decision_chain_extension(root)
+    if chain_extension["status"] == "failed":
+        errors.append("decision-application chain-extension validation failed")
+
     gaps = [
         {
             "name": "host_semantic_equivalence",
@@ -507,7 +659,7 @@ def recheck(root: Path = ROOT) -> dict:
             "detail": "the contract deliberately excludes invalid dates rather than claiming host behavior for them",
         },
     ]
-    edges = artifact_results + [fixture_check, verification, mutations, agent_quality, refinement]
+    edges = artifact_results + [fixture_check, verification, mutations, agent_quality, refinement, chain_extension]
     return {
         "schema": SCHEMA,
         "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",

@@ -48,7 +48,7 @@ def _command(decision="narrow_domain", schema="mumei-demo.human-decision-command
     cmd = {
         "schema": schema,
         "lane": LANE,
-        "requirement_id": "R11",
+        "requirement_id": "R10",
         "decision": decision,
         "rationale": "years 1970..9999 are a deliberate bounded contract domain for this slice",
         "affected_rows": [],
@@ -65,12 +65,12 @@ def _record(decision="narrow_domain", restriction=None):
     rec = {
         "schema": vdr.SCHEMA,
         "lane": LANE,
-        "row": "R11",
+        "row": "R10",
         "decision": decision,
         "rationale": "years 1970..9999 are a deliberate bounded contract domain for this slice",
         "affected_rows": [],
         "authority": {"class": "agent-authored-rehearsal"},
-        "packet_binding": {"packet_sha256": hashlib.sha256((ROOT / "scenarios" / LANE / "decision_packets" / "R11.json").read_bytes()).hexdigest()},
+        "packet_binding": {"packet_sha256": hashlib.sha256((ROOT / "scenarios" / LANE / "decision_packets" / "R10.json").read_bytes()).hexdigest()},
     }
     if restriction is not None:
         rec["domain_restriction"] = restriction
@@ -130,16 +130,16 @@ class TestCommandV1Extraction:
 
 class TestRecordRestrictionValidation:
     def test_narrow_with_valid_restriction_passes(self):
-        problems = vdr.validate_record(_record(restriction=RESTRICTION), packet_bytes=None, open_rows={"R11"}, lane=LANE)
+        problems = vdr.validate_record(_record(restriction=RESTRICTION), packet_bytes=None, open_rows={"R10"}, lane=LANE)
         assert not any("domain_restriction" in p or "restriction" in p for p in problems)
 
     def test_restriction_with_accept_decision_fails(self):
-        problems = vdr.validate_record(_record(decision="accept", restriction=RESTRICTION), packet_bytes=None, open_rows={"R11"}, lane=LANE)
+        problems = vdr.validate_record(_record(decision="accept", restriction=RESTRICTION), packet_bytes=None, open_rows={"R10"}, lane=LANE)
         assert any("mismatch" in p for p in problems)
 
     def test_malformed_restriction_in_record_fails(self):
         bad = {"atom": "x", "clause_type": "ensures", "parameter": "y", "added_constraint": "z"}
-        problems = vdr.validate_record(_record(restriction=bad), packet_bytes=None, open_rows={"R11"}, lane=LANE)
+        problems = vdr.validate_record(_record(restriction=bad), packet_bytes=None, open_rows={"R10"}, lane=LANE)
         assert any("requires" in p for p in problems)
 
 
@@ -189,55 +189,55 @@ def _write_record(tmp_path, rec):
 class TestRehearsalIntegration:
     def test_strengthened_narrow_transitions_row_when_verifier_passes(self, tmp_path):
         rec = _record(restriction=dict(RESTRICTION))
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert out["status"] == "rehearsed"
         assert out["spec_edit"]["mode"] == "strengthened"
         assert out["revalidation"]["status"] == "measured"
         assert out["revalidation"]["verifier_status"] == "success"
         after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
         assert row["status"] == "formalized"
         # no decision-shaped provenance laundering into requirements inputs
         assert "decision_provenance" not in row
 
     def test_confirmatory_narrow_no_double_constraint(self, tmp_path):
         rec = _record(restriction={"atom": "is_leap_year", "clause_type": "requires", "parameter": "year", "added_constraint": "year >= 1970"})
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert out["spec_edit"]["mode"] == "confirmatory"
         assert out["revalidation"]["status"] == "measured"
 
     def test_unparseable_constraint_never_closes_row(self, tmp_path):
         rec = _record(restriction={"atom": "is_leap_year", "clause_type": "requires", "parameter": "year", "added_constraint": "year ++++ 5"})
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
         assert row["status"] != "formalized"
         assert out["readiness_diff"]["row_status_change"]["after"] != "formalized"
 
     def test_missing_restriction_never_fabricates(self, tmp_path):
         rec = _record()  # no domain_restriction at all
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert out["narrowing"]["status"] == "not_established"
         assert "invented" in json.dumps(out) or "never invented" in json.dumps(out)
 
     def test_unknown_atom_stays_open(self, tmp_path):
         rec = _record(restriction={"atom": "no_such_atom", "clause_type": "requires", "parameter": "year", "added_constraint": "year <= 4099"})
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
-        assert row["status"] == "needs_review"
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
+        assert row["status"] == "unformalized"
 
     def test_real_lane_bytes_untouched(self, tmp_path):
         before = rd.lane_digests(ROOT / "scenarios" / LANE)
         rec = _record(restriction=dict(RESTRICTION))
-        rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert rd.lane_digests(ROOT / "scenarios" / LANE) == before
 
     def test_reformulate_without_revised_clauses_fails_closed(self, tmp_path):
         # reformulate without exact human-typed revised clauses is never
         # fabricated — validation fails closed before any application
         rec = _record(decision="reformulate")
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         assert out["status"] == "not_established"
         assert any("revised_clauses" in p for p in out["problems"])
 
@@ -270,7 +270,7 @@ class TestApplyPathIntegration:
     def _apply(self, tmp_path, restriction):
         cmd_body = _command(restriction=restriction)
         event_path = _event_for(cmd_body, tmp_path)
-        return aid.apply_decision("real_migration_ymd2ord", "R11", event_path, MUMEI_BIN, tmp_path / "applied")
+        return aid.apply_decision("real_migration_ymd2ord", "R10", event_path, MUMEI_BIN, tmp_path / "applied")
 
     def test_apply_strengthened_narrow_formalizes_only_on_measured_success(self, tmp_path):
         out = self._apply(tmp_path, dict(RESTRICTION))
@@ -279,7 +279,7 @@ class TestApplyPathIntegration:
         assert out["revalidation"]["status"] == "measured"
         assert out["revalidation"]["verifier_status"] == "success"
         after = json.loads((tmp_path / "applied" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
         assert row["status"] == "formalized"
         assert "decision_provenance" not in row
 
@@ -287,9 +287,9 @@ class TestApplyPathIntegration:
         out = self._apply(tmp_path, {"atom": "is_leap_year", "clause_type": "requires", "parameter": "year", "added_constraint": "year ++++ 5"})
         assert out["status"] == "applied_to_copy"
         after = json.loads((tmp_path / "applied" / "requirements.after.json").read_text())
-        row = next(r for r in after["requirements"] if r["id"] == "R11")
-        assert row["status"] == "needs_review"
-        assert out["readiness_diff"]["row_status_change"]["after"] == "needs_review"
+        row = next(r for r in after["requirements"] if r["id"] == "R10")
+        assert row["status"] == "unformalized"
+        assert out["readiness_diff"]["row_status_change"]["after"] == "unformalized"
 
     def test_apply_confirmatory_no_double_strengthening(self, tmp_path):
         out = self._apply(tmp_path, {"atom": "is_leap_year", "clause_type": "requires", "parameter": "year", "added_constraint": "year >= 1970"})
@@ -308,7 +308,7 @@ class TestApplyPathIntegration:
         body["schema"] = "mumei-demo.human-decision-command/v1"
         # v1 without restriction fails extraction — ingestion not_established
         event_path = _event_for(json.dumps(body), tmp_path)
-        out = aid.apply_decision("real_migration_ymd2ord", "R11", event_path, MUMEI_BIN, tmp_path / "applied2")
+        out = aid.apply_decision("real_migration_ymd2ord", "R10", event_path, MUMEI_BIN, tmp_path / "applied2")
         assert out["status"] == "not_established"
 
     def test_apply_parameter_constraint_contradiction_fails_closed(self, tmp_path):
@@ -326,7 +326,7 @@ class TestNarrowRevalidationShapeCompat:
     def test_apply_narrow_strengthened_top_level_fields(self, tmp_path):
         cmd_body = _command()
         event_path = _event_for(cmd_body, tmp_path)
-        out = aid.apply_decision(LANE, "R11", event_path, MUMEI_BIN, tmp_path / "applied")
+        out = aid.apply_decision(LANE, "R10", event_path, MUMEI_BIN, tmp_path / "applied")
         rev = out["revalidation"]
         assert rev["status"] == "measured"
         assert "spec_sha256" in rev and "spec_unchanged" in rev
@@ -337,7 +337,7 @@ class TestNarrowRevalidationShapeCompat:
     def test_apply_narrow_confirmatory_spec_unchanged_true(self, tmp_path):
         cmd_body = _command(restriction={"atom": "is_leap_year", "clause_type": "requires", "parameter": "year", "added_constraint": "year >= 1970"})
         event_path = _event_for(cmd_body, tmp_path)
-        out = aid.apply_decision(LANE, "R11", event_path, MUMEI_BIN, tmp_path / "applied")
+        out = aid.apply_decision(LANE, "R10", event_path, MUMEI_BIN, tmp_path / "applied")
         rev = out["revalidation"]
         assert rev["status"] == "measured"
         # confirmatory narrow performs no edit — copied bytes equal real lane bytes
@@ -345,7 +345,7 @@ class TestNarrowRevalidationShapeCompat:
 
     def test_rehearsal_narrow_top_level_fields(self, tmp_path):
         rec = _record(restriction=dict(RESTRICTION))
-        out = rd.run_rehearsal(LANE, "R11", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
+        out = rd.run_rehearsal(LANE, "R10", _write_record(tmp_path, rec), MUMEI_BIN, tmp_path / "out")
         rev = out["revalidation"]
         assert rev["status"] == "measured"
         assert "spec_sha256" in rev and "spec_unchanged" in rev
