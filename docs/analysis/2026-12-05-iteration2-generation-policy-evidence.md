@@ -67,6 +67,32 @@ artifact content. The per-candidate artifact shape
 fix the format, keeping the manifest schema stable while making the format
 machine-checkable from frozen evidence.
 
+## Digest chain semantics
+
+`evidence.policy_document.sha256` pins the **raw bytes of the policy file**
+(sha256 of the exact bytes, never canonical re-serialization — consistent with
+the candidate-manifest raw-bytes semantics of #593). When the CLI receives both
+`--policy` and `--evidence` it always cross-checks the pin against the policy
+file bytes; mismatch fails closed, including whitespace-only differences.
+
+## Detection limits (honest boundary)
+
+Two evasion gaps are structurally undetectable and must never be presented as
+closed:
+
+1. **Allowlist/forbidden contradiction detection is phrasing-limited.** The
+   contradiction guard rejects clear verbatim and near-verbatim phrasings of
+   forbidden concepts (iteration-1 outcomes, measurement artifacts, decision
+   table, classification feedback, iteration-2 evaluation plan/cohort
+   assignments) in the inputs allowlist. Paraphrase evasion ("past benchmark
+   results", "how rows were split") is undetectable — the guard is a floor,
+   never a proof of consistent declaration.
+2. **Access-log forbidden-access detection is naming-limited.** Iteration-2
+   outcome or cohort-assignment access is detected by reference/purpose text
+   only; a neutrally-named artifact reference evades detection entirely, and
+   access log omissions are undetectable in principle. Completeness remains a
+   producer declaration pinned in the trust boundary.
+
 ## Outcome-blindness position
 
 The digest chain ordering (generation → manifest → freeze → measurement)

@@ -138,9 +138,20 @@ def validate_generation_policy(policy: object) -> list:
                 problems.append(f"policy.forbidden_inputs: missing required verbatim forbidden input {required!r}")
         if len(forbidden) != len(set(forbidden)):
             problems.append("policy.forbidden_inputs: duplicates prohibited")
-    # direct structural guard: cohort assignment must never be an input
-    if isinstance(allowlist, list) and any("cohort" in str(i).lower() for i in allowlist):
-        problems.append("policy.inputs_allowlist: cohort assignments must never be generation inputs")
+    # contradiction guard: forbidden concepts must never appear in the allowlist.
+    # detection is limited to clear verbatim/near-verbatim phrasings — paraphrase
+    # evasion is undetectable, and that limit is part of the trust boundary.
+    if isinstance(allowlist, list):
+        forbidden_concepts = (
+            "iteration-1 outcome", "iteration-2 evaluation plan", "cohort assignment",
+            "cohort", "measurement", "decision table", "classification feedback",
+        )
+        for item in allowlist:
+            lowered = str(item).lower()
+            for concept in forbidden_concepts:
+                if concept in lowered:
+                    problems.append(f"policy.inputs_allowlist: forbidden concept {concept!r} in allowlist item {item!r} — contradicts forbidden_inputs declarations")
+                    break
 
     if policy["uniform_blind_declaration"] != POLICY_UNIFORM_BLIND_DECLARATION:
         problems.append("policy.uniform_blind_declaration: must match the pinned verbatim uniform-blind declaration")
@@ -320,10 +331,24 @@ def main() -> int:
         return 2
     problems: list = []
     try:
+        policy = None
+        policy_bytes = None
+        evidence = None
         if args.policy:
-            problems.extend(validate_generation_policy(_load_json(args.policy)))
+            policy_bytes = Path(args.policy).read_bytes()
+            policy = json.loads(policy_bytes.decode("utf-8"), object_pairs_hook=_reject_duplicate_keys)
+            problems.extend(validate_generation_policy(policy))
         if args.evidence:
-            problems.extend(validate_generation_evidence(_load_json(args.evidence)))
+            evidence = _load_json(args.evidence)
+            problems.extend(validate_generation_evidence(evidence))
+        # digest chain: the evidence package's policy_document pin binds the raw
+        # policy file bytes (sha256 of the exact bytes, never canonical re-serialization)
+        if policy_bytes is not None and isinstance(evidence, dict) and isinstance(evidence.get("policy_document"), dict):
+            import hashlib
+            actual = hashlib.sha256(policy_bytes).hexdigest()
+            pinned = evidence["policy_document"].get("sha256")
+            if _sha256(pinned) and actual != pinned:
+                problems.append("cross: evidence policy_document.sha256 does not match the raw policy file bytes — digest chain broken")
     except ValueError as exc:
         print(f"FAIL: {exc}")
         return 1

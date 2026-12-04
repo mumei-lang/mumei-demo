@@ -250,10 +250,14 @@ def test_evidence_exact_keys_extra():
 
 
 def test_cli_positive_and_negative(tmp_path):
+    import hashlib
     policy_file = tmp_path / "policy.json"
-    policy_file.write_text(json.dumps(valid_policy()))
+    raw = json.dumps(valid_policy()).encode("utf-8")
+    policy_file.write_bytes(raw)
     evidence_file = tmp_path / "evidence.json"
-    evidence_file.write_text(json.dumps(valid_evidence()))
+    chained = valid_evidence()
+    chained["policy_document"]["sha256"] = hashlib.sha256(raw).hexdigest()
+    evidence_file.write_text(json.dumps(chained))
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "validate_iteration2_generation_evidence.py"),
          "--policy", str(policy_file), "--evidence", str(evidence_file)],
@@ -281,3 +285,47 @@ def test_cli_duplicate_json_keys_rejected(tmp_path):
     )
     assert proc.returncode != 0
     assert "duplicate" in proc.stdout
+
+
+def test_cli_policy_digest_chain_mismatch_fail_closed(tmp_path):
+    import hashlib
+    policy_file = tmp_path / "policy.json"
+    policy_file.write_bytes(json.dumps(valid_policy()).encode("utf-8"))
+    evidence_file = tmp_path / "evidence.json"
+    # evidence pins an arbitrary digest that does not match the policy bytes
+    evidence_file.write_text(json.dumps(valid_evidence()))
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_iteration2_generation_evidence.py"),
+         "--policy", str(policy_file), "--evidence", str(evidence_file)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+    assert "digest chain broken" in proc.stdout
+    # whitespace-only difference must also break the chain
+    raw2 = json.dumps(valid_policy(), indent=2).encode("utf-8")
+    policy_file.write_bytes(raw2)
+    chained = valid_evidence()
+    chained["policy_document"]["sha256"] = hashlib.sha256(json.dumps(valid_policy()).encode("utf-8")).hexdigest()
+    evidence_file.write_text(json.dumps(chained))
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_iteration2_generation_evidence.py"),
+         "--policy", str(policy_file), "--evidence", str(evidence_file)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+    assert "digest chain broken" in proc.stdout
+
+
+def test_allowlist_forbidden_concept_contradiction():
+    for bad in (
+        "iteration-1 outcome fields",
+        "iteration-2 evaluation plan",
+        "measurement artifacts",
+        "decision table contents",
+        "classification feedback",
+        "cohort assignment table",
+    ):
+        policy = valid_policy()
+        policy["inputs_allowlist"] = ge.REQUIRED_INPUTS_ALLOWLIST + [bad]
+        problems = ge.validate_generation_policy(policy)
+        assert any("forbidden concept" in p for p in problems), bad
