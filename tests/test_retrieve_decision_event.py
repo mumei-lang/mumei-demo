@@ -298,3 +298,55 @@ class TestCliShape:
         )
         assert proc.returncode != 0
         assert "Traceback" not in proc.stderr
+
+
+class TestEndToEndCopiedLane:
+    """Acceptance wiring for mumei-demo#563: a fixture-recorded qualifying
+    retrieval passes ingestion and copied-lane application end-to-end —
+    the chain as a whole, not only its compositional parts."""
+
+    def test_retrieval_to_ingestion_to_copied_lane_application(self, tmp_path):
+        import apply_ingested_decision as ad
+        import run_decision_rehearsal as rd
+
+        lane_dir = ROOT / "scenarios" / "real_migration_easter3"
+        # 1. fixture-recorded qualifying retrieval (fake transport — no network)
+        rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
+        event_path = tmp_path / "out.json"
+        assert event_path.is_file()
+        # 2. ingestion validates the retrieved record offline
+        out = ihd.ingest_event(
+            rec,
+            packet_bytes=(ROOT / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json").read_bytes(),
+            open_rows={"R2"}, lane="real_migration_easter3", row="R2",
+            policy=ihd.load_policy(),
+            all_rows={r["id"] for r in json.loads((lane_dir / "requirements.json").read_text())["requirements"]},
+        )
+        assert out["status"] == "validated", out.get("problems")
+        # 3. copied-lane application succeeds and the real lane is untouched
+        solver = "/home/ubuntu/repos/mumei/target/debug/mumei"
+        if not Path(solver).is_file():
+            pytest.skip("trusted solver binary absent")
+        before = rd.lane_digests(lane_dir)
+        applied = ad.apply_decision("real_migration_easter3", "R2", event_path, solver, tmp_path / "applied")
+        after = rd.lane_digests(lane_dir)
+        assert before == after, "real lane bytes must never change"
+        assert applied["status"] == "applied_to_copy", applied.get("problems")
+
+    def test_nonqualifying_event_writes_nothing(self, tmp_path):
+        """No qualifying decision content — natural-language-only body carries
+        no decision: ingestion is not_established and nothing is applied."""
+        body = "I think we should accept R2, it seems fine."
+        rec = run_retrieve(COMMENT_URL, comment_response(body=body), tmp_path)
+        out = ihd.ingest_event(
+            rec,
+            packet_bytes=(ROOT / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json").read_bytes(),
+            open_rows={"R2"}, lane="real_migration_easter3", row="R2",
+            policy=ihd.load_policy(),
+            all_rows={"R2"},
+        )
+        assert out["status"] == "not_established"
+        # nothing written beyond the retrieval record itself
+        assert not (tmp_path / "applied").exists()
+        written = [p.name for p in tmp_path.iterdir()]
+        assert written == ["out.json"], written
