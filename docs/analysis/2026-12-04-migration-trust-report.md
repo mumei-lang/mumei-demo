@@ -22,8 +22,12 @@ that digest identity and semantic evidence class are different layers:
   recomputation establishes them, and a passing structural or digest check
   never upgrades them. Traceability correspondences are
   `assumed_correspondence` — agent-curated joins, never proven. Mutation
-  controls, host observations and the epoch refinement reviews are
+  controls and host observations are
   `finite_observation` — bounded execution evidence, never correctness.
+  Epoch refinement reviews are retrospective producer-generated review
+  records (`producer_declared`), never finite observations, and
+  pre-refinement traceability is `assumed_correspondence` — curated
+  artifacts never promote to observed facts.
 
 Classifying every artifact as `content_identity` because its bytes are
 pinned would be a semantic overclaim: the pin establishes the bytes, not
@@ -57,6 +61,17 @@ their meaning. The report test suite pins this separation mechanically
 - a report-inputs key outside the canonical five fails closed;
 - `--accept-producer-declared` is the only opt-in and is recorded in the
   report; without it every producer-declared gap stays fail-closed.
+
+## What digest consistency cannot exclude
+
+A fully internally consistent producer fabrication can pass the digest
+layer: if the producer authors all artifacts dishonestly but consistently
+and pins them correctly, every digest recomputes. `ok=True` is therefore
+never evidence of producer honesty, semantic correctness, or adequacy —
+it is evidence of internal consistency plus an honestly bounded taxonomy.
+Independent consumer re-derivation (the consumer-pilot lanes) is the
+machinery that constrains producer honesty; this report constrains drift
+and overclaim, not truth.
 
 ## Boundaries
 
