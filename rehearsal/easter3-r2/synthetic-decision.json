@@ -1,0 +1,19 @@
+{
+  "schema": "mumei-demo.migration-decision-record/v0",
+  "lane": "real_migration_easter3",
+  "row": "R2",
+  "decision": "accept",
+  "rationale": "REHEARSAL FIXTURE \u2014 synthetic agent-authored decision exercising the decision-to-refinement machinery end-to-end. Adopting R2 as written: the year range 1583..4099 is already encoded in the spec requires clause, so acceptance aligns the requirements row with existing clause structure. This is NOT a human decision and never authority for the real lane.",
+  "affected_rows": [
+    "R1"
+  ],
+  "authority": {
+    "class": "agent-authored-rehearsal",
+    "note": "synthetic rehearsal input \u2014 commit authorship is not human review; this record is never human approval evidence"
+  },
+  "packet_binding": {
+    "packet_path": "scenarios/real_migration_easter3/decision_packets/R2.json",
+    "packet_sha256": "e1848e39ee97af34c14c449ec3f8b8e8ef04e0548d9810f60793a119a5a3c09c"
+  },
+  "boundary": "rehearsal-only synthetic decision \u2014 never approval, correctness, adequacy, or semantic-equivalence evidence; the real lane is unchanged"
+}
