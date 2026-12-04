@@ -139,6 +139,23 @@ exists to prevent. The application was redone end-to-end:
    measurement), distinct from generated lane artifacts where machine paths
    are banned.
 
+## Round-3 corrections (orchestrator review: pass-gate ordering)
+
+The round-2 machinery applied the accept/reject transition BEFORE running
+re-validation — a verifier failure, unparseable output, or absent spec could
+still close a row, violating the fail-closed contract that status transitions
+require measured+success re-validation. Fixed by unifying the pass gate across
+all four decided-status decisions (accept/reject/narrow_domain/reformulate):
+the verifier runs first and the byte-exact transition is applied only on
+measured success; otherwise the row stays open with the honest reason in
+refinement_actions and a before==after readiness diff. Negative coverage:
+verifier-failure/unparseable/reject-failure fixtures leave the after bytes
+byte-identical to the untouched lane (no hidden transition), and the failure
+is denominator-visible in the artifact. Action wording corrected: "edited
+spec re-validated" only when spec bytes actually changed — accept/reject and
+confirmatory narrow honestly say "copied spec re-validated". The P1 final
+bytes are unchanged by this fix (its re-validation was measured success).
+
 ## Round-2 corrections (orchestrator review of the first draft PR)
 
 1. Copied-lane application evidence now IS the complete final landing

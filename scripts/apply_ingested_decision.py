@@ -241,17 +241,7 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
 
         problems = []
         if decision in ("accept", "reject"):
-            new_status = "formalized" if decision == "accept" else "rejected"
-            if not _apply_transition():
-                return {"schema": SCHEMA, "status": "not_established", "problems": problems}
-            refinement_actions.append(f"{row}: status {before_status} -> {new_status}")
-            for c in row_field_changes:
-                if c["field"] != "status":
-                    refinement_actions.append(f"{row}: field {c['field']} updated — {c['reason']}")
-            for c in document_field_changes:
-                refinement_actions.append(f"document: field {c['field']} updated — {c['reason']}")
-            copy_reqs = json.loads(copy_reqs_path.read_text(encoding="utf-8"))
-            target = next((r for r in copy_reqs.get("requirements", []) if r.get("id") == row), None)
+            pass  # the transition is applied ONLY after measured+success re-validation — see below
         elif decision == "defer":
             refinement_actions.append(f"{row}: deferred — row stays open, no status change")
         elif decision == "narrow_domain":
@@ -324,7 +314,14 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
         elif decision in ("narrow_domain", "reformulate"):
             revalidation = {"status": "not_established", "reason": "spec edit not applied — re-validation never run over an unapplied or fabricated edit"}
 
-        if decision in ("narrow_domain", "reformulate") and spec_edit is not None:
+        # unified pass gate: EVERY decided-status transition (accept/reject/narrow/reformulate)
+        # is applied only when re-validation is measured AND the verifier succeeded.
+        # failure, unparseable output, absent spec, or not-measured re-validation leaves the
+        # row open — a decision never closes a row on failed or absent verification.
+        transition_candidate = decision in ("accept", "reject") or (
+            decision in ("narrow_domain", "reformulate") and spec_edit is not None
+        )
+        if transition_candidate:
             verifier_ok = (
                 revalidation.get("status") == "measured"
                 and revalidation.get("verifier_status") == "success"
@@ -335,14 +332,27 @@ def apply_decision(lane: str, row: str, event_path: Path, mumei_bin: str, output
                     return {"schema": SCHEMA, "status": "not_established", "problems": problems}
                 copy_reqs = json.loads(copy_reqs_path.read_text(encoding="utf-8"))
                 target = next((r for r in copy_reqs.get("requirements", []) if r.get("id") == row), None)
-                refinement_actions.append(f"{row}: status {before_status_edit} -> formalized — edited spec re-validated by the real verifier (finite internal-consistency measurement only)")
+                new_status = {"accept": "formalized", "reject": "rejected"}.get(decision, "formalized")
+                # honest wording: "edited spec" only when spec bytes actually changed —
+                # confirmatory narrow and accept/reject leave spec bytes untouched
+                spec_bytes_changed = any(
+                    not f.get("spec_sha256") == _sha256((lane_dir / "mumei" / f["spec_file"]).read_bytes())
+                    for f in (revalidation.get("per_file") or [])
+                    if f.get("spec_file") and (lane_dir / "mumei" / f["spec_file"]).is_file()
+                )
+                revalidated_surface = "edited spec" if spec_bytes_changed else "copied spec"
+                refinement_actions.append(f"{row}: status {before_status_edit} -> {new_status} — {revalidated_surface} re-validated by the real verifier (finite internal-consistency measurement only)")
                 for c in row_field_changes:
                     if c["field"] != "status":
                         refinement_actions.append(f"{row}: field {c['field']} updated — {c['reason']}")
                 for c in document_field_changes:
                     refinement_actions.append(f"document: field {c['field']} updated — {c['reason']}")
             else:
-                refinement_actions.append(f"{row}: re-validation not measured-success — row stays {target.get('status')!r}, never closed on failed or absent verification")
+                refinement_actions.append(
+                    f"{row}: re-validation not measured-success (status {revalidation.get('status')!r}, "
+                    f"verifier {revalidation.get('verifier_status', revalidation.get('reason', 'not run'))!r}) — "
+                    f"row stays {target.get('status')!r}, never closed on failed or absent verification"
+                )
 
         copy_rows = copy_reqs.get("requirements", [])
         still_open = sorted(r["id"] for r in copy_rows if r.get("status") in rd.OPEN_STATUSES)
