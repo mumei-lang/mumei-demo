@@ -164,6 +164,62 @@ class TestIngestionIntegration:
         assert "machinery-derived" in binding.get("derivation", "")
 
 
+class TestRetrievalMetadataRequired:
+    def test_missing_retrieval_metadata_fails_ingestion(self, tmp_path):
+        rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
+        del rec["retrieval"]
+        problems = ihd.validate_event(rec, policy=ihd.load_policy())
+        assert any("retrieval metadata" in p for p in problems)
+
+    def test_missing_retrieved_at_fails(self, tmp_path):
+        rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
+        del rec["retrieval"]["retrieved_at"]
+        assert ihd.validate_event(rec, policy=ihd.load_policy())
+
+    def test_extra_retrieval_key_fails(self, tmp_path):
+        rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
+        rec["retrieval"]["verified_externally"] = True
+        assert ihd.validate_event(rec, policy=ihd.load_policy())
+
+    def test_malformed_response_digest_fails(self, tmp_path):
+        rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
+        rec["retrieval"]["response_sha256"] = "zz"
+        assert ihd.validate_event(rec, policy=ihd.load_policy())
+
+    def test_fixture_record_needs_no_retrieval_metadata(self):
+        ev = json.loads((ROOT / "rehearsal" / "easter3-r2-human" / "external-event.fixture.json").read_text())
+        assert "retrieval" not in ev
+        assert ihd.validate_event(ev, policy=ihd.load_policy()) == []
+
+    def test_empty_packet_binding_dict_fails_closed_not_derived(self, tmp_path):
+        rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
+        rec["packet_binding"] = {}
+        packet = ROOT / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json"
+        out = ihd.ingest_event(
+            rec, packet_bytes=packet.read_bytes(), open_rows={"R2"},
+            lane="real_migration_easter3", row="R2", policy=ihd.load_policy(),
+            all_rows={"R1", "R2"},
+        )
+        assert out["status"] == "not_established"
+
+    def test_absent_packet_binding_still_derives(self, tmp_path):
+        rec = run_retrieve(COMMENT_URL, comment_response(), tmp_path)
+        assert "packet_binding" not in rec
+        packet = ROOT / "scenarios" / "real_migration_easter3" / "decision_packets" / "R2.json"
+        out = ihd.ingest_event(
+            rec, packet_bytes=packet.read_bytes(), open_rows={"R2"},
+            lane="real_migration_easter3", row="R2", policy=ihd.load_policy(),
+            all_rows={"R1", "R2"},
+        )
+        assert out["status"] == "validated", out.get("problems")
+
+    def test_url_with_whitespace_owner_rejected(self):
+        assert rde.parse_canonical_url("https://github.com/mumei lang/mumei-demo/issues/1#issuecomment-1") is None
+
+    def test_url_with_query_in_path_rejected(self):
+        assert rde.parse_canonical_url("https://github.com/mumei-lang/mumei?x/demo/issues/1#issuecomment-1") is None
+
+
 class TestWriteDiscipline:
     def test_no_overwrite_without_flag(self, tmp_path):
         run_retrieve(COMMENT_URL, comment_response(), tmp_path)

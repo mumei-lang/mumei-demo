@@ -38,6 +38,10 @@ existing files require an explicit `--overwrite` flag. No secret values
 ever enter arguments, stdout, or artifacts — authentication lives in the
 `gh` CLI's own config.
 
+Inline PR review comments (`#discussion_r<id>`) are deliberately out of
+scope in this slice — the canonical targets are issue comments and PR
+reviews only, and anything else fails closed rather than being guessed at.
+
 ## Fixture vs retrieval
 
 Fixture records are explicitly synthetic and never pose as real; retrieval

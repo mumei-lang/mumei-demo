@@ -52,7 +52,7 @@ def parse_canonical_url(url: str) -> dict | None:
     unsupported, never guessed at."""
     if not isinstance(url, str):
         return None
-    m = re.fullmatch(r"https://github\.com/([^/]+)/([^/]+)/issues/(\d+)#issuecomment-(\d+)", url)
+    m = re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/issues/(\d+)#issuecomment-(\d+)", url)
     if m:
         owner, repo, _issue, cid = m.groups()
         return {
@@ -61,7 +61,7 @@ def parse_canonical_url(url: str) -> dict | None:
             "api_endpoint": f"repos/{owner}/{repo}/issues/comments/{cid}",
             "event_id": cid,
         }
-    m = re.fullmatch(r"https://github\.com/([^/]+)/([^/]+)/pull/(\d+)#pullrequestreview-(\d+)", url)
+    m = re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)/pull/(\d+)#pullrequestreview-(\d+)", url)
     if m:
         owner, repo, pr, rid = m.groups()
         return {
