@@ -116,7 +116,10 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
                 "layer": "semantic",
                 "kind": kind,
                 "edge_class": edge_class,
-                "established": bool(present),
+                # semantic edges carry presence, never establishment: the
+                # artifact content exists — what it means stays capped by its
+                # edge class. `established` is deliberately absent here.
+                "present": bool(present),
                 "independent": edge_class in INDEPENDENTLY_ESTABLISHED_CLASSES,
                 "detail": detail,
             }
@@ -131,6 +134,22 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
             problems.append(f"{lane}: readiness report unparseable — digest edges cannot be recomputed")
     else:
         problems.append(f"{lane}: readiness report missing — the pack index artifact is absent")
+
+    lane_root_real = (root.parent / "scenarios" / lane).resolve()
+
+    def lane_confined(rel: str) -> Path | None:
+        """Resolve a report/pin-declared relative path and confine it to the
+        lane directory. String prefix checks are bypassable with `..` — only
+        the resolved real path decides. Anything escaping the lane, absolute
+        paths, and non-lane resolutions return None (fail closed)."""
+        if not isinstance(rel, str) or not rel.startswith(f"scenarios/{lane}/"):
+            return None
+        resolved = (root.parent / rel).resolve()
+        try:
+            resolved.relative_to(lane_root_real)
+        except ValueError:
+            return None
+        return resolved
 
     # --- digest layer: report inputs pins, recomputed byte-exactly
     input_refs: dict[str, dict] = {}
@@ -161,10 +180,9 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
                     digest_edge(f"report_input_pin:{key}", False, "pin ref malformed — path/sha256 must be explicit strings")
                     continue
                 input_refs[key] = ref
-                tpath = Path(target)
-                fpath = root.parent / tpath if not tpath.is_absolute() else tpath
-                if not target.startswith(f"scenarios/{lane}/"):
-                    digest_edge(f"report_input_pin:{key}", False, f"pin path {target} outside the lane — cross-lane pins fail closed")
+                fpath = lane_confined(target)
+                if fpath is None:
+                    digest_edge(f"report_input_pin:{key}", False, f"pin path {target!r} escapes the lane after resolution — traversal and cross-lane pins fail closed")
                     continue
                 if not fpath.is_file():
                     digest_edge(f"report_input_pin:{key}", False, "pin target missing")
@@ -176,6 +194,22 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
                     "digest recomputed byte-exactly" if actual == pinned else "digest mismatch — pinned bytes diverge",
                 )
 
+    repo_root_real = root.parent.resolve()
+
+    def repo_confined(rel: str) -> Path | None:
+        """Pack artifacts may legitimately pin repo-level producer scripts
+        (e.g. additive evidence producers live in scripts/). They still never
+        escape the repository: absolute paths and `..` traversal beyond the
+        repo root fail closed."""
+        if not isinstance(rel, str) or Path(rel).is_absolute():
+            return None
+        resolved = (root.parent / rel).resolve()
+        try:
+            resolved.relative_to(repo_root_real)
+        except ValueError:
+            return None
+        return resolved
+
     def lane_file(rel: str) -> Path:
         return root.parent / rel
 
@@ -184,7 +218,10 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
         if not isinstance(pin_value, str) or not target_rel:
             digest_edge(name, False, f"{what} pin missing or malformed — absence never reads as established")
             return
-        fpath = lane_file(target_rel)
+        fpath = lane_confined(target_rel)
+        if fpath is None:
+            digest_edge(name, False, f"{what} pin target {target_rel!r} escapes the lane after resolution — chain pins never point outside the lane")
+            return
         if not fpath.is_file():
             digest_edge(name, False, f"{what} target missing")
             return
@@ -200,8 +237,8 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
     def input_path(key: str) -> Path | None:
         ref = input_refs.get(key) or {}
         rel = ref.get("path")
-        if isinstance(rel, str) and rel.startswith(f"scenarios/{lane}/"):
-            return root.parent / rel
+        if isinstance(rel, str):
+            return lane_confined(rel)
         return None
 
     # no hardcoded fallback: a malformed or missing canonical ref means the
@@ -271,6 +308,55 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
     else:
         problems.append(f"{lane}: evidence/pack.json missing — pack edge layer absent")
 
+    # presence floor: deleting a pack entry must never make tampering
+    # invisible. Core artifacts are required exactly-once; decision packets
+    # are required exactly-once per on-disk packet file (the pinned lane
+    # coverage rule — open-row counts vary per lane, the files are the
+    # digest-pinned ground truth).
+    if isinstance(pack, dict) and isinstance(pack.get("artifacts"), list):
+        entries = [a for a in pack["artifacts"] if isinstance(a, dict) and isinstance(a.get("id"), str)]
+        ids = [a["id"] for a in entries]
+        counts = {}
+        for i in ids:
+            counts[i] = counts.get(i, 0) + 1
+        CORE_REQUIRED = {
+            "readiness_report", "requirements_artifact", "mutation_control_matrix",
+            "spec_refinement_candidates", "fixture_documentation", "verified_contract",
+        }
+        for required in sorted(CORE_REQUIRED):
+            n = counts.get(required, 0)
+            if n == 0:
+                digest_edge(f"pack_presence:{required}", False, "required core artifact absent from the pack — deletion never reads as a pass")
+            elif n > 1:
+                digest_edge(f"pack_presence:{required}", False, f"required core artifact duplicated {n} times — exactly-once presence enforced")
+            else:
+                digest_edge(f"pack_presence:{required}", True, "required core artifact present exactly once")
+        traceability_ids = [i for i in ids if i in {"curated_traceability", "agent_fixture_traceability"}]
+        digest_edge(
+            "pack_presence:traceability",
+            len(traceability_ids) == 1,
+            "exactly one lane traceability artifact present" if len(traceability_ids) == 1 else
+            f"traceability artifact count {len(traceability_ids)} — exactly-once presence enforced",
+        )
+        reqlinked = [i for i in ids if i.endswith("_reqlinked") and i.startswith("spec_validation")]
+        digest_edge(
+            "pack_presence:validation_reqlinked",
+            len(reqlinked) == 1,
+            "exactly one reqlinked validation artifact present" if len(reqlinked) == 1 else
+            f"reqlinked validation artifact count {len(reqlinked)} — exactly-once presence enforced",
+        )
+        packets_dir = lane_dir / "decision_packets"
+        if packets_dir.is_dir():
+            for pkt in sorted(packets_dir.glob("*.json")):
+                expected = f"decision_packet_{pkt.stem}"
+                n = counts.get(expected, 0)
+                digest_edge(
+                    f"pack_presence:{expected}",
+                    n == 1,
+                    "on-disk decision packet covered exactly once in the pack" if n == 1 else
+                    f"decision packet {pkt.name} pack coverage count {n} — deletion or duplication never reads as a pass",
+                )
+
     seen_kinds: set[str] = set()
     if isinstance(pack, dict) and isinstance(pack.get("artifacts"), list):
         for artifact in pack["artifacts"]:
@@ -280,7 +366,7 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
                 continue
             aid = artifact["id"]
             rel = artifact.get("path")
-            fpath = lane_file(rel) if isinstance(rel, str) else None
+            fpath = repo_confined(rel) if isinstance(rel, str) else None
             pinned = artifact.get("sha256")
             if fpath is not None and fpath.is_file() and isinstance(pinned, str):
                 actual = _sha256(fpath)
@@ -353,16 +439,28 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
 
     edges = digest_edges + semantic_edges
     by_class: dict[str, dict[str, int]] = {cls: {"established": 0, "failed": 0, "not_established": 0} for cls in EDGE_CLASSES}
-    for edge in edges:
+    for edge in digest_edges:
         by_class[edge["edge_class"]]["established" if edge["established"] else "failed"] += 1
     for gap in gaps:
         by_class[gap["edge_class"]]["not_established"] += 1
 
+    # registry enforcement: every emitted chain/pack edge must be a member of
+    # the pinned registry — an unregistered edge name is taxonomy drift
+    for e in digest_edges:
+        if e["name"].startswith("chain:"):
+            kind_key = e["name"][len("chain:"):]
+            if kind_key not in MIGRATION_CHAIN_EDGE_CLASSES:
+                problems.append(f"{lane}: chain edge {kind_key!r} outside the pinned registry — taxonomy drift fails closed")
+        elif e["name"].startswith("pack_crosslink:"):
+            if "pack_crosslink_" + e["name"][len("pack_crosslink:"):] not in MIGRATION_CHAIN_EDGE_CLASSES:
+                problems.append(f"{lane}: pack crosslink {e['name']!r} outside the pinned registry — taxonomy drift fails closed")
+
     digest_failed = [e["name"] for e in digest_edges if not e["established"]]
+    # semantic edges never count as established — presence only
     relied_on_trust = [
         e["name"]
-        for e in edges
-        if e["established"] and e["edge_class"] in {PRODUCER_DECLARED, ASSUMED_CORRESPONDENCE}
+        for e in semantic_edges
+        if e["present"] and e["edge_class"] in {PRODUCER_DECLARED, ASSUMED_CORRESPONDENCE}
     ]
     return {
         "lane": lane,
@@ -372,7 +470,7 @@ def build_lane_report(root: Path, lane: str, *, accept_producer_declared: bool) 
         "edges": edges,
         "edges_not_established": gaps,
         "by_class": by_class,
-        "established_but_not_independent": relied_on_trust,
+        "present_but_not_independent": relied_on_trust,
     }
 
 

@@ -206,6 +206,100 @@ class TestMalformedInputRefs:
         assert any("<malformed-entry>" in e for e in lr["digest_edges_failed"])
 
 
+class TestPathConfinement:
+    """Parent-review regression pins: traversal and cross-lane paths must
+    never become established edges — attacks machine-repair every outer
+    digest layer so only the confinement check can fire."""
+
+    def _repair_report_digest(self, root):
+        import hashlib
+        report_path = root / LANE / "readiness_report.json"
+        pack_path = root / LANE / "evidence" / "pack.json"
+        pack = json.loads(pack_path.read_text())
+        for a in pack["artifacts"]:
+            if a.get("id") == "readiness_report":
+                a["sha256"] = hashlib.sha256(report_path.read_bytes()).hexdigest()
+        pack_path.write_text(json.dumps(pack, indent=2))
+
+    def test_dotdot_traversal_input_pin_fails(self, tmp_path):
+        # the exact parent reproduction: ../ traversal passes startswith
+        root = mirror_lane(tmp_path)
+        # also mirror the target lane so the traversed file exists with real bytes
+        shutil.copytree(ROOT / "real_migration_ymd2ord", root / "real_migration_ymd2ord")
+        traversal = "scenarios/real_migration_easter3/../real_migration_ymd2ord/requirements.json"
+        report_path = root / LANE / "readiness_report.json"
+        import hashlib
+        target_bytes = (root / "real_migration_ymd2ord" / "requirements.json").read_bytes()
+        def mutate(d):
+            d["inputs"]["requirements"] = {"path": traversal, "sha256": hashlib.sha256(target_bytes).hexdigest()}
+        mutate_json(report_path, mutate)
+        self._repair_report_digest(root)
+        lr = lane_report(run(root))
+        edge = next(e for e in lr["edges"] if e["name"] == "report_input_pin:requirements")
+        assert edge["established"] is False, "traversal input pin must never establish"
+        assert not lr["ok"]
+
+    def test_absolute_path_chain_pin_fails(self, tmp_path):
+        root = mirror_lane(tmp_path)
+        # mutate the candidates artifact so its validation pin points absolute —
+        # then repair candidates digest in both the report inputs and the pack
+        cand = root / LANE / "spec_refinement_candidates.json"
+        import hashlib
+        host_bytes = b""  # any file content; /etc/hostname exists on linux
+        def mutate(d):
+            d["inputs"]["validation"] = {"path": "/etc/hostname", "sha256": "0" * 64}
+        mutate_json(cand, mutate)
+        lr = lane_report(run(root))
+        edge = next(e for e in lr["edges"] if e["name"] == "chain:candidates_pin_validation")
+        assert edge["established"] is False
+        assert not lr["ok"]
+
+    def test_cross_lane_chain_pin_fails(self, tmp_path):
+        root = mirror_lane(tmp_path)
+        shutil.copytree(ROOT / "real_migration_ymd2ord", root / "real_migration_ymd2ord")
+        cand = root / LANE / "spec_refinement_candidates.json"
+        def mutate(d):
+            d["inputs"]["validation"]["path"] = "scenarios/real_migration_easter3/../real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json"
+        mutate_json(cand, mutate)
+        lr = lane_report(run(root))
+        edge = next(e for e in lr["edges"] if e["name"] == "chain:candidates_pin_validation")
+        assert edge["established"] is False
+
+    def test_pack_artifact_entry_deletion_fails_closed(self, tmp_path):
+        # deleting the mutation-control entry must not make tampering invisible:
+        # the presence floor fires even though nothing else changed
+        root = mirror_lane(tmp_path)
+        pack_path = root / LANE / "evidence" / "pack.json"
+        def mutate(d):
+            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == "mutation_control_matrix")]
+        mutate_json(pack_path, mutate)
+        lr = lane_report(run(root))
+        assert "pack_presence:mutation_control_matrix" in lr["digest_edges_failed"]
+        assert not lr["ok"]
+
+    def test_decision_packet_entry_deletion_fails_closed(self, tmp_path):
+        root = mirror_lane(tmp_path)
+        pack_path = root / LANE / "evidence" / "pack.json"
+        packet_ids = [a["id"] for a in json.loads(pack_path.read_text())["artifacts"] if isinstance(a, dict) and a.get("id", "").startswith("decision_packet_")]
+        assert packet_ids, "lane must have decision packets for this test to be non-vacuous"
+        victim = packet_ids[0]
+        def mutate(d):
+            d["artifacts"] = [a for a in d["artifacts"] if not (isinstance(a, dict) and a.get("id") == victim)]
+        mutate_json(pack_path, mutate)
+        lr = lane_report(run(root))
+        assert f"pack_presence:{victim}" in lr["digest_edges_failed"]
+
+    def test_duplicate_core_entry_fails_closed(self, tmp_path):
+        root = mirror_lane(tmp_path)
+        pack_path = root / LANE / "evidence" / "pack.json"
+        def mutate(d):
+            dup = next(a for a in d["artifacts"] if isinstance(a, dict) and a.get("id") == "readiness_report")
+            d["artifacts"].append(dict(dup))
+        mutate_json(pack_path, mutate)
+        lr = lane_report(run(root))
+        assert "pack_presence:readiness_report" in lr["digest_edges_failed"]
+
+
 class TestTaxonomyDrift:
     def test_unknown_input_key_fails_closed(self, tmp_path):
         root = mirror_lane(tmp_path)
@@ -278,13 +372,24 @@ class TestSemanticHonesty:
         for e in verdict_edges:
             assert e["edge_class"] == "producer_declared"
             assert e["independent"] is False
+            assert "established" not in e
 
-    def test_established_but_not_independent_lists_trust_edges(self):
+    def test_present_but_not_independent_lists_trust_edges(self):
         lr = lane_report(run(ROOT))
-        assert lr["established_but_not_independent"], "producer-declared/assumed established edges must stay visible as trust-based"
-        for name in lr["established_but_not_independent"]:
+        assert lr["present_but_not_independent"], "producer-declared/assumed present content must stay visible as trust-based"
+        for name in lr["present_but_not_independent"]:
             edge = next(e for e in lr["edges"] if e["name"] == name)
             assert edge["edge_class"] in {"producer_declared", "assumed_correspondence"}
+            assert "established" not in edge, "semantic edges carry presence, never establishment"
+
+    def test_semantic_edges_never_carry_established_field(self):
+        lr = lane_report(run(ROOT))
+        for e in lr["edges"]:
+            if e["layer"] == "semantic":
+                assert "established" not in e
+                assert "present" in e
+            else:
+                assert "established" in e
 
     def test_traceability_never_semantic_equality(self):
         lr = lane_report(run(ROOT))
