@@ -481,6 +481,17 @@ class TestStructuralShapeFailClosed:
         assert any("malformed pack" in p or "must be" in p for p in problems), (kind, problems)
 
     @pytest.mark.parametrize("lane", LANE_NAMES)
+    def test_empty_atoms_vacuous_readiness_fail_closed(self, lane, tmp_path, monkeypatch):
+        def mutate(tp, ln):
+            rel = input_rels(ln)["validation_reqlinked"]
+            doc = json.loads((tp / rel).read_text())
+            doc["atoms"] = []
+            (tp / rel).write_text(json.dumps(doc))
+        report, problems = self._run(lane, tmp_path, monkeypatch, mutate, repair_first=True)
+        assert report["readiness"] == "not_established"
+        assert any("absent validation evidence" in p for p in problems), problems
+
+    @pytest.mark.parametrize("lane", LANE_NAMES)
     def test_input_schemas_pinned_positive_control(self, lane):
         # positive control: real artifacts carry exactly the pinned schemas
         for key, expected in gen.INPUT_SCHEMAS.items():

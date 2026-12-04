@@ -292,6 +292,12 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     atoms_rows = validation.get("atoms")
     if not isinstance(atoms_rows, list) or any(not isinstance(a, dict) for a in atoms_rows):
         shape_problems.append("validation atoms must be a list of objects — malformed validation evidence never counts")
+    elif not atoms_rows:
+        # an empty atoms list is not zero validated atoms — it is the absence
+        # of validation evidence itself. packaging it as readiness with
+        # valid_atoms:0 would be vacuous: nothing was ever checked, so nothing
+        # about internal consistency is established. absence fails closed.
+        shape_problems.append("validation atoms list is empty — absent validation evidence is never vacuous readiness; nothing checked means nothing established")
     val_reqs = validation.get("requirements")
     if val_reqs is not None and (not isinstance(val_reqs, list) or any(not isinstance(r, dict) for r in val_reqs)):
         shape_problems.append("validation requirement rollups must be a list of objects when present")
