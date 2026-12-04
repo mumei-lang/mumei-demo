@@ -39,6 +39,7 @@ CLI_SCRIPTS = (
     ("scripts/measure_llm_contract_mutation_survival.py", "measure_llm_contract_mutation_survival"),
     ("scripts/measure_replacement_recheck.py", "measure_replacement_recheck"),
     ("scripts/generate_decision_packets.py", "generate_decision_packets"),
+    ("scripts/generate_migration_readiness_report.py", "generate_migration_readiness_report"),
     ("scripts/integrate_decision_packet_edges.py", "integrate_decision_packet_edges"),
     ("scripts/verify_ymd2ord_evidence.py", "verify_ymd2ord_evidence"),
     ("scripts/agent_spec_quality_ymd2ord.py", "agent_spec_quality_ymd2ord"),
