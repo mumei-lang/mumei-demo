@@ -39,6 +39,12 @@ would choose what it later verifies).
   bundle root — no prefix, no namespace rewrite — so generation evidence `workspace_manifest`
   entries cross-check against bundle paths without translation. Identical bytes at an identical
   path dedupe into a single entry; a path collision with differing bytes fails closed.
+- The candidate manifest artifact is packaged at its reference-derived path: an
+  `artifact://candidates/manifest.json` reference means bundle path `candidates/manifest.json`,
+  so a generation-runner workspace copy of the same bytes at the same path dedupes into one
+  entry. Non-prefixed manifest references fall back to the deterministic `candidate-manifest`
+  path. A workspace copy of the evidence package itself (`evidence.json`) is skipped — the
+  canonical copy is packaged once.
 - Non-`artifact://` references (the iteration-1 baseline binding reference, e.g.
   `proofs/replacement_recheck/measurement_report.json`) are preserved verbatim as artifact
   references while bytes live at a deterministic bundle path (`iteration1.json`). Consumer

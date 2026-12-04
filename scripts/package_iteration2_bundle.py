@@ -147,7 +147,8 @@ def package(
     if candidate_manifest_path is not None and candidate_manifest_path.is_file():
         manifest_bytes = candidate_manifest_path.read_bytes()
         manifest_ref = candidate_pin.get("manifest_reference") or artifact_reference("candidate-manifest")
-        add("artifact", "candidate-manifest", manifest_bytes, manifest_ref)
+        manifest_rel = manifest_ref[len("artifact://"):] if manifest_ref.startswith("artifact://") else "candidate-manifest"
+        add("artifact", manifest_rel, manifest_bytes, manifest_ref)
         manifest_doc = json.loads(manifest_bytes.decode("utf-8"))
         for entry in manifest_doc.get("entries") or []:
             ref = entry.get("artifact_reference")
@@ -181,6 +182,8 @@ def package(
     if generation_workspace is not None and generation_workspace.is_dir():
         for workspace_file in sorted(p for p in generation_workspace.rglob("*") if p.is_file()):
             rel = workspace_file.relative_to(generation_workspace).as_posix()
+            if workspace_file.name == "evidence.json":
+                continue  # workspace copy of the evidence package — the canonical copy is packaged separately
             add("artifact", rel, workspace_file.read_bytes(), artifact_reference(rel))
 
     # phase 2a: structural validation of the gathered entries

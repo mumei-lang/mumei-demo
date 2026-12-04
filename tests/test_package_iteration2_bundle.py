@@ -379,3 +379,41 @@ def test_multiple_iteration1_references_fail_closed(measured, tmp_path):
     )
     assert result["status"] == "incomplete"
     assert "collapse" in result["reason"] or "multiple distinct" in result["reason"]
+
+
+def test_manifest_reference_derived_path_dedupes_workspace_copy(measured, tmp_path):
+    """Blocking: manifest reference artifact://candidates/manifest.json packages at
+    that exact path; a workspace copy with identical bytes dedupes instead of
+    producing a duplicate reference."""
+    workspace, _ev = make_generation_workspace(tmp_path)
+    manifest_bytes = measured["fx"]["manifest_path"].read_bytes()
+    (workspace / "candidates").mkdir(exist_ok=True)
+    (workspace / "candidates" / "manifest.json").write_bytes(manifest_bytes)
+    result = pkg.package(
+        measured["plan_path"], measured["out"], measured["fx"]["candidate_dir"], measured["iteration1"], tmp_path / "bundle-refderived",
+        candidate_manifest_path=measured["fx"]["manifest_path"],
+        producer_merge_commit=COMMIT, synthetic=True,
+        generation_workspace=workspace,
+    )
+    assert result["status"] == "packaged", result.get("reason")
+    pin = load_pin(tmp_path / "bundle-refderived")
+    manifest_entries = [e for e in pin["files"] if e.get("reference") == "artifact://candidates/manifest.json"]
+    assert len(manifest_entries) == 1
+    assert manifest_entries[0]["path"] == "candidates/manifest.json"
+
+
+def test_workspace_evidence_json_skipped(measured, tmp_path):
+    workspace, evidence_path = make_generation_workspace(tmp_path)
+    (workspace / "evidence.json").write_bytes(b'{"workspace": "copy of evidence"}')
+    result = pkg.package(
+        measured["plan_path"], measured["out"], measured["fx"]["candidate_dir"], measured["iteration1"], tmp_path / "bundle-evskip",
+        candidate_manifest_path=measured["fx"]["manifest_path"],
+        producer_merge_commit=COMMIT, synthetic=True,
+        generation_workspace=workspace, generation_evidence_path=evidence_path,
+    )
+    assert result["status"] == "packaged"
+    pin = load_pin(tmp_path / "bundle-evskip")
+    evidence_entries = [e for e in pin["files"] if e["path"] == "evidence.json" or e["path"].endswith("/evidence.json")]
+    assert evidence_entries == []
+    canonical = [e for e in pin["files"] if e["path"] == "generation_evidence.json"]
+    assert len(canonical) == 1

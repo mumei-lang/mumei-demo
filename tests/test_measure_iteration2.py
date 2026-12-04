@@ -155,7 +155,7 @@ def build_fixture(tmp_path: Path, plan: dict) -> dict:
     # update the plan candidate pin to the real manifest bytes
     plan["candidate_generation"]["candidate_bytes"] = {
         "manifest_digest": hashlib.sha256(manifest_bytes).hexdigest(),
-        "manifest_reference": "artifact://candidate-manifest",
+        "manifest_reference": "artifact://candidates/manifest.json",
         "byte_count": len(manifest_bytes),
     }
     policy_bytes = b"policy document bytes"
