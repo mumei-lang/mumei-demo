@@ -4,9 +4,11 @@ No real candidate cohorts, no real measurement outcomes — every fixture is
 synthetic. The validators never execute solver or binary artifacts.
 """
 import copy
+import json
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import validate_iteration2_v2_schemas as v2  # noqa: E402
 
@@ -111,7 +113,7 @@ def valid_plan():
 def valid_row():
     return {
         "cohort_key": {"id": "PY03-D05", "run": 1},
-        "baseline_label_reference": {"buggy_outcome": "proven", "fixed_outcome": "refuted"},
+        "baseline_label_reference": {"buggy_outcome": "proven", "fixed_outcome": "refuted", "artifact_row_reference": "artifact-row-0"},
         "post_replacement_buggy_outcome": "refuted",
         "post_replacement_fixed_outcome": "proven",
         "operational_failure": None,
@@ -126,7 +128,7 @@ def valid_row():
             "evaluator_identity": "evaluate_baseline_witness_retention.py@v0",
             "artifact_schema": v2.BASELINE_RETENTION_SCHEMA,
             "artifact_digest": DIGEST,
-            "witness_provenance_classification": "replay_captured",
+            "witness_provenance_classification": "mumei_counterexample_on_buggy",
             "not_evaluated_reason": None,
         },
         "classification": "false_acceptance_resolution",
@@ -505,3 +507,118 @@ def test_guard_must_be_not_established():
     table[0]["classification"] = "regression"
     plan["classification"]["decision_table"] = table
     assert "guard" in problems_of(plan)
+
+
+# ---------------------------------------------------------------------------
+# blocking review round 2: cross-wiring, label exactness, identity, float/dup
+# ---------------------------------------------------------------------------
+
+def test_cli_cross_mismatch_exit_nonzero(tmp_path):
+    import subprocess
+    report, plan = cross_fixture()
+    report["rows"][0]["classification"] = "not_resolved"  # contradicts re-application
+    pf = tmp_path / "plan.json"
+    rf = tmp_path / "report.json"
+    pf.write_text(json.dumps(plan))
+    rf.write_text(json.dumps(report))
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_iteration2_v2_schemas.py"),
+         "--plan", str(pf), "--report", str(rf)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+    assert "re-application" in proc.stdout
+
+
+def test_cli_cross_coverage_mismatch_exit_nonzero(tmp_path):
+    import subprocess
+    report, plan = cross_fixture()
+    report["rows"][0]["cohort_key"] = {"id": "TS03-D09", "run": 1}
+    report["rows"][0]["baseline_label_reference"]["artifact_row_reference"] = "artifact-row-0"
+    pf = tmp_path / "plan.json"
+    rf = tmp_path / "report.json"
+    pf.write_text(json.dumps(plan))
+    rf.write_text(json.dumps(report))
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_iteration2_v2_schemas.py"),
+         "--plan", str(pf), "--report", str(rf)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+    assert "exactly cover" in proc.stdout
+
+
+def test_cli_valid_pair_exit_zero(tmp_path):
+    import subprocess
+    report, plan = cross_fixture()
+    pf = tmp_path / "plan.json"
+    rf = tmp_path / "report.json"
+    pf.write_text(json.dumps(plan))
+    rf.write_text(json.dumps(report))
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_iteration2_v2_schemas.py"),
+         "--plan", str(pf), "--report", str(rf)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stdout
+
+
+def test_cross_baseline_outcome_tampered():
+    report, plan = cross_fixture()
+    report["rows"][0]["baseline_label_reference"]["buggy_outcome"] = "refuted"
+    assert "tampered baseline reference" in cross(report, plan) or "contradict" in cross(report, plan)
+
+
+def test_cross_row_mapping_reference_mismatch():
+    report, plan = cross_fixture()
+    report["rows"][0]["baseline_label_reference"]["artifact_row_reference"] = "artifact-row-999"
+    assert "row_mapping" in cross(report, plan)
+
+
+def test_real_provenance_class_positive():
+    report = valid_report()
+    report["rows"][0]["baseline_witness_retention"]["witness_provenance_classification"] = "mumei_counterexample_on_buggy"
+    assert v2.validate_report(report, expected_plan_digest=DIGEST) == []
+    report2 = valid_report()
+    report2["rows"][0]["baseline_witness_retention"]["witness_provenance_classification"] = "hand_picked"
+    assert v2.validate_report(report2, expected_plan_digest=DIGEST) == []
+
+
+def test_unknown_provenance_class_negative():
+    report = valid_report()
+    report["rows"][0]["baseline_witness_retention"]["witness_provenance_classification"] = "replay_captured"
+    assert "declared provenance class" in rproblems(report)
+
+
+def test_identity_prefix_suffix_spoofing():
+    report = valid_report()
+    report["rows"][0]["baseline_witness_retention"]["evaluator_identity"] = "evil_evaluate_baseline_witness_retention.py@v0"
+    assert "exactly equal" in rproblems(report)
+    report2 = valid_report()
+    report2["rows"][0]["baseline_witness_retention"]["evaluator_identity"] = "evaluate_baseline_witness_retention.py@v0-extra"
+    assert "exactly equal" in rproblems(report2)
+
+
+def test_float_in_plan_rejected():
+    plan = valid_plan()
+    plan["candidate_generation"]["provenance"]["confidence"] = 0.5
+    assert "floats are prohibited" in problems_of(plan)
+
+
+def test_float_in_report_rejected():
+    report = valid_report()
+    report["aggregation"]["score"] = 1.5
+    assert "floats are prohibited" in rproblems(report)
+
+
+def test_cli_duplicate_keys_rejected(tmp_path):
+    import subprocess
+    pf = tmp_path / "plan.json"
+    # duplicate schema_version key — python dict would silently keep the last
+    pf.write_text('{"schema_version": "a", "schema_version": "b"}')
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_iteration2_v2_schemas.py"), "--plan", str(pf)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+    assert "duplicate" in proc.stdout

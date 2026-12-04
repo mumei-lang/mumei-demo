@@ -42,7 +42,9 @@ VACUITY_VOCABULARY = {"nonempty_witness_replayed", "witness_inconsistent", "unkn
 # exact boundary of the v0 replay-witness artifact — must match verbatim
 BASELINE_RETENTION_SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0"
 
-PROVENANCE_CLASSES = {"producer_declared", "replay_captured", "hand_picked", "undeclared", "synthetic"}
+# provenance classes — the baseline witness classes are verbatim from the merged
+# #589 evaluator manifest; synthetic is a separate explicit fixture marker class
+PROVENANCE_CLASSES = {"mumei_counterexample_on_buggy", "hand_picked", "undeclared", "synthetic"}
 
 CANONICALIZATION_SPEC = (
     "portable canonical JSON: UTF-8 encoding, object keys sorted lexicographically at every depth, "
@@ -95,6 +97,21 @@ def _cohort_key(key: object) -> str | None:
             or not isinstance(run, int) or isinstance(run, bool) or run < 1):
         return None
     return f"{cid}/run{run}"
+
+
+def _scan_floats(value: object, path: str, problems: list) -> None:
+    """Canonicalization prohibits floats — reject them anywhere in plan/report bytes."""
+    if isinstance(value, bool):
+        return
+    if isinstance(value, float):
+        problems.append(f"{path}: floats are prohibited by the canonicalization spec")
+        return
+    if isinstance(value, dict):
+        for key, child in value.items():
+            _scan_floats(child, f"{path}.{key}" if path else key, problems)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            _scan_floats(child, f"{path}[{index}]", problems)
 
 
 def _scan_merged_fields(value: object, path: str, problems: list) -> None:
@@ -505,6 +522,7 @@ def validate_plan_v2(plan: object) -> list:
         if section in plan:
             _scan_merged_fields(plan[section], f"plan.{section}", problems)
 
+    _scan_floats(plan, "plan", problems)
     if "plan_digest" in plan:
         if not _sha256(plan["plan_digest"]):
             problems.append("plan.plan_digest: malformed sha256")
@@ -538,6 +556,7 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
         if section in report:
             _scan_merged_fields(report[section], f"report.{section}", problems)
 
+    _scan_floats(report, "report", problems)
     rows = report.get("rows")
     if not isinstance(rows, list) or not rows:
         problems.append("report.rows: expected non-empty array — empty denominator is prohibited")
@@ -563,9 +582,11 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
             seen_keys.add(rendered)
 
         ref = row["baseline_label_reference"]
-        if _exact_keys(ref, {"buggy_outcome", "fixed_outcome"}, f"{path}.baseline_label_reference", problems):
+        if _exact_keys(ref, {"buggy_outcome", "fixed_outcome", "artifact_row_reference"}, f"{path}.baseline_label_reference", problems):
             if ref.get("buggy_outcome") not in BASELINE_OUTCOMES or ref.get("fixed_outcome") not in BASELINE_OUTCOMES:
                 problems.append(f"{path}.baseline_label_reference: verbatim baseline outcomes only")
+            if not isinstance(ref.get("artifact_row_reference"), str) or not ref.get("artifact_row_reference"):
+                problems.append(f"{path}.baseline_label_reference.artifact_row_reference: required — the reference must bind to the iteration-1 artifact row")
 
         for field in ("post_replacement_buggy_outcome", "post_replacement_fixed_outcome"):
             if row.get(field) not in POST_OUTCOMES:
@@ -605,8 +626,8 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
             else:
                 if ret.get("not_evaluated_reason") is not None:
                     problems.append(f"{path}.baseline_witness_retention.not_evaluated_reason: must be null when evaluated")
-                if not isinstance(ret.get("evaluator_identity"), str) or "evaluate_baseline_witness_retention" not in ret.get("evaluator_identity", ""):
-                    problems.append(f"{path}.baseline_witness_retention.evaluator_identity: must identify the baseline witness retention evaluator")
+                if ret.get("evaluator_identity") != "evaluate_baseline_witness_retention.py@v0":
+                    problems.append(f"{path}.baseline_witness_retention.evaluator_identity: must exactly equal the pinned evaluator identity string — prefix/suffix spoofing is rejected")
                 if not _sha256(ret.get("artifact_digest")):
                     problems.append(f"{path}.baseline_witness_retention.artifact_digest: malformed sha256 — evaluator artifact digest is mandatory when evaluated")
                 if ret.get("artifact_schema") != BASELINE_RETENTION_SCHEMA:
@@ -699,15 +720,49 @@ def validate_report_against_plan(report: dict, plan: dict) -> list:
             actual_keys.add(rendered)
     if actual_keys != expected_keys:
         problems.append(f"cross: report rows do not exactly cover the plan cohort keys; missing={sorted(expected_keys - actual_keys)} unexpected={sorted(actual_keys - expected_keys)}")
-    # classification re-application: row verdicts must be reproducible from the frozen table
+    # baseline label exactness: report rows must verbatim-match the frozen plan labels
+    # and bind to the artifact row reference declared in baseline_labels_binding
+    labels = cohort.get("baseline_labels") or {}
+    row_mapping = ((cohort.get("baseline_labels_binding") or {}).get("row_mapping")) or {}
     table = (plan.get("classification") or {}).get("decision_table")
     for index, row in enumerate(report.get("rows", [])):
         if not isinstance(row, dict) or "baseline_label_reference" not in row:
             continue
+        rendered = _cohort_key(row.get("cohort_key"))
+        ref = row["baseline_label_reference"]
+        plan_label = labels.get(rendered)
+        if isinstance(plan_label, dict):
+            if ref.get("buggy_outcome") != plan_label.get("buggy_outcome") or ref.get("fixed_outcome") != plan_label.get("fixed_outcome"):
+                problems.append(f"cross: rows[{index}] baseline outcomes do not verbatim-match the frozen plan labels — tampered baseline reference")
+            # fa/correct consistency with the explicit frozen booleans
+            fa = ref.get("buggy_outcome") == "proven" and ref.get("fixed_outcome") == "refuted"
+            correct = ref.get("buggy_outcome") == "refuted" and ref.get("fixed_outcome") == "proven"
+            if bool(plan_label.get("is_false_acceptance")) != fa:
+                problems.append(f"cross: rows[{index}] baseline outcomes contradict frozen is_false_acceptance")
+            if bool(plan_label.get("is_correct_behavior")) != correct:
+                problems.append(f"cross: rows[{index}] baseline outcomes contradict frozen is_correct_behavior")
+            if ref.get("artifact_row_reference") != row_mapping.get(rendered):
+                problems.append(f"cross: rows[{index}] artifact_row_reference does not match baseline_labels_binding.row_mapping — the binding is broken")
+        # classification re-application
         reapplied = reapply_classification(table, row)
         if reapplied is not None and row.get("classification") != reapplied:
             problems.append(f"cross: rows[{index}] classification {row.get('classification')!r} does not match frozen table re-application {reapplied!r}")
     return problems
+
+
+def _reject_duplicate_keys(pairs):
+    """JSON object hook: canonical digests are meaningless when duplicate keys
+    silently overwrite — fail closed instead."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON object key {key!r} — rejected fail closed")
+        obj[key] = value
+    return obj
+
+
+def _load_json(path: str):
+    return json.loads(Path(path).read_text(), object_pairs_hook=_reject_duplicate_keys)
 
 
 def main() -> int:
@@ -717,13 +772,21 @@ def main() -> int:
         return 2
     problems: list = []
     digest = None
-    if args.plan:
-        plan = json.loads(Path(args.plan).read_text())
-        problems.extend(validate_plan_v2(plan))
-        digest = plan_digest(plan) if isinstance(plan, dict) else None
-    if args.report:
-        report = json.loads(Path(args.report).read_text())
-        problems.extend(validate_report(report, expected_plan_digest=digest))
+    plan = None
+    report = None
+    try:
+        if args.plan:
+            plan = _load_json(args.plan)
+            problems.extend(validate_plan_v2(plan))
+            digest = plan_digest(plan) if isinstance(plan, dict) else None
+        if args.report:
+            report = _load_json(args.report)
+            problems.extend(validate_report(report, expected_plan_digest=digest))
+    except ValueError as exc:
+        print(f"FAIL: {exc}")
+        return 1
+    if plan is not None and report is not None and not problems:
+        problems.extend(validate_report_against_plan(report, plan))
     if problems:
         for problem in problems:
             print(f"FAIL: {problem}")

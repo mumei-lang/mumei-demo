@@ -69,6 +69,23 @@ Every fixture is synthetic and carries an explicit synthetic marker.
    lane — cited artifacts carry their own evaluation semantics as a boundary
    assumption.
 
+## Hardening (blocking review round 2)
+
+- CLI cross-validation is wired: `--plan` + `--report` always runs
+  `validate_report_against_plan` (cohort exact coverage, classification
+  re-application, baseline label exactness, row-mapping binding).
+- Report baseline labels are exact-matched against frozen plan labels;
+  `artifact_row_reference` must match `baseline_labels_binding.row_mapping`;
+  contradiction with explicit `is_false_acceptance`/`is_correct_behavior` is
+  rejected.
+- Provenance classes are the verbatim #589 evaluator classes
+  (`mumei_counterexample_on_buggy`, `hand_picked`, `undeclared`) plus the
+  separate `synthetic` fixture marker — never merged.
+- Evaluator identity is an exact pinned string; prefix/suffix spoofing fails.
+- Floats are recursively rejected (canonicalization prohibits them); duplicate
+  JSON object keys are rejected at load time — canonical digests never depend
+  on silent overwrite semantics.
+
 ## Not established / open
 
 - Bitvector width and intermediate-overflow semantics of witness replay are
