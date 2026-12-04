@@ -212,7 +212,7 @@ class TestDeferNegativeProbes:
         after = rd.lane_digests(LANE_DIR)
         assert before == after, "the real lane must never be written by a copied-lane application"
 
-    def test_defer_event_validation_rejects_non_defer_mismatch(self, tmp_path):
+    def test_command_content_governs_never_fixture_naming(self, tmp_path):
         # a defer-shaped event whose command body says accept must fail ingestion
         event = json.loads(FIXTURE.read_text())
         body = json.loads(event["event"]["body"])
@@ -221,11 +221,9 @@ class TestDeferNegativeProbes:
         event["event"]["body_sha256"] = hashlib.sha256(event["event"]["body"].encode()).hexdigest()
         ep = tmp_path / "ev.json"
         ep.write_text(json.dumps(event))
-        # ingestion validates internal consistency — the accept command is fine syntactically,
-        # but this test pins that decision vocabulary mismatch vs open rows is caught when row closed
-        # here we simply verify the machinery never confuses defer machinery for accept:
-        # run as defer-row P6 with accept decision — it SHOULD apply accept (command content governs),
-        # never silently treat as defer
+        # the fixture file lives under the defer rehearsal directory, but its command
+        # body says accept — the machinery must follow the command content, never the
+        # file name, directory, or caller intent
         if MUMEI is None:
             pytest.skip("mumei binary unavailable")
         out = aid.apply_decision(LANE, ROW, ep, MUMEI, tmp_path / "out")
