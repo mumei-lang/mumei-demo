@@ -461,8 +461,30 @@ def validate_decision_chain_extension(root: Path) -> dict:
     if not isinstance(frozen, dict) or not isinstance(current, dict):
         return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "traceability artifacts must be objects"}
 
-    frozen_normalized = {k: v for k, v in frozen.items() if k != "frozen_copy_provenance"}
-    diffs = _diff_paths(frozen_normalized, current)
+    # fail-closed byte-exactness of the frozen snapshot: the frozen artifact
+    # must hash to the pinned pre-decision digest recorded in its external
+    # provenance manifest — no encoding drift, no added keys, no semantic-only
+    # equality. The pinned digest is reconstruction metadata, not approval.
+    provenance_path = fixture / "agent_traceability_after_epoch_refinement.provenance.json"
+    if not provenance_path.is_file():
+        return {"name": name, "edge_class": edge_class, "status": "failed",
+                "detail": "frozen artifact provenance manifest absent — pre-decision byte-exactness cannot be established"}
+    try:
+        provenance = load_json(provenance_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": f"frozen artifact provenance unreadable: {exc}"}
+    if not isinstance(provenance, dict) or provenance.get("kind") != "frozen_post_epoch_refinement_snapshot_provenance":
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "frozen artifact provenance kind mismatch"}
+    pinned = provenance.get("source_digest_sha256")
+    if not isinstance(pinned, str) or len(pinned) != 64:
+        return {"name": name, "edge_class": edge_class, "status": "failed", "detail": "frozen artifact provenance missing source digest pin"}
+    import hashlib
+    actual = hashlib.sha256(frozen_path.read_bytes()).hexdigest()
+    if actual != pinned:
+        return {"name": name, "edge_class": edge_class, "status": "failed",
+                "detail": "frozen artifact bytes diverge from pinned pre-decision digest — the snapshot is not byte-exact"}
+
+    diffs = _diff_paths(frozen, current)
     if not diffs:
         return {"name": name, "edge_class": edge_class, "status": "established",
                 "detail": "no post-epoch divergence — live traceability exactly matches the frozen post-epoch snapshot"}
@@ -539,11 +561,11 @@ def validate_decision_chain_extension(root: Path) -> dict:
         problems.append(f"disclosed decision application not actually reflected: {missing}")
     else:
         idx = r11_indices[0]
-        before_status = (frozen_normalized.get("requirements") or [{}])[idx].get("status") if len(frozen_normalized.get("requirements") or []) > idx else None
+        before_status = (frozen.get("requirements") or [{}])[idx].get("status") if len(frozen.get("requirements") or []) > idx else None
         after_status = current["requirements"][idx].get("status")
         if before_status != "needs_review" or after_status != "formalized":
             problems.append(f"R11 transition {before_status!r} -> {after_status!r} is not exactly needs_review -> formalized")
-        frozen_links = _trace_snapshot((frozen_normalized.get("requirements") or [{}])[idx])
+        frozen_links = _trace_snapshot((frozen.get("requirements") or [{}])[idx])
         current_links = _trace_snapshot(current["requirements"][idx])
         if (frozen_links or {}).get("linked_clauses") != (current_links or {}).get("linked_clauses"):
             problems.append("R11 linked clauses changed — linkage edits are not part of the disclosed decision application")

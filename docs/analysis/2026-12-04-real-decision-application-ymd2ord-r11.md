@@ -58,3 +58,7 @@ The decision is a business/domain decision record only — never correctness,
 adequacy, approval, or semantic-equivalence evidence. Confirmatory narrowing
 establishes only that the constraint already existed verbatim; it strengthens
 nothing. Revalidation is finite verifier output, never correctness evidence.
+
+## Correction — byte-exact frozen artifact (review iteration)
+
+The initial freeze embedded `frozen_copy_provenance` inside the frozen artifact and re-encoded the JSON, so the bytes diverged from the pre-decision traceability (`9b71c9b8…df9d6`) — fatal for digest-pinned chain evidence. Corrected per review: the frozen artifact is now a true byte-exact copy of the pre-decision blob, and the freeze provenance (source lineage, digest pin, honesty boundary) lives in a separate manifest `agent_traceability_after_epoch_refinement.provenance.json`. The chain-extension validator fail-closed checks sha256(frozen bytes) == pinned digest before any divergence analysis — encoding drift, added keys, or semantic-only equality cannot pass. Negative tests cover byte mismatch, absent manifest, and tampered pin.

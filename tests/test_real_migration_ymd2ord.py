@@ -322,6 +322,50 @@ def test_chain_extension_hidden_status_edit_fails(tmp_path, monkeypatch):
     assert "hidden" in edge["detail"]
 
 
+def test_chain_extension_frozen_byte_mismatch_fails(tmp_path, monkeypatch):
+    """A semantically-identical but byte-divergent frozen artifact is not a
+    byte-exact pre-decision snapshot — encoding drift must fail closed."""
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    frozen = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_after_epoch_refinement.json"
+    doc = json.loads(frozen.read_text())
+    # same semantic content, different encoding — must not pass
+    frozen.write_text(json.dumps(doc, indent=4) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "byte-exact" in edge["detail"]
+
+
+def test_chain_extension_frozen_provenance_absent_fails(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    provenance = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_after_epoch_refinement.provenance.json"
+    provenance.unlink()
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+
+
+def test_chain_extension_pinned_digest_tampered_fails(tmp_path, monkeypatch):
+    module = load_rechecker()
+    root = copy_consumer_tree(tmp_path)
+    monkeypatch.delenv("MUMEI_BIN", raising=False)
+    monkeypatch.setattr(module.shutil, "which", lambda _name: None)
+    provenance = root / "scenarios" / "real_migration_ymd2ord" / "agent_traceability_after_epoch_refinement.provenance.json"
+    doc = json.loads(provenance.read_text())
+    doc["source_digest_sha256"] = "0" * 64
+    provenance.write_text(json.dumps(doc, indent=2) + "\n")
+    report = module.recheck(root)
+    edge = _chain_extension(report)
+    assert edge["status"] == "failed"
+    assert "byte-exact" in edge["detail"]
+
+
 def test_chain_extension_linkage_edit_fails(tmp_path, monkeypatch):
     module = load_rechecker()
     root = copy_consumer_tree(tmp_path)
