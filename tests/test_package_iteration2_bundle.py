@@ -219,11 +219,11 @@ def test_generation_workspace_paths_preserved(measured, tmp_path):
     result, bundle = package_bundle(measured, tmp_path)
     pin = load_pin(bundle)
     paths = {e["path"] for e in pin["files"]}
-    assert "generation/prompt_template.txt" in paths
-    assert "generation/rows/TS03-D09_run1.draft.txt" in paths
-    assert "generation/generation_evidence.json" in paths
+    assert "prompt_template.txt" in paths
+    assert "rows/TS03-D09_run1.draft.txt" in paths
+    assert "generation_evidence.json" in paths
     for entry in pin["files"]:
-        if entry["path"].startswith("generation/"):
+        if entry["path"] in {"prompt_template.txt", "rows/TS03-D09_run1.draft.txt", "generation_evidence.json"}:
             assert entry["reference"] == f"artifact://{entry['path']}"
 
 
@@ -272,3 +272,110 @@ def test_plan_role_bytes_match_frozen_plan(measured, tmp_path):
     assert (bundle / plan_entry["path"]).read_bytes() == measured["plan_path"].read_bytes()
     plan_doc = json.loads(measured["plan_path"].read_text())
     assert v2.validate_plan_v2(plan_doc) == []
+
+
+def test_workspace_path_dedupe_identical_bytes(measured, tmp_path):
+    """Workspace file with the same relative path AND same bytes as a candidate
+    artifact dedupes into a single entry — no duplicate."""
+    result, bundle = package_bundle(measured, tmp_path)
+    # add a workspace file matching a candidate path+bytes, repackage
+    key = mfix.all_cohort_keys(measured["plan"])[0]
+    candidate = measured["fx"]["candidate_dir"] / "candidates" / key["id"] / f"run{key['run']}"
+    workspace = tmp_path / "gen-workspace"
+    dup = workspace / "candidates" / key["id"]
+    dup.mkdir(parents=True, exist_ok=True)
+    (dup / f"run{key['run']}").write_bytes(candidate.read_bytes())
+    bundle2 = tmp_path / "bundle-dedupe"
+    result = pkg.package(
+        measured["plan_path"], measured["out"], measured["fx"]["candidate_dir"], measured["iteration1"], bundle2,
+        candidate_manifest_path=measured["fx"]["manifest_path"],
+        producer_merge_commit=COMMIT, synthetic=True,
+        generation_workspace=workspace,
+    )
+    assert result["status"] == "packaged", result
+    pin = load_pin(bundle2)
+    dupes = [e for e in pin["files"] if e["path"] == f"candidates/{key['id']}/run{key['run']}"]
+    assert len(dupes) == 1
+
+
+def test_workspace_path_collision_differing_bytes_fails_closed(measured, tmp_path):
+    workspace, _evidence = make_generation_workspace(tmp_path)
+    key = mfix.all_cohort_keys(measured["plan"])[0]
+    dup = workspace / "candidates" / key["id"]
+    dup.mkdir(parents=True, exist_ok=True)
+    (dup / f"run{key['run']}").write_bytes(b"different bytes entirely")
+    bundle = tmp_path / "bundle-collision"
+    result = pkg.package(
+        measured["plan_path"], measured["out"], measured["fx"]["candidate_dir"], measured["iteration1"], bundle,
+        candidate_manifest_path=measured["fx"]["manifest_path"],
+        producer_merge_commit=COMMIT, synthetic=True,
+        generation_workspace=workspace,
+    )
+    assert result["status"] == "incomplete"
+    assert "collision" in result["reason"]
+    assert not (bundle / "PINNED_SOURCE.json").exists()
+
+
+def test_missing_candidate_bytes_incomplete_no_pin_source(measured, tmp_path):
+    """Silent-skip prohibition: missing candidate bytes → status incomplete, no PINNED_SOURCE."""
+    key = mfix.all_cohort_keys(measured["plan"])[0]
+    target = measured["fx"]["candidate_dir"] / "candidates" / key["id"] / f"run{key['run']}"
+    target.unlink()
+    result, bundle = package_bundle(measured, tmp_path)
+    assert result["status"] == "incomplete"
+    assert not (bundle / "PINNED_SOURCE.json").exists()
+
+
+def test_missing_policy_bytes_incomplete(measured, tmp_path):
+    (measured["fx"]["candidate_dir"] / "policy-document").unlink()
+    result, bundle = package_bundle(measured, tmp_path)
+    assert result["status"] == "incomplete"
+    assert "policy" in result["reason"]
+    assert not (bundle / "PINNED_SOURCE.json").exists()
+
+
+def test_unrecognized_executor_output_file_fails_closed(measured, tmp_path):
+    """A glob miss — executor output file with unrecognized name — is never silently dropped."""
+    (measured["out"] / "mystery_scratch.json").write_bytes(b"{}")
+    result, bundle = package_bundle(measured, tmp_path)
+    assert result["status"] == "incomplete"
+    assert "unrecognized" in result["reason"]
+
+
+def test_missing_generated_artifact_incomplete(measured, tmp_path):
+    """Access-log-required reference absent from disk → incomplete, never a packaged bundle."""
+    key = mfix.all_cohort_keys(measured["plan"])[0]
+    (measured["out"] / f"vacuity_{key['id']}_run{key['run']}.json").unlink()
+    result, bundle = package_bundle(measured, tmp_path)
+    assert result["status"] == "incomplete"
+    assert "not packaged" in result["reason"] or "required reference" in result["reason"]
+    assert not (bundle / "PINNED_SOURCE.json").exists()
+
+
+def test_declared_digest_inconsistency_fails_closed(measured, tmp_path):
+    """Packaged bytes disagreeing with an access-log declared digest → input inconsistency."""
+    key = mfix.all_cohort_keys(measured["plan"])[0]
+    artifact = measured["out"] / f"vacuity_{key['id']}_run{key['run']}.json"
+    artifact.write_bytes(b'{"tampered": "post-measurement"}')
+    result, bundle = package_bundle(measured, tmp_path)
+    assert result["status"] == "incomplete"
+    assert "declared digest" in result["reason"] or "inconsistenc" in result["reason"]
+
+
+def test_multiple_iteration1_references_fail_closed(measured, tmp_path):
+    """Distinct binding references across cohorts must not silently collapse."""
+    import copy as _copy
+    plan = _copy.deepcopy(measured["plan"])
+    for name, cohort in plan["cohorts"].items():
+        binding = cohort.get("baseline_labels_binding")
+        if binding is not None and name != "training":
+            binding["artifact_reference"] = f"proofs/other/{name}.json"
+    plan_path = tmp_path / "plan-multi.json"
+    plan_path.write_text(json.dumps(plan, sort_keys=True))
+    result = pkg.package(
+        plan_path, measured["out"], measured["fx"]["candidate_dir"], measured["iteration1"], tmp_path / "bundle-multi",
+        candidate_manifest_path=measured["fx"]["manifest_path"],
+        producer_merge_commit=COMMIT, synthetic=True,
+    )
+    assert result["status"] == "incomplete"
+    assert "collapse" in result["reason"] or "multiple distinct" in result["reason"]

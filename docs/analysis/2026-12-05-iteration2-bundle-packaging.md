@@ -35,10 +35,10 @@ would choose what it later verifies).
   (`artifact://iteration2/vacuity|retention|row-evidence/<id>/run<N>`) are packaged at the
   matching `iteration2/...` paths. Candidate artifacts keep their candidate-manifest
   references verbatim at the matching `candidates/<id>/run<N>` paths.
-- Generation workspace bytes are packaged under `generation/<workspace-relative-path>` with
-  references `artifact://generation/<workspace-relative-path>` — the workspace relative path
-  is preserved verbatim so generation evidence `workspace_manifest` entries remain
-  cross-checkable.
+- Generation workspace bytes are packaged at their exact workspace-relative paths at the
+  bundle root — no prefix, no namespace rewrite — so generation evidence `workspace_manifest`
+  entries cross-check against bundle paths without translation. Identical bytes at an identical
+  path dedupe into a single entry; a path collision with differing bytes fails closed.
 - Non-`artifact://` references (the iteration-1 baseline binding reference, e.g.
   `proofs/replacement_recheck/measurement_report.json`) are preserved verbatim as artifact
   references while bytes live at a deterministic bundle path (`iteration1.json`). Consumer
@@ -52,6 +52,20 @@ four reports, and no invalidation records. An aborted measurement packages with 
 record(s), preserved cohort reports, no completion manifest, and missing cohort reports
 simply absent. Wholesale demotion judgment belongs to the consumer; the packager's job ends
 at byte-faithful aggregation.
+
+## Completeness — incomplete bundles are never issued
+
+The packager mechanically extracts the required reference set — measurement manifest
+access-log references (with declared digests), invalidation record evidence references,
+candidate manifest entry references, the policy pin, iteration-1 binding references — and
+verifies every one is packaged under its exact reference before writing anything. Any gap
+(missing candidate bytes, missing policy bytes, unrecognized executor output files, multiple
+distinct iteration-1 binding references, path collisions) yields status `incomplete` and no
+`PINNED_SOURCE.json`. This is structural reference-set validation, never outcome
+interpretation. Digest agreement is enforced for measurement-time declarations (access log,
+invalidation evidence, policy pin); freeze-time pins (candidate manifest entries) are
+existence-only because in an aborted measurement the divergence between pin and packaged
+bytes IS the invalidation evidence.
 
 ## Digest chain coherence preconditions (tested)
 

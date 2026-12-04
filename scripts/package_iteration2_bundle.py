@@ -55,13 +55,6 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def copy_into(bundle: Path, rel: str, data: bytes) -> dict:
-    dest = bundle / rel
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_bytes(data)
-    return {"path": rel, "sha256": sha256_bytes(data)}
-
-
 def artifact_reference(rel: str) -> str:
     return f"artifact://{rel}"
 
@@ -80,49 +73,60 @@ def package(
     generation_evidence_path: Path | None = None,
     producer_note: str = "iteration-2 evidence bundle packaging",
 ) -> dict:
-    if output_dir.exists():
-        shutil.rmtree(output_dir)
-    output_dir.mkdir(parents=True)
+    """Two-phase packaging: gather every byte source and the required reference
+    set mechanically, validate completeness fail-closed, then write the bundle.
+    An incomplete bundle is never issued — status `incomplete` means no
+    PINNED_SOURCE.json exists. Reference-set extraction is structural only:
+    access-log references, candidate manifest entries, policy pins, and
+    invalidation evidence references are reference-shape data, never outcome
+    content."""
+
+    def incomplete(reason: str) -> dict:
+        return {"status": "incomplete", "reason": reason}
 
     plan_bytes = plan_path.read_bytes()
     plan = json.loads(plan_bytes.decode("utf-8"))
-    files: list[dict] = []
+
+    # phase 1: gather — entries are (role, rel_path, data, reference|None)
+    entries: list[tuple[str, str, bytes, str | None]] = []
+    problems: list[str] = []
 
     def add(role: str, rel: str, data: bytes, reference: str | None = None) -> None:
-        entry = copy_into(output_dir, rel, data)
-        entry["role"] = role
-        if role == "artifact":
-            entry["reference"] = reference if reference is not None else artifact_reference(rel)
-        files.append(entry)
+        entries.append((role, rel, data, reference))
 
-    # frozen plan — exactly one, role plan
+    # frozen plan — exactly one
     add("plan", "plan.json", plan_bytes)
 
-    # executor outputs — copied wholesale by mechanical name mapping, never parsed
-    for report in sorted(executor_output.glob("report.*.json")):
-        add("report", report.name, report.read_bytes())
-    manifest_file = executor_output / "measurement_manifest.json"
-    if manifest_file.is_file():
-        add("measurement_manifest", "measurement_manifest.json", manifest_file.read_bytes())
-    for record in sorted(executor_output.glob("invalidation_record*.json")):
-        add("invalidation_record", record.name, record.read_bytes())
-    trigger_evidence = executor_output / "invalidation_trigger_evidence.json"
-    if trigger_evidence.is_file():
-        rel = "iteration2/invalidation-trigger-evidence"
-        add("artifact", rel, trigger_evidence.read_bytes(), artifact_reference(rel))
-    for generated in sorted(executor_output.glob("*_*_run*.json")):
-        stem = generated.name
-        matched = False
-        for prefix, kind in GENERATED_KINDS.items():
-            m = re.fullmatch(rf"{prefix}_(.+)_run(\d+)\.json", stem)
-            if m:
-                rel = f"iteration2/{kind}/{m.group(1)}/run{m.group(2)}"
-                add("artifact", rel, generated.read_bytes(), artifact_reference(rel))
-                matched = True
-                break
-        _ = matched  # unrecognized generated files are simply not artifacts — they are scratch
+    # executor outputs — mechanical name mapping; unrecognized files fail closed
+    recognized = set()
+    for item in sorted(executor_output.iterdir()) if executor_output.is_dir() else []:
+        if not item.is_file():
+            continue
+        name = item.name
+        if re.fullmatch(r"report\.[a-z_]+\.json", name):
+            add("report", name, item.read_bytes()); recognized.add(name)
+        elif name == "measurement_manifest.json":
+            add("measurement_manifest", name, item.read_bytes()); recognized.add(name)
+        elif re.fullmatch(r"invalidation_record.*\.json", name):
+            add("invalidation_record", name, item.read_bytes()); recognized.add(name)
+        elif name == "invalidation_trigger_evidence.json":
+            rel = "iteration2/invalidation-trigger-evidence"
+            add("artifact", rel, item.read_bytes(), artifact_reference(rel)); recognized.add(name)
+        else:
+            matched = False
+            for prefix, kind in GENERATED_KINDS.items():
+                m = re.fullmatch(rf"{prefix}_(.+)_run(\d+)\.json", name)
+                if m:
+                    rel = f"iteration2/{kind}/{m.group(1)}/run{m.group(2)}"
+                    add("artifact", rel, item.read_bytes(), artifact_reference(rel))
+                    recognized.add(name)
+                    matched = True
+                    break
+            if not matched and name.endswith(".json"):
+                problems.append(f"executor output contains unrecognized file {name!r} — refusing to guess its role")
 
-    # iteration-1 baseline artifact — reference verbatim from the frozen plan binding
+    # iteration-1 baseline artifact — every distinct binding reference must be
+    # packaged; silent collapse of multiple distinct references is prohibited
     binding_refs = set()
     for cohort in (plan.get("cohorts") or {}).values():
         binding = (cohort or {}).get("baseline_labels_binding") or {}
@@ -130,45 +134,142 @@ def package(
         if isinstance(ref, str) and ref:
             binding_refs.add(ref)
     iteration1_bytes = iteration1_path.read_bytes()
-    for ref in sorted(binding_refs):
-        add("artifact", "iteration1.json", iteration1_bytes, ref)
-        break  # one artifact entry; identical bytes under multiple refs collapse to the first
-    if not binding_refs:
+    if len(binding_refs) > 1:
+        problems.append(f"multiple distinct iteration-1 binding references {sorted(binding_refs)} — refusing to collapse silently")
+    elif binding_refs:
+        add("artifact", "iteration1.json", iteration1_bytes, sorted(binding_refs)[0])
+    else:
         add("artifact", "iteration1.json", iteration1_bytes, artifact_reference("iteration1.json"))
 
-    # candidate artifacts — authoritative references from the candidate manifest
+    # candidate manifest + candidate artifacts
     candidate_pin = (plan.get("candidate_generation") or {}).get("candidate_bytes") or {}
+    manifest_doc = None
     if candidate_manifest_path is not None and candidate_manifest_path.is_file():
         manifest_bytes = candidate_manifest_path.read_bytes()
-        add("artifact", "candidate-manifest", manifest_bytes, candidate_pin.get("manifest_reference") or artifact_reference("candidate-manifest"))
+        manifest_ref = candidate_pin.get("manifest_reference") or artifact_reference("candidate-manifest")
+        add("artifact", "candidate-manifest", manifest_bytes, manifest_ref)
         manifest_doc = json.loads(manifest_bytes.decode("utf-8"))
         for entry in manifest_doc.get("entries") or []:
             ref = entry.get("artifact_reference")
             if not isinstance(ref, str) or not ref.startswith("artifact://"):
+                problems.append(f"candidate manifest entry reference malformed: {ref!r}")
                 continue
             rel = ref[len("artifact://"):]
             source = candidate_dir / rel
-            if source.is_file():
-                add("artifact", rel, source.read_bytes(), ref)
-    # manifest bytes absent → package nothing rather than repair; consumer fails closed
+            if not source.is_file():
+                problems.append(f"candidate artifact bytes missing for {ref}")
+                continue
+            add("artifact", rel, source.read_bytes(), ref)
+    else:
+        problems.append("candidate manifest bytes missing — cannot package the candidate chain")
 
-    # policy document — reference verbatim from the frozen plan pin
+    # policy document
     policy = (plan.get("candidate_generation") or {}).get("policy_document")
     if isinstance(policy, dict) and isinstance(policy.get("reference"), str):
         policy_ref = policy["reference"]
         policy_rel = policy_ref[len("artifact://"):] if policy_ref.startswith("artifact://") else "policy-document"
         policy_path = candidate_dir / policy_rel
-        if policy_path.is_file():
+        if not policy_path.is_file():
+            problems.append(f"policy document bytes missing at {policy_rel}")
+        else:
             add("artifact", policy_rel, policy_path.read_bytes(), policy_ref)
 
-    # generation evidence package + workspace bytes — paths preserved verbatim
+    # generation evidence + workspace — workspace paths preserved verbatim at
+    # bundle root so workspace_manifest entries cross-check without translation
     if generation_evidence_path is not None and generation_evidence_path.is_file():
-        evidence_bytes = generation_evidence_path.read_bytes()
-        add("artifact", "generation/generation_evidence.json", evidence_bytes, artifact_reference("generation/generation_evidence.json"))
+        add("artifact", "generation_evidence.json", generation_evidence_path.read_bytes(), artifact_reference("generation_evidence.json"))
     if generation_workspace is not None and generation_workspace.is_dir():
         for workspace_file in sorted(p for p in generation_workspace.rglob("*") if p.is_file()):
-            rel = f"generation/{workspace_file.relative_to(generation_workspace).as_posix()}"
+            rel = workspace_file.relative_to(generation_workspace).as_posix()
             add("artifact", rel, workspace_file.read_bytes(), artifact_reference(rel))
+
+    # phase 2a: structural validation of the gathered entries
+    by_path: dict[str, tuple[str, bytes, str | None]] = {}
+    for role, rel, data, reference in entries:
+        existing = by_path.get(rel)
+        if existing is not None:
+            if existing[1] == data and role == "artifact" and existing[0] == "artifact":
+                continue  # identical bytes at identical path — dedupe, one entry serves both
+            problems.append(f"path collision with differing bytes or roles at {rel!r} — refusing silent namespace rewrite")
+            continue
+        by_path[rel] = (role, data, reference)
+
+    deduped: list[tuple[str, str, bytes, str | None]] = []
+    seen_paths: set[str] = set()
+    for role, rel, data, reference in entries:
+        if rel in seen_paths:
+            continue
+        seen_paths.add(rel)
+        deduped.append((role, rel, data, reference))
+
+    artifact_by_ref: dict[str, tuple[str, bytes]] = {}
+    for role, rel, data, reference in deduped:
+        if role == "artifact" and reference:
+            if reference in artifact_by_ref:
+                problems.append(f"duplicate artifact reference {reference}")
+            else:
+                artifact_by_ref[reference] = (rel, data)
+
+    # phase 2b: required reference set — mechanically extracted, never outcome data
+    required: dict[str, str | None] = {}  # reference → expected sha256 if declared
+
+    def require(ref, digest=None, origin=""):
+        if not isinstance(ref, str) or not ref:
+            problems.append(f"malformed reference in {origin}")
+            return
+        if ref in required and digest and required[ref] and required[ref] != digest:
+            problems.append(f"conflicting declared digests for {ref} across {origin}")
+        required.setdefault(ref, digest)
+
+    # measurement manifest access log references (+ declared digests)
+    manifest_file = executor_output / "measurement_manifest.json"
+    if manifest_file.is_file():
+        manifest_doc = json.loads(manifest_file.read_bytes().decode("utf-8"))
+        for entry in (manifest_doc.get("artifact_access_log") or []):
+            require(entry.get("artifact_reference"), entry.get("artifact_sha256"), "access log")
+    # invalidation record evidence references
+    for record in sorted(executor_output.glob("invalidation_record*.json")):
+        record_doc = json.loads(record.read_bytes().decode("utf-8"))
+        ev = record_doc.get("evidence_reference") or {}
+        require(ev.get("reference"), ev.get("sha256"), "invalidation record evidence")
+    # candidate manifest entry references — existence only. Entry digests are
+    # freeze-time pins: in an aborted measurement the divergence between pin and
+    # packaged bytes IS the invalidation evidence, never an input inconsistency.
+    if manifest_doc is not None:
+        for entry in manifest_doc.get("entries") or []:
+            require(entry.get("artifact_reference"), None, "candidate manifest")
+    # policy pin — digest-checked: policy bytes are generation-time static
+    # inputs, and a mismatch means the workspace does not match the freeze
+    if isinstance(policy, dict) and isinstance(policy.get("reference"), str):
+        require(policy["reference"], policy.get("sha256"), "policy pin")
+    # iteration-1 binding references
+    for ref in binding_refs:
+        require(ref, None, "iteration-1 binding")
+
+    # completeness check: every required reference packaged exactly, digest-consistent
+    for ref, declared in sorted(required.items()):
+        target = artifact_by_ref.get(ref)
+        if target is None:
+            problems.append(f"required reference {ref} is not packaged — incomplete bundle prohibited")
+        elif declared and sha256_bytes(target[1]) != declared:
+            problems.append(f"packaged bytes for {ref} do not match the declared digest — input inconsistency")
+
+    if problems:
+        return incomplete(problems[0])
+
+    # phase 3: write — only after completeness is established
+    if output_dir.exists():
+        shutil.rmtree(output_dir)
+    output_dir.mkdir(parents=True)
+    files: list[dict] = []
+    for role, rel, data, reference in deduped:
+        dest = output_dir / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        entry = {"path": rel, "sha256": sha256_bytes(data), "role": role}
+        if role == "artifact":
+            entry["reference"] = reference
+        files.append(entry)
 
     pinned = {
         "schema": BUNDLE_SCHEMA,
