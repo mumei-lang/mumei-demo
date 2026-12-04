@@ -68,10 +68,10 @@ Additionally, producer boundary wording is never trusted implicitly: a witness
 whose `requires_witness_boundary` is missing or lacks the scaffolding
 non-claim shape fails closed as `not_established`.
 
-## Negative-heavy coverage (28 tests)
+## Negative-heavy coverage
 
 old-binary surface absence, unparseable/missing verifier, incomplete
-provenance, non-raised witness values, tampered witness → excluded, unsat
+provenance, non-raised witness values, tampered witness → witness_inconsistent, unsat
 requires end-to-end, unsupported syntax/types/`result`/missing variables,
 division-by-zero replay, division/modulo sign semantics, boolean combinators,
 fixture honesty, control-spec shape, outcome-blind structure.

@@ -48,7 +48,7 @@ def _fake_verifier(tmp_path, payload):
 
 @needs_mumei
 class TestPositivePath:
-    def test_retained_fixture_verdict(self):
+    def test_nonempty_fixture_verdict(self):
         art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), MUMEI)
         assert art["verdict"] == "nonempty_witness_replayed"
         assert art["boundary"] == rw.BOUNDARY
@@ -56,7 +56,7 @@ class TestPositivePath:
         assert art["witness_sha256"]
         assert art["control_spec_sha256"]
 
-    def test_division_modulo_fixture_retained(self):
+    def test_division_modulo_fixture_nonempty(self):
         art = rw.evaluate_replay_witness(_candidate("division-fixture"), MUMEI)
         assert art["verdict"] == "nonempty_witness_replayed", "truncating division/modulo requires must replay consistently for a solver witness"
 
@@ -87,9 +87,9 @@ class TestFakeVerifierNegative:
         assert art["verdict"] == "not_established"
         assert "witness surface absent" in art["reason"] or "never a success signal" in art["reason"]
 
-    def test_inconsistent_witness_excluded(self, tmp_path):
+    def test_inconsistent_witness_inconsistent(self, tmp_path):
         """a producer witness contradicting the requires expression must classify
-        excluded — replay, never producer trust."""
+        witness_inconsistent — replay, never producer trust."""
         payload = {
             "failure_type": "ensures_unsat",
             "requires_witness": {"amount_cents": "99999999999", "recipient_count": "0"},
@@ -224,12 +224,12 @@ class TestOutcomeBlindAndVocabulary:
         assert "resolution" in rw.BOUNDARY, "the resolution non-claim must be pinned verbatim"
         assert "never promoted to resolution" in rw.BOUNDARY
 
-    def test_no_positive_claims_in_retained_reason(self):
+    def test_no_positive_claims_in_nonempty_reason(self):
         if MUMEI is None:
             pytest.skip("mumei binary unavailable")
         art = rw.evaluate_replay_witness(_candidate("nonempty-fixture"), MUMEI)
         assert art["verdict"] == "nonempty_witness_replayed"
-        # even a retained verdict must carry only the scaffolding claim
+        # even a nonempty_witness_replayed verdict must carry only the scaffolding claim
         assert "never resolution, adequacy" in art["reason"]
         assert "separation" not in art["reason"] or "never" in art["reason"]
 
