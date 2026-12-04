@@ -32,30 +32,50 @@ pre-decision content (`decision`/`business_decision` fields) than easter3.
    evidence pack re-pinning), retires the consumed packet, and updates
    pre-decision state pins in the test suite.
 
-## Row-content update — a new surface vs easter3
+## Row-content update — a new surface vs easter3 (machinery-generated, byte-exact)
 
 Unlike easter3 rows (keys `id/rationale/requirement/status` only), the
 payment_ledger P1 row carries `decision` and `business_decision` content
-fields that described the pre-decision state verbatim: `"...pending, not
-endorsed"` / `"OPEN — ..."`. Leaving them byte-identical post-decision would
-have been a stale contradiction — the row would claim the decision is still
-open while its status says formalized. The fields were therefore updated
-byte-minimally (compact-format-preserving string replacement) to record the
-decision honestly:
+fields that described the pre-decision state verbatim. Leaving them unchanged
+post-decision would be a stale contradiction — the row would claim the
+decision is still open while its status says formalized.
 
-- `decision`: `"human decision accept (2026-12-04, retrieval-recorded external
-  event mumei-demo#570 issuecomment-7412877348) — ...business/domain decision
-  record only; never correctness, adequacy, approval, or semantic-equivalence
-  evidence"`
-- `business_decision`: `"DECIDED — human decision accept recorded;
-  business/domain decision record only, adequacy never established"`
+**First-attempt defect (orchestrator review, honestly recorded)**: the initial
+application updated those fields as a manual post-application edit in the real
+lane only — the copied-lane `requirements.after.json` still carried the
+pre-decision pending/unendorsed wording, so the application evidence did not
+represent the final landing and `refinement_actions` hid the content edit.
+That is exactly the hidden-post-application-edit shape the evidence chain
+exists to prevent. The application was redone end-to-end:
 
-No approval-assertion vocabulary (`approved`/`endorsed by`/`adopted`) enters
-either field — the same smuggle scan that guards OPEN rows is now pinned over
-the DECIDED row in `test_p1_decision_is_agent_proposed_v1` (migrated pin). No
-`decision_provenance` key was added anywhere in readiness inputs — the
-laundering guard from the easter3 application is unchanged; provenance binds
-in the evidence chain artifacts, never in requirement rows.
+1. The machinery (`apply_decided_row_transition`) now generates the complete
+   final state inside the copied lane itself: byte-exact row-span surgery
+   (JSON-parser-located, never regex over structure) that flips the status and
+   canonically rewords any pre-decision `decision`/`business_decision` fields:
+
+   - `decision`: `"human decision accept per <event-url> — business/domain
+     decision record only; never correctness, adequacy, approval, or
+     semantic-equivalence evidence"`
+   - `business_decision`: `"DECIDED — human decision accept recorded;
+     business/domain decision record only, adequacy never established"`
+
+   No approval-assertion vocabulary enters either field (pinned by
+   `test_decided_row_carries_no_approval_vocabulary`); no `decision_provenance`
+   key is written anywhere (the key was dropped from the accept/reject path
+   entirely — it was always stripped before landing anyway, so writing it made
+   the copy a non-final state by construction).
+2. The document-level `evidence_boundary` marker sentence "no recorded human
+   decision exists" — true pre-decision — is mechanically scoped to "for the
+   rows still recorded open/pending" in the same pass.
+3. Every field change is enumerated machine-trackably: structured
+   `row_field_changes`/`document_field_changes` (exact before/after pairs) in
+   the application artifact plus human-readable `refinement_actions` entries.
+4. `requirements.after.json` is the byte-exact final state: the real lane
+   landing is a byte copy of it, pinned by
+   `test_after_artifact_byte_identical_to_real_lane`. The lane file is a
+   mixed-format hand-written document (indent-2 top level, compact rows) that
+   no single `json.dumps` configuration round-trips — which is why the
+   transition uses byte-span surgery instead of re-serialization.
 
 ## What the evidence establishes — and what it does not
 
@@ -102,6 +122,9 @@ in the evidence chain artifacts, never in requirement rows.
    - positive-control packet count floor 10 → 9 across all lanes.
    - `test_unformalized_rows_have_no_formalization` — the
      `agent_proposed_unendorsed` pin moved from P1 to P6 (still open).
+   - `test_only_p1_row_changed_from_pre_relabel_baseline_v1` — the
+     evidence_boundary digest pin migrated to the post-application scoped
+     wording (the unscoped claim became false when the decision was recorded).
    - two intent-traceability tests hard-coded `formalized` as a contradiction
      /tamper value — decision-state-dependent and broken the moment P1 was
      legitimately formalized. Both now derive the contradiction dynamically
@@ -115,6 +138,18 @@ in the evidence chain artifacts, never in requirement rows.
    evidence are honest provenance (the binary identity is part of the
    measurement), distinct from generated lane artifacts where machine paths
    are banned.
+
+## Round-2 corrections (orchestrator review of the first draft PR)
+
+1. Copied-lane application evidence now IS the complete final landing
+   state — byte-exact, machine-trackable, no hidden post-application edits.
+2. The accept/reject path no longer writes `decision_provenance` into copied
+   rows at all: the key was invariably stripped before landing (laundering
+   guard), so writing it made every copy a non-final state by construction.
+   Provenance binding lives in the evidence chain artifacts, unchanged.
+3. Narrow/reformulate pass-gate transitions use the same byte-exact
+   transition machinery, so future spec-editing decisions land byte-exactly
+   too. Their existing regression suites pass unchanged.
 
 ## Consumer impact
 

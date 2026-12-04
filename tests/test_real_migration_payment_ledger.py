@@ -498,6 +498,11 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
     # updated by the #528 wording event (reviewed -> agent-drafted): the boundary text
     # legitimately changed in that authorized event; this pin is the post-#528 baseline
     baseline_boundary = "d82714b5880b4edebfeb9759dd95d38ea31fbd2169cf729c4fc6b8aa86f6dc94"
+    # updated again by the 2026-12-04 P1 decision application (mumei-demo#570): the
+    # unscoped claim "no recorded human decision exists" became false the moment a
+    # decision was recorded — the machinery scopes it to the rows still open/pending.
+    # this pin is the post-application baseline; any further drift remains banned
+    post_decision_boundary = "62517161fe1f86f446e73e5567c57c4d44f96b3789a179dd8a7998100c9af770"
     expected_keys = {"L1", "L2", "L3", "L4", "L5", "L6", "P1", "P2", "P3", "P4",
                      "P5", "P6", "P7", "P8", "X1", "X2", "X3", "X4"}
 
@@ -511,8 +516,8 @@ def test_only_p1_row_changed_from_pre_relabel_baseline_v1() -> None:
         "host observations are finite-observation evidence — content must be identical"
     assert digest(current["schema"]) == baseline_schema
     assert digest(current["source"]) == baseline_source
-    assert digest(current["evidence_boundary"]) == baseline_boundary, \
-        "evidence_boundary must not drift beyond the authorized #528 wording correction"
+    assert digest(current["evidence_boundary"]) == post_decision_boundary, \
+        "evidence_boundary must not drift beyond the authorized #528 correction and the scoped post-decision wording"
 
 
 class TestP1PostDecisionState:
@@ -547,6 +552,43 @@ class TestP1PostDecisionState:
         assert any("packet absent" in p for p in out.get("problems", []))
         assert not (tmp_path / "out" / "application.json").exists(), \
             "a refused re-application writes no artifact"
+
+    def test_after_artifact_byte_identical_to_real_lane(self) -> None:
+        # the copied-lane application evidence IS the complete final landing state —
+        # never an approximation the real lane fixes up afterwards (hidden post-application
+        # edits would make the exact landing unreproducible for consumer re-check)
+        after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "requirements.after.json").read_bytes()
+        real = (FIXTURE / "requirements.json").read_bytes()
+        assert after == real, "copied-lane after-state must byte-match the real lane landing"
+
+    def test_application_enumerates_field_changes(self) -> None:
+        art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "application.json").read_text(encoding="utf-8"))
+        fields = {(c["row"], c["field"]) for c in art["row_field_changes"]}
+        assert ("P1", "status") in fields
+        assert ("P1", "decision") in fields
+        assert ("P1", "business_decision") in fields
+        assert any(c["field"] == "evidence_boundary" for c in art["document_field_changes"])
+        for c in art["row_field_changes"]:
+            assert c["before"] != c["after"], "field changes must be exact before/after pairs"
+        # machine-trackable: the artifact actions enumerate every non-status field change
+        actions = " ".join(art["refinement_actions"])
+        assert "field decision updated" in actions
+        assert "field business_decision updated" in actions
+        assert "evidence_boundary" in actions
+
+    def test_decided_row_carries_no_approval_vocabulary(self) -> None:
+        reqs = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+        p1 = next(r for r in reqs["requirements"] if r["id"] == "P1")
+        blob = (p1["decision"] + " " + p1["business_decision"]).lower()
+        for smuggle in ("approved", "endorsed", "adopted", "semantically equivalent"):
+            assert smuggle not in blob, f"decided-row wording must never carry approval/adequacy vocabulary, saw {smuggle!r}"
+        # correctness/adequacy may appear ONLY inside the canonical negation —
+        # pin the negation itself rather than substring-scanning the bare words
+        assert "never correctness, adequacy, approval, or semantic-equivalence evidence" in p1["decision"]
+        assert "adequacy never established" in p1["business_decision"]
+        # the evidence boundary is scoped to the rows still open, never overbroad
+        boundary = reqs["evidence_boundary"]
+        assert "no recorded human decision exists for the rows still recorded open/pending" in boundary
 
     def test_application_artifact_is_honest_report_only(self) -> None:
         art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p1" / "application.json").read_text(encoding="utf-8"))
