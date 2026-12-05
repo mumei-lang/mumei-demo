@@ -335,3 +335,102 @@ def test_negative_sibling_prefix_traversal_rejected(tmp_path):
     _, problems = validate_handoff(ws)
     assert problems, "sibling-prefix traversal must fail closed"
     assert any("escapes the workspace" in p or "missing" in p for p in problems)
+
+
+# ---------------------------------------------------------------------------
+# refusal-aware exact coverage — freeze integration regression tests
+# ---------------------------------------------------------------------------
+
+def generate_refusal_workspace(tmp_path, key=("TS03-D09", 1)) -> Path:
+    """Generation workspace with one model-refused row — synthetic mock only."""
+
+    class RefusingProvider(gr.TemplateMockProvider):
+        def complete(self, prompt: str, decode_parameters: dict) -> str:
+            cid, run = key
+            if cid in prompt and f'"run": {run}' in prompt:
+                return "FAIL"
+            return super().complete(prompt, decode_parameters)
+
+    return generate_workspace(tmp_path, provider=RefusingProvider())
+
+
+def test_refusal_freeze_positive_union_coverage(tmp_path):
+    """Refusal-aware coverage: adopted ∪ refused = plan rows exactly. Freeze
+    passes with one refused row; the plan embeds the refused key accounting."""
+    ws = generate_refusal_workspace(tmp_path)
+    result, problems = validate_handoff(ws)
+    assert problems == []
+    report, data = load_round2_report()
+    plan, problems = fz.build_plan(
+        report, data, REF, result["pin"],
+        candidate_manifest_bytes=result["manifest_bytes"],
+        refusals_bytes=result["refusals_bytes"],
+        executor_identity=dict(PINNED_EXECUTOR),
+    )
+    assert problems == []
+    assert plan["candidate_generation"]["refused_rows"] == ["TS03-D09/run1"]
+    assert plan["candidate_generation"]["refusals"]["reference"] == "artifact://candidates/refusals.json"
+    plan["plan_digest"] = v2.plan_digest(plan)
+    assert v2.validate_plan_v2(plan) == []
+
+
+def test_refusal_missing_bytes_fail_closed(tmp_path):
+    """Coverage without the refusals bytes: a workspace with refusals cannot
+    freeze when the caller omits the refusals artifact — fail closed, never
+    silently reconciled."""
+    ws = generate_refusal_workspace(tmp_path)
+    result, problems = validate_handoff(ws)
+    assert problems == []
+    report, data = load_round2_report()
+    plan, problems = fz.build_plan(
+        report, data, REF, result["pin"],
+        candidate_manifest_bytes=result["manifest_bytes"],
+        executor_identity=dict(PINNED_EXECUTOR),
+    )
+    assert plan is None
+    assert any("coverage mismatch" in p for p in problems)
+
+
+def test_refusals_artifact_deleted_fail_closed(tmp_path):
+    ws = generate_refusal_workspace(tmp_path)
+    (ws / "candidates" / "refusals.json").unlink()
+    result, problems = validate_handoff(ws)
+    assert result is None
+    assert any("refusals bytes missing" in p for p in problems)
+
+
+def test_refusals_digest_tamper_fail_closed(tmp_path):
+    ws = generate_refusal_workspace(tmp_path)
+    path = ws / "candidates" / "refusals.json"
+    doc = json.loads(path.read_text())
+    doc["entries"][0]["byte_count"] = 999
+    path.write_text(json.dumps(doc, sort_keys=True, separators=(",", ":")))
+    result, problems = validate_handoff(ws)
+    assert result is None
+    assert any("refusals digest mismatch" in p for p in problems)
+
+
+def test_adopted_refused_overlap_rejected(tmp_path):
+    """A row both adopted and refused violates disjoint accounting — craft the
+    overlap directly; handoff validation must fail closed."""
+    ws = generate_refusal_workspace(tmp_path)
+    # craft overlap: add an adopted row key into the refusals artifact and
+    # re-pin the handoff honestly (correct digests, wrong accounting)
+    path = ws / "candidates" / "refusals.json"
+    doc = json.loads(path.read_text())
+    doc["entries"].append({
+        "cohort_key": {"id": "GO03-D06", "run": 1},
+        "fail_bytes_sha256": hashlib.sha256(b"FAIL").hexdigest(),
+        "byte_count": 4,
+        "rejection_record": "model declared FAIL — model-refusal rejection under the prompt escape hatch, not a parse failure",
+    })
+    raw = json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()
+    path.write_bytes(raw)
+    handoff_path = ws / "freeze_handoff.json"
+    handoff = json.loads(handoff_path.read_text())
+    handoff["refusals"]["sha256"] = hashlib.sha256(raw).hexdigest()
+    handoff["refusals"]["byte_count"] = len(raw)
+    handoff_path.write_text(json.dumps(handoff, sort_keys=True, separators=(",", ":")))
+    result, problems = validate_handoff(ws)
+    assert result is None
+    assert any("both adopted and refused" in p for p in problems)

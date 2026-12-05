@@ -91,6 +91,8 @@ def valid_plan():
             "candidate_bytes": {"manifest_digest": DIGEST, "manifest_reference": "synthetic://candidates", "byte_count": 100},
             "provenance": {"class": "synthetic", "note": "synthetic fixture"},
             "policy_document": None,
+            "refusals": None,
+            "refused_rows": None,
         },
         "cohorts": {name: cohort(name) for name in v2.COHORT_NAMES},
         "classification": {
@@ -152,7 +154,7 @@ def valid_report():
         "evaluation_plan_digest": DIGEST,
         "cohort": "confirmatory",
         "rows": [valid_row()],
-        "aggregation": {"rows_measured": 1, "distinct_defects": 1, "cohort": "confirmatory"},
+        "aggregation": {"rows_measured": 1, "distinct_defects": 1, "cohort": "confirmatory", "generation_refused": []},
         "synthetic": True,
     }
 
@@ -753,6 +755,8 @@ def test_candidate_producer_declared_positive():
         "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS,
     }
     plan["candidate_generation"]["policy_document"] = {"reference": "synthetic://policy", "sha256": DIGEST}
+    plan["candidate_generation"]["refusals"] = {"reference": "synthetic://refusals", "sha256": DIGEST, "byte_count": 2}
+    plan["candidate_generation"]["refused_rows"] = []
     plan["measurement_executor"] = {"mode": "pinned_binary", "source_commit": "a" * 40, "binary_sha256": DIGEST, "version": "mumei-v0"}
     assert problems_of(plan) == ""
 
@@ -977,6 +981,8 @@ def test_producer_declared_with_policy_document_valid():
     plan = valid_plan()
     plan["candidate_generation"]["provenance"] = {"class": "producer_declared", "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS}
     plan["candidate_generation"]["policy_document"] = {"reference": "synthetic://policy", "sha256": DIGEST}
+    plan["candidate_generation"]["refusals"] = {"reference": "synthetic://refusals", "sha256": DIGEST, "byte_count": 2}
+    plan["candidate_generation"]["refused_rows"] = []
     plan["measurement_executor"] = dict(PINNED_EXECUTOR)
     assert v2.validate_plan_v2(plan) == []
 
@@ -991,6 +997,8 @@ def test_pinned_binary_executor_valid_and_malformed():
     plan = valid_plan()
     plan["candidate_generation"]["provenance"] = {"class": "producer_declared", "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS}
     plan["candidate_generation"]["policy_document"] = {"reference": "synthetic://policy", "sha256": DIGEST}
+    plan["candidate_generation"]["refusals"] = {"reference": "synthetic://refusals", "sha256": DIGEST, "byte_count": 2}
+    plan["candidate_generation"]["refused_rows"] = []
     plan["measurement_executor"] = dict(PINNED_EXECUTOR)
     assert v2.validate_plan_v2(plan) == []
     plan2 = valid_plan()
@@ -1029,6 +1037,8 @@ def test_executor_non_hex_commit_rejected():
     plan = valid_plan()
     plan["candidate_generation"]["provenance"] = {"class": "producer_declared", "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS}
     plan["candidate_generation"]["policy_document"] = {"reference": "synthetic://policy", "sha256": DIGEST}
+    plan["candidate_generation"]["refusals"] = {"reference": "synthetic://refusals", "sha256": DIGEST, "byte_count": 2}
+    plan["candidate_generation"]["refused_rows"] = []
     plan["measurement_executor"] = {"mode": "pinned_binary", "source_commit": "not-a-commit", "binary_sha256": DIGEST, "version": "v0"}
     assert any("source_commit" in p and "40-char" in p for p in v2.validate_plan_v2(plan))
 
@@ -1044,6 +1054,8 @@ def test_coherence_producer_declared_with_synthetic_executor_rejected():
     plan = valid_plan()
     plan["candidate_generation"]["provenance"] = {"class": "producer_declared", "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS}
     plan["candidate_generation"]["policy_document"] = {"reference": "synthetic://policy", "sha256": DIGEST}
+    plan["candidate_generation"]["refusals"] = {"reference": "synthetic://refusals", "sha256": DIGEST, "byte_count": 2}
+    plan["candidate_generation"]["refused_rows"] = []
     problems = v2.validate_plan_v2(plan)
     assert any("coherence" in p and "pinned_binary" in p for p in problems)
 

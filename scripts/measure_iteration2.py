@@ -460,30 +460,74 @@ def measure(
     if input_problems:
         return {"status": "incomplete", "reason": input_problems[0]}
 
-    # candidate coverage: entries for every cohort key, artifact files present
+    # candidate coverage: entries for every non-refused cohort key, artifact
+    # files present. generation-refused rows are exactly accounted in the frozen
+    # plan — they are never measured (no candidate exists) and never silently
+    # dropped: coverage validation requires adopted ∪ refused == plan keys.
     entries = {}
     for entry in manifest_doc.get("entries") or []:
         key = entry.get("cohort_key") or {}
         rendered = cohort_key_id(key) if isinstance(key, dict) and "id" in key else None
         if rendered:
             entries[rendered] = entry
+    generation = plan.get("candidate_generation") or {}
+    refused_rows = generation.get("refused_rows") or []
+    refused_set = set(refused_rows)
     ports = find_port_dirs(ports_root)
     rows_to_measure: list[tuple[str, dict]] = []
+    plan_keys: set = set()
     for cohort_name in v2.COHORT_NAMES:
         cohort = (plan.get("cohorts") or {}).get(cohort_name) or {}
         for item in cohort.get("keys") or []:
             rendered = cohort_key_id(item)
+            plan_keys.add(rendered)
+            if rendered in refused_set:
+                continue  # exactly accounted refusal — never measured
             if rendered not in entries:
                 return {"status": "incomplete", "reason": f"no candidate manifest entry for {rendered}"}
             if item["id"] not in ports:
                 return {"status": "incomplete", "reason": f"no reference port for {item['id']}"}
             rows_to_measure.append((cohort_name, item))
 
-    # candidate manifest schema validation: exact keys, no duplicates/missing/extra
+    # candidate manifest schema validation: exact keys for adopted rows
     expected_keys = {cohort_key_id(item) for _c, item in rows_to_measure}
     manifest_problems = v2.validate_candidate_manifest(manifest_doc, expected_keys=expected_keys)
     if manifest_problems:
         return {"status": "incomplete", "reason": f"candidate manifest invalid: {manifest_problems[0]}"}
+
+    # refusal-aware exact coverage: a refused key outside the plan row set, or a
+    # plan key in neither category, fails closed — never silently reconciled.
+    if not refused_set <= plan_keys:
+        return {"status": "incomplete", "reason": f"refused_rows outside the plan row set: {sorted(refused_set - plan_keys)}"}
+    adopted_set = set(entries)
+    if adopted_set & refused_set:
+        return {"status": "incomplete", "reason": "rows both adopted and generation-refused — accounting categories must be disjoint"}
+    if adopted_set | refused_set != plan_keys:
+        return {"status": "incomplete", "reason": "candidate coverage mismatch under refusal-aware exact accounting"}
+
+    # refusals artifact: digest verification against the frozen plan pin — the
+    # pinned artifact is the evidence behind the plan's refused_rows accounting.
+    refusals_pin = generation.get("refusals")
+    if isinstance(refusals_pin, dict) and refusals_pin.get("reference"):
+        refusals_path = resolve_artifact_reference(candidate_dir, refusals_pin["reference"])
+        if refusals_path is None or not refusals_path.is_file():
+            return {"status": "incomplete", "reason": "refusals artifact missing at pinned reference"}
+        refusals_bytes = refusals_path.read_bytes()
+        if sha256_bytes(refusals_bytes) != refusals_pin.get("sha256"):
+            return {"status": "incomplete", "reason": "refusals artifact digest mismatch against frozen plan pin"}
+        if len(refusals_bytes) != refusals_pin.get("byte_count"):
+            return {"status": "incomplete", "reason": "refusals artifact byte_count mismatch against frozen plan pin"}
+        try:
+            refusals_doc = json.loads(refusals_bytes.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return {"status": "incomplete", "reason": "refusals artifact unparseable"}
+        artifact_keys = set()
+        for rentry in refusals_doc.get("entries") or []:
+            rkey = rentry.get("cohort_key") or {}
+            if isinstance(rkey, dict) and "id" in rkey:
+                artifact_keys.add(cohort_key_id(rkey))
+        if artifact_keys != refused_set:
+            return {"status": "incomplete", "reason": "refusals artifact keys diverge from the frozen plan refused_rows — the accounting binding is broken"}
 
     # policy document: existence + sha256 verification fail-closed
     generation = plan.get("candidate_generation") or {}
@@ -550,6 +594,8 @@ def measure(
             cohort_rows = [(c, item) for c, item in rows_to_measure if c == cohort_name]
             if not cohort_rows:
                 continue
+            cohort_plan_keys = {cohort_key_id(item) for item in ((plan.get("cohorts") or {}).get(cohort_name) or {}).get("keys") or []}
+            cohort_refused = sorted(refused_set & cohort_plan_keys)
             rows_out = []
             for _cname, item in cohort_rows:
                 rendered = cohort_key_id(item)
@@ -581,6 +627,10 @@ def measure(
                     "rows_measured": len(rows_out),
                     "distinct_defects": distinct,
                     "cohort": cohort_name,
+                    # generation-refused rows are excluded from every measurement
+                    # denominator — never folded into not_established — and exactly
+                    # accounted here as their own statistic.
+                    "generation_refused": cohort_refused,
                 },
                 "synthetic": synthetic,
             }

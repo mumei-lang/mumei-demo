@@ -341,6 +341,7 @@ def _pin_for_doc(doc):
         "manifest_reference": "synthetic://candidates",
         "byte_count": len(raw),
         "policy_document": {"reference": "synthetic://policy", "sha256": "a" * 64},
+        "refusals": {"reference": "synthetic://refusals", "sha256": "c" * 64, "byte_count": 2},
     }
 
 

@@ -107,7 +107,8 @@ def assign_cohorts(rows: list[dict], visible_defect_ids: set[str]) -> tuple[dict
 
 def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
                candidate_manifest: dict | None, visible_defect_ids: set[str] | None = None,
-               executor_identity: dict | None = None, candidate_manifest_bytes: bytes | None = None) -> tuple[dict | None, list[str]]:
+               executor_identity: dict | None = None, candidate_manifest_bytes: bytes | None = None,
+               refusals_bytes: bytes | None = None) -> tuple[dict | None, list[str]]:
     problems: list[str] = []
     rows = report["rows"]
 
@@ -168,6 +169,7 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
         }
 
     policy_document = None
+    refused_keys_for_plan: set = set()
     if candidate_manifest is not None:
         candidate_bytes = {
             "manifest_digest": candidate_manifest["manifest_digest"],
@@ -195,7 +197,34 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
                     for key in cohorts[name]["keys"]:
                         rendered = f"{key['id']}/run{key['run']}"
                         expected.add(rendered)
-                problems.extend(v2.validate_candidate_manifest(candidate_manifest_doc, expected_keys=expected))
+                problems.extend(v2.validate_candidate_manifest(candidate_manifest_doc))
+                adopted_keys = set()
+                for entry in candidate_manifest_doc.get("entries") or []:
+                    if isinstance(entry, dict) and isinstance(entry.get("cohort_key"), dict):
+                        adopted_keys.add(f"{entry['cohort_key'].get('id')}/run{entry['cohort_key'].get('run')}")
+                # refusal-aware exact coverage: adopted ∪ refused must equal the
+                # plan row set exactly and disjointly. coverage is never relaxed —
+                # the accounting categories are extended instead.
+                refused_keys = set()
+                if refusals_bytes is not None:
+                    try:
+                        refusals_doc = json.loads(refusals_bytes.decode("utf-8"))
+                    except (UnicodeDecodeError, json.JSONDecodeError):
+                        refusals_doc = None
+                    if isinstance(refusals_doc, dict) and not v2.validate_generation_refusals(refusals_doc):
+                        for entry in refusals_doc.get("entries") or []:
+                            if isinstance(entry.get("cohort_key"), dict):
+                                refused_keys.add(f"{entry['cohort_key'].get('id')}/run{entry['cohort_key'].get('run')}")
+                overlap = adopted_keys & refused_keys
+                if overlap:
+                    problems.append(f"coverage accounting violation: rows both adopted and refused {sorted(overlap)}")
+                covered = adopted_keys | refused_keys
+                if covered != expected:
+                    problems.append(f"candidate coverage mismatch under refusal-aware exact accounting; missing={sorted(expected - covered)} extra={sorted(covered - expected)}")
+                elif not overlap:
+                    # only embed keys when accounting is exact — a malformed
+                    # accounting must never crystallize into a frozen plan.
+                    refused_keys_for_plan.update(refused_keys)
                 if hashlib.sha256(candidate_manifest_bytes).hexdigest() != candidate_manifest["manifest_digest"]:
                     problems.append("candidate manifest digest does not match the raw manifest artifact bytes")
                 if len(candidate_manifest_bytes) != candidate_manifest["byte_count"]:
@@ -245,6 +274,8 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             "candidate_bytes": candidate_bytes,
             "provenance": provenance,
             "policy_document": policy_document if candidate_manifest is not None else None,
+            "refusals": (candidate_manifest.get("refusals") if candidate_manifest is not None else None),
+            "refused_rows": sorted(refused_keys_for_plan) if candidate_manifest is not None else None,
         },
         "cohorts": cohorts,
         "classification": {
@@ -306,7 +337,7 @@ def load_and_validate_freeze_handoff(handoff_path: Path) -> tuple[dict | None, l
         return None, [f"freeze handoff malformed JSON: {exc}"]
     if not isinstance(handoff, dict) or handoff.get("schema_version") != HANDOFF_SCHEMA:
         return None, [f"freeze handoff schema_version must be exactly {HANDOFF_SCHEMA}"]
-    expected_keys = {"schema_version", "manifest_digest", "manifest_reference", "byte_count", "policy_document", "policy_id", "provenance_class"}
+    expected_keys = {"schema_version", "manifest_digest", "manifest_reference", "byte_count", "refusals", "policy_document", "policy_id", "provenance_class"}
     if set(handoff) != expected_keys:
         problems.append(f"freeze handoff exact keys {sorted(expected_keys)} required")
         return None, problems
@@ -323,6 +354,9 @@ def load_and_validate_freeze_handoff(handoff_path: Path) -> tuple[dict | None, l
         problems.append("freeze handoff policy_id required non-empty string")
     if handoff.get("provenance_class") not in v2.CANDIDATE_PROVENANCE_CLASSES:
         problems.append(f"freeze handoff provenance_class must be one of {sorted(v2.CANDIDATE_PROVENANCE_CLASSES)}")
+    refusals_pin = handoff.get("refusals")
+    if not isinstance(refusals_pin, dict) or set(refusals_pin) != {"reference", "sha256", "byte_count"}:
+        problems.append("freeze handoff refusals exact keys {reference, sha256, byte_count} required")
     if problems:
         return None, problems
 
@@ -385,6 +419,48 @@ def load_and_validate_freeze_handoff(handoff_path: Path) -> tuple[dict | None, l
         problems.append(f"freeze handoff manifest bytes are not valid JSON: {exc}")
         return None, problems
 
+    # refusals bytes: raw digest and byte_count must match the pin — the
+    # refusals artifact is always present (empty entries array when zero
+    # refusals), so a missing artifact is never ambiguous with zero refusals.
+    refusals_path = _resolve(refusals_pin["reference"]) if isinstance(refusals_pin, dict) else None
+    if refusals_path is None:
+        problems.append("freeze handoff refusals reference escapes the workspace — fail closed")
+        return None, problems
+    try:
+        refusals_bytes = refusals_path.read_bytes()
+    except OSError:
+        problems.append(f"freeze handoff refusals bytes missing at {refusals_pin['reference']} — exact coverage accounting cannot proceed without the refusals artifact")
+        return None, problems
+    if hashlib.sha256(refusals_bytes).hexdigest() != refusals_pin["sha256"]:
+        problems.append("freeze handoff refusals digest mismatch against raw refusals bytes")
+        return None, problems
+    if len(refusals_bytes) != refusals_pin["byte_count"]:
+        problems.append("freeze handoff refusals byte_count mismatch against raw refusals bytes")
+        return None, problems
+    try:
+        refusals_doc = json.loads(refusals_bytes)
+    except json.JSONDecodeError as exc:
+        problems.append(f"freeze handoff refusals bytes are not valid JSON: {exc}")
+        return None, problems
+    refusals_problems = v2.validate_generation_refusals(refusals_doc)
+    if refusals_problems:
+        problems.append(f"handoff refusals artifact invalid: {refusals_problems[0]}")
+        return None, problems
+    # disjointness: a row can never be both adopted and refused
+    manifest_keys = set()
+    if isinstance(manifest_doc, dict):
+        for entry in manifest_doc.get("entries") or []:
+            if isinstance(entry, dict) and isinstance(entry.get("cohort_key"), dict):
+                manifest_keys.add(f"{entry['cohort_key'].get('id')}/run{entry['cohort_key'].get('run')}")
+    refused_keys = set()
+    for entry in refusals_doc.get("entries") or []:
+        if isinstance(entry, dict) and isinstance(entry.get("cohort_key"), dict):
+            refused_keys.add(f"{entry['cohort_key'].get('id')}/run{entry['cohort_key'].get('run')}")
+    overlap = manifest_keys & refused_keys
+    if overlap:
+        problems.append(f"freeze handoff accounting violation: rows both adopted and refused {sorted(overlap)} — exact coverage requires disjoint categories")
+        return None, problems
+
     # every candidate artifact: exists, digest/byte_count match, schema shape
     # valid, policy_id matches the validated policy document, provenance class
     # matches the handoff — synthetic rehearsal and producer_declared real
@@ -444,8 +520,9 @@ def load_and_validate_freeze_handoff(handoff_path: Path) -> tuple[dict | None, l
         "provenance_class": handoff["provenance_class"],
         "policy_document": dict(policy_pin),
         "policy_id": policy_doc["policy_id"],
+        "refusals": dict(refusals_pin),
     }
-    return {"pin": pin, "manifest_bytes": manifest_bytes}, []
+    return {"pin": pin, "manifest_bytes": manifest_bytes, "refusals_bytes": refusals_bytes}, []
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -469,6 +546,7 @@ def main() -> int:
         return 1
     handoff_pin = None
     handoff_manifest_bytes = None
+    handoff_refusals_bytes = None
     if args.generation_freeze_handoff:
         result, handoff_problems = load_and_validate_freeze_handoff(Path(args.generation_freeze_handoff))
         if handoff_problems:
@@ -477,6 +555,7 @@ def main() -> int:
             return 1
         handoff_pin = result["pin"]
         handoff_manifest_bytes = result["manifest_bytes"]
+        handoff_refusals_bytes = result["refusals_bytes"]
         if args.candidate_manifest or args.candidate_manifest_document:
             print("FAIL: --generation-freeze-handoff supersedes --candidate-manifest inputs — never mix pin sources")
             return 1
@@ -518,7 +597,8 @@ def main() -> int:
             print("FAIL: executor identity is not a JSON object")
             return 1
     plan, problems = build_plan(report, data, args.artifact_reference, candidate_manifest,
-                                executor_identity=executor_identity, candidate_manifest_bytes=manifest_bytes)
+                                executor_identity=executor_identity, candidate_manifest_bytes=manifest_bytes,
+                                refusals_bytes=handoff_refusals_bytes)
     if problems or plan is None:
         for problem in problems:
             print(f"FAIL: {problem}")

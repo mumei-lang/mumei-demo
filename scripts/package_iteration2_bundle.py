@@ -177,6 +177,22 @@ def package(
         else:
             add("artifact", policy_rel, policy_path.read_bytes(), policy_ref)
 
+    # generation refusals artifact — refusal evidence is first-class bundle
+    # content: the digest-pinned record behind the plan's refused_rows accounting.
+    refusals_pin = (plan.get("candidate_generation") or {}).get("refusals")
+    if isinstance(refusals_pin, dict) and isinstance(refusals_pin.get("reference"), str):
+        refusals_ref = refusals_pin["reference"]
+        refusals_rel = refusals_ref[len("artifact://"):] if refusals_ref.startswith("artifact://") else "candidates/refusals.json"
+        refusals_path = candidate_dir / refusals_rel
+        if not refusals_path.is_file():
+            problems.append(f"refusals artifact bytes missing at {refusals_rel} — refusal evidence must never be silently absent")
+        else:
+            refusals_bytes = refusals_path.read_bytes()
+            if hashlib.sha256(refusals_bytes).hexdigest() != refusals_pin.get("sha256"):
+                problems.append("refusals artifact digest mismatch against the frozen plan pin — refusal evidence tampered")
+            else:
+                add("artifact", refusals_rel, refusals_bytes, refusals_ref)
+
     # generation evidence + workspace — workspace paths preserved verbatim at
     # bundle root so workspace_manifest entries cross-check without translation
     if generation_evidence_path is not None and generation_evidence_path.is_file():

@@ -35,6 +35,7 @@ POLICY_ID = "iteration2-generation-policy-v0-uniform-blind"
 # consumer bundle artifact references.
 CANDIDATE_REFERENCE_SCHEME = "artifact://candidates/{id}/run{run}.json"
 MANIFEST_RELATIVE_PATH = "candidates/manifest.json"
+REFUSALS_RELATIVE_PATH = "candidates/refusals.json"
 BENCHMARK_INPUT_REFERENCE = "artifact://inputs/benchmark.json"
 POLICY_RELATIVE_PATH = "policy.json"
 
@@ -532,6 +533,7 @@ def run_generation(
             by_key[(case["id"], case["run"])] = case
 
     rejections: list = []
+    refusals: dict = {}
     written: dict = {}
     for cid, run in rows:
         case = by_key.get((cid, run))
@@ -559,7 +561,20 @@ def run_generation(
         prompt_path.write_bytes(prompt_bytes)
         candidate, reason = adopt_draft(raw, provider.provenance_class, POLICY_ID)
         if candidate is None:
-            rejections.append(f"{cid}/run{run}: {reason}")
+            if reason is not None and reason.startswith(v2.MODEL_REFUSAL_REJECTION_PREFIX):
+                # verbatim FAIL is the prompt-contracted escape hatch — a
+                # model-refusal accounting category, never a shipping failure.
+                # the FAIL response bytes themselves are never persisted as a
+                # draft; only their digest and byte_count enter the record.
+                fail_bytes = raw.encode("utf-8")
+                refusals[f"{cid}/run{run}"] = {
+                    "cohort_key": {"id": cid, "run": run},
+                    "fail_bytes_sha256": sha256_bytes(fail_bytes),
+                    "byte_count": len(fail_bytes),
+                    "rejection_record": reason,
+                }
+            else:
+                rejections.append(f"{cid}/run{run}: {reason}")
             continue
         guard_problems = validate_overstrengthening_guards(candidate, sanitized["metadata"].get("requires", "true"))
         if guard_problems:
@@ -593,10 +608,23 @@ def run_generation(
     if rejections:
         return {"status": "incomplete", "rejections": rejections, "boundary": "partial candidate sets never ship — fail closed"}
 
-    # candidate manifest v0
+    # exact accounting invariant: every row is either adopted (written) or
+    # model-refused (refusals) — nothing may fall outside both categories.
+    # unknown gaps are impossible by loop construction, but the invariant is
+    # machine-checked here anyway because downstream coverage pins depend on it.
+    all_keys = {f"{cid}/run{run}" for cid, run in rows}
+    adopted_keys = set(written)
+    refused_keys = set(refusals)
+    if adopted_keys & refused_keys or adopted_keys | refused_keys != all_keys:
+        return {"status": "incomplete", "rejections": ["row accounting invariant violated — adopted ∪ refused must equal the corpus row set exactly and disjointly"], "boundary": "exact coverage accounting fail-closed"}
+
+    # candidate manifest v0 — adopted rows only. refusals are first-class
+    # accounting in their own artifact, never silent omissions.
     entries = []
     for cid, run in rows:
-        item = written[f"{cid}/run{run}"]
+        item = written.get(f"{cid}/run{run}")
+        if item is None:
+            continue
         entries.append({
             "cohort_key": item["cohort_key"],
             "artifact_reference": item["reference"],
@@ -604,13 +632,28 @@ def run_generation(
             "byte_count": item["byte_count"],
         })
     manifest = {"schema_version": v2.CANDIDATE_MANIFEST_SCHEMA, "entries": entries}
-    manifest_problems = v2.validate_candidate_manifest(manifest, expected_keys={f"{cid}/run{run}" for cid, run in rows})
+    manifest_problems = v2.validate_candidate_manifest(manifest, expected_keys=adopted_keys)
     if manifest_problems:
         return {"status": "incomplete", "rejections": [f"manifest invalid: {manifest_problems[0]}"], "boundary": "invalid manifest never ships"}
     manifest_bytes = canonical_json(manifest)
     manifest_path = workspace / MANIFEST_RELATIVE_PATH
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_bytes(manifest_bytes)
+
+    # generation refusals artifact — always emitted, even when empty: exact
+    # accounting requires the artifact to exist so downstream pins never have
+    # to guess whether zero refusals means "no refusals" or "not recorded".
+    refusals_doc = {
+        "schema_version": v2.REFUSALS_SCHEMA,
+        "entries": [refusals[key] for key in sorted(refusals)],
+    }
+    refusals_problems = v2.validate_generation_refusals(refusals_doc)
+    if refusals_problems:
+        return {"status": "incomplete", "rejections": [f"refusals invalid: {refusals_problems[0]}"], "boundary": "invalid refusals never ship"}
+    refusals_bytes = canonical_json(refusals_doc)
+    refusals_path = workspace / REFUSALS_RELATIVE_PATH
+    refusals_path.parent.mkdir(parents=True, exist_ok=True)
+    refusals_path.write_bytes(refusals_bytes)
 
     # policy document
     policy = build_policy_document(provider.provider, provider.model, decode_parameters)
@@ -630,6 +673,7 @@ def run_generation(
         "manifest_digest": sha256_bytes(manifest_bytes),
         "manifest_reference": "artifact://candidates/manifest.json",
         "byte_count": len(manifest_bytes),
+        "refusals": {"reference": "artifact://candidates/refusals.json", "sha256": sha256_bytes(refusals_bytes), "byte_count": len(refusals_bytes)},
         "policy_document": {"reference": "artifact://policy.json", "sha256": sha256_bytes(policy_bytes)},
         "policy_id": policy["policy_id"],
         "provenance_class": provider.provenance_class,
@@ -649,7 +693,9 @@ def run_generation(
             })
     row_artifact_chain = []
     for cid, run in rows:
-        item = written[f"{cid}/run{run}"]
+        item = written.get(f"{cid}/run{run}")
+        if item is None:
+            continue
         row_artifact_chain.append({"cohort_key": item["cohort_key"], **item["chain"]})
     evidence = {
         "schema_version": ge.EVIDENCE_SCHEMA,
@@ -674,6 +720,7 @@ def run_generation(
     return {
         "status": "completed",
         "rows": len(rows),
+        "generation_refused": len(refusals),
         "distinct_candidate_digests": len({e["sha256"] for e in entries}),
         "manifest": str(manifest_path),
         "policy": str(policy_path),
