@@ -22,6 +22,7 @@ from pathlib import Path
 PLAN_V2_SCHEMA = "mumei-demo.iteration2-evaluation-plan/v2"
 REPORT_V1_SCHEMA = "mumei-demo.iteration2-measurement-report/v1"
 REPLAY_WITNESS_SCHEMA = "mumei-demo.replay-witness-evaluation/v0"
+REPLAY_WITNESS_SCHEMAS = {REPLAY_WITNESS_SCHEMA, "mumei-demo.replay-witness-evaluation/v1"}  # v1 adds auxiliary witness_raw_values (#672) — both are honest schema declarations
 CANONICALIZATION = "json-utf8-sort-keys-compact-excluding-plan_digest"
 
 ALLOWED_CLASSIFICATIONS = {
@@ -879,8 +880,8 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
                 problems.append(f"{path}.vacuity_control_evidence.verdict: retention vocabulary laundering — {verdict!r} is baseline witness retention only")
             elif verdict not in VACUITY_VOCABULARY:
                 problems.append(f"{path}.vacuity_control_evidence.verdict: must use the direct requires-witness vacuity vocabulary")
-            if vac.get("artifact_schema") != REPLAY_WITNESS_SCHEMA and verdict in ("nonempty_witness_replayed", "witness_inconsistent"):
-                problems.append(f"{path}.vacuity_control_evidence.artifact_schema: witness verdicts require the v0 replay artifact schema")
+            if vac.get("artifact_schema") not in REPLAY_WITNESS_SCHEMAS and verdict in ("nonempty_witness_replayed", "witness_inconsistent"):
+                problems.append(f"{path}.vacuity_control_evidence.artifact_schema: witness verdicts require a known replay artifact schema version (v0 or v1)")
             if verdict in ("nonempty_witness_replayed", "witness_inconsistent"):
                 if not _sha256(vac.get("artifact_digest")):
                     problems.append(f"{path}.vacuity_control_evidence.artifact_digest: malformed sha256 for witness verdict")
