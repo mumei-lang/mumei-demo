@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import validate_iteration2_v2_schemas as v2  # noqa: E402
+import generate_iteration2_candidates as gen  # noqa: E402
 import validate_iteration2_generation_evidence as ge  # noqa: E402
 import generate_iteration2_candidates as gen  # noqa: E402
 
@@ -108,7 +109,8 @@ def assign_cohorts(rows: list[dict], visible_defect_ids: set[str]) -> tuple[dict
 def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
                candidate_manifest: dict | None, visible_defect_ids: set[str] | None = None,
                executor_identity: dict | None = None, candidate_manifest_bytes: bytes | None = None,
-               refusals_bytes: bytes | None = None) -> tuple[dict | None, list[str]]:
+               refusals_bytes: bytes | None = None,
+               lane: str | None = None) -> tuple[dict | None, list[str]]:
     problems: list[str] = []
     rows = report["rows"]
 
@@ -263,6 +265,7 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
 
     plan = {
         "schema_version": v2.PLAN_V2_SCHEMA,
+        **({"lane": lane} if lane is not None else {}),
         "declared_iteration1_visible_rows": {
             "rows": visible_keys,
             "visibility": "binary",
@@ -533,6 +536,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--candidate-manifest-document", help="optional canonical candidate manifest document JSON to validate against the pin")
     parser.add_argument("--generation-freeze-handoff", help="path to a generation runner freeze_handoff.json — validated fail-closed against raw workspace artifact bytes; the supported real-freeze path")
     parser.add_argument("--executor-identity", help="optional JSON file pinning the measurement executor identity; absent means synthetic_no_measurement")
+    parser.add_argument("--lane", default=None, choices=gen.GUIDANCE_VARIANTS, help="optional lane identity (round-7+ split-lanes) — recorded in the plan, closed-set validated")
     parser.add_argument("--output", required=True, help="output path for the generated plan JSON")
     return parser
 
@@ -598,7 +602,7 @@ def main() -> int:
             return 1
     plan, problems = build_plan(report, data, args.artifact_reference, candidate_manifest,
                                 executor_identity=executor_identity, candidate_manifest_bytes=manifest_bytes,
-                                refusals_bytes=handoff_refusals_bytes)
+                                refusals_bytes=handoff_refusals_bytes, lane=args.lane)
     if problems or plan is None:
         for problem in problems:
             print(f"FAIL: {problem}")

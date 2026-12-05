@@ -633,6 +633,7 @@ def measure(
                 "schema_version": "mumei-demo.iteration2-measurement-report/v1",
                 "evaluation_plan_digest": plan_digest_value,
                 "cohort": cohort_name,
+                **({"lane": plan["lane"]} if plan.get("lane") else {}),
                 "rows": rows_out,
                 "aggregation": {
                     "rows_measured": len(rows_out),

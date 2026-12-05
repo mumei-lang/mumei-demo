@@ -43,3 +43,8 @@ the schema version does not change unless the layout changes incompatibly.
 ### Changelog
 
 - 2026-12-06: initial canonical spec, documenting the round-6 as-built layout
+
+
+## Changelog
+
+- 2026-12-06: compatible optional addition — top-level `lane` key ("protection" or "naturalistic", closed set) records split-lanes identity for round-7+ plans. Absent in rounds 1-6 plans; validation treats it as optional-when-present. Schema string unchanged per versioning rules.
