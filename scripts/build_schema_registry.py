@@ -29,6 +29,10 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.iteration2-measurement-manifest/v0": "docs/schemas/iteration2-measurement-manifest-v0.md",
     "mumei-demo.iteration2-candidate/v1": "docs/schemas/iteration2-candidate-v1.md",
     "mumei-demo.iteration2-candidate-manifest/v0": "docs/schemas/iteration2-candidate-manifest-v0.md",
+    "mumei-demo.iteration2-generation-policy/v0": "docs/schemas/iteration2-generation-policy-v0.md",
+    "mumei-demo.iteration2-generation-evidence/v0": "docs/schemas/iteration2-generation-evidence-v0.md",
+    "mumei-demo.iteration2-generation-refusals/v0": "docs/schemas/iteration2-generation-refusals-v0.md",
+    "mumei-demo.iteration2-generation-freeze-handoff/v0": "docs/schemas/iteration2-generation-freeze-handoff-v0.md",
 }
 
 
