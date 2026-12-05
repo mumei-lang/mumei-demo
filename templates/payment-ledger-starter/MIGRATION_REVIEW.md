@@ -14,13 +14,33 @@ The gate instance is a hand-written judgment artifact pinned to specific measure
 
 Start from the downloaded `mumei-audit-evidence` artifact after the `verify-downloaded-evidence` job or an equivalent offline verifier run has passed. Artifact verification is a corruption/consistency check; it does not make the migration correct.
 
+### The machine-verified / human-judgment partition
+
+Review effort is bounded only if you do not redo by hand what the artifact verifier already checks mechanically. The verifier (`verify_audit_evidence_artifact.py`, fetched at the action-reported revision) fails closed on all of the following — **do not re-verify these by hand; verify the verifier ran and read its verdict**:
+
+- artifact structure: required files present, non-empty, regular (no symlink substitution), including hidden companion files, with the companion file count verified unchanged across the upload/download round trip;
+- report schema conformance: `audit.json` required keys and role non-conflation, SARIF version 2.1.0, baseline schema version, migration execution schema exactly `mumei.migration-execution/v1`;
+- count consistency: per-state candidate counts recomputed from the candidate list must match both `summary` and `status.json` exactly, and `review_required` must be consistent with the candidate states;
+- evidence boundary presence: the host semantic-equivalence boundary strings must be present in both the execution artifact and status — their absence is a verifier failure, not a detail to notice by reading;
+- provenance markers: auto-migrate provenance (`added`/`requested`), timing monotonicity, absence of unsupported-CLI markers, zero operational-error candidates in a successful run;
+- per-candidate generated `.mm` validated-artifact claims, and — when the strict options are enabled — proof-certificate/source correspondence and independent Z3 re-verification of generated `.mm` files.
+
+If the job or your offline run did not pass, stop here: unverified evidence is not reviewable evidence. If it passed, the remaining work in this runbook is exactly the part no machine verdict exists for or ever can:
+
+- whether each contract represents the host function's intent (section 3);
+- how blockers should be resolved, including type-mapping design (sections 2–3);
+- adopt/edit/reject/defer dispositions and their rationale (sections 2, 5, 7);
+- whether suppression, abandonment, or reversal decisions are acceptable product policy (section 7).
+
+Neither list substitutes for the other in either direction: machine verification never covers intent, and human reading never adds anything to a digest chain the verifier already checked. When recording provenance hashes for copied companion files, recompute them mechanically (`sha256sum`) as an authoring step — that recording is not a re-verification of the artifact, which the verifier already completed.
+
 Review these entries together:
 
 - `migration-execution/migration_execution.json` for candidate state, generated artifact claims, provenance, and blockers;
 - `migration-execution/status.json` for count consistency and `review_required`;
 - copied files under `migration-execution/generated-artifacts/` for the actual generated `.mm` and companion evidence.
 
-Paths inside `migration_execution.json` are runner/workspace provenance, not portable links in the downloaded artifact. Recompute hashes from copied companion files when recording provenance.
+Paths inside `migration_execution.json` are runner/workspace provenance, not portable links in the downloaded artifact.
 
 ## 2. Classify every candidate
 
@@ -230,7 +250,7 @@ Baseline suppression is CI policy, not evidence — a fingerprint in `audit-base
 
 ### What machines re-verify and what they never can
 
-Consistent with the machine-recheck delegation partition: artifact integrity, digest chains, manifest hash correspondence, and verification reruns are mechanically checkable — do not re-verify them by hand; verify the verifier ran and read its verdict. Human judgment is required exactly where no machine verdict exists or ever can: whether the contract represents host intent, whether rejection is warranted, whether abandonment is acceptable product policy, and whether a suppression reversal implies process change. Neither list substitutes for the other in either direction.
+The machine-verified / human-judgment partition of section 1 applies here unchanged: artifact integrity, digest chains, manifest hash correspondence, and verification reruns are mechanically checkable — do not re-verify them by hand; verify the verifier ran and read its verdict. Human judgment is required exactly where no machine verdict exists or ever can: whether the contract represents host intent, whether rejection is warranted, whether abandonment is acceptable product policy, and whether a suppression reversal implies process change. Neither list substitutes for the other in either direction.
 
 ## 8. Protect the human decision boundary
 
