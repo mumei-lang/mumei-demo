@@ -1,0 +1,443 @@
+{
+  "schema": "mumei-demo.iteration2-replay-sidecar/v0",
+  "purpose": "multi-row exact replay supplement for the round-3 evidence bundle \u2014 the bundle deliberately does not contain replay closure; this sidecar carries the exact executor binary, port bytes, witness inputs, and invocation contract needed to replay every measured row",
+  "boundary": "replay exactness evidence only \u2014 never correctness, adequacy, defect-detection, approval, or semantic-equivalence evidence. output stability classification is a producer declaration about the measurement pipeline, not a machine-verified property of the executor",
+  "binding": {
+    "target_bundle_tarball_sha256": "212db584965114cff0029ba05fc4f08bf6430c40b0b066cbf617756735d47d74",
+    "frozen_plan_digest": "cde75fde123067cc4db73fa6c15a10f6665ea90eba8c981235656d1d87677cc8",
+    "producer_machinery_revision": "e04a141e483e1a97e522137c5322db5f9afeb7b8",
+    "producer_repo": "mumei-lang/mumei-demo"
+  },
+  "executor": {
+    "file": "executor/mumei",
+    "sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+    "byte_count": 320588664,
+    "source_commit": "edc25008959581e34374a82fdf92a053106488ad",
+    "version": "mumei-0.7.3",
+    "identity_match": "byte-identical to the frozen plan measurement_executor pin (binary_sha256 b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f)"
+  },
+  "measured_rows": 26,
+  "ports": {
+    "PY05-D01/run1": {
+      "defect_id": "PY05-D01",
+      "run": 1,
+      "cohort": "training",
+      "buggy_mm_sha256": "3c15a7ed69e15842ea5d75fdc790f17ef0cf318d984f91325a44d36f26fd6843",
+      "fixed_mm_sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc",
+      "port_path_in_producer_repo": "proofs/python/py-05-intutils/PY05-D01",
+      "sidecar_files": {
+        "buggy": "ports/PY05-D01/buggy.mm",
+        "fixed": "ports/PY05-D01/fixed.mm"
+      }
+    },
+    "PY05-D01/run2": {
+      "defect_id": "PY05-D01",
+      "run": 2,
+      "cohort": "training",
+      "buggy_mm_sha256": "3c15a7ed69e15842ea5d75fdc790f17ef0cf318d984f91325a44d36f26fd6843",
+      "fixed_mm_sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc",
+      "port_path_in_producer_repo": "proofs/python/py-05-intutils/PY05-D01",
+      "sidecar_files": {
+        "buggy": "ports/PY05-D01/buggy.mm",
+        "fixed": "ports/PY05-D01/fixed.mm"
+      }
+    },
+    "PY05-D01/run3": {
+      "defect_id": "PY05-D01",
+      "run": 3,
+      "cohort": "training",
+      "buggy_mm_sha256": "3c15a7ed69e15842ea5d75fdc790f17ef0cf318d984f91325a44d36f26fd6843",
+      "fixed_mm_sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc",
+      "port_path_in_producer_repo": "proofs/python/py-05-intutils/PY05-D01",
+      "sidecar_files": {
+        "buggy": "ports/PY05-D01/buggy.mm",
+        "fixed": "ports/PY05-D01/fixed.mm"
+      }
+    },
+    "PY06-D01/run1": {
+      "defect_id": "PY06-D01",
+      "run": 1,
+      "cohort": "training",
+      "buggy_mm_sha256": "1eeae8ee8f9643bb72af239f48f4007b271156ccfe28f37157d3d9e34993bef9",
+      "fixed_mm_sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab",
+      "port_path_in_producer_repo": "proofs/python/py-06-payment-posting/PY06-D01",
+      "sidecar_files": {
+        "buggy": "ports/PY06-D01/buggy.mm",
+        "fixed": "ports/PY06-D01/fixed.mm"
+      }
+    },
+    "PY06-D01/run2": {
+      "defect_id": "PY06-D01",
+      "run": 2,
+      "cohort": "training",
+      "buggy_mm_sha256": "1eeae8ee8f9643bb72af239f48f4007b271156ccfe28f37157d3d9e34993bef9",
+      "fixed_mm_sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab",
+      "port_path_in_producer_repo": "proofs/python/py-06-payment-posting/PY06-D01",
+      "sidecar_files": {
+        "buggy": "ports/PY06-D01/buggy.mm",
+        "fixed": "ports/PY06-D01/fixed.mm"
+      }
+    },
+    "PY06-D01/run3": {
+      "defect_id": "PY06-D01",
+      "run": 3,
+      "cohort": "training",
+      "buggy_mm_sha256": "1eeae8ee8f9643bb72af239f48f4007b271156ccfe28f37157d3d9e34993bef9",
+      "fixed_mm_sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab",
+      "port_path_in_producer_repo": "proofs/python/py-06-payment-posting/PY06-D01",
+      "sidecar_files": {
+        "buggy": "ports/PY06-D01/buggy.mm",
+        "fixed": "ports/PY06-D01/fixed.mm"
+      }
+    },
+    "TS03-D09/run1": {
+      "defect_id": "TS03-D09",
+      "run": 1,
+      "cohort": "training",
+      "buggy_mm_sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d",
+      "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
+      "port_path_in_producer_repo": "proofs/typescript/ts-03-invoice-cli/TS03-D09",
+      "sidecar_files": {
+        "buggy": "ports/TS03-D09/buggy.mm",
+        "fixed": "ports/TS03-D09/fixed.mm"
+      }
+    },
+    "TS03-D09/run2": {
+      "defect_id": "TS03-D09",
+      "run": 2,
+      "cohort": "training",
+      "buggy_mm_sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d",
+      "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
+      "port_path_in_producer_repo": "proofs/typescript/ts-03-invoice-cli/TS03-D09",
+      "sidecar_files": {
+        "buggy": "ports/TS03-D09/buggy.mm",
+        "fixed": "ports/TS03-D09/fixed.mm"
+      }
+    },
+    "TS03-D09/run3": {
+      "defect_id": "TS03-D09",
+      "run": 3,
+      "cohort": "training",
+      "buggy_mm_sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d",
+      "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
+      "port_path_in_producer_repo": "proofs/typescript/ts-03-invoice-cli/TS03-D09",
+      "sidecar_files": {
+        "buggy": "ports/TS03-D09/buggy.mm",
+        "fixed": "ports/TS03-D09/fixed.mm"
+      }
+    },
+    "GO03-D06/run1": {
+      "defect_id": "GO03-D06",
+      "run": 1,
+      "cohort": "confirmatory",
+      "buggy_mm_sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2",
+      "fixed_mm_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
+      "port_path_in_producer_repo": "proofs/go/go-03-auth-gateway/GO03-D06",
+      "sidecar_files": {
+        "buggy": "ports/GO03-D06/buggy.mm",
+        "fixed": "ports/GO03-D06/fixed.mm"
+      }
+    },
+    "GO03-D06/run2": {
+      "defect_id": "GO03-D06",
+      "run": 2,
+      "cohort": "confirmatory",
+      "buggy_mm_sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2",
+      "fixed_mm_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
+      "port_path_in_producer_repo": "proofs/go/go-03-auth-gateway/GO03-D06",
+      "sidecar_files": {
+        "buggy": "ports/GO03-D06/buggy.mm",
+        "fixed": "ports/GO03-D06/fixed.mm"
+      }
+    },
+    "RS01-D04/run3": {
+      "defect_id": "RS01-D04",
+      "run": 3,
+      "cohort": "confirmatory",
+      "buggy_mm_sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13",
+      "fixed_mm_sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1",
+      "port_path_in_producer_repo": "proofs/rust/rs-01-bank-core/RS01-D04",
+      "sidecar_files": {
+        "buggy": "ports/RS01-D04/buggy.mm",
+        "fixed": "ports/RS01-D04/fixed.mm"
+      }
+    },
+    "SOL03-D08/run2": {
+      "defect_id": "SOL03-D08",
+      "run": 2,
+      "cohort": "confirmatory",
+      "buggy_mm_sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a",
+      "fixed_mm_sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1",
+      "port_path_in_producer_repo": "proofs/solidity/sol-03-staking-rewards/SOL03-D08",
+      "sidecar_files": {
+        "buggy": "ports/SOL03-D08/buggy.mm",
+        "fixed": "ports/SOL03-D08/fixed.mm"
+      }
+    },
+    "SOL03-D08/run3": {
+      "defect_id": "SOL03-D08",
+      "run": 3,
+      "cohort": "confirmatory",
+      "buggy_mm_sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a",
+      "fixed_mm_sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1",
+      "port_path_in_producer_repo": "proofs/solidity/sol-03-staking-rewards/SOL03-D08",
+      "sidecar_files": {
+        "buggy": "ports/SOL03-D08/buggy.mm",
+        "fixed": "ports/SOL03-D08/fixed.mm"
+      }
+    },
+    "PY01-D10/run1": {
+      "defect_id": "PY01-D10",
+      "run": 1,
+      "cohort": "held_out",
+      "buggy_mm_sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903",
+      "fixed_mm_sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f",
+      "port_path_in_producer_repo": "proofs/python/py-01-expense-tracker/PY01-D10",
+      "sidecar_files": {
+        "buggy": "ports/PY01-D10/buggy.mm",
+        "fixed": "ports/PY01-D10/fixed.mm"
+      }
+    },
+    "PY01-D10/run2": {
+      "defect_id": "PY01-D10",
+      "run": 2,
+      "cohort": "held_out",
+      "buggy_mm_sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903",
+      "fixed_mm_sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f",
+      "port_path_in_producer_repo": "proofs/python/py-01-expense-tracker/PY01-D10",
+      "sidecar_files": {
+        "buggy": "ports/PY01-D10/buggy.mm",
+        "fixed": "ports/PY01-D10/fixed.mm"
+      }
+    },
+    "RS03-D02/run1": {
+      "defect_id": "RS03-D02",
+      "run": 1,
+      "cohort": "held_out",
+      "buggy_mm_sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a",
+      "fixed_mm_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
+      "port_path_in_producer_repo": "proofs/rust/rs-03-matrix-tool/RS03-D02",
+      "sidecar_files": {
+        "buggy": "ports/RS03-D02/buggy.mm",
+        "fixed": "ports/RS03-D02/fixed.mm"
+      }
+    },
+    "RS03-D02/run2": {
+      "defect_id": "RS03-D02",
+      "run": 2,
+      "cohort": "held_out",
+      "buggy_mm_sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a",
+      "fixed_mm_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
+      "port_path_in_producer_repo": "proofs/rust/rs-03-matrix-tool/RS03-D02",
+      "sidecar_files": {
+        "buggy": "ports/RS03-D02/buggy.mm",
+        "fixed": "ports/RS03-D02/fixed.mm"
+      }
+    },
+    "TS01-D07/run3": {
+      "defect_id": "TS01-D07",
+      "run": 3,
+      "cohort": "held_out",
+      "buggy_mm_sha256": "bc52ce531372b19cf94ef52d5141908a4f3610b36613d9d359f8e586b0713667",
+      "fixed_mm_sha256": "0218c2c6215a4d7b3d7cc4de41f14d50dfdb3aeff962c220de5c3be1efa44706",
+      "port_path_in_producer_repo": "proofs/typescript/ts-01-task-board/TS01-D07",
+      "sidecar_files": {
+        "buggy": "ports/TS01-D07/buggy.mm",
+        "fixed": "ports/TS01-D07/fixed.mm"
+      }
+    },
+    "PY03-D03/run1": {
+      "defect_id": "PY03-D03",
+      "run": 1,
+      "cohort": "auxiliary",
+      "buggy_mm_sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521",
+      "fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
+      "port_path_in_producer_repo": "proofs/python/py-03-ledger-api/PY03-D03",
+      "sidecar_files": {
+        "buggy": "ports/PY03-D03/buggy.mm",
+        "fixed": "ports/PY03-D03/fixed.mm"
+      }
+    },
+    "PY03-D03/run2": {
+      "defect_id": "PY03-D03",
+      "run": 2,
+      "cohort": "auxiliary",
+      "buggy_mm_sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521",
+      "fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
+      "port_path_in_producer_repo": "proofs/python/py-03-ledger-api/PY03-D03",
+      "sidecar_files": {
+        "buggy": "ports/PY03-D03/buggy.mm",
+        "fixed": "ports/PY03-D03/fixed.mm"
+      }
+    },
+    "PY03-D03/run3": {
+      "defect_id": "PY03-D03",
+      "run": 3,
+      "cohort": "auxiliary",
+      "buggy_mm_sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521",
+      "fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
+      "port_path_in_producer_repo": "proofs/python/py-03-ledger-api/PY03-D03",
+      "sidecar_files": {
+        "buggy": "ports/PY03-D03/buggy.mm",
+        "fixed": "ports/PY03-D03/fixed.mm"
+      }
+    },
+    "SOL01-D07/run2": {
+      "defect_id": "SOL01-D07",
+      "run": 2,
+      "cohort": "auxiliary",
+      "buggy_mm_sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1",
+      "fixed_mm_sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b",
+      "port_path_in_producer_repo": "proofs/solidity/sol-01-token-vault/SOL01-D07",
+      "sidecar_files": {
+        "buggy": "ports/SOL01-D07/buggy.mm",
+        "fixed": "ports/SOL01-D07/fixed.mm"
+      }
+    },
+    "SOL01-D07/run3": {
+      "defect_id": "SOL01-D07",
+      "run": 3,
+      "cohort": "auxiliary",
+      "buggy_mm_sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1",
+      "fixed_mm_sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b",
+      "port_path_in_producer_repo": "proofs/solidity/sol-01-token-vault/SOL01-D07",
+      "sidecar_files": {
+        "buggy": "ports/SOL01-D07/buggy.mm",
+        "fixed": "ports/SOL01-D07/fixed.mm"
+      }
+    },
+    "TS03-D04/run1": {
+      "defect_id": "TS03-D04",
+      "run": 1,
+      "cohort": "auxiliary",
+      "buggy_mm_sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed",
+      "fixed_mm_sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636",
+      "port_path_in_producer_repo": "proofs/typescript/ts-03-invoice-cli/TS03-D04",
+      "sidecar_files": {
+        "buggy": "ports/TS03-D04/buggy.mm",
+        "fixed": "ports/TS03-D04/fixed.mm"
+      }
+    },
+    "TS03-D04/run2": {
+      "defect_id": "TS03-D04",
+      "run": 2,
+      "cohort": "auxiliary",
+      "buggy_mm_sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed",
+      "fixed_mm_sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636",
+      "port_path_in_producer_repo": "proofs/typescript/ts-03-invoice-cli/TS03-D04",
+      "sidecar_files": {
+        "buggy": "ports/TS03-D04/buggy.mm",
+        "fixed": "ports/TS03-D04/fixed.mm"
+      }
+    }
+  },
+  "witness_manifest": {
+    "file": "witnesses/baseline_defect_witnesses.json",
+    "sha256": "a5c420e2abd5edcf90d453c1fcad35fc38b3f3a8de89d4272a47e5cc852e76ba",
+    "byte_count": 43524
+  },
+  "replay_inputs": {
+    "GO03-D06": {
+      "file": "witnesses/replay_GO03-D06.json",
+      "sha256": "536ac299a53a8aeffd40da7b065c5b160761d94a2456568105731777cd123b6e",
+      "bytes": 186
+    },
+    "PY01-D10": {
+      "file": "witnesses/replay_PY01-D10.json",
+      "sha256": "69eab25dd8f766fb778a4d0d4c561ab2d5504a9d131274dc3604861c99921fb5",
+      "bytes": 163
+    },
+    "PY03-D03": {
+      "file": "witnesses/replay_PY03-D03.json",
+      "sha256": "d4bf5db4f06441e8d90c64494b63947621444a048b4b7e6fde046892bbc0bd1c",
+      "bytes": 189
+    },
+    "PY05-D01": {
+      "file": "witnesses/replay_PY05-D01.json",
+      "sha256": "3d25c7055d44aaee8da5f82592d7dcde5a71c5763a175611fcd1a2245316f7e8",
+      "bytes": 193
+    },
+    "PY06-D01": {
+      "file": "witnesses/replay_PY06-D01.json",
+      "sha256": "d816cdfa8f8f3a0173e521c9814a8331e318e4c046d895a4df709328f82158f1",
+      "bytes": 275
+    },
+    "RS01-D04": {
+      "file": "witnesses/replay_RS01-D04.json",
+      "sha256": "4e331e2b0b950f2f742fe3a6b7c4c3a6765bdaf0b0a76fce8c635566cb055ec8",
+      "bytes": 217
+    },
+    "RS03-D02": {
+      "file": "witnesses/replay_RS03-D02.json",
+      "sha256": "0a130c29314c55ba7ef473aff3550d8dfb35b432b2e686eb0d1b103a9819f794",
+      "bytes": 201
+    },
+    "SOL01-D07": {
+      "file": "witnesses/replay_SOL01-D07.json",
+      "sha256": "06dbc9cbba6ca1215e1f4a16a63da4d369d83ca1efb196cecf5a6176209721c5",
+      "bytes": 188
+    },
+    "SOL03-D08": {
+      "file": "witnesses/replay_SOL03-D08.json",
+      "sha256": "7fdadf3d1242fbf439108b3f651e8241b1110fd41860952f559ec27ba3c17376",
+      "bytes": 194
+    },
+    "TS01-D07": {
+      "file": "witnesses/replay_TS01-D07.json",
+      "sha256": "9bf89f85fd9a25ae3afdc0b677ee2e2bdb81de9b0ac033817c7ecb17c0c096d3",
+      "bytes": 215
+    },
+    "TS03-D04": {
+      "file": "witnesses/replay_TS03-D04.json",
+      "sha256": "a13361a09d27c932808459fc92d1d4f54a0c5029f1f8b339e6ab461941db55be",
+      "bytes": 166
+    },
+    "TS03-D09": {
+      "file": "witnesses/replay_TS03-D09.json",
+      "sha256": "f359c72e41b12ed8457489b1a08c82bc4b1ad2c76237713562f1dd4ca98f3d15",
+      "bytes": 189
+    }
+  },
+  "invocation_contract": {
+    "argv": [
+      "mumei",
+      "verify",
+      "--json",
+      "case.mm"
+    ],
+    "filename_convention": "the port file is materialized as case.mm in a clean temporary working directory",
+    "timeout_seconds": 120,
+    "cwd": "clean temporary directory \u2014 no proof store, no cache (measurement ran with isolated HOME)",
+    "environment": "no MUMEI_* overrides; isolated HOME so the proof store at $HOME/.mumei/proof-store cannot produce cache hits",
+    "loader_environment": "LD_LIBRARY_PATH must include the directory containing the pinned runtime/libz3.so (link name libz3.so.4 \u2014 symlink or rename as needed); executor is dynamically linked",
+    "executable_bit": "executor/mumei is tarred with the executable bit set; if extraction drops it, chmod +x is part of the replay contract"
+  },
+  "platform_contract": {
+    "os": "linux x86_64 (Ubuntu, glibc)",
+    "z3": "bundled/dynamic per the executor build at the pinned source commit",
+    "notes": "the executor binary is dynamically linked; replay requires a compatible glibc and z3 runtime as built"
+  },
+  "output_stability_classification": {
+    "classification": "producer_declared_deterministic",
+    "basis": "round-2 re-measurement determinism verification produced byte-identical report digests across two independent runs of the same machinery/inputs; round-3 witness-correction re-measurement reproduced identical classification distributions. no environment-dependent digest inputs are known",
+    "not_verified": "byte-identical replay on a different machine is a producer declaration, never a machine-verified cross-platform property",
+    "z3_version_note": "consumer replay under z3 4.14.1 runtime: 26/26 rows matched, problems 0; transcript mismatches under other z3 versions are a runtime-resolution concern, recorded for platform-contract refinement"
+  },
+  "supersedes": {
+    "sidecar_v1_manifest_sha256": "b8fcecbe45df3b3c4f681296c14a65cab9e2c441dc4898afd5215cbe38cceae2",
+    "gaps_closed": [
+      "z3 runtime shared-library bytes/digest now pinned and bundled",
+      "loader environment (LD_LIBRARY_PATH) added to invocation contract",
+      "executor file executable bit preserved in tarball",
+      "binding corrected to final bundle 212db584 (was superseded acf61024)",
+      "invocation argv order corrected to machinery reality: verify --json case.mm"
+    ]
+  },
+  "z3_runtime": {
+    "file": "runtime/libz3.so",
+    "sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+    "byte_count": 34519280,
+    "version": "4.14.1",
+    "origin": "/opt/z3-4.14.1 (z3-4.14.1-x64-glibc-2.35) \u2014 the shared library the executor dynamically links (libz3.so.4 resolves here)"
+  }
+}
