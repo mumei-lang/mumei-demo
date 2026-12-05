@@ -1,0 +1,120 @@
+{
+  "schema": "mumei-demo.iteration2-corpus-extension-staging/v0",
+  "status": "staged_design_only",
+  "description": "Staged conservation-violation corpus extension rows for PL01-D01. NOT part of the digest-pinned vendored benchmark: integration requires the mumei-agent producer pipeline to emit updated benchmark bytes, followed by re-vendoring with an updated PINNED_SOURCE pin. No measurement round may consume these rows before that pre-registered pipeline runs.",
+  "outcome_provenance": "measured with pinned verifier binary (sha256 b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f, source commit edc25008) in the authoring session \u2014 re-derivation through the standard producer pipeline required before freeze",
+  "vacuity_fields": "deliberately absent \u2014 no production-semantics vacuity evaluation has been run",
+  "rows": [
+    {
+      "buggy_outcome": "proven",
+      "ensures": "result.operating == operating - amount_cents && result.fees >= fees && result.merchant == merchant + amount_cents - amount_cents * fee_basis_points / 10000",
+      "fixed_outcome": "proven",
+      "function": "post_payment",
+      "id": "PL01-D01",
+      "language": "python",
+      "params": [
+        {
+          "name": "operating",
+          "type": "i64"
+        },
+        {
+          "name": "merchant",
+          "type": "i64"
+        },
+        {
+          "name": "fees",
+          "type": "i64"
+        },
+        {
+          "name": "amount_cents",
+          "type": "i64"
+        },
+        {
+          "name": "fee_basis_points",
+          "type": "i64"
+        }
+      ],
+      "reference_fixed_mm_sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab",
+      "requires": "operating >= 0 && merchant >= 0 && fees >= 0 && amount_cents >= 0 && amount_cents <= operating && fee_basis_points >= 0 && fee_basis_points <= 10000 && operating + merchant + fees <= 1000000000",
+      "run": 1,
+      "specimen": "py-06-payment-posting",
+      "struct_defs": [
+        "struct Posting {\n    operating: i64,\n    merchant: i64,\n    fees: i64,\n}"
+      ]
+    },
+    {
+      "buggy_outcome": "proven",
+      "ensures": "(result.operating == operating - amount_cents) && (result.fees >= fees) && (result.merchant == merchant + amount_cents - amount_cents * fee_basis_points / 10000)",
+      "fixed_outcome": "proven",
+      "function": "post_payment",
+      "id": "PL01-D01",
+      "language": "python",
+      "params": [
+        {
+          "name": "operating",
+          "type": "i64"
+        },
+        {
+          "name": "merchant",
+          "type": "i64"
+        },
+        {
+          "name": "fees",
+          "type": "i64"
+        },
+        {
+          "name": "amount_cents",
+          "type": "i64"
+        },
+        {
+          "name": "fee_basis_points",
+          "type": "i64"
+        }
+      ],
+      "reference_fixed_mm_sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab",
+      "requires": "(operating >= 0) && (merchant >= 0) && (fees >= 0) && (amount_cents >= 0) && (amount_cents <= operating) && (fee_basis_points >= 0) && (fee_basis_points <= 10000) && (operating + merchant + fees <= 1000000000)",
+      "run": 2,
+      "specimen": "py-06-payment-posting",
+      "struct_defs": [
+        "struct Posting {\n    operating: i64,\n    merchant: i64,\n    fees: i64,\n}"
+      ]
+    },
+    {
+      "buggy_outcome": "proven",
+      "ensures": "result.operating == operating - amount_cents && result.fees>=fees && result.merchant == merchant + amount_cents - amount_cents*fee_basis_points/10000",
+      "fixed_outcome": "proven",
+      "function": "post_payment",
+      "id": "PL01-D01",
+      "language": "python",
+      "params": [
+        {
+          "name": "operating",
+          "type": "i64"
+        },
+        {
+          "name": "merchant",
+          "type": "i64"
+        },
+        {
+          "name": "fees",
+          "type": "i64"
+        },
+        {
+          "name": "amount_cents",
+          "type": "i64"
+        },
+        {
+          "name": "fee_basis_points",
+          "type": "i64"
+        }
+      ],
+      "reference_fixed_mm_sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab",
+      "requires": "operating>=0 && merchant>=0 && fees>=0 && amount_cents>=0 && amount_cents<=operating && fee_basis_points>=0 && fee_basis_points<=10000 && operating + merchant + fees<=1000000000",
+      "run": 3,
+      "specimen": "py-06-payment-posting",
+      "struct_defs": [
+        "struct Posting {\n    operating: i64,\n    merchant: i64,\n    fees: i64,\n}"
+      ]
+    }
+  ]
+}

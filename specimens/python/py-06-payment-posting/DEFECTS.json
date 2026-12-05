@@ -1,0 +1,25 @@
+{
+  "specimen": "py-06-payment-posting",
+  "language": "python",
+  "kind": "library",
+  "summary": "Payment posting helpers for merchant settlement — double-entry balance updates.",
+  "defects": [
+    {
+      "id": "PL01-D01",
+      "file": "posting.py",
+      "function": "post_payment",
+      "line": 10,
+      "anchor": "fees_after = fees",
+      "class": "bug",
+      "category": "logic-error",
+      "cwe": "CWE-682",
+      "title": "Uncredited fee — money destruction conservation violation",
+      "description": "post_payment deducts the fee from the merchant balance but never credits it to the fees account, so total balance decreases by the fee on every posting — the canonical double-entry conservation violation. A contract stating only per-account direction monotonicity and fee correctness accepts the defective behavior — separating it requires the conservation equality clause.",
+      "trigger": "post_payment(operating, merchant, fees, amount_cents, fee_basis_points) with amount_cents * fee_basis_points // 10000 > 0",
+      "observed": "total balance after posting is less than total balance before posting by the fee amount",
+      "repro": "uncredited_fee"
+    }
+  ],
+  "scoreboard_exempt": true,
+  "scoreboard_exempt_reason": "corpus-design specimen for the contract benchmark lane — not an audit-lane target; audit outputs never exist by design"
+}
