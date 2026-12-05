@@ -59,6 +59,7 @@ CLI_SCRIPTS = (
     ("scripts/measure_iteration2_copy_tiers.py", "measure_iteration2_copy_tiers"),
     ("scripts/measure_iteration2_semantic_copy.py", "measure_iteration2_semantic_copy"),
     ("scripts/author_iteration2_round6_corpus_extension.py", "author_iteration2_round6_corpus_extension"),
+    ("scripts/author_iteration2_round6_derived_rows.py", "author_iteration2_round6_derived_rows"),
     ("scripts/package_iteration2_bundle.py", "package_iteration2_bundle"),
     ("scripts/package_iteration2_sidecar.py", "package_iteration2_sidecar"),
     ("scripts/generate_migration_review_queue.py", "generate_migration_review_queue"),
