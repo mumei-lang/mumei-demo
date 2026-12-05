@@ -1,0 +1,1 @@
+{"atom":"parse_amount","params":[{"name":"value","type":"i64"}],"types":{"value":"i64"},"struct_defs":["struct Parsed {\n    ok: bool,\n    value: i64,\n}"],"requires":"true","ensures":"(result.ok => (value > 0 && result.value == value)) && (value <= 0 => !result.ok)"}
