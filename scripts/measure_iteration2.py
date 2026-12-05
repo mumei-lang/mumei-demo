@@ -390,6 +390,7 @@ def measure_row(
             "artifact_digest": retention_digest if evaluated else None,
             "witness_provenance_classification": retention_artifact.get("witness_provenance_classification"),
             "not_evaluated_reason": None if evaluated else "retention artifact verdict outside the evaluated vocabulary",
+            "artifact_reason": retention_artifact.get("reason"),
         },
         "classification": None,  # filled by mechanical table application below
         "evidence_artifacts": [
@@ -459,6 +460,16 @@ def measure(
     input_problems = validate_inputs(plan, plan_path, manifest_doc, manifest_bytes, iteration1, iteration1_bytes)
     if input_problems:
         return {"status": "incomplete", "reason": input_problems[0]}
+
+    # witness manifest preflight — a static measurement input shared by every row.
+    # an unreadable manifest degrades every row's retention lane silently (round-5
+    # incident: invocation error produced 31 rows of not_established with internally
+    # inconsistent null reasons). the honest behavior is to refuse measurement at
+    # startup: retention evidence is part of the measured contract, never optional.
+    try:
+        retention_eval.load_manifest(witness_root)
+    except retention_eval.NotEstablished as exc:
+        return {"status": "incomplete", "reason": f"witness manifest preflight failed — measurement refused fail-closed: {exc}"}
 
     # candidate coverage: entries for every non-refused cohort key, artifact
     # files present. generation-refused rows are exactly accounted in the frozen

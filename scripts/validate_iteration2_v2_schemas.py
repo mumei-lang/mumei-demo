@@ -889,7 +889,7 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
                     problems.append(f"{path}.vacuity_control_evidence.boundary: must match the v0 replay boundary verbatim")
 
         ret = row["baseline_witness_retention"]
-        if not _exact_keys(ret, {"verdict", "evaluator_identity", "artifact_schema", "artifact_digest", "witness_provenance_classification", "not_evaluated_reason"}, f"{path}.baseline_witness_retention", problems):
+        if not _exact_keys(ret, {"verdict", "evaluator_identity", "artifact_schema", "artifact_digest", "witness_provenance_classification", "not_evaluated_reason", "artifact_reason"}, f"{path}.baseline_witness_retention", problems):
             pass
         else:
             verdict = ret.get("verdict")
@@ -897,6 +897,8 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
                 problems.append(f"{path}.baseline_witness_retention.verdict: vacuity vocabulary laundering — {verdict!r} is requires-witness scaffolding only")
             elif verdict not in RETENTION_VOCABULARY and verdict != "not_evaluated":
                 problems.append(f"{path}.baseline_witness_retention.verdict: must use the retention vocabulary or not_evaluated")
+            if verdict in ("not_established", "unknown") and not (isinstance(ret.get("artifact_reason"), str) and ret.get("artifact_reason")):
+                problems.append(f"{path}.baseline_witness_retention.artifact_reason: required when verdict is {verdict} — a reasonless non-retained verdict is internally inconsistent (round-5 incident)")
             if verdict == "not_evaluated":
                 if not isinstance(ret.get("not_evaluated_reason"), str) or not ret.get("not_evaluated_reason"):
                     problems.append(f"{path}.baseline_witness_retention.not_evaluated_reason: required when verdict is not_evaluated")
