@@ -42,8 +42,8 @@ R2 helped.
 | frozen plan digest | `b16bae6f3ec2a7eb0293c7a1a9a12c725ceece45cbd2fdf1965019bc71517a80` |
 | executor | sha256 `b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f` / z3 `/opt/z3-4.14.1/lib` |
 | policy | `56174328fde378a0d475eaf234435c03f5672a92d60a15a9264275f1631abc9d` (rounds 1–5 same pin) |
-| bundle | sha256 `b7e2100d5a687d26e8fc9e5fc57752036846e965bcb2eacc94aea59607e77e65` |
-| sidecar v1 | sha256 `10bc1fe215fd1f414c9c2934d4f054553ac6783ac228f4fcd8b91c15af346eda` — replay_inputs + vacuity witness raw values + refused rows annotated |
+| bundle | see supersession record — final digest in ROUND_MANIFEST.json |
+| sidecar v1 | see supersession record — replay_inputs + vacuity witness raw values + refused rows annotated |
 | machinery revision | `8570fec3` (round-5 freeze assembly merge) |
 
 ## Generation accounting
@@ -89,6 +89,38 @@ R2 helped.
    resolution row was non-copy; copy-shaped rows again failed to resolve
    (PY06-D01 runs 1,3 both byte-identical copies, both not_resolved — the
    exact round-4 mechanism reproducing).
+
+## Incident record — measurement invocation error (verbatim)
+
+The first measurement execution (timestamp pin `2026-12-05T22:46:00+09:00`)
+used `--witness-root proofs/replacement_recheck`; the retention evaluator
+joins the witness manifest path relative to that root, producing the doubled
+path `proofs/replacement_recheck/proofs/replacement_recheck/baseline_defect_witnesses.json`
+— unreadable, so all 31 rows emitted retention verdict `not_established` with
+`not_evaluated_reason` null (an internal inconsistency the consumer correctly
+fail-closed on). Correct invocation per the test-suite pin: `--witness-root`
+= repository root.
+
+Classification: **operational invocation error, never a measurement-outcome
+change**. Containment verification: the full measurement was re-executed with
+the corrected pin (`2026-12-05T22:57:00+09:00`); executor outcomes
+(post_replacement buggy/fixed outcomes and classifications) are byte-identical
+to the first execution across all four cohorts — machine-verified, since the
+executor path never reads the witness root. The incident scope is thereby
+limited to the witness-retention lane exactly. The first bundle/sidecar
+digests (`b7e2100d…` / `10bc1fe2…`) are superseded, never rewritten.
+
+Follow-up registered: the retention evaluator emitting `not_established` with
+a null reason is a machinery hardening gap — an unreadable witness manifest
+should fail the measurement closed, not produce an internally inconsistent
+verdict. Recorded as a round-6 machinery candidate, not fixed mid-round.
+
+## Supersession record
+
+| artifact | superseded digest | final digest |
+|---|---|---|
+| bundle tarball | `b7e2100d5a687d26e8fc9e5fc57752036846e965bcb2eacc94aea59607e77e65` | recorded in ROUND_MANIFEST.json |
+| sidecar tarball | `10bc1fe215fd1f414c9c2934d4f054553ac6783ac228f4fcd8b91c15af346eda` | recorded in ROUND_MANIFEST.json |
 
 ## Integrity notes
 
