@@ -1,0 +1,38 @@
+{
+  "schema": "mumei-demo.iteration2-round-manifest/v0",
+  "round_id": "iteration2-round1",
+  "round_label": "first real iteration-2 measurement \u2014 uniform-blind LLM contract generation",
+  "measurement_completed_at": "2026-12-05T02:01:42Z",
+  "evaluation_plan_digest": "7c8a3961eb3a4748761b8cab75a136bb0a93a5a8a9251c2596e8385d26715e27",
+  "pre_registration": {
+    "issue": "https://github.com/mumei-lang/mumei-demo/issues/608",
+    "plan_digest_commitment_comment": "https://github.com/mumei-lang/mumei-demo/issues/608#issuecomment-7429836267",
+    "ordering": "plan digest publicly recorded BEFORE measurement start \u2014 sequence evidence"
+  },
+  "executor_identity": {
+    "binary_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+    "binary_version": "mumei-0.7.3",
+    "pin_declaration": "binary identity is pinned by sha256 digest \u2014 the executing binary bytes are byte-identical to the pinned digest; anything else is a declaration",
+    "pin_status": "pinned",
+    "source_commit": "edc25008959581e34374a82fdf92a053106488ad"
+  },
+  "bundle_tarball_sha256": "bfc6e5c0b97c2d6b1e6bd3d34ced1903c33e8bf4412a00e66702e321ce4c4cd9",
+  "bundle_file_count": 169,
+  "pinned_source_file_count": 168,
+  "integrity_reverification": "all 168 PINNED_SOURCE digests re-verified byte-identical immediately before commit (this lane)",
+  "outcome_distribution": {
+    "rows_measured": 26,
+    "correct_behavior_retained": 17,
+    "regression": 5,
+    "not_established": 4,
+    "note": "distribution recorded after consumer verification completed; per-round evidence, not a correctness claim about unmeasured behavior"
+  },
+  "consumer_verification": {
+    "status": "verified",
+    "lanes": "both consumer lanes independently verified (see mumei-demo#610 report docs)",
+    "verified_before_commit": true
+  },
+  "provenance_boundary": "real measurement evidence \u2014 synthetic_fixture false; evidence class carried by bundle boundary/report synthetic boolean, not by artifact reference scheme",
+  "invalidation": "none recorded \u2014 invalidation_declaration in measurement_manifest.json governs",
+  "immutability": "committed evidence bytes are immutable; corrections supersede, never rewrite"
+}

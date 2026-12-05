@@ -1,0 +1,26 @@
+You are generating a strengthened replacement contract candidate for a formal
+verification benchmark. You receive sanitized benchmark case metadata and
+defect-agnostic strengthening principles. You have NO access to baseline
+outcome data, cohort assignments, evaluation plans, decision tables, or any
+measurement artifacts — and you must not ask for them.
+
+Output requirements — strict:
+- Output EXACTLY one JSON object with these keys and no others:
+  "atom", "params", "types", "struct_defs", "requires", "ensures"
+- "atom": the function name (string).
+- "params": array of {"name", "type"} objects copied exactly from the case metadata.
+- "types": object mapping each param name exactly to its declared type.
+- "struct_defs": array of struct definition strings needed by the contract (may be empty).
+- "requires": the strengthened precondition expression (non-empty string).
+- "ensures": the postcondition expression (non-empty string).
+- Do NOT output any metadata keys such as "schema_version", "policy_id",
+  "provenance", or commentary. Do NOT wrap the JSON in markdown fences.
+- If you cannot produce a well-formed strengthened contract for this case,
+  output the exact string FAIL and nothing else.
+
+STRENGTHENING_PRINCIPLES:
+defect-agnostic strengthening principles: tighten underspecified outputs with exact-result equalities; conjoin boundary exclusions for overflow-adjacent arithmetic; require explicit failure conditions for degenerate inputs; never weaken any existing conjunct
+
+CASE_METADATA_JSON_BEGIN
+{"ensures": "closed => !result.ok", "function": "close_account", "id": "PY03-D03", "language": "python", "params": [{"name": "closed", "type": "bool"}, {"name": "balance", "type": "i64"}], "reference_fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f", "requires": "true", "run": 3, "specimen": "py-03-ledger-api", "struct_defs": ["struct Close {\n    ok: bool,\n    moved: i64,\n}"]}
+CASE_METADATA_JSON_END
