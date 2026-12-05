@@ -31,16 +31,16 @@ def test_assembly_script_is_repo_managed_before_use():
 
 
 def test_assembly_fails_closed_on_post_extension_corpus():
-    """Post-#670 reality: CORPUS_ROWS is 41, so the frozen round-3 script — pinned
+    """Post-#697 reality: CORPUS_ROWS is 75, so the frozen round-3 script — pinned
     to the 32-row round-3 corpus by design — MUST fail closed with the corpus
     divergence problem. This is the machinery working as intended: a round-3
     freeze input can never be silently re-assembled over a divergent corpus.
-    Rows are still assembled verbatim (41) so label-level checks below remain
+    Rows are still assembled verbatim (45 — only rows present in the original vendored benchmark) so label-level checks below remain
     meaningful, but measurement_integrity is fail."""
     result = run_assembly()
     doc = json.loads(OUT.read_text())
-    assert len(doc["rows"]) == 41
-    assert any("corpus row count 41 != 32" in p for p in doc["problems"]), doc["problems"]
+    assert len(doc["rows"]) == 45
+    assert any("corpus row count 75 != 32" in p for p in doc["problems"]), doc["problems"]
     assert doc["measurement_integrity"] == "fail"
 
 
