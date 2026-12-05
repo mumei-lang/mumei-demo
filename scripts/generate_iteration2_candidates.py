@@ -664,7 +664,7 @@ def main() -> int:
     else:
         provider = TemplateMockProvider()
     result = run_generation(
-        cases, benchmark_bytes, provider, {"seed": 0, "temperature": "0"},
+        cases, benchmark_bytes, provider, {"seed": 0, "temperature": 0},
         args.workspace, actor=args.actor, timestamp=args.timestamp, overwrite=args.overwrite,
     )
     print(json.dumps(result, indent=2, sort_keys=True))

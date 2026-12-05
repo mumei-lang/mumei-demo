@@ -105,14 +105,14 @@ def test_mock_pipeline_still_passes_through_rendered_template(tmp_path):
 def test_adapter_positive_returns_content_only():
     recorded = []
     adapter = make_adapter(capture_transport(recorded=recorded))
-    out = adapter.complete("prompt text", {"temperature": "0", "seed": 0})
+    out = adapter.complete("prompt text", {"temperature": 0, "seed": 0})
     assert out == '{"atom": "f"}'
     # correct endpoint/payload shape, key only in the Authorization header
     assert recorded[0]["url"] == "https://openrouter.ai/api/v1/chat/completions"
     payload = json.loads(recorded[0]["payload"])
     assert payload["model"] == "test-model-v0"
     assert payload["messages"][0]["content"] == "prompt text"
-    assert payload["temperature"] == "0"
+    assert payload["temperature"] == 0 and isinstance(payload["temperature"], (int, float)) and not isinstance(payload["temperature"], bool)  # regression pin: JSON number, never string — real providers reject string temperatures
     assert recorded[0]["headers"]["Authorization"] == f"Bearer {SENTINEL_KEY}"
 
 
@@ -240,3 +240,22 @@ def test_adapter_non_unicode_response_normalized():
         raise AssertionError("must raise")
     except gr.ProviderError as exc:
         assert SENTINEL_KEY not in str(exc)
+
+
+def test_policy_document_records_decode_params_as_json_numbers(tmp_path):
+    """Regression pin: the policy document emitted by the mock pipeline must
+    record decode_parameters typed as JSON numbers — a stringly temperature
+    passed real provider validation undetected because the mock never type-checks."""
+    import hashlib as h
+    bench = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
+    cases = json.loads(bench.read_text())["cases"]
+    result = gr.run_generation(cases, bench.read_bytes(),
+                               gr.TemplateMockProvider(), {"seed": 0, "temperature": 0}, tmp_path / "ws")
+    assert result["status"] == "completed"
+    policy = json.loads((tmp_path / "ws" / "policy.json").read_text())
+    decode = policy["llm_identity"]["decode_parameters"]
+    assert isinstance(decode["temperature"], (int, float)) and not isinstance(decode["temperature"], bool)
+    assert isinstance(decode["seed"], int) and not isinstance(decode["seed"], bool)
+    # serialized form must round-trip as numbers, not strings
+    reparsed = json.loads(json.dumps(policy))
+    assert isinstance(reparsed["llm_identity"]["decode_parameters"]["temperature"], (int, float))

@@ -30,7 +30,7 @@ def run_tmp(tmp_path, provider=None, **kwargs):
     provider = provider or gr.TemplateMockProvider()
     return gr.run_generation(
         cases, BENCHMARK.read_bytes(),
-        provider, {"seed": 0, "temperature": "0"}, tmp_path / "ws", **kwargs,
+        provider, {"seed": 0, "temperature": 0}, tmp_path / "ws", **kwargs,
     )
 
 
