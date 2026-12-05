@@ -78,14 +78,19 @@ def measure_copy_tiers(candidates: list) -> dict:
     }
 
 
-def main():  # pragma: no cover - exercised via tests and measurement lane
+def build_parser():
     import argparse
-    import sys
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="iteration-2 copy-tier measurement — M4/M5 copy-shape classification machinery")
     parser.add_argument("input", help="json file: list of candidate rows as described in measure_copy_tiers")
     parser.add_argument("--output", help="write measurement json here (default stdout)")
-    args = parser.parse_args()
+    return parser
+
+
+def main():  # pragma: no cover - exercised via tests and measurement lane
+    import sys
+
+    args = build_parser().parse_args()
     with open(args.input) as f:
         candidates = json.load(f)
     result = measure_copy_tiers(candidates)

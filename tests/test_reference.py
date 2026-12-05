@@ -350,6 +350,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/validate_iteration2_generation_evidence.py": ["--policy", "--evidence"],
         "scripts/generate_iteration2_candidates.py": ["--benchmark", "--workspace", "--mock", "--actor", "--timestamp", "--overwrite", "--openrouter-model", "--openrouter-base-url"],
         "scripts/measure_iteration2.py": ["--plan", "--candidate-manifest", "--candidate-dir", "--iteration1-artifact", "--ports-root", "--witness-root", "--mumei-bin", "--output-dir", "--synthetic", "--actor", "--timestamp"],
+        "scripts/measure_iteration2_copy_tiers.py": ["--output"],
         "scripts/generate_migration_review_queue.py": ["--execution", "--output-json", "--output-md"],
         "scripts/package_iteration2_sidecar.py": ["--mumei-bin", "--z3-lib-dir", "--plan", "--proofs-root", "--bundle-tarball", "--producer-revision", "--vacuity-dir", "--refusals", "--output-dir"],
         "scripts/run_golden_path_live_llm.py": ["--scenario-dir", "--atom", "--mumei-bin", "--output-dir", "--with-llm", "--model", "--include-full-text"],
