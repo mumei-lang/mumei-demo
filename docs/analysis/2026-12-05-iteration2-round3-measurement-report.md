@@ -21,7 +21,7 @@ of the evidence bundle.
 | Freeze input assembly | sha256 `37b23d4755e32c06c149d3713e2ad1756d5a72f71368f406b01102a024559f54` — assembled verbatim from vendored bytes by the repo-managed script (`scripts/assemble_iteration2_round3_freeze_input.py`, committed before first execution per the round-2 lesson), never a re-measurement |
 | Generation model | `openai/gpt-6-luna` via OpenRouter, seed 0, temperature 0 (per generation policy pin, unchanged from round-1/round-2) |
 | Executor | binary sha256 `b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f`, in-session build of mumei source commit `edc25008959581e34374a82fdf92a053106488ad`, version mumei-0.7.3 — identical pin to round-1/round-2, re-verified |
-| Bundle tarball sha256 | `7cfc339511dd6abd30494eba96dfa61627eb23b399d8201197b9cefa91c07ec2` (176 files, real-shaped, `--synthetic` unused throughout) — supersedes `acf610247bb12b3fc07f170409fceaa1f951365f82286adfade0cc5baa1a46bb`, see packaging correction record below |
+| Bundle tarball sha256 | `212db584965114cff0029ba05fc4f08bf6430c40b0b066cbf617756735d47d74` (176 files, real-shaped, `--synthetic` unused throughout) — supersedes `7cfc3395…` and `acf61024…`, see packaging correction record below |
 
 ## What is new in round-3
 
@@ -64,6 +64,19 @@ The corrected bundle adds exactly one file (`generation_evidence.json`,
 plan — are byte-identical between the two bundles. The old digest is
 superseded, never rewritten.
 
+**Second packaging defect — nested tarball structure.** The first corrected
+tarball (`7cfc3395…`) nested the corrected tree inside the v1 directory
+before archiving: the tarball root was the v1 bytes with the corrected tree
+nested below. The consumer correctly failed closed again — the official root
+still omitted generation evidence. Root cause: `mv` semantics with a
+pre-existing destination directory. The final corrected bundle
+(`212db584…`) was rebuilt from scratch and verified by fresh extraction —
+file inventory and generation evidence presence checked before handoff, and
+the consumer verified both lanes on it. All measured bytes remain
+byte-identical across all three bundles; the defects are packaging-layer
+only, never measurement defects. Full verbatim supersession chain is in
+`evidence/iteration2/round3/ROUND_MANIFEST.json`.
+
 ### Measurement invocation corrections (transparency record)
 
 Two invocation errors were made and corrected before packaging: (1) the
@@ -83,7 +96,21 @@ Generation (role G), freeze+measurement (roles F+M in one session, disclosed
 deviation with ordering evidence via #650), independent consumer re-check
 (role C) — unchanged from round-1/round-2. Executor binary bytes were
 supplied to the consumer sidecar-verification lane by attachment with the
-pinned sha256 verified before transfer.
+pinned sha256 verified before transfer. The replay sidecar itself
+iterated once: v1 had five closure gaps the consumer detected fail-closed —
+(1) z3 runtime shared-library bytes absent (the executor is dynamically
+linked; `libz3.so` 4.14.1 bytes + sha256 + byte_count are now bundled and
+pinned), (2) the loader environment (`LD_LIBRARY_PATH`) was missing from the
+invocation contract, (3) the executor file lost its executable bit in the
+tar, (4) the binding pointed at the superseded bundle digest instead of the
+final one, (5) the declared argv order differed from machinery reality
+(`verify --json case.mm`). All five are corrected in sidecar v2 with a
+verbatim supersession record; under the pinned z3 4.14.1 runtime the
+consumer's replay matched 26/26 rows. Transcript mismatches observed under
+other z3 versions are a runtime-resolution concern recorded for
+platform-contract refinement — exact replay is z3-version-sensitive
+evidence, and the sidecar now pins the runtime bytes for exactly that
+reason.
 
 ## Measured outcomes
 
@@ -103,9 +130,10 @@ Refused rows: GO03-D06 run3, RS01-D04 run1/2, RS03-D02 run3, SOL01-D07 run1,
 TS03-D04 run3 — all verbatim-FAIL model refusals, zero parse/provider/guard
 rejections.
 
-Consumer verification status: **[TBD — consumer re-verification of the
-corrected bundle in progress at time of writing; measurement lane verified,
-generation lane pending on the corrected bundle]**
+Consumer verification status: **both lanes verified, problems 0** on the
+final corrected bundle (`212db584…`) — measurement lane and generation lane.
+Consumer multi-row exact replay: **26/26 rows matched, problems 0** under the
+pinned z3 4.14.1 runtime (see replay sidecar section below).
 
 ## PY06-D01 not_resolved — the conservation specimen did its job honestly
 
