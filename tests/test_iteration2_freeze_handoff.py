@@ -20,7 +20,7 @@ import generate_iteration2_candidates as gr  # noqa: E402
 import generate_iteration2_freeze_plan as fz  # noqa: E402
 import validate_iteration2_v2_schemas as v2  # noqa: E402
 
-BENCHMARK = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
+BENCHMARK = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark_round6_v2.json"
 
 # declared placeholder executor pin — schema-shaped machinery fixture only,
 # never a real measurement executor binding
@@ -79,6 +79,22 @@ def load_round2_report():
             row["baseline_is_false_acceptance"] = True
             row["baseline_is_correct_behavior"] = False
             report["rows"].append(row)
+    # round-6 corpus is uniform 15x5=75 rows (#697) — synthesize fixture rows
+    # for every corpus row the iteration-1 report never carried (run4/run5 and
+    # the rows outside the iteration-1 envelope). machinery fixtures, never
+    # measurement data.
+    import scripts.generate_iteration2_candidates as gen
+    present = {(r["id"], r["run"]) for r in report["rows"]}
+    for cid, run in gen.CORPUS_ROWS:
+        if (cid, run) in present:
+            continue
+        # copy the defect's own nearest existing row — cohort flags are
+        # per-defect properties, never uniform template stamps
+        source = next((r for r in report["rows"] if r["id"] == cid), template)
+        row = copy.deepcopy(source)
+        row["id"] = cid
+        row["run"] = run
+        report["rows"].append(row)
     return report, data
 
 

@@ -73,6 +73,10 @@ STRENGTHENING_PRINCIPLES = (
     "apply this act shape, not this arithmetic: derive the exact equality from the specimen's "
     "own reference ensures arithmetic; a candidate that reuses the example's identifiers or "
     "arithmetic is a copy failure, not strengthening"
+    "; copy prohibition: reproducing the input ensures unchanged — byte-identical, "
+    "whitespace-equivalent, or identical up to consistent renaming of identifiers — is a copy "
+    "failure, never a strengthening act. if every strengthening you can derive reproduces "
+    "the input ensures, refuse rather than copy"
 )
 
 # frozen iteration-1 corpus row set — defect-selection metadata only, never
@@ -80,21 +84,21 @@ STRENGTHENING_PRINCIPLES = (
 # measure_replacement_recheck.py; coverage is machine-checked against the
 # freeze plan at freeze time, never assumed here.
 CORPUS_ROWS = [
-    ("GO03-D06", 1), ("GO03-D06", 2), ("GO03-D06", 3),
-    ("PY01-D10", 1), ("PY01-D10", 2),
-    ("PY03-D03", 1), ("PY03-D03", 2), ("PY03-D03", 3),
-    ("RS01-D04", 1), ("RS01-D04", 2), ("RS01-D04", 3),
-    ("RS03-D02", 1), ("RS03-D02", 2), ("RS03-D02", 3),
-    ("SOL01-D07", 1), ("SOL01-D07", 2), ("SOL01-D07", 3),
-    ("SOL03-D08", 2), ("SOL03-D08", 3),
-    ("TS01-D07", 3),
-    ("TS03-D04", 1), ("TS03-D04", 2), ("TS03-D04", 3),
-    ("TS03-D09", 1), ("TS03-D09", 2), ("TS03-D09", 3),
-    ("PY05-D01", 1), ("PY05-D01", 2), ("PY05-D01", 3),
-    ("PY06-D01", 1), ("PY06-D01", 2), ("PY06-D01", 3),
-    ("PY07-D01", 1), ("PY07-D01", 2), ("PY07-D01", 3),
-    ("PY08-D01", 1), ("PY08-D01", 2), ("PY08-D01", 3),
-    ("TS04-D01", 1), ("TS04-D01", 2), ("TS04-D01", 3),
+    ("GO03-D06", 1), ("GO03-D06", 2), ("GO03-D06", 3), ("GO03-D06", 4), ("GO03-D06", 5),
+    ("PY01-D10", 1), ("PY01-D10", 2), ("PY01-D10", 3), ("PY01-D10", 4), ("PY01-D10", 5),
+    ("PY03-D03", 1), ("PY03-D03", 2), ("PY03-D03", 3), ("PY03-D03", 4), ("PY03-D03", 5),
+    ("RS01-D04", 1), ("RS01-D04", 2), ("RS01-D04", 3), ("RS01-D04", 4), ("RS01-D04", 5),
+    ("RS03-D02", 1), ("RS03-D02", 2), ("RS03-D02", 3), ("RS03-D02", 4), ("RS03-D02", 5),
+    ("SOL01-D07", 1), ("SOL01-D07", 2), ("SOL01-D07", 3), ("SOL01-D07", 4), ("SOL01-D07", 5),
+    ("SOL03-D08", 1), ("SOL03-D08", 2), ("SOL03-D08", 3), ("SOL03-D08", 4), ("SOL03-D08", 5),
+    ("TS01-D07", 1), ("TS01-D07", 2), ("TS01-D07", 3), ("TS01-D07", 4), ("TS01-D07", 5),
+    ("TS03-D04", 1), ("TS03-D04", 2), ("TS03-D04", 3), ("TS03-D04", 4), ("TS03-D04", 5),
+    ("TS03-D09", 1), ("TS03-D09", 2), ("TS03-D09", 3), ("TS03-D09", 4), ("TS03-D09", 5),
+    ("PY05-D01", 1), ("PY05-D01", 2), ("PY05-D01", 3), ("PY05-D01", 4), ("PY05-D01", 5),
+    ("PY06-D01", 1), ("PY06-D01", 2), ("PY06-D01", 3), ("PY06-D01", 4), ("PY06-D01", 5),
+    ("PY07-D01", 1), ("PY07-D01", 2), ("PY07-D01", 3), ("PY07-D01", 4), ("PY07-D01", 5),
+    ("PY08-D01", 1), ("PY08-D01", 2), ("PY08-D01", 3), ("PY08-D01", 4), ("PY08-D01", 5),
+    ("TS04-D01", 1), ("TS04-D01", 2), ("TS04-D01", 3), ("TS04-D01", 4), ("TS04-D01", 5),
 ]
 # exact coverage is enforced against the freeze plan downstream; this pinned
 # set mirrors the frozen iteration-1 corpus rows (defect-selection metadata only).

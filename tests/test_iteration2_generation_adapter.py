@@ -87,8 +87,8 @@ def test_mock_pipeline_still_passes_through_rendered_template(tmp_path):
     """Mock regression: the identical rendered prompt surface drives both mock
     and real adapters — the mock parses the same template format."""
     import hashlib as h
-    cases = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json").read_text())["cases"]
-    bench = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
+    cases = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark_round6_v2.json").read_text())["cases"]
+    bench = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark_round6_v2.json"
     result = gr.run_generation(cases[:1], bench.read_bytes(),
                                gr.TemplateMockProvider(), {"seed": 0}, tmp_path / "ws", rows=[("GO03-D06", 1)])
     assert result["status"] in ("completed", "incomplete")  # row subset may fail coverage — surface check only
@@ -179,7 +179,7 @@ def test_secret_sentinel_never_in_errors_or_artifacts(tmp_path, monkeypatch):
 
     # full generation run with failing adapter: rejections carry no secret
     import hashlib as h
-    bench = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
+    bench = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark_round6_v2.json"
     cases = json.loads(bench.read_text())["cases"]
     result = gr.run_generation(cases, bench.read_bytes(),
                                adapter, {"seed": 0}, tmp_path / "ws")
@@ -247,7 +247,7 @@ def test_policy_document_records_decode_params_as_json_numbers(tmp_path):
     record decode_parameters typed as JSON numbers — a stringly temperature
     passed real provider validation undetected because the mock never type-checks."""
     import hashlib as h
-    bench = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
+    bench = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark_round6_v2.json"
     cases = json.loads(bench.read_text())["cases"]
     result = gr.run_generation(cases, bench.read_bytes(),
                                gr.TemplateMockProvider(), {"seed": 0, "temperature": 0}, tmp_path / "ws")

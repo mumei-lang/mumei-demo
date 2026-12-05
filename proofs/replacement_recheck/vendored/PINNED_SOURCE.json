@@ -1,27 +1,39 @@
 {
-    "schema": "mumei-demo.replacement-recheck-pin/v0",
-    "producer_repo": "mumei-lang/mumei-agent",
-    "producer_commit": "a9fc266d47bdf79bd914a637eca0dce6a8c0c6dd",
-    "vendored_at": "2026-12-05",
-    "note": "byte-for-byte copies verified against the producer merge commit of mumei-agent#1637 (benchmark fixture 219->228 cases) and mumei-agent#1639 (measurement_rows_derived 219->228 rows); producer scripts are never executed — artifacts are parsed as data only. Round-4 corpus extension: llm_contract_benchmark.json 219->228 cases (PY07-D01/PY08-D01/TS04-D01 x3 measurement-only specimens per mumei-demo#664 round-4 specimen authoring), and measurement_rows_derived.json 219->228 rows (round-4 declared extension, deterministic derivation from committed benchmark labels). replacement_fixture.json unchanged. Round-4 measurement-universe admission and cohort placement await round-4 pre-registration — this vendoring extends the corpus input only.",
-    "files": [
-        {
-            "path": "replacement_fixture.json",
-            "producer_path": "artifacts/replacement_measurement/replacement_fixture.json",
-            "sha256": "7f056f3b97027d6b9d318806b80c6ce2b9ee5f339bfb72072f39f7af2cbf36d7",
-            "bytes": 29586
-        },
-        {
-            "path": "measurement_rows_derived.json",
-            "producer_path": "artifacts/replacement_measurement/measurement_rows_derived.json",
-            "sha256": "f1cf7d50cbf06f9c78c779a667174cc94d610e1449b1aee93fb64019c2d597ec",
-            "bytes": 76438
-        },
-        {
-            "path": "llm_contract_benchmark.json",
-            "producer_path": "tests/fixtures/spec_validation_benchmark/llm_contract_benchmark.json",
-            "sha256": "de4d19297a0a6dc9f622aee74b7fb0c7c65af1fd2f71cd317bef163fca14c2b3",
-            "bytes": 202970
-        }
-    ]
+ "schema": "mumei-demo.replacement-recheck-pin/v0",
+ "producer_repo": "mumei-lang/mumei-agent",
+ "producer_commit": "a9fc266d47bdf79bd914a637eca0dce6a8c0c6dd",
+ "vendored_at": "2026-12-05",
+ "note": "byte-for-byte copies verified against the producer merge commit of mumei-agent#1637 (benchmark fixture 219->228 cases) and mumei-agent#1639 (measurement_rows_derived 219->228 rows); producer scripts are never executed \u2014 artifacts are parsed as data only. Round-4 corpus extension: llm_contract_benchmark.json 219->228 cases (PY07-D01/PY08-D01/TS04-D01 x3 measurement-only specimens per mumei-demo#664 round-4 specimen authoring), and measurement_rows_derived.json 219->228 rows (round-4 declared extension, deterministic derivation from committed benchmark labels). replacement_fixture.json unchanged. Round-4 measurement-universe admission and cohort placement await round-4 pre-registration \u2014 this vendoring extends the corpus input only.",
+ "files": [
+  {
+   "path": "replacement_fixture.json",
+   "producer_path": "artifacts/replacement_measurement/replacement_fixture.json",
+   "sha256": "7f056f3b97027d6b9d318806b80c6ce2b9ee5f339bfb72072f39f7af2cbf36d7",
+   "bytes": 29586
+  },
+  {
+   "path": "measurement_rows_derived.json",
+   "producer_path": "artifacts/replacement_measurement/measurement_rows_derived.json",
+   "sha256": "f1cf7d50cbf06f9c78c779a667174cc94d610e1449b1aee93fb64019c2d597ec",
+   "bytes": 76438
+  },
+  {
+   "path": "llm_contract_benchmark.json",
+   "producer_path": "tests/fixtures/spec_validation_benchmark/llm_contract_benchmark.json",
+   "sha256": "de4d19297a0a6dc9f622aee74b7fb0c7c65af1fd2f71cd317bef163fca14c2b3",
+   "bytes": 202970
+  },
+  {
+   "path": "llm_contract_benchmark_round6_v2.json",
+   "producer_path": "authored in-repo per round-6 pre-registration #697 \u2014 outcome-independent surface restructuring machinery",
+   "sha256": "4ad13b78140f55d5dc021cf8afc3602b792c9e4056ecd30094ce39825520d551",
+   "bytes": 203380
+  },
+  {
+   "path": "round6_corpus_authoring_report.json",
+   "producer_path": "authored in-repo per round-6 pre-registration #697 \u2014 outcome-independent surface restructuring machinery",
+   "sha256": "abbf5561dcd3e9854805bf1007efd9e50f0f496aaa4d5e0e74e4c05c789f84c3",
+   "bytes": 9283
+  }
+ ]
 }

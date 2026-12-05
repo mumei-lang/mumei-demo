@@ -18,7 +18,7 @@ import generate_iteration2_candidates as gr  # noqa: E402
 import validate_iteration2_generation_evidence as ge  # noqa: E402
 import validate_iteration2_v2_schemas as v2  # noqa: E402
 
-BENCHMARK = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
+BENCHMARK = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark_round6_v2.json"
 
 
 def load_cases():
@@ -497,21 +497,25 @@ def test_mock_template_provider_unaffected_by_guards(tmp_path):
     assert result["rows"] == len(gr.CORPUS_ROWS)
 
 
-def test_corpus_rows_round4_coverage_41_including_extensions():
-    """Round-4 corpus coverage regression: 41 rows — the frozen iteration-1
-    26-row envelope plus all declared extensions (PY05-D01, PY06-D01 and
-    round-4 PY07-D01/PY08-D01/TS04-D01 runs 1-3) — and every corpus key
-    exists in the vendored 228-case benchmark."""
+def test_corpus_rows_round6_coverage_75_including_extensions():
+    """Round-6 corpus coverage regression: 75 rows — 15 defects x 5 runs per
+    the round-6 (c1) power extension pre-registered in #697 — and every
+    corpus key exists in the vendored 258-case round-6 benchmark."""
     import json
     keys = {f"{cid}/run{run}" for cid, run in gr.CORPUS_ROWS}
-    assert len(keys) == 41
-    for cid in ("PY05-D01", "PY06-D01", "PY07-D01", "PY08-D01", "TS04-D01"):
-        for run in (1, 2, 3):
+    assert len(keys) == 75
+    for cid in ("GO03-D06", "PY01-D10", "PY03-D03", "RS01-D04", "RS03-D02",
+                "SOL01-D07", "SOL03-D08", "TS01-D07", "TS03-D04", "TS03-D09",
+                "PY05-D01", "PY06-D01", "PY07-D01", "PY08-D01", "TS04-D01"):
+        for run in (1, 2, 3, 4, 5):
             assert f"{cid}/run{run}" in keys
-    bench = json.loads((ROOT / "proofs/replacement_recheck/vendored/llm_contract_benchmark.json").read_text())
+    bench = json.loads((ROOT / "proofs/replacement_recheck/vendored/llm_contract_benchmark_round6_v2.json").read_text())
     bench_keys = {f"{c['id']}/run{c['run']}" for c in bench["cases"]}
     missing = keys - bench_keys
     assert not missing, f"corpus rows missing from vendored benchmark: {missing}"
+    # original 228-case benchmark bytes preserved — supersession-not-rewrite
+    original = json.loads((ROOT / "proofs/replacement_recheck/vendored/llm_contract_benchmark.json").read_text())
+    assert len(original["cases"]) == 228
 
 
 def test_verbatim_fail_is_model_refusal_not_parse_failure():

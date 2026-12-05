@@ -168,6 +168,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/measure_iteration2.py` | 11 | iteration-2 measurement executor — frozen plan measurement machinery |
 | `scripts/measure_iteration2_copy_tiers.py` | 1 | iteration-2 copy-tier measurement — M4/M5 copy-shape classification machinery |
 | `scripts/measure_iteration2_semantic_copy.py` | 1 | iteration-2 semantic-copy tier measurement — alpha-renaming-robust copy detection machinery |
+| `scripts/author_iteration2_round6_corpus_extension.py` | 2 | round-6 corpus extension authoring — run4/run5 surface variants, fail-closed |
 | `scripts/package_iteration2_bundle.py` | 11 | iteration-2 evidence bundle packaging — outcome-blind producer machinery |
 | `scripts/package_iteration2_sidecar.py` | 9 | iteration-2 replay sidecar packager — one-issuance sidecar emission. Round-4 packaging machinery: emits the replay sidecar as a single mechanical issuance — executor binary bytes+pin, pinned z3 runtime shared-library bytes+pin, per-row port bytes+digests, vacuity control witness raw values, invocation contract (argv `verify --json case.mm`, loader environment, timeout, clean temp cwd), executable-bit preservation, and binding to the final bundle tarball digest — plus a file inventory, a post-upload reconciliation helper, and a smoke-replay script. Round-3 lessons implemented verbatim (consumer fail-closed findings): 1. z3 runtime shared-library bytes/digest MUST be bundled — the executor is dynamically linked; without libz3.so bytes the runtime closure is open. 2. the invocation contract must declare the loader environment (LD_LIBRARY_PATH) — the soname trap: a bin-only path silently falls back to the system z3 and outcomes become wrong-but-plausible. 3. the executor file must carry its executable bit through the tarball — or the contract must declare the chmod step. 4. binding targets the FINAL bundle tarball digest, never a superseded one. 5. invocation argv order is `verify --json case.mm` — declaration and actual invocation must match exactly. 6. vacuity control witness raw values MUST be included — round-3 omitted them and the consumer could not independently recompute replay.consistent (26/26 rows missing_evidence — design gap, not defect). 7. tarball structure validation (validate_iteration2_bundle_tarball.py) must pass on the emitted tarball before upload; post-upload reconciliation re-downloads and compares sha256 — never assume transfer fidelity. Boundary: replay exactness evidence only — never correctness, adequacy, defect-detection, approval, or semantic-equivalence evidence. |
 | `scripts/generate_migration_review_queue.py` | 3 | Migration review queue generator — workload-bounded review ordering (B2+B3). Implements the review-workload bounding directions B2 (clause-delta review) and B3 (risk-ordered review queue) from docs/analysis/2026-12-05-migration-review-workload.md against a migration execution artifact (`mumei.migration-execution/v1`). B3 risk ordering (prioritization, never workload reduction — bounded-effort review degrades gracefully instead of randomly): 1. candidates with type-fidelity or heal blockers — known manual-design cost; 2. candidates with substantive extracted contracts (non-trivial requires or ensures) — highest review value; 3. vacuity-shaped candidates (requires true / trivially weak ensures) — cheap to defer in batch; 4. operational-error candidates — never reviewable intent, listed last for triage completeness. B2 clause-delta view: requires/ensures clauses are split into top-level conjuncts mechanically and diffed between the extracted baseline contract and the final (post-heal) generated contract. Delta review is an ordering aid, never a replacement — the full clause text is always carried verbatim in the queue output; when conjunct parsing fails the entry falls back to full-text review with the fallback recorded, never hidden. Honesty boundaries: the ordering is heuristic metadata ordering, never a correctness/adequacy/semantic-equivalence signal; nothing here relaxes any review step in MIGRATION_REVIEW.md. |
@@ -713,6 +714,16 @@ iteration-2 semantic-copy tier measurement — alpha-renaming-robust copy detect
 |---|---|---|---|---|
 | `input` | `<INPUT>` | yes | — | json file: list of candidate rows as described in measure_semantic_copy |
 | `--output` | `<OUTPUT>` | no | — | write measurement json here (default stdout) |
+
+### `scripts/author_iteration2_round6_corpus_extension.py`
+
+round-6 corpus extension authoring — run4/run5 surface variants, fail-closed
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `benchmark` | `<BENCHMARK>` | yes | — | vendored benchmark json (228 cases) |
+| `--output` | `<OUTPUT>` | yes | — | extended benchmark json output path |
+| `--report` | `<REPORT>` | yes | — | authoring report json output path |
 
 ### `scripts/package_iteration2_bundle.py`
 

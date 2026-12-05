@@ -1,10 +1,12 @@
 """Round-5 freeze input assembly machinery tests.
 
-Honest-expectation pattern (round-3 lesson): this test asserts the CURRENT
-corpus state (41 rows). When the corpus extends again, the frozen round-5
-script MUST fail closed with the corpus-divergence problem — and this test
-must then be updated to assert that honest failure, exactly as the round-3
-test was in #679."""
+Honest-expectation pattern (round-3 lesson, verbatim from the original file):
+the frozen round-5 script asserts the round-5 corpus state (41 rows). Round-6
+extended the corpus to 75 rows (15 defects x 5 runs, pre-registered in #697) —
+the frozen round-5 script now correctly FAILS CLOSED with the corpus-divergence
+problem, exactly as designed. These tests assert that honest failure. Round-6
+assembly is separate machinery, never a mutation of the frozen round-5 bytes.
+"""
 import json
 import subprocess
 import sys
@@ -28,43 +30,20 @@ def test_assembly_script_is_repo_managed_before_use():
     assert "never a re-measurement" in head_comment
 
 
-def test_assembly_produces_41_rows_zero_problems():
+def test_round5_script_fails_closed_on_round6_corpus_divergence():
+    """Corpus is now 75 rows per round-6 pre-registration #697 — the frozen
+    round-5 machinery must refuse, never silently assemble a divergent corpus."""
     result = run_assembly()
-    doc = json.loads(OUT.read_text())
-    assert len(doc["rows"]) == 41
-    assert doc["problems"] == [], doc["problems"]
-    assert doc["measurement_integrity"] == "pass"
+    assert result.returncode != 0, "round-5 script must fail closed on corpus divergence"
+    doc = json.loads(result.stdout)
+    assert any("corpus row count 75 != 41" in p for p in doc["problems"]), doc["problems"]
+    assert any("no vendored benchmark case" in p for p in doc["problems"])
+    assert doc["problems"], "fail-closed assembly must report problems"
 
 
-def test_round4_specimens_carry_vendored_fa_labels_verbatim():
-    run_assembly()
-    doc = json.loads(OUT.read_text())
-    for did in ("PY07-D01", "PY08-D01", "TS04-D01"):
-        rows = [r for r in doc["rows"] if r["id"] == did]
-        assert len(rows) == 3, did
-        for row in rows:
-            assert row["baseline_is_false_acceptance"] is True
-            assert row["baseline_is_correct_behavior"] is False
-
-
-def test_assembly_records_not_a_measurement_provenance():
-    run_assembly()
-    doc = json.loads(OUT.read_text())
-    prov = doc["assembly_provenance"]
-    assert prov["kind"] == "freeze_input_assembly_not_a_measurement"
-    assert "never a re-measurement" in prov["honest_recording"]
-    assert "a9fc266d47bdf79bd914a637eca0dce6a8c0c6dd" in json.dumps(doc)
-
-
-def test_round5_rows_byte_identical_to_round4_rows():
-    """Corpus is unchanged per #686 — the assembled rows and port pins must be
-    content-identical to the round-4 assembly output where both exist."""
-    run_assembly()
-    r5 = json.loads(OUT.read_text())
-    r4_path = Path("/tmp/it2-r4-freeze-input/baseline_report_round4.json")
-    if not r4_path.is_file():
-        import pytest
-        pytest.skip("round-4 freeze input not present in this environment")
-    r4 = json.loads(r4_path.read_text())
-    assert r5["rows"] == r4["rows"], "corpus unchanged — rows must not drift"
-    assert r5["pins"]["ports"] == r4["pins"]["ports"], "port pins must not drift"
+def test_round5_script_bytes_unmodified():
+    """The frozen round-5 machinery is historical — never mutated to fit a new
+    corpus. It still references the original vendored 228-case benchmark."""
+    text = SCRIPT.read_text()
+    assert "llm_contract_benchmark.json" in text
+    assert "round6" not in text

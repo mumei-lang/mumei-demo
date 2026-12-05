@@ -28,12 +28,15 @@ def test_assembly_script_is_repo_managed_before_use():
     assert "never a re-measurement" in head_comment
 
 
-def test_assembly_produces_41_rows_zero_problems():
+def test_assembly_fails_closed_on_round6_corpus_divergence():
+    """Corpus is now 75 rows per round-6 pre-registration #697 — the frozen
+    round-4 machinery must refuse, never silently assemble a divergent corpus."""
     result = run_assembly()
+    assert result.returncode != 0, "round-4 script must fail closed on corpus divergence"
     doc = json.loads(OUT.read_text())
-    assert len(doc["rows"]) == 41
-    assert doc["problems"] == [], doc["problems"]
-    assert doc["measurement_integrity"] == "pass"
+    assert len(doc["rows"]) == 45
+    assert any("corpus row count 75 != 41" in p for p in doc["problems"]), doc["problems"]
+    assert any("no vendored benchmark case" in p for p in doc["problems"])
 
 
 def test_round4_specimens_carry_vendored_fa_labels_verbatim():
