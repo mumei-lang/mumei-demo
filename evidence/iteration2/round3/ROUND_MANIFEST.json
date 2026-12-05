@@ -1,0 +1,83 @@
+{
+  "schema": "mumei-demo.iteration2-round-manifest/v0",
+  "round_id": "iteration2-round3",
+  "round_label": "third real iteration-2 measurement \u2014 uniform-blind LLM contract generation over the extended 219-case corpus (PY05-D01 + PY06-D01 declared extensions)",
+  "measurement_completed_at": "2026-12-05T08:40:00Z",
+  "evaluation_plan_digest": "cde75fde123067cc4db73fa6c15a10f6665ea90eba8c981235656d1d87677cc8",
+  "pre_registration": {
+    "issue": "mumei-demo#650",
+    "commitments": "commitment 0 (corpus/machinery/roles pre-generation) and commitment 1 amendment (measurement_rows_derived re-vendoring, posted before measurement \u2014 old digest 9a4bdb74f0af66ccec2fd9b40fcc6b9acda2756d9364923c9aec41aaffb40586, new digest f99a6cf6c2f62f693f9076c7a1225c9ecff61167275bc52b7121aa0c77bcd95a, benchmark input invariant)"
+  },
+  "executor_identity": {
+    "binary_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+    "binary_version": "mumei-0.7.3",
+    "pin_declaration": "binary identity is pinned by sha256 digest \u2014 the executing binary bytes are byte-identical to the pinned digest; anything else is a declaration; same pin as round-1/round-2, re-verified",
+    "pin_status": "pinned",
+    "source_commit": "edc25008959581e34374a82fdf92a053106488ad"
+  },
+  "machinery_revision": "e04a141e483e1a97e522137c5322db5f9afeb7b8",
+  "bundle_tarball_sha256": "212db584965114cff0029ba05fc4f08bf6430c40b0b066cbf617756735d47d74",
+  "bundle_file_count": 176,
+  "pinned_source_file_count": 175,
+  "integrity_reverification": "all 175 PINNED_SOURCE digests re-verified byte-identical immediately before commit (this lane)",
+  "supersession": {
+    "chain": [
+      {
+        "digest": "acf610247bb12b3fc07f170409fceaa1f951365f82286adfade0cc5baa1a46bb",
+        "defect": "generation evidence bytes omitted \u2014 packaging invocation missed --generation-evidence; consumer correctly failed closed (generation lane not_established)"
+      },
+      {
+        "digest": "7cfc339511dd6abd30494eba96dfa61627eb23b399d8201197b9cefa91c07ec2",
+        "defect": "nested tarball structure \u2014 mv nested the corrected tree inside the v1 directory before taring; root tree was the v1 bytes with the corrected tree nested below"
+      },
+      {
+        "digest": "212db584965114cff0029ba05fc4f08bf6430c40b0b066cbf617756735d47d74",
+        "defect": null
+      }
+    ],
+    "note": "measured bytes (cohort reports, measurement manifest, plan) are byte-identical across all three bundles \u2014 packaging defects only, never measurement defects. Superseded digests remain recorded here verbatim \u2014 evidence is corrected by supersession, never rewritten"
+  },
+  "generation_accounting": {
+    "corpus_rows": 32,
+    "adopted": 26,
+    "refused": 6,
+    "coverage": "adopted \u222a refused = 32 corpus rows exactly and disjointly \u2014 refusal-aware exact accounting (#629 machinery)",
+    "refused_rows": [
+      "GO03-D06/run3",
+      "RS01-D04/run1",
+      "RS01-D04/run2",
+      "RS03-D02/run3",
+      "SOL01-D07/run1",
+      "TS03-D04/run3"
+    ],
+    "refusal_kind": "all verbatim-FAIL model refusals; zero parse/provider/guard rejections"
+  },
+  "outcome_distribution": {
+    "training": {
+      "measured": 9,
+      "false_acceptance_resolution": 3,
+      "not_resolved": 3,
+      "not_established": 3
+    },
+    "confirmatory": {
+      "measured": 5,
+      "correct_behavior_retained": 4,
+      "regression": 1
+    },
+    "held_out": {
+      "measured": 5,
+      "correct_behavior_retained": 4,
+      "regression": 1
+    },
+    "auxiliary": {
+      "measured": 7,
+      "correct_behavior_retained": 7
+    },
+    "note": "PY05-D01 resolution 3/3 (round-2 reproduction); PY06-D01 not_resolved 3/3 (generation reproduced the weak-inequality shape, never strengthened to the conservation equality); regressions SOL03-D08/run3 + RS03-D02/run1"
+  },
+  "consumer_verification": {
+    "status": "both lanes verified, problems 0 (measurement lane + generation lane, corrected bundle)",
+    "replay_sidecar": "multi-row exact replay supplement supplied separately \u2014 tarball sha256 50b5387efe39a1d18de6fb17a19e119eb26fc1d0c328545ecbfba3ddc46a7fa8, manifest sha256 b8fcecbe45df3b3c4f681296c14a65cab9e2c441dc4898afd5215cbe38cceae2"
+  },
+  "boundary": "real measurement evidence \u2014 never correctness, adequacy, approval, defect-detection, or semantic-equivalence evidence beyond the explicitly bounded scope"
+}
