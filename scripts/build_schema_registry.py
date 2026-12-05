@@ -38,6 +38,11 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.iteration2-classification/v1": "docs/schemas/iteration2-classification-v2.md",
     "mumei-demo.iteration2-classification/v2": "docs/schemas/iteration2-classification-v2.md",
     "mumei-demo.iteration2-copy-tier-measurement/v0": "docs/schemas/iteration2-copy-tier-measurement-v0.md",
+    "mumei-demo.iteration2-round6-corpus-authoring/v0": "docs/schemas/iteration2-round6-corpus-authoring-v0.md",
+    "mumei-demo.iteration2-invalidation-record/v0": "docs/schemas/iteration2-invalidation-record-v0.md",
+    "mumei-demo.baseline-defect-witnesses/v0": "docs/schemas/baseline-defect-witnesses-v0.md",
+    "mumei-demo.baseline-witness-retention-evaluation/v0": "docs/schemas/baseline-witness-retention-evaluation-v0.md",
+    "mumei-demo.iteration2-evaluation-plan/v1": "docs/schemas/iteration2-evaluation-plan-v2.md",
 }
 
 
