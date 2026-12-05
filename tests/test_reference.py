@@ -360,7 +360,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/package_iteration2_sidecar.py": ["--mumei-bin", "--z3-lib-dir", "--plan", "--proofs-root", "--bundle-tarball", "--producer-revision", "--vacuity-dir", "--refusals", "--output-dir"],
         "scripts/run_golden_path_live_llm.py": ["--scenario-dir", "--atom", "--mumei-bin", "--output-dir", "--with-llm", "--model", "--include-full-text"],
         "scripts/package_iteration2_bundle.py": ["--plan", "--executor-output", "--candidate-dir", "--iteration1-artifact", "--candidate-manifest", "--output-dir", "--producer-merge-commit", "--synthetic", "--generation-workspace", "--generation-evidence", "--producer-note"],
-        "scripts/generate_iteration2_freeze_plan.py": ["--iteration1-report", "--artifact-reference", "--candidate-manifest", "--candidate-manifest-document", "--generation-freeze-handoff", "--executor-identity", "--output"],
+        "scripts/generate_iteration2_freeze_plan.py": ["--iteration1-report", "--artifact-reference", "--candidate-manifest", "--candidate-manifest-document", "--generation-freeze-handoff", "--executor-identity", "--lane", "--output"],
     }
     for script_path, parser in capture_parsers():
         option_strings = [
