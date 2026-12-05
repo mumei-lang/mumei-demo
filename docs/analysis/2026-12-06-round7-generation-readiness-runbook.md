@@ -21,14 +21,16 @@ Orchestrator-supplied constraints for the future authorized execution:
 
 ## Dependency status checklist
 
+Public design/pre-registration text inspected for this revision: `docs/iteration2/round7_preregistration_draft.md` as merged in commit `0aea855b`. It fixes the unified lane structure and row counts but intentionally leaves machinery/corpus/freeze pins as `<PIN-TBD>` until the machinery merge/freeze handoff. Those pins remain stop conditions.
+
 Do not start generation until every item is pinned in writing by the orchestrator or session 43 freeze handoff:
 
 | dependency | required before execution | status at runbook creation |
 |---|---|---|
-| final pre-registration commit | exact commit SHA and timestamp before execution | not verified in this runbook |
-| corpus bytes/version | exact sha256, byte count, row count 87/lane | not verified in this runbook |
-| protection guidance | exact sha256/byte count and lane id | not verified in this runbook |
-| measurement guidance | exact sha256/byte count and lane id | not verified in this runbook |
+| final pre-registration commit | exact commit SHA and timestamp before execution | commitment text is publicly merged as `docs/iteration2/round7_preregistration_draft.md`, but final commitment/pin ordering still requires the authorized issue/freeze evidence |
+| corpus bytes/version | exact sha256, byte count, row count 87/lane | row count is fixed in the commitment text; exact bytes/version digest remains `<PIN-TBD>` |
+| protection guidance | exact sha256/byte count and lane id | lane construct fixed in the commitment text; exact bytes/digest remains `<PIN-TBD>` |
+| measurement guidance | exact sha256/byte count and lane id | lane construct fixed in the commitment text; exact bytes/digest remains `<PIN-TBD>` |
 | policy | exact digest | not verified in this runbook |
 | machinery revision | exact commit SHA | not verified in this runbook |
 | executor/z3 pins | exact sha256/byte counts if generation machinery verifies them | not verified in this runbook |
