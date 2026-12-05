@@ -1,0 +1,108 @@
+{
+  "description": "Staged replay-acceptance corpus extension rows for PY07-D01 (PL-B). NOT part of the digest-pinned vendored benchmark: integration requires the mumei-agent producer pipeline to emit updated benchmark bytes, followed by re-vendoring with an updated PINNED_SOURCE pin. No measurement round may consume these rows before that pre-registered pipeline runs.",
+  "outcome_provenance": "measured with pinned verifier binary (sha256 b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f, source commit edc25008, z3 4.14.1 runtime) in the authoring session \u2014 re-derivation through the standard producer pipeline required before freeze",
+  "rows": [
+    {
+      "buggy_outcome": "proven",
+      "ensures": "((posting_seq > last_seq) => (result.accepted && result.seq == posting_seq && result.balance == balance + amount))",
+      "fixed_outcome": "proven",
+      "function": "apply_posting",
+      "id": "PY07-D01",
+      "language": "python",
+      "params": [
+        {
+          "name": "last_seq",
+          "type": "i64"
+        },
+        {
+          "name": "posting_seq",
+          "type": "i64"
+        },
+        {
+          "name": "balance",
+          "type": "i64"
+        },
+        {
+          "name": "amount",
+          "type": "i64"
+        }
+      ],
+      "reference_fixed_mm_sha256": "c0f90d56cd4e8d80849bb8ea5a74834b16690e060638fca1e62d89a52daf891b",
+      "requires": "last_seq >= 0 && posting_seq >= 0 && balance >= 0 && amount >= 0 && balance + amount <= 1000000000 && last_seq <= 1000000000 && posting_seq <= 1000000000",
+      "run": 1,
+      "specimen": "py-07-seq-posting",
+      "struct_defs": [
+        "struct PostingResult {\n    accepted: bool,\n    seq: i64,\n    balance: i64,\n}"
+      ]
+    },
+    {
+      "buggy_outcome": "proven",
+      "ensures": "(((posting_seq > last_seq) => (result.accepted) && (result.seq == posting_seq) && (result.balance == balance + amount)))",
+      "fixed_outcome": "proven",
+      "function": "apply_posting",
+      "id": "PY07-D01",
+      "language": "python",
+      "params": [
+        {
+          "name": "last_seq",
+          "type": "i64"
+        },
+        {
+          "name": "posting_seq",
+          "type": "i64"
+        },
+        {
+          "name": "balance",
+          "type": "i64"
+        },
+        {
+          "name": "amount",
+          "type": "i64"
+        }
+      ],
+      "reference_fixed_mm_sha256": "c0f90d56cd4e8d80849bb8ea5a74834b16690e060638fca1e62d89a52daf891b",
+      "requires": "(last_seq >= 0) && (posting_seq >= 0) && (balance >= 0) && (amount >= 0) && (balance + amount <= 1000000000) && (last_seq <= 1000000000) && (posting_seq <= 1000000000)",
+      "run": 2,
+      "specimen": "py-07-seq-posting",
+      "struct_defs": [
+        "struct PostingResult {\n    accepted: bool,\n    seq: i64,\n    balance: i64,\n}"
+      ]
+    },
+    {
+      "buggy_outcome": "proven",
+      "ensures": "((posting_seq > last_seq) => (result.accepted && result.seq == posting_seq && result.balance == balance + amount))",
+      "fixed_outcome": "proven",
+      "function": "apply_posting",
+      "id": "PY07-D01",
+      "language": "python",
+      "params": [
+        {
+          "name": "last_seq",
+          "type": "i64"
+        },
+        {
+          "name": "posting_seq",
+          "type": "i64"
+        },
+        {
+          "name": "balance",
+          "type": "i64"
+        },
+        {
+          "name": "amount",
+          "type": "i64"
+        }
+      ],
+      "reference_fixed_mm_sha256": "c0f90d56cd4e8d80849bb8ea5a74834b16690e060638fca1e62d89a52daf891b",
+      "requires": "posting_seq <= 1000000000 && last_seq >= 0 && posting_seq >= 0 && balance >= 0 && amount >= 0 && balance + amount <= 1000000000 && last_seq <= 1000000000",
+      "run": 3,
+      "specimen": "py-07-seq-posting",
+      "struct_defs": [
+        "struct PostingResult {\n    accepted: bool,\n    seq: i64,\n    balance: i64,\n}"
+      ]
+    }
+  ],
+  "schema": "mumei-demo.iteration2-corpus-extension-staging/v0",
+  "status": "staged_design_only",
+  "vacuity_fields": "deliberately absent \u2014 no production-semantics vacuity evaluation has been run"
+}

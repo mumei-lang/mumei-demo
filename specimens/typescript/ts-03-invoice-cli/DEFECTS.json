@@ -153,6 +153,21 @@
       "trigger": "One item at 19.99, --tax 10 --json",
       "observed": "tax is 1.99 instead of 2.00.",
       "repro": "tax_truncated"
+    },
+    {
+      "id": "TS03-D09v2",
+      "file": "pricing.ts",
+      "function": "applyDiscount",
+      "line": 62,
+      "anchor": "return amount - (amount * percent) / 100;",
+      "class": "bug",
+      "category": "missing-precondition",
+      "cwe": "CWE-20",
+      "title": "Discounts above 100% produce negative totals (multiplicative-revision measurement row)",
+      "description": "Versioned revision of TS03-D09 applying DS-1 multiplicative re-expression: identical physical defect, revised contract shape \u2014 quotient-characterization exactness instead of modulo-guarded division form, validation as ensures rejection obligation, constant caps removing overflow-guard invention. Round-1/2/3 TS03-D09 outcomes are immutable vendored facts; this row measures the revised shape. Defect id allocation subject to producer confirmation.",
+      "trigger": "--discount 150",
+      "observed": "Total is negative and the CLI exits 0.",
+      "repro": "discount_over_100"
     }
   ]
 }
