@@ -112,6 +112,20 @@ platform-contract refinement — exact replay is z3-version-sensitive
 evidence, and the sidecar now pins the runtime bytes for exactly that
 reason.
 
+**Transfer defect — truncated sidecar upload.** The first sidecar v2 upload
+was truncated bytes: the tarball was still being written by a backgrounded
+archiving process when its sha256 was computed and the partial bytes
+uploaded. The consumer correctly rejected the mismatched digest. Corrected
+by re-uploading the completed bytes and — now a standing procedure —
+verifying the upload by downloading the attachment back and comparing
+sha256 before handoff. This is the fourth packaging/transfer-layer defect
+in this round (generation-evidence omission, nested tarball, incomplete
+sidecar closure, truncated upload): all fail-closed-detected by the
+consumer, none touching measured bytes, and together they motivate the
+tarball-structure validation lane proposed for the packager (root file
+count, no-nesting, generation-evidence presence, and now upload
+digest-verification).
+
 ## Measured outcomes
 
 26 rows measured, 6 rows generation_refused (excluded from every denominator,
