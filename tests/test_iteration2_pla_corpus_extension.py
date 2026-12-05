@@ -1,4 +1,4 @@
-"""Structural validation for the PL01-D01 conservation-violation corpus extension.
+"""Structural validation for the PY06-D01 conservation-violation corpus extension.
 
 Corpus design validation only — no real LLM execution, no iteration-2
 measurement. Verifies row structure, port consistency, and the measured
@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-STAGED = ROOT / "proofs" / "iteration2-corpus-extension" / "PL01-D01.rows.json"
-PORT_DIR = ROOT / "proofs" / "python" / "py-06-payment-posting" / "PL01-D01"
+STAGED = ROOT / "proofs" / "iteration2-corpus-extension" / "PY06-D01.rows.json"
+PORT_DIR = ROOT / "proofs" / "python" / "py-06-payment-posting" / "PY06-D01"
 
 CONSERVATION = "result.operating + result.merchant + result.fees == operating + merchant + fees"
 
@@ -116,7 +116,7 @@ def test_overflow_cap_present_in_requires():
 
 def test_defect_witness_manifest_covers_pl01():
     manifest = json.loads((ROOT / "proofs" / "replacement_recheck" / "baseline_defect_witnesses.json").read_text())
-    entries = [w for w in manifest["witnesses"] if w["defect_id"] == "PL01-D01"]
+    entries = [w for w in manifest["witnesses"] if w["defect_id"] == "PY06-D01"]
     assert len(entries) == 1
     entry = entries[0]
     assert entry["witness_provenance_classification"] == "mumei_counterexample_on_buggy"

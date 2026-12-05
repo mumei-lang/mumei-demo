@@ -1,7 +1,7 @@
 {
   "schema": "mumei-demo.iteration2-corpus-extension-staging/v0",
   "status": "staged_design_only",
-  "description": "Staged conservation-violation corpus extension rows for PL01-D01. NOT part of the digest-pinned vendored benchmark: integration requires the mumei-agent producer pipeline to emit updated benchmark bytes, followed by re-vendoring with an updated PINNED_SOURCE pin. No measurement round may consume these rows before that pre-registered pipeline runs.",
+  "description": "Staged conservation-violation corpus extension rows for PY06-D01. NOT part of the digest-pinned vendored benchmark: integration requires the mumei-agent producer pipeline to emit updated benchmark bytes, followed by re-vendoring with an updated PINNED_SOURCE pin. No measurement round may consume these rows before that pre-registered pipeline runs.",
   "outcome_provenance": "measured with pinned verifier binary (sha256 b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f, source commit edc25008) in the authoring session \u2014 re-derivation through the standard producer pipeline required before freeze",
   "vacuity_fields": "deliberately absent \u2014 no production-semantics vacuity evaluation has been run",
   "rows": [
@@ -10,7 +10,7 @@
       "ensures": "result.operating == operating - amount_cents && result.fees >= fees && result.merchant == merchant + amount_cents - amount_cents * fee_basis_points / 10000",
       "fixed_outcome": "proven",
       "function": "post_payment",
-      "id": "PL01-D01",
+      "id": "PY06-D01",
       "language": "python",
       "params": [
         {
@@ -47,7 +47,7 @@
       "ensures": "(result.operating == operating - amount_cents) && (result.fees >= fees) && (result.merchant == merchant + amount_cents - amount_cents * fee_basis_points / 10000)",
       "fixed_outcome": "proven",
       "function": "post_payment",
-      "id": "PL01-D01",
+      "id": "PY06-D01",
       "language": "python",
       "params": [
         {
@@ -84,7 +84,7 @@
       "ensures": "result.operating == operating - amount_cents && result.fees>=fees && result.merchant == merchant + amount_cents - amount_cents*fee_basis_points/10000",
       "fixed_outcome": "proven",
       "function": "post_payment",
-      "id": "PL01-D01",
+      "id": "PY06-D01",
       "language": "python",
       "params": [
         {
