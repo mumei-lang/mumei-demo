@@ -26,6 +26,7 @@ REPO = Path("/home/ubuntu/repos/mumei-demo")
 VENDORED = REPO / "proofs" / "replacement_recheck" / "vendored"
 ROUND1_REPORT = REPO / "proofs" / "replacement_recheck" / "measurement_report.json"
 OUT = Path("/tmp/it2-r3-freeze-input/baseline_report_round3.json")
+OUT.parent.mkdir(parents=True, exist_ok=True)
 
 sys.path.insert(0, str(REPO / "scripts"))
 import generate_iteration2_candidates as gen  # noqa: E402
