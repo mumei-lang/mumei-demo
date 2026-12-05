@@ -2,11 +2,11 @@
   "schema": "mumei-demo.iteration2-round-manifest/v0",
   "round_id": "iteration2-round2",
   "round_label": "second real iteration-2 measurement — uniform-blind LLM contract generation over the extended 216-case corpus (PY05-D01 declared extension)",
-  "measurement_completed_at": "2026-12-05T05:37:00Z",
+  "measurement_completed_at": "2026-12-05T06:10:00Z",
   "evaluation_plan_digest": "839d8be18f5caab01055bf6a332aff16de7c85616d0107a87a626c95dad963e9",
   "pre_registration": {
     "issue": "https://github.com/mumei-lang/mumei-demo/issues/621",
-    "ordering": "plan digest publicly recorded BEFORE measurement start — sequence evidence; commitments 1-4 cover machinery revision, corpus extension declaration, generation and freeze-input assembly"
+    "ordering": "plan digest publicly recorded BEFORE measurement start — sequence evidence; commitments 1-5 cover machinery revision, corpus extension declaration, generation, freeze-input assembly, and the witness-completion amendment"
   },
   "executor_identity": {
     "binary_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
@@ -15,10 +15,16 @@
     "pin_status": "pinned",
     "source_commit": "edc25008959581e34374a82fdf92a053106488ad"
   },
-  "bundle_tarball_sha256": "62f570f430858f5318556ae42017da1b72d0f4972fb607f4e8cd42fca10966c2",
+  "machinery_revision": "53fa2d9d015d00f1fc0609c843c30b6fe6e48a97",
+  "bundle_tarball_sha256": "8b6ed8b3a4cd802327defe7c8125ce0f458bfb2d64d6df5242a4e997ef34eb93",
   "bundle_file_count": 143,
   "pinned_source_file_count": 142,
   "integrity_reverification": "all 142 PINNED_SOURCE digests re-verified byte-identical immediately before commit (this lane)",
+  "supersession": {
+    "supersedes_bundle_tarball_sha256": "62f570f430858f5318556ae42017da1b72d0f4972fb607f4e8cd42fca10966c2",
+    "reason": "first consumer re-check detected two producer defects — (1) producer_reference merge commit incoherent with the pinned repository (invocation error, corrected to b3584cb7f30d663e596020c39f1681090656db3f), (2) PY05-D01 baseline defect witness absent from the corpus extension authoring (#611 gap), completed in #633. Re-measurement under the #621 commitment-5 amendment: determinism double-run byte-identical, all classification outcomes unchanged, the only delta is witness-retention verdicts unknown→retained on PY05-D01 run1/2/3 exactly as the amendment declared",
+    "immutability_note": "the superseded tarball digest remains recorded here verbatim — evidence is corrected by supersession, never rewritten"
+  },
   "generation_accounting": {
     "corpus_rows": 29,
     "adopted": 20,
@@ -63,12 +69,17 @@
       "PY05-D01/run2",
       "PY05-D01/run3"
     ],
-    "note": "distribution from executor measurement; consumer independent verification pending at PR creation — merge is sequenced after verification completes. First-ever measurement of the false_acceptance_resolution path: the vacuity-resistant PY05-D01 specimen (#611) resolved 3/3 as designed; TS03-D09 rows remain vacuity-guarded not_established. Per-round evidence, not a correctness claim about unmeasured behavior"
+    "witness_retention": {
+      "PY05-D01/run1": "retained",
+      "PY05-D01/run2": "retained",
+      "PY05-D01/run3": "retained"
+    },
+    "note": "distribution from executor measurement; consumer independent verification pending at PR update — merge is sequenced after verification completes. First-ever measurement of the false_acceptance_resolution path: the vacuity-resistant PY05-D01 specimen (#611) resolved 3/3 as designed; TS03-D09 rows remain vacuity-guarded not_established. Per-round evidence, not a correctness claim about unmeasured behavior"
   },
   "consumer_verification": {
     "status": "pending",
     "verified_before_commit": false,
-    "note": "consumer independent verification is sequenced BEFORE merge of this PR — the bytes committed here are the exact tarball digest verified by the orchestrator"
+    "note": "consumer independent verification of THIS bundle digest is sequenced BEFORE merge — first-round re-check of the superseded digest detected the defects corrected here, which is the process working as designed"
   },
   "provenance_boundary": "real measurement evidence — synthetic_fixture false; evidence class carried by bundle boundary/report synthetic boolean, not by artifact reference scheme",
   "corpus_extension": {
