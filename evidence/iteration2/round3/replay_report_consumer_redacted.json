@@ -1,0 +1,188 @@
+{
+  "binding": {
+    "frozen_plan_digest": "cde75fde123067cc4db73fa6c15a10f6665ea90eba8c981235656d1d87677cc8",
+    "producer_machinery_revision": "e04a141e483e1a97e522137c5322db5f9afeb7b8",
+    "target_bundle_tarball_sha256": "212db584965114cff0029ba05fc4f08bf6430c40b0b066cbf617756735d47d74"
+  },
+  "boundary": "exact rendered-input and raw verifier transcript replay only \u2014 never full measurement replay, correctness, adequacy, approval, resolution, separation, detection, semantic equivalence, build provenance, verifier correctness, or cross-platform determinism evidence; outcome values redacted",
+  "digest_closure": {
+    "measured_rows": 26,
+    "port_baseline_pins_match": true,
+    "port_coverage_exact": true,
+    "port_digests_match": true,
+    "problems": [],
+    "replay_input_digests_match": true,
+    "witness_manifest_digest_match": true
+  },
+  "executor": {
+    "byte_count": 320588664,
+    "executable_mode": "0755",
+    "sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f"
+  },
+  "outcome": "verified",
+  "problems": [],
+  "rows": [
+    {
+      "key": "GO03-D06/run1",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "GO03-D06/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY01-D10/run1",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY01-D10/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY03-D03/run1",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY03-D03/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY03-D03/run3",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY05-D01/run1",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY05-D01/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY05-D01/run3",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY06-D01/run1",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY06-D01/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "PY06-D01/run3",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "RS01-D04/run3",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "RS03-D02/run1",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "RS03-D02/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "SOL01-D07/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "SOL01-D07/run3",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "SOL03-D08/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "SOL03-D08/run3",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "TS01-D07/run3",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "TS03-D04/run1",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "TS03-D04/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "TS03-D09/run1",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "TS03-D09/run2",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    },
+    {
+      "key": "TS03-D09/run3",
+      "raw_verifier_transcripts_match": true,
+      "rendered_digests_match": true
+    }
+  ],
+  "rows_failed": 0,
+  "rows_replayed": 26,
+  "runtime_closure_proof": {
+    "argv": [
+      "mumei",
+      "verify",
+      "--json",
+      "case.mm"
+    ],
+    "home_isolation": "fresh empty per-invocation HOME",
+    "method": "user+mount namespace masked the system /lib/x86_64-linux-gnu/libz3.so.4 with an empty file; without LD_LIBRARY_PATH executor failed to load with file too short, while with LD_LIBRARY_PATH pointing only to a consumer-created closure directory containing libz3.so.4 symlinked to the sidecar-pinned runtime/libz3.so, ldd resolved libz3.so.4 to that closure path",
+    "system_libz3_dependence": "not used in the successful replay namespace"
+  },
+  "schema": "mumei-audit-consumer-pilot.iteration2-r3-sidecar-v2-replay/v0",
+  "sidecar_manifest": {
+    "byte_count": 19334,
+    "sha256": "5aaa921006f466cce33bf8c13352675df1705ad2e0e5d1f7473dd0dd7b5ecd73"
+  },
+  "sidecar_tarball": {
+    "byte_count": 89794745,
+    "file_entries": 40,
+    "gzip_integrity": "verified",
+    "sha256": "8e58988289bbc9c03c3642b4961eb7c5ca25c858bd4882e06920bcc06e1ed33e"
+  },
+  "supersedes_v1_manifest_sha256": "b8fcecbe45df3b3c4f681296c14a65cab9e2c441dc4898afd5215cbe38cceae2",
+  "z3_runtime": {
+    "byte_count": 34519280,
+    "closure_filename": "runtime/libz3.so",
+    "linked_as": "libz3.so.4 via consumer-created symlink as allowed by invocation contract",
+    "sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+    "version": "4.14.1"
+  }
+}
