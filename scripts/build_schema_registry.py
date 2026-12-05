@@ -25,6 +25,10 @@ SCHEMA_RE = re.compile(r"mumei-demo\.[a-zA-Z0-9._-]+/v[0-9]+")
 KNOWN_LAYOUT_SPECS = {
     "mumei-demo.iteration2-semantic-copy-measurement/v0": "docs/iteration2/semantic_copy_canonical_spec.md",
     "mumei-demo.iteration2-replay-sidecar/v1": "docs/schemas/iteration2-replay-sidecar-v1.md",
+    "mumei-demo.iteration2-evaluation-plan/v2": "docs/schemas/iteration2-evaluation-plan-v2.md",
+    "mumei-demo.iteration2-measurement-manifest/v0": "docs/schemas/iteration2-measurement-manifest-v0.md",
+    "mumei-demo.iteration2-candidate/v1": "docs/schemas/iteration2-candidate-v1.md",
+    "mumei-demo.iteration2-candidate-manifest/v0": "docs/schemas/iteration2-candidate-manifest-v0.md",
 }
 
 
