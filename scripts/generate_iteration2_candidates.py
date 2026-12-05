@@ -113,12 +113,20 @@ def sanitize_case_metadata(case: dict) -> dict:
 class MockProvider:
     """Deterministic mock LLM provider. Never a real model. Output is still
     treated as untrusted draft bytes by the runner pipeline. The provenance
-    class is machine-determined from the actual mode — mock generation is
-    honestly synthetic, never dressed up as producer_declared."""
+    class is machine-determined from the pipeline path actually taken — never
+    from the LLM's own claims."""
 
     provider = "mock"
     model = "mock-deterministic-v0"
-    provenance_class = "synthetic"
+    # provenance semantics: `producer_declared` is the trust class a producer
+    # declares for candidates that actually passed through the uniform-blind
+    # generation pipeline with policy binding — it does NOT mean "real LLM".
+    # mock providers exercise the identical pipeline, so their candidates are
+    # producer_declared too. `synthetic` is reserved for hand-authored
+    # fixtures / dry-run placeholders that never went through generation.
+    # the real/rehearsal evidence-class separation is carried by the report
+    # synthetic boolean and bundle boundary — never by this class.
+    provenance_class = "producer_declared"
 
     def complete(self, prompt: str, decode_parameters: dict) -> str:
         raise NotImplementedError  # overridden in tests / synthetic runner

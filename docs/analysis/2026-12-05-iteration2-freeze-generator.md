@@ -108,6 +108,18 @@ document — never a hardcoded constant. Legacy `--candidate-manifest` input
 remains for compatibility but is superseded by (and never mixed with) the
 handoff path.
 
+### Provenance semantics (review amendment)
+
+`producer_declared` does NOT mean "real LLM": it is the trust class a producer
+declares for candidates that actually passed through the uniform-blind
+generation pipeline with policy binding — mock pipeline rehearsals included.
+`synthetic` is reserved for hand-authored fixtures and dry-run placeholders
+that never went through generation. The real/rehearsal evidence-class
+separation is carried by the report synthetic boolean and the bundle boundary,
+never by the candidate provenance class. This keeps executor coherence
+intact while letting a generation→freeze→executor synthetic end-to-end
+rehearsal proceed to a `pinned_binary` executor binding.
+
 ### Mechanical metadata rendering
 
 LLM draft output is untrusted for CONTRACT FIELDS ONLY
