@@ -1,0 +1,20 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/582#issuecomment-7427227671",
+    "actor": "AkiraTamai",
+    "body": "{\n  \"schema\": \"mumei-demo.human-decision-command/v0\",\n  \"lane\": \"real_migration_payment_ledger\",\n  \"requirement_id\": \"P6\",\n  \"decision\": \"defer\",\n  \"affected_rows\": [],\n  \"rationale\": \"The current spec has no ownership concept, so remainder ownership cannot be expressed by a replacement-only reformulate; a spec structure extension or an explicit out-of-scope determination is required. Deferring keeps the row open with no coverage claim.\"\n}",
+    "body_sha256": "9a6c254fccd271f235f9cc9530cb3d2c30e0bf1d903e5e58bae1fb8f93a23a6e"
+  },
+  "retrieval": {
+    "api_endpoint": "repos/mumei-lang/mumei-demo/issues/comments/7427227671",
+    "response_sha256": "0b62789c97a08350767a3df9612e267c01b5c56f3ed04840fc115ab33683805d",
+    "retrieved_at": "2026-12-04T23:41:00Z",
+    "transport": "github-api-read-only"
+  }
+}

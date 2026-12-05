@@ -789,3 +789,52 @@ class TestP7PostDecisionState:
         assert art["revalidation"]["status"] == "measured"
         assert art["revalidation"]["verifier_status"] == "success"
         assert "never approval, correctness, production or business adequacy, or semantic-equivalence evidence" in art["boundary"]
+
+
+class TestP6DeferPostDecisionState:
+    # the P6 human decision defer (mumei-demo#582, issuecomment-7427227671) was
+    # applied 2026-12-05. a defer is the absence of a status decision: zero lane
+    # bytes change by design, the packet is retained open, and the evidence lives
+    # entirely in the application artifact. a business/domain decision record
+    # only, never approval, correctness, or adequacy evidence.
+
+    def test_p6_defer_changes_zero_lane_bytes(self) -> None:
+        # migrated 2026-12-05 to chain form when the P7 byte-changing decision landed:
+        # the original byte-equality pin was time-scoped by design. a defer changes zero
+        # lane bytes, so P6's after-state byte-equals the lane state its application
+        # consumed — which is the pre-P7 lane. reversing P7's enumerated exact field
+        # changes on the CURRENT lane bytes must reproduce P6's after-state byte-exactly:
+        # this verifies both the defer's no-mutation property AND the P7 landing at once
+        p7_art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p7" / "application.json").read_text(encoding="utf-8"))
+        text = (FIXTURE / "requirements.json").read_text(encoding="utf-8")
+        reconstructed = TestP1PostDecisionState._reverse_application(text, "P7", p7_art)
+        after = (ROOT / "proofs" / "human-decision-application" / "payment-ledger-p6" / "requirements.after.json").read_text(encoding="utf-8")
+        assert reconstructed == after, \
+            "a defer must never mutate lane bytes — reversing P7's changes on the current lane must byte-equal the defer after-state"
+
+    def test_p6_packet_retained_open_not_retired(self) -> None:
+        assert (FIXTURE / "decision_packets" / "P6.json").is_file(), "defer never retires the packet — future decisions remain possible"
+        art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p6" / "application.json").read_text(encoding="utf-8"))
+        assert art["decision"] == "defer"
+        assert art["row_field_changes"] == [], "a defer enumerates zero row field changes — no status transition exists"
+
+    def test_p6_defer_gated_on_measured_successful_revalidation(self) -> None:
+        art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p6" / "application.json").read_text(encoding="utf-8"))
+        assert art["status"] == "applied_to_copy"
+        assert art["revalidation"]["status"] == "measured"
+        assert art["revalidation"]["verifier_status"] == "success"
+
+    def test_p6_event_record_is_retrieval_recorded_not_fixture(self) -> None:
+        rec = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p6" / "external-event.retrieval-recorded.json").read_text(encoding="utf-8"))
+        assert "retrieval" in rec, "retrieval-recorded provenance required — fixture records are never real decision evidence"
+        assert rec["retrieval"]["transport"] != "fixture"
+
+    def test_p6_remains_open_in_readiness(self) -> None:
+        rep = json.loads((FIXTURE / "readiness_report.json").read_text(encoding="utf-8"))
+        assert any(e.get("requirement_id") == "P6" for e in rep.get("open_business_decisions", [])), "a defer keeps the row open for future decisions"
+
+    def test_p6_artifact_carries_no_approval_vocabulary(self) -> None:
+        art = json.loads((ROOT / "proofs" / "human-decision-application" / "payment-ledger-p6" / "application.json").read_text(encoding="utf-8"))
+        boundary = json.dumps(art.get("boundary", ""))
+        assert "never approval" in boundary or "correctness" in boundary
+
