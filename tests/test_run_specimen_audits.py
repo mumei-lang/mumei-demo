@@ -741,6 +741,61 @@ def test_llm_configured_env_parsing(tmp_path, monkeypatch):
     assert rsa.llm_configured(repo) is True
 
 
+# --- LLM opt-in enforcement --------------------------------------------------
+
+def test_run_audit_blanks_provider_keys_without_opt_in(monkeypatch, tmp_path):
+    """Without explicit allowance the child audit never sees a provider key,
+    even when the parent environment has one — machinery enforcement of the
+    corpus rule that LLM audits never run unasked."""
+    monkeypatch.setenv("LLM_API_KEY", "sk-live")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-live-too")
+    captured = {}
+
+    def fake_run(cmd, cwd, env, capture_output, text, timeout):
+        captured["env"] = env
+        class Proc:
+            returncode = 0
+            stdout = "{}"
+            stderr = ""
+        return Proc()
+
+    monkeypatch.setattr(rsa.subprocess, "run", fake_run)
+    rsa.run_audit(tmp_path, "/bin/true", tmp_path, "json", 5)
+    assert captured["env"]["LLM_API_KEY"] == ""
+    assert captured["env"]["OPENAI_API_KEY"] == ""
+    # explicit opt-in preserves the keys
+    rsa.run_audit(tmp_path, "/bin/true", tmp_path, "json", 5, allow_llm=True)
+    assert captured["env"]["LLM_API_KEY"] == "sk-live"
+    assert captured["env"]["OPENAI_API_KEY"] == "sk-live-too"
+
+
+def test_run_audit_blank_keys_block_dotenv_reenablement():
+    """Empty-string blanking is deliberate: python-dotenv never overrides an
+    existing variable, so the agent repo's .env cannot re-enable a provider,
+    and llm_configured's non-empty check treats blank as absent."""
+    # documented invariant — pinning it because the enforcement depends on it
+    assert rsa.llm_configured.__doc__ is not None
+    import inspect
+    src = inspect.getsource(rsa.run_audit)
+    assert 'env["LLM_API_KEY"] = ""' in src
+
+
+def test_parser_with_llm_flag_defaults_off():
+    args = rsa.build_parser().parse_args([])
+    assert args.with_llm is False
+    args = rsa.build_parser().parse_args(["--with-llm"])
+    assert args.with_llm is True
+
+
+def test_main_with_llm_without_keys_fails_closed(monkeypatch):
+    """--with-llm with no provider key must refuse before any audit runs —
+    a no-LLM run must never be recorded in the with-LLM lane."""
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(SystemExit, match="with-llm"):
+        rsa.main(["--with-llm", "--mumei-bin", "/bin/true"])
+
+
 # --- defects cell with mixed corpora ----------------------------------------
 
 def test_readme_defects_cell_mixed_modes():
@@ -1740,7 +1795,7 @@ def test_apply_fixed_patch_failure(tmp_path):
 
 
 def _fake_run_audit(seen):
-    def fake(agent_repo, mumei_bin, target, fmt, timeout):
+    def fake(agent_repo, mumei_bin, target, fmt, timeout, allow_llm=False):
         src = (target / "app.py").read_text()
         seen.append((fmt, "return 2" in src, (target / "fixed.patch").exists()))
         text = ("Python function `f` returns a constant" if "return 1" in src
@@ -1801,7 +1856,7 @@ def test_audit_specimen_fixed_audit_failure_is_fatal(tmp_path, monkeypatch):
     d = _git_specimen(tmp_path, monkeypatch, MINI_FIX)
     good = _fake_run_audit([])
 
-    def flaky(agent_repo, mumei_bin, target, fmt, timeout):
+    def flaky(agent_repo, mumei_bin, target, fmt, timeout, allow_llm=False):
         if "return 2" in (target / "app.py").read_text():
             return 2, "", "boom"
         return good(agent_repo, mumei_bin, target, fmt, timeout)

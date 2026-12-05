@@ -228,8 +228,16 @@ def apply_fixed_patch(patch: Path, scratch: Path) -> None:
         raise SystemExit(f"{patch}: does not apply: {proc.stderr.strip()}")
 
 
-def run_audit(agent_repo: Path, mumei_bin: str, target: Path, fmt: str, timeout: int) -> tuple[int, str, str]:
+def run_audit(agent_repo: Path, mumei_bin: str, target: Path, fmt: str, timeout: int,
+              allow_llm: bool = False) -> tuple[int, str, str]:
     env = dict(os.environ, MUMEI_BIN=mumei_bin)
+    if not allow_llm:
+        # Machinery-level enforcement of the corpus rule "don't run LLM audits
+        # unasked": an empty value still counts as set for python-dotenv (which
+        # never overrides existing variables), so the agent repo's .env cannot
+        # re-enable a provider either; `llm_configured` treats empty as absent.
+        env["LLM_API_KEY"] = ""
+        env["OPENAI_API_KEY"] = ""
     cmd = [
         "uv", "run", "python", "-m", "agent", "audit",
         "--code-file", str(target), "--format", fmt, "--fail-on", "never",
@@ -822,12 +830,13 @@ def audit_specimen(specimen_dir: Path, agent_repo: Path, mumei_bin: str, timeout
         raise SystemExit(f"{label}: no git-tracked files; commit the specimen first")
     patch = specimen_dir / FIXED_PATCH
     out_dir = audit_dir(specimen_dir, entry_llm(meta))
+    allow_llm = entry_llm(meta)
     audit = _audit_copy(specimen_dir, files, label, agent_repo, mumei_bin, timeout,
-                        out_dir, None)
+                        out_dir, None, allow_llm)
     fixed_audit = None
     if patch.is_file():
         fixed_audit = _audit_copy(specimen_dir, files, label, agent_repo, mumei_bin, timeout,
-                                  out_dir / "fixed", patch)
+                                  out_dir / "fixed", patch, allow_llm)
     coverage = build_coverage(specimen_dir, defects_doc, audit, 0, 0, meta, adjudications,
                               finding_reviews, specimen_hash(specimen_dir), fixed_audit)
     write_coverage(specimen_dir, coverage)
@@ -835,7 +844,8 @@ def audit_specimen(specimen_dir: Path, agent_repo: Path, mumei_bin: str, timeout
 
 
 def _audit_copy(specimen_dir: Path, files: list[Path], label: str, agent_repo: Path,
-                mumei_bin: str, timeout: int, out_dir: Path, patch: Path | None) -> dict:
+                mumei_bin: str, timeout: int, out_dir: Path, patch: Path | None,
+                allow_llm: bool = False) -> dict:
     """Audit a scratch copy of the specimen (with `patch` applied, if given),
     write audit.json/audit.md to out_dir and return the audit with scratch
     paths rewritten to the specimen label."""
@@ -848,8 +858,8 @@ def _audit_copy(specimen_dir: Path, files: list[Path], label: str, agent_repo: P
         if patch is not None:
             apply_fixed_patch(patch, scratch)
         scratch_str = str(scratch.resolve())
-        rc_json, out_json, err_json = run_audit(agent_repo, mumei_bin, scratch, "json", timeout)
-        rc_md, out_md, _ = run_audit(agent_repo, mumei_bin, scratch, "markdown", timeout)
+        rc_json, out_json, err_json = run_audit(agent_repo, mumei_bin, scratch, "json", timeout, allow_llm)
+        rc_md, out_md, _ = run_audit(agent_repo, mumei_bin, scratch, "markdown", timeout, allow_llm)
     what = f"{label} (fixed)" if patch is not None else label
     try:
         audit = json.loads(out_json)
@@ -1943,6 +1953,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--scoreboard-dir", default=str(SPECIMENS_ROOT / "scoreboard"))
     parser.add_argument("--specimens-readme", default=str(SPECIMENS_ROOT / "README.md"))
     parser.add_argument("--top-readme", default=str(REPO_ROOT / "README.md"))
+    parser.add_argument("--with-llm", action="store_true",
+                        help="explicitly opt in to an LLM-backed audit run. Without this flag "
+                             "the audit subprocess never sees a provider key (LLM_API_KEY and "
+                             "OPENAI_API_KEY are blanked in the child environment), enforcing "
+                             "the corpus rule that LLM audits never run unasked")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--render-only", action="store_true",
                       help="re-render scoreboard SVGs and README blocks from history.json "
@@ -2047,10 +2062,15 @@ def main(argv: list[str]) -> int:
         "mumei_agent_commit": git_rev(agent_repo),
         "mumei_commit": git_rev(mumei_repo),
         "mumei_version": version,
-        "llm_configured": llm_configured(agent_repo),
+        "llm_configured": bool(args.with_llm) and llm_configured(agent_repo),
+        "llm_opt_in": bool(args.with_llm),
         "command": AUDIT_COMMAND,
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    if args.with_llm and not llm_configured(agent_repo):
+        raise SystemExit("--with-llm passed but no provider key is configured "
+                         "(LLM_API_KEY/OPENAI_API_KEY empty in the environment and the agent "
+                         "repo's .env); refusing to record a no-LLM run in the with-LLM lane")
     if meta["llm_configured"]:
         meta.update(llm_settings(agent_repo))
     dirs = [Path(d).resolve() for d in args.specimens] or discover(SPECIMENS_ROOT)
