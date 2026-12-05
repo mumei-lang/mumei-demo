@@ -75,24 +75,28 @@ R2 helped.
 
 ## Measured outcomes — machine-checkable distribution (composed-report contract)
 
-31 rows measured, 10 rows generation_refused (PY03-D03/run3, PY05-D01/run1,
-RS01-D04/run2, RS03-D02/run1, RS03-D02/run2, RS03-D02/run3, SOL01-D07/run1,
-SOL01-D07/run2, SOL03-D08/run3, TS03-D04/run3 — verbatim from the generation
-refusals artifact; excluded from every denominator, reported as first-class
-statistics). 0 operational failures.
+31 rows measured, 10 rows generation_refused — excluded from every
+denominator, reported as first-class statistics. 0 operational failures.
+
+Refused rows: PY03-D03 run3, PY05-D01 run1, RS01-D04 run2, RS03-D02 run1/2/3,
+SOL01-D07 run1/2, SOL03-D08 run3, TS03-D04 run3 — all verbatim-FAIL model
+refusals under the prompt escape hatch, zero parse/provider/guard rejections.
 
 | cohort | rows measured | correct_behavior_retained | false_acceptance_resolution | not_resolved | not_established | regression | generation_refused |
 |---|---|---|---|---|---|---|---|
-| training | 17 | 0 | **6** | 10 | 1 | 0 | 1 |
+| training | 17 | 0 | **6** (PY05-D01 run2/3, PY06-D01 run2, PY07-D01 run1/2, PY08-D01 run3) | 10 | 1 | 0 | 1 |
 | confirmatory | 6 | 6 | 0 | 0 | 0 | 0 | 2 |
 | held_out | 3 | 3 | 0 | 0 | 0 | 0 | 3 |
 | auxiliary | 5 | 5 | 0 | 0 | 0 | 0 | 4 |
+| total | 31 | 14 | 6 | 10 | 1 | 0 | 10 |
 
-Witness retention (post-incident re-measurement): 28/31 rows verdict
-`retained` with provenance classification (mumei_counterexample_on_buggy 29 /
-hand_picked 2 across all 31 rows), 3 rows verdict `excluded` (TS03-D09 runs
-1/2/3 — witness outside the candidate-admitted input region, the same
-structural exclusion as round-4, legitimate never a defect).
+## Witness retention
+
+retained 28 / excluded 3 (TS03-D09 run1/2/3 — witness outside the
+candidate-admitted input region, the same structural exclusion as round-4,
+legitimate never a defect) / unknown 0. Provenance classification across all
+31 rows: mumei_counterexample_on_buggy 29 / hand_picked 2. Witness retention
+is auxiliary evidence and never enters the classification decision table.
 
 ## Prior-round report copy (digest-pinned)
 
@@ -131,6 +135,14 @@ structural exclusion as round-4, legitimate never a defect).
    analyses are altered. The omission was a report-transcription defect,
    never a measurement defect — consumer stage0/1/2/3 and exact replay
    31/31 had already verified the measurement bytes themselves.
+2. **2026-12-05 amend-2 — contract exact-form completion**: stage5 re-verification
+   improved 9 to 5 problems; the remainder were exact-format divergences from the
+   round-3-established contract form. This amendment adds the `total` row with
+   machine-recheckable sums, row identifiers in distribution cells, the exact
+   `Refused rows:` prose form (space-separated run notation with `run1/2/3`
+   compression and the verbatim-FAIL trailer), and the exact witness-retention
+   prose form (`retained N / excluded N (...) / unknown N`). No measured bytes,
+   outcomes, counts, or analyses altered — transcription form only.
 
 ## Incident record — measurement invocation error (verbatim)
 
