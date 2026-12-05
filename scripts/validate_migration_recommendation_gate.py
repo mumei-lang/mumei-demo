@@ -10,6 +10,7 @@ Corrections supersede the whole artifact — fields are never edited in place.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -58,8 +59,21 @@ def _int_or_null(obj: dict, key: str, path: str, problems: list[str]) -> None:
         problems.append(f"{path}.{key}: must be an integer or null")
 
 
-def validate_gate_instance(doc: object) -> list[str]:
-    """Validate a gate instance. Returns problems — empty means exact-conformant."""
+def validate_gate_instance(
+    doc: object,
+    evidence_root: Path | None = None,
+    current_machinery_revision: str | None = None,
+) -> list[str]:
+    """Validate a gate instance. Returns problems — empty means exact-conformant.
+
+    ``evidence_root``: when given, every pinned ``round_manifest_sha256`` is
+    cross-checked against the committed evidence bytes the artifact reference
+    resolves to — pin tampering or stale pins fail closed, never silently pass.
+    ``current_machinery_revision``: when given, a non-T-manual tier whose latest
+    round was measured under a different machinery revision is stale evidence —
+    the decision table degrades stale evidence to T-manual, so anything else is
+    a schema-level contradiction.
+    """
     problems: list[str] = []
     if not _exact_keys(doc, GATE_KEYS, "gate", problems):
         return problems
@@ -73,6 +87,8 @@ def validate_gate_instance(doc: object) -> list[str]:
             problems.append(f"gate.{key}: must be a non-empty string")
     if doc["supersedes"] is not None and not isinstance(doc["supersedes"], str):
         problems.append("gate.supersedes: null or a superseded gate_instance_id string")
+    if isinstance(doc["supersedes"], str) and doc["supersedes"] == doc.get("gate_instance_id"):
+        problems.append("gate.supersedes: self-supersession is incoherent — a correction supersedes a *different* instance")
     rounds = doc.get("evidence_rounds")
     if not isinstance(rounds, list) or not rounds:
         problems.append("gate.evidence_rounds: must be a non-empty array")
@@ -92,6 +108,20 @@ def validate_gate_instance(doc: object) -> list[str]:
             problems.append(f"{path}.machinery_revision: must be a full lowercase sha1 commit")
         if rnd["consumer_verified"] is not True:
             problems.append(f"{path}.consumer_verified: must be exactly true — unverified round evidence must never gate a recommendation")
+        if evidence_root is not None and isinstance(rnd["round_manifest_reference"], str):
+            ref = rnd["round_manifest_reference"]
+            if ref.startswith("artifact://"):
+                evidence_file = evidence_root / ref[len("artifact://"):]
+                try:
+                    digest = hashlib.sha256(evidence_file.read_bytes()).hexdigest()
+                except OSError:
+                    problems.append(f"{path}.round_manifest_reference: pinned evidence unreadable at {ref} — fail closed")
+                else:
+                    if isinstance(rnd["round_manifest_sha256"], str) and digest != rnd["round_manifest_sha256"]:
+                        problems.append(
+                            f"{path}.round_manifest_sha256: pin diverges from committed evidence bytes — "
+                            "tampering or stale pin, never silently accept"
+                        )
         if not isinstance(rnd["pre_registration_issue"], str) or not rnd["pre_registration_issue"].startswith("https://"):
             problems.append(f"{path}.pre_registration_issue: must be an https issue URL")
         outcome = rnd["outcome_distribution"]
@@ -110,19 +140,48 @@ def validate_gate_instance(doc: object) -> list[str]:
             problems.append("gate.tier T-alloc incoherent: latest round carries regression rows — T-alloc requires zero regression")
         if doc["tier"] == "T-alloc" and resolution < 1:
             problems.append("gate.tier T-alloc incoherent: resolution path never measured in latest round")
+    if current_machinery_revision is not None and not problems:
+        latest_revision = rounds[-1].get("machinery_revision")
+        if isinstance(latest_revision, str) and latest_revision != current_machinery_revision and doc["tier"] != "T-manual":
+            problems.append(
+                f"gate.tier {doc['tier']} incoherent: latest-round machinery revision pre-dates current machinery "
+                f"({latest_revision} != {current_machinery_revision}) — stale evidence degrades to T-manual"
+            )
     return problems
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        print("usage: validate_migration_recommendation_gate.py <gate-instance.json>", file=sys.stderr)
+    args = sys.argv[1:]
+    evidence_root = None
+    current_revision = None
+    positional = []
+    it = iter(range(len(args)))
+    skip = False
+    for i in it:
+        if skip:
+            skip = False
+            continue
+        if args[i] == "--evidence-root" and i + 1 < len(args):
+            evidence_root = Path(args[i + 1])
+            skip = True
+        elif args[i] == "--current-machinery-revision" and i + 1 < len(args):
+            current_revision = args[i + 1]
+            skip = True
+        else:
+            positional.append(args[i])
+    if len(positional) != 1:
+        print(
+            "usage: validate_migration_recommendation_gate.py [--evidence-root DIR] "
+            "[--current-machinery-revision SHA] <gate-instance.json>",
+            file=sys.stderr,
+        )
         return 2
     try:
-        doc = json.loads(Path(sys.argv[1]).read_bytes())
+        doc = json.loads(Path(positional[0]).read_bytes())
     except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         print(f"inconformant: artifact unreadable or malformed JSON: {exc}")
         return 1
-    problems = validate_gate_instance(doc)
+    problems = validate_gate_instance(doc, evidence_root=evidence_root, current_machinery_revision=current_revision)
     if problems:
         print("inconformant:")
         for problem in problems:
