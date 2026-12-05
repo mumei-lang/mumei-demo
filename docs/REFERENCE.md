@@ -166,6 +166,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_iteration2_generation_evidence.py` | 2 | iteration-2 generation policy / evidence package validator |
 | `scripts/generate_iteration2_candidates.py` | 6 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
 | `scripts/measure_iteration2.py` | 11 | iteration-2 measurement executor — frozen plan measurement machinery |
+| `scripts/package_iteration2_bundle.py` | 11 | iteration-2 evidence bundle packaging — outcome-blind producer machinery |
 | `scripts/generate_iteration2_freeze_plan.py` | 7 | iteration-2 v2 freeze plan generator machinery |
 | `scripts/replay_requires_witness.py` | 3 | Pinned replay-witness evaluator — requires-region non-emptiness scaffolding only |
 | `scripts/evaluate_baseline_witness_retention.py` | 5 | independent pinned baseline defect witness retention evaluator |
@@ -686,6 +687,24 @@ iteration-2 measurement executor — frozen plan measurement machinery
 | `--synthetic` | — | no | `false` | mark all reports synthetic — rehearsal only, never real evidence |
 | `--actor` | `<ACTOR>` | no | `measurement-executor` | — |
 | `--timestamp` | `<TIMESTAMP>` | no | `undeclared` | — |
+
+### `scripts/package_iteration2_bundle.py`
+
+iteration-2 evidence bundle packaging — outcome-blind producer machinery
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--plan` | `<PLAN>` | yes | — | — |
+| `--executor-output` | `<EXECUTOR_OUTPUT>` | yes | — | — |
+| `--candidate-dir` | `<CANDIDATE_DIR>` | yes | — | — |
+| `--iteration1-artifact` | `<ITERATION1_ARTIFACT>` | yes | — | — |
+| `--candidate-manifest` | `<CANDIDATE_MANIFEST>` | no | — | — |
+| `--output-dir` | `<OUTPUT_DIR>` | yes | — | — |
+| `--producer-merge-commit` | `<PRODUCER_MERGE_COMMIT>` | yes | — | — |
+| `--synthetic` | — | no | `false` | mark the bundle as an explicit synthetic fixture |
+| `--generation-workspace` | `<GENERATION_WORKSPACE>` | no | — | — |
+| `--generation-evidence` | `<GENERATION_EVIDENCE>` | no | — | — |
+| `--producer-note` | `<PRODUCER_NOTE>` | no | `iteration-2 evidence bundle packaging` | — |
 
 ### `scripts/generate_iteration2_freeze_plan.py`
 
