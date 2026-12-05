@@ -44,8 +44,10 @@ REQUIRED_VENDORED = (
 # Anti-tamper integrity pin for the reference port tree — NOT outcome evidence.
 # The count must be bumped with each corpus extension: the tree is the living
 # benchmark input, and the invariant exists to catch missing/extra port pairs at
-# execution time. 71 = original 213-case corpus; 72 = +PY05-D01 (FA extension).
-EXPECTED_PORT_PAIRS = 72
+# execution time. 71 = original 213-case corpus; 72 = +PY05-D01 (FA extension);
+# 73 = +PY06-D01 (conservation-violation extension, staged — admission pending
+# the producer pipeline path, same sequencing as PY05-D01).
+EXPECTED_PORT_PAIRS = 73
 PRIMARY_COHORT_KEYS = frozenset({
     ("GO03-D06", 1), ("GO03-D06", 2), ("GO03-D06", 3),
     ("PY01-D10", 1), ("PY01-D10", 2),
