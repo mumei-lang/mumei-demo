@@ -95,43 +95,124 @@ Re-measurement under the commitment-5 amendment:
 
 ## Role separation
 
-`[TBD: mirror round-1 disclosure — generation role G session, freeze+measurement roles F+M session, consumer independent session; disclose any deviation]`
+Role separation mirrors round-1: generation (role G) in a dedicated
+session that never read iteration outcome artifacts; freeze+measurement
+(roles F+M) in a separate session that never generated candidates; consumer
+re-check in a third, independent session executing no producer code. Roles F
+and M again shared one session (quota constraint), with ordering evidence
+provided by the pre-registration commitments in #621 — the frozen plan digest
+was publicly recorded before measurement start, and the commitment-5
+amendment was publicly recorded before re-measurement. Disclosed deviation,
+same class as round-1.
 
 ## Consumer re-check results
 
-`[TBD: consumer-verified — lanes, check counts, problems, consumer revision]`
+Independent consumer re-check (consumer-pilot, recomputation-based, no
+producer code execution) of the corrected bundle tarball `8b6ed8b3…`:
+
+- measurement lane: **verified**, problems 0
+- generation lane: **verified**, problems 0
+
+Both lanes verify digest chains, artifact self-containment, strict
+`artifact://` resolution, freeze-plan/policy binding, row/candidate/report
+pin consistency, refusal-aware exact accounting, and witness-provenance
+completeness. Producer-declared surfaces remain explicitly unverified (actor
+identity, declared timestamps, access-log completeness, semantic quality of
+candidates). The first-pass re-check of the superseded bundle detected the
+two producer defects documented in the amendment record — the independent
+re-check process catching real defects before publication is the process
+working as designed, twice in two rounds.
 
 ## Measured outcomes
 
-`[TBD: consumer-verified — per-cohort distribution table: rows measured,
-correct_behavior_retained, regression, false_acceptance_resolution,
-over_strengthening_indicator, not_resolved, not_established, generation_refused]`
+Consumer-verified distribution — 20 rows measured, 9 rows
+generation_refused (excluded from every denominator, reported as first-class
+statistics):
 
-Executor-observed distribution (pre-consumer-verification, recorded here for
-the skeleton structure only — NOT a published result):
+| cohort | rows measured | correct_behavior_retained | false_acceptance_resolution | not_established | generation_refused |
+|---|---|---|---|---|---|
+| training | 6 | 0 | **3** (PY05-D01 run1/2/3) | 3 (TS03-D09 run1/2/3) | 0 |
+| confirmatory | 3 | 3 | 0 | 0 | 5 |
+| held_out | 5 | 4 | 0 | 1 | 1 |
+| auxiliary | 6 | 6 | 0 | 0 | 3 |
+| total | 20 | 13 | 3 | 4 | 9 |
 
-- 20 rows measured / 9 rows generation_refused (excluded from denominators,
-  reported as first-class statistics)
-- training: false_acceptance_resolution 3 (PY05-D01 run1/2/3), not_established 3
-- confirmatory: correct_behavior_retained 3
-- held_out: correct_behavior_retained 4, not_established 1
-- auxiliary: correct_behavior_retained 6
+Zero regression rows this round — every measured correct-behavior row whose
+candidate exists either retained correct behavior or could not be
+established; no candidate over-strengthened a correct row into a regression.
+Compare round-1: 5 regressions in 26 rows. See the refusal analysis below for
+the structural relationship.
 
 ## First measurement of the false-acceptance resolution path
 
-`[TBD: consumer-verified analysis — what PY05-D01 3/3 resolution establishes
-within its bounded scope, what it does not establish; comparison with
-TS03-D09 vacuity-guarded outcomes; per-generation distribution framing]`
+Round-2 is the first time the `false_acceptance_resolution`
+classification path has ever been measured: **PY05-D01 resolved 3/3** — in
+every run, the candidate contract refuted the buggy implementation and was
+proven against the fixed one, with the vacuity control passing.
+
+What this establishes within its bounded scope: the vacuity-resistant design
+of PY05-D01 (#611) works as intended. TS03-D09 — the corpus's original
+false-acceptance specimen — never once reached the resolution path in either
+round: its division-based defect structure makes the vacuity control
+inconclusive, and the rows classify not_established (in round-2, post buggy
+proven: the candidates did not even separate). PY05-D01 was specifically
+engineered division-free so the vacuity guard could pass — and with the
+guard passing, the resolution measurement actually executed, three for
+three. The design hypothesis (vacuity, not candidate quality, was the
+blocker) is confirmed by the outcome split within the same cohort, same
+generation policy, same round.
+
+What this does NOT establish: anything about live defect detection (reference
+ports are hand-written with knowledge of the defect), original-language
+implementation correctness, specification adequacy, or the generality of
+resolution rates — three runs of one specimen under one generation policy is
+an existence proof of the measurement path, not a rate estimate. The witness
+retention verdicts (`retained` 3/3 post-amendment) corroborate that the
+candidate-admitted input regions cover the pinned defect witnesses, within
+the auxiliary-evidence boundary only.
 
 ## Generation refusal analysis
 
-`[TBD: which rows refused, per-cohort distribution, comparison with round-1
-zero-refusal round; refusal is a model output choice, never a measurement
-failure]`
+All 9 refusals are verbatim-FAIL model-refusals — the model declined to
+emit a candidate rather than emitting a non-compliant one; zero parse,
+provider, or guard rejections this round. Distribution: confirmatory 5
+(GO03-D06/run2, RS01-D04 run1/2/3, SOL03-D08/run3), auxiliary 3
+(PY03-D03/run3, SOL01-D07 run2/3), held_out 1 (RS03-D02/run1), training 0.
+
+Round-1 had zero refusals (the escape hatch was not yet observable — #627
+machinery) and 5 regression rows: GO03-D06/run3, PY03-D03/run1,
+RS03-D02/run3, SOL01-D07/run3, SOL03-D08/run2. The round-2 guidance revision
+instructed the model to refuse rather than guess when it could not produce a
+contract it believed correct. The overlap is suggestive: SOL01-D07/run3 —
+a round-1 regression row — is a round-2 refusal, and RS03-D02/run1 —
+not_established in round-1 — is also a round-2 refusal. The guidance change
+appears to have converted part of the over-strengthening failure mode into
+honest refusals: instead of emitting a too-strong candidate that refutes even
+the correct implementation, the model declines. This is the intended
+fail-closed posture — a refused row is never evidence of resolution, but it
+is also never false evidence of regression, and it is accounted exactly.
+
+This is a correlation across two rounds with different corpora, not a
+controlled experiment; per-generation variance remains large and no rate
+claim is made.
 
 ## What this evidence does not establish
 
-`[TBD: final — mirror round-1 never-established list plus round-2-specific
-boundaries: declared extension rows carry no loop-evidence justification;
-baseline labels are verbatim benchmark copies, not re-measurements;
-cross-version comparability limits of the in-session binary pin]`
+- live defect detection — reference ports are hand-written with knowledge of the defects
+- original-language implementation correctness — only the reference port bodies are checked
+- specification adequacy — mathematical verification cannot establish a spec says the right thing
+- approval, correctness, semantic equivalence
+- the declared extension rows (PY05-D01) carry no loop-evidence iteration
+  justification — their admission is a declared design decision, and nothing
+  in this round retroactively machine-justifies it
+- baseline labels are verbatim copies of the vendored benchmark bytes
+  assembled into the freeze input — never re-measurements; the freeze input
+  assembly executed no verifier
+- the executor binary is an in-session build pin (sha256-verified, same pin
+  as round-1); per the cross-version comparability analysis (#614), binary
+  identity does not transport across machines or versions — cross-round
+  numeric comparison is valid only at the layered-probe level: same plan
+  digest semantics, same decision table, same vacuity control, same port
+  tree, not same bytes
+- generation refusals are model output choices under the revised guidance,
+  never measurement failures and never evidence about the rows' defects
