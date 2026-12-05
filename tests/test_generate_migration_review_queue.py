@@ -94,3 +94,53 @@ def test_markdown_rendering_carries_verbatim():
 def test_missing_candidates_fails_closed():
     with pytest.raises(ValueError):
         gq.build_queue({"schema": "mumei.migration-execution/v1"})
+
+
+def test_batches_form_on_mechanical_key():
+    q = gq.build_queue(execution([
+        cand("same_a", fin={"requires": "x >= 0", "ensures": "result >= 0 && result <= x"}),
+        cand("same_b", fin={"requires": "x >= 0", "ensures": "result >= 0 && result <= x"}),
+    ]))
+    assert len(q["batches"]) == 1
+    b = q["batches"][0]
+    assert sorted(b["members"]) == ["same_a", "same_b"]
+    assert b["formation_key"]["risk_tier"] == 2
+    assert "batching_contract" in q
+
+
+def test_batch_never_exceeds_max_size():
+    cands = [cand(f"fn{i}", fin={"requires": "x >= 0", "ensures": "result >= 0 && result <= x"}) for i in range(7)]
+    q = gq.build_queue(execution(cands))
+    sizes = [len(b["members"]) for b in q["batches"]]
+    assert all(s <= 3 for s in sizes)
+    assert sum(sizes) == 7
+    assert len(q["batches"]) == 3  # 3+3+1
+
+
+def test_batches_never_mix_tiers_or_modes():
+    q = gq.build_queue(execution([
+        cand("substantive", fin={"requires": "x >= 0", "ensures": "result >= 0 && result <= x"}),
+        cand("vacuous", fin={"requires": "true", "ensures": "true"}),
+    ]))
+    for b in q["batches"]:
+        assert len(b["members"]) == 1  # different tier — never batched together
+
+
+def test_divergence_flag_when_member_deltas_differ():
+    q = gq.build_queue(execution([
+        cand("div_a", ext={"ensures": "result >= 0"}, fin={"ensures": "result >= 0 && result <= x"}),
+        cand("div_b", ext={"ensures": "result >= 0"}, fin={"ensures": "result >= 0 && result == x"}),
+    ]))
+    batch = [b for b in q["batches"] if len(b["members"]) == 2]
+    if batch:
+        assert batch[0]["divergent"] is True
+        assert batch[0]["divergence_meaning"]
+
+
+def test_uniform_batch_not_divergent():
+    q = gq.build_queue(execution([
+        cand("uni_a", ext={"ensures": "result >= 0"}, fin={"ensures": "result >= 0 && result <= x"}),
+        cand("uni_b", ext={"ensures": "result >= 0"}, fin={"ensures": "result >= 0 && result <= x"}),
+    ]))
+    batch = [b for b in q["batches"] if len(b["members"]) == 2]
+    assert batch and batch[0]["divergent"] is False

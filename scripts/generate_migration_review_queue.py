@@ -135,6 +135,51 @@ def risk_tier(candidate: dict) -> tuple[int, str]:
     return 2, "substantive contract shape — highest review value per unit effort"
 
 
+BATCHING_CONTRACT = (
+    "B4 decision batching (#685): batches group reviewer attention, never replace judgment — "
+    "no auto-decide fast path, every row remains individually visible and individually decidable, "
+    "batch membership is mechanical (never reviewer-editable) by clause-delta mode x risk tier, "
+    "batch size never exceeds 3; a batch spanning rows whose merged deltas diverge structurally "
+    "is flagged rather than hidden, because divergence inside a batch is itself reviewable evidence"
+)
+
+BATCH_MAX_SIZE = 3
+
+
+def form_batches(rows: list[dict]) -> list[dict]:
+    """Mechanical batch formation per #685: key = (risk_tier, requires delta mode, ensures
+    delta mode). Rows are already tier-sorted; oversized groups split into sequential
+    batch units of at most BATCH_MAX_SIZE, never mixing keys. Structural divergence —
+    members whose added/removed conjunct sets differ — sets the divergence flag."""
+    groups: dict[tuple, list[dict]] = {}
+    for row in rows:
+        key = (row["risk_tier"], row["requires_delta"]["mode"], row["ensures_delta"]["mode"])
+        groups.setdefault(key, []).append(row)
+    batches = []
+    for key in sorted(groups):
+        members = groups[key]
+        for chunk_start in range(0, len(members), BATCH_MAX_SIZE):
+            chunk = members[chunk_start:chunk_start + BATCH_MAX_SIZE]
+            # honest divergence: any two members whose delta shapes differ on either clause
+            shapes = []
+            for m in chunk:
+                shapes.append((
+                    tuple(sorted(m["requires_delta"].get("added") or [])),
+                    tuple(sorted(m["requires_delta"].get("removed") or [])),
+                    tuple(sorted(m["ensures_delta"].get("added") or [])),
+                    tuple(sorted(m["ensures_delta"].get("removed") or [])),
+                ))
+            divergent = len(set(shapes)) > 1
+            batches.append({
+                "batch_id": f"tier{key[0]}-{key[1]}-{key[2]}-{chunk_start // BATCH_MAX_SIZE + 1}",
+                "formation_key": {"risk_tier": key[0], "requires_delta_mode": key[1], "ensures_delta_mode": key[2]},
+                "members": [str(m["function_name"]) for m in chunk],
+                "divergent": divergent,
+                "divergence_meaning": "member deltas differ structurally — generation/translation instability on this batch is itself reviewable evidence" if divergent else None,
+            })
+    return batches
+
+
 def build_queue(execution: dict) -> dict:
     if execution.get("schema") != "mumei.migration-execution/v1":
         raise ValueError("migration execution schema must be exactly mumei.migration-execution/v1 — fail closed")
@@ -157,6 +202,7 @@ def build_queue(execution: dict) -> dict:
             "ensures_delta": clause_delta(texts["baseline_ensures"], texts["final_ensures"]),
         })
     rows.sort(key=lambda r: (r["risk_tier"], str(r["function_name"])))
+    batches = form_batches(rows)
     return {
         "schema": SCHEMA,
         "boundary": "heuristic metadata ordering + ordering-aid delta views — never correctness, adequacy, defect-detection, approval, or semantic-equivalence evidence; delta review never replaces full-text review, the full clause text is always carried verbatim",
@@ -168,6 +214,8 @@ def build_queue(execution: dict) -> dict:
         },
         "candidates": rows,
         "counts": {str(t): sum(1 for r in rows if r["risk_tier"] == t) for t in (1, 2, 3, 4)},
+        "batches": batches,
+        "batching_contract": BATCHING_CONTRACT,
     }
 
 
