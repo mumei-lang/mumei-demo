@@ -208,9 +208,12 @@ def validate_reference_port_pairs() -> list[str]:
 
 
 def clause_neutral_text(text: str) -> str:
-    """Remove only requires/ensures clause content for byte-invariance checking."""
-    text = re.sub(r"^(\s*requires:\s*).*;\s*$", r"\g<1>__CLAUSE__;", text, flags=re.M)
-    return re.sub(r"^(\s*ensures:\s*).*;\s*$", r"\g<1>__CLAUSE__;", text, flags=re.M)
+    """Remove only requires/ensures clause content for byte-invariance checking.
+
+    Multi-line aware (continuation lines never end with `;`): for single-line
+    clauses byte-identical to the previous single-line regex — a strict superset."""
+    text = re.sub(r"^(\s*requires:\s*).*?;\s*$", r"\g<1>__CLAUSE__;", text, flags=re.M | re.S)
+    return re.sub(r"^(\s*ensures:\s*).*?;\s*$", r"\g<1>__CLAUSE__;", text, flags=re.M | re.S)
 
 
 def substitution_preserves_invariants(original: str, rendered: str) -> bool:
@@ -238,8 +241,12 @@ def substitute_contract(port_text: str, atom: str, requires: str, ensures: str) 
     if b < 0:
         return None
     header = port_text[m.start():b]
-    req_m = re.search(r"^(\s*requires:\s*)(.*);\s*$", header, re.M)
-    ens_m = re.search(r"^(\s*ensures:\s*)(.*);\s*$", header, re.M)
+    # Multi-line aware: a clause may wrap across lines (continuation lines never
+    # end with `;`), so the non-greedy match stops at the first `;` at a line end.
+    # For single-line clauses byte-identical to the previous single-line regex —
+    # a strict superset.
+    req_m = re.search(r"^(\s*requires:\s*)(.*?);\s*$", header, re.M | re.S)
+    ens_m = re.search(r"^(\s*ensures:\s*)(.*?);\s*$", header, re.M | re.S)
     if not req_m or not ens_m:
         return None
     new_header = (
