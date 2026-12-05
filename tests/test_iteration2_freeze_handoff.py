@@ -21,6 +21,15 @@ import generate_iteration2_freeze_plan as fz  # noqa: E402
 import validate_iteration2_v2_schemas as v2  # noqa: E402
 
 BENCHMARK = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
+
+# declared placeholder executor pin — schema-shaped machinery fixture only,
+# never a real measurement executor binding
+PINNED_EXECUTOR = {
+    "mode": "pinned_binary",
+    "source_commit": "a" * 40,
+    "binary_sha256": "a" * 64,
+    "version": "mumei-v0",
+}
 REAL_REPORT = ROOT / "proofs" / "replacement_recheck" / "measurement_report.json"
 REF = "proofs/replacement_recheck/measurement_report.json"
 
@@ -56,16 +65,20 @@ def test_positive_handoff_validates_and_freeze_plan_valid(tmp_path):
     assert problems == []
     pin = result["pin"]
     assert pin["policy_id"] == gr.POLICY_ID
-    assert pin["provenance_class"] == "synthetic"  # mock mode is honestly synthetic
+    # pipeline-passed rehearsal candidates are producer_declared — the class
+    # marks the uniform-blind pipeline path, never "real LLM"; the rehearsal
+    # evidence class lives in the report/bundle synthetic boolean instead
+    assert pin["provenance_class"] == "producer_declared"
     report, data, _ = fz.load_iteration1_report(REAL_REPORT)
-    plan, problems = fz.build_plan(report, data, REF, pin, candidate_manifest_bytes=result["manifest_bytes"])
+    plan, problems = fz.build_plan(report, data, REF, pin, candidate_manifest_bytes=result["manifest_bytes"], executor_identity=dict(PINNED_EXECUTOR))
     assert problems == []
     plan["plan_digest"] = v2.plan_digest(plan)
     assert v2.validate_plan_v2(plan) == []
     # plan policy binding comes from the validated policy document, never hardcoded
     assert plan["candidate_generation"]["policy_id"] == gr.POLICY_ID
-    assert plan["candidate_generation"]["provenance"]["class"] == "synthetic"
+    assert plan["candidate_generation"]["provenance"]["class"] == "producer_declared"
     assert plan["candidate_generation"]["policy_document"] is not None
+    # rehearsal can now proceed to a pinned_binary executor — coherence holds
 
 
 def test_no_hardcoded_policy_v1_regression(tmp_path):
@@ -74,7 +87,8 @@ def test_no_hardcoded_policy_v1_regression(tmp_path):
     result, problems = validate_handoff(ws)
     assert problems == []
     report, data, _ = fz.load_iteration1_report(REAL_REPORT)
-    plan, _ = fz.build_plan(report, data, REF, result["pin"], candidate_manifest_bytes=result["manifest_bytes"])
+    plan, problems = fz.build_plan(report, data, REF, result["pin"], candidate_manifest_bytes=result["manifest_bytes"], executor_identity=dict(PINNED_EXECUTOR))
+    assert problems == []
     assert plan["candidate_generation"]["policy_id"] != "iteration2-generation-policy-v1"
     assert plan["candidate_generation"]["policy_id"] == gr.POLICY_ID
 
@@ -162,7 +176,7 @@ def test_negative_candidate_provenance_mismatch_fails_closed(tmp_path):
     ws = generate_workspace(tmp_path)
     target = ws / "candidates" / "GO03-D06" / "run1.json"
     doc = json.loads(target.read_text())
-    doc["provenance"]["class"] = "producer_declared"
+    doc["provenance"]["class"] = "synthetic"  # hand-authored fixture class inside a producer_declared pipeline handoff
     target.write_text(json.dumps(doc, sort_keys=True, separators=(",", ":")))
     manifest_path = ws / "candidates" / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
@@ -248,8 +262,6 @@ class WrongMetadataProvider(gr.MockProvider):
     """LLM output claiming wrong metadata — adoption decision must rest on
     contract fields alone; the runner mechanically re-renders the metadata."""
 
-    provenance_class = "synthetic"
-
     def complete(self, prompt, decode_parameters):
         draft = json.loads(gr.TemplateMockProvider().complete(prompt, decode_parameters))
         draft["schema_version"] = "evil-override"
@@ -263,15 +275,13 @@ def test_llm_wrong_metadata_overridden_contract_adopted(tmp_path):
     candidate = json.loads((ws / "candidates" / "GO03-D06" / "run1.json").read_text())
     assert candidate["schema_version"] == gr.CANDIDATE_SCHEMA
     assert candidate["policy_id"] == gr.POLICY_ID
-    assert candidate["provenance"]["class"] == "synthetic"  # machine-decided from mock mode, never the LLM's claim
+    assert candidate["provenance"]["class"] == "producer_declared"  # machine-decided from the pipeline path, never the LLM's claim
     # and the full handoff chain still validates — metadata lies had no effect
     _, problems = validate_handoff(ws)
     assert problems == []
 
 
 class InvalidContractProvider(gr.MockProvider):
-    provenance_class = "synthetic"
-
     def complete(self, prompt, decode_parameters):
         return json.dumps({"atom": "", "params": [], "types": {}, "struct_defs": [], "requires": "", "ensures": ""})
 
@@ -284,3 +294,23 @@ def test_invalid_contract_fields_rejected_despite_valid_metadata(tmp_path):
     )
     assert result["status"] == "incomplete"
     assert any("contract validation" in r for r in result["rejections"])
+
+
+def test_negative_sibling_prefix_traversal_rejected(tmp_path):
+    """String-prefix guards are bypassable: workspace `/tmp/w` vs sibling
+    `/tmp/w2` shares the prefix. The guard must be structural, so a reference
+    escaping into a prefix-sharing sibling directory fails closed."""
+    ws = generate_workspace(tmp_path)
+    # construct a sibling directory whose name extends the workspace name
+    sibling = ws.parent / (ws.name + "2")
+    sibling.mkdir(exist_ok=True)
+    escapee = sibling / "policy.json"
+    escapee.write_text("{}")
+    handoff_path = ws / "freeze_handoff.json"
+    handoff = json.loads(handoff_path.read_text())
+    depth = len(handoff["policy_document"]["reference"][len("artifact://"):].split("/"))
+    handoff["policy_document"]["reference"] = "artifact://" + "/".join([".."] * depth + [ws.name + "2", "policy.json"])
+    handoff_path.write_text(json.dumps(handoff))
+    _, problems = validate_handoff(ws)
+    assert problems, "sibling-prefix traversal must fail closed"
+    assert any("escapes the workspace" in p or "missing" in p for p in problems)

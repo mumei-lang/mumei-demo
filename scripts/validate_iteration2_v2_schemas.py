@@ -51,6 +51,13 @@ BASELINE_RETENTION_SCHEMA = "mumei-demo.baseline-witness-retention-evaluation/v0
 # - "synthetic" exists in both vocabularies as the explicit fixture marker only;
 #   it never conflates the two roles
 WITNESS_PROVENANCE_CLASSES = {"mumei_counterexample_on_buggy", "hand_picked", "undeclared", "synthetic"}
+# provenance semantics: `producer_declared` is the trust class a producer declares
+# for candidates that actually passed through the uniform-blind generation pipeline
+# with policy binding — it does NOT mean "real LLM" (mock pipeline rehearsals are
+# producer_declared too). `synthetic` is reserved for hand-authored fixtures and
+# dry-run placeholders that never went through generation. the real/rehearsal
+# evidence-class separation is carried by the report synthetic boolean and bundle
+# boundary — never by this class.
 CANDIDATE_PROVENANCE_CLASSES = {"synthetic", "producer_declared"}
 PRODUCER_DECLARED_TRUST_BASIS = "producer_declaration_only_not_machine_verified"
 CANDIDATE_MANIFEST_SCHEMA = "mumei-demo.iteration2-candidate-manifest/v0"

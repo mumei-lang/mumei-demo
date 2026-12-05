@@ -331,7 +331,9 @@ def load_and_validate_freeze_handoff(handoff_path: Path) -> tuple[dict | None, l
     def _resolve(reference: str) -> Path | None:
         relative = reference[len("artifact://"):]
         resolved = (workspace / relative).resolve()
-        if not str(resolved).startswith(str(workspace.resolve())):
+        try:
+            resolved.relative_to(workspace.resolve())
+        except ValueError:
             return None
         return resolved
 
