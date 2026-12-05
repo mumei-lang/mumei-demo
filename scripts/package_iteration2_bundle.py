@@ -322,7 +322,7 @@ def main() -> int:
         producer_note=args.producer_note,
     )
     print(json.dumps(result, indent=2, sort_keys=True))
-    return 0
+    return 0 if result.get("status") == "packaged" else 1
 
 
 if __name__ == "__main__":
