@@ -1,10 +1,4 @@
-# Real iteration-2 round-2 measurement — execution and outcome analysis (2026-12-05, SKELETON)
-
-> **Status: skeleton** — structure and pre-registration/evidence-chain description
-> complete; outcome distribution numbers are filled in after consumer
-> independent verification confirms the bundle (orchestrator sequencing).
-> Sections marked `[TBD: consumer-verified]` are placeholders, never
-> preliminary claims.
+# Real iteration-2 round-2 measurement — execution and outcome analysis (2026-12-05)
 
 Second execution of the pre-registered, role-separated, real-LLM iteration-2
 measurement pipeline, now over the extended 216-case corpus with the declared
@@ -25,7 +19,7 @@ of the evidence bundle.
 | Producer machinery revision | `53fa2d9d015d00f1fc0609c843c30b6fe6e48a97` (mumei-demo, includes #622/#627/#629/#633; scripts byte-identical to `b3584cb7f30d663e596020c39f1681090656db3f`) |
 | Frozen plan digest | `839d8be18f5caab01055bf6a332aff16de7c85616d0107a87a626c95dad963e9` (posted to #621 commitment 4 **before** measurement start) |
 | Freeze input assembly | sha256 `509347018aadc7609a9e092fc97b55237bac661460a867fe7ca8caf043eb9463` — assembled verbatim from vendored bytes, never a re-measurement (see below) |
-| Generation model | `[TBD: from generation evidence]` via OpenRouter, seed 0, temperature 0 |
+| Generation model | `openai/gpt-6-luna` via OpenRouter, seed 0, temperature 0 (per generation policy pin) |
 | Executor | binary sha256 `b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f`, in-session build of mumei source commit `edc25008959581e34374a82fdf92a053106488ad`, version mumei-0.7.3 — identical pin to round-1, re-verified per [#614/#616 cross-version comparability analysis] |
 | Bundle tarball sha256 | `8b6ed8b3a4cd802327defe7c8125ce0f458bfb2d64d6df5242a4e997ef34eb93` (143 files, real-shaped, `--synthetic` unused throughout) — supersedes `62f570f430858f5318556ae42017da1b72d0f4972fb607f4e8cd42fca10966c2`, see amendment record below |
 
