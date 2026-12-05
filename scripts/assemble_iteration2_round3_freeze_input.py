@@ -22,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path("/home/ubuntu/repos/mumei-demo")
+REPO = Path(__file__).resolve().parent.parent
 VENDORED = REPO / "proofs" / "replacement_recheck" / "vendored"
 ROUND1_REPORT = REPO / "proofs" / "replacement_recheck" / "measurement_report.json"
 OUT = Path("/tmp/it2-r3-freeze-input/baseline_report_round3.json")
