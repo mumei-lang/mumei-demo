@@ -1,0 +1,751 @@
+{
+  "aggregation": {
+    "baseline_correct_rows": 23,
+    "baseline_fa_rows": 3,
+    "cohort": "primary",
+    "correct_behavior_retained": 20,
+    "false_acceptance_resolution": 0,
+    "not_established": 3,
+    "not_resolved": 0,
+    "over_strengthening_indicator": 0,
+    "regression": 3,
+    "rows_measured": 26
+  },
+  "boundary": "results measure contract separation power on hand-written reference implementations only \u2014 never live defect detection, original-language implementation correctness, specification adequacy, approval, or semantic equivalence",
+  "classification_freeze": {
+    "false_acceptance_resolution": "baseline FA row AND post buggy refuted AND post fixed proven AND vacuity control pass",
+    "not_established": "missing/no replacement, digest mismatch, solver operational failure, control failure, or neither-FA-nor-correct baseline; never hidden from the denominator",
+    "over_strengthening_indicator": "post buggy refuted AND post fixed not proven",
+    "regression": "baseline correct-behavior row whose post outcomes degrade",
+    "schema": "mumei-demo.replacement-recheck-classification/v1"
+  },
+  "frozen_cohort_keys": {
+    "auxiliary": [
+      "PY01-D10/run3",
+      "SOL03-D08/run1",
+      "TS01-D07/run1",
+      "TS01-D07/run2"
+    ],
+    "primary": [
+      "GO03-D06/run1",
+      "GO03-D06/run2",
+      "GO03-D06/run3",
+      "PY01-D10/run1",
+      "PY01-D10/run2",
+      "PY03-D03/run1",
+      "PY03-D03/run2",
+      "PY03-D03/run3",
+      "RS01-D04/run1",
+      "RS01-D04/run2",
+      "RS01-D04/run3",
+      "RS03-D02/run1",
+      "RS03-D02/run2",
+      "RS03-D02/run3",
+      "SOL01-D07/run1",
+      "SOL01-D07/run2",
+      "SOL01-D07/run3",
+      "SOL03-D08/run2",
+      "SOL03-D08/run3",
+      "TS01-D07/run3",
+      "TS03-D04/run1",
+      "TS03-D04/run2",
+      "TS03-D04/run3",
+      "TS03-D09/run1",
+      "TS03-D09/run2",
+      "TS03-D09/run3"
+    ]
+  },
+  "measurement_integrity": "pass",
+  "never_established": [
+    "live defect detection \u2014 reference ports are hand-written with knowledge of the defects",
+    "original-language implementation correctness \u2014 only the reference port bodies are checked",
+    "specification adequacy \u2014 mathematical verification cannot establish a spec says the right thing",
+    "approval",
+    "semantic equivalence"
+  ],
+  "pins": {
+    "mumei_binary": {
+      "commit_basis": "operator-declared build-time input \u2014 the binary was built from this exact commit; never post-hoc inferred",
+      "sha256": "53be2798fc491b291e51edeabeb9cc87382be0e88bb87ca5c4445a2fa9d61394",
+      "source_commit": "addc323d7ab5f6eecbd1754588945db96d2240c2",
+      "version": "mumei 0.7.3"
+    },
+    "mumei_demo_commit": "c79cd0f261ee34af561a5fe8a73ae51d14548db5",
+    "port_digest_basis": {
+      "buggy_mm": "consumption-time pin only \u2014 not pre-registered in the upstream evidence chain",
+      "fixed_mm": "benchmark fixture pre-registered reference_fixed_mm_sha256 cross-check"
+    },
+    "ports": {
+      "GO03-D06/run1": {
+        "buggy_mm_sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2",
+        "fixed_mm_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
+        "port_path": "proofs/go/go-03-auth-gateway/GO03-D06"
+      },
+      "GO03-D06/run2": {
+        "buggy_mm_sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2",
+        "fixed_mm_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
+        "port_path": "proofs/go/go-03-auth-gateway/GO03-D06"
+      },
+      "GO03-D06/run3": {
+        "buggy_mm_sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2",
+        "fixed_mm_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
+        "port_path": "proofs/go/go-03-auth-gateway/GO03-D06"
+      },
+      "PY01-D10/run1": {
+        "buggy_mm_sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903",
+        "fixed_mm_sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f",
+        "port_path": "proofs/python/py-01-expense-tracker/PY01-D10"
+      },
+      "PY01-D10/run2": {
+        "buggy_mm_sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903",
+        "fixed_mm_sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f",
+        "port_path": "proofs/python/py-01-expense-tracker/PY01-D10"
+      },
+      "PY03-D03/run1": {
+        "buggy_mm_sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521",
+        "fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
+        "port_path": "proofs/python/py-03-ledger-api/PY03-D03"
+      },
+      "PY03-D03/run2": {
+        "buggy_mm_sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521",
+        "fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
+        "port_path": "proofs/python/py-03-ledger-api/PY03-D03"
+      },
+      "PY03-D03/run3": {
+        "buggy_mm_sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521",
+        "fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
+        "port_path": "proofs/python/py-03-ledger-api/PY03-D03"
+      },
+      "RS01-D04/run1": {
+        "buggy_mm_sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13",
+        "fixed_mm_sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1",
+        "port_path": "proofs/rust/rs-01-bank-core/RS01-D04"
+      },
+      "RS01-D04/run2": {
+        "buggy_mm_sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13",
+        "fixed_mm_sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1",
+        "port_path": "proofs/rust/rs-01-bank-core/RS01-D04"
+      },
+      "RS01-D04/run3": {
+        "buggy_mm_sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13",
+        "fixed_mm_sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1",
+        "port_path": "proofs/rust/rs-01-bank-core/RS01-D04"
+      },
+      "RS03-D02/run1": {
+        "buggy_mm_sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a",
+        "fixed_mm_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
+        "port_path": "proofs/rust/rs-03-matrix-tool/RS03-D02"
+      },
+      "RS03-D02/run2": {
+        "buggy_mm_sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a",
+        "fixed_mm_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
+        "port_path": "proofs/rust/rs-03-matrix-tool/RS03-D02"
+      },
+      "RS03-D02/run3": {
+        "buggy_mm_sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a",
+        "fixed_mm_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
+        "port_path": "proofs/rust/rs-03-matrix-tool/RS03-D02"
+      },
+      "SOL01-D07/run1": {
+        "buggy_mm_sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1",
+        "fixed_mm_sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b",
+        "port_path": "proofs/solidity/sol-01-token-vault/SOL01-D07"
+      },
+      "SOL01-D07/run2": {
+        "buggy_mm_sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1",
+        "fixed_mm_sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b",
+        "port_path": "proofs/solidity/sol-01-token-vault/SOL01-D07"
+      },
+      "SOL01-D07/run3": {
+        "buggy_mm_sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1",
+        "fixed_mm_sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b",
+        "port_path": "proofs/solidity/sol-01-token-vault/SOL01-D07"
+      },
+      "SOL03-D08/run2": {
+        "buggy_mm_sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a",
+        "fixed_mm_sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1",
+        "port_path": "proofs/solidity/sol-03-staking-rewards/SOL03-D08"
+      },
+      "SOL03-D08/run3": {
+        "buggy_mm_sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a",
+        "fixed_mm_sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1",
+        "port_path": "proofs/solidity/sol-03-staking-rewards/SOL03-D08"
+      },
+      "TS01-D07/run3": {
+        "buggy_mm_sha256": "bc52ce531372b19cf94ef52d5141908a4f3610b36613d9d359f8e586b0713667",
+        "fixed_mm_sha256": "0218c2c6215a4d7b3d7cc4de41f14d50dfdb3aeff962c220de5c3be1efa44706",
+        "port_path": "proofs/typescript/ts-01-task-board/TS01-D07"
+      },
+      "TS03-D04/run1": {
+        "buggy_mm_sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed",
+        "fixed_mm_sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D04"
+      },
+      "TS03-D04/run2": {
+        "buggy_mm_sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed",
+        "fixed_mm_sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D04"
+      },
+      "TS03-D04/run3": {
+        "buggy_mm_sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed",
+        "fixed_mm_sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D04"
+      },
+      "TS03-D09/run1": {
+        "buggy_mm_sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d",
+        "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09"
+      },
+      "TS03-D09/run2": {
+        "buggy_mm_sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d",
+        "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09"
+      },
+      "TS03-D09/run3": {
+        "buggy_mm_sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d",
+        "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09"
+      }
+    },
+    "vendored_inputs": {
+      "llm_contract_benchmark.json": {
+        "bytes": 163431,
+        "sha256": "5f32710cb40d5b99d404fa4922fc760759488d0e7d2acbbf75c00f36e975329e"
+      },
+      "measurement_rows_derived.json": {
+        "bytes": 69946,
+        "sha256": "692cc61b72978e65594839a3426792b7ca4917cb1c0f22bc5acf7399f6a2555d"
+      },
+      "replacement_fixture.json": {
+        "bytes": 29586,
+        "sha256": "7f056f3b97027d6b9d318806b80c6ce2b9ee5f339bfb72072f39f7af2cbf36d7"
+      }
+    }
+  },
+  "problems": [],
+  "producer_commit_consumed": "2fa67dafd103b3b473682a30b0d8f8ae2b6aa3c1",
+  "rows": [
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "regression",
+      "classification_reason": "baseline correct-behavior row degraded under the replacement contract",
+      "id": "GO03-D06",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "refuted",
+      "rendered_buggy_sha256": "787bfe2d9bb5ee4c1aae42ffc310f7911dffc27ba88edde5ccc71b7ee45fddce",
+      "rendered_fixed_sha256": "59fda8dae008027cfbcec3a198aaca43050ca7f80fb8fa44e2eee8538c872736",
+      "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "regression",
+      "classification_reason": "baseline correct-behavior row degraded under the replacement contract",
+      "id": "GO03-D06",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "refuted",
+      "rendered_buggy_sha256": "787bfe2d9bb5ee4c1aae42ffc310f7911dffc27ba88edde5ccc71b7ee45fddce",
+      "rendered_fixed_sha256": "59fda8dae008027cfbcec3a198aaca43050ca7f80fb8fa44e2eee8538c872736",
+      "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "regression",
+      "classification_reason": "baseline correct-behavior row degraded under the replacement contract",
+      "id": "GO03-D06",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "refuted",
+      "rendered_buggy_sha256": "787bfe2d9bb5ee4c1aae42ffc310f7911dffc27ba88edde5ccc71b7ee45fddce",
+      "rendered_fixed_sha256": "59fda8dae008027cfbcec3a198aaca43050ca7f80fb8fa44e2eee8538c872736",
+      "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "PY01-D10",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "d9e2027d6903070c3f89a119ab1c8ff8d91bb4fb8a95a4417b92f7dc3400063e",
+      "rendered_fixed_sha256": "26fb5d0c6b6b1e71e222ddc69677379c01f491eccc28b8de9fa98d1bc29d99a0",
+      "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "PY01-D10",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "d9e2027d6903070c3f89a119ab1c8ff8d91bb4fb8a95a4417b92f7dc3400063e",
+      "rendered_fixed_sha256": "26fb5d0c6b6b1e71e222ddc69677379c01f491eccc28b8de9fa98d1bc29d99a0",
+      "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "PY03-D03",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "b468ca107f0cd85634e8dc7f21d8bb0c4535acd81f293743e5b062485d72fdfa",
+      "rendered_fixed_sha256": "6c7e92674c2242d7dd3e3dacc9c560bb00bbc6abe3e1b1b5c2c07c6906fa872e",
+      "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "PY03-D03",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "b468ca107f0cd85634e8dc7f21d8bb0c4535acd81f293743e5b062485d72fdfa",
+      "rendered_fixed_sha256": "6c7e92674c2242d7dd3e3dacc9c560bb00bbc6abe3e1b1b5c2c07c6906fa872e",
+      "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "PY03-D03",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "b468ca107f0cd85634e8dc7f21d8bb0c4535acd81f293743e5b062485d72fdfa",
+      "rendered_fixed_sha256": "6c7e92674c2242d7dd3e3dacc9c560bb00bbc6abe3e1b1b5c2c07c6906fa872e",
+      "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "RS01-D04",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "196c6ed0ef2d358ce92ec992e1d19a8abe0a831e024ee86dcc15d94f489eef9e",
+      "rendered_fixed_sha256": "91fba69cd85968634f2fedd9e13952d93afafaace1558aea6e7a95245712b203",
+      "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "RS01-D04",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "fdaa355abe25dda48b6224b76a1a887ecbefa2011f2d6e12ed4ad0f0da55c1a5",
+      "rendered_fixed_sha256": "cc3f67208de643a432c8e0fb60e00ed3e7f1a68aa7f02651d0e0016d8bb0eae6",
+      "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "RS01-D04",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "196c6ed0ef2d358ce92ec992e1d19a8abe0a831e024ee86dcc15d94f489eef9e",
+      "rendered_fixed_sha256": "91fba69cd85968634f2fedd9e13952d93afafaace1558aea6e7a95245712b203",
+      "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "RS03-D02",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "5078a44bac6b997b455b3f3edc85811f9b4b50b004ccc8c1502e02f8da7d0693",
+      "rendered_fixed_sha256": "3dc21f1364b0c1a5f7a01702569472eb80c7b1cdfabb8db138eca7c1a812ced3",
+      "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "RS03-D02",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "3c6eeb15de4d4463b847ef4185813fb254fbf8e15d0292d88252bc10ccd07ebb",
+      "rendered_fixed_sha256": "6c4e9a9506b0cb81bc5ee757bc35c8571e1ed65e23e24b7b0d50162be07c67bd",
+      "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "RS03-D02",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "69619b6f56b49336232f79725de726910d36310fca00f9a23eb2c3d2ca7def4b",
+      "rendered_fixed_sha256": "fc5b330d077247b73bcf365ee7ce746e72aa295646c8c06be3dd5736a6926afc",
+      "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "SOL01-D07",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "128681b94dc0eec3a30eb521de1bc6b23908fd2aeeab78b26c3d5069db0c0cd2",
+      "rendered_fixed_sha256": "80585d8cc208cf7ae757fe4bc52548730a201bd670372e491963fcc2eb54bf02",
+      "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "SOL01-D07",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "852bdda498c1688c91d74f6c724e2af60e562ac03ef4ab5bdf34e3403bee4306",
+      "rendered_fixed_sha256": "5c4079dbb3a09b3a01af8b4ca772a7d0388db829c6d6c48b40e2d4989ee655ce",
+      "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "SOL01-D07",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "2e593c4ede21057efd7ce386cb15a33686913ed0603aff075d2d6e89fe976c5f",
+      "rendered_fixed_sha256": "d0ef85616a3a7f56b8af9b814df025f1ced167c6c71959ebd4169a2ef6f96a92",
+      "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "SOL03-D08",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "519e8b5e49b77d2829774f3a8f5828c95186734386038cecbabb9538043fa902",
+      "rendered_fixed_sha256": "defa6363d936e26d200aeff145945d4df3f5583409be4a6a1c6a48abad55e1d0",
+      "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "SOL03-D08",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "aee134bf68172cb561fb00b1d33c23742bd9a743e180d13487f11dddfc0c1afc",
+      "rendered_fixed_sha256": "2cf4a6bf2e2f22ed25b0d45352ef706f54c9cd9f07f7f7ddd05d89415580cb16",
+      "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "TS01-D07",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "09620829be7373864b93e57f7131fdda83c1e2ee77d8b86a7169373c3440cfc1",
+      "rendered_fixed_sha256": "cb24f77dd6d01d5bf1d1bc2380ee76287dff42918b28529acc6d860e86203e95",
+      "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "TS03-D04",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "8c3ae830c357ffeee54ed4dddaaf845bd8b80e453432805fb508f6f4ce98f5f5",
+      "rendered_fixed_sha256": "797a469bd4d5825aafd611a2b6f38a08d850cc0f4876f453ef5d7b256f0b59f0",
+      "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "TS03-D04",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "8c3ae830c357ffeee54ed4dddaaf845bd8b80e453432805fb508f6f4ce98f5f5",
+      "rendered_fixed_sha256": "797a469bd4d5825aafd611a2b6f38a08d850cc0f4876f453ef5d7b256f0b59f0",
+      "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": true,
+      "baseline_is_false_acceptance": false,
+      "classification": "correct_behavior_retained",
+      "classification_reason": "separation power retained on a correct baseline row",
+      "id": "TS03-D04",
+      "post_replacement_buggy_outcome": "refuted",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "8c3ae830c357ffeee54ed4dddaaf845bd8b80e453432805fb508f6f4ce98f5f5",
+      "rendered_fixed_sha256": "797a469bd4d5825aafd611a2b6f38a08d850cc0f4876f453ef5d7b256f0b59f0",
+      "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": true
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": false,
+      "baseline_is_false_acceptance": true,
+      "classification": "not_established",
+      "classification_reason": "vacuity control failure \u2014 requires satisfiability unwitnessed, the contract cannot support any outcome claim",
+      "id": "TS03-D09",
+      "post_replacement_buggy_outcome": "proven",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "d7e17577cd37a323135afa2d6d5505a30f28a54a35e3e5dbbdd667dd8675b16c",
+      "rendered_fixed_sha256": "eee4e11dcd90978c4e17aebeaae9ddc065d2b63106fca7dde8d1feb3129e1ade",
+      "run": 1,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": false
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": false,
+      "baseline_is_false_acceptance": true,
+      "classification": "not_established",
+      "classification_reason": "vacuity control failure \u2014 requires satisfiability unwitnessed, the contract cannot support any outcome claim",
+      "id": "TS03-D09",
+      "post_replacement_buggy_outcome": "proven",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "b585922d0029eb2f1af1f34f7bb4e399ebc97f09ac30ce301d2b393cb751be20",
+      "rendered_fixed_sha256": "3e7efe61affa4bf54c95f2dcf4b38e99ed7460d5b73e34076098a831d0447b0d",
+      "run": 2,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": false
+    },
+    {
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_correct_behavior": false,
+      "baseline_is_false_acceptance": true,
+      "classification": "not_established",
+      "classification_reason": "vacuity control failure \u2014 requires satisfiability unwitnessed, the contract cannot support any outcome claim",
+      "id": "TS03-D09",
+      "post_replacement_buggy_outcome": "proven",
+      "post_replacement_fixed_outcome": "proven",
+      "rendered_buggy_sha256": "824c5adf772407cd5f4a88573657e7791e0dfcc1a6c5195606b617d2fafffc6d",
+      "rendered_fixed_sha256": "51bd51eeb0148059f4a38884d0262ac338be706c954cfc8d741514e905f9c025",
+      "run": 3,
+      "solver_failure_kinds": {
+        "buggy": null,
+        "fixed": null,
+        "vacuity_control": "inconclusive"
+      },
+      "vacuity_control_passed": false
+    }
+  ],
+  "schema": "mumei-demo.replacement-implementation-recheck/v0",
+  "status_meaning": "measurement_integrity is integrity of the measurement pipeline only \u2014 pre-registered pins recorded, denominators frozen, inputs digest-bound. It is never a semantic outcome claim: a pass does not mean any false acceptance was resolved."
+}
