@@ -1,4 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" font-family="sans-serif">
-  <rect width="720" height="200" fill="white"/>
-  <text x="360" y="100" font-size="18" fill="#57606a" text-anchor="middle">No comparison yet</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 445" font-family="sans-serif">
+  <rect width="720" height="445" fill="white"/>
+  <text x="16" y="26" font-size="16" font-weight="bold" fill="#24292f">mumei only vs mumei + LLM vs LLM only — 171 planted defects</text>
+  <text x="16" y="44" font-size="12" fill="#57606a">LLM rows: openai/gpt-6-luna; LLM only: median of 3 runs, whisker = min–max</text>
+  <text x="16" y="62" font-size="12" fill="#57606a">measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM e8be527, mumei only bb49e10; mumei</text>
+  <text x="16" y="79" font-size="12" fill="#57606a">commits: mumei + LLM 36eb534, mumei only 7e9b954</text>
+  <text x="16" y="107" font-size="13" font-weight="bold" fill="#24292f">Detected</text>
+  <text x="142" y="130" font-size="12" fill="#24292f" text-anchor="end">mumei only</text>
+  <rect x="150" y="117" width="400" height="18" fill="#f6f8fa"/>
+  <rect x="150" y="117" width="86.5" height="18" fill="#2f81f7"/>
+  <text x="558" y="130" font-size="12" fill="#24292f">37 (22%)</text>
+  <text x="142" y="154" font-size="12" fill="#24292f" text-anchor="end">mumei + LLM</text>
+  <rect x="150" y="141" width="400" height="18" fill="#f6f8fa"/>
+  <rect x="150" y="141" width="28.1" height="18" fill="#8250df"/>
+  <text x="558" y="154" font-size="12" fill="#24292f">12 (7%)</text>
+  <text x="142" y="178" font-size="12" fill="#24292f" text-anchor="end">LLM only</text>
+  <rect x="150" y="165" width="400" height="18" fill="#f6f8fa"/>
+  <rect x="150" y="165" width="245.6" height="18" fill="#1a7f37"/>
+  <line x1="395.6" y1="174.0" x2="398.0" y2="174.0" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="395.6" y1="169" x2="395.6" y2="179" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="398.0" y1="169" x2="398.0" y2="179" stroke="#24292f" stroke-width="1.5"/>
+  <text x="558" y="178" font-size="12" fill="#24292f">105 (61%) [105–106]</text>
+  <text x="16" y="215" font-size="13" font-weight="bold" fill="#24292f">Detected or flagged</text>
+  <text x="142" y="238" font-size="12" fill="#24292f" text-anchor="end">mumei only</text>
+  <rect x="150" y="225" width="400" height="18" fill="#f6f8fa"/>
+  <rect x="150" y="225" width="117.0" height="18" fill="#2f81f7"/>
+  <text x="558" y="238" font-size="12" fill="#24292f">50 (29%)</text>
+  <text x="142" y="262" font-size="12" fill="#24292f" text-anchor="end">mumei + LLM</text>
+  <rect x="150" y="249" width="400" height="18" fill="#f6f8fa"/>
+  <rect x="150" y="249" width="152.0" height="18" fill="#8250df"/>
+  <text x="558" y="262" font-size="12" fill="#24292f">65 (38%)</text>
+  <text x="142" y="286" font-size="12" fill="#24292f" text-anchor="end">LLM only</text>
+  <rect x="150" y="273" width="400" height="18" fill="#f6f8fa"/>
+  <rect x="150" y="273" width="320.5" height="18" fill="#1a7f37"/>
+  <line x1="468.1" y1="282.0" x2="475.1" y2="282.0" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="468.1" y1="277" x2="468.1" y2="287" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="475.1" y1="277" x2="475.1" y2="287" stroke="#24292f" stroke-width="1.5"/>
+  <text x="558" y="286" font-size="12" fill="#24292f">137 (80%) [136–139]</text>
+  <text x="16" y="323" font-size="13" font-weight="bold" fill="#24292f">False alarms on fixed code</text>
+  <text x="142" y="346" font-size="12" fill="#24292f" text-anchor="end">mumei only</text>
+  <rect x="150" y="333" width="400" height="18" fill="#f6f8fa"/>
+  <rect x="150" y="333" width="0.0" height="18" fill="#2f81f7"/>
+  <text x="558" y="346" font-size="12" fill="#24292f">0</text>
+  <text x="142" y="370" font-size="12" fill="#24292f" text-anchor="end">mumei + LLM</text>
+  <rect x="150" y="357" width="400" height="18" fill="#f6f8fa"/>
+  <rect x="150" y="357" width="400.0" height="18" fill="#8250df"/>
+  <text x="558" y="370" font-size="12" fill="#24292f">211</text>
+  <text x="142" y="394" font-size="12" fill="#24292f" text-anchor="end">LLM only</text>
+  <rect x="150" y="381" width="400" height="18" fill="#f6f8fa"/>
+  <rect x="150" y="381" width="144.1" height="18" fill="#1a7f37"/>
+  <line x1="278.9" y1="390.0" x2="299.8" y2="390.0" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="278.9" y1="385" x2="278.9" y2="395" stroke="#24292f" stroke-width="1.5"/>
+  <line x1="299.8" y1="385" x2="299.8" y2="395" stroke="#24292f" stroke-width="1.5"/>
+  <text x="558" y="394" font-size="12" fill="#24292f">76 [68–79]</text>
+  <text x="16" y="435" font-size="11" fill="#57606a">Detected: a finding names the defect's function and its weakness. Flagged: the function only. Lower is better for false alarms.</text>
 </svg>

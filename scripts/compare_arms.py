@@ -553,7 +553,11 @@ def update_block(readme: Path, block: str) -> None:
 
 
 def build(root: Path, model: str) -> dict:
-    specimens = rsa.discover(root)
+    # Scoreboard arms compare committed audit outputs. A specimen without audit
+    # material (e.g. corpus-design-only additions not yet through the audit
+    # lane) must be excluded entirely — otherwise every arm poisons to None and
+    # the regeneration destroys real scoreboard content.
+    specimens = [d for d in rsa.discover(root) if (d / "audit").is_dir()]
     if not specimens:
         raise SystemExit(f"no specimens under {root}")
     arms = {"mumei": load_audit_arm(specimens, False), "mumei+llm": load_audit_arm(specimens, True),
