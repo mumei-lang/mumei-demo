@@ -85,3 +85,43 @@ coincide (already-canonical drafts).
   executor's artifact resolution only; it is not measurement evidence.
 - Secret scanning is phrasing-limited; it is a floor, never a proof of
   secret-free output.
+
+## Real generation adapter lane (prompt template + OpenRouter adapter)
+
+### Versioned prompt template artifact
+
+`scripts/iteration2_prompt_template_v1.txt` is the real, versioned prompt
+template — replacing the former descriptive-text digest pin. The policy pin
+`llm_identity.prompt_template_sha256` is the sha256 of the template FILE
+bytes: any template edit (even whitespace) changes the pin, so a stale policy
+never matches a mutated template. The template instructs contract-fields-only
+output (`atom/params/types/struct_defs/requires/ensures`), explicitly
+prohibits metadata keys (`schema_version`/`policy_id`/`provenance`), and
+mandates the exact string `FAIL` when a well-formed contract cannot be
+produced. Only sanitized case metadata and defect-agnostic strengthening
+principles are interpolated — outcome data never enters the prompt surface.
+Mock providers parse the identical rendered template format
+(`CASE_METADATA_JSON_BEGIN/END` markers), so mock and real adapters exercise
+the same prompt surface.
+
+### OpenRouter-compatible adapter
+
+`OpenRouterProvider` is explicit opt-in only (`--openrouter-model`), never
+executed by tests/CI against a live endpoint — unit tests inject a mock
+transport. Boundary rules:
+
+- API key from environment exclusively (`LLM_API_KEY`, fallback
+  `OPENROUTER_API_KEY`); never accepted as a CLI argument, never written to
+  logs/evidence/errors/artifacts — error messages carry HTTP status codes and
+  exception category names only, never request/response bodies
+- non-200 status, malformed response, empty content, transport failure: all
+  fail closed via `ProviderError`; the runner records a per-row rejection and
+  the generation run goes `incomplete` — partial candidate sets never ship
+- only the response content bytes leave the adapter; headers/usage/metadata
+  are discarded at the boundary
+- adapter `provenance_class` is `producer_declared` (pipeline-passed trust
+  class), identical to mock — `synthetic` remains reserved for hand-authored
+  fixtures
+
+The LLM output boundary is unchanged: draft bytes are untrusted, only
+contract fields are adopted, metadata is mechanically rendered by the runner.
