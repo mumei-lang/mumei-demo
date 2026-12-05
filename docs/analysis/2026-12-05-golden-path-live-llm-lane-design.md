@@ -105,7 +105,25 @@ affinity:
 - docs: golden path README section — what the lane demonstrates, what it
   never claims
 
-## 7. Open questions for design review
+## 7. Design review answers (orchestrator, 2026-12-05) — resolved
+
+1. **Scenario scope**: payment-ledger migration主軸、1 atom束に限定し範囲最小化
+   — implemented: the lane runs exactly one atom bundle (`split_cents` by
+   default) against the vendored payment-ledger port bytes.
+2. **Transcript redaction**: model output is persisted as untrusted bytes in a
+   digest-pinned file; reports embed digest+byte_count+verification outcome
+   only; full text is length-capped (`FULL_TEXT_CAP`) and included beyond the
+   cap only on explicit opt-in (`--include-full-text`).
+3. **Cost evidence**: model name, provider-reported token usage, and metering
+   metadata are recorded per lane execution in the digest-pinned evidence
+   artifact — observability only, never CI evidence.
+
+Implementation: `scripts/run_golden_path_live_llm.py` + hermetic tests
+(`tests/test_run_golden_path_live_llm.py` — mock transport bytes only, never
+a live endpoint). Lane runs fixture-mode deterministically without
+`--with-llm`; live mode requires the explicit flag AND a configured key.
+
+## 7bis. Original open questions (for the record)
 
 1. Should the lane support scenarios beyond payment ledger at introduction,
    or is payment-ledger-only the right scope? (Proposal: payment-ledger-only

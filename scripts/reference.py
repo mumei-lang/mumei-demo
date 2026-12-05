@@ -59,6 +59,7 @@ CLI_SCRIPTS = (
     ("scripts/package_iteration2_bundle.py", "package_iteration2_bundle"),
     ("scripts/package_iteration2_sidecar.py", "package_iteration2_sidecar"),
     ("scripts/generate_migration_review_queue.py", "generate_migration_review_queue"),
+    ("scripts/run_golden_path_live_llm.py", "run_golden_path_live_llm"),
     ("scripts/generate_iteration2_freeze_plan.py", "generate_iteration2_freeze_plan"),
     ("scripts/replay_requires_witness.py", "replay_requires_witness"),
     ("scripts/evaluate_baseline_witness_retention.py", "evaluate_baseline_witness_retention"),
@@ -202,6 +203,7 @@ INTERNAL_ENV_ALLOWLIST = {
     "LLM_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
     "OPENROUTER_API_KEY": "Credential for the opt-in OpenRouter generation adapter; the value is never reported.",
     "MUMEI_STD_PATH": "Internal child-process override for the Mumei standard-library path.",
+    "HOME": "Isolated per-invocation by the golden path lane so the mumei proof-store cache never makes re-verification dishonest; not user configuration.",
     "OPENAI_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
 }
 
