@@ -1,0 +1,120 @@
+{
+ "schema": "mumei-demo.iteration2-round-manifest/v0",
+ "round_id": "iteration2-round6",
+ "evaluation_plan_digest": "57174202235a0a99b4a65178386f14335b8ac1bc0a94d66066816562a5428b9f",
+ "freeze_input_sha256": "0143023386304cc049b7fba42a9e9547d560f1916846df2acb62f26c2ef0ac47",
+ "bundle_tarball_sha256": "48afbf76eb31276ca7b50830b6268e1d43857aadb575b2e386a8f285744227a8",
+ "sidecar_tarball_sha256": "540cd8463b22d2ed7265b8d43f2cae22530e67233014303e4de460789c15b7f4",
+ "executor_identity": {
+  "binary_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+  "z3_runtime": "4.14.1.0",
+  "z3_lib_dir": "/opt/z3-4.14.1/lib"
+ },
+ "generation_accounting": {
+  "rows": 75,
+  "adopted": 31,
+  "generation_refused": 44,
+  "distinct_candidate_digests": 31,
+  "policy_sha256": "56174328fde378a0d475eaf234435c03f5672a92d60a15a9264275f1631abc9d",
+  "refusal_rows_verbatim": [
+   "GO03-D06/run1",
+   "GO03-D06/run2",
+   "GO03-D06/run3",
+   "GO03-D06/run4",
+   "GO03-D06/run5",
+   "PY01-D10/run2",
+   "PY01-D10/run3",
+   "PY01-D10/run4",
+   "PY01-D10/run5",
+   "PY03-D03/run1",
+   "PY03-D03/run2",
+   "PY03-D03/run3",
+   "PY03-D03/run4",
+   "PY03-D03/run5",
+   "PY05-D01/run1",
+   "PY07-D01/run1",
+   "PY07-D01/run2",
+   "RS01-D04/run1",
+   "RS01-D04/run2",
+   "RS01-D04/run3",
+   "RS01-D04/run4",
+   "RS01-D04/run5",
+   "RS03-D02/run1",
+   "RS03-D02/run2",
+   "RS03-D02/run3",
+   "RS03-D02/run4",
+   "RS03-D02/run5",
+   "SOL01-D07/run1",
+   "SOL01-D07/run2",
+   "SOL01-D07/run3",
+   "SOL01-D07/run4",
+   "SOL01-D07/run5",
+   "SOL03-D08/run1",
+   "SOL03-D08/run2",
+   "SOL03-D08/run3",
+   "SOL03-D08/run4",
+   "SOL03-D08/run5",
+   "TS01-D07/run1",
+   "TS01-D07/run3",
+   "TS03-D04/run1",
+   "TS03-D04/run2",
+   "TS03-D04/run3",
+   "TS03-D04/run4",
+   "TS03-D04/run5"
+  ],
+  "integrity_notes": "generation role: session 54 continued (round-4/5 same-shape arrangement; role-mixing integrity note carries forward verbatim); refusals rose 10->44 (59%) \u2014 pre-registered M3 honesty under R3 copy prohibition, never a defect; refusal-rate optimization prohibited"
+ },
+ "outcome_distribution": {
+  "training": {
+   "rows": 27,
+   "resolution": 12,
+   "not_resolved": 12,
+   "not_established": 3
+  },
+  "confirmatory": {
+   "rows": 0,
+   "note": "zero adopted rows \u2014 all 15 generation-refused; no measured evidence, denominator never imputed"
+  },
+  "held_out": {
+   "rows": 4,
+   "correct_behavior_retained": 3,
+   "not_established": 1
+  },
+  "auxiliary": {
+   "rows": 0,
+   "note": "zero adopted rows \u2014 all 15 generation-refused; no measured evidence, denominator never imputed"
+  }
+ },
+ "copy_tiers": {
+  "artifact": "docs/analysis/iteration2_round6_copy_tiers.json",
+  "semantic_artifact": "docs/analysis/iteration2_round6_semantic_copy_tiers.json",
+  "m4_byte_identical": 1,
+  "m4_normalized": 0,
+  "semantic_alpha_renamed": 0,
+  "m5_exemplar_copy_shaped": 0,
+  "other": 30,
+  "total": 31,
+  "epistemic_cost": "round-6 M4 measures instruction compliance with the stated prohibition, not naturalistic copy tendency \u2014 not commensurable with rounds 1-5 M4 (pre-registration verbatim)",
+  "preregistration_predictions": {
+   "prediction_1": "supported in direction \u2014 byte-identical+whitespace copy collapsed 48.4% -> 3.2% with alpha-renamed evasion channel empty",
+   "prediction_2": "held \u2014 refusal rose to 59%, the honest cost",
+   "prediction_3": "held \u2014 TS04-D01 negative control 0/5 unchanged"
+  }
+ },
+ "supersession": {
+  "plan_digest_superseded": "bc448cdfc9853a9ea8a60bedae11ec39a6b919bd0ba4991583c0f442329afd2d",
+  "plan_digest_reason": "freeze stop-point digest computed on docs-delta branch; regenerated at exact machinery pin 42a9a74c before measurement \u2014 executor outcomes unaffected (plan metadata only)",
+  "sidecar_superseded": "ae1c07a11afe63388877483c64a143ef5258882c3c73ead559890be2ce216510",
+  "sidecar_reason": "first issuance omitted vacuity witness raw values and refusal annotations (--vacuity-dir invocation omission); rebuilt with conditional witness semantics machinery fix \u2014 measurement bytes unchanged, supersession never rewrite"
+ },
+ "vacuity_schema_semantics": "witness_raw_values is conditional required-when-extracted (round-6 consumer finding, producer-confirmed canonical intent) \u2014 honest extraction absence is first-class evidence annotated verbatim",
+ "report_source_pin": {
+  "path": "docs/analysis/2026-12-06-iteration2-round6-measurement-report.md",
+  "sha256": "afb6d294044e67012987a5c0bf7c49f495668ccd15416375f8fe5ebccd7648f2",
+  "note": "pin of the report bytes exactly as committed alongside this manifest in the same commit \u2014 the digest covers report content only, never the manifest itself"
+ },
+ "prior_round_report_copy": {
+  "path": "docs/analysis/2026-12-05-iteration2-round5-measurement-report.md",
+  "sha256": "2035d95d7baea1ad1f8169190876a63c8e866503bf2bb280a06fbf3bd652dcec"
+ }
+}
