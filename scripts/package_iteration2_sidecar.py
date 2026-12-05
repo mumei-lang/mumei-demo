@@ -43,7 +43,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-SCHEMA = "mumei-demo.iteration2-replay-sidecar/v0"
+SCHEMA = "mumei-demo.iteration2-replay-sidecar/v1"  # v1: baseline witness replay_inputs included; the round-3 ad-hoc v2 layout shared the v0 string — a semantic-versioning defect recorded in the round-4 report
 
 INVOCATION_CONTRACT = {
     "argv": ["<executor>", "verify", "--json", "case.mm"],
@@ -138,6 +138,30 @@ def build_sidecar(
     for zf in z3_files:
         d = place(f"z3-runtime/lib/{zf.name}", zf.read_bytes())
         z3_pin[zf.name] = {"sha256": d, "bytes": zf.stat().st_size}
+
+    # baseline witness replay inputs — the pin manifest plus every pinned input
+    # file, so the consumer can recompute baseline witness retention independently
+    # (round-4 consumer finding: absence regressed coverage vs the round-3 sidecar)
+    witness_manifest_path = proofs_root / "replacement_recheck" / "baseline_defect_witnesses.json"
+    if not witness_manifest_path.is_file():
+        problems.append(f"baseline defect witness pin manifest missing: {witness_manifest_path} — replay input closure cannot be established")
+    else:
+        wm_bytes = witness_manifest_path.read_bytes()
+        place("replay_inputs/baseline_defect_witnesses.json", wm_bytes)
+        wm = json.loads(wm_bytes)
+        for w in wm.get("witnesses", []):
+            rel = w.get("replay_path", "")
+            sha = w.get("sha256", "")
+            src = proofs_root.parent / rel
+            if not src.is_file():
+                problems.append(f"replay input missing for {w.get('defect_id')}: {src} — pin manifest references bytes absent from the tree")
+                continue
+            data = src.read_bytes()
+            actual = sha256_bytes(data)
+            if sha and actual != sha:
+                problems.append(f"replay input digest mismatch for {w.get('defect_id')}: {actual} != pinned {sha} — never package divergent witness bytes")
+                continue
+            place(f"replay_inputs/{w.get('defect_id')}/{src.name}", data)
 
     # per-row port bytes + vacuity control witness raw values
     ports = {}
