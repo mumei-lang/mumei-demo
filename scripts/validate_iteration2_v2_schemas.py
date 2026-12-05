@@ -566,6 +566,10 @@ def validate_plan_v2(plan: object) -> list:
     }
     if "plan_digest" in plan:
         expected.add("plan_digest")
+    if "lane" in plan:
+        expected.add("lane")
+        if plan["lane"] not in ("protection", "naturalistic"):
+            problems.append("plan.lane: must be exactly protection or naturalistic")
     _exact_keys(plan, expected, "plan", problems)
     if plan.get("schema_version") != PLAN_V2_SCHEMA:
         problems.append("plan.schema_version: unknown schema")
