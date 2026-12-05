@@ -39,6 +39,31 @@ After editing rulings, `python3 scripts/run_specimen_audits.py --rescore`
 re-scores the committed `audit/audit.json` files without running any audit; the
 history keeps the original run date and records `rescored_at`.
 
+## LLM audits are explicit opt-in only
+
+`scripts/run_specimen_audits.py` never lets the audit subprocess see a provider
+key unless `--with-llm` is passed: without the flag, `LLM_API_KEY` and
+`OPENAI_API_KEY` are blanked in the child environment (an empty value still
+counts as set for python-dotenv, so the agent repo's `.env` cannot re-enable a
+provider either). A mere key presence in the environment must never be what
+puts a run in the with-LLM lane — this enforces the corpus rule that LLM
+audits never run unasked, at machinery level. `--with-llm` without a
+configured provider fails closed rather than recording a no-LLM run in the
+with-LLM lane.
+
+## Audit-lane specimens and measurement-corpus specimens stay separate
+
+Specimens that participate in the audit scoreboard (they carry `audit/`
+output) and corpus-design specimens for the contract benchmark lane
+(`scoreboard_exempt` — audit outputs never exist by design) must not mix:
+a measurement row must never be added to an audited specimen. The specimen
+input closure (`specimen_input_hash`) includes `repro.sh`, and a repro case
+line is mandatory per defect id, so any added row mutates the input closure
+and stales both audit arms — while `compare_arms.py --check` requires uniform
+run meta across all specimens and the with-LLM arm cannot be honestly
+refreshed without real LLM execution. Measurement rows go into new
+measurement-only specimens instead (py-05 onward).
+
 ## Layout
 
 ```text
