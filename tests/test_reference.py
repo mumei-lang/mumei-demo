@@ -215,6 +215,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
             "--scoreboard-dir",
             "--specimens-readme",
             "--top-readme",
+            "--with-llm",
             "--render-only",
             "--rescore",
         ],
