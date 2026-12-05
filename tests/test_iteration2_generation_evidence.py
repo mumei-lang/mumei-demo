@@ -30,7 +30,7 @@ def valid_policy():
             "provider": "synthetic-provider",
             "model": "synthetic-model-v0",
             "prompt_template_sha256": DIGEST,
-            "decode_parameters": {"seed": 42, "temperature": "0"},
+            "decode_parameters": {"seed": 42, "temperature": 0},
         },
         "output_artifact_rule": {
             "artifact_format": "mumei-demo.iteration2-candidate/v1",
