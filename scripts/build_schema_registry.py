@@ -33,6 +33,11 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.iteration2-generation-evidence/v0": "docs/schemas/iteration2-generation-evidence-v0.md",
     "mumei-demo.iteration2-generation-refusals/v0": "docs/schemas/iteration2-generation-refusals-v0.md",
     "mumei-demo.iteration2-generation-freeze-handoff/v0": "docs/schemas/iteration2-generation-freeze-handoff-v0.md",
+    "mumei-demo.iteration2-measurement-report/v1": "docs/schemas/iteration2-measurement-report-v1.md",
+    "mumei-demo.iteration2-row-evidence/v0": "docs/schemas/iteration2-row-evidence-v0.md",
+    "mumei-demo.iteration2-classification/v1": "docs/schemas/iteration2-classification-v2.md",
+    "mumei-demo.iteration2-classification/v2": "docs/schemas/iteration2-classification-v2.md",
+    "mumei-demo.iteration2-copy-tier-measurement/v0": "docs/schemas/iteration2-copy-tier-measurement-v0.md",
 }
 
 
