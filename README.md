@@ -82,18 +82,7 @@ The same 171 defects, the same scoring, three ways of looking for them. Read the
 
 ![mumei only vs mumei + LLM vs LLM only](specimens/scoreboard/arms.svg)
 
-Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `bb49e10`; mumei commits: mumei + LLM `36eb534`, mumei only `7e9b954`.
-
-| | Detected | Detected or flagged | Precision | False alarms on fixed code | Cost per pass | Time per pass |
-|---|---:|---:|---:|---:|---:|---:|
-| mumei only | 37 (22%) | 50 (29%) | 93% | 0 | $0.00 | 105 s wall |
-| mumei + LLM | 12 (7%) | 65 (38%) | 10%–87% | 211 | $0.22 | 54 min wall |
-| LLM only (3 runs, median) | 105 (61%), range 105–106 | 137 (80%), range 136–139 | 63%–100% | 76, range 68–79 | $0.06 | 22 min model time |
-
-Same 171 planted defects and the same scoring for every row; LLM rows use `openai/gpt-6-luna`.
-Precision is a range while findings are unreviewed (median unreviewed per run: mumei + LLM 154, LLM only 64).
-Of the 212 mumei + LLM findings on fixed code (211 false alarms, 1 reviewed as real), 183 are spec diagnostics (cross-check gaps and spec health issues) rather than verifier violations.
-Details, complementarity, findings by kind and per-language numbers: [specimens/COMPARISON.md](specimens/COMPARISON.md).
+No comparison yet — run the audits and `scripts/run_llm_only.py` first.
 <!-- comparison:end -->
 
 ## Scenario demos: small illustrations of specific bug classes
