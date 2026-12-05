@@ -552,3 +552,52 @@ def test_py05d01_correct_behavior_rows_would_not_be_visible():
     assert not problems, problems
     training_ids = {k["id"] for k in plan["cohorts"]["training"]["keys"]}
     assert "PY05-D01" not in training_ids
+
+
+def test_py06d01_fa_rows_land_in_training_like_py05d01():
+    """Round-3 cohort placement regression: PY06-D01 rows carrying
+    baseline_is_false_acceptance=true (their production-derived labels are
+    proven/proven — the FA shape, conservation clause omitted from baseline)
+    must land in training under the visible-rows rule, exactly like PY05-D01
+    and TS03-D09 — no special-casing."""
+    import copy
+    report, data = load_real()
+    report = copy.deepcopy(report)
+    template = copy.deepcopy([r for r in report["rows"] if r["id"] == "TS03-D09"][0])
+    for run in (1, 2, 3):
+        row = copy.deepcopy(template)
+        row["id"] = "PY06-D01"
+        row["run"] = run
+        row["baseline_is_false_acceptance"] = True
+        row["baseline_is_correct_behavior"] = False
+        report["rows"].append(row)
+    plan, problems = gen.build_plan(report, data, REF, None)
+    assert not problems, problems
+    training_ids = {k["id"] for k in plan["cohorts"]["training"]["keys"]}
+    assert "PY06-D01" in training_ids
+    # defect runs never split: all three PY06-D01 runs in training together
+    py06_runs = sorted(k["run"] for k in plan["cohorts"]["training"]["keys"] if k["id"] == "PY06-D01")
+    assert py06_runs == [1, 2, 3]
+    for name in ("confirmatory", "held_out", "auxiliary"):
+        assert "PY06-D01" not in {k["id"] for k in plan["cohorts"][name]["keys"]}
+        assert plan["cohorts"][name]["keys"], f"cohort {name} must stay non-empty"
+
+
+def test_py06d01_correct_behavior_rows_would_not_be_visible():
+    """Negative control: if PY06-D01 rows were NOT false-acceptance shaped,
+    they fall out of the visible set and rotate into non-training cohorts —
+    the training placement is evidence-driven, not hardcoded."""
+    import copy
+    report, data = load_real()
+    report = copy.deepcopy(report)
+    template = copy.deepcopy([r for r in report["rows"] if r["id"] == "GO03-D06"][0])
+    for run in (1, 2, 3):
+        row = copy.deepcopy(template)
+        row["id"] = "PY06-D01"
+        row["run"] = run
+        row["baseline_is_false_acceptance"] = False
+        report["rows"].append(row)
+    plan, problems = gen.build_plan(report, data, REF, None)
+    assert not problems, problems
+    training_ids = {k["id"] for k in plan["cohorts"]["training"]["keys"]}
+    assert "PY06-D01" not in training_ids
