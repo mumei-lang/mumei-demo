@@ -376,3 +376,122 @@ def test_access_log_no_external_path_reference(tmp_path):
         assert not entry["artifact_reference"].startswith("proofs/"), \
             "external filesystem references are never bundle-resolvable"
         assert entry["artifact_reference"].startswith("artifact://")
+
+
+# ---------------------------------------------------------------------------
+# round-2 guidance revision — anti-over-strengthening guards (2026-12-05)
+# ---------------------------------------------------------------------------
+
+def test_guidance_text_contains_anti_overstrengthening_clauses():
+    text = gr.STRENGTHENING_PRINCIPLES
+    for clause in (
+        "never constrain inputs the reference requires excludes",
+        "never drop or relax any requires conjunct",
+        "whole-struct literal equality",
+        "biconditionals",
+        "ternary",
+        "prefer range or inequality constraints",
+    ):
+        assert clause in text, clause
+    # original clauses are retained — the revision is additive, never a removal
+    for original in (
+        "exact-result equalities",
+        "overflow-adjacent arithmetic",
+        "never weaken any existing conjunct",
+    ):
+        assert original in text, original
+
+
+def test_guidance_revision_renders_into_prompt():
+    sanitized = gr.sanitize_case_metadata(load_cases()[0])
+    prompt = gr.build_prompt(sanitized["metadata"])
+    assert "never constrain inputs the reference requires excludes" in prompt
+    assert gr.STRENGTHENING_PRINCIPLES in prompt
+
+
+def test_output_schema_unchanged_by_guidance_revision():
+    assert gr.CANDIDATE_SCHEMA == "mumei-demo.iteration2-candidate/v1"
+    required = {"schema_version", "atom", "params", "types", "struct_defs", "requires", "ensures", "provenance", "policy_id"}
+    draft = json.loads(gr.TemplateMockProvider().complete(gr.build_prompt(gr.sanitize_case_metadata(load_cases()[0])["metadata"]), {}))
+    candidate, reason = gr.adopt_draft(json.dumps(draft), "producer_declared", gr.POLICY_ID)
+    assert candidate is not None, reason
+    assert set(candidate) == required
+
+
+def test_guard_rejects_ternary_shape():
+    draft = {"requires": "a >= 0", "ensures": "result.value == (x ? 0 : 1)"}
+    problems = gr.validate_overstrengthening_guards(draft, "a >= 0")
+    assert any("ternary" in p or "'?'" in p for p in problems)
+
+
+def test_guard_rejects_struct_literal_equality():
+    draft = {"requires": "a >= 0", "ensures": "closed => result == Close { ok: false, moved: 0 }"}
+    problems = gr.validate_overstrengthening_guards(draft, "a >= 0")
+    assert any("whole-struct" in p for p in problems)
+
+
+def test_guard_rejects_requires_dropped_to_true():
+    draft = {"requires": "true", "ensures": "result.ok"}
+    problems = gr.validate_overstrengthening_guards(draft, "epoch >= 0 && sessions >= 0")
+    assert any("dropped to 'true'" in p for p in problems)
+
+
+def test_guard_rejects_requires_dropped_to_true_parenthesized():
+    draft = {"requires": " ( true ) ", "ensures": "result.ok"}
+    problems = gr.validate_overstrengthening_guards(draft, "cells >= 0")
+    assert any("dropped to 'true'" in p for p in problems)
+
+
+def test_guard_passes_true_requires_when_metadata_true():
+    draft = {"requires": "true", "ensures": "result.ok"}
+    assert gr.validate_overstrengthening_guards(draft, "true") == []
+
+
+def test_guard_passes_strengthened_requires():
+    draft = {"requires": "epoch >= 0 && epoch < 9223372036854775807 && sessions >= 0", "ensures": "result.epoch == epoch + 1"}
+    assert gr.validate_overstrengthening_guards(draft, "epoch >= 0 && sessions >= 0") == []
+
+
+def test_guard_passes_fieldwise_ensures():
+    draft = {"requires": "fee >= 0", "ensures": "(fee == 0 || !result.ok || fee_paid) && (!result.ok || result.owed == 0)"}
+    assert gr.validate_overstrengthening_guards(draft, "fee >= 0") == []
+
+
+def test_guard_passes_plain_text_without_shapes():
+    draft = {"requires": "amount >= 0", "ensures": "result.ok => result.value <= amount"}
+    assert gr.validate_overstrengthening_guards(draft, "amount >= 0") == []
+
+
+class TernaryProvider(gr.MockProvider):
+    def complete(self, prompt, decode_parameters):
+        draft = json.loads(gr.TemplateMockProvider().complete(prompt, decode_parameters))
+        draft["ensures"] = draft["ensures"] + " && result.value == (x ? 0 : 1)"
+        return json.dumps(draft)
+
+
+class RequiresDropProvider(gr.MockProvider):
+    def complete(self, prompt, decode_parameters):
+        draft = json.loads(gr.TemplateMockProvider().complete(prompt, decode_parameters))
+        draft["requires"] = "true"
+        return json.dumps(draft)
+
+
+def test_round1_regression_ternary_shape_fail_closed(tmp_path):
+    result = run_tmp(tmp_path, provider=TernaryProvider())
+    assert result["status"] == "incomplete"
+    assert any("over-strengthening guard rejection" in r for r in result["rejections"])
+    assert not (tmp_path / "ws" / "candidates" / "manifest.json").exists()
+
+
+def test_round1_regression_requires_drop_fail_closed(tmp_path):
+    result = run_tmp(tmp_path, provider=RequiresDropProvider())
+    assert result["status"] == "incomplete"
+    # rows whose metadata requires is non-trivial (e.g. TS03-D09) fail the guard
+    assert any("over-strengthening guard rejection" in r for r in result["rejections"])
+    assert not (tmp_path / "ws" / "candidates" / "manifest.json").exists()
+
+
+def test_mock_template_provider_unaffected_by_guards(tmp_path):
+    result = run_tmp(tmp_path)
+    assert result["status"] == "completed", result
+    assert result["rows"] == 26

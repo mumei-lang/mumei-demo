@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import os
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -42,7 +43,20 @@ POLICY_RELATIVE_PATH = "policy.json"
 STRENGTHENING_PRINCIPLES = (
     "defect-agnostic strengthening principles: tighten underspecified outputs with exact-result "
     "equalities; conjoin boundary exclusions for overflow-adjacent arithmetic; require explicit "
-    "failure conditions for degenerate inputs; never weaken any existing conjunct"
+    "failure conditions for degenerate inputs; never weaken any existing conjunct; "
+    "never drop or relax any requires conjunct — if arithmetic safety demands it, add guard "
+    "conjuncts, never remove or widen existing ones; "
+    "never constrain inputs the reference requires excludes — out-of-contract regions are "
+    "unspecified by design, and inventing rejection or acceptance behavior there specifies what "
+    "the contract deliberately leaves open; "
+    "express output constraints field-wise as relations on individual fields — never as "
+    "whole-struct literal equality; "
+    "prefer one-way implications over biconditionals on output flags — a biconditional forces "
+    "exactness in both directions across the whole domain; "
+    "do not use ternary conditional shapes — use implication or if/else shapes only; "
+    "apply exact-result equalities only to fields the reference ensures already constrains — "
+    "for any other field prefer range or inequality constraints, because an exact equality on an "
+    "unconstrained field is wrong almost everywhere"
 )
 
 # frozen iteration-1 corpus row set — defect-selection metadata only, never
@@ -328,6 +342,40 @@ def validate_contract_fields(draft: dict) -> list:
     return problems
 
 
+def _normalize_contract_text(text: str) -> str:
+    """Whitespace/parenthesis-insensitive normalization for conservative textual
+    comparison — never a logical equivalence check."""
+    return "".join(ch for ch in text if ch not in " \t\n()")
+
+
+# conservative syntactic over-strengthening guards — guidance revision 2026-12-05
+# (docs/analysis/2026-12-05-overstrengthening-analysis.md G1/G3). these are
+# conservative textual shape checks, never logical proofs: they catch the exact
+# regression shapes measured in iteration-2 round-1 and nothing more. they use
+# only blind generation inputs (the sanitized metadata requires), never outcome
+# data.
+STRUCT_LITERAL_EQUALITY = re.compile(r"==\s*[A-Z][A-Za-z0-9_]*\s*\{")
+
+
+def validate_overstrengthening_guards(draft: dict, metadata_requires: str) -> list:
+    """Conservative anti-over-strengthening shape guards for untrusted drafts.
+    Rejects only the exact regression shapes measured in round-1; anything else
+    passes. Blind-safe: uses only the sanitized metadata requires, which is a
+    generation input, never outcome data."""
+    problems: list = []
+    ensures = draft.get("ensures")
+    requires = draft.get("requires")
+    if isinstance(ensures, str):
+        if "?" in ensures:
+            problems.append("ensures contains '?' — ternary conditional shapes are prohibited by the guidance revision; use implication or if/else shapes")
+        elif STRUCT_LITERAL_EQUALITY.search(ensures):
+            problems.append("ensures contains whole-struct literal equality — prohibited by the guidance revision; use field-wise relational constraints")
+    if isinstance(requires, str) and isinstance(metadata_requires, str):
+        if _normalize_contract_text(metadata_requires) != "true" and _normalize_contract_text(requires) == "true":
+            problems.append("requires dropped to 'true' while the reference requires is non-trivial — dropping requires conjuncts is prohibited by the guidance revision; add guards, never remove conjuncts")
+    return problems
+
+
 def adopt_draft(raw: str, provenance_class: str, policy_id: str) -> tuple[dict | None, str | None]:
     """Untrusted draft bytes → validated normalized candidate, or rejection
     reason. Only contract fields are adopted from the draft; schema_version,
@@ -503,6 +551,10 @@ def run_generation(
         candidate, reason = adopt_draft(raw, provider.provenance_class, POLICY_ID)
         if candidate is None:
             rejections.append(f"{cid}/run{run}: {reason}")
+            continue
+        guard_problems = validate_overstrengthening_guards(candidate, sanitized["metadata"].get("requires", "true"))
+        if guard_problems:
+            rejections.append(f"{cid}/run{run}: over-strengthening guard rejection — {guard_problems[0]}")
             continue
         draft_rel = f"generation/drafts/{cid}/run{run}.json"
         draft_path = workspace / draft_rel
