@@ -385,6 +385,14 @@ def adopt_draft(raw: str, provenance_class: str, policy_id: str) -> tuple[dict |
     never adopted."""
     if scan_draft_secret(raw):
         return None, "draft contains secret-looking material — rejected fail closed, never written"
+    # verbatim FAIL is the prompt-contracted escape hatch: the model declares it
+    # cannot produce a compliant contract. This is a model-refusal rejection,
+    # categorically different from a parse failure (format non-compliance) —
+    # conflating them destroys the observability the escape hatch exists for.
+    # Only the exact trimmed token counts; fenced or decorated output stays a
+    # parse failure (bytes are never stripped — fail-closed byte integrity).
+    if raw.strip() == "FAIL":
+        return None, "model declared FAIL — model-refusal rejection under the prompt escape hatch, not a parse failure"
     try:
         draft = json.loads(raw)
     except json.JSONDecodeError as exc:
