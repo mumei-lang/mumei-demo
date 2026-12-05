@@ -1,0 +1,90 @@
+{
+  "schema": "mumei-demo.iteration2-corpus-extension-staging/v0",
+  "status": "staged_design_only",
+  "description": "Staged false-acceptance corpus extension rows for PY05-D01. NOT part of the digest-pinned vendored benchmark: integration requires the mumei-agent producer pipeline to emit updated benchmark bytes, followed by re-vendoring with an updated PINNED_SOURCE pin. No measurement round may consume these rows before that pre-registered pipeline runs.",
+  "outcome_provenance": "measured with pinned verifier binary (source commit edc25008) in the design session \u2014 re-derivation through the standard producer pipeline required before freeze",
+  "vacuity_fields": "deliberately absent \u2014 no production-semantics vacuity evaluation has been run",
+  "rows": [
+    {
+      "buggy_outcome": "proven",
+      "ensures": "result >= lo && ((x >= lo && x <= hi) => result == x)",
+      "fixed_outcome": "proven",
+      "function": "clamp_int",
+      "id": "PY05-D01",
+      "language": "python",
+      "params": [
+        {
+          "name": "x",
+          "type": "i64"
+        },
+        {
+          "name": "lo",
+          "type": "i64"
+        },
+        {
+          "name": "hi",
+          "type": "i64"
+        }
+      ],
+      "reference_fixed_mm_sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc",
+      "requires": "lo >= 0 && hi >= lo && hi <= 1000 && x >= 0 && x <= 2000",
+      "run": 1,
+      "specimen": "py-05-intutils",
+      "struct_defs": []
+    },
+    {
+      "buggy_outcome": "proven",
+      "ensures": "result >= lo && ((x >= lo && x <= hi) => result == x)",
+      "fixed_outcome": "proven",
+      "function": "clamp_int",
+      "id": "PY05-D01",
+      "language": "python",
+      "params": [
+        {
+          "name": "x",
+          "type": "i64"
+        },
+        {
+          "name": "lo",
+          "type": "i64"
+        },
+        {
+          "name": "hi",
+          "type": "i64"
+        }
+      ],
+      "reference_fixed_mm_sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc",
+      "requires": "(lo >= 0) && (hi >= lo) && (hi <= 1000) && (x >= 0) && (x <= 2000)",
+      "run": 2,
+      "specimen": "py-05-intutils",
+      "struct_defs": []
+    },
+    {
+      "buggy_outcome": "proven",
+      "ensures": "result >= lo && ((x >= lo && x <= hi) => result == x)",
+      "fixed_outcome": "proven",
+      "function": "clamp_int",
+      "id": "PY05-D01",
+      "language": "python",
+      "params": [
+        {
+          "name": "x",
+          "type": "i64"
+        },
+        {
+          "name": "lo",
+          "type": "i64"
+        },
+        {
+          "name": "hi",
+          "type": "i64"
+        }
+      ],
+      "reference_fixed_mm_sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc",
+      "requires": "(lo >= 0 && hi >= lo && hi <= 1000 && x >= 0 && x <= 2000)",
+      "run": 3,
+      "specimen": "py-05-intutils",
+      "struct_defs": []
+    }
+  ]
+}

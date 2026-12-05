@@ -1,0 +1,25 @@
+{
+  "specimen": "py-05-intutils",
+  "language": "python",
+  "kind": "library",
+  "summary": "Integer utility helpers for batch processing \u2014 clamping and range normalization.",
+  "defects": [
+    {
+      "id": "PY05-D01",
+      "file": "intutils.py",
+      "function": "clamp_int",
+      "line": 9,
+      "anchor": "return hi + 1",
+      "class": "bug",
+      "category": "logic-error",
+      "cwe": "CWE-193",
+      "title": "Off-by-one upper-bound leak in integer clamp",
+      "description": "clamp_int returns hi + 1 instead of hi for inputs above the upper bound, so clamped values can exceed the declared inclusive range. A contract stating only the lower bound accepts the defective behavior \u2014 separating it requires the upper-bound clause.",
+      "trigger": "clamp_int(x, lo, hi) with x > hi",
+      "observed": "returns hi + 1 where hi is required",
+      "repro": "clamp_upper_leak"
+    }
+  ],
+  "scoreboard_exempt": true,
+  "scoreboard_exempt_reason": "corpus-design specimen for the contract benchmark lane \u2014 not an audit-lane target; audit outputs never exist by design"
+}

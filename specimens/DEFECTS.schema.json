@@ -4,26 +4,88 @@
   "title": "Planted defect ground truth for one specimen",
   "type": "object",
   "additionalProperties": false,
-  "required": ["specimen", "language", "kind", "summary", "defects"],
+  "required": [
+    "specimen",
+    "language",
+    "kind",
+    "summary",
+    "defects"
+  ],
   "properties": {
-    "specimen": {"type": "string", "pattern": "^(py|ts|go|rs|sol)-[0-9]{2}-[a-z0-9-]+$"},
-    "language": {"enum": ["python", "typescript", "go", "rust", "solidity"]},
-    "kind": {"enum": ["web", "cli", "library", "contract"]},
-    "summary": {"type": "string", "minLength": 1},
+    "specimen": {
+      "type": "string",
+      "pattern": "^(py|ts|go|rs|sol)-[0-9]{2}-[a-z0-9-]+$"
+    },
+    "language": {
+      "enum": [
+        "python",
+        "typescript",
+        "go",
+        "rust",
+        "solidity"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "web",
+        "cli",
+        "library",
+        "contract"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
     "defects": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "file", "function", "line", "anchor", "class", "category", "cwe", "title", "description", "trigger", "observed", "repro"],
+        "required": [
+          "id",
+          "file",
+          "function",
+          "line",
+          "anchor",
+          "class",
+          "category",
+          "cwe",
+          "title",
+          "description",
+          "trigger",
+          "observed",
+          "repro"
+        ],
         "properties": {
-          "id": {"type": "string", "pattern": "^(PY|TS|GO|RS|SOL)[0-9]{2}-D[0-9]{2}$"},
-          "file": {"type": "string", "minLength": 1},
-          "function": {"type": "string", "minLength": 1},
-          "line": {"type": "integer", "minimum": 1},
-          "anchor": {"type": "string", "minLength": 1},
-          "class": {"enum": ["bug", "design", "vulnerability"]},
+          "id": {
+            "type": "string",
+            "pattern": "^(PY|TS|GO|RS|SOL)[0-9]{2}-D[0-9]{2}$"
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "function": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "anchor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class": {
+            "enum": [
+              "bug",
+              "design",
+              "vulnerability"
+            ]
+          },
           "category": {
             "enum": [
               "integer-overflow",
@@ -70,14 +132,43 @@
               "signature-replay"
             ]
           },
-          "cwe": {"type": ["string", "null"], "pattern": "^CWE-[0-9]+$"},
-          "title": {"type": "string", "minLength": 1},
-          "description": {"type": "string", "minLength": 1},
-          "trigger": {"type": "string", "minLength": 1},
-          "observed": {"type": "string", "minLength": 1},
-          "repro": {"type": "string", "pattern": "^[a-z0-9_]+$"}
+          "cwe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^CWE-[0-9]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trigger": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repro": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          }
         }
       }
+    },
+    "scoreboard_exempt": {
+      "type": "boolean",
+      "description": "optional \u2014 true for corpus-design specimens excluded from the audit scoreboard (never audit-lane targets)"
+    },
+    "scoreboard_exempt_reason": {
+      "type": "string",
+      "description": "optional \u2014 required context when scoreboard_exempt is true"
     }
   }
 }
