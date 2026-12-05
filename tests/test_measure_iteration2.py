@@ -93,6 +93,8 @@ def make_plan(binary: Path) -> dict:
         "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS,
     }
     plan["candidate_generation"]["policy_document"] = {"reference": "policy.json", "sha256": "d" * 64}
+    plan["candidate_generation"]["refusals"] = {"reference": "artifact://candidates/refusals.json", "sha256": "d" * 64, "byte_count": 2}
+    plan["candidate_generation"]["refused_rows"] = []
     plan["plan_digest"] = v2.plan_digest(plan)
     assert v2.validate_plan_v2(plan) == []
     return plan
@@ -164,6 +166,17 @@ def build_fixture(tmp_path: Path, plan: dict) -> dict:
         "reference": "artifact://policy-document",
         "sha256": hashlib.sha256(policy_bytes).hexdigest(),
     }
+    refusals_doc = {"schema_version": "mumei-demo.iteration2-generation-refusals/v0", "entries": []}
+    refusals_bytes = json.dumps(refusals_doc, sort_keys=True).encode()
+    refusals_location = candidate_dir / "candidates" / "refusals.json"
+    refusals_location.parent.mkdir(parents=True, exist_ok=True)
+    refusals_location.write_bytes(refusals_bytes)
+    plan["candidate_generation"]["refusals"] = {
+        "reference": "artifact://candidates/refusals.json",
+        "sha256": hashlib.sha256(refusals_bytes).hexdigest(),
+        "byte_count": len(refusals_bytes),
+    }
+    plan["candidate_generation"]["refused_rows"] = []
     plan["plan_digest"] = v2.plan_digest(plan)
     assert v2.validate_plan_v2(plan) == []
     return {"manifest_path": manifest_path, "candidate_dir": candidate_dir, "ports_root": ports_root}
@@ -571,3 +584,113 @@ def test_binding_wrong_artifact_schema_incomplete(fixture):
     result, _ = run_measurement(fixture["tmp"], plan, fixture["fx"], fixture["binary"])
     assert result["status"] == "incomplete"
     assert "artifact_schema" in result["reason"]
+
+
+# ---------------------------------------------------------------------------
+# refusal-aware measurement exclusion regression tests
+# ---------------------------------------------------------------------------
+
+def convert_row_to_refused(plan: dict, fx: dict, refused_key: str) -> None:
+    """Convert one fixture row from adopted to generation-refused: drop the
+    manifest entry, add the refusals artifact entry, re-pin both in the plan.
+    Fixture-only surgery — mirrors exactly what a real refusal workspace carries."""
+    import copy
+    entries = json.loads(fx["manifest_path"].read_text())["entries"]
+    entries = [e for e in entries if f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}" != refused_key]
+    manifest = {"schema_version": "mumei-demo.iteration2-candidate-manifest/v0", "entries": entries}
+    manifest_bytes = json.dumps(manifest, sort_keys=True).encode()
+    fx["manifest_path"].write_bytes(manifest_bytes)
+    cid, run = refused_key.split("/run")
+    refusals_doc = {"schema_version": "mumei-demo.iteration2-generation-refusals/v0", "entries": [{
+        "cohort_key": {"id": cid, "run": int(run)},
+        "fail_bytes_sha256": hashlib.sha256(b"FAIL").hexdigest(),
+        "byte_count": 4,
+        "rejection_record": "model declared FAIL — model-refusal rejection under the prompt escape hatch, not a parse failure",
+    }]}
+    refusals_bytes = json.dumps(refusals_doc, sort_keys=True).encode()
+    (fx["candidate_dir"] / "candidates" / "refusals.json").write_bytes(refusals_bytes)
+    generation = plan["candidate_generation"]
+    generation["candidate_bytes"] = {
+        "manifest_digest": hashlib.sha256(manifest_bytes).hexdigest(),
+        "manifest_reference": "artifact://candidates/manifest.json",
+        "byte_count": len(manifest_bytes),
+    }
+    generation["refusals"] = {
+        "reference": "artifact://candidates/refusals.json",
+        "sha256": hashlib.sha256(refusals_bytes).hexdigest(),
+        "byte_count": len(refusals_bytes),
+    }
+    generation["refused_rows"] = [refused_key]
+    plan["plan_digest"] = v2.plan_digest(plan)
+
+
+def test_refused_row_excluded_from_measurement_exactly_accounted(fixture, tmp_path):
+    """A generation-refused row is never measured: absent from report rows,
+    excluded from rows_measured denominators, exactly accounted in the
+    aggregation generation_refused statistic — never folded into not_established."""
+    plan = fixture["plan"]
+    fx = fixture["fx"]
+    # pick a training-cohort key so the statistic lands in a measured cohort
+    training_keys = [f"{k['id']}/run{k['run']}" for k in plan["cohorts"]["training"]["keys"]]
+    refused_key = training_keys[0]
+    convert_row_to_refused(plan, fx, refused_key)
+    result, out = run_measurement(tmp_path, plan, fx, fixture["binary"])
+    assert result["status"] == "completed", result
+    digest = v2.plan_digest(plan)
+    found_statistic = False
+    for cohort in result["cohorts_measured"]:
+        report = json.loads((out / f"report.{cohort}.json").read_text())
+        problems = v2.validate_report(report, expected_plan_digest=digest)
+        assert problems == [], f"{cohort}: {problems[:2]}"
+        row_keys = {f"{r['cohort_key']['id']}/run{r['cohort_key']['run']}" for r in report["rows"]}
+        assert refused_key not in row_keys
+        gref = report["aggregation"]["generation_refused"]
+        if cohort == "training":
+            assert gref == [refused_key]
+            found_statistic = True
+            # rows_measured counts measured rows only — refusals never inflate it
+            assert report["aggregation"]["rows_measured"] == len(report["rows"])
+        else:
+            assert gref == []
+        # no refused row may carry a classification at all
+        assert all(r.get("classification") != "generation_refused" for r in report["rows"])
+    assert found_statistic
+
+
+def test_refusals_artifact_key_divergence_incomplete(fixture, tmp_path):
+    """Refusals artifact keys diverging from the frozen plan refused_rows breaks
+    the accounting binding — measurement incomplete, never reconciled."""
+    plan = fixture["plan"]
+    fx = fixture["fx"]
+    training_keys = [f"{k['id']}/run{k['run']}" for k in plan["cohorts"]["training"]["keys"]]
+    refused_key = training_keys[0]
+    convert_row_to_refused(plan, fx, refused_key)
+    # diverge: drop the entry from the artifact but keep the plan accounting
+    diverged = {"schema_version": "mumei-demo.iteration2-generation-refusals/v0", "entries": []}
+    diverged_bytes = json.dumps(diverged, sort_keys=True).encode()
+    (fx["candidate_dir"] / "candidates" / "refusals.json").write_bytes(diverged_bytes)
+    # re-pin honestly — correct digests, wrong accounting content
+    plan["candidate_generation"]["refusals"] = {
+        "reference": "artifact://candidates/refusals.json",
+        "sha256": hashlib.sha256(diverged_bytes).hexdigest(),
+        "byte_count": len(diverged_bytes),
+    }
+    plan["plan_digest"] = v2.plan_digest(plan)
+    result, _out = run_measurement(tmp_path, plan, fx, fixture["binary"])
+    assert result["status"] == "incomplete"
+    assert "diverge" in result["reason"]
+
+
+def test_refusals_digest_mismatch_incomplete(fixture, tmp_path):
+    """Refusals artifact bytes tampered post-freeze: digest mismatch against the
+    frozen plan pin — measurement incomplete."""
+    plan = fixture["plan"]
+    fx = fixture["fx"]
+    training_keys = [f"{k['id']}/run{k['run']}" for k in plan["cohorts"]["training"]["keys"]]
+    convert_row_to_refused(plan, fx, training_keys[0])
+    path = fx["candidate_dir"] / "candidates" / "refusals.json"
+    original = path.read_bytes()
+    path.write_bytes(original + b" ")
+    result, _out = run_measurement(tmp_path, plan, fx, fixture["binary"])
+    assert result["status"] == "incomplete"
+    assert "digest mismatch" in result["reason"]

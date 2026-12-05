@@ -86,7 +86,7 @@ def test_workspace_manifest_paths_repo_relative(tmp_path):
         assert not p.startswith("/") and ".." not in p.split("/")
     assert "candidates/manifest.json" in paths
     # every candidate artifact is covered
-    candidate_paths = [p for p in paths if p.startswith("candidates/") and p.endswith(".json") and p != "candidates/manifest.json"]
+    candidate_paths = [p for p in paths if p.startswith("candidates/") and p.endswith(".json") and p not in ("candidates/manifest.json", "candidates/refusals.json")]
     assert len(candidate_paths) == len(gr.CORPUS_ROWS)
 
 
@@ -554,3 +554,146 @@ def test_rejection_categories_are_machine_distinguishable():
     guard_prefix = "over-strengthening guard rejection"
     assert not refusal.startswith(guard_prefix)
     assert not parse_fail.startswith(guard_prefix)
+
+
+# ---------------------------------------------------------------------------
+# refusal-aware exact coverage regression tests
+# ---------------------------------------------------------------------------
+
+class RefusingProvider(gr.TemplateMockProvider):
+    """Mock that declares verbatim FAIL for one pinned row, drafts everything
+    else normally. Deterministic, offline, never a real model."""
+
+    def __init__(self, refuse_key: tuple[str, int]):
+        self.refuse_key = refuse_key
+
+    def complete(self, prompt: str, decode_parameters: dict) -> str:
+        # the prompt envelope embeds the cohort key — match conservatively
+        cid, run = self.refuse_key
+        if f'"id": "{cid}"' in prompt or f"{cid}" in prompt.split('"specimen"')[0]:
+            # match on the exact metadata block for the row: id and run adjacent
+            if f'"run": {run}' in prompt or f"run{run}" in prompt:
+                return "FAIL"
+        return super().complete(prompt, decode_parameters)
+
+
+def test_refusal_accounted_first_class_not_failure(tmp_path):
+    """Verbatim FAIL for one row: generation completes, the row is accounted in
+    the refusals artifact, the manifest covers adopted rows only, and adopted ∪
+    refused covers the corpus exactly."""
+    key = ("TS03-D09", 1)
+    result = run_tmp(tmp_path, provider=RefusingProvider(key))
+    assert result["status"] == "completed", result
+    assert result["generation_refused"] == 1
+    rendered = f"{key[0]}/run{key[1]}"
+    refusals = json.loads((tmp_path / "ws" / "candidates" / "refusals.json").read_text())
+    assert v2.validate_generation_refusals(refusals) == []
+    assert len(refusals["entries"]) == 1
+    entry = refusals["entries"][0]
+    assert f"{entry['cohort_key']['id']}/run{entry['cohort_key']['run']}" == rendered
+    # digest pins the raw FAIL response bytes — "FAIL" utf-8 is 4 bytes
+    assert entry["fail_bytes_sha256"] == hashlib.sha256(b"FAIL").hexdigest()
+    assert entry["byte_count"] == 4
+    assert entry["rejection_record"].startswith(v2.MODEL_REFUSAL_REJECTION_PREFIX)
+    # manifest covers adopted rows only — the refused row is absent, never null-padded
+    manifest = json.loads(Path(result["manifest"]).read_text())
+    adopted = {f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}" for e in manifest["entries"]}
+    assert rendered not in adopted
+    assert len(adopted) == len(gr.CORPUS_ROWS) - 1
+    # exact union accounting
+    all_keys = {f"{cid}/run{run}" for cid, run in gr.CORPUS_ROWS}
+    assert adopted | {rendered} == all_keys
+    # refusal bytes are never persisted as a draft
+    refused_draft = tmp_path / "ws" / "generation" / "drafts" / key[0] / f"run{key[1]}.json"
+    assert not refused_draft.exists()
+
+
+def test_zero_refusals_artifact_still_emitted(tmp_path):
+    """Exact accounting requires the refusals artifact to exist even when empty —
+    absent artifact and zero refusals must never be ambiguous."""
+    result = run_tmp(tmp_path)
+    assert result["status"] == "completed"
+    assert result["generation_refused"] == 0
+    refusals_path = tmp_path / "ws" / "candidates" / "refusals.json"
+    assert refusals_path.is_file()
+    refusals = json.loads(refusals_path.read_text())
+    assert v2.validate_generation_refusals(refusals) == []
+    assert refusals["entries"] == []
+
+
+def test_fenced_fail_is_parse_failure_not_refusal(tmp_path):
+    """Byte integrity: decorated or fenced FAIL output is format non-compliance —
+    a parse failure, never a refusal. bytes are never stripped into compliance."""
+
+    class FencedFailProvider(gr.TemplateMockProvider):
+        def complete(self, prompt: str, decode_parameters: dict) -> str:
+            if "TS03-D09" in prompt:
+                return "```\nFAIL\n```"
+            return super().complete(prompt, decode_parameters)
+
+    result = run_tmp(tmp_path, provider=FencedFailProvider())
+    assert result["status"] == "incomplete"
+    assert any("not valid JSON" in r for r in result["rejections"])
+    assert not any("model-refusal" in r for r in result["rejections"])
+
+
+def test_whitespace_padded_fail_is_refusal(tmp_path):
+    """Trimmed exact-match semantics: whitespace padding around FAIL is still a
+    refusal — the escape hatch matches the trimmed token exactly."""
+
+    class PaddedFailProvider(gr.TemplateMockProvider):
+        def complete(self, prompt: str, decode_parameters: dict) -> str:
+            if "TS03-D09" in prompt:
+                return "  FAIL\n"
+            return super().complete(prompt, decode_parameters)
+
+    result = run_tmp(tmp_path, provider=PaddedFailProvider())
+    assert result["status"] == "completed"
+    assert result["generation_refused"] >= 1
+
+
+def test_refusal_prompt_bytes_still_preserved(tmp_path):
+    """The prompt side of the digest chain is preserved even for refused rows —
+    only the response bytes stay unpersisted."""
+    key = ("RS01-D04", 2)
+    result = run_tmp(tmp_path, provider=RefusingProvider(key))
+    assert result["status"] == "completed"
+    prompt_path = tmp_path / "ws" / "generation" / "prompts" / key[0] / f"run{key[1]}.txt"
+    assert prompt_path.is_file()
+
+
+def test_handoff_carries_refusals_pin(tmp_path):
+    """The freeze handoff pins the refusals artifact bytes — reference, digest,
+    byte_count — so freeze validation binds refusal evidence fail-closed."""
+    key = ("GO03-D06", 3)
+    result = run_tmp(tmp_path, provider=RefusingProvider(key))
+    assert result["status"] == "completed"
+    handoff = json.loads((tmp_path / "ws" / "freeze_handoff.json").read_text())
+    pin = handoff["refusals"]
+    assert pin["reference"] == "artifact://candidates/refusals.json"
+    raw = (tmp_path / "ws" / "candidates" / "refusals.json").read_bytes()
+    assert pin["sha256"] == hashlib.sha256(raw).hexdigest()
+    assert pin["byte_count"] == len(raw)
+
+
+def test_refusals_schema_negative_cases():
+    """Refusals schema: malformed entries fail closed."""
+    valid = {"schema_version": v2.REFUSALS_SCHEMA, "entries": [{
+        "cohort_key": {"id": "TS03-D09", "run": 1},
+        "fail_bytes_sha256": hashlib.sha256(b"FAIL").hexdigest(),
+        "byte_count": 4,
+        "rejection_record": "model declared FAIL — model-refusal rejection under the prompt escape hatch, not a parse failure",
+    }]}
+    assert v2.validate_generation_refusals(valid) == []
+    # non-refusal rejection record rejected
+    bad = json.loads(json.dumps(valid))
+    bad["entries"][0]["rejection_record"] = "draft is not valid JSON: x"
+    assert any("rejection_record" in p for p in v2.validate_generation_refusals(bad))
+    # duplicate keys rejected
+    dup = json.loads(json.dumps(valid))
+    dup["entries"].append(dict(dup["entries"][0]))
+    assert any("duplicate" in p for p in v2.validate_generation_refusals(dup))
+    # byte_count zero rejected
+    zero = json.loads(json.dumps(valid))
+    zero["entries"][0]["byte_count"] = 0
+    assert any("byte_count" in p for p in v2.validate_generation_refusals(zero))

@@ -46,6 +46,8 @@ def valid_plan():
             "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS,
         }
         plan["candidate_generation"]["policy_document"] = {"reference": "policy.json", "sha256": "d" * 64}
+        plan["candidate_generation"]["refusals"] = {"reference": "candidates/refusals.json", "sha256": "d" * 64, "byte_count": 2}
+        plan["candidate_generation"]["refused_rows"] = []
         plan["plan_digest"] = v2.plan_digest(plan)
         assert v2.validate_plan_v2(plan) == []
         _PLAN_CACHE["plan"] = plan
