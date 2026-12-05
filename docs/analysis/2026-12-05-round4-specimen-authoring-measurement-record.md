@@ -19,4 +19,18 @@ invocation: verify --json case.mm, timeout 120, clean temp cwd
 
 ## transcription error note: none in final measurement (pl-c weak_buggy verified body-identical to buggy modulo ensures via diff)
 
+## RENAME RECORD (2026-12-05, post-authoring)
+
+The typescript revision row was originally authored as TS03-D11 coupled into the audited
+ts-03-invoice-cli specimen. The coupling was found to cascade into audit-arm raw-evidence
+staleness: the specimen input closure includes repro.sh (a repro case line is mandatory per
+defect), and compare_arms requires uniform run meta across all specimens, while refreshing
+the with-LLM arm honestly requires real LLM execution (prohibited). Per orchestrator decision
+(option B), the row was extracted into the measurement-only specimen ts-04-invoice-discount
+as TS04-D01; ts-03-invoice-cli is pristine. All TS03-D11/ts03-d09r references below are the
+pre-rename authoring record and are preserved verbatim — the measured .mm port bytes are
+unchanged by the rename (ports moved to proofs/typescript/ts-04-invoice-discount/TS04-D01/).
+Design lesson: audit-scoreboard specimens and measurement-corpus specimens must stay separate —
+measurement rows never couple into audited specimens.
+
 ## ports: final .mm bytes in /tmp/r4-specimens/{ts03-d09r,pl-b,pl-c}/ — strong_scoped_*.mm are the canonical strengthened ports for ts03-d09r; weak_*.mm the baselines

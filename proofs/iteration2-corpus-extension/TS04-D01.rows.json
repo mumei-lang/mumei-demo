@@ -1,13 +1,13 @@
 {
-  "description": "Staged multiplicative-revision corpus extension rows for TS03-D11 (DS-1 re-expression of TS03-D09). NOT part of the digest-pinned vendored benchmark: integration requires the mumei-agent producer pipeline to emit updated benchmark bytes, followed by re-vendoring with an updated PINNED_SOURCE pin. Round-1/2/3 TS03-D09 outcomes are immutable vendored facts \u2014 this row is a new versioned measurement row, never an edit. No measurement round may consume these rows before that pre-registered pipeline runs. AUTHORING FEEDBACK (pinned-binary measurement, verbatim): the #659 byte-level weak draft \u2014 unconditional `result.ok => (bounds\u2026)` \u2014 does NOT establish the false-acceptance shape: weak_buggy fails verification because out-of-range percent makes the buggy body return ok=true with negative value, violating the unconditional bounds. Iterated shape scopes the arithmetic constraint inside the in-range implication in both weak and strengthened forms; the weak/strengthened delta is then exactly the rejection obligation, and the machine-derived strengthened-refutation witness {amount: 0, percent: -1} violates only that obligation (cleanest single-conjunct attribution). Original-shape measurement outcomes preserved in the authoring session record.",
-  "outcome_provenance": "measured with pinned verifier binary (sha256 b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f, source commit edc25008, z3 4.14.1 runtime) in the authoring session \u2014 re-derivation through the standard producer pipeline required before freeze",
+  "description": "RENAMED 2026-12-05: originally authored as TS03-D11 coupled into the audited ts-03-invoice-cli specimen; extracted into measurement-only ts-04-invoice-discount as TS04-D01 because the coupling cascades into audit-arm raw-evidence staleness (the specimen input closure includes repro.sh, and refreshing the with-LLM audit arm would require real LLM execution). Staged multiplicative-revision corpus extension rows for TS04-D01 (DS-1 re-expression of TS03-D09). NOT part of the digest-pinned vendored benchmark: integration requires the mumei-agent producer pipeline to emit updated benchmark bytes, followed by re-vendoring with an updated PINNED_SOURCE pin. Round-1/2/3 TS03-D09 outcomes are immutable vendored facts — this row is a new versioned measurement row, never an edit. No measurement round may consume these rows before that pre-registered pipeline runs. AUTHORING FEEDBACK (pinned-binary measurement, verbatim): the #659 byte-level weak draft — unconditional `result.ok => (bounds…)` — does NOT establish the false-acceptance shape: weak_buggy fails verification because out-of-range percent makes the buggy body return ok=true with negative value, violating the unconditional bounds. Iterated shape scopes the arithmetic constraint inside the in-range implication in both weak and strengthened forms; the weak/strengthened delta is then exactly the rejection obligation, and the machine-derived strengthened-refutation witness {amount: 0, percent: -1} violates only that obligation (cleanest single-conjunct attribution). Original-shape measurement outcomes preserved in the authoring session record.",
+  "outcome_provenance": "measured with pinned verifier binary (sha256 b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f, source commit edc25008, z3 4.14.1 runtime) in the authoring session — re-derivation through the standard producer pipeline required before freeze",
   "rows": [
     {
       "buggy_outcome": "proven",
       "ensures": "((percent >= 0 && percent <= 100) => (result.ok && result.value >= 0 && result.value <= amount && (amount - result.value) * 100 <= amount * percent && amount * percent < (amount - result.value + 1) * 100))",
       "fixed_outcome": "proven",
       "function": "applyDiscount",
-      "id": "TS03-D11",
+      "id": "TS04-D01",
       "language": "typescript",
       "params": [
         {
@@ -22,7 +22,7 @@
       "reference_fixed_mm_sha256": "15536fa6d108b0ae7c7cd7d393e6ddce739acb321387bbe0fd9ee847d14afdfa",
       "requires": "amount >= 0 && amount <= 1000000000",
       "run": 1,
-      "specimen": "ts-03-invoice-cli",
+      "specimen": "ts-04-invoice-discount",
       "struct_defs": [
         "struct Parsed {\n    ok: bool,\n    value: i64,\n}"
       ]
@@ -32,7 +32,7 @@
       "ensures": "(((percent >= 0) && (percent <= 100) => (result.ok) && (result.value >= 0) && (result.value <= amount) && ((amount - result.value) * 100 <= amount * percent) && (amount * percent < (amount - result.value + 1) * 100)))",
       "fixed_outcome": "proven",
       "function": "applyDiscount",
-      "id": "TS03-D11",
+      "id": "TS04-D01",
       "language": "typescript",
       "params": [
         {
@@ -47,7 +47,7 @@
       "reference_fixed_mm_sha256": "15536fa6d108b0ae7c7cd7d393e6ddce739acb321387bbe0fd9ee847d14afdfa",
       "requires": "(amount >= 0) && (amount <= 1000000000)",
       "run": 2,
-      "specimen": "ts-03-invoice-cli",
+      "specimen": "ts-04-invoice-discount",
       "struct_defs": [
         "struct Parsed {\n    ok: bool,\n    value: i64,\n}"
       ]
@@ -57,7 +57,7 @@
       "ensures": "((percent >= 0 && percent <= 100) => (result.ok && result.value >= 0 && result.value <= amount && (amount - result.value) * 100 <= amount * percent && amount * percent < (amount - result.value + 1) * 100))",
       "fixed_outcome": "proven",
       "function": "applyDiscount",
-      "id": "TS03-D11",
+      "id": "TS04-D01",
       "language": "typescript",
       "params": [
         {
@@ -72,7 +72,7 @@
       "reference_fixed_mm_sha256": "15536fa6d108b0ae7c7cd7d393e6ddce739acb321387bbe0fd9ee847d14afdfa",
       "requires": "amount <= 1000000000 && amount >= 0",
       "run": 3,
-      "specimen": "ts-03-invoice-cli",
+      "specimen": "ts-04-invoice-discount",
       "struct_defs": [
         "struct Parsed {\n    ok: bool,\n    value: i64,\n}"
       ]
@@ -80,5 +80,5 @@
   ],
   "schema": "mumei-demo.iteration2-corpus-extension-staging/v0",
   "status": "staged_design_only",
-  "vacuity_fields": "deliberately absent \u2014 no production-semantics vacuity evaluation has been run"
+  "vacuity_fields": "deliberately absent — no production-semantics vacuity evaluation has been run"
 }

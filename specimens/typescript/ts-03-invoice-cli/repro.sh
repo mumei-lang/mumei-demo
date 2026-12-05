@@ -124,7 +124,6 @@ case("TS03-D06", "md5_invoice_id", md5_invoice_id)
 case("TS03-D07", "out_command_injection", out_command_injection)
 case("TS03-D08", "bad_item_skipped", bad_item_skipped)
 case("TS03-D09", "discount_over_100", discount_over_100)
-case("TS03-D11", "discount_over_100_revised", discount_over_100)  # same physical defect as TS03-D09, versioned measurement row
 case("TS03-D10", "tax_truncated", tax_truncated)
 
 expected = {d["id"] for d in json.load(open("DEFECTS.json"))["defects"]}

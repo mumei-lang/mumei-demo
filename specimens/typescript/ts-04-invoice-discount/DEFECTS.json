@@ -1,0 +1,25 @@
+{
+    "specimen": "ts-04-invoice-discount",
+    "language": "typescript",
+    "kind": "library",
+    "summary": "Invoice discount application — missing input-validation rejection for out-of-range percent.",
+    "defects": [
+        {
+            "id": "TS04-D01",
+            "file": "discount.ts",
+            "function": "applyDiscount",
+            "line": 9,
+            "anchor": "return { ok: true, value };",
+            "class": "bug",
+            "category": "logic-error",
+            "cwe": "CWE-20",
+            "title": "Missing input validation — out-of-range percent accepted",
+            "description": "applyDiscount accepts every percent unconditionally, so an out-of-range percent (percent < 0 or percent > 100) is applied to the amount — a percent above 100 yields a negative discounted value (a reverse charge). A contract stating only the in-range discount arithmetic accepts the defective behavior — separating it requires the rejection implication for out-of-range inputs. LINEAGE: this row is the multiplicative revision of ts-03-invoice-cli TS03-D09 (same physical defect and anchor, versioned measurement row), extracted into a measurement-only specimen because coupling the revision row into the audited ts-03 specimen cascades into audit-arm raw-evidence staleness — the specimen input closure includes repro.sh, and refreshing the with-LLM audit arm would require real LLM execution. Round-1/2/3 TS03-D09 outcomes remain immutable vendored facts; this row is a new versioned measurement row, never an edit.",
+            "trigger": "applyDiscount(amount, percent) with percent < 0 or percent > 100",
+            "observed": "out-of-range percent is accepted and applied — percent 150 yields a negative value",
+            "repro": "discount_over_100"
+        }
+    ],
+    "scoreboard_exempt": true,
+    "scoreboard_exempt_reason": "corpus-design specimen for the contract benchmark lane — not an audit-lane target; audit outputs never exist by design"
+}

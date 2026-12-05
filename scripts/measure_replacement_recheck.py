@@ -48,7 +48,7 @@ REQUIRED_VENDORED = (
 # 73 = +PY06-D01 (conservation-violation extension, staged — admission pending
 # the producer pipeline path, same sequencing as PY05-D01).
 # 76 = +PY07-D01 (replay-acceptance, PL-B) +PY08-D01 (rounding-composition, PL-C)
-# +TS03-D09v2 (multiplicative revision) — all three staged, admission pending
+# +TS04-D01 (multiplicative revision of ts-03-invoice-cli TS03-D09, extracted into measurement-only ts-04-invoice-discount) — all three staged, admission pending
 # the producer pipeline path, same sequencing as PY05-D01/PY06-D01.
 EXPECTED_PORT_PAIRS = 76
 PRIMARY_COHORT_KEYS = frozenset({
