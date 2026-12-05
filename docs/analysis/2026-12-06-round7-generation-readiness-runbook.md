@@ -27,7 +27,7 @@ Do not start generation until every item is pinned in writing by the orchestrato
 
 | dependency | required before execution | status at runbook creation |
 |---|---|---|
-| final pre-registration commit | exact commit SHA and timestamp before execution | not verified in this runbook |
+| final pre-registration commit | exact commit SHA and timestamp before execution | commitment text is publicly merged as `docs/iteration2/round7_preregistration_draft.md`, but final commitment/pin ordering still requires the authorized issue/freeze evidence |
 | corpus bytes/version | exact sha256, byte count, row count 87/lane | row count is fixed in the commitment text; exact bytes/version digest remains `<PIN-TBD>` |
 | protection guidance | exact sha256/byte count and lane id | lane construct fixed in the commitment text; exact bytes/digest remains `<PIN-TBD>` |
 | measurement guidance | exact sha256/byte count and lane id | lane construct fixed in the commitment text; exact bytes/digest remains `<PIN-TBD>` |
