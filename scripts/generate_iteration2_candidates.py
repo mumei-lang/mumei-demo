@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import json
 import sys
 from pathlib import Path
@@ -110,6 +111,85 @@ def sanitize_case_metadata(case: dict) -> dict:
 # LLM provider abstraction — mock only in CI
 # ---------------------------------------------------------------------------
 
+class ProviderError(Exception):
+    """Transport/provider failure. Never carries secret material: messages are
+    limited to status codes and error categories, never request/response bodies."""
+
+
+def urllib_transport(url: str, payload: bytes, headers: dict, timeout: float) -> tuple[int, bytes]:
+    """Production transport. Returns (status, body). The Authorization header
+    value is never surfaced — errors carry status codes only."""
+    import urllib.error
+    import urllib.request
+    request = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.read()
+    except urllib.error.HTTPError as exc:
+        return exc.code, b""
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ProviderError(f"transport failure: {type(exc).__name__}") from None
+
+
+class OpenRouterProvider:
+    """OpenRouter-compatible chat-completions adapter. Explicit opt-in only —
+    never instantiated by tests/CI against a live endpoint; unit tests inject a
+    mock transport. The API key comes from the environment exclusively and is
+    NEVER written to logs, evidence, errors, prompts or artifacts. Only the
+    response content bytes leave this adapter — everything else (headers, usage,
+    metadata) is discarded at the boundary."""
+
+    provenance_class = "producer_declared"
+
+    def __init__(self, model: str, base_url: str = "https://openrouter.ai/api/v1/chat/completions",
+                 timeout: float = 120.0, transport=None):
+        # credential boundary: the API key comes from the environment
+        # EXCLUSIVELY — there is deliberately no api_key parameter, so no caller
+        # can inject a credential through the adapter API where it might be
+        # logged or serialized. the endpoint must be HTTPS — never send the
+        # Authorization header over plaintext transport.
+        if not isinstance(base_url, str) or not base_url.startswith("https://"):
+            raise ProviderError("endpoint must be https:// — credentials never ride plaintext transport, fail closed")
+        self.model = model
+        self.base_url = base_url
+        self.timeout = timeout
+        self.provider = "openrouter"
+        self._transport = transport or urllib_transport
+        api_key = os.environ.get("LLM_API_KEY") or os.environ.get("OPENROUTER_API_KEY")
+        if not api_key:
+            raise ProviderError("no API key in environment — adapter disabled fail-closed")
+        self._api_key = api_key
+
+    def complete(self, prompt: str, decode_parameters: dict) -> str:
+        payload = json.dumps({
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            **decode_parameters,
+        }).encode("utf-8")
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-Type": "application/json",
+        }
+        try:
+            status, body = self._transport(self.base_url, payload, headers, self.timeout)
+        except ProviderError:
+            raise
+        except Exception:
+            # category-only normalization: exception messages/bodies are never
+            # quoted — they could echo request material
+            raise ProviderError("transport failure: unexpected exception category — fail closed") from None
+        if status != 200:
+            raise ProviderError(f"provider returned HTTP {status} — fail closed, response body never inspected")
+        try:
+            doc = json.loads(body)
+            content = doc["choices"][0]["message"]["content"]
+        except (json.JSONDecodeError, UnicodeDecodeError, KeyError, IndexError, TypeError):
+            raise ProviderError("provider response malformed — fail closed") from None
+        if not isinstance(content, str) or not content:
+            raise ProviderError("provider response content empty — fail closed")
+        return content
+
+
 class MockProvider:
     """Deterministic mock LLM provider. Never a real model. Output is still
     treated as untrusted draft bytes by the runner pipeline. The provenance
@@ -137,8 +217,7 @@ class TemplateMockProvider(MockProvider):
     metadata embedded in the prompt envelope. Deterministic and offline."""
 
     def complete(self, prompt: str, decode_parameters: dict) -> str:
-        envelope = json.loads(prompt)
-        meta = envelope["case_metadata"]
+        meta = extract_case_metadata(prompt)
         requires = meta.get("requires", "true")
         ensures = meta.get("ensures", "true")
         params = meta.get("params") or []
@@ -294,18 +373,33 @@ def adopt_draft(raw: str, provenance_class: str, policy_id: str) -> tuple[dict |
 # generation session
 # ---------------------------------------------------------------------------
 
+PROMPT_TEMPLATE_PATH = Path(__file__).parent / "iteration2_prompt_template_v1.txt"
+PROMPT_TEMPLATE_BYTES = PROMPT_TEMPLATE_PATH.read_bytes()
+PROMPT_TEMPLATE_TEXT = PROMPT_TEMPLATE_BYTES.decode("utf-8")
+PROMPT_TEMPLATE_SHA256 = hashlib.sha256(PROMPT_TEMPLATE_BYTES).hexdigest()
+
+CASE_METADATA_BEGIN = "CASE_METADATA_JSON_BEGIN"
+CASE_METADATA_END = "CASE_METADATA_JSON_END"
+
+
 def build_prompt(case_metadata: dict) -> str:
-    """Prompt envelope bytes. Only sanitized metadata + strengthening principles —
-    never outcome data. The prompt is pinned via template digest in the policy."""
-    envelope = {
-        "instruction": STRENGTHENING_PRINCIPLES,
-        "case_metadata": case_metadata,
-    }
-    return json.dumps(envelope, ensure_ascii=False, sort_keys=True)
+    """Render the versioned prompt template artifact with sanitized metadata +
+    strengthening principles — never outcome data. The template file bytes are
+    digest-pinned in the policy; any template edit changes the pin."""
+    import string
+    rendered = string.Template(PROMPT_TEMPLATE_TEXT).substitute(
+        STRENGTHENING_PRINCIPLES=STRENGTHENING_PRINCIPLES,
+        CASE_METADATA=json.dumps(case_metadata, ensure_ascii=False, sort_keys=True),
+    )
+    return rendered
 
 
-PROMPT_TEMPLATE_TEXT = '{"instruction": <strengthening-principles>, "case_metadata": <sanitized-benchmark-case>} — see build_prompt'
-PROMPT_TEMPLATE_SHA256 = hashlib.sha256(PROMPT_TEMPLATE_TEXT.encode("utf-8")).hexdigest()
+def extract_case_metadata(prompt: str) -> dict:
+    """Parse the sanitized case metadata block back out of a rendered prompt —
+    used by mock providers exercising the identical prompt surface."""
+    begin = prompt.index(CASE_METADATA_BEGIN) + len(CASE_METADATA_BEGIN)
+    end = prompt.index(CASE_METADATA_END)
+    return json.loads(prompt[begin:end].strip())
 
 
 def build_policy_document(provider_name: str, model: str, decode_parameters: dict) -> dict:
@@ -380,7 +474,11 @@ def run_generation(
             rejections.append(f"{cid}/run{run}: {exc}")
             continue
         prompt = build_prompt(sanitized["metadata"])
-        raw = provider.complete(prompt, decode_parameters)
+        try:
+            raw = provider.complete(prompt, decode_parameters)
+        except ProviderError as exc:
+            rejections.append(f"{cid}/run{run}: provider failure — {exc}")
+            continue
         # digest chain: prompt bytes are always preserved; raw draft bytes are
         # preserved only after passing the secret scan — secret-bearing drafts
         # are never written anywhere.
@@ -523,10 +621,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="iteration-2 candidate generation runner — uniform-blind, mock-provider machinery")
     parser.add_argument("--benchmark", type=Path, required=True, help="pinned benchmark metadata artifact (outcome fields stripped before use)")
     parser.add_argument("--workspace", type=Path, required=True, help="generation workspace output directory")
-    parser.add_argument("--mock", action="store_true", required=True, help="mock provider is mandatory — real LLM adapters are never executed by this CLI")
+    parser.add_argument("--mock", action="store_true", help="mock provider — the default explicit rehearsal mode")
     parser.add_argument("--actor", default="generation-runner")
     parser.add_argument("--timestamp", default="undeclared")
     parser.add_argument("--overwrite", action="store_true", help="clean a non-empty workspace — required because stale artifacts are contamination")
+    parser.add_argument("--openrouter-model", help="explicit opt-in real OpenRouter adapter with this model id — requires LLM_API_KEY/OPENROUTER_API_KEY in env; never used in tests/CI")
+    parser.add_argument("--openrouter-base-url", default="https://openrouter.ai/api/v1/chat/completions", help="OpenRouter-compatible endpoint base URL")
     return parser
 
 
@@ -537,7 +637,19 @@ def main() -> int:
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(json.dumps({"status": "incomplete", "rejections": [f"benchmark unreadable: {exc}"]}, indent=2))
         return 2
-    provider = TemplateMockProvider()
+    if bool(args.mock) == bool(args.openrouter_model):
+        print(json.dumps({"status": "incomplete", "rejections": ["exactly one of --mock / --openrouter-model is required — provider selection is always explicit"]}, indent=2))
+        return 2
+    if args.openrouter_model:
+        # explicit opt-in real adapter path. the key comes from the environment
+        # exclusively and is never printed — construction failure is fail-closed.
+        try:
+            provider = OpenRouterProvider(model=args.openrouter_model, base_url=args.openrouter_base_url)
+        except ProviderError as exc:
+            print(json.dumps({"status": "incomplete", "rejections": [str(exc)]}, indent=2))
+            return 2
+    else:
+        provider = TemplateMockProvider()
     result = run_generation(
         cases, reference, digest, provider, {"seed": 0, "temperature": "0"},
         args.workspace, actor=args.actor, timestamp=args.timestamp, overwrite=args.overwrite,

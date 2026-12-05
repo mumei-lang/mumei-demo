@@ -164,7 +164,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_iteration2_v2_schemas.py` | 3 | iteration-2 v2 plan/report schema validator |
 | `scripts/validate_iteration2_measurement_manifests.py` | 4 | iteration-2 measurement manifest / invalidation record validator |
 | `scripts/validate_iteration2_generation_evidence.py` | 2 | iteration-2 generation policy / evidence package validator |
-| `scripts/generate_iteration2_candidates.py` | 6 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
+| `scripts/generate_iteration2_candidates.py` | 8 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
 | `scripts/measure_iteration2.py` | 11 | iteration-2 measurement executor — frozen plan measurement machinery |
 | `scripts/package_iteration2_bundle.py` | 11 | iteration-2 evidence bundle packaging — outcome-blind producer machinery |
 | `scripts/generate_iteration2_freeze_plan.py` | 7 | iteration-2 v2 freeze plan generator machinery |
@@ -665,10 +665,12 @@ iteration-2 candidate generation runner — uniform-blind, mock-provider machine
 |---|---|---|---|---|
 | `--benchmark` | `<BENCHMARK>` | yes | — | pinned benchmark metadata artifact (outcome fields stripped before use) |
 | `--workspace` | `<WORKSPACE>` | yes | — | generation workspace output directory |
-| `--mock` | — | yes | `false` | mock provider is mandatory — real LLM adapters are never executed by this CLI |
+| `--mock` | — | no | `false` | mock provider — the default explicit rehearsal mode |
 | `--actor` | `<ACTOR>` | no | `generation-runner` | — |
 | `--timestamp` | `<TIMESTAMP>` | no | `undeclared` | — |
 | `--overwrite` | — | no | `false` | clean a non-empty workspace — required because stale artifacts are contamination |
+| `--openrouter-model` | `<OPENROUTER_MODEL>` | no | — | explicit opt-in real OpenRouter adapter with this model id — requires LLM_API_KEY/OPENROUTER_API_KEY in env; never used in tests/CI |
+| `--openrouter-base-url` | `<OPENROUTER_BASE_URL>` | no | `https://openrouter.ai/api/v1/chat/completions` | OpenRouter-compatible endpoint base URL |
 
 ### `scripts/measure_iteration2.py`
 

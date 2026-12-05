@@ -198,6 +198,7 @@ INTERNAL_ENV_ALLOWLIST = {
     "GITHUB_SHA": "Read-only GitHub Actions commit metadata for the chain witness binding; not user configuration.",
     "GITHUB_WORKFLOW": "Read-only GitHub Actions workflow metadata for the chain witness binding; not user configuration.",
     "LLM_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
+    "OPENROUTER_API_KEY": "Credential for the opt-in OpenRouter generation adapter; the value is never reported.",
     "MUMEI_STD_PATH": "Internal child-process override for the Mumei standard-library path.",
     "OPENAI_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
 }
