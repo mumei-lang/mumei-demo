@@ -61,8 +61,9 @@ def mutate_json(path: Path, mutator) -> None:
 
 def load_round2_report():
     """Round-3 consistent input: the real iteration-1 report extended with
-    synthetic PY05-D01 and PY06-D01 FA rows (proven/proven shape) — mirrors what
-    the re-measured 219-case baseline will carry. Candidate coverage (32 rows)
+    synthetic PY05-D01/PY06-D01 and round-4 PY07-D01/PY08-D01/TS04-D01 FA rows
+    (proven/proven shape) — mirrors what the re-measured 228-case baseline will
+    carry. Candidate coverage (41 rows)
     and plan rows must match exactly, so handoff tests cannot pair the
     pre-extension 26-row report with round-3 candidates."""
     import copy
@@ -70,7 +71,7 @@ def load_round2_report():
     assert problems == []
     report = copy.deepcopy(report)
     template = copy.deepcopy([r for r in report["rows"] if r["id"] == "TS03-D09"][0])
-    for cid in ("PY05-D01", "PY06-D01"):
+    for cid in ("PY05-D01", "PY06-D01", "PY07-D01", "PY08-D01", "TS04-D01"):
         for run in (1, 2, 3):
             row = copy.deepcopy(template)
             row["id"] = cid
