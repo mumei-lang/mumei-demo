@@ -1,0 +1,83 @@
+{
+  "schema": "mumei-demo.iteration2-round-manifest/v0",
+  "round_id": "iteration2-round4",
+  "round_label": "fourth real iteration-2 measurement \u2014 uniform-blind LLM contract generation over the extended 228-case corpus (PY07-D01/PY08-D01/TS04-D01 declared extensions) with the R1 guidance revision live",
+  "measurement_completed_at": "2026-12-05T12:00:00Z",
+  "evaluation_plan_digest": "59b39d3ccf9137d47cb850fdf704e5063fabb097afb64dc158b0677ea2f694ef",
+  "pre_registration": {
+    "issue": "mumei-demo#671",
+    "commitments": "commitment 0 posted before generation (benchmark/guidance-diff digests verbatim, M4 baseline 42.3% copy-shaped, machinery revision pin, cohort placement rule, vacuity-witness packaging requirement, R1 measurement design M1-M4 + stop conditions + blind integrity declaration); guidance merge (#666) ordering-verified after commitment"
+  },
+  "executor_identity": {
+    "binary_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+    "source_commit": "edc25008959581e34374a82fdf92a053106488ad",
+    "version": "mumei-0.7.3",
+    "z3_runtime": "4.14.1.0 \u2014 LD_LIBRARY_PATH=/opt/z3-4.14.1/lib soname resolution verified post-invocation"
+  },
+  "machinery_revision": "e8f8f39b94337bd61c243a65f25d84fd29659cfe (final sidecar packaging); bundle packaging producer reference ead82d628f34bd5bc9b08d4d4abf56adcedaf046",
+  "bundle_tarball_sha256": "5b7c5ab02c923e5212c4a77ca81f92f04562568982e46d1055bd9b3d4ac7163d",
+  "bundle_file_count": 225,
+  "pinned_source_file_count": 224,
+  "integrity_reverification": "bundle and sidecar uploads verified by re-download sha256 comparison before every handoff (standing procedure since the round-3 truncated-upload defect)",
+  "supersession": {
+    "replay_sidecar": {
+      "final_sha256": "d52b6d7a71d0a39ae741b691c26aa8e015312065b32704b1b17e90d2035b1552",
+      "supersedes": "58e1db97487109a96373b074c5983376284a9d7dc326dab253e09f043c25bd55",
+      "reason": "first-issuance sidecar omitted baseline witness replay inputs (coverage regression vs round-3, consumer finding 1) and reused the v0 schema string for an incompatible layout (semantic-versioning defect, consumer finding 2) \u2014 fixed in #680; measured bytes byte-identical across both sidecars, defects packaging-layer only"
+    }
+  },
+  "generation_accounting": {
+    "rows": 41,
+    "adopted": 34,
+    "model_refused": 7,
+    "refusal_rows_verbatim": [
+      "PY03-D03/run3",
+      "RS01-D04/run3",
+      "RS03-D02/run1",
+      "RS03-D02/run2",
+      "SOL01-D07/run1",
+      "SOL03-D08/run2",
+      "SOL03-D08/run3"
+    ],
+    "distinct_candidate_digests": 28,
+    "policy_sha256": "56174328fde378a0d475eaf234435c03f5672a92d60a15a9264275f1631abc9d",
+    "integrity_notes": "(1) first generation attempt stopped fail-closed on HTTP 401 infra failure, model never invoked, re-run once after credential-binding correction \u2014 ruled not a measurement retry; (2) generation role executed by session 54 (originally consumer role) due to org quota \u2014 role-mixing integrity limitation, blind boundary maintained"
+  },
+  "outcome_distribution": {
+    "training": {
+      "measured": 18,
+      "false_acceptance_resolution": 9,
+      "not_resolved": 6,
+      "not_established": 3,
+      "regression": 0,
+      "generation_refused": 0
+    },
+    "confirmatory": {
+      "measured": 5,
+      "correct_behavior_retained": 4,
+      "regression": 1,
+      "generation_refused": 3
+    },
+    "held_out": {
+      "measured": 4,
+      "correct_behavior_retained": 4,
+      "generation_refused": 1
+    },
+    "auxiliary": {
+      "measured": 7,
+      "correct_behavior_retained": 7,
+      "generation_refused": 3
+    }
+  },
+  "consumer_verification": {
+    "measurement_lane": "verified problems 0",
+    "generation_lane": "verified problems 0",
+    "stage0": "verified problems 0 \u2014 sidecar v1 byte closure",
+    "stage1": "verified \u2014 decision-table re-application 34/34 rows identical",
+    "stage2": "verified problems 0 \u2014 baseline witness retention recomputation / row-field transcription / substitution+rendered digest / vacuity control witness replay (round-3 missing_evidence design gap fully closed)",
+    "stage3": "verified problems 0 \u2014 deterministic artifact recomputation 34 rows",
+    "exact_replay": "34/34 rows byte-identical under pinned executor + z3 4.14.1.0 runtime closure; 32/34 classification-identical, 2 rows (PY08-D01/run2, RS01-D04/run2) executor-output-identical with consumer-harness inconclusive/unsupported mapping difference \u2014 documented, no actual divergence",
+    "evidence_persistence": "consumer-pilot#172 evidence/iteration2-real-bundles/round4/"
+  },
+  "boundary": "measurement-integrity and replay-exactness evidence only \u2014 never correctness, adequacy, defect-detection, approval, or semantic-equivalence evidence"
+}
