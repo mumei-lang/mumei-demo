@@ -34,7 +34,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-SCHEMA = "mumei-demo.replay-witness-evaluation/v0"
+SCHEMA = "mumei-demo.replay-witness-evaluation/v1"
 
 BOUNDARY = (
     "requires-region non-emptiness scaffolding only — never correctness, adequacy, "
@@ -402,9 +402,23 @@ def evaluate_replay_witness(candidate: dict, mumei_bin: str, *, plan_digest: str
         artifact["verdict"] = "unknown"
         artifact["reason"] = "provenance reports non-raised witness values — fail closed"
         artifact["witness_sha256"] = _sha256(json.dumps(witness, sort_keys=True).encode())
+        artifact["witness_raw_values"] = witness
         return artifact
     replay = replay_witness_values(candidate["requires"], witness, types)
     artifact["witness_sha256"] = _sha256(json.dumps(witness, sort_keys=True).encode())
+    # raw witness values are auxiliary replay evidence: they let an independent
+    # consumer recompute replay.consistent without trusting the producer's
+    # evaluation. they are never a classification decision-table input — the
+    # verdict logic above is computed before this inclusion and never reads
+    # them back. round-3 bundles omitted them and the consumer could not
+    # independently recompute replay.consistent (26/26 rows missing_evidence);
+    # round-4 packaging requires their inclusion verbatim.
+    artifact["witness_raw_values"] = witness
+    artifact["witness_raw_values_boundary"] = (
+        "auxiliary replay evidence only — independent-recomputation input for "
+        "replay.consistent; never a classification decision-table input, never "
+        "correctness, adequacy, or resolution evidence"
+    )
     artifact["replay"] = replay
     if replay.get("unsupported"):
         artifact["verdict"] = "unknown"
