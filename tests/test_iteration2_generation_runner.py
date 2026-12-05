@@ -29,7 +29,7 @@ def run_tmp(tmp_path, provider=None, **kwargs):
     cases = load_cases()
     provider = provider or gr.TemplateMockProvider()
     return gr.run_generation(
-        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        cases, BENCHMARK.read_bytes(),
         provider, {"seed": 0, "temperature": "0"}, tmp_path / "ws", **kwargs,
     )
 
@@ -142,7 +142,7 @@ def test_secret_like_output_fail_closed_never_written(tmp_path):
 def test_missing_benchmark_case_fail_closed(tmp_path):
     cases = [c for c in load_cases() if not (c["id"] == "GO03-D06" and c["run"] == 1)]
     result = gr.run_generation(
-        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        cases, BENCHMARK.read_bytes(),
         gr.TemplateMockProvider(), {"seed": 0}, tmp_path / "ws",
     )
     assert result["status"] == "incomplete"
@@ -257,7 +257,7 @@ def test_unknown_outcome_like_key_fail_closed(tmp_path):
         if case["id"] == "GO03-D06" and case["run"] == 1:
             case["baseline_buggy_outcome_verbatim"] = "proven"
     result = gr.run_generation(
-        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        cases, BENCHMARK.read_bytes(),
         gr.TemplateMockProvider(), {"seed": 0}, tmp_path / "ws",
     )
     assert result["status"] == "incomplete"
@@ -330,3 +330,49 @@ def test_secret_failing_draft_never_written_but_prompt_preserved(tmp_path):
     for file in (tmp_path / "ws").rglob("*"):
         if file.is_file():
             assert "secret-token-value-leaked" not in file.read_text(errors="replace")
+
+
+def test_benchmark_input_copy_byte_exact_in_workspace(tmp_path):
+    # input byte self-containment: the uniform-blind benchmark input bytes must be
+    # copied byte-exact into the workspace so the bundle carries them — a consumer
+    # recomputes the digest over bundle bytes, never trusts an external path
+    result = run_tmp(tmp_path)
+    assert result["status"] == "completed", result
+    copy_path = tmp_path / "ws" / "inputs" / "benchmark.json"
+    assert copy_path.is_file(), "benchmark input copy must exist inside the workspace"
+    assert copy_path.read_bytes() == BENCHMARK.read_bytes(), "copy must be byte-exact — input byte identity is the core uniform-blind claim"
+
+
+def test_access_log_references_bundle_relative_artifact(tmp_path):
+    result = run_tmp(tmp_path)
+    evidence = json.loads(Path(result["evidence"]).read_text())
+    entries = [e for e in evidence["access_log"] if "benchmark" in e["declared_purpose"]]
+    assert len(entries) == 1
+    entry = entries[0]
+    assert entry["artifact_reference"] == "artifact://inputs/benchmark.json", \
+        "access log must reference the bundle-relative artifact location, never the original external path"
+    assert entry["artifact_sha256"] == hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(), \
+        "digest must be computed from the original input bytes"
+
+
+def test_workspace_manifest_covers_benchmark_input_copy(tmp_path):
+    result = run_tmp(tmp_path)
+    evidence = json.loads(Path(result["evidence"]).read_text())
+    manifest_entries = {e["path"]: e for e in evidence["workspace_manifest"]}
+    assert "inputs/benchmark.json" in manifest_entries, "workspace manifest must cover the input copy — packager completeness depends on it"
+    entry = manifest_entries["inputs/benchmark.json"]
+    expected = hashlib.sha256(BENCHMARK.read_bytes()).hexdigest()
+    assert entry["sha256"] == expected
+    assert entry["byte_count"] == len(BENCHMARK.read_bytes())
+
+
+def test_access_log_no_external_path_reference(tmp_path):
+    # regression pin for the pre-self-containment shape: no access log entry may
+    # reference the original external filesystem path — external references are
+    # unresolvable inside a bundle by construction
+    result = run_tmp(tmp_path)
+    evidence = json.loads(Path(result["evidence"]).read_text())
+    for entry in evidence["access_log"]:
+        assert not entry["artifact_reference"].startswith("proofs/"), \
+            "external filesystem references are never bundle-resolvable"
+        assert entry["artifact_reference"].startswith("artifact://")

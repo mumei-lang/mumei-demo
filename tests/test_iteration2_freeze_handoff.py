@@ -38,7 +38,7 @@ def generate_workspace(tmp_path, provider=None) -> Path:
     cases = json.loads(BENCHMARK.read_text())["cases"]
     ws = tmp_path / "ws"
     result = gr.run_generation(
-        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        cases, BENCHMARK.read_bytes(),
         provider or gr.TemplateMockProvider(), {"seed": 0, "temperature": "0"}, ws,
     )
     assert result["status"] == "completed", result
@@ -234,7 +234,7 @@ def test_negative_nonempty_workspace_rejected(tmp_path):
     ws = generate_workspace(tmp_path)
     cases = json.loads(BENCHMARK.read_text())["cases"]
     result = gr.run_generation(
-        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        cases, BENCHMARK.read_bytes(),
         gr.TemplateMockProvider(), {"seed": 0, "temperature": "0"}, ws,
     )
     assert result["status"] == "incomplete"
@@ -247,7 +247,7 @@ def test_positive_explicit_overwrite_cleans(tmp_path):
     stale.write_text("{}")
     cases = json.loads(BENCHMARK.read_text())["cases"]
     result = gr.run_generation(
-        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        cases, BENCHMARK.read_bytes(),
         gr.TemplateMockProvider(), {"seed": 0, "temperature": "0"}, ws, overwrite=True,
     )
     assert result["status"] == "completed"
@@ -289,7 +289,7 @@ class InvalidContractProvider(gr.MockProvider):
 def test_invalid_contract_fields_rejected_despite_valid_metadata(tmp_path):
     cases = json.loads(BENCHMARK.read_text())["cases"]
     result = gr.run_generation(
-        cases, str(BENCHMARK), hashlib.sha256(BENCHMARK.read_bytes()).hexdigest(),
+        cases, BENCHMARK.read_bytes(),
         InvalidContractProvider(), {"seed": 0, "temperature": "0"}, tmp_path / "ws2",
     )
     assert result["status"] == "incomplete"

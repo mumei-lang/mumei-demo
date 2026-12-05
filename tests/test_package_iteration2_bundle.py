@@ -438,3 +438,35 @@ def test_workspace_evidence_json_skipped(measured, tmp_path):
     assert evidence_entries == []
     canonical = [e for e in pin["files"] if e["path"] == "generation_evidence.json"]
     assert len(canonical) == 1
+
+
+
+def test_runner_shaped_benchmark_input_self_contained_in_bundle(measured, tmp_path):
+    # self-containment packaging proof: a generation workspace carrying the runner's
+    # inputs/benchmark.json layout is packaged verbatim — the bundle carries the
+    # benchmark input bytes with a digest the consumer recomputes over bundle bytes,
+    # never producer-declared-only. the byte-exact copy itself and the access log
+    # artifact:// reference are pinned in the generation runner tests; end-to-end
+    # generation→measurement pipeline consistency is real-execution future work
+    # (synthetic fixtures here use independent measurement candidates by design)
+    workspace, evidence_path = make_generation_workspace(tmp_path)
+    benchmark_bytes = b"synthetic benchmark input bytes for self-containment"
+    inputs_dir = workspace / "inputs"
+    inputs_dir.mkdir(exist_ok=True)
+    (inputs_dir / "benchmark.json").write_bytes(benchmark_bytes)
+
+    bundle = tmp_path / "bundle-inputs"
+    pkg.package(
+        measured["plan_path"], measured["out"], measured["fx"]["candidate_dir"], measured["iteration1"], bundle,
+        candidate_manifest_path=measured["fx"]["manifest_path"],
+        producer_merge_commit=COMMIT, synthetic=True,
+        generation_workspace=workspace, generation_evidence_path=evidence_path,
+    )
+    pin = load_pin(bundle)
+    entries = {e["path"]: e for e in pin["files"]}
+    assert "inputs/benchmark.json" in entries, "benchmark input copy must be packaged into the bundle"
+    bundled = bundle / "inputs" / "benchmark.json"
+    assert bundled.is_file()
+    assert bundled.read_bytes() == benchmark_bytes, "bundle bytes must byte-equal the workspace input copy"
+    assert entries["inputs/benchmark.json"]["sha256"] == hashlib.sha256(benchmark_bytes).hexdigest(), \
+        "consumer recomputes this digest over bundle bytes — it must match the input identity"

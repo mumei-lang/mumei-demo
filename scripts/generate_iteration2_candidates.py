@@ -34,6 +34,7 @@ POLICY_ID = "iteration2-generation-policy-v0-uniform-blind"
 # consumer bundle artifact references.
 CANDIDATE_REFERENCE_SCHEME = "artifact://candidates/{id}/run{run}.json"
 MANIFEST_RELATIVE_PATH = "candidates/manifest.json"
+BENCHMARK_INPUT_REFERENCE = "artifact://inputs/benchmark.json"
 POLICY_RELATIVE_PATH = "policy.json"
 
 # defect-agnostic strengthening principles — generation input allowlist item,
@@ -428,8 +429,7 @@ def build_policy_document(provider_name: str, model: str, decode_parameters: dic
 
 def run_generation(
     benchmark_cases: list,
-    benchmark_reference: str,
-    benchmark_sha256: str,
+    benchmark_bytes: bytes,
     provider,
     decode_parameters: dict,
     workspace: Path,
@@ -450,10 +450,23 @@ def run_generation(
     workspace.mkdir(parents=True, exist_ok=True)
     candidates_dir = workspace / "candidates"
     candidates_dir.mkdir(exist_ok=True)
+    # input byte self-containment: the uniform-blind benchmark input bytes are
+    # copied byte-exact into the workspace so the evidence bundle carries them —
+    # a consumer can recompute the digest over bundle bytes instead of trusting a
+    # producer-declared external path. the access log reference is the bundle-relative
+    # artifact location, never the original external path.
+    benchmark_sha256 = sha256_bytes(benchmark_bytes)
+    inputs_dir = workspace / "inputs"
+    inputs_dir.mkdir(exist_ok=True)
+    benchmark_copy_path = inputs_dir / "benchmark.json"
+    benchmark_copy_path.write_bytes(benchmark_bytes)
+    readback_digest = sha256_bytes(benchmark_copy_path.read_bytes())
+    if readback_digest != benchmark_sha256:
+        return {"status": "incomplete", "rejections": ["benchmark input copy digest diverges from input bytes — write corruption, fail closed"], "boundary": "input byte identity fail-closed"}
     access_log: list = [{
-        "artifact_reference": benchmark_reference,
+        "artifact_reference": BENCHMARK_INPUT_REFERENCE,
         "artifact_sha256": benchmark_sha256,
-        "declared_purpose": "original benchmark defect metadata input (outcome fields stripped before use)",
+        "declared_purpose": "original benchmark defect metadata input (outcome fields stripped before use) — byte-exact copy inside the workspace, digest recomputable from bundle bytes",
     }]
 
     by_key = {}
@@ -608,13 +621,13 @@ def run_generation(
     }
 
 
-def load_benchmark(path: Path) -> tuple[list, str, str]:
+def load_benchmark(path: Path) -> tuple[list, bytes]:
     data = path.read_bytes()
     doc = json.loads(data.decode("utf-8"))
     cases = doc.get("cases") if isinstance(doc, dict) else None
     if not isinstance(cases, list):
         raise ValueError("benchmark artifact has no cases array")
-    return cases, str(path), sha256_bytes(data)
+    return cases, data
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -633,7 +646,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     try:
-        cases, reference, digest = load_benchmark(args.benchmark)
+        cases, benchmark_bytes = load_benchmark(args.benchmark)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(json.dumps({"status": "incomplete", "rejections": [f"benchmark unreadable: {exc}"]}, indent=2))
         return 2
@@ -651,7 +664,7 @@ def main() -> int:
     else:
         provider = TemplateMockProvider()
     result = run_generation(
-        cases, reference, digest, provider, {"seed": 0, "temperature": "0"},
+        cases, benchmark_bytes, provider, {"seed": 0, "temperature": "0"},
         args.workspace, actor=args.actor, timestamp=args.timestamp, overwrite=args.overwrite,
     )
     print(json.dumps(result, indent=2, sort_keys=True))

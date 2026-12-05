@@ -89,7 +89,7 @@ def test_mock_pipeline_still_passes_through_rendered_template(tmp_path):
     import hashlib as h
     cases = json.loads((ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json").read_text())["cases"]
     bench = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
-    result = gr.run_generation(cases[:1], str(bench), h.sha256(bench.read_bytes()).hexdigest(),
+    result = gr.run_generation(cases[:1], bench.read_bytes(),
                                gr.TemplateMockProvider(), {"seed": 0}, tmp_path / "ws", rows=[("GO03-D06", 1)])
     assert result["status"] in ("completed", "incomplete")  # row subset may fail coverage — surface check only
     prompts = list((tmp_path / "ws").rglob("run1.txt")) if (tmp_path / "ws").exists() else []
@@ -181,7 +181,7 @@ def test_secret_sentinel_never_in_errors_or_artifacts(tmp_path, monkeypatch):
     import hashlib as h
     bench = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
     cases = json.loads(bench.read_text())["cases"]
-    result = gr.run_generation(cases, str(bench), h.sha256(bench.read_bytes()).hexdigest(),
+    result = gr.run_generation(cases, bench.read_bytes(),
                                adapter, {"seed": 0}, tmp_path / "ws")
     assert result["status"] == "incomplete"
     assert any("provider failure" in r for r in result["rejections"])
