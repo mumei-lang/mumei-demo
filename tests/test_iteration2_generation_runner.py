@@ -509,3 +509,48 @@ def test_corpus_rows_round2_coverage_29_including_py05d01():
     bench_keys = {f"{c['id']}/run{c['run']}" for c in bench["cases"]}
     missing = keys - bench_keys
     assert not missing, f"corpus rows missing from vendored benchmark: {missing}"
+
+
+def test_verbatim_fail_is_model_refusal_not_parse_failure():
+    candidate, reason = gr.adopt_draft("FAIL", "producer_declared", gr.POLICY_ID)
+    assert candidate is None
+    assert reason.startswith("model declared FAIL")
+    assert "not valid JSON" not in reason
+
+
+def test_fail_with_whitespace_trimmed_is_model_refusal():
+    candidate, reason = gr.adopt_draft("  FAIL\n", "producer_declared", gr.POLICY_ID)
+    assert candidate is None
+    assert reason.startswith("model declared FAIL")
+
+
+def test_fenced_fail_is_parse_failure_not_refusal():
+    """Fenced/decorated FAIL is format non-compliance — bytes are never
+    stripped, so ```FAIL``` is a parse failure, categorically not a refusal."""
+    candidate, reason = gr.adopt_draft("```\nFAIL\n```", "producer_declared", gr.POLICY_ID)
+    assert candidate is None
+    assert "not valid JSON" in reason
+    assert not reason.startswith("model declared FAIL")
+
+
+def test_fail_inside_json_string_is_not_refusal():
+    """A contract whose content happens to contain FAIL as a value is not a
+    refusal — only the exact trimmed whole-output token counts."""
+    draft = json.dumps({"atom": "f", "params": [], "types": {}, "struct_defs": [],
+                        "requires": "true", "ensures": "FAIL"})
+    candidate, reason = gr.adopt_draft(draft, "producer_declared", gr.POLICY_ID)
+    assert not (reason or "").startswith("model declared FAIL")
+
+
+def test_rejection_categories_are_machine_distinguishable():
+    """The three rejection classes carry distinct machine-readable prefixes:
+    model-refusal, parse failure, guard rejection."""
+    _, refusal = gr.adopt_draft("FAIL", "producer_declared", gr.POLICY_ID)
+    _, parse_fail = gr.adopt_draft("{not json", "producer_declared", gr.POLICY_ID)
+    assert refusal.startswith("model declared FAIL")
+    assert parse_fail.startswith("draft is not valid JSON")
+    assert refusal != parse_fail
+    # guard rejection prefix is distinct from both (emitted by the runner loop)
+    guard_prefix = "over-strengthening guard rejection"
+    assert not refusal.startswith(guard_prefix)
+    assert not parse_fail.startswith(guard_prefix)
