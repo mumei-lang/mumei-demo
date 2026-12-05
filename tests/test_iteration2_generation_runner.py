@@ -704,3 +704,65 @@ def test_refusals_schema_negative_cases():
     zero = json.loads(json.dumps(valid))
     zero["entries"][0]["byte_count"] = 0
     assert any("byte_count" in p for p in v2.validate_generation_refusals(zero))
+
+
+# ---------------------------------------------------------------------------
+# round-7 lane split (pre-registration #713)
+# ---------------------------------------------------------------------------
+
+def test_naturalistic_guidance_excludes_prohibition_verbatim():
+    from scripts.generate_iteration2_candidates import STRENGTHENING_PRINCIPLES_NATURALISTIC
+    assert "copy prohibition" not in STRENGTHENING_PRINCIPLES_NATURALISTIC
+    assert "refuse rather than copy" not in STRENGTHENING_PRINCIPLES_NATURALISTIC
+    # R2 exemplar block retained — naturalistic means rounds-1–5 posture, not bare principles
+    assert "worked example" in STRENGTHENING_PRINCIPLES_NATURALISTIC
+
+
+def test_protection_guidance_carries_r3_prohibition_verbatim():
+    from scripts.generate_iteration2_candidates import COPY_PROHIBITION_BLOCK, STRENGTHENING_PRINCIPLES
+    assert STRENGTHENING_PRINCIPLES.endswith("refuse rather than copy")
+    assert COPY_PROHIBITION_BLOCK in STRENGTHENING_PRINCIPLES
+
+
+def test_unknown_guidance_variant_fails_closed():
+    import pytest as _pytest
+    from scripts.generate_iteration2_candidates import guidance_for_variant
+    with _pytest.raises(ValueError):
+        guidance_for_variant("hybrid")  # hybrid lanes are prohibited by never-combine
+
+
+def test_lane_identity_recorded_in_policy():
+    from scripts.generate_iteration2_candidates import build_policy_document
+    pol = build_policy_document("mock", "mock-model", {"seed": 0}, guidance_variant="naturalistic")
+    assert pol["guidance_variant"] == "naturalistic"
+    import scripts.validate_iteration2_generation_evidence as ge
+    assert ge.validate_generation_policy(pol) == []
+    pol2 = build_policy_document("mock", "mock-model", {"seed": 0}, guidance_variant="protection")
+    assert pol2["guidance_variant"] == "protection"
+    assert ge.validate_generation_policy(pol2) == []
+
+
+def test_legacy_policy_without_variant_still_validates():
+    import scripts.validate_iteration2_generation_evidence as ge
+    from scripts.generate_iteration2_candidates import build_policy_document
+    pol = build_policy_document("mock", "mock-model", {"seed": 0})
+    del pol["guidance_variant"]  # pre-round-7 shape
+    assert ge.validate_generation_policy(pol) == []
+
+
+def test_invalid_variant_value_fails_validation():
+    import scripts.validate_iteration2_generation_evidence as ge
+    from scripts.generate_iteration2_candidates import build_policy_document
+    pol = build_policy_document("mock", "mock-model", {"seed": 0})
+    pol["guidance_variant"] = "hybrid"
+    assert ge.validate_generation_policy(pol), "hybrid lane identity must fail closed"
+
+
+def test_round7_row_universe_has_extension_rows():
+    from scripts.generate_iteration2_candidates import CORPUS_ROWS, ROUND7_CORPUS_ROWS, ROUND7_EXTENSION_ROWS
+    assert len(CORPUS_ROWS) == 75
+    assert len(ROUND7_CORPUS_ROWS) == 87
+    assert len(ROUND7_EXTENSION_ROWS) == 12
+    ext_defects = sorted({d for d, _ in ROUND7_EXTENSION_ROWS})
+    assert ext_defects == ["GO03-D06", "PY03-D03", "RS01-D04", "SOL01-D07", "SOL03-D08", "TS03-D04"]
+    assert all(r in (6, 7) for _, r in ROUND7_EXTENSION_ROWS)

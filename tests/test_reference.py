@@ -348,7 +348,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/validate_iteration2_v2_schemas.py": ["--plan", "--report", "--candidate-manifest"],
         "scripts/validate_iteration2_measurement_manifests.py": ["--plan", "--manifest", "--record", "--bundle-dir"],
         "scripts/validate_iteration2_generation_evidence.py": ["--policy", "--evidence"],
-        "scripts/generate_iteration2_candidates.py": ["--benchmark", "--workspace", "--mock", "--actor", "--timestamp", "--overwrite", "--openrouter-model", "--openrouter-base-url"],
+        "scripts/generate_iteration2_candidates.py": ["--benchmark", "--workspace", "--mock", "--actor", "--timestamp", "--overwrite", "--openrouter-model", "--openrouter-base-url", "--guidance-variant", "--corpus-rows"],
         "scripts/measure_iteration2.py": ["--plan", "--candidate-manifest", "--candidate-dir", "--iteration1-artifact", "--ports-root", "--witness-root", "--mumei-bin", "--output-dir", "--synthetic", "--actor", "--timestamp"],
         "scripts/measure_iteration2_copy_tiers.py": ["--output"],
         "scripts/measure_iteration2_semantic_copy.py": ["--output"],

@@ -164,7 +164,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_iteration2_v2_schemas.py` | 3 | iteration-2 v2 plan/report schema validator |
 | `scripts/validate_iteration2_measurement_manifests.py` | 4 | iteration-2 measurement manifest / invalidation record validator |
 | `scripts/validate_iteration2_generation_evidence.py` | 2 | iteration-2 generation policy / evidence package validator |
-| `scripts/generate_iteration2_candidates.py` | 8 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
+| `scripts/generate_iteration2_candidates.py` | 10 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
 | `scripts/measure_iteration2.py` | 11 | iteration-2 measurement executor — frozen plan measurement machinery |
 | `scripts/measure_iteration2_copy_tiers.py` | 1 | iteration-2 copy-tier measurement — M4/M5 copy-shape classification machinery |
 | `scripts/measure_iteration2_semantic_copy.py` | 1 | iteration-2 semantic-copy tier measurement — alpha-renaming-robust copy detection machinery |
@@ -680,6 +680,8 @@ iteration-2 candidate generation runner — uniform-blind, mock-provider machine
 | `--overwrite` | — | no | `false` | clean a non-empty workspace — required because stale artifacts are contamination |
 | `--openrouter-model` | `<OPENROUTER_MODEL>` | no | — | explicit opt-in real OpenRouter adapter with this model id — requires LLM_API_KEY/OPENROUTER_API_KEY in env; never used in tests/CI |
 | `--openrouter-base-url` | `<OPENROUTER_BASE_URL>` | no | `https://openrouter.ai/api/v1/chat/completions` | OpenRouter-compatible endpoint base URL |
+| `--guidance-variant` | `{protection, naturalistic}` | no | `protection` | round-7 lane identity — protection carries the R3 copy prohibition verbatim, naturalistic omits it (pre-registration #713) |
+| `--corpus-rows` | `{round6, round7}` | no | `round6` | row universe — round7 adds extension runs 6/7 for confirmatory/auxiliary defects |
 
 ### `scripts/measure_iteration2.py`
 
