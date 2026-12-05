@@ -1,0 +1,25 @@
+{
+    "specimen": "py-07-seq-posting",
+    "language": "python",
+    "kind": "library",
+    "summary": "Sequenced posting application \u2014 replay rejection via monotone sequence counters.",
+    "defects": [
+        {
+            "id": "PY07-D01",
+            "file": "posting_seq.py",
+            "function": "apply_posting",
+            "line": 6,
+            "anchor": "new_balance = balance + amount",
+            "class": "bug",
+            "category": "logic-error",
+            "cwe": "CWE-696",
+            "title": "Replay acceptance \u2014 replayed posting double-applies the amount",
+            "description": "apply_posting applies every posting unconditionally, so a replayed posting (posting_seq <= last_seq) is accepted and the amount is applied a second time. A contract stating only the fresh-application behavior accepts the defective behavior \u2014 separating it requires the rejection implication for replay inputs.",
+            "trigger": "apply_posting(last_seq, posting_seq, balance, amount) with posting_seq <= last_seq",
+            "observed": "replayed posting is accepted and balance increases by amount again",
+            "repro": "replay_acceptance"
+        }
+    ],
+    "scoreboard_exempt": true,
+    "scoreboard_exempt_reason": "corpus-design specimen for the contract benchmark lane \u2014 not an audit-lane target; audit outputs never exist by design"
+}

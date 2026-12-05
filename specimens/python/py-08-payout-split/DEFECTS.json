@@ -1,0 +1,25 @@
+{
+    "specimen": "py-08-payout-split",
+    "language": "python",
+    "kind": "library",
+    "summary": "Payout split helpers \u2014 fee-first equal distribution with remainder.",
+    "defects": [
+        {
+            "id": "PY08-D01",
+            "file": "payout.py",
+            "function": "payout_summary",
+            "line": 7,
+            "anchor": "share = amount_cents // recipient_count",
+            "class": "bug",
+            "category": "logic-error",
+            "cwe": "CWE-682",
+            "title": "Gross-share composition \u2014 negative remainder covert overdraft",
+            "description": "payout_summary computes the share from the gross amount while the remainder stays net-of-fee, so the remainder goes negative whenever fee*recipient_count/10000 rounds \u2014 a covert overdraft. Crucially, the composition telescopes: share*count + remainder + fee == amount holds for ANY share, so conservation/completeness contracts never detect it. The defect-revealing conjuncts are share exactness and remainder non-negativity.",
+            "trigger": "payout_summary(amount_cents, recipient_count, fee_basis_points) with fee_basis_points > 0 and amount_cents %% recipient_count + fee residue misaligned, e.g. (1000, 3, 250)",
+            "observed": "remainder is negative \u2014 recipients collectively receive more than the distributable amount",
+            "repro": "gross_share_composition"
+        }
+    ],
+    "scoreboard_exempt": true,
+    "scoreboard_exempt_reason": "corpus-design specimen for the contract benchmark lane \u2014 not an audit-lane target; audit outputs never exist by design"
+}

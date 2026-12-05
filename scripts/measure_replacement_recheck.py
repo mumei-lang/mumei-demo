@@ -47,7 +47,10 @@ REQUIRED_VENDORED = (
 # execution time. 71 = original 213-case corpus; 72 = +PY05-D01 (FA extension);
 # 73 = +PY06-D01 (conservation-violation extension, staged — admission pending
 # the producer pipeline path, same sequencing as PY05-D01).
-EXPECTED_PORT_PAIRS = 73
+# 76 = +PY07-D01 (replay-acceptance, PL-B) +PY08-D01 (rounding-composition, PL-C)
+# +TS04-D01 (multiplicative revision of ts-03-invoice-cli TS03-D09, extracted into measurement-only ts-04-invoice-discount) — all three staged, admission pending
+# the producer pipeline path, same sequencing as PY05-D01/PY06-D01.
+EXPECTED_PORT_PAIRS = 76
 PRIMARY_COHORT_KEYS = frozenset({
     ("GO03-D06", 1), ("GO03-D06", 2), ("GO03-D06", 3),
     ("PY01-D10", 1), ("PY01-D10", 2),
