@@ -1,0 +1,45 @@
+{
+  "schema": "mumei-demo.migration-recommendation-gate/v0",
+  "gate_instance_id": "payment-ledger-gate-2026-12-05-round2",
+  "tier": "T-alloc",
+  "decision_table_version": "2026-12-05-t1-design-v1 (docs/analysis/2026-12-05-t1-iteration2-verdict-gate-design.md)",
+  "evidence_rounds": [
+    {
+      "round_id": "iteration2-round1",
+      "round_manifest_reference": "artifact://evidence/iteration2/round1/ROUND_MANIFEST.json",
+      "round_manifest_sha256": "84a47dab16dbf2e7de44e1bbd6170d653b45f7e89db6821e2da685f9493dac86",
+      "machinery_revision": "f390ef8edc34aa982ebf5492b61465005f4376f5",
+      "consumer_verified": true,
+      "outcome_distribution": {
+        "rows_measured": 26,
+        "correct_behavior_retained": 17,
+        "regression": 5,
+        "false_acceptance_resolution": null,
+        "not_established": 4,
+        "generation_refused": null
+      },
+      "pre_registration_issue": "https://github.com/mumei-lang/mumei-demo/issues/608"
+    },
+    {
+      "round_id": "iteration2-round2",
+      "round_manifest_reference": "artifact://evidence/iteration2/round2/ROUND_MANIFEST.json",
+      "round_manifest_sha256": "31f1c775a8a7b4571bb697dcf229a8c68705bda45dc44912d6c0ef8410a4cc03",
+      "machinery_revision": "53fa2d9d015d00f1fc0609c843c30b6fe6e48a97",
+      "consumer_verified": true,
+      "outcome_distribution": {
+        "rows_measured": 20,
+        "correct_behavior_retained": 13,
+        "regression": 0,
+        "false_acceptance_resolution": 3,
+        "not_established": 4,
+        "generation_refused": 9
+      },
+      "pre_registration_issue": "https://github.com/mumei-lang/mumei-demo/issues/621"
+    }
+  ],
+  "tier_rationale": "latest consumer-verified round (round-2) carries zero regression rows across all 13 measured correct-behavior rows and the false_acceptance_resolution path is measured (3/3 on PY05-D01): T-alloc per the pinned decision table. round-1's 5 regressions would have been T-caution — the tier moved because the evidence moved (guidance revision converting over-strengthening into honest refusals; correlation, never a controlled experiment). null values in round-1 mean the signal was structurally unmeasurable in that round (resolution vacuity-blocked, refusals unobservable pre-#627) — never zero.",
+  "payment_vertical_scope": "payment/ledger division-free integer arithmetic defect classes share structural family with the measured PY05-D01 specimen — a structural similarity observation, never evidence of transfer. floating-point money semantics are outside the measured surface (integer-cents discipline is a T4 concern). the gate is a recommendation artifact at stage S4 only: it never blocks generation, and human review at S5 remains mandatory under every tier.",
+  "boundary": "recommendation taxonomy only — never correctness, adequacy, approval, defect detection, specification adequacy, or semantic-equivalence evidence; derived from planted-defect corpus measurement on hand-written reference ports; cannot predict generation quality on any specific user codebase; corrections supersede the whole artifact, never edit in place",
+  "supersedes": null,
+  "authored_at": "2026-12-05T06:40:00Z"
+}
