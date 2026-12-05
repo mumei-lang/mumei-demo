@@ -26,6 +26,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import validate_iteration2_v2_schemas as v2  # noqa: E402
+import validate_iteration2_generation_evidence as ge  # noqa: E402
+import generate_iteration2_candidates as gen  # noqa: E402
 
 INPUT_SCHEMA = "mumei-demo.replacement-implementation-recheck/v0"
 
@@ -172,7 +174,10 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             "manifest_reference": candidate_manifest["manifest_reference"],
             "byte_count": candidate_manifest["byte_count"],
         }
-        provenance = {"class": candidate_manifest.get("provenance_class", "producer_declared"), "trust_basis": v2.PRODUCER_DECLARED_TRUST_BASIS, "note": "candidate manifest pinned from generator input — declared, never machine-verified"}
+        provenance_class = candidate_manifest.get("provenance_class", "producer_declared")
+        provenance = {"class": provenance_class, "note": "candidate manifest pinned from generator input — declared, never machine-verified"}
+        if provenance_class == "producer_declared":
+            provenance["trust_basis"] = v2.PRODUCER_DECLARED_TRUST_BASIS
         policy_document = candidate_manifest.get("policy_document")
         # manifest document validation: schema/exact coverage plus raw-artifact-bytes
         # digest and byte_count consistency. the pin binds the manifest file bytes
@@ -201,8 +206,8 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             problems.append("candidate manifest pin without the manifest document is prohibited — exact cohort-key coverage cannot be machine-verified")
         # executor coherence: a real (producer_declared) pin must never ride on synthetic machinery
         active_executor = executor_identity if executor_identity is not None else {"mode": "synthetic_no_measurement"}
-        if active_executor.get("mode") != "pinned_binary":
-            problems.append("candidate manifest pin requires measurement_executor pinned_binary — synthetic machinery output must never impersonate a real measurement plan")
+        if provenance_class == "producer_declared" and active_executor.get("mode") != "pinned_binary":
+            problems.append("producer_declared candidate manifest pin requires measurement_executor pinned_binary — synthetic machinery output must never impersonate a real measurement plan")
     else:
         candidate_bytes = {
             "manifest_digest": "0" * 64,
@@ -236,7 +241,7 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
             "post_hoc_tuning_prohibited": True,
         },
         "candidate_generation": {
-            "policy_id": "iteration2-generation-policy-v1",
+            "policy_id": candidate_manifest["policy_id"] if candidate_manifest is not None and candidate_manifest.get("policy_id") else "iteration2-generation-policy-v0-synthetic-dry-run",
             "candidate_bytes": candidate_bytes,
             "provenance": provenance,
             "policy_document": policy_document if candidate_manifest is not None else None,
@@ -281,12 +286,175 @@ def build_plan(report: dict, artifact_bytes: bytes, artifact_reference: str,
     return plan, problems
 
 
+HANDOFF_SCHEMA = "mumei-demo.iteration2-generation-freeze-handoff/v0"
+
+
+def load_and_validate_freeze_handoff(handoff_path: Path) -> tuple[dict | None, list[str]]:
+    """Fail-closed validation of a generation freeze handoff against the raw
+    workspace artifact bytes it references. Returns a pin dict shaped like the
+    legacy --candidate-manifest input (plus policy_id/provenance_class), or
+    problems. The handoff is the only supported real-freeze path: policy bytes,
+    candidate bytes and digest chains are all mandatory here."""
+    problems: list[str] = []
+    try:
+        handoff_bytes = handoff_path.read_bytes()
+    except OSError as exc:
+        return None, [f"freeze handoff unreadable: {exc}"]
+    try:
+        handoff = json.loads(handoff_bytes)
+    except json.JSONDecodeError as exc:
+        return None, [f"freeze handoff malformed JSON: {exc}"]
+    if not isinstance(handoff, dict) or handoff.get("schema_version") != HANDOFF_SCHEMA:
+        return None, [f"freeze handoff schema_version must be exactly {HANDOFF_SCHEMA}"]
+    expected_keys = {"schema_version", "manifest_digest", "manifest_reference", "byte_count", "policy_document", "policy_id", "provenance_class"}
+    if set(handoff) != expected_keys:
+        problems.append(f"freeze handoff exact keys {sorted(expected_keys)} required")
+        return None, problems
+    if not isinstance(handoff.get("manifest_digest"), str) or len(handoff["manifest_digest"]) != 64:
+        problems.append("freeze handoff manifest_digest malformed")
+    if not isinstance(handoff.get("byte_count"), int) or isinstance(handoff["byte_count"], bool) or handoff["byte_count"] < 1:
+        problems.append("freeze handoff byte_count must be positive integer")
+    if not isinstance(handoff.get("manifest_reference"), str) or not handoff["manifest_reference"].startswith("artifact://"):
+        problems.append("freeze handoff manifest_reference must be an artifact:// location reference")
+    policy_pin = handoff.get("policy_document")
+    if not isinstance(policy_pin, dict) or set(policy_pin) != {"reference", "sha256"}:
+        problems.append("freeze handoff policy_document exact keys {reference, sha256} required")
+    if not isinstance(handoff.get("policy_id"), str) or not handoff["policy_id"]:
+        problems.append("freeze handoff policy_id required non-empty string")
+    if handoff.get("provenance_class") not in v2.CANDIDATE_PROVENANCE_CLASSES:
+        problems.append(f"freeze handoff provenance_class must be one of {sorted(v2.CANDIDATE_PROVENANCE_CLASSES)}")
+    if problems:
+        return None, problems
+
+    workspace = handoff_path.parent
+
+    def _resolve(reference: str) -> Path | None:
+        relative = reference[len("artifact://"):]
+        resolved = (workspace / relative).resolve()
+        try:
+            resolved.relative_to(workspace.resolve())
+        except ValueError:
+            return None
+        return resolved
+
+    # policy bytes: raw digest must match the handoff pin
+    policy_path = _resolve(policy_pin["reference"]) if isinstance(policy_pin, dict) else None
+    if policy_path is None:
+        problems.append("freeze handoff policy reference escapes the workspace — fail closed")
+        return None, problems
+    try:
+        policy_bytes = policy_path.read_bytes()
+    except OSError:
+        problems.append(f"freeze handoff policy bytes missing at {policy_pin['reference']} — real freeze cannot proceed without the policy artifact")
+        return None, problems
+    if hashlib.sha256(policy_bytes).hexdigest() != policy_pin["sha256"]:
+        problems.append("freeze handoff policy digest mismatch against raw policy bytes — stale or foreign policy")
+        return None, problems
+    try:
+        policy_doc = json.loads(policy_bytes)
+    except json.JSONDecodeError as exc:
+        problems.append(f"freeze handoff policy bytes are not valid JSON: {exc}")
+        return None, problems
+    policy_problems = ge.validate_generation_policy(policy_doc)
+    if policy_problems:
+        problems.append(f"handoff policy document invalid: {policy_problems[0]}")
+        return None, problems
+    if policy_doc.get("policy_id") != handoff["policy_id"]:
+        problems.append("freeze handoff policy_id does not match the validated policy document policy_id")
+        return None, problems
+
+    # manifest bytes: raw digest and byte_count must match
+    manifest_path = _resolve(handoff["manifest_reference"])
+    if manifest_path is None:
+        problems.append("freeze handoff manifest reference escapes the workspace — fail closed")
+        return None, problems
+    try:
+        manifest_bytes = manifest_path.read_bytes()
+    except OSError:
+        problems.append(f"freeze handoff manifest bytes missing at {handoff['manifest_reference']}")
+        return None, problems
+    if hashlib.sha256(manifest_bytes).hexdigest() != handoff["manifest_digest"]:
+        problems.append("freeze handoff manifest digest mismatch against raw manifest bytes")
+        return None, problems
+    if len(manifest_bytes) != handoff["byte_count"]:
+        problems.append("freeze handoff byte_count mismatch against raw manifest bytes")
+        return None, problems
+    try:
+        manifest_doc = json.loads(manifest_bytes)
+    except json.JSONDecodeError as exc:
+        problems.append(f"freeze handoff manifest bytes are not valid JSON: {exc}")
+        return None, problems
+
+    # every candidate artifact: exists, digest/byte_count match, schema shape
+    # valid, policy_id matches the validated policy document, provenance class
+    # matches the handoff — synthetic rehearsal and producer_declared real
+    # artifacts must never mix.
+    entries = manifest_doc.get("entries") if isinstance(manifest_doc, dict) else None
+    if isinstance(entries, list):
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            reference = entry.get("artifact_reference", "")
+            sha = entry.get("sha256", "")
+            byte_count = entry.get("byte_count")
+            label = reference or "<malformed entry>"
+            if not isinstance(reference, str) or not reference.startswith("artifact://"):
+                problems.append(f"candidate entry {label}: reference must be artifact:// — fail closed")
+                continue
+            candidate_path = _resolve(reference)
+            if candidate_path is None:
+                problems.append(f"candidate entry {label}: reference escapes the workspace")
+                continue
+            try:
+                candidate_bytes = candidate_path.read_bytes()
+            except OSError:
+                problems.append(f"candidate entry {label}: artifact bytes missing — real freeze cannot proceed without every candidate")
+                continue
+            if hashlib.sha256(candidate_bytes).hexdigest() != sha:
+                problems.append(f"candidate entry {label}: digest mismatch against raw candidate bytes")
+                continue
+            if len(candidate_bytes) != byte_count:
+                problems.append(f"candidate entry {label}: byte_count mismatch against raw candidate bytes")
+                continue
+            try:
+                candidate_doc = json.loads(candidate_bytes)
+            except json.JSONDecodeError:
+                problems.append(f"candidate entry {label}: artifact is not valid JSON")
+                continue
+            shape = gen.validate_candidate_shape(candidate_doc)
+            if shape:
+                problems.append(f"candidate entry {label}: schema shape invalid: {shape[0]}")
+                continue
+            if candidate_doc.get("policy_id") != policy_doc["policy_id"]:
+                problems.append(f"candidate entry {label}: policy_id does not match the validated policy document — candidate/policy binding broken")
+                continue
+            prov = candidate_doc.get("provenance")
+            if not isinstance(prov, dict) or prov.get("class") != handoff["provenance_class"]:
+                problems.append(f"candidate entry {label}: provenance class does not match the handoff provenance class — synthetic/real mixing is fail closed")
+                continue
+    else:
+        problems.append("freeze handoff manifest entries missing or malformed")
+
+    if problems:
+        return None, problems
+    pin = {
+        "manifest_digest": handoff["manifest_digest"],
+        "manifest_reference": handoff["manifest_reference"],
+        "byte_count": handoff["byte_count"],
+        "provenance_class": handoff["provenance_class"],
+        "policy_document": dict(policy_pin),
+        "policy_id": policy_doc["policy_id"],
+    }
+    return {"pin": pin, "manifest_bytes": manifest_bytes}, []
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="iteration-2 v2 freeze plan generator machinery")
     parser.add_argument("--iteration1-report", required=True, help="path to pinned iteration-1 measurement report artifact")
     parser.add_argument("--artifact-reference", required=True, help="canonical reference string for the artifact")
     parser.add_argument("--candidate-manifest", help="optional JSON file with manifest_digest/manifest_reference/byte_count for real candidate pinning")
     parser.add_argument("--candidate-manifest-document", help="optional canonical candidate manifest document JSON to validate against the pin")
+    parser.add_argument("--generation-freeze-handoff", help="path to a generation runner freeze_handoff.json — validated fail-closed against raw workspace artifact bytes; the supported real-freeze path")
     parser.add_argument("--executor-identity", help="optional JSON file pinning the measurement executor identity; absent means synthetic_no_measurement")
     parser.add_argument("--output", required=True, help="output path for the generated plan JSON")
     return parser
@@ -299,7 +467,20 @@ def main() -> int:
         for problem in problems:
             print(f"FAIL: {problem}")
         return 1
-    candidate_manifest = None
+    handoff_pin = None
+    handoff_manifest_bytes = None
+    if args.generation_freeze_handoff:
+        result, handoff_problems = load_and_validate_freeze_handoff(Path(args.generation_freeze_handoff))
+        if handoff_problems:
+            for problem in handoff_problems:
+                print(f"FAIL: {problem}")
+            return 1
+        handoff_pin = result["pin"]
+        handoff_manifest_bytes = result["manifest_bytes"]
+        if args.candidate_manifest or args.candidate_manifest_document:
+            print("FAIL: --generation-freeze-handoff supersedes --candidate-manifest inputs — never mix pin sources")
+            return 1
+    candidate_manifest = handoff_pin
     if args.candidate_manifest:
         try:
             candidate_manifest = json.loads(Path(args.candidate_manifest).read_text())
@@ -313,7 +494,7 @@ def main() -> int:
             if key not in candidate_manifest:
                 print(f"FAIL: candidate manifest missing {key}")
                 return 1
-    manifest_bytes = None
+    manifest_bytes = handoff_manifest_bytes
     if args.candidate_manifest_document:
         try:
             manifest_bytes = Path(args.candidate_manifest_document).read_bytes()
