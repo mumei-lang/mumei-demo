@@ -201,8 +201,13 @@ def build_sidecar(
                     witness_bytes = json.dumps({"id": cid, "run": run, "witness_raw_values": raw}, sort_keys=True).encode()
                     place(f"vacuity-witnesses/{cid}_run{run}.json", witness_bytes)
                     entry["sidecar_files"]["vacuity_witness"] = f"vacuity-witnesses/{cid}_run{run}.json"
+                elif vac.get("extraction", {}).get("status") == "not_established" and vac.get("extraction", {}).get("reason"):
+                    # conditional schema semantics (round-6 consumer finding, canonical): witness extraction
+                    # can be honestly impossible (ensures_unsat without requires_witness surface); absence is
+                    # first-class evidence when the artifact records the extraction failure verbatim
+                    entry["vacuity_witness_absent_reason"] = "extraction_not_established — " + vac["extraction"]["reason"]
                 else:
-                    problems.append(f"{key}: vacuity artifact lacks witness_raw_values — round-4 packaging requires them verbatim (round-3 missing_evidence lesson)")
+                    problems.append(f"{key}: vacuity artifact lacks witness_raw_values without a recorded extraction failure — round-4 packaging requires them verbatim (round-3 missing_evidence lesson)")
             else:
                 problems.append(f"{key}: vacuity artifact missing at {vac_path} — cannot verify witness inclusion")
         ports[key] = entry

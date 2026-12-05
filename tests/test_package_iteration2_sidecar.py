@@ -161,3 +161,23 @@ def test_refused_row_without_refusals_doc_still_fails_closed(tmp_path):
     result = ps.build_sidecar(**inputs)
     assert result["status"] == "incomplete"
     assert "vacuity artifact missing" in result["reason"]
+
+
+def test_extraction_not_established_is_honest_absence_not_failure(tmp_path):
+    """round-6 canonical conditional semantics: when witness extraction is honestly
+    impossible (ensures_unsat without requires_witness surface), the artifact records
+    the extraction failure verbatim and the packager annotates rather than failing"""
+    inputs = make_inputs(tmp_path, with_witness=False)
+    for run in (1, 2):
+        (inputs["vacuity_dir"] / f"vacuity_PY05-D01_run{run}.json").write_text(json.dumps({
+            "witness_sha256": "ab" * 32,
+            "extraction": {"status": "not_established", "failure_type": "ensures_unsat",
+                           "reason": "ensures_unsat observed but no requires_witness in output — binary witness surface absent"},
+        }))
+    result = ps.build_sidecar(**inputs)
+    assert result["status"] == "complete", result
+    with tarfile.open(result["sidecar_tarball"], "r:gz") as tar:
+        m = json.loads(tar.extractfile("sidecar_manifest.json").read())
+    row1 = m["ports"]["PY05-D01/run1"]
+    assert "extraction_not_established" in row1["vacuity_witness_absent_reason"]
+    assert "vacuity_control_witness_raw_values" not in row1
