@@ -218,7 +218,13 @@ class TestDeferNegativeProbes:
         _apply(tmp_path, mumei, event=ep)
         after = json.loads((tmp_path / "out" / "requirements.after.json").read_text())
         p7 = next(r for r in after["requirements"] if r["id"] == "P7")
-        assert p7["status"] == "needs_review", "affected rows must never be silently reclassified by a defer"
+        # the expected status is whatever the live lane carries — deriving it
+        # from the lane state keeps this probe valid after real decision
+        # applications transition P7 (a hardcoded value went stale when the
+        # real P7 accept was applied).
+        lane_reqs = json.loads((LANE_DIR / "requirements.json").read_text())
+        p7_lane = next(r for r in lane_reqs["requirements"] if r["id"] == "P7")
+        assert p7["status"] == p7_lane["status"], "affected rows must never be silently reclassified by a defer"
         assert (tmp_path / "out" / "requirements.after.json").read_bytes() == (LANE_DIR / "requirements.json").read_bytes()
 
     def test_defer_artifact_never_claims_approval_or_correctness(self, tmp_path):
