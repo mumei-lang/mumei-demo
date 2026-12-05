@@ -203,6 +203,7 @@ INTERNAL_ENV_ALLOWLIST = {
     "LLM_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
     "OPENROUTER_API_KEY": "Credential for the opt-in OpenRouter generation adapter; the value is never reported.",
     "MUMEI_STD_PATH": "Internal child-process override for the Mumei standard-library path.",
+    "HOME": "Isolated per-invocation by the golden path lane so the mumei proof-store cache never makes re-verification dishonest; not user configuration.",
     "OPENAI_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
 }
 
