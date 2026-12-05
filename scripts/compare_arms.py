@@ -553,11 +553,20 @@ def update_block(readme: Path, block: str) -> None:
 
 
 def build(root: Path, model: str) -> dict:
-    # Scoreboard arms compare committed audit outputs. A specimen without audit
-    # material (e.g. corpus-design-only additions not yet through the audit
-    # lane) must be excluded entirely — otherwise every arm poisons to None and
-    # the regeneration destroys real scoreboard content.
-    specimens = [d for d in rsa.discover(root) if (d / "audit").is_dir()]
+    # Scoreboard arms compare committed audit outputs. Specimens explicitly
+    # marked scoreboard-exempt (corpus-design material not belonging to the
+    # audit lane, e.g. contract-benchmark ports) are excluded entirely —
+    # otherwise every arm poisons to None and regeneration destroys real
+    # scoreboard content. Unmarked specimens keep the original null-arm
+    # degradation semantics.
+    specimens = []
+    for d in rsa.discover(root):
+        try:
+            meta = json.loads((d / "DEFECTS.json").read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            meta = {}
+        if not meta.get("scoreboard_exempt"):
+            specimens.append(d)
     if not specimens:
         raise SystemExit(f"no specimens under {root}")
     arms = {"mumei": load_audit_arm(specimens, False), "mumei+llm": load_audit_arm(specimens, True),
