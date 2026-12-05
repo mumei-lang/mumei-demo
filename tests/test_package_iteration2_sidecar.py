@@ -38,6 +38,14 @@ def make_inputs(tmp_path: Path, *, with_witness: bool = True):
         if with_witness:
             artifact["witness_raw_values"] = {"x": 1}
         (vac / f"vacuity_PY05-D01_run{run}.json").write_text(json.dumps(artifact))
+    import hashlib
+    win = proofs / "replacement_recheck" / "inputs"
+    win.mkdir(parents=True)
+    (win / "PY05-D01.input.txt").write_bytes(b"witness-input-bytes")
+    digest = hashlib.sha256(b"witness-input-bytes").hexdigest()
+    (proofs / "replacement_recheck" / "baseline_defect_witnesses.json").write_text(json.dumps({
+        "witnesses": [{"defect_id": "PY05-D01", "replay_path": str((win / "PY05-D01.input.txt").relative_to(proofs.parent)), "sha256": digest}]
+    }))
     out = tmp_path / "out"
     out.mkdir()
     return dict(mumei_bin=exe, z3_lib_dir=z3dir, plan_path=plan, proofs_root=proofs,
