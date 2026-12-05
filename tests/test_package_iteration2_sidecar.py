@@ -125,3 +125,31 @@ def test_vacuity_witness_inclusion_in_evaluator_artifact():
     src = (ROOT / "scripts" / "replay_requires_witness.py").read_text()
     assert "witness_raw_values" in src
     assert "never a classification decision-table input" in src
+
+def test_refused_rows_are_annotated_not_required(tmp_path):
+    """a generation-refused row needs no vacuity witness: the packager annotates
+    the refusal verbatim instead of failing closed or silently skipping"""
+    inputs = make_inputs(tmp_path)
+    # refuse run2: delete its vacuity artifact, declare it generation-refused
+    (inputs["vacuity_dir"] / "vacuity_PY05-D01_run2.json").unlink()
+    refusals = tmp_path / "refusals.json"
+    refusals.write_text(json.dumps({"entries": [{"cohort_key": {"id": "PY05-D01", "run": 2}}]}))
+    inputs["refusals_path"] = refusals
+    result = ps.build_sidecar(**inputs)
+    assert result["status"] == "complete", result
+    with tarfile.open(result["sidecar_tarball"], "r:gz") as tar:
+        m = json.loads(tar.extractfile("sidecar_manifest.json").read())
+    row2 = m["ports"]["PY05-D01/run2"]
+    assert "generation_refused" in row2["vacuity_witness_absent_reason"]
+    assert "vacuity_control_witness_raw_values" not in row2
+    row1 = m["ports"]["PY05-D01/run1"]
+    assert row1["vacuity_control_witness_raw_values"] == {"x": 1}
+
+
+def test_refused_row_without_refusals_doc_still_fails_closed(tmp_path):
+    """missing vacuity artifact without a refusals declaration stays fail-closed"""
+    inputs = make_inputs(tmp_path)
+    (inputs["vacuity_dir"] / "vacuity_PY05-D01_run2.json").unlink()
+    result = ps.build_sidecar(**inputs)
+    assert result["status"] == "incomplete"
+    assert "vacuity artifact missing" in result["reason"]

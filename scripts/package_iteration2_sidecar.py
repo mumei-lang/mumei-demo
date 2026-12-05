@@ -76,6 +76,7 @@ def build_sidecar(
     producer_revision: str,
     output_dir: Path,
     vacuity_dir: Path | None = None,
+    refusals_path: Path | None = None,
 ) -> dict:
     """Gather every byte source mechanically, validate completeness fail-closed,
     write the sidecar tree + tarball + manifest + inventory + smoke replay."""
@@ -99,6 +100,17 @@ def build_sidecar(
             rows.append({"id": key["id"], "run": key["run"], "cohort": cohort_name})
     if not rows:
         return {"status": "incomplete", "reason": "frozen plan carries no cohort keys — nothing to package"}
+
+    refused_rows: set[tuple[str, int]] = set()
+    if refusals_path is not None:
+        refusals_doc = json.loads(refusals_path.read_bytes())
+        entries = refusals_doc.get("entries", refusals_doc.get("refusals", refusals_doc.get("rows", [])))
+        for entry in entries:
+            key = entry.get("cohort_key", entry)
+            cid = key.get("id", key.get("defect_id"))
+            run = key.get("run")
+            if cid is not None and run is not None:
+                refused_rows.add((cid, int(run)))
 
     tree = output_dir / "sidecar-tree"
     tree.mkdir(parents=True, exist_ok=True)
@@ -154,7 +166,9 @@ def build_sidecar(
         # vacuity control witness raw values — mandatory since round-4
         if vacuity_dir is not None:
             vac_path = vacuity_dir / f"vacuity_{cid}_run{run}.json"
-            if vac_path.is_file():
+            if (cid, run) in refused_rows:
+                entry["vacuity_witness_absent_reason"] = "generation_refused — no measurement exists for this row; refusal is a first-class generation outcome recorded in the bundle refusals artifact"
+            elif vac_path.is_file():
                 vac = json.loads(vac_path.read_bytes())
                 raw = vac.get("witness_raw_values")
                 if raw is not None:
@@ -285,6 +299,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--bundle-tarball", type=Path, required=True)
     parser.add_argument("--producer-revision", required=True)
     parser.add_argument("--vacuity-dir", type=Path)
+    parser.add_argument("--refusals", type=Path, help="path to generation refusals.json — refused rows are annotated instead of requiring vacuity witnesses")
     parser.add_argument("--output-dir", type=Path, required=True)
     return parser
 
@@ -300,6 +315,7 @@ def main() -> int:
         producer_revision=args.producer_revision,
         output_dir=args.output_dir,
         vacuity_dir=args.vacuity_dir,
+        refusals_path=args.refusals,
     )
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["status"] == "complete" else 1
