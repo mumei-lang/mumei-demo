@@ -694,3 +694,23 @@ def test_refusals_digest_mismatch_incomplete(fixture, tmp_path):
     result, _out = run_measurement(tmp_path, plan, fx, fixture["binary"])
     assert result["status"] == "incomplete"
     assert "digest mismatch" in result["reason"]
+
+
+def test_witness_manifest_unreadable_refuses_measurement_fail_closed(tmp_path, fixture):
+    """Round-5 incident hardening: an unreadable witness manifest previously degraded
+    every row's retention lane to not_established with internally inconsistent null
+    reasons. Measurement now refuses at startup — retention evidence is part of the
+    measured contract, never optional."""
+    bad_root = tmp_path / "empty_witness_root"
+    bad_root.mkdir()
+    iteration1 = make_iteration1_fixture(tmp_path, fixture["plan"], fixture["fx"])
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(fixture["plan"], sort_keys=True))
+    result = meas.measure(
+        plan_path, fixture["fx"]["manifest_path"], fixture["fx"]["candidate_dir"],
+        iteration1, fixture["fx"]["ports_root"], bad_root, fixture["binary"],
+        tmp_path / "out", synthetic=True, actor="test-executor", timestamp="2026-12-05T00:00:00Z",
+    )
+    assert result["status"] == "incomplete"
+    assert "witness manifest preflight failed" in result["reason"]
+    assert not (tmp_path / "out" / "report.training.json").exists(), "no rows may be measured after the fail-closed refusal"

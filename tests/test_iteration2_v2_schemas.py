@@ -141,6 +141,7 @@ def valid_row():
             "artifact_digest": DIGEST,
             "witness_provenance_classification": "mumei_counterexample_on_buggy",
             "not_evaluated_reason": None,
+            "artifact_reason": None,
         },
         "classification": "false_acceptance_resolution",
         "evidence_artifacts": [{"reference": "synthetic://row-evidence", "sha256": DIGEST}],
@@ -307,6 +308,7 @@ def test_retention_not_evaluated_requires_reason():
         "verdict": "not_evaluated", "evaluator_identity": "evaluate_baseline_witness_retention.py@v0",
         "artifact_schema": None, "artifact_digest": None,
         "witness_provenance_classification": "undeclared", "not_evaluated_reason": None,
+        "artifact_reason": None,
     }
     assert "not_evaluated_reason" in rproblems(report)
 
