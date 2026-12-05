@@ -1,0 +1,20 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/584#issuecomment-7427241958",
+    "actor": "AkiraTamai",
+    "body": "{\n  \"schema\": \"mumei-demo.human-decision-command/v0\",\n  \"lane\": \"real_migration_payment_ledger\",\n  \"requirement_id\": \"L6\",\n  \"decision\": \"accept\",\n  \"affected_rows\": [],\n  \"rationale\": \"The current netted structure (recipient receives amount minus fee) is adopted as documented migration fidelity matching the pinned host behavior. An additive fee movement would be a separate business contract requiring its own evidence.\"\n}",
+    "body_sha256": "96956120b9667f22e9c4f08527cc18c38f68560fa32fc60fc94bd0229701ee44"
+  },
+  "retrieval": {
+    "api_endpoint": "repos/mumei-lang/mumei-demo/issues/comments/7427241958",
+    "response_sha256": "9e486268f7fdc4db5425260ffd00c6989c44dcba0512bdf1503fe195e7e1ce3c",
+    "retrieved_at": "2026-12-05T00:19:09Z",
+    "transport": "github-api-read-only"
+  }
+}

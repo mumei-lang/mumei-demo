@@ -12,7 +12,7 @@
       "note": "no refuted evidence present"
     },
     "spec_refinement_open_decisions": {
-      "open_decision_count": 2,
+      "open_decision_count": 1,
       "refinement_candidates": {
         "candidate_count": 0,
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
@@ -40,22 +40,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "95e8e34ef309a5f48cac64558e908eff734a86d40227c62e29c8290a57580615"
+      "sha256": "34e586260250fff62bf552160b634eae271498b2d861483727e14cd3bc9b41e3"
     },
     "requirements": {
       "path": "scenarios/real_migration_payment_ledger/requirements.json",
       "resolved": true,
-      "sha256": "a8263e8496e00893b8727ec3616ed8542888a897ef8b914a30cd15f62e5edb2e"
+      "sha256": "fd9b145d7099558f40f929c5731c680b49b272138e1289481c059ff1198458c9"
     },
     "traceability": {
       "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
       "resolved": true,
-      "sha256": "eb1b27e982a5b74c89aaa0dcf82420cb7d96f36caa467fde0b4dac7cd9c8be8d"
+      "sha256": "ee37f607dca46a3b59077a2c85e2c81dbba431f49348b8928865ababf0401cb8"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
       "resolved": true,
-      "sha256": "d146f5ec4f6736dcf276387e53dbd7f4ebfdccf97922558df025f3b823f3bc94"
+      "sha256": "51d4d8e701ba4248a6d54473b682142ac8524f520062d6e5535bcd8dc4b4be8c"
     }
   },
   "lane": "real_migration_payment_ledger",
@@ -83,15 +83,6 @@
       "rationale": "The host leaves the remainder undistributed; largest-remainder or first-recipient policies are equally valid business choices. A verifier cannot answer this \u2014 requires a human business decision before the contract claims adequacy.",
       "requirement": "remainder ownership/distribution policy",
       "requirement_id": "P6"
-    },
-    {
-      "business_decision": "OPEN \u2014 host-faithful additive model only; composite post_payment not yet formalized",
-      "classification": "needs_review",
-      "decision": null,
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "rationale": "Host post_payment transfers the full amount then moves the fee out of the merchant account (merchant net = amount - fee). Whether the recipient should instead receive amount - fee directly is a business decision.",
-      "requirement": "fee treatment: additive vs netted",
-      "requirement_id": "L6"
     }
   ],
   "readiness": "ready_for_human_review",
@@ -190,7 +181,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "needs_review",
+      "classification": "formalized",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "fee treatment: additive vs netted",
       "requirement_id": "L6"
@@ -229,14 +220,14 @@
   "traceability_coverage": {
     "coverage_by_status": {
       "formalized": {
-        "count": 10,
+        "count": 11,
         "linked": 9,
-        "unlinked": 1
+        "unlinked": 2
       },
       "needs_review": {
-        "count": 2,
+        "count": 1,
         "linked": 0,
-        "unlinked": 2
+        "unlinked": 1
       },
       "unformalized": {
         "count": 2,
@@ -387,16 +378,15 @@
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-L6",
-        "status": "needs_review"
+        "status": "formalized"
       }
     ],
     "unlinked_open_or_unformalized": [
       "REQ-P6",
       "REQ-L3",
-      "REQ-L5",
-      "REQ-L6"
+      "REQ-L5"
     ],
-    "unlinked_open_or_unformalized_count": 4
+    "unlinked_open_or_unformalized_count": 3
   },
   "unformalized_modeling_limitations": [
     {
