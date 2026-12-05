@@ -4,6 +4,12 @@
 
 This runbook is the single path from audit artifact review to a repository-owned trusted `.mm` input and optional post-adoption verification. It is a template operational document, not a product schema, API, proof certificate policy, or artifact-acceptance rule.
 
+## 0. Read the migration-recommendation gate first
+
+[`migration-recommendation-gate.json`](migration-recommendation-gate.json) records the current recommendation tier derived from the mumei-demo measurement rounds on a planted-defect corpus: `T-alloc` (allocation of human review effort to generated candidates is warranted), `T-caution` (review generated candidates with heightened skepticism), or `T-manual` (treat generation as a drafting aid only). The tier is a recommendation taxonomy only — it is never correctness, approval, defect-detection, or semantic-equivalence evidence, it does not predict generation quality on any specific codebase, and **no tier relaxes any review step in this runbook**. Human review remains mandatory under every tier; even `T-alloc` means only that measured evidence supports spending review effort on generated candidates, not that any candidate is trustworthy.
+
+The gate instance is a hand-written judgment artifact pinned to specific measurement rounds by digest. It is superseded as a whole when new evidence rounds close — never edited in place. If the instance you are reading cites rounds you do not recognize, or its tier surprises you, treat that as a prompt to read the referenced measurement evidence, not as a reason to skip review.
+
 ## 1. Confirm the evidence artifact before reviewing content
 
 Start from the downloaded `mumei-audit-evidence` artifact after the `verify-downloaded-evidence` job or an equivalent offline verifier run has passed. Artifact verification is a corruption/consistency check; it does not make the migration correct.
