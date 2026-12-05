@@ -7,18 +7,27 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = Path("/tmp/it2-r7-freeze-input/baseline_report_round7.json")
 
 
+def _run_assembly():
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "assemble_iteration2_round7_freeze_input.py")],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stdout[-300:]
+    return json.loads(OUT.read_text())
+
+
 def test_assembly_output_exists_with_87_rows_zero_problems():
-    # the assembly is executed in-repo before commit (committed-before-execution
-    # discipline); this test pins the executed output's structural invariants
-    assert OUT.is_file(), "round-7 freeze input assembly not yet executed"
-    doc = json.loads(OUT.read_text())
+    doc = _run_assembly()
     assert len(doc["rows"]) == 87
     assert doc["problems"] == []
     assert doc["measurement_integrity"] == "pass"
 
 
 def test_extension_rows_present_verbatim_labels():
-    doc = json.loads(OUT.read_text())
+    doc = _run_assembly()
     ext = [r for r in doc["rows"] if r["run"] in (6, 7)]
     assert len(ext) == 12
     ext_defects = sorted({r["id"] for r in ext})
@@ -33,7 +42,7 @@ def test_extension_rows_present_verbatim_labels():
 
 
 def test_training_heldout_cohorts_lack_extension_runs():
-    doc = json.loads(OUT.read_text())
+    doc = _run_assembly()
     training_heldout = {"PY05-D01", "PY06-D01", "PY07-D01", "PY08-D01", "TS03-D09", "TS04-D01",
                         "PY01-D10", "RS03-D02", "TS01-D07"}
     violators = [r for r in doc["rows"] if r["id"] in training_heldout and r["run"] in (6, 7)]
@@ -43,7 +52,7 @@ def test_training_heldout_cohorts_lack_extension_runs():
 def test_round1_overlapping_rows_crosschecked():
     # rows 1-5 of pre-existing defects overlap round-1 — assembly already fail-closed
     # cross-checked them; this test re-verifies a sample verbatim
-    doc = json.loads(OUT.read_text())
+    doc = _run_assembly()
     round1 = json.loads((ROOT / "proofs/replacement_recheck/measurement_report.json").read_text())
     r1rows = {(r["id"], r["run"]): r for r in round1["rows"]}
     checked = 0
