@@ -198,7 +198,41 @@ The responsibility boundary is asymmetric by design. The template in `mumei-demo
 
 Certificates are not committed by default in this template. If a repository deliberately adopts certificate distribution, treat certificate generation, refresh, review, and CODEOWNERS protection as separate policy. `mumei verify-cert --strict` checks certificate/source correspondence; it is not a fresh Z3 re-proof and not host semantic-equivalence proof.
 
-## 7. Protect the human decision boundary
+## 7. Rejection, abandonment, and partial adoption paths
+
+The happy path is not the only honest outcome. This section documents what happens when review rejects candidates, when adoption is abandoned partway, and when a baseline decision turns out to hide a real defect. None of these states is a machinery failure, and none of them is evidence about proof correctness in either direction.
+
+### Rejecting a candidate is a terminal disposition, not a failure
+
+A reviewed candidate may be rejected for any reason: the contract cannot represent host intent, the type mapping is unfaithful, the behavioral risk does not justify adoption cost, or the reviewer simply cannot establish confidence. Record the rejection explicitly in your review record with the reason. A rejected candidate's generated `.mm` is never adopted, never copied into the repository as "reference material" (an unreviewed `.mm` in the tree reads as trusted input to the next reviewer), and never partially merged. Rejection is not a defect in the audit or the generation machinery — blocked candidates carrying type-fidelity blockers are *expected* to be rejected in many repositories, and a 100% rejection rate is a coherent outcome, not a broken pipeline.
+
+Re-generation is not a review loop. Re-running the audit on unchanged source with the expectation of a better candidate is not a valid review strategy: the machinery is deterministic at a fixed pin, and a regenerated identical draft carries no new evidence. Re-generation becomes meaningful only when something material changed — host source edited in response to review findings, or an action pin upgrade whose diff scope touches executable logic (see the tool-evolution drift section). In both cases the regenerated candidate is a *new* candidate: prior review does not transfer, and the new draft is reviewed as if first seen.
+
+### Abandoning mid-migration is a coherent repository state
+
+Partial adoption is the realistic path (see section 6), which means intermediate states are the normal ones. If you stop migrating — temporarily or permanently — the repository is coherent exactly when:
+
+- every adopted `.mm` in the tree has a complete manifest entry with matching hashes;
+- no generated-but-unreviewed `.mm` files remain in the tree (delete them; they are regenerable from evidence, and their presence implies a review status they do not have);
+- candidates never reviewed remain unreviewed — there is no expiration or implicit rejection, and no implicit approval either. An unreviewed candidate is simply nothing: not adopted, not rejected, not evidence;
+- the verify lane, if active, covers exactly the adopted set — a smaller adopted set means a smaller lane, never a broken one.
+
+Abandonment costs nothing mechanically. There is no teardown step: the audit lane can be disabled by removing the workflow, the verify lane likewise, and the manifest records history rather than live obligations. What abandonment does not do: it does not invalidate previously adopted `.mm` files (they remain whatever review made them, for better or worse), and it does not produce any evidence about the unmigrated remainder. "We migrated 2 of 14 candidates and stopped" is a complete honest description — never round it up to "migration complete" or down to "migration failed".
+
+### When a baseline adoption hides a real defect
+
+Baseline suppression is CI policy, not evidence — a fingerprint in `audit-baseline.json` suppresses the finding row regardless of whether the underlying code is defective. If you later determine an adopted suppression hid a real defect (code review, incident, or a re-audit with a stronger pin surfacing the same finding differently):
+
+1. Fix the defect or accept it as a documented product decision — the baseline entry is never the fix.
+2. Remove the fingerprint from `audit-baseline.json` in the same change; a suppression with no matching finding is stale policy and the next `--write-baseline` refresh will drop it anyway, but explicit removal records intent.
+3. Record the reversal in the review record: what was suppressed, when, why the suppression was wrong, and what changed. The reversal is a governance event, not an admission that the audit machinery failed — the machinery reported the finding faithfully; the suppression was a human policy decision.
+4. Re-review any other suppressions adopted in the same batch or by the same rationale — a wrong suppression is evidence about the review process that produced it, not just about one fingerprint.
+
+### What machines re-verify and what they never can
+
+Consistent with the machine-recheck delegation partition: artifact integrity, digest chains, manifest hash correspondence, and verification reruns are mechanically checkable — do not re-verify them by hand; verify the verifier ran and read its verdict. Human judgment is required exactly where no machine verdict exists or ever can: whether the contract represents host intent, whether rejection is warranted, whether abandonment is acceptable product policy, and whether a suppression reversal implies process change. Neither list substitutes for the other in either direction.
+
+## 8. Protect the human decision boundary
 
 Before production use, protect with CODEOWNERS or equivalent review rules:
 
