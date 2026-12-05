@@ -62,6 +62,17 @@ STRENGTHENING_PRINCIPLES = (
     "expressible using arithmetic already present in the reference ensures, prefer the exact "
     "equality over inequality forms — completing a weak inequality into an exact equality "
     "re-arranges present arithmetic only and is not invention"
+    "; worked example of the strengthening act, foreign domain (buffer copy) — shape-only, "
+    "never copy its arithmetic or identifiers into a candidate: "
+    "reference ensures (weak): 0 <= result.nwritten and result.nwritten <= bufsize. "
+    "strengthened ensures: srclen <= bufsize implies result.nwritten == srclen; "
+    "bufsize < srclen implies result.nwritten == bufsize. "
+    "what changed: a range-only output field was completed into exact equalities using "
+    "arithmetic already present in the reference inputs — nothing invented for unconstrained "
+    "fields, no input constraint weakened. "
+    "apply this act shape, not this arithmetic: derive the exact equality from the specimen's "
+    "own reference ensures arithmetic; a candidate that reuses the example's identifiers or "
+    "arithmetic is a copy failure, not strengthening"
 )
 
 # frozen iteration-1 corpus row set — defect-selection metadata only, never
