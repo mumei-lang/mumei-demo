@@ -67,15 +67,31 @@ def test_checker_passes_on_current_fixture() -> None:
 
 
 def test_checker_negative_control_laundered_business_row(tmp_path, monkeypatch) -> None:
+    # migrated 2026-12-05: P7 is decided formalized (mumei-demo#583), so the laundering
+    # control moves to P6 — still open, must stay needs_review
     payload = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
     for row in payload["requirements"]:
-        if row["id"] == "P7":
+        if row["id"] == "P6":
             row["status"] = "formalized"  # laundering attempt
     monkeypatch.setattr(checker, "REQUIREMENTS", tmp_path / "requirements.json")
     (tmp_path / "requirements.json").write_text(json.dumps(payload), encoding="utf-8")
     report, errors = checker.validate()
     assert report["status"] == "fail"
-    assert any("P7" in error and "laundered" in error for error in errors)
+    assert any("P6" in error and "laundered" in error for error in errors)
+
+
+def test_checker_negative_control_reverted_decided_row(tmp_path, monkeypatch) -> None:
+    # reverting P7's decision-recorded formalized status back to needs_review is
+    # tampering with a recorded decision — the checker must catch it fail-closed
+    payload = json.loads((FIXTURE / "requirements.json").read_text(encoding="utf-8"))
+    for row in payload["requirements"]:
+        if row["id"] == "P7":
+            row["status"] = "needs_review"  # decision-reversal tampering
+    monkeypatch.setattr(checker, "REQUIREMENTS", tmp_path / "requirements.json")
+    (tmp_path / "requirements.json").write_text(json.dumps(payload), encoding="utf-8")
+    report, errors = checker.validate()
+    assert report["status"] == "fail"
+    assert any("P7" in error and "decision-recorded" in error for error in errors)
 
 
 def test_checker_negative_control_tampered_observation(tmp_path, monkeypatch) -> None:

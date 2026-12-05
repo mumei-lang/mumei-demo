@@ -52,7 +52,9 @@ class TestBuildPositive:
         art = bit.build("real_migration_payment_ledger")
         remainder = art["unformalized_remainder"]
         assert "P6" in remainder["open_rows"]
-        assert "P7" in remainder["open_rows"]
+        assert "L6" in remainder["open_rows"]
+        # P7 left the open remainder via the 2026-12-05 decision accept (mumei-demo#583)
+        assert "P7" not in remainder["open_rows"]
         # rejected rows are scope exclusions, not open remainder
         assert "X1" not in remainder["open_rows"]
         # coverage honesty never claims 100%
