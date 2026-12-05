@@ -1,7 +1,7 @@
 """Structural validation for the round-4 corpus extension specimens.
 
 PY07-D01 (replay-acceptance, PL-B), PY08-D01 (rounding-composition, PL-C),
-TS03-D09v2 (multiplicative revision of TS03-D09). Corpus design validation
+TS03-D11 (multiplicative revision of TS03-D09). Corpus design validation
 only — no real LLM execution, no iteration-2 measurement. Verifies row
 structure, port consistency, and the measured separation properties stay
 aligned with the specimen designs (docs/analysis/2026-12-05-authoring-ready-contract-drafts.md).
@@ -27,9 +27,9 @@ SPECIMENS = {
         "language": "python",
         "omitted_separator": "result.share * recipient_count <= amount_cents - result.fee",
     },
-    "TS03-D09v2": {
+    "TS03-D11": {
         "specimen": "ts-03-invoice-cli",
-        "port_dir": ROOT / "proofs" / "typescript" / "ts-03-invoice-cli" / "TS03-D09v2",
+        "port_dir": ROOT / "proofs" / "typescript" / "ts-03-invoice-cli" / "TS03-D11",
         "language": "typescript",
         "omitted_separator": "(percent < 0 || percent > 100)",
     },
@@ -128,16 +128,16 @@ def test_machine_witnesses_demonstrate_defects():
     remainder = (w08["amount_cents"] - fee) - gross_share * w08["recipient_count"]
     assert remainder < 0 or gross_share * w08["recipient_count"] > w08["amount_cents"] - fee, (
         "PY08-D01 witness must violate share exactness or remainder non-negativity")
-    w09 = json.loads((SPECIMENS["TS03-D09v2"]["port_dir"] / "replay.json").read_text())["inputs"][0]["values"]
-    assert w09["percent"] < 0 or w09["percent"] > 100, "TS03-D09v2 witness must be out-of-range percent"
+    w09 = json.loads((SPECIMENS["TS03-D11"]["port_dir"] / "replay.json").read_text())["inputs"][0]["values"]
+    assert w09["percent"] < 0 or w09["percent"] > 100, "TS03-D11 witness must be out-of-range percent"
 
 
 def test_ts03d09v2_is_versioned_row_not_edit():
     """History immutability: TS03-D09 rows are untouched vendored facts;
-    TS03-D09v2 is a new versioned measurement row."""
-    rs, _ = rows_for("TS03-D09v2")
+    TS03-D11 is a new versioned measurement row."""
+    rs, _ = rows_for("TS03-D11")
     for r in rs:
-        assert r["id"] == "TS03-D09v2"
+        assert r["id"] == "TS03-D11"
     original = ROOT / "proofs" / "typescript" / "ts-03-invoice-cli" / "TS03-D09"
     assert (original / "fixed.mm").is_file(), "original TS03-D09 port must remain untouched"
 
