@@ -72,6 +72,36 @@ R2 helped.
   **zero regressions** (round-4 had one regression row; none recurred)
 - operational failures: 0
 
+
+## Measured outcomes — machine-checkable distribution (composed-report contract)
+
+31 rows measured, 10 rows generation_refused (PY03-D03/run3, PY05-D01/run1,
+RS01-D04/run2, RS03-D02/run1, RS03-D02/run2, RS03-D02/run3, SOL01-D07/run1,
+SOL01-D07/run2, SOL03-D08/run3, TS03-D04/run3 — verbatim from the generation
+refusals artifact; excluded from every denominator, reported as first-class
+statistics). 0 operational failures.
+
+| cohort | rows measured | correct_behavior_retained | false_acceptance_resolution | not_resolved | not_established | regression | generation_refused |
+|---|---|---|---|---|---|---|---|
+| training | 17 | 0 | **6** | 10 | 1 | 0 | 1 |
+| confirmatory | 6 | 6 | 0 | 0 | 0 | 0 | 2 |
+| held_out | 3 | 3 | 0 | 0 | 0 | 0 | 3 |
+| auxiliary | 5 | 5 | 0 | 0 | 0 | 0 | 4 |
+
+Witness retention (post-incident re-measurement): 28/31 rows verdict
+`retained` with provenance classification (mumei_counterexample_on_buggy 29 /
+hand_picked 2 across all 31 rows), 3 rows verdict `excluded` (TS03-D09 runs
+1/2/3 — witness outside the candidate-admitted input region, the same
+structural exclusion as round-4, legitimate never a defect).
+
+## Prior-round report copy (digest-pinned)
+
+- round-4 measurement report copy: `docs/analysis/2026-12-05-iteration2-round4-measurement-report.md` sha256 `5aa182d4b9732a02c35da7ea758936d8fe32d0ec2d3e8a6fb9c1765be237f0b8` at machinery revision `8570fec3`
+
+## Report source pin
+
+- this report source: `docs/analysis/2026-12-05-iteration2-round5-measurement-report.md` — digest pinned in `evidence/iteration2/round5/ROUND_MANIFEST.json` per the composed-report contract
+
 ## What round-5 establishes
 
 1. The measurement instrument works as designed: M5 is measurable, the
@@ -89,6 +119,18 @@ R2 helped.
    resolution row was non-copy; copy-shaped rows again failed to resolve
    (PY06-D01 runs 1,3 both byte-identical copies, both not_resolved — the
    exact round-4 mechanism reproducing).
+
+## Amendment record (supersession-not-rewrite)
+
+1. **2026-12-05 amend-1 — composed-report contract completion**: the first
+   issuance omitted the machine-checkable distribution table (8-cell cohort
+   format), verbatim refused-row prose, witness-retention prose counts,
+   prior-round report digest-pinned copy, and the report source pin — the
+   consumer stage5 correctly fail-closed on all five as missing_evidence.
+   This amendment adds them verbatim above; no measured bytes, outcomes, or
+   analyses are altered. The omission was a report-transcription defect,
+   never a measurement defect — consumer stage0/1/2/3 and exact replay
+   31/31 had already verified the measurement bytes themselves.
 
 ## Incident record — measurement invocation error (verbatim)
 
