@@ -1,27 +1,27 @@
 {
-  "schema": "mumei-demo.replacement-recheck-pin/v0",
-  "producer_repo": "mumei-lang/mumei-agent",
-  "producer_commit": "59d698a4ce22a5b946226ffd92d6feac7cb63334",
-  "vendored_at": "2026-12-05",
-  "note": "byte-for-byte copies verified against the producer merge commit of mumei-agent#1636; producer scripts are never executed \u2014 artifacts are parsed as data only. Round-3 corpus extension: llm_contract_benchmark.json 216->219 cases (PY06-D01 x3 conservation-violation extension) per mumei-demo docs/analysis/2026-12-05-pla-conservation-specimen-authoring-plan.md, and measurement_rows_derived.json 216->219 rows (PY06-D01 declared extension, deterministic derivation from committed benchmark labels \u2014 the freeze-input assembly script detected the missing derived rows fail-closed before freeze, exactly as designed). replacement_fixture.json unchanged. llm_contract_benchmark.json byte-identical to the #648 pin (generation input digest invariant).",
-  "files": [
-    {
-      "path": "replacement_fixture.json",
-      "producer_path": "artifacts/replacement_measurement/replacement_fixture.json",
-      "sha256": "7f056f3b97027d6b9d318806b80c6ce2b9ee5f339bfb72072f39f7af2cbf36d7",
-      "bytes": 29586
-    },
-    {
-      "path": "measurement_rows_derived.json",
-      "producer_path": "artifacts/replacement_measurement/measurement_rows_derived.json",
-      "sha256": "f99a6cf6c2f62f693f9076c7a1225c9ecff61167275bc52b7121aa0c77bcd95a",
-      "bytes": 72982
-    },
-    {
-      "path": "llm_contract_benchmark.json",
-      "producer_path": "tests/fixtures/spec_validation_benchmark/llm_contract_benchmark.json",
-      "sha256": "7800f8819be5bbff21c255c15bdcd041882365be2166fdd043939e69da4adc54",
-      "bytes": 192265
-    }
-  ]
+    "schema": "mumei-demo.replacement-recheck-pin/v0",
+    "producer_repo": "mumei-lang/mumei-agent",
+    "producer_commit": "a9fc266d47bdf79bd914a637eca0dce6a8c0c6dd",
+    "vendored_at": "2026-12-05",
+    "note": "byte-for-byte copies verified against the producer merge commit of mumei-agent#1637 (benchmark fixture 219->228 cases) and mumei-agent#1639 (measurement_rows_derived 219->228 rows); producer scripts are never executed — artifacts are parsed as data only. Round-4 corpus extension: llm_contract_benchmark.json 219->228 cases (PY07-D01/PY08-D01/TS04-D01 x3 measurement-only specimens per mumei-demo#664 round-4 specimen authoring), and measurement_rows_derived.json 219->228 rows (round-4 declared extension, deterministic derivation from committed benchmark labels). replacement_fixture.json unchanged. Round-4 measurement-universe admission and cohort placement await round-4 pre-registration — this vendoring extends the corpus input only.",
+    "files": [
+        {
+            "path": "replacement_fixture.json",
+            "producer_path": "artifacts/replacement_measurement/replacement_fixture.json",
+            "sha256": "7f056f3b97027d6b9d318806b80c6ce2b9ee5f339bfb72072f39f7af2cbf36d7",
+            "bytes": 29586
+        },
+        {
+            "path": "measurement_rows_derived.json",
+            "producer_path": "artifacts/replacement_measurement/measurement_rows_derived.json",
+            "sha256": "f1cf7d50cbf06f9c78c779a667174cc94d610e1449b1aee93fb64019c2d597ec",
+            "bytes": 76438
+        },
+        {
+            "path": "llm_contract_benchmark.json",
+            "producer_path": "tests/fixtures/spec_validation_benchmark/llm_contract_benchmark.json",
+            "sha256": "de4d19297a0a6dc9f622aee74b7fb0c7c65af1fd2f71cd317bef163fca14c2b3",
+            "bytes": 202970
+        }
+    ]
 }
