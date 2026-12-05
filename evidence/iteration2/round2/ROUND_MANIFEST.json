@@ -1,0 +1,84 @@
+{
+  "schema": "mumei-demo.iteration2-round-manifest/v0",
+  "round_id": "iteration2-round2",
+  "round_label": "second real iteration-2 measurement — uniform-blind LLM contract generation over the extended 216-case corpus (PY05-D01 declared extension)",
+  "measurement_completed_at": "2026-12-05T05:37:00Z",
+  "evaluation_plan_digest": "839d8be18f5caab01055bf6a332aff16de7c85616d0107a87a626c95dad963e9",
+  "pre_registration": {
+    "issue": "https://github.com/mumei-lang/mumei-demo/issues/621",
+    "ordering": "plan digest publicly recorded BEFORE measurement start — sequence evidence; commitments 1-4 cover machinery revision, corpus extension declaration, generation and freeze-input assembly"
+  },
+  "executor_identity": {
+    "binary_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+    "binary_version": "mumei-0.7.3",
+    "pin_declaration": "binary identity is pinned by sha256 digest — the executing binary bytes are byte-identical to the pinned digest; anything else is a declaration; same pin as round-1, re-verified per #616 analysis",
+    "pin_status": "pinned",
+    "source_commit": "edc25008959581e34374a82fdf92a053106488ad"
+  },
+  "bundle_tarball_sha256": "62f570f430858f5318556ae42017da1b72d0f4972fb607f4e8cd42fca10966c2",
+  "bundle_file_count": 143,
+  "pinned_source_file_count": 142,
+  "integrity_reverification": "all 142 PINNED_SOURCE digests re-verified byte-identical immediately before commit (this lane)",
+  "generation_accounting": {
+    "corpus_rows": 29,
+    "adopted": 20,
+    "refused": 9,
+    "coverage": "adopted ∪ refused = 29 corpus rows exactly and disjointly — refusal-aware exact coverage (#629 machinery)",
+    "refusal_nature": "all 9 refusals are verbatim FAIL model-refusals; zero parse/provider/guard rejections",
+    "refused_rows": [
+      "GO03-D06/run2",
+      "PY03-D03/run3",
+      "RS01-D04/run1",
+      "RS01-D04/run2",
+      "RS01-D04/run3",
+      "RS03-D02/run1",
+      "SOL01-D07/run2",
+      "SOL01-D07/run3",
+      "SOL03-D08/run3"
+    ]
+  },
+  "outcome_distribution": {
+    "rows_measured": 20,
+    "training": {
+      "rows_measured": 6,
+      "false_acceptance_resolution": 3,
+      "not_established": 3
+    },
+    "confirmatory": {
+      "rows_measured": 3,
+      "correct_behavior_retained": 3
+    },
+    "held_out": {
+      "rows_measured": 5,
+      "correct_behavior_retained": 4,
+      "not_established": 1
+    },
+    "auxiliary": {
+      "rows_measured": 6,
+      "correct_behavior_retained": 6
+    },
+    "false_acceptance_resolution_total": 3,
+    "false_acceptance_resolution_rows": [
+      "PY05-D01/run1",
+      "PY05-D01/run2",
+      "PY05-D01/run3"
+    ],
+    "note": "distribution from executor measurement; consumer independent verification pending at PR creation — merge is sequenced after verification completes. First-ever measurement of the false_acceptance_resolution path: the vacuity-resistant PY05-D01 specimen (#611) resolved 3/3 as designed; TS03-D09 rows remain vacuity-guarded not_established. Per-round evidence, not a correctness claim about unmeasured behavior"
+  },
+  "consumer_verification": {
+    "status": "pending",
+    "verified_before_commit": false,
+    "note": "consumer independent verification is sequenced BEFORE merge of this PR — the bytes committed here are the exact tarball digest verified by the orchestrator"
+  },
+  "provenance_boundary": "real measurement evidence — synthetic_fixture false; evidence class carried by bundle boundary/report synthetic boolean, not by artifact reference scheme",
+  "corpus_extension": {
+    "declared_extension_rows": [
+      "PY05-D01/run1",
+      "PY05-D01/run2",
+      "PY05-D01/run3"
+    ],
+    "basis": "declared design decision (mumei-agent docs/analysis/iteration2_corpus_extension_declared.json, pre-registered in #621 commitment 2), never machine-derived; outcome labels verbatim from the 216-case vendored benchmark"
+  },
+  "invalidation": "none recorded — invalidation_declaration in measurement_manifest.json governs",
+  "immutability": "committed evidence bytes are immutable; corrections supersede, never rewrite"
+}
