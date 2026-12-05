@@ -22,12 +22,12 @@ of the evidence bundle.
 | Item | Value |
 |---|---|
 | Benchmark input | vendored 216-case `llm_contract_benchmark.json` sha256 `1d50972a35ded1333c94de0e425ad526fc8faa4495a0f8f4d29bdd556afc4a14` (producer merge commit `97ba62552706d95bd3c322c9e927a19359b8c65d`, mumei-agent#1634, re-vendored in mumei-demo#630) |
-| Producer machinery revision | `b3584cb7f30d663e596020c39f1681090656db3f` (mumei-demo, includes #622/#627/#629) |
+| Producer machinery revision | `53fa2d9d015d00f1fc0609c843c30b6fe6e48a97` (mumei-demo, includes #622/#627/#629/#633; scripts byte-identical to `b3584cb7f30d663e596020c39f1681090656db3f`) |
 | Frozen plan digest | `839d8be18f5caab01055bf6a332aff16de7c85616d0107a87a626c95dad963e9` (posted to #621 commitment 4 **before** measurement start) |
 | Freeze input assembly | sha256 `509347018aadc7609a9e092fc97b55237bac661460a867fe7ca8caf043eb9463` — assembled verbatim from vendored bytes, never a re-measurement (see below) |
 | Generation model | `[TBD: from generation evidence]` via OpenRouter, seed 0, temperature 0 |
 | Executor | binary sha256 `b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f`, in-session build of mumei source commit `edc25008959581e34374a82fdf92a053106488ad`, version mumei-0.7.3 — identical pin to round-1, re-verified per [#614/#616 cross-version comparability analysis] |
-| Bundle tarball sha256 | `62f570f430858f5318556ae42017da1b72d0f4972fb607f4e8cd42fca10966c2` (143 files, real-shaped, `--synthetic` unused throughout) |
+| Bundle tarball sha256 | `8b6ed8b3a4cd802327defe7c8125ce0f458bfb2d64d6df5242a4e997ef34eb93` (143 files, real-shaped, `--synthetic` unused throughout) — supersedes `62f570f430858f5318556ae42017da1b72d0f4972fb607f4e8cd42fca10966c2`, see amendment record below |
 
 ## What is new in round-2
 
@@ -53,6 +53,45 @@ of the evidence bundle.
    mechanically re-hashed from the static reference port tree with the
    pre-registered fixed-port cross-check passing on all 29 rows. No verifier
    execution happened in the assembly.
+
+## Amendment record — witness completion and re-measurement (#621 commitment 5)
+
+The first consumer re-check of the original bundle (tarball
+`62f570f4…`) detected two producer defects, and the consumer's fail-closed
+validation worked exactly as designed:
+
+1. **Producer reference incoherence** — the bundle pinned
+   `repository: mumei-lang/mumei-demo` with a merge commit belonging to
+   mumei-agent. Root cause: packaging invocation error (wrong
+   `--producer-merge-commit` argument), not machinery; corrected by
+   re-packaging with `b3584cb7f30d663e596020c39f1681090656db3f`. Defensive
+   validation making this class mechanically impossible at packaging time:
+   [mumei-demo#634](https://github.com/mumei-lang/mumei-demo/pull/634).
+2. **PY05-D01 baseline defect witness absent** — #611's corpus extension
+   authoring added the port pair without the witness artifact (71/72 manifest
+   entries). Measurement correctly failed closed to `unknown` verdicts, but
+   the consumer schema rightfully requires pinned witness provenance for
+   evaluated rows. Completed in
+   [mumei-demo#633](https://github.com/mumei-lang/mumei-demo/pull/633): the
+   witness is the verbatim Z3 counterexample on the buggy body against the
+   defect-revealing strengthened clause (`{"x": 2, "lo": 1, "hi": 1}`),
+   provenance class `mumei_counterexample_on_buggy` — machine-derived, not
+   hand-picked. Post-hoc completion is blind-safe because witness retention
+   is auxiliary per-row evidence, never a classification decision-table
+   input.
+
+Re-measurement under the commitment-5 amendment:
+
+- **Determinism verified**: two executions with identical inputs produced
+  byte-identical report bytes (environment-dependent digest concern excluded).
+- **Classification outcomes invariant**: all 20 rows identical across
+  correct_behavior_retained / regression / not_established /
+  false_acceptance_resolution — exactly as the amendment declared.
+- **Only delta**: PY05-D01 run1/2/3 witness-retention verdicts
+  `unknown` → `retained` (the witness input lies inside the candidate-admitted
+  region — consistent with the false_acceptance_resolution classifications).
+- The superseded tarball digest remains recorded verbatim; evidence is
+  corrected by supersession, never rewritten.
 
 ## Role separation
 
