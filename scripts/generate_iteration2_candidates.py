@@ -42,7 +42,8 @@ POLICY_RELATIVE_PATH = "policy.json"
 # defect-agnostic strengthening principles — generation input allowlist item,
 # never derived from any outcome. verbatime pinned.
 STRENGTHENING_PRINCIPLES = (
-    "defect-agnostic strengthening principles: tighten underspecified outputs with exact-result "
+    "defect-agnostic strengthening principles: tighten underspecified outputs — outputs carrying "
+    "no constraint, or only range/monotonicity constraints — with exact-result "
     "equalities; conjoin boundary exclusions for overflow-adjacent arithmetic; require explicit "
     "failure conditions for degenerate inputs; never weaken any existing conjunct; "
     "never drop or relax any requires conjunct — if arithmetic safety demands it, add guard "
@@ -57,7 +58,10 @@ STRENGTHENING_PRINCIPLES = (
     "do not use ternary conditional shapes — use implication or if/else shapes only; "
     "apply exact-result equalities only to fields the reference ensures already constrains — "
     "for any other field prefer range or inequality constraints, because an exact equality on an "
-    "unconstrained field is wrong almost everywhere"
+    "unconstrained field is wrong almost everywhere; when an output field's exact value is "
+    "expressible using arithmetic already present in the reference ensures, prefer the exact "
+    "equality over inequality forms — completing a weak inequality into an exact equality "
+    "re-arranges present arithmetic only and is not invention"
 )
 
 # frozen iteration-1 corpus row set — defect-selection metadata only, never
