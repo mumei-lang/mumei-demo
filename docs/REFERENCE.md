@@ -125,7 +125,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | Script | Option count | Description |
 |---|---:|---|
 | `scripts/generate_report.py` | 9 | Render a Mumei demo result. |
-| `scripts/run_specimen_audits.py` | 10 | Run `mumei-agent audit` over every specimen and score it against DEFECTS.json. |
+| `scripts/run_specimen_audits.py` | 11 | Run `mumei-agent audit` over every specimen and score it against DEFECTS.json. |
 | `scripts/extract_adjudication_worksheet.py` | 4 | Extract unreviewed and stale specimen-audit findings into a human-review worksheet. |
 | `scripts/run_baselines.py` | 13 | Run off-the-shelf static analyzers over the specimens and score them like the audit. |
 | `scripts/run_llm_only.py` | 8 | Ask an LLM alone (no Mumei) to review the specimens, and score it like the baselines. |
@@ -231,6 +231,7 @@ Run `mumei-agent audit` over every specimen and score it against DEFECTS.json.
 | `--scoreboard-dir` | `<SCOREBOARD_DIR>` | no | `specimens/scoreboard` | — |
 | `--specimens-readme` | `<SPECIMENS_README>` | no | `specimens/README.md` | — |
 | `--top-readme` | `<TOP_README>` | no | `README.md` | — |
+| `--with-llm` | — | no | `false` | explicitly opt in to an LLM-backed audit run. Without this flag the audit subprocess never sees a provider key (LLM_API_KEY and OPENAI_API_KEY are blanked in the child environment), enforcing the corpus rule that LLM audits never run unasked |
 | `--render-only` | — | no | `false` | re-render scoreboard SVGs and README blocks from history.json without running any audits |
 | `--rescore` | — | no | `false` | re-score the committed audit/audit.json files with the current adjudications.json and record the result, without running any audits |
 
