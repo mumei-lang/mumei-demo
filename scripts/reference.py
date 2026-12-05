@@ -59,6 +59,7 @@ CLI_SCRIPTS = (
     ("scripts/package_iteration2_bundle.py", "package_iteration2_bundle"),
     ("scripts/package_iteration2_sidecar.py", "package_iteration2_sidecar"),
     ("scripts/generate_migration_review_queue.py", "generate_migration_review_queue"),
+    ("scripts/run_golden_path_live_llm.py", "run_golden_path_live_llm"),
     ("scripts/generate_iteration2_freeze_plan.py", "generate_iteration2_freeze_plan"),
     ("scripts/replay_requires_witness.py", "replay_requires_witness"),
     ("scripts/evaluate_baseline_witness_retention.py", "evaluate_baseline_witness_retention"),
