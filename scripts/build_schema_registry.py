@@ -1,0 +1,92 @@
+"""schema registry builder — golden path hardening item 1, phase 1 (inventory).
+
+Mechanical inventory: scans producer scripts for `mumei-demo.*` schema string
+literals and emits schemas/registry.json per the design in
+docs/analysis/2026-12-06-schema-registry-design.md. Pure inventory — no behavior
+change. The registry is committed and digest-pinned; regeneration must be
+byte-deterministic (sorted output, stable formatting) so CI can fail closed on
+drift in phase 2.
+
+Known layout specs are bound by path+digest where a canonical spec document
+exists (the semantic-copy canonical spec pattern). Most entries have no layout
+spec yet — that gap is the phase-2 work item, recorded honestly as null.
+"""
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_RE = re.compile(r"mumei-demo\.[a-zA-Z0-9._-]+/v[0-9]+")
+
+# canonical layout specs that exist today — phase 2 authors the rest
+KNOWN_LAYOUT_SPECS = {
+    "mumei-demo.iteration2-semantic-copy-measurement/v0": "docs/iteration2/semantic_copy_canonical_spec.md",
+}
+
+
+def scan_schemas():
+    owners = {}
+    for path in sorted((ROOT / "scripts").glob("*.py")):
+        text = path.read_text()
+        for m in sorted(set(SCHEMA_RE.findall(text))):
+            owners.setdefault(m, set()).add(f"scripts/{path.name}")
+    return owners
+
+
+def build_registry():
+    owners = scan_schemas()
+    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    # preserve first-registration commits across regeneration — byte-deterministic
+    # output is required for the phase-2 drift gate; only genuinely new entries
+    # stamp the current HEAD
+    existing = {}
+    reg_path = ROOT / "schemas" / "registry.json"
+    if reg_path.is_file():
+        for e in json.loads(reg_path.read_text()).get("entries", []):
+            existing[e["id"]] = e
+    entries = []
+    for schema_id in sorted(owners):
+        prior = existing.get(schema_id, {})
+        entry = {
+            "id": schema_id,
+            "owner": sorted(owners[schema_id]),
+            "layout_spec": prior.get("layout_spec"),
+            "layout_spec_sha256": prior.get("layout_spec_sha256"),
+            "status": prior.get("status", "active"),
+            "registered_at_commit": prior.get("registered_at_commit", head),
+        }
+        spec = KNOWN_LAYOUT_SPECS.get(schema_id)
+        if spec is not None and entry["layout_spec"] is None:
+            spec_bytes = (ROOT / spec).read_bytes()
+            entry["layout_spec"] = spec
+            entry["layout_spec_sha256"] = hashlib.sha256(spec_bytes).hexdigest()
+        entries.append(entry)
+    return {
+        "schema": "mumei-demo.schema-registry/v0",
+        "phase": "1 — inventory only, no enforcement; versioning rules verbatim in docs/analysis/2026-12-06-schema-registry-design.md",
+        "entries": entries,
+    }
+
+
+def main():
+    registry = build_registry()
+    out = ROOT / "schemas" / "registry.json"
+    out.parent.mkdir(exist_ok=True)
+    payload = json.dumps(registry, indent=1, sort_keys=True) + "\n"
+    if "--check" in sys.argv:
+        existing = out.read_text() if out.is_file() else None
+        if existing != payload:
+            print("schema registry drift — regenerate with scripts/build_schema_registry.py", file=sys.stderr)
+            return 1
+        print(f"schema registry current: {len(registry['entries'])} entries")
+        return 0
+    out.write_text(payload)
+    print(f"registry written: {len(registry['entries'])} schema entries, sha256 {hashlib.sha256(payload.encode()).hexdigest()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
