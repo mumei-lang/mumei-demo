@@ -19,7 +19,19 @@ import validate_iteration2_v2_schemas as v2  # noqa: E402
 import test_measure_iteration2 as mfix  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
-COMMIT = "c" * 40
+def _repo_head() -> str:
+    import subprocess
+
+    proc = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True,
+        cwd=Path(__file__).resolve().parents[1],
+    )
+    head = proc.stdout.strip()
+    return head if len(head) == 40 else "0" * 40
+
+
+COMMIT = _repo_head()  # must be a real commit of this repo — packager validation is fail-closed
+FOREIGN_COMMIT = "97ba62552706d95bd3c322c9e927a19359b8c65d"  # mumei-agent merge commit — never a mumei-demo commit
 
 
 def sha(data: bytes) -> str:
@@ -470,3 +482,27 @@ def test_runner_shaped_benchmark_input_self_contained_in_bundle(measured, tmp_pa
     assert bundled.read_bytes() == benchmark_bytes, "bundle bytes must byte-equal the workspace input copy"
     assert entries["inputs/benchmark.json"]["sha256"] == hashlib.sha256(benchmark_bytes).hexdigest(), \
         "consumer recomputes this digest over bundle bytes — it must match the input identity"
+
+
+def test_producer_revision_foreign_commit_refused(tmp_path):
+    """defect regression: a mumei-agent merge commit must never be accepted as
+    the mumei-demo producer reference — the round-2 invocation error class."""
+    from package_iteration2_bundle import validate_producer_revision
+
+    problem = validate_producer_revision(FOREIGN_COMMIT)
+    assert problem is not None
+    assert "not a commit of mumei-lang/mumei-demo" in problem
+
+
+def test_producer_revision_real_head_accepted():
+    from package_iteration2_bundle import validate_producer_revision
+
+    assert validate_producer_revision(COMMIT) is None
+
+
+def test_producer_revision_malformed_refused():
+    from package_iteration2_bundle import validate_producer_revision
+
+    assert validate_producer_revision("not-a-commit") is not None
+    assert validate_producer_revision("") is not None
+    assert validate_producer_revision("c" * 40) is not None  # well-formed but not a repo commit

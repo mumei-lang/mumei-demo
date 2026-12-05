@@ -26,6 +26,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -53,6 +54,34 @@ GENERATED_KINDS = {
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def validate_producer_revision(producer_merge_commit: str) -> str | None:
+    """Fail-closed coherence check for the producer reference pin.
+
+    The bundle pins ``repository: mumei-lang/mumei-demo`` verbatim, so the merge
+    commit must be an actual commit of THIS repository — anything else is an
+    invocation error (e.g. pinning a producer-artifact merge commit from a
+    different repository), and packaging must refuse rather than emit a bundle
+    whose producer reference is structurally incoherent.
+    """
+    if not re.fullmatch(r"[0-9a-f]{40}", producer_merge_commit or ""):
+        return "producer merge commit malformed — must be a full lowercase sha1"
+    repo_root = Path(__file__).resolve().parent.parent
+    try:
+        proc = subprocess.run(
+            ["git", "cat-file", "-t", producer_merge_commit],
+            cwd=repo_root, capture_output=True, text=True, timeout=15,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"producer merge commit not verifiable — git unavailable: {exc}"
+    if proc.returncode != 0 or proc.stdout.strip() != "commit":
+        return (
+            "producer merge commit is not a commit of mumei-lang/mumei-demo — "
+            "the pinned repository and the commit must be coherent; packaging refuses "
+            "rather than issuing a bundle with an incoherent producer reference"
+        )
+    return None
 
 
 def artifact_reference(rel: str) -> str:
@@ -83,6 +112,10 @@ def package(
 
     def incomplete(reason: str) -> dict:
         return {"status": "incomplete", "reason": reason}
+
+    revision_problem = validate_producer_revision(producer_merge_commit)
+    if revision_problem is not None:
+        return incomplete(revision_problem)
 
     plan_bytes = plan_path.read_bytes()
     plan = json.loads(plan_bytes.decode("utf-8"))
