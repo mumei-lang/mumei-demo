@@ -41,7 +41,11 @@ REQUIRED_VENDORED = (
     "llm_contract_benchmark.json",
 )
 
-EXPECTED_PORT_PAIRS = 71
+# Anti-tamper integrity pin for the reference port tree — NOT outcome evidence.
+# The count must be bumped with each corpus extension: the tree is the living
+# benchmark input, and the invariant exists to catch missing/extra port pairs at
+# execution time. 71 = original 213-case corpus; 72 = +PY05-D01 (FA extension).
+EXPECTED_PORT_PAIRS = 72
 PRIMARY_COHORT_KEYS = frozenset({
     ("GO03-D06", 1), ("GO03-D06", 2), ("GO03-D06", 3),
     ("PY01-D10", 1), ("PY01-D10", 2),

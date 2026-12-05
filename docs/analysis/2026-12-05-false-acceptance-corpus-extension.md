@@ -51,7 +51,25 @@ PY05-D01 (`clamp_int` in new specimen `py-05-intutils`):
   binary raises a complete witness `{x: 0, lo: 0, hi: 0}` with
   `provenance.complete = true` on the ensures_unsat control harness — measured.
 
-## Corpus addition
+## Corpus addition — established-rule compliance correction
+
+Initial staging appended rows directly to the vendored benchmark. That violates
+the established vendoring rule: `llm_contract_benchmark.json` is digest-pinned
+immutable producer bytes (PINNED_SOURCE.json binds producer repo/commit/per-file
+sha256 fail-closed). Corrected design:
+
+- vendored benchmark bytes are UNTOUCHED (integrity guard test added)
+- the 3 run rows are staged in `proofs/iteration2-corpus-extension/PY05-D01.rows.json`
+  (schema `mumei-demo.iteration2-corpus-extension-staging/v0`) with explicit
+  `staged_design_only` status
+- integration path (established rule): the mumei-agent producer pipeline emits
+  updated benchmark bytes, then re-vendoring updates PINNED_SOURCE — both are
+  pre-registered future work, outside this corpus-design lane
+- `EXPECTED_PORT_PAIRS` anti-tamper pin bumped 71→72 with a documenting comment:
+  it is an execution-time integrity check over the living port tree, not outcome
+  evidence — corpus extension legitimately extends the tree
+
+## Original corpus addition notes
 
 Three run rows (run1/2/3) added to `llm_contract_benchmark.json` following the
 established surface-phrasing-variation pattern (same contract, parenthesization

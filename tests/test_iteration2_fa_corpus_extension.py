@@ -14,13 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-BENCH = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
+STAGED = ROOT / "proofs" / "iteration2-corpus-extension" / "PY05-D01.rows.json"
 PORT_DIR = ROOT / "proofs" / "python" / "py-05-intutils" / "PY05-D01"
 
 
 def rows():
-    bench = json.loads(BENCH.read_text())
-    return [c for c in bench["cases"] if c["id"] == "PY05-D01"], bench
+    doc = json.loads(STAGED.read_text())
+    assert doc["schema"] == "mumei-demo.iteration2-corpus-extension-staging/v0"
+    return doc["rows"], doc
 
 
 def test_three_runs_present_with_established_variation_pattern():
@@ -85,6 +86,15 @@ def test_specimen_material_consistent():
     assert defects["defects"][0]["function"] == "clamp_int"
     source = (ROOT / "specimens" / "python" / "py-05-intutils" / "intutils.py").read_text()
     assert "hi + 1" in source  # planted defect present in specimen source
+
+
+def test_vendored_benchmark_bytes_unmodified():
+    """The digest-pinned vendored benchmark is immutable producer bytes — corpus
+    extension must NOT mutate it; integration is the producer pipeline's job."""
+    problems = []
+    import measure_replacement_recheck as meas
+    sys.path.insert(0, str(ROOT / "scripts"))
+    assert meas.load_vendored(problems) is not None and not problems
 
 
 def test_generation_runner_allowlist_compatibility():
