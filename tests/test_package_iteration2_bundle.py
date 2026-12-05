@@ -265,6 +265,27 @@ def test_cli_end_to_end(measured, tmp_path):
     assert (tmp_path / "cli-bundle" / "PINNED_SOURCE.json").is_file()
 
 
+def test_cli_incomplete_exits_nonzero_without_pin_source(measured, tmp_path):
+    import subprocess
+    output = tmp_path / "cli-incomplete-bundle"
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "package_iteration2_bundle.py"),
+         "--plan", str(measured["plan_path"]),
+         "--executor-output", str(measured["out"]),
+         "--candidate-dir", str(measured["fx"]["candidate_dir"]),
+         "--iteration1-artifact", str(measured["iteration1"]),
+         "--output-dir", str(output),
+         "--producer-merge-commit", COMMIT,
+         "--synthetic"],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode != 0
+    result = json.loads(proc.stdout)
+    assert result["status"] == "incomplete"
+    assert "candidate manifest" in result["reason"]
+    assert not (output / "PINNED_SOURCE.json").exists()
+
+
 def test_plan_role_bytes_match_frozen_plan(measured, tmp_path):
     result, bundle = package_bundle(measured, tmp_path)
     pin = load_pin(bundle)
