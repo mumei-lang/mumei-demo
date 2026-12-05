@@ -42,6 +42,37 @@ Review these entries together:
 
 Paths inside `migration_execution.json` are runner/workspace provenance, not portable links in the downloaded artifact.
 
+## 1.5. Generate the risk-ordered review queue before reading candidates
+
+Review effort is bounded only if the queue is ordered before time is spent.
+Generate the ordering aid mechanically:
+
+```
+python3 scripts/generate_migration_review_queue.py \
+  --execution migration-execution/migration_execution.json \
+  --output-json review-queue.json --output-md review-queue.md
+```
+
+The queue implements the workload-bounding design of
+`docs/analysis/2026-12-05-migration-review-workload.md` (B2/B3):
+
+- **risk ordering** (B3): blockers present (manual-design cost) first, then
+  substantive contract shapes, then vacuity-shaped heuristics (batchable
+  defer candidates), then operational errors (never reviewable intent). The
+  ordering is heuristic metadata ordering — prioritization only, never
+  workload reduction and never a correctness signal. Under time pressure,
+  bounded-effort review degrades gracefully instead of randomly.
+- **clause-delta views** (B2): requires/ensures are split into top-level
+  conjuncts mechanically and diffed between the extracted baseline contract
+  and the final generated contract, because the observed failure mode is
+  clause-level addition (out-of-contract invention). The delta is an
+  ordering aid, never a replacement: the full clause text is always carried
+  verbatim in the queue output, and when conjunct parsing fails the entry
+  falls back to full-text review with the fallback recorded, never hidden.
+
+Reviewing in queue order is a convenience, not a permission: every candidate
+still passes through sections 2–7 independently.
+
 ## 2. Classify every candidate
 
 For each candidate, record one of: reject, defer, adopt with edits, or adopt unchanged only after explicit review. `ready_for_human_review` is only a review queue. `blocked` means the evidence has explicit gaps; it is not a failure class that can be bypassed by copying the generated file.
@@ -217,6 +248,15 @@ On every action pin upgrade, first check the upstream diff scope — it can make
 The responsibility boundary is asymmetric by design. The template in `mumei-demo` follows the pinned action: its example manifest is expected to be current at the template's own pin. A consumer repository's copy is repo-owned and never updates itself when the template changes; the consumer must review and refresh it in their own repository as part of their pin-upgrade review. A consumer manifest that still cites an older pin's generated hash is not necessarily wrong as history, but presenting it as current provenance is a documentation drift that reviewers should correct during the pin-upgrade review rather than leave to accumulate.
 
 Certificates are not committed by default in this template. If a repository deliberately adopts certificate distribution, treat certificate generation, refresh, review, and CODEOWNERS protection as separate policy. `mumei verify-cert --strict` checks certificate/source correspondence; it is not a fresh Z3 re-proof and not host semantic-equivalence proof.
+
+## 6.5. Log reviewer time as first-class friction data (B5)
+
+No reviewer-minutes measurement exists anywhere in this program; every
+workload model is byte volumes only. When you execute this runbook, record
+minutes per section and per candidate class (blocker resolution, substantive
+review, batch defer) as friction data — even coarse self-reported numbers.
+Until such measurement exists, any minute-denominated workload claim is an
+overclaim, and your recording is the measurement that ends that.
 
 ## 7. Rejection, abandonment, and partial adoption paths
 
