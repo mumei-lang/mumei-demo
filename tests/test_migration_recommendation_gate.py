@@ -116,3 +116,90 @@ def test_outcome_types_strict():
 def test_round_keys_exact():
     doc = mutate(load(), ["evidence_rounds", 1, "extra_field"], 1)
     assert any("exact keys" in p for p in validate_gate_instance(doc))
+
+
+# --- I3: pin tamper fail-closed via evidence cross-check ---
+
+
+def test_committed_instance_passes_evidence_crosscheck():
+    assert validate_gate_instance(load(), evidence_root=ROOT) == []
+
+
+def test_pin_tamper_valid_hex_wrong_digest_fails_closed():
+    # a tampered pin that is still well-formed hex must be caught by the
+    # byte-level cross-check, never by shape validation alone
+    doc = mutate(load(), ["evidence_rounds", 1, "round_manifest_sha256"], "0" * 64)
+    problems = validate_gate_instance(doc, evidence_root=ROOT)
+    assert any("pin diverges" in p for p in problems)
+
+
+def test_pin_tamper_without_crosscheck_is_blind():
+    # documents exactly why the cross-check exists: shape validation alone
+    # cannot detect a well-formed but wrong pin
+    doc = mutate(load(), ["evidence_rounds", 1, "round_manifest_sha256"], "0" * 64)
+    assert validate_gate_instance(doc) == []
+
+
+def test_tampered_evidence_bytes_fail_closed(tmp_path):
+    import shutil
+
+    shutil.copytree(ROOT / "evidence", tmp_path / "evidence")
+    manifest = tmp_path / "evidence" / "iteration2" / "round2" / "ROUND_MANIFEST.json"
+    manifest.write_bytes(manifest.read_bytes() + b" ")
+    problems = validate_gate_instance(load(), evidence_root=tmp_path)
+    assert any("pin diverges" in p for p in problems)
+
+
+def test_missing_evidence_file_fails_closed(tmp_path):
+    problems = validate_gate_instance(load(), evidence_root=tmp_path)
+    assert any("unreadable" in p for p in problems)
+
+
+# --- I3: stale-evidence detection degrades to T-manual ---
+
+CURRENT_REVISION = "53fa2d9d015d00f1fc0609c843c30b6fe6e48a97"  # round-2 machinery revision
+
+
+def test_current_revision_matching_passes():
+    assert validate_gate_instance(load(), current_machinery_revision=CURRENT_REVISION) == []
+
+
+def test_stale_evidence_t_alloc_rejected():
+    doc = load()
+    problems = validate_gate_instance(doc, current_machinery_revision="f" * 40)
+    assert any("stale evidence" in p and "T-alloc" in p for p in problems)
+
+
+def test_stale_evidence_t_caution_rejected():
+    doc = mutate(load(), ["tier"], "T-caution")
+    problems = validate_gate_instance(doc, current_machinery_revision="f" * 40)
+    assert any("stale evidence" in p for p in problems)
+
+
+def test_stale_evidence_t_manual_coherent():
+    doc = mutate(load(), ["tier"], "T-manual")
+    assert validate_gate_instance(doc, current_machinery_revision="f" * 40) == []
+
+
+def test_stale_check_absent_without_current_revision():
+    # no current revision supplied → no stale detection, validator stays blind by design
+    assert validate_gate_instance(load()) == []
+
+
+# --- I3: supersession handling ---
+
+
+def test_self_supersession_incoherent():
+    doc = mutate(load(), ["supersedes"], load()["gate_instance_id"])
+    assert any("self-supersession" in p for p in validate_gate_instance(doc))
+
+
+def test_superseding_instance_validates():
+    doc = load()
+    doc["supersedes"] = doc["gate_instance_id"]
+    doc["gate_instance_id"] = "payment-ledger-gate-2026-12-05-round2-corrected"
+    assert validate_gate_instance(doc) == []
+
+
+def test_supersedes_null_in_first_instance():
+    assert load()["supersedes"] is None
