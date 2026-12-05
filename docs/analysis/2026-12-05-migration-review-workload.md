@@ -191,7 +191,10 @@ any future minute-denominated claim without this measurement is an overclaim.
 ## What this analysis does not establish
 
 - No reviewer-time measurements exist; all workload figures are byte volumes.
-- The bounding directions are unimplemented designs; B1 is documentation-only,
-  B2–B4 require machinery that does not exist yet.
+- The bounding directions are partially implemented as of 2026-12-05: B1 is
+  documentation-only (implemented in #655), B2/B3 machinery exists
+  (`scripts/generate_migration_review_queue.py` — risk-ordered review queue
+  with clause-delta ordering aids) and B5 is a runbook instrumentation
+  section; B4 requires machinery that does not exist yet.
 - Migration-scale candidate counts (50–200) are estimates, not measurements —
   no real consumer migration has completed the full path.
