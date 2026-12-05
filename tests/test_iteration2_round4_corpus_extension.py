@@ -142,10 +142,13 @@ def test_ts03d09v2_is_versioned_row_not_edit():
     assert (original / "fixed.mm").is_file(), "original TS03-D09 port must remain untouched"
 
 
-def test_staging_not_in_vendored_benchmark():
-    """Staged rows must never appear in the digest-pinned vendored benchmark
-    before the producer pipeline emits updated bytes."""
+def test_staging_now_vendored_post_chain():
+    """Post-chain reality: the producer pipeline HAS emitted updated bytes and the
+    re-vendoring (#669) is complete — the specimen rows MUST now appear in the
+    digest-pinned vendored benchmark. This test originally asserted pre-vendoring
+    staging hygiene (rows absent); it is intentionally inverted after the chain
+    completed, and now guards against accidental benchmark regression."""
     vendored = ROOT / "proofs" / "replacement_recheck" / "vendored" / "llm_contract_benchmark.json"
     text = vendored.read_text()
     for did in SPECIMENS:
-        assert f'"{did}"' not in text, f"{did}: staged row leaked into vendored benchmark"
+        assert f'"{did}"' in text, f"{did}: vendored benchmark regression — row missing after completed re-vendoring"
