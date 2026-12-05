@@ -77,6 +77,9 @@ CORPUS_ROWS = [
     ("TS03-D09", 1), ("TS03-D09", 2), ("TS03-D09", 3),
     ("PY05-D01", 1), ("PY05-D01", 2), ("PY05-D01", 3),
     ("PY06-D01", 1), ("PY06-D01", 2), ("PY06-D01", 3),
+    ("PY07-D01", 1), ("PY07-D01", 2), ("PY07-D01", 3),
+    ("PY08-D01", 1), ("PY08-D01", 2), ("PY08-D01", 3),
+    ("TS04-D01", 1), ("TS04-D01", 2), ("TS04-D01", 3),
 ]
 # exact coverage is enforced against the freeze plan downstream; this pinned
 # set mirrors the frozen iteration-1 corpus rows (defect-selection metadata only).
