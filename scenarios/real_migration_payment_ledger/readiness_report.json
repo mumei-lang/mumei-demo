@@ -12,7 +12,7 @@
       "note": "no refuted evidence present"
     },
     "spec_refinement_open_decisions": {
-      "open_decision_count": 3,
+      "open_decision_count": 2,
       "refinement_candidates": {
         "candidate_count": 0,
         "note": "empty candidate list is explicit absence of evidence-backed signals, not proof no issues exist; candidates are unreviewed review prompts",
@@ -40,22 +40,22 @@
     "refinement_candidates": {
       "path": "scenarios/real_migration_payment_ledger/spec_refinement_candidates.json",
       "resolved": true,
-      "sha256": "066986d03f11e797d068228c3143b244af87c6a3a4435e7b9b542bd730d2f299"
+      "sha256": "95e8e34ef309a5f48cac64558e908eff734a86d40227c62e29c8290a57580615"
     },
     "requirements": {
       "path": "scenarios/real_migration_payment_ledger/requirements.json",
       "resolved": true,
-      "sha256": "41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e"
+      "sha256": "a8263e8496e00893b8727ec3616ed8542888a897ef8b914a30cd15f62e5edb2e"
     },
     "traceability": {
       "path": "scenarios/real_migration_payment_ledger/agent_traceability.json",
       "resolved": true,
-      "sha256": "cdf1bef0fe2b2f56d90bc445e5c1d449dcc4975750d61eeed85360e17c652b8a"
+      "sha256": "eb1b27e982a5b74c89aaa0dcf82420cb7d96f36caa467fde0b4dac7cd9c8be8d"
     },
     "validation_reqlinked": {
       "path": "scenarios/real_migration_payment_ledger/spec_validation_current_reqlinked.json",
       "resolved": true,
-      "sha256": "ce2da1f16fded1e482efefb33878750ed88a4b6d65c00a5c14717a7ecf1205a4"
+      "sha256": "d146f5ec4f6736dcf276387e53dbd7f4ebfdccf97922558df025f3b823f3bc94"
     }
   },
   "lane": "real_migration_payment_ledger",
@@ -83,15 +83,6 @@
       "rationale": "The host leaves the remainder undistributed; largest-remainder or first-recipient policies are equally valid business choices. A verifier cannot answer this \u2014 requires a human business decision before the contract claims adequacy.",
       "requirement": "remainder ownership/distribution policy",
       "requirement_id": "P6"
-    },
-    {
-      "business_decision": "OPEN \u2014 truncation formalized as host-faithful, not endorsed",
-      "classification": "needs_review",
-      "decision": null,
-      "note": "OPEN business decision \u2014 reviewer-visible, never approval or adequacy evidence",
-      "rationale": "Host silently truncates; round-half-up/round-half-even are live alternatives with real money impact. The contract formalizes truncation because that is what the host does \u2014 adequacy of that policy is a business question, not a mathematical one.",
-      "requirement": "rounding policy for shares and fees",
-      "requirement_id": "P7"
     },
     {
       "business_decision": "OPEN \u2014 host-faithful additive model only; composite post_payment not yet formalized",
@@ -150,7 +141,7 @@
     },
     {
       "approval_state": "unreviewed",
-      "classification": "needs_review",
+      "classification": "formalized",
       "provenance": "producer-declared requirements.json \u2014 mirrored, never consumer-established",
       "requirement": "rounding policy for shares and fees",
       "requirement_id": "P7"
@@ -238,14 +229,14 @@
   "traceability_coverage": {
     "coverage_by_status": {
       "formalized": {
-        "count": 9,
+        "count": 10,
         "linked": 9,
-        "unlinked": 0
+        "unlinked": 1
       },
       "needs_review": {
-        "count": 3,
+        "count": 2,
         "linked": 0,
-        "unlinked": 3
+        "unlinked": 2
       },
       "unformalized": {
         "count": 2,
@@ -327,7 +318,7 @@
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-P7",
-        "status": "needs_review"
+        "status": "formalized"
       },
       {
         "approval_state": "unreviewed",
@@ -401,12 +392,11 @@
     ],
     "unlinked_open_or_unformalized": [
       "REQ-P6",
-      "REQ-P7",
       "REQ-L3",
       "REQ-L5",
       "REQ-L6"
     ],
-    "unlinked_open_or_unformalized_count": 5
+    "unlinked_open_or_unformalized_count": 4
   },
   "unformalized_modeling_limitations": [
     {

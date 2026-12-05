@@ -1,0 +1,20 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/583#issuecomment-7427235370",
+    "actor": "AkiraTamai",
+    "body": "{\n  \"schema\": \"mumei-demo.human-decision-command/v0\",\n  \"lane\": \"real_migration_payment_ledger\",\n  \"requirement_id\": \"P7\",\n  \"decision\": \"accept\",\n  \"affected_rows\": [],\n  \"rationale\": \"The current truncation policy is adopted as the documented migration fidelity baseline. A later business-policy change to half-up or half-even rounding would be a reformulation requiring its own evidence.\"\n}",
+    "body_sha256": "0439453b5376ab6417c20d4c880f8a638b56fdb34a01018b735b8a09c3666866"
+  },
+  "retrieval": {
+    "api_endpoint": "repos/mumei-lang/mumei-demo/issues/comments/7427235370",
+    "response_sha256": "8854d2b8faab94d7d4abae121432ca1c4b28fef9242d4aee6f2be1176d087dac",
+    "retrieved_at": "2026-12-04T23:57:01Z",
+    "transport": "github-api-read-only"
+  }
+}

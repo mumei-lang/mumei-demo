@@ -23,11 +23,12 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "scenarios" / "real_migration_payment_ledger"
 REQUIREMENTS = FIXTURE / "requirements.json"
 STATUSES = {"formalized", "unformalized", "rejected", "assumed", "needs_review"}
-# L2 left this set via the 2026-12-04 human decision accept (mumei-demo#575,
-# retrieval-recorded external event) — a recorded business/domain decision,
-# never laundering; its decided state is pinned separately below
-BUSINESS_NEEDS_REVIEW = {"P6", "P7", "L6"}
-DECIDED_ROWS = {"P1": "formalized", "L2": "formalized"}
+# L2 left this set via the 2026-12-04 human decision accept (mumei-demo#575)
+# and P7 via the 2026-12-05 accept (mumei-demo#583) — both retrieval-recorded
+# external events, recorded business/domain decisions, never laundering;
+# their decided states are pinned separately below
+BUSINESS_NEEDS_REVIEW = {"P6", "L6"}
+DECIDED_ROWS = {"P1": "formalized", "L2": "formalized", "P7": "formalized"}
 SCHEMA = "mumei-demo.payment-ledger-golden-path-check/v0"
 
 
