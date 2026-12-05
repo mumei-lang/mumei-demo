@@ -59,6 +59,27 @@ def mutate_json(path: Path, mutator) -> None:
 # positive: honest synthetic rehearsal validates end-to-end
 # ---------------------------------------------------------------------------
 
+def load_round2_report():
+    """Round-2 consistent input: the real iteration-1 report extended with
+    synthetic PY05-D01 FA rows (proven/proven shape) — mirrors what the
+    re-measured 216-case baseline will carry. Candidate coverage (29 rows)
+    and plan rows must match exactly, so handoff tests cannot pair the
+    pre-extension 26-row report with round-2 candidates."""
+    import copy
+    report, data, problems = fz.load_iteration1_report(REAL_REPORT)
+    assert problems == []
+    report = copy.deepcopy(report)
+    template = copy.deepcopy([r for r in report["rows"] if r["id"] == "TS03-D09"][0])
+    for run in (1, 2, 3):
+        row = copy.deepcopy(template)
+        row["id"] = "PY05-D01"
+        row["run"] = run
+        row["baseline_is_false_acceptance"] = True
+        row["baseline_is_correct_behavior"] = False
+        report["rows"].append(row)
+    return report, data
+
+
 def test_positive_handoff_validates_and_freeze_plan_valid(tmp_path):
     ws = generate_workspace(tmp_path)
     result, problems = validate_handoff(ws)
@@ -69,7 +90,7 @@ def test_positive_handoff_validates_and_freeze_plan_valid(tmp_path):
     # marks the uniform-blind pipeline path, never "real LLM"; the rehearsal
     # evidence class lives in the report/bundle synthetic boolean instead
     assert pin["provenance_class"] == "producer_declared"
-    report, data, _ = fz.load_iteration1_report(REAL_REPORT)
+    report, data = load_round2_report()
     plan, problems = fz.build_plan(report, data, REF, pin, candidate_manifest_bytes=result["manifest_bytes"], executor_identity=dict(PINNED_EXECUTOR))
     assert problems == []
     plan["plan_digest"] = v2.plan_digest(plan)
@@ -86,7 +107,7 @@ def test_no_hardcoded_policy_v1_regression(tmp_path):
     ws = generate_workspace(tmp_path)
     result, problems = validate_handoff(ws)
     assert problems == []
-    report, data, _ = fz.load_iteration1_report(REAL_REPORT)
+    report, data = load_round2_report()
     plan, problems = fz.build_plan(report, data, REF, result["pin"], candidate_manifest_bytes=result["manifest_bytes"], executor_identity=dict(PINNED_EXECUTOR))
     assert problems == []
     assert plan["candidate_generation"]["policy_id"] != "iteration2-generation-policy-v1"

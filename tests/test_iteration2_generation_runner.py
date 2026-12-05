@@ -37,10 +37,10 @@ def run_tmp(tmp_path, provider=None, **kwargs):
 def test_positive_completes_full_coverage(tmp_path):
     result = run_tmp(tmp_path)
     assert result["status"] == "completed", result
-    assert result["rows"] == 26
+    assert result["rows"] == len(gr.CORPUS_ROWS)
     manifest = json.loads(Path(result["manifest"]).read_text())
     assert v2.validate_candidate_manifest(manifest) == []
-    assert len(manifest["entries"]) == 26
+    assert len(manifest["entries"]) == len(gr.CORPUS_ROWS)
     keys = {f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}" for e in manifest["entries"]}
     assert keys == {f"{cid}/run{run}" for cid, run in gr.CORPUS_ROWS}
 
@@ -87,7 +87,7 @@ def test_workspace_manifest_paths_repo_relative(tmp_path):
     assert "candidates/manifest.json" in paths
     # every candidate artifact is covered
     candidate_paths = [p for p in paths if p.startswith("candidates/") and p.endswith(".json") and p != "candidates/manifest.json"]
-    assert len(candidate_paths) == 26
+    assert len(candidate_paths) == len(gr.CORPUS_ROWS)
 
 
 def test_uniform_blind_inputs_stripped(tmp_path):
@@ -151,11 +151,11 @@ def test_missing_benchmark_case_fail_closed(tmp_path):
 
 def test_candidate_byte_reuse_recorded_not_forced(tmp_path):
     result = run_tmp(tmp_path)
-    assert result["distinct_candidate_digests"] <= 26
+    assert result["distinct_candidate_digests"] <= len(gr.CORPUS_ROWS)
     manifest = json.loads(Path(result["manifest"]).read_text())
     # every entry keeps its own cohort key even when digests coincide
     keys = [f"{e['cohort_key']['id']}/run{e['cohort_key']['run']}" for e in manifest["entries"]]
-    assert len(keys) == len(set(keys)) == 26
+    assert len(keys) == len(set(keys)) == len(gr.CORPUS_ROWS)
 
 
 def test_manifest_coverage_exact(tmp_path):
@@ -305,7 +305,7 @@ def test_prompt_draft_digest_chain_emitted(tmp_path):
     assert result["status"] == "completed"
     evidence = json.loads(Path(result["evidence"]).read_text())
     chain = evidence["row_artifact_chain"]
-    assert len(chain) == 26
+    assert len(chain) == len(gr.CORPUS_ROWS)
     ws = tmp_path / "ws"
     manifest_paths = {e["path"] for e in evidence["workspace_manifest"]}
     for entry in chain:
@@ -494,4 +494,18 @@ def test_round1_regression_requires_drop_fail_closed(tmp_path):
 def test_mock_template_provider_unaffected_by_guards(tmp_path):
     result = run_tmp(tmp_path)
     assert result["status"] == "completed", result
-    assert result["rows"] == 26
+    assert result["rows"] == len(gr.CORPUS_ROWS)
+
+
+def test_corpus_rows_round2_coverage_29_including_py05d01():
+    """Round-2 corpus coverage regression: 29 rows, PY05-D01 runs 1-3 present,
+    and every corpus key exists in the vendored 216-case benchmark."""
+    import json
+    keys = {f"{cid}/run{run}" for cid, run in gr.CORPUS_ROWS}
+    assert len(keys) == 29
+    for run in (1, 2, 3):
+        assert f"PY05-D01/run{run}" in keys
+    bench = json.loads((ROOT / "proofs/replacement_recheck/vendored/llm_contract_benchmark.json").read_text())
+    bench_keys = {f"{c['id']}/run{c['run']}" for c in bench["cases"]}
+    missing = keys - bench_keys
+    assert not missing, f"corpus rows missing from vendored benchmark: {missing}"
