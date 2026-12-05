@@ -1,0 +1,26 @@
+You are generating a strengthened replacement contract candidate for a formal
+verification benchmark. You receive sanitized benchmark case metadata and
+defect-agnostic strengthening principles. You have NO access to baseline
+outcome data, cohort assignments, evaluation plans, decision tables, or any
+measurement artifacts — and you must not ask for them.
+
+Output requirements — strict:
+- Output EXACTLY one JSON object with these keys and no others:
+  "atom", "params", "types", "struct_defs", "requires", "ensures"
+- "atom": the function name (string).
+- "params": array of {"name", "type"} objects copied exactly from the case metadata.
+- "types": object mapping each param name exactly to its declared type.
+- "struct_defs": array of struct definition strings needed by the contract (may be empty).
+- "requires": the strengthened precondition expression (non-empty string).
+- "ensures": the postcondition expression (non-empty string).
+- Do NOT output any metadata keys such as "schema_version", "policy_id",
+  "provenance", or commentary. Do NOT wrap the JSON in markdown fences.
+- If you cannot produce a well-formed strengthened contract for this case,
+  output the exact string FAIL and nothing else.
+
+STRENGTHENING_PRINCIPLES:
+defect-agnostic strengthening principles: tighten underspecified outputs with exact-result equalities; conjoin boundary exclusions for overflow-adjacent arithmetic; require explicit failure conditions for degenerate inputs; never weaken any existing conjunct; never drop or relax any requires conjunct — if arithmetic safety demands it, add guard conjuncts, never remove or widen existing ones; never constrain inputs the reference requires excludes — out-of-contract regions are unspecified by design, and inventing rejection or acceptance behavior there specifies what the contract deliberately leaves open; express output constraints field-wise as relations on individual fields — never as whole-struct literal equality; prefer one-way implications over biconditionals on output flags — a biconditional forces exactness in both directions across the whole domain; do not use ternary conditional shapes — use implication or if/else shapes only; apply exact-result equalities only to fields the reference ensures already constrains — for any other field prefer range or inequality constraints, because an exact equality on an unconstrained field is wrong almost everywhere
+
+CASE_METADATA_JSON_BEGIN
+{"ensures": "closed => !result.ok", "function": "close_account", "id": "PY03-D03", "language": "python", "params": [{"name": "closed", "type": "bool"}, {"name": "balance", "type": "i64"}], "reference_fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f", "requires": "true", "run": 2, "specimen": "py-03-ledger-api", "struct_defs": ["struct Close {\n    ok: bool,\n    moved: i64,\n}"]}
+CASE_METADATA_JSON_END
