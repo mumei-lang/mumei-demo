@@ -113,9 +113,17 @@ def validate_generation_policy(policy: object) -> list:
         "llm_identity", "output_artifact_rule", "candidate_artifact_format",
         "llm_output_boundary",
     }
-    if not _exact_keys(policy, expected, "policy", problems):
+    # compatible optional addition (schema versioning rules): guidance_variant
+    # records the round-7 lane identity — protection carries the R3 copy
+    # prohibition, naturalistic does not. absent in pre-round-7 policies.
+    optional = {"guidance_variant"}
+    if not isinstance(policy, dict) or not set(policy) <= expected | optional or not expected <= set(policy):
+        keys = set(policy) if isinstance(policy, dict) else set()
+        problems.append(f"policy: exact keys violation — missing={sorted(expected - keys)} unexpected={sorted(keys - expected - optional)}")
         return problems
     assert isinstance(policy, dict)
+    if "guidance_variant" in policy and policy["guidance_variant"] not in ("protection", "naturalistic"):
+        problems.append("policy.guidance_variant: must be exactly protection or naturalistic — lane identity is closed-set")
     if policy["schema_version"] != POLICY_SCHEMA:
         problems.append("policy.schema_version: unknown schema")
     if not isinstance(policy["policy_id"], str) or not policy["policy_id"]:

@@ -41,7 +41,7 @@ POLICY_RELATIVE_PATH = "policy.json"
 
 # defect-agnostic strengthening principles — generation input allowlist item,
 # never derived from any outcome. verbatime pinned.
-STRENGTHENING_PRINCIPLES = (
+STRENGTHENING_PRINCIPLES_BASE = (
     "defect-agnostic strengthening principles: tighten underspecified outputs — outputs carrying "
     "no constraint, or only range/monotonicity constraints — with exact-result "
     "equalities; conjoin boundary exclusions for overflow-adjacent arithmetic; require explicit "
@@ -73,11 +73,21 @@ STRENGTHENING_PRINCIPLES = (
     "apply this act shape, not this arithmetic: derive the exact equality from the specimen's "
     "own reference ensures arithmetic; a candidate that reuses the example's identifiers or "
     "arithmetic is a copy failure, not strengthening"
+)
+
+# round-7 lane split (pre-registration #713): the protection lane carries the R3
+# copy prohibition verbatim; the measurement lane is naturalistic — the same base
+# text with the prohibition block absent, restoring the round-5/R2-era posture.
+# lane identity is an explicit generation parameter, never implicit.
+COPY_PROHIBITION_BLOCK = (
     "; copy prohibition: reproducing the input ensures unchanged — byte-identical, "
     "whitespace-equivalent, or identical up to consistent renaming of identifiers — is a copy "
     "failure, never a strengthening act. if every strengthening you can derive reproduces "
     "the input ensures, refuse rather than copy"
 )
+STRENGTHENING_PRINCIPLES = STRENGTHENING_PRINCIPLES_BASE + COPY_PROHIBITION_BLOCK
+STRENGTHENING_PRINCIPLES_NATURALISTIC = STRENGTHENING_PRINCIPLES_BASE
+GUIDANCE_VARIANTS = ("protection", "naturalistic")
 
 # frozen iteration-1 corpus row set — defect-selection metadata only, never
 # outcome data. mirrors the pinned PRIMARY+AUXILIARY cohort keys of
@@ -100,6 +110,20 @@ CORPUS_ROWS = [
     ("PY08-D01", 1), ("PY08-D01", 2), ("PY08-D01", 3), ("PY08-D01", 4), ("PY08-D01", 5),
     ("TS04-D01", 1), ("TS04-D01", 2), ("TS04-D01", 3), ("TS04-D01", 4), ("TS04-D01", 5),
 ]
+
+# round-7 extended row universe (pre-registration #713): base 75 rows plus
+# runs 6/7 for the six confirmatory/auxiliary defects — power-first extension
+# C1. rows are corpus positions shared across both lanes; lane identity is a
+# generation parameter, never part of the row key.
+ROUND7_EXTENSION_ROWS = [
+    ("GO03-D06", 6), ("GO03-D06", 7),
+    ("RS01-D04", 6), ("RS01-D04", 7),
+    ("SOL03-D08", 6), ("SOL03-D08", 7),
+    ("PY03-D03", 6), ("PY03-D03", 7),
+    ("SOL01-D07", 6), ("SOL01-D07", 7),
+    ("TS03-D04", 6), ("TS03-D04", 7),
+]
+ROUND7_CORPUS_ROWS = CORPUS_ROWS + ROUND7_EXTENSION_ROWS
 # exact coverage is enforced against the freeze plan downstream; this pinned
 # set mirrors the frozen iteration-1 corpus rows (defect-selection metadata only).
 
@@ -464,13 +488,24 @@ CASE_METADATA_BEGIN = "CASE_METADATA_JSON_BEGIN"
 CASE_METADATA_END = "CASE_METADATA_JSON_END"
 
 
-def build_prompt(case_metadata: dict) -> str:
+def guidance_for_variant(variant: str) -> str:
+    """Lane-explicit guidance selection (round-7 pre-registration #713) —
+    protection carries the R3 copy prohibition verbatim; naturalistic is the
+    same base text with the prohibition absent. Anything else fails closed."""
+    if variant == "protection":
+        return STRENGTHENING_PRINCIPLES
+    if variant == "naturalistic":
+        return STRENGTHENING_PRINCIPLES_NATURALISTIC
+    raise ValueError(f"unknown guidance variant {variant!r} — lane identity must be explicit, refused fail-closed")
+
+
+def build_prompt(case_metadata: dict, guidance_variant: str = "protection") -> str:
     """Render the versioned prompt template artifact with sanitized metadata +
     strengthening principles — never outcome data. The template file bytes are
     digest-pinned in the policy; any template edit changes the pin."""
     import string
     rendered = string.Template(PROMPT_TEMPLATE_TEXT).substitute(
-        STRENGTHENING_PRINCIPLES=STRENGTHENING_PRINCIPLES,
+        STRENGTHENING_PRINCIPLES=guidance_for_variant(guidance_variant),
         CASE_METADATA=json.dumps(case_metadata, ensure_ascii=False, sort_keys=True),
     )
     return rendered
@@ -484,10 +519,11 @@ def extract_case_metadata(prompt: str) -> dict:
     return json.loads(prompt[begin:end].strip())
 
 
-def build_policy_document(provider_name: str, model: str, decode_parameters: dict) -> dict:
+def build_policy_document(provider_name: str, model: str, decode_parameters: dict, guidance_variant: str = "protection") -> dict:
     return {
         "schema_version": ge.POLICY_SCHEMA,
         "policy_id": POLICY_ID,
+        "guidance_variant": guidance_variant,
         "inputs_allowlist": list(ge.REQUIRED_INPUTS_ALLOWLIST),
         "forbidden_inputs": list(ge.REQUIRED_FORBIDDEN_INPUTS),
         "uniform_blind_declaration": ge.POLICY_UNIFORM_BLIND_DECLARATION,
@@ -518,6 +554,7 @@ def run_generation(
     actor: str = "generation-runner",
     timestamp: str = "undeclared",
     overwrite: bool = False,
+    guidance_variant: str = "protection",
 ) -> dict:
     """Run the generation session. Returns a summary; artifacts are written to
     the workspace. Fail-closed: any row whose draft is rejected makes the whole
@@ -568,7 +605,7 @@ def run_generation(
         except ValueError as exc:
             rejections.append(f"{cid}/run{run}: {exc}")
             continue
-        prompt = build_prompt(sanitized["metadata"])
+        prompt = build_prompt(sanitized["metadata"], guidance_variant)
         try:
             raw = provider.complete(prompt, decode_parameters)
         except ProviderError as exc:
@@ -679,7 +716,7 @@ def run_generation(
     refusals_path.write_bytes(refusals_bytes)
 
     # policy document
-    policy = build_policy_document(provider.provider, provider.model, decode_parameters)
+    policy = build_policy_document(provider.provider, provider.model, decode_parameters, guidance_variant)
     policy_problems = ge.validate_generation_policy(policy)
     if policy_problems:
         return {"status": "incomplete", "rejections": [f"self-emitted policy invalid: {policy_problems[0]}"], "boundary": "invalid policy never ships"}
@@ -771,6 +808,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--overwrite", action="store_true", help="clean a non-empty workspace — required because stale artifacts are contamination")
     parser.add_argument("--openrouter-model", help="explicit opt-in real OpenRouter adapter with this model id — requires LLM_API_KEY/OPENROUTER_API_KEY in env; never used in tests/CI")
     parser.add_argument("--openrouter-base-url", default="https://openrouter.ai/api/v1/chat/completions", help="OpenRouter-compatible endpoint base URL")
+    parser.add_argument("--guidance-variant", choices=["protection", "naturalistic"], default="protection", help="round-7 lane identity — protection carries the R3 copy prohibition verbatim, naturalistic omits it (pre-registration #713)")
+    parser.add_argument("--corpus-rows", choices=["round6", "round7"], default="round6", help="row universe — round7 adds extension runs 6/7 for confirmatory/auxiliary defects")
     return parser
 
 
@@ -794,9 +833,11 @@ def main() -> int:
             return 2
     else:
         provider = TemplateMockProvider()
+    rows = ROUND7_CORPUS_ROWS if args.corpus_rows == "round7" else None
     result = run_generation(
         cases, benchmark_bytes, provider, {"seed": 0, "temperature": 0},
         args.workspace, actor=args.actor, timestamp=args.timestamp, overwrite=args.overwrite,
+        rows=rows, guidance_variant=args.guidance_variant,
     )
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["status"] == "completed" else 1

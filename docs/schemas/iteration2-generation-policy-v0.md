@@ -36,3 +36,8 @@ content, and the layout is unchanged.
 ### Changelog
 
 - 2026-12-06: initial canonical spec, documenting the rounds-1–6 as-built layout
+- 2026-12-06: compatible addition — `guidance_variant` optional key recording
+  the round-7 lane identity (`protection` carries the R3 copy prohibition
+  verbatim, `naturalistic` omits it; closed-set, absent in pre-round-7
+  policies). Compatible per the versioning rules: optional additive field,
+  no existing field semantics altered
