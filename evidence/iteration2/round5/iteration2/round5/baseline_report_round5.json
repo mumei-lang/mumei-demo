@@ -1,0 +1,586 @@
+{
+  "schema": "mumei-demo.replacement-implementation-recheck/v0",
+  "assembly_provenance": {
+    "kind": "freeze_input_assembly_not_a_measurement",
+    "honest_recording": "this artifact is an ASSEMBLED freeze input, never a re-measurement: baseline labels are copied verbatim from the vendored 219-case benchmark bytes (mumei-agent producer merge commit a9fc266d47bdf79bd914a637eca0dce6a8c0c6dd via mumei-demo#669); no verifier execution happened in this assembly. Overlapping rows are cross-checked byte-identical against the immutable round-1 measurement report. post_replacement outcomes are absent because iteration-1 measurement outcomes are not round-5 freeze inputs.",
+    "corpus_basis": "generate_iteration2_candidates.CORPUS_ROWS (41 rows \u2014 unchanged from round-4 per round-5 pre-registration #686; corpus stability maximizes round-over-round comparability)",
+    "216_case_note": "the vendored benchmark is the 228-case corpus; baseline labels for the 41 iteration rows are verbatim slices of that homogeneous corpus \u2014 the iteration measurement scope remains the 32 corpus rows exactly, matching the generation candidate coverage"
+  },
+  "boundary": "results measure contract separation power on hand-written reference implementations only \u2014 never live defect detection, original-language implementation correctness, specification adequacy, approval, or semantic equivalence",
+  "never_established": [
+    "live defect detection \u2014 reference ports are hand-written with knowledge of the defects",
+    "original-language implementation correctness \u2014 only the reference port bodies are checked",
+    "specification adequacy \u2014 mathematical verification cannot establish a spec says the right thing",
+    "approval",
+    "semantic equivalence"
+  ],
+  "status_meaning": "measurement_integrity is integrity of the measurement pipeline only \u2014 pre-registered pins recorded, denominators frozen, inputs digest-bound. It is never a semantic outcome claim: a pass does not mean any false acceptance was resolved.",
+  "classification_freeze": {
+    "false_acceptance_resolution": "baseline FA row AND post buggy refuted AND post fixed proven AND vacuity control pass",
+    "not_established": "missing/no replacement, digest mismatch, solver operational failure, control failure, or neither-FA-nor-correct baseline; never hidden from the denominator",
+    "over_strengthening_indicator": "post buggy refuted AND post fixed not proven",
+    "regression": "baseline correct-behavior row whose post outcomes degrade",
+    "schema": "mumei-demo.replacement-recheck-classification/v1"
+  },
+  "measurement_integrity": "pass",
+  "producer_commit_consumed": "a9fc266d47bdf79bd914a637eca0dce6a8c0c6dd",
+  "rows": [
+    {
+      "id": "GO03-D06",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "GO03-D06",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "GO03-D06",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "PY01-D10",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "PY01-D10",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "PY03-D03",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "PY03-D03",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "PY03-D03",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "RS01-D04",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "RS01-D04",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "RS01-D04",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "RS03-D02",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "RS03-D02",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "RS03-D02",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "SOL01-D07",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "SOL01-D07",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "SOL01-D07",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "SOL03-D08",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "SOL03-D08",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "TS01-D07",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "TS03-D04",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "TS03-D04",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "TS03-D04",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "refuted",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": false,
+      "baseline_is_correct_behavior": true
+    },
+    {
+      "id": "TS03-D09",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "TS03-D09",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "TS03-D09",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY05-D01",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY05-D01",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY05-D01",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY06-D01",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY06-D01",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY06-D01",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY07-D01",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY07-D01",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY07-D01",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY08-D01",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY08-D01",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "PY08-D01",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "TS04-D01",
+      "run": 1,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "TS04-D01",
+      "run": 2,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    },
+    {
+      "id": "TS04-D01",
+      "run": 3,
+      "baseline_buggy_outcome_verbatim": "proven",
+      "baseline_fixed_outcome_verbatim": "proven",
+      "baseline_is_false_acceptance": true,
+      "baseline_is_correct_behavior": false
+    }
+  ],
+  "pins": {
+    "mumei_binary": null,
+    "mumei_demo_commit": "8570fec35bd4184ccf60b590fce7def3406a83fc",
+    "vendored_inputs": {
+      "llm_contract_benchmark.json": {
+        "sha256": "de4d19297a0a6dc9f622aee74b7fb0c7c65af1fd2f71cd317bef163fca14c2b3"
+      },
+      "measurement_rows_derived.json": {
+        "sha256": "f1cf7d50cbf06f9c78c779a667174cc94d610e1449b1aee93fb64019c2d597ec"
+      },
+      "replacement_fixture.json": {
+        "sha256": "7f056f3b97027d6b9d318806b80c6ce2b9ee5f339bfb72072f39f7af2cbf36d7"
+      }
+    },
+    "port_digest_basis": {
+      "fixed_mm": "benchmark fixture pre-registered reference_fixed_mm_sha256 cross-check",
+      "buggy_mm": "consumption-time pin only \u2014 not pre-registered in the upstream evidence chain"
+    },
+    "ports": {
+      "GO03-D06/run1": {
+        "buggy_mm_sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2",
+        "fixed_mm_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
+        "port_path": "proofs/go/go-03-auth-gateway/GO03-D06"
+      },
+      "GO03-D06/run2": {
+        "buggy_mm_sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2",
+        "fixed_mm_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
+        "port_path": "proofs/go/go-03-auth-gateway/GO03-D06"
+      },
+      "GO03-D06/run3": {
+        "buggy_mm_sha256": "b70b03501c6fde08ecf66b34a79977f8c15115400828948efb8ff6e6abebecc2",
+        "fixed_mm_sha256": "6e6de5aeb137177a0b45192b0596aa0af6526a3faad7ac456252678fddd5989d",
+        "port_path": "proofs/go/go-03-auth-gateway/GO03-D06"
+      },
+      "PY01-D10/run1": {
+        "buggy_mm_sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903",
+        "fixed_mm_sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f",
+        "port_path": "proofs/python/py-01-expense-tracker/PY01-D10"
+      },
+      "PY01-D10/run2": {
+        "buggy_mm_sha256": "383f6bf99d80328ce95dff163cdad1f51e53a00fd3be53ee88ab8eab1c262903",
+        "fixed_mm_sha256": "1cc1c0797039b7a8fd5b39bfe7ffc483d7f52a822bd212b3c003f7e52ec6269f",
+        "port_path": "proofs/python/py-01-expense-tracker/PY01-D10"
+      },
+      "PY03-D03/run1": {
+        "buggy_mm_sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521",
+        "fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
+        "port_path": "proofs/python/py-03-ledger-api/PY03-D03"
+      },
+      "PY03-D03/run2": {
+        "buggy_mm_sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521",
+        "fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
+        "port_path": "proofs/python/py-03-ledger-api/PY03-D03"
+      },
+      "PY03-D03/run3": {
+        "buggy_mm_sha256": "8f21cf8f1c238f8692a147c887cdc3f2257be5b869f6aa7a011ef3803eda7521",
+        "fixed_mm_sha256": "3298501fe77050fea0a70a46979ee107ac1244d8cce3ef50ca41840880e68d4f",
+        "port_path": "proofs/python/py-03-ledger-api/PY03-D03"
+      },
+      "RS01-D04/run1": {
+        "buggy_mm_sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13",
+        "fixed_mm_sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1",
+        "port_path": "proofs/rust/rs-01-bank-core/RS01-D04"
+      },
+      "RS01-D04/run2": {
+        "buggy_mm_sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13",
+        "fixed_mm_sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1",
+        "port_path": "proofs/rust/rs-01-bank-core/RS01-D04"
+      },
+      "RS01-D04/run3": {
+        "buggy_mm_sha256": "3819f503839cd05ebab51f65dea5ec451e1d9ae0ce3f6b9c353229de4dca3d13",
+        "fixed_mm_sha256": "4d920823330910cd3e927ba9d5e9b4193b6d6d39d85be8770751c80de0b93ce1",
+        "port_path": "proofs/rust/rs-01-bank-core/RS01-D04"
+      },
+      "RS03-D02/run1": {
+        "buggy_mm_sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a",
+        "fixed_mm_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
+        "port_path": "proofs/rust/rs-03-matrix-tool/RS03-D02"
+      },
+      "RS03-D02/run2": {
+        "buggy_mm_sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a",
+        "fixed_mm_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
+        "port_path": "proofs/rust/rs-03-matrix-tool/RS03-D02"
+      },
+      "RS03-D02/run3": {
+        "buggy_mm_sha256": "9f82259f0757e38ebf75db990e9d4739b5026b4e3ec71bd084f555b1e9266b3a",
+        "fixed_mm_sha256": "9872ee65e80a1ac3d73ca6e1ed92bcaa6f1cdd3d6154e5314ef6bceca50d1efc",
+        "port_path": "proofs/rust/rs-03-matrix-tool/RS03-D02"
+      },
+      "SOL01-D07/run1": {
+        "buggy_mm_sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1",
+        "fixed_mm_sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b",
+        "port_path": "proofs/solidity/sol-01-token-vault/SOL01-D07"
+      },
+      "SOL01-D07/run2": {
+        "buggy_mm_sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1",
+        "fixed_mm_sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b",
+        "port_path": "proofs/solidity/sol-01-token-vault/SOL01-D07"
+      },
+      "SOL01-D07/run3": {
+        "buggy_mm_sha256": "3d5069dabcad32e3b70947950625313c1b038f15ef85abde10da9174ed99c1c1",
+        "fixed_mm_sha256": "9c372fecaf1ba57992f036206da738731d300a95679faa173d3f932d426d8e6b",
+        "port_path": "proofs/solidity/sol-01-token-vault/SOL01-D07"
+      },
+      "SOL03-D08/run2": {
+        "buggy_mm_sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a",
+        "fixed_mm_sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1",
+        "port_path": "proofs/solidity/sol-03-staking-rewards/SOL03-D08"
+      },
+      "SOL03-D08/run3": {
+        "buggy_mm_sha256": "7f36933f090c70ba56f9c698cc7e615757c96ef16af94ae1c6876a59694c6e3a",
+        "fixed_mm_sha256": "bc25b7cb6f9c66995d4c1f8e36f6349d5db19c589445bb6ba043e3998f1ddba1",
+        "port_path": "proofs/solidity/sol-03-staking-rewards/SOL03-D08"
+      },
+      "TS01-D07/run3": {
+        "buggy_mm_sha256": "bc52ce531372b19cf94ef52d5141908a4f3610b36613d9d359f8e586b0713667",
+        "fixed_mm_sha256": "0218c2c6215a4d7b3d7cc4de41f14d50dfdb3aeff962c220de5c3be1efa44706",
+        "port_path": "proofs/typescript/ts-01-task-board/TS01-D07"
+      },
+      "TS03-D04/run1": {
+        "buggy_mm_sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed",
+        "fixed_mm_sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D04"
+      },
+      "TS03-D04/run2": {
+        "buggy_mm_sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed",
+        "fixed_mm_sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D04"
+      },
+      "TS03-D04/run3": {
+        "buggy_mm_sha256": "379e6042b5b36a7c3168c7cd6cc23a5227f0ba63e60b971459456974eb49f1ed",
+        "fixed_mm_sha256": "66caeb476be34963e2d0e4e23cb234c289a38f8fac952c85be9beb8e29c71636",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D04"
+      },
+      "TS03-D09/run1": {
+        "buggy_mm_sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d",
+        "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09"
+      },
+      "TS03-D09/run2": {
+        "buggy_mm_sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d",
+        "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09"
+      },
+      "TS03-D09/run3": {
+        "buggy_mm_sha256": "2eefe2f2642356ecc3aabd0c8c9591e1d4b9e91e1a0c95547be14ae433e0b99d",
+        "fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc",
+        "port_path": "proofs/typescript/ts-03-invoice-cli/TS03-D09"
+      },
+      "PY05-D01/run1": {
+        "buggy_mm_sha256": "3c15a7ed69e15842ea5d75fdc790f17ef0cf318d984f91325a44d36f26fd6843",
+        "fixed_mm_sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc",
+        "port_path": "proofs/python/py-05-intutils/PY05-D01"
+      },
+      "PY05-D01/run2": {
+        "buggy_mm_sha256": "3c15a7ed69e15842ea5d75fdc790f17ef0cf318d984f91325a44d36f26fd6843",
+        "fixed_mm_sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc",
+        "port_path": "proofs/python/py-05-intutils/PY05-D01"
+      },
+      "PY05-D01/run3": {
+        "buggy_mm_sha256": "3c15a7ed69e15842ea5d75fdc790f17ef0cf318d984f91325a44d36f26fd6843",
+        "fixed_mm_sha256": "fae888cca702b43e602c28e59b309f7e33ae076bbbb2732a084874eb95ef62cc",
+        "port_path": "proofs/python/py-05-intutils/PY05-D01"
+      },
+      "PY06-D01/run1": {
+        "buggy_mm_sha256": "1eeae8ee8f9643bb72af239f48f4007b271156ccfe28f37157d3d9e34993bef9",
+        "fixed_mm_sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab",
+        "port_path": "proofs/python/py-06-payment-posting/PY06-D01"
+      },
+      "PY06-D01/run2": {
+        "buggy_mm_sha256": "1eeae8ee8f9643bb72af239f48f4007b271156ccfe28f37157d3d9e34993bef9",
+        "fixed_mm_sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab",
+        "port_path": "proofs/python/py-06-payment-posting/PY06-D01"
+      },
+      "PY06-D01/run3": {
+        "buggy_mm_sha256": "1eeae8ee8f9643bb72af239f48f4007b271156ccfe28f37157d3d9e34993bef9",
+        "fixed_mm_sha256": "95805951f0a1768a82f4cb82cc86bd9cf21924cb13bcf78ce364f464b7fe50ab",
+        "port_path": "proofs/python/py-06-payment-posting/PY06-D01"
+      },
+      "PY07-D01/run1": {
+        "buggy_mm_sha256": "2d13e5237488be61a3d19d9ef6f8a6b01a8a670373614a1337ce0e9633a4f80f",
+        "fixed_mm_sha256": "c0f90d56cd4e8d80849bb8ea5a74834b16690e060638fca1e62d89a52daf891b",
+        "port_path": "proofs/python/py-07-seq-posting/PY07-D01"
+      },
+      "PY07-D01/run2": {
+        "buggy_mm_sha256": "2d13e5237488be61a3d19d9ef6f8a6b01a8a670373614a1337ce0e9633a4f80f",
+        "fixed_mm_sha256": "c0f90d56cd4e8d80849bb8ea5a74834b16690e060638fca1e62d89a52daf891b",
+        "port_path": "proofs/python/py-07-seq-posting/PY07-D01"
+      },
+      "PY07-D01/run3": {
+        "buggy_mm_sha256": "2d13e5237488be61a3d19d9ef6f8a6b01a8a670373614a1337ce0e9633a4f80f",
+        "fixed_mm_sha256": "c0f90d56cd4e8d80849bb8ea5a74834b16690e060638fca1e62d89a52daf891b",
+        "port_path": "proofs/python/py-07-seq-posting/PY07-D01"
+      },
+      "PY08-D01/run1": {
+        "buggy_mm_sha256": "5761cdaa55128e307aeb1b79f303f3a2bab4b4025bf10569978d6ff0445b7440",
+        "fixed_mm_sha256": "9fae19e07dbcadff31411c9128c8094b1b335de07f3c29361102305b1a7aec1f",
+        "port_path": "proofs/python/py-08-payout-split/PY08-D01"
+      },
+      "PY08-D01/run2": {
+        "buggy_mm_sha256": "5761cdaa55128e307aeb1b79f303f3a2bab4b4025bf10569978d6ff0445b7440",
+        "fixed_mm_sha256": "9fae19e07dbcadff31411c9128c8094b1b335de07f3c29361102305b1a7aec1f",
+        "port_path": "proofs/python/py-08-payout-split/PY08-D01"
+      },
+      "PY08-D01/run3": {
+        "buggy_mm_sha256": "5761cdaa55128e307aeb1b79f303f3a2bab4b4025bf10569978d6ff0445b7440",
+        "fixed_mm_sha256": "9fae19e07dbcadff31411c9128c8094b1b335de07f3c29361102305b1a7aec1f",
+        "port_path": "proofs/python/py-08-payout-split/PY08-D01"
+      },
+      "TS04-D01/run1": {
+        "buggy_mm_sha256": "83ace0a5e91d7292a2db9f11f9e9ac1511f5193b67b6e11f6b9a432da7bb50b5",
+        "fixed_mm_sha256": "15536fa6d108b0ae7c7cd7d393e6ddce739acb321387bbe0fd9ee847d14afdfa",
+        "port_path": "proofs/typescript/ts-04-invoice-discount/TS04-D01"
+      },
+      "TS04-D01/run2": {
+        "buggy_mm_sha256": "83ace0a5e91d7292a2db9f11f9e9ac1511f5193b67b6e11f6b9a432da7bb50b5",
+        "fixed_mm_sha256": "15536fa6d108b0ae7c7cd7d393e6ddce739acb321387bbe0fd9ee847d14afdfa",
+        "port_path": "proofs/typescript/ts-04-invoice-discount/TS04-D01"
+      },
+      "TS04-D01/run3": {
+        "buggy_mm_sha256": "83ace0a5e91d7292a2db9f11f9e9ac1511f5193b67b6e11f6b9a432da7bb50b5",
+        "fixed_mm_sha256": "15536fa6d108b0ae7c7cd7d393e6ddce739acb321387bbe0fd9ee847d14afdfa",
+        "port_path": "proofs/typescript/ts-04-invoice-discount/TS04-D01"
+      }
+    }
+  },
+  "frozen_cohort_keys": null,
+  "aggregation": null,
+  "problems": []
+}
