@@ -142,14 +142,20 @@ class OpenRouterProvider:
     provenance_class = "producer_declared"
 
     def __init__(self, model: str, base_url: str = "https://openrouter.ai/api/v1/chat/completions",
-                 timeout: float = 120.0, transport=None, api_key: str | None = None):
+                 timeout: float = 120.0, transport=None):
+        # credential boundary: the API key comes from the environment
+        # EXCLUSIVELY — there is deliberately no api_key parameter, so no caller
+        # can inject a credential through the adapter API where it might be
+        # logged or serialized. the endpoint must be HTTPS — never send the
+        # Authorization header over plaintext transport.
+        if not isinstance(base_url, str) or not base_url.startswith("https://"):
+            raise ProviderError("endpoint must be https:// — credentials never ride plaintext transport, fail closed")
         self.model = model
         self.base_url = base_url
         self.timeout = timeout
         self.provider = "openrouter"
         self._transport = transport or urllib_transport
-        if api_key is None:
-            api_key = os.environ.get("LLM_API_KEY") or os.environ.get("OPENROUTER_API_KEY")
+        api_key = os.environ.get("LLM_API_KEY") or os.environ.get("OPENROUTER_API_KEY")
         if not api_key:
             raise ProviderError("no API key in environment — adapter disabled fail-closed")
         self._api_key = api_key
@@ -164,13 +170,20 @@ class OpenRouterProvider:
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
         }
-        status, body = self._transport(self.base_url, payload, headers, self.timeout)
+        try:
+            status, body = self._transport(self.base_url, payload, headers, self.timeout)
+        except ProviderError:
+            raise
+        except Exception:
+            # category-only normalization: exception messages/bodies are never
+            # quoted — they could echo request material
+            raise ProviderError("transport failure: unexpected exception category — fail closed") from None
         if status != 200:
             raise ProviderError(f"provider returned HTTP {status} — fail closed, response body never inspected")
         try:
             doc = json.loads(body)
             content = doc["choices"][0]["message"]["content"]
-        except (json.JSONDecodeError, KeyError, IndexError, TypeError):
+        except (json.JSONDecodeError, UnicodeDecodeError, KeyError, IndexError, TypeError):
             raise ProviderError("provider response malformed — fail closed") from None
         if not isinstance(content, str) or not content:
             raise ProviderError("provider response content empty — fail closed")

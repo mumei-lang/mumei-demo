@@ -19,8 +19,18 @@ import generate_iteration2_candidates as gr  # noqa: E402
 SENTINEL_KEY = "fake-sentinel-key-never-a-real-credential-000000"
 
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def sentinel_env(monkeypatch):
+    """Adapter tests inject the credential through the environment exclusively —
+    the adapter API deliberately has no key parameter."""
+    monkeypatch.setenv("LLM_API_KEY", SENTINEL_KEY)
+
+
 def make_adapter(transport, **kwargs):
-    return gr.OpenRouterProvider(model="test-model-v0", transport=transport, api_key=SENTINEL_KEY, **kwargs)
+    return gr.OpenRouterProvider(model="test-model-v0", transport=transport, **kwargs)
 
 
 def capture_transport(status=200, body=None, recorded=None):
@@ -193,6 +203,38 @@ def test_adapter_transport_exception_fail_closed_no_secret():
     def exploding_transport(url, payload, headers, timeout):
         raise gr.ProviderError("transport failure: TimeoutError")
     adapter = make_adapter(exploding_transport)
+    try:
+        adapter.complete("x", {})
+        raise AssertionError("must raise")
+    except gr.ProviderError as exc:
+        assert SENTINEL_KEY not in str(exc)
+
+
+def test_adapter_non_https_endpoint_rejected():
+    for url in ("http://openrouter.ai/api/v1/chat/completions", "http://localhost:8080/v1", "ftp://x", "openrouter.ai/no-scheme"):
+        try:
+            gr.OpenRouterProvider(model="m", base_url=url, transport=capture_transport())
+            raise AssertionError(f"must reject {url}")
+        except gr.ProviderError as exc:
+            assert "https" in str(exc)
+            assert SENTINEL_KEY not in str(exc)
+
+
+def test_adapter_unexpected_transport_exception_normalized():
+    def weird_transport(url, payload, headers, timeout):
+        raise RuntimeError("unexpected internal detail must never propagate")
+    adapter = make_adapter(weird_transport)
+    try:
+        adapter.complete("x", {})
+        raise AssertionError("must raise")
+    except gr.ProviderError as exc:
+        # category-only: the original message never propagates
+        assert "unexpected internal detail" not in str(exc)
+        assert SENTINEL_KEY not in str(exc)
+
+
+def test_adapter_non_unicode_response_normalized():
+    adapter = make_adapter(capture_transport(body=b"\xff\xfe\x00invalid"))
     try:
         adapter.complete("x", {})
         raise AssertionError("must raise")
