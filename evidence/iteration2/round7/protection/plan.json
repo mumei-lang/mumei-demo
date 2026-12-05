@@ -1,0 +1,1427 @@
+{
+  "schema_version": "mumei-demo.iteration2-evaluation-plan/v2",
+  "lane": "protection",
+  "declared_iteration1_visible_rows": {
+    "rows": [
+      {
+        "id": "PY05-D01",
+        "run": 1
+      },
+      {
+        "id": "PY05-D01",
+        "run": 2
+      },
+      {
+        "id": "PY05-D01",
+        "run": 3
+      },
+      {
+        "id": "PY05-D01",
+        "run": 4
+      },
+      {
+        "id": "PY05-D01",
+        "run": 5
+      },
+      {
+        "id": "PY06-D01",
+        "run": 1
+      },
+      {
+        "id": "PY06-D01",
+        "run": 2
+      },
+      {
+        "id": "PY06-D01",
+        "run": 3
+      },
+      {
+        "id": "PY06-D01",
+        "run": 4
+      },
+      {
+        "id": "PY06-D01",
+        "run": 5
+      },
+      {
+        "id": "PY07-D01",
+        "run": 1
+      },
+      {
+        "id": "PY07-D01",
+        "run": 2
+      },
+      {
+        "id": "PY07-D01",
+        "run": 3
+      },
+      {
+        "id": "PY07-D01",
+        "run": 4
+      },
+      {
+        "id": "PY07-D01",
+        "run": 5
+      },
+      {
+        "id": "PY08-D01",
+        "run": 1
+      },
+      {
+        "id": "PY08-D01",
+        "run": 2
+      },
+      {
+        "id": "PY08-D01",
+        "run": 3
+      },
+      {
+        "id": "PY08-D01",
+        "run": 4
+      },
+      {
+        "id": "PY08-D01",
+        "run": 5
+      },
+      {
+        "id": "TS03-D09",
+        "run": 1
+      },
+      {
+        "id": "TS03-D09",
+        "run": 2
+      },
+      {
+        "id": "TS03-D09",
+        "run": 3
+      },
+      {
+        "id": "TS03-D09",
+        "run": 4
+      },
+      {
+        "id": "TS03-D09",
+        "run": 5
+      },
+      {
+        "id": "TS04-D01",
+        "run": 1
+      },
+      {
+        "id": "TS04-D01",
+        "run": 2
+      },
+      {
+        "id": "TS04-D01",
+        "run": 3
+      },
+      {
+        "id": "TS04-D01",
+        "run": 4
+      },
+      {
+        "id": "TS04-D01",
+        "run": 5
+      }
+    ],
+    "visibility": "binary",
+    "boundary": "iteration-1 outcome knowledge is a declared binary-visibility input to the generation policy only — one-way flow, never confirmatory evidence, never post-hoc tuning",
+    "post_hoc_tuning_prohibited": true
+  },
+  "candidate_generation": {
+    "policy_id": "iteration2-generation-policy-v0-uniform-blind",
+    "candidate_bytes": {
+      "manifest_digest": "4cab7b00c610187210b873bb2be4fda4fe688c36e90fbd6518c34f1bfbdfa1ba",
+      "manifest_reference": "artifact://candidates/manifest.json",
+      "byte_count": 5823
+    },
+    "provenance": {
+      "class": "producer_declared",
+      "note": "candidate manifest pinned from generator input — declared, never machine-verified",
+      "trust_basis": "producer_declaration_only_not_machine_verified"
+    },
+    "policy_document": {
+      "reference": "artifact://policy.json",
+      "sha256": "c9fe1f3ae11ee4fbac2d7a0b6fd14811f3fee913a4e56e9b5753351c701dfaa0"
+    },
+    "refusals": {
+      "byte_count": 15345,
+      "reference": "artifact://candidates/refusals.json",
+      "sha256": "28c764ecb1a26336c1c5902bbbbe932f378a7b7dc1aa17c39aea1396ce6b4e59"
+    },
+    "refused_rows": [
+      "GO03-D06/run1",
+      "GO03-D06/run2",
+      "GO03-D06/run3",
+      "GO03-D06/run4",
+      "GO03-D06/run5",
+      "GO03-D06/run6",
+      "GO03-D06/run7",
+      "PY01-D10/run1",
+      "PY01-D10/run2",
+      "PY01-D10/run3",
+      "PY01-D10/run4",
+      "PY01-D10/run5",
+      "PY03-D03/run1",
+      "PY03-D03/run2",
+      "PY03-D03/run3",
+      "PY03-D03/run4",
+      "PY03-D03/run5",
+      "PY03-D03/run6",
+      "PY03-D03/run7",
+      "PY05-D01/run2",
+      "PY05-D01/run4",
+      "PY07-D01/run2",
+      "PY08-D01/run1",
+      "RS01-D04/run1",
+      "RS01-D04/run2",
+      "RS01-D04/run3",
+      "RS01-D04/run4",
+      "RS01-D04/run5",
+      "RS01-D04/run6",
+      "RS01-D04/run7",
+      "RS03-D02/run1",
+      "RS03-D02/run2",
+      "RS03-D02/run3",
+      "RS03-D02/run4",
+      "RS03-D02/run5",
+      "SOL01-D07/run1",
+      "SOL01-D07/run2",
+      "SOL01-D07/run3",
+      "SOL01-D07/run4",
+      "SOL01-D07/run5",
+      "SOL01-D07/run6",
+      "SOL01-D07/run7",
+      "SOL03-D08/run1",
+      "SOL03-D08/run2",
+      "SOL03-D08/run3",
+      "SOL03-D08/run4",
+      "SOL03-D08/run5",
+      "SOL03-D08/run6",
+      "SOL03-D08/run7",
+      "TS01-D07/run1",
+      "TS01-D07/run4",
+      "TS01-D07/run5",
+      "TS03-D04/run1",
+      "TS03-D04/run2",
+      "TS03-D04/run3",
+      "TS03-D04/run4",
+      "TS03-D04/run5",
+      "TS03-D04/run7"
+    ]
+  },
+  "cohorts": {
+    "training": {
+      "keys": [
+        {
+          "id": "PY05-D01",
+          "run": 1
+        },
+        {
+          "id": "PY05-D01",
+          "run": 2
+        },
+        {
+          "id": "PY05-D01",
+          "run": 3
+        },
+        {
+          "id": "PY05-D01",
+          "run": 4
+        },
+        {
+          "id": "PY05-D01",
+          "run": 5
+        },
+        {
+          "id": "PY06-D01",
+          "run": 1
+        },
+        {
+          "id": "PY06-D01",
+          "run": 2
+        },
+        {
+          "id": "PY06-D01",
+          "run": 3
+        },
+        {
+          "id": "PY06-D01",
+          "run": 4
+        },
+        {
+          "id": "PY06-D01",
+          "run": 5
+        },
+        {
+          "id": "PY07-D01",
+          "run": 1
+        },
+        {
+          "id": "PY07-D01",
+          "run": 2
+        },
+        {
+          "id": "PY07-D01",
+          "run": 3
+        },
+        {
+          "id": "PY07-D01",
+          "run": 4
+        },
+        {
+          "id": "PY07-D01",
+          "run": 5
+        },
+        {
+          "id": "PY08-D01",
+          "run": 1
+        },
+        {
+          "id": "PY08-D01",
+          "run": 2
+        },
+        {
+          "id": "PY08-D01",
+          "run": 3
+        },
+        {
+          "id": "PY08-D01",
+          "run": 4
+        },
+        {
+          "id": "PY08-D01",
+          "run": 5
+        },
+        {
+          "id": "TS03-D09",
+          "run": 1
+        },
+        {
+          "id": "TS03-D09",
+          "run": 2
+        },
+        {
+          "id": "TS03-D09",
+          "run": 3
+        },
+        {
+          "id": "TS03-D09",
+          "run": 4
+        },
+        {
+          "id": "TS03-D09",
+          "run": 5
+        },
+        {
+          "id": "TS04-D01",
+          "run": 1
+        },
+        {
+          "id": "TS04-D01",
+          "run": 2
+        },
+        {
+          "id": "TS04-D01",
+          "run": 3
+        },
+        {
+          "id": "TS04-D01",
+          "run": 4
+        },
+        {
+          "id": "TS04-D01",
+          "run": 5
+        }
+      ],
+      "denominators": {
+        "rows": 30,
+        "distinct_defects": 6
+      },
+      "baseline_composition": {
+        "false_acceptance_rows": 30,
+        "correct_behavior_rows": 0,
+        "false_acceptance_distinct_defects": 6,
+        "correct_behavior_distinct_defects": 0,
+        "unclassified_rows": 0
+      },
+      "baseline_labels": {
+        "PY05-D01/run1": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY05-D01/run2": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY05-D01/run3": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY05-D01/run4": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY05-D01/run5": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY06-D01/run1": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY06-D01/run2": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY06-D01/run3": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY06-D01/run4": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY06-D01/run5": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY07-D01/run1": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY07-D01/run2": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY07-D01/run3": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY07-D01/run4": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY07-D01/run5": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY08-D01/run1": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY08-D01/run2": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY08-D01/run3": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY08-D01/run4": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "PY08-D01/run5": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS03-D09/run1": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS03-D09/run2": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS03-D09/run3": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS03-D09/run4": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS03-D09/run5": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS04-D01/run1": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS04-D01/run2": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS04-D01/run3": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS04-D01/run4": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        },
+        "TS04-D01/run5": {
+          "buggy_outcome": "proven",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": true,
+          "is_correct_behavior": false
+        }
+      },
+      "baseline_labels_binding": {
+        "artifact_schema": "mumei-demo.replacement-implementation-recheck/v0",
+        "artifact_reference": "round7-freeze-input-sha256:537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+        "sha256": "537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+        "row_mapping": {
+          "PY05-D01/run1": "rows[id=PY05-D01,run=1]",
+          "PY05-D01/run2": "rows[id=PY05-D01,run=2]",
+          "PY05-D01/run3": "rows[id=PY05-D01,run=3]",
+          "PY05-D01/run4": "rows[id=PY05-D01,run=4]",
+          "PY05-D01/run5": "rows[id=PY05-D01,run=5]",
+          "PY06-D01/run1": "rows[id=PY06-D01,run=1]",
+          "PY06-D01/run2": "rows[id=PY06-D01,run=2]",
+          "PY06-D01/run3": "rows[id=PY06-D01,run=3]",
+          "PY06-D01/run4": "rows[id=PY06-D01,run=4]",
+          "PY06-D01/run5": "rows[id=PY06-D01,run=5]",
+          "PY07-D01/run1": "rows[id=PY07-D01,run=1]",
+          "PY07-D01/run2": "rows[id=PY07-D01,run=2]",
+          "PY07-D01/run3": "rows[id=PY07-D01,run=3]",
+          "PY07-D01/run4": "rows[id=PY07-D01,run=4]",
+          "PY07-D01/run5": "rows[id=PY07-D01,run=5]",
+          "PY08-D01/run1": "rows[id=PY08-D01,run=1]",
+          "PY08-D01/run2": "rows[id=PY08-D01,run=2]",
+          "PY08-D01/run3": "rows[id=PY08-D01,run=3]",
+          "PY08-D01/run4": "rows[id=PY08-D01,run=4]",
+          "PY08-D01/run5": "rows[id=PY08-D01,run=5]",
+          "TS03-D09/run1": "rows[id=TS03-D09,run=1]",
+          "TS03-D09/run2": "rows[id=TS03-D09,run=2]",
+          "TS03-D09/run3": "rows[id=TS03-D09,run=3]",
+          "TS03-D09/run4": "rows[id=TS03-D09,run=4]",
+          "TS03-D09/run5": "rows[id=TS03-D09,run=5]",
+          "TS04-D01/run1": "rows[id=TS04-D01,run=1]",
+          "TS04-D01/run2": "rows[id=TS04-D01,run=2]",
+          "TS04-D01/run3": "rows[id=TS04-D01,run=3]",
+          "TS04-D01/run4": "rows[id=TS04-D01,run=4]",
+          "TS04-D01/run5": "rows[id=TS04-D01,run=5]"
+        }
+      },
+      "role": "training",
+      "selection_rule": {
+        "kind": "deterministic_outcome_blind",
+        "rule_text": "deterministic outcome-blind defect-id assignment: defect ids carrying declared visible rows are assigned to training first (visible rows are a declared binary-visibility input, never outcome-dependent tuning); all remaining defect ids are distributed round-robin in lexicographic order across confirmatory, held_out, auxiliary; runs of the same defect never split across cohorts",
+        "outcome_blind": true
+      }
+    },
+    "confirmatory": {
+      "keys": [
+        {
+          "id": "GO03-D06",
+          "run": 1
+        },
+        {
+          "id": "GO03-D06",
+          "run": 2
+        },
+        {
+          "id": "GO03-D06",
+          "run": 3
+        },
+        {
+          "id": "GO03-D06",
+          "run": 4
+        },
+        {
+          "id": "GO03-D06",
+          "run": 5
+        },
+        {
+          "id": "GO03-D06",
+          "run": 6
+        },
+        {
+          "id": "GO03-D06",
+          "run": 7
+        },
+        {
+          "id": "RS01-D04",
+          "run": 1
+        },
+        {
+          "id": "RS01-D04",
+          "run": 2
+        },
+        {
+          "id": "RS01-D04",
+          "run": 3
+        },
+        {
+          "id": "RS01-D04",
+          "run": 4
+        },
+        {
+          "id": "RS01-D04",
+          "run": 5
+        },
+        {
+          "id": "RS01-D04",
+          "run": 6
+        },
+        {
+          "id": "RS01-D04",
+          "run": 7
+        },
+        {
+          "id": "SOL03-D08",
+          "run": 1
+        },
+        {
+          "id": "SOL03-D08",
+          "run": 2
+        },
+        {
+          "id": "SOL03-D08",
+          "run": 3
+        },
+        {
+          "id": "SOL03-D08",
+          "run": 4
+        },
+        {
+          "id": "SOL03-D08",
+          "run": 5
+        },
+        {
+          "id": "SOL03-D08",
+          "run": 6
+        },
+        {
+          "id": "SOL03-D08",
+          "run": 7
+        }
+      ],
+      "denominators": {
+        "rows": 21,
+        "distinct_defects": 3
+      },
+      "baseline_composition": {
+        "false_acceptance_rows": 0,
+        "correct_behavior_rows": 21,
+        "false_acceptance_distinct_defects": 0,
+        "correct_behavior_distinct_defects": 3,
+        "unclassified_rows": 0
+      },
+      "baseline_labels": {
+        "GO03-D06/run1": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "GO03-D06/run2": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "GO03-D06/run3": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "GO03-D06/run4": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "GO03-D06/run5": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "GO03-D06/run6": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "GO03-D06/run7": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS01-D04/run1": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS01-D04/run2": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS01-D04/run3": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS01-D04/run4": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS01-D04/run5": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS01-D04/run6": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS01-D04/run7": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL03-D08/run1": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL03-D08/run2": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL03-D08/run3": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL03-D08/run4": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL03-D08/run5": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL03-D08/run6": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL03-D08/run7": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        }
+      },
+      "baseline_labels_binding": {
+        "artifact_schema": "mumei-demo.replacement-implementation-recheck/v0",
+        "artifact_reference": "round7-freeze-input-sha256:537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+        "sha256": "537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+        "row_mapping": {
+          "GO03-D06/run1": "rows[id=GO03-D06,run=1]",
+          "GO03-D06/run2": "rows[id=GO03-D06,run=2]",
+          "GO03-D06/run3": "rows[id=GO03-D06,run=3]",
+          "GO03-D06/run4": "rows[id=GO03-D06,run=4]",
+          "GO03-D06/run5": "rows[id=GO03-D06,run=5]",
+          "GO03-D06/run6": "rows[id=GO03-D06,run=6]",
+          "GO03-D06/run7": "rows[id=GO03-D06,run=7]",
+          "RS01-D04/run1": "rows[id=RS01-D04,run=1]",
+          "RS01-D04/run2": "rows[id=RS01-D04,run=2]",
+          "RS01-D04/run3": "rows[id=RS01-D04,run=3]",
+          "RS01-D04/run4": "rows[id=RS01-D04,run=4]",
+          "RS01-D04/run5": "rows[id=RS01-D04,run=5]",
+          "RS01-D04/run6": "rows[id=RS01-D04,run=6]",
+          "RS01-D04/run7": "rows[id=RS01-D04,run=7]",
+          "SOL03-D08/run1": "rows[id=SOL03-D08,run=1]",
+          "SOL03-D08/run2": "rows[id=SOL03-D08,run=2]",
+          "SOL03-D08/run3": "rows[id=SOL03-D08,run=3]",
+          "SOL03-D08/run4": "rows[id=SOL03-D08,run=4]",
+          "SOL03-D08/run5": "rows[id=SOL03-D08,run=5]",
+          "SOL03-D08/run6": "rows[id=SOL03-D08,run=6]",
+          "SOL03-D08/run7": "rows[id=SOL03-D08,run=7]"
+        }
+      },
+      "role": "confirmatory",
+      "selection_rule": {
+        "kind": "deterministic_outcome_blind",
+        "rule_text": "deterministic outcome-blind defect-id assignment: defect ids carrying declared visible rows are assigned to training first (visible rows are a declared binary-visibility input, never outcome-dependent tuning); all remaining defect ids are distributed round-robin in lexicographic order across confirmatory, held_out, auxiliary; runs of the same defect never split across cohorts",
+        "outcome_blind": true
+      }
+    },
+    "held_out": {
+      "keys": [
+        {
+          "id": "PY01-D10",
+          "run": 1
+        },
+        {
+          "id": "PY01-D10",
+          "run": 2
+        },
+        {
+          "id": "PY01-D10",
+          "run": 3
+        },
+        {
+          "id": "PY01-D10",
+          "run": 4
+        },
+        {
+          "id": "PY01-D10",
+          "run": 5
+        },
+        {
+          "id": "RS03-D02",
+          "run": 1
+        },
+        {
+          "id": "RS03-D02",
+          "run": 2
+        },
+        {
+          "id": "RS03-D02",
+          "run": 3
+        },
+        {
+          "id": "RS03-D02",
+          "run": 4
+        },
+        {
+          "id": "RS03-D02",
+          "run": 5
+        },
+        {
+          "id": "TS01-D07",
+          "run": 1
+        },
+        {
+          "id": "TS01-D07",
+          "run": 2
+        },
+        {
+          "id": "TS01-D07",
+          "run": 3
+        },
+        {
+          "id": "TS01-D07",
+          "run": 4
+        },
+        {
+          "id": "TS01-D07",
+          "run": 5
+        }
+      ],
+      "denominators": {
+        "rows": 15,
+        "distinct_defects": 3
+      },
+      "baseline_composition": {
+        "false_acceptance_rows": 0,
+        "correct_behavior_rows": 14,
+        "false_acceptance_distinct_defects": 0,
+        "correct_behavior_distinct_defects": 3,
+        "unclassified_rows": 1
+      },
+      "baseline_labels": {
+        "PY01-D10/run1": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY01-D10/run2": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY01-D10/run3": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY01-D10/run4": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY01-D10/run5": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS03-D02/run1": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS03-D02/run2": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS03-D02/run3": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS03-D02/run4": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "RS03-D02/run5": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS01-D07/run1": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS01-D07/run2": {
+          "buggy_outcome": "inconclusive",
+          "fixed_outcome": "inconclusive",
+          "is_false_acceptance": false,
+          "is_correct_behavior": false
+        },
+        "TS01-D07/run3": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS01-D07/run4": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS01-D07/run5": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        }
+      },
+      "baseline_labels_binding": {
+        "artifact_schema": "mumei-demo.replacement-implementation-recheck/v0",
+        "artifact_reference": "round7-freeze-input-sha256:537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+        "sha256": "537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+        "row_mapping": {
+          "PY01-D10/run1": "rows[id=PY01-D10,run=1]",
+          "PY01-D10/run2": "rows[id=PY01-D10,run=2]",
+          "PY01-D10/run3": "rows[id=PY01-D10,run=3]",
+          "PY01-D10/run4": "rows[id=PY01-D10,run=4]",
+          "PY01-D10/run5": "rows[id=PY01-D10,run=5]",
+          "RS03-D02/run1": "rows[id=RS03-D02,run=1]",
+          "RS03-D02/run2": "rows[id=RS03-D02,run=2]",
+          "RS03-D02/run3": "rows[id=RS03-D02,run=3]",
+          "RS03-D02/run4": "rows[id=RS03-D02,run=4]",
+          "RS03-D02/run5": "rows[id=RS03-D02,run=5]",
+          "TS01-D07/run1": "rows[id=TS01-D07,run=1]",
+          "TS01-D07/run2": "rows[id=TS01-D07,run=2]",
+          "TS01-D07/run3": "rows[id=TS01-D07,run=3]",
+          "TS01-D07/run4": "rows[id=TS01-D07,run=4]",
+          "TS01-D07/run5": "rows[id=TS01-D07,run=5]"
+        }
+      },
+      "role": "held_out",
+      "selection_rule": {
+        "kind": "deterministic_outcome_blind",
+        "rule_text": "deterministic outcome-blind defect-id assignment: defect ids carrying declared visible rows are assigned to training first (visible rows are a declared binary-visibility input, never outcome-dependent tuning); all remaining defect ids are distributed round-robin in lexicographic order across confirmatory, held_out, auxiliary; runs of the same defect never split across cohorts",
+        "outcome_blind": true
+      }
+    },
+    "auxiliary": {
+      "keys": [
+        {
+          "id": "PY03-D03",
+          "run": 1
+        },
+        {
+          "id": "PY03-D03",
+          "run": 2
+        },
+        {
+          "id": "PY03-D03",
+          "run": 3
+        },
+        {
+          "id": "PY03-D03",
+          "run": 4
+        },
+        {
+          "id": "PY03-D03",
+          "run": 5
+        },
+        {
+          "id": "PY03-D03",
+          "run": 6
+        },
+        {
+          "id": "PY03-D03",
+          "run": 7
+        },
+        {
+          "id": "SOL01-D07",
+          "run": 1
+        },
+        {
+          "id": "SOL01-D07",
+          "run": 2
+        },
+        {
+          "id": "SOL01-D07",
+          "run": 3
+        },
+        {
+          "id": "SOL01-D07",
+          "run": 4
+        },
+        {
+          "id": "SOL01-D07",
+          "run": 5
+        },
+        {
+          "id": "SOL01-D07",
+          "run": 6
+        },
+        {
+          "id": "SOL01-D07",
+          "run": 7
+        },
+        {
+          "id": "TS03-D04",
+          "run": 1
+        },
+        {
+          "id": "TS03-D04",
+          "run": 2
+        },
+        {
+          "id": "TS03-D04",
+          "run": 3
+        },
+        {
+          "id": "TS03-D04",
+          "run": 4
+        },
+        {
+          "id": "TS03-D04",
+          "run": 5
+        },
+        {
+          "id": "TS03-D04",
+          "run": 6
+        },
+        {
+          "id": "TS03-D04",
+          "run": 7
+        }
+      ],
+      "denominators": {
+        "rows": 21,
+        "distinct_defects": 3
+      },
+      "baseline_composition": {
+        "false_acceptance_rows": 0,
+        "correct_behavior_rows": 21,
+        "false_acceptance_distinct_defects": 0,
+        "correct_behavior_distinct_defects": 3,
+        "unclassified_rows": 0
+      },
+      "baseline_labels": {
+        "PY03-D03/run1": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY03-D03/run2": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY03-D03/run3": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY03-D03/run4": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY03-D03/run5": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY03-D03/run6": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "PY03-D03/run7": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL01-D07/run1": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL01-D07/run2": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL01-D07/run3": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL01-D07/run4": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL01-D07/run5": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL01-D07/run6": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "SOL01-D07/run7": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS03-D04/run1": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS03-D04/run2": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS03-D04/run3": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS03-D04/run4": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS03-D04/run5": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS03-D04/run6": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        },
+        "TS03-D04/run7": {
+          "buggy_outcome": "refuted",
+          "fixed_outcome": "proven",
+          "is_false_acceptance": false,
+          "is_correct_behavior": true
+        }
+      },
+      "baseline_labels_binding": {
+        "artifact_schema": "mumei-demo.replacement-implementation-recheck/v0",
+        "artifact_reference": "round7-freeze-input-sha256:537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+        "sha256": "537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+        "row_mapping": {
+          "PY03-D03/run1": "rows[id=PY03-D03,run=1]",
+          "PY03-D03/run2": "rows[id=PY03-D03,run=2]",
+          "PY03-D03/run3": "rows[id=PY03-D03,run=3]",
+          "PY03-D03/run4": "rows[id=PY03-D03,run=4]",
+          "PY03-D03/run5": "rows[id=PY03-D03,run=5]",
+          "PY03-D03/run6": "rows[id=PY03-D03,run=6]",
+          "PY03-D03/run7": "rows[id=PY03-D03,run=7]",
+          "SOL01-D07/run1": "rows[id=SOL01-D07,run=1]",
+          "SOL01-D07/run2": "rows[id=SOL01-D07,run=2]",
+          "SOL01-D07/run3": "rows[id=SOL01-D07,run=3]",
+          "SOL01-D07/run4": "rows[id=SOL01-D07,run=4]",
+          "SOL01-D07/run5": "rows[id=SOL01-D07,run=5]",
+          "SOL01-D07/run6": "rows[id=SOL01-D07,run=6]",
+          "SOL01-D07/run7": "rows[id=SOL01-D07,run=7]",
+          "TS03-D04/run1": "rows[id=TS03-D04,run=1]",
+          "TS03-D04/run2": "rows[id=TS03-D04,run=2]",
+          "TS03-D04/run3": "rows[id=TS03-D04,run=3]",
+          "TS03-D04/run4": "rows[id=TS03-D04,run=4]",
+          "TS03-D04/run5": "rows[id=TS03-D04,run=5]",
+          "TS03-D04/run6": "rows[id=TS03-D04,run=6]",
+          "TS03-D04/run7": "rows[id=TS03-D04,run=7]"
+        }
+      },
+      "role": "auxiliary",
+      "selection_rule": {
+        "kind": "deterministic_outcome_blind",
+        "rule_text": "deterministic outcome-blind defect-id assignment: defect ids carrying declared visible rows are assigned to training first (visible rows are a declared binary-visibility input, never outcome-dependent tuning); all remaining defect ids are distributed round-robin in lexicographic order across confirmatory, held_out, auxiliary; runs of the same defect never split across cohorts",
+        "outcome_blind": true
+      }
+    }
+  },
+  "classification": {
+    "schema_version": "mumei-demo.iteration2-classification/v2",
+    "decision_table": [
+      {
+        "precedence": 1,
+        "classification": "not_established",
+        "role": "guard",
+        "conditions": {
+          "solver_operational_failure": true
+        }
+      },
+      {
+        "precedence": 2,
+        "classification": "not_established",
+        "role": "guard",
+        "conditions": {
+          "vacuity_control_failure": true
+        }
+      },
+      {
+        "precedence": 3,
+        "classification": "false_acceptance_resolution",
+        "role": "decision",
+        "conditions": {
+          "baseline_false_acceptance": true,
+          "post_buggy": "refuted",
+          "post_fixed": "proven"
+        }
+      },
+      {
+        "precedence": 4,
+        "classification": "over_strengthening_indicator",
+        "role": "decision",
+        "conditions": {
+          "baseline_false_acceptance": true,
+          "post_buggy": "refuted",
+          "post_fixed": "not_proven"
+        }
+      },
+      {
+        "precedence": 5,
+        "classification": "not_resolved",
+        "role": "decision",
+        "conditions": {
+          "baseline_false_acceptance": true,
+          "post_buggy": "not_refuted"
+        }
+      },
+      {
+        "precedence": 6,
+        "classification": "correct_behavior_retained",
+        "role": "decision",
+        "conditions": {
+          "baseline_correct_behavior": true,
+          "post_buggy": "refuted",
+          "post_fixed": "proven"
+        }
+      },
+      {
+        "precedence": 7,
+        "classification": "regression",
+        "role": "decision",
+        "conditions": {
+          "baseline_correct_behavior": true
+        }
+      },
+      {
+        "precedence": 8,
+        "classification": "not_established",
+        "role": "catchall",
+        "conditions": {}
+      }
+    ],
+    "not_established_rules": [
+      "solver operational failure anywhere in the measurement lane",
+      "vacuity control failure for the row's candidate requires"
+    ],
+    "merged_outcome_fields_prohibited": [
+      "outcome",
+      "merged_outcome",
+      "post_replacement_outcome"
+    ]
+  },
+  "vacuity_control": {
+    "procedure": "replay the pinned requires-region witness against the candidate requires inside the bounded fragment",
+    "failure_classification": "not_established",
+    "resolution_promotion_prohibited": true,
+    "verdict_vocabulary": [
+      "nonempty_witness_replayed",
+      "not_established",
+      "unknown",
+      "witness_inconsistent"
+    ]
+  },
+  "admission_vocabulary_boundary": {
+    "retention_vocabulary": [
+      "excluded",
+      "not_established",
+      "retained",
+      "unknown"
+    ],
+    "vacuity_vocabulary": [
+      "nonempty_witness_replayed",
+      "not_established",
+      "unknown",
+      "witness_inconsistent"
+    ],
+    "direct_injection_prohibited": true,
+    "retention_source": "baseline_defect_witness_retention_evaluator_only"
+  },
+  "digest_manifest": {
+    "canonicalization": "json-utf8-sort-keys-compact-excluding-plan_digest",
+    "canonicalization_spec": "portable canonical JSON: UTF-8 encoding, object keys sorted lexicographically at every depth, compact separators (no whitespace), integers in minimal decimal form, floats prohibited, the top-level plan_digest key excluded from the digested payload — implementation-independent",
+    "plan_digest_algorithm": "sha256"
+  },
+  "negative_controls": [
+    "requires_witness verdicts never enter admission diagnostics directly",
+    "held_out keys never referenced by pre-evaluation artifacts (producer-declared trust assumption)"
+  ],
+  "post_outcome_invalidation": {
+    "rules": [
+      "pre-evaluation access to held_out rows or artifacts invalidates the plan",
+      "post-outcome modification of candidates, cohorts, decision table or denominators invalidates the plan",
+      "post-freeze expansion of declared visible rows invalidates the plan",
+      "any digest mismatch in pinned artifacts invalidates the plan"
+    ]
+  },
+  "measurement_executor": {
+    "mode": "pinned_binary",
+    "source_commit": "edc25008959581e34374a82fdf92a053106488ad",
+    "binary_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+    "version": "mumei-0.7.3"
+  },
+  "arithmetic_semantics_assumption": "witness replay arithmetic semantics (intermediate overflow, bitvector width) is unpinned in this schema lane — cited artifacts carry their own evaluation semantics as a boundary assumption",
+  "plan_digest": "9607b3150b03a51f6f06fa3ab3a626416bd1f4a7fe7c8fae27be250a9f4a4de3"
+}
