@@ -127,6 +127,7 @@ def validate_starter_copy(root: Path) -> None:
         "README.md",
         "TRIAGE.md",
         "audit-baseline.json",
+        "migration-recommendation-gate.json",
         "mumei/payment/split_cents.mm",
         "src/payment_ledger.py",
     ]
@@ -295,6 +296,7 @@ def test_payment_starter_has_repo_root_layout() -> None:
         "README.md",
         "TRIAGE.md",
         "audit-baseline.json",
+        "migration-recommendation-gate.json",
         "mumei/payment/split_cents.mm",
         "src/payment_ledger.py",
     ]
