@@ -497,14 +497,16 @@ def test_mock_template_provider_unaffected_by_guards(tmp_path):
     assert result["rows"] == len(gr.CORPUS_ROWS)
 
 
-def test_corpus_rows_round2_coverage_29_including_py05d01():
-    """Round-2 corpus coverage regression: 29 rows, PY05-D01 runs 1-3 present,
-    and every corpus key exists in the vendored 216-case benchmark."""
+def test_corpus_rows_round3_coverage_32_including_extensions():
+    """Round-3 corpus coverage regression: 32 rows — the frozen iteration-1
+    26-row envelope plus both declared extensions (PY05-D01 and PY06-D01
+    runs 1-3) — and every corpus key exists in the vendored 219-case benchmark."""
     import json
     keys = {f"{cid}/run{run}" for cid, run in gr.CORPUS_ROWS}
-    assert len(keys) == 29
-    for run in (1, 2, 3):
-        assert f"PY05-D01/run{run}" in keys
+    assert len(keys) == 32
+    for cid in ("PY05-D01", "PY06-D01"):
+        for run in (1, 2, 3):
+            assert f"{cid}/run{run}" in keys
     bench = json.loads((ROOT / "proofs/replacement_recheck/vendored/llm_contract_benchmark.json").read_text())
     bench_keys = {f"{c['id']}/run{c['run']}" for c in bench["cases"]}
     missing = keys - bench_keys
