@@ -64,9 +64,14 @@ comparing round-4 resolution rates to round-3 resolution rates as if they
 were the same measurement. The pre-registration must state this boundary
 explicitly.
 
-**Layer 2 — new-specimen rows (PY07-D01, PY08-D01, TS03-D09v2).** No prior
-rounds exist — no comparability constraint at all. TS03-D09v2 is a
-versioned row: TS03-D09's round-1/2/3 outcomes are immutable vendored
+**Layer 2 — new-specimen rows (PY07-D01, PY08-D01, TS04-D01).** No prior
+rounds exist — no comparability constraint at all. TS04-D01 is a
+versioned row (renamed from the interim authoring labels TS03-D09v2/TS03-D11:
+the multiplicative revision of ts-03-invoice-cli TS03-D09 was extracted into
+the measurement-only specimen ts-04-invoice-discount, because coupling it
+into the audited ts-03 specimen cascades into audit-arm raw-evidence
+staleness — measurement rows never mix into audit-scoreboard specimens):
+TS03-D09's round-1/2/3 outcomes are immutable vendored
 facts; the revision measures the re-expressed shape under whichever
 guidance round-4 pre-registers. PY06-D01 rows are the R1 target rows —
 the exact rows where completion behavior is the measurement target.
