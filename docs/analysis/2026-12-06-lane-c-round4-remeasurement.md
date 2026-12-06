@@ -206,8 +206,12 @@ Protocol (#783 merge), canonical patch digest:
 - sha256 `9832a3db5df8724c9882d17ac754d1ad44d19da5218df3d8f59e252df5264bd0`,
   9056 bytes, git blob `7f57e71f3233eaeb9da8769161e16fd0e3e4ba4d`
 
-The evidence and report merge digest is added after merge, because a PR can't
-contain its own merge digest.
+Evidence and report (#792 merge), canonical patch digest, added after merge
+because a PR can't contain its own merge digest:
+
+- `patch_digest_input = git diff --binary --full-index dfafcf3fbb736d58081aafc60963f59e5b5b0e92^1 dfafcf3fbb736d58081aafc60963f59e5b5b0e92`
+- sha256 `4dc283a4b87470ebdce8183135f801e3d6b01bfa6c5b0f183c5b865e4b9c2f97`,
+  4535228 bytes, git blob `5811536c1de85f391f01131c5fab33dfacbb9661`
 
 Every file in the round, as listed in `MANIFEST.sha256` (paths relative to
 the evidence directory). This covers every `coverage.json` and `audit.json`
