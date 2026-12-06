@@ -6,7 +6,15 @@ which remains verbatim as the record of the original measurement against the
 2026-11-30 pinned benchmark outcomes. Supersession, never rewrite: the
 original doc is unchanged.
 
-The re-measurement was forced by the fail-closed digest pin
+Re-measured a second time against the strengthened-prompt benchmark epoch
+(see
+[2026-12-06-prompt-strengthening-round.md](2026-12-06-prompt-strengthening-round.md)):
+the outcome-label distribution moved again (both_right 54 → 51,
+false_positive 11 → 12, inconclusive 2 → 4 in the digest-pinned artifact),
+so cohort denominators moved with it. Same operators, caps, timeout and
+selection rule — coverage moves only because the outcomes move.
+
+The first re-measurement was forced by the fail-closed digest pin
 (`test_artifact_digest_pinned`): the llm-contract benchmark outcomes were
 re-measured on 2026-12-06 (verifier 0.7.3, see
 [2026-12-06-llm-contract-arm-remeasurement.md](2026-12-06-llm-contract-arm-remeasurement.md)),
@@ -18,9 +26,9 @@ verdict on the benchmark.
 ## Cohort coverage of the re-measured artifact
 
 - false_acceptance complete (4/4)
-- both_right 10/54
-- false_positive 5/11
-- inconclusive 2/2
+- both_right 10/51
+- false_positive 5/12
+- inconclusive 4/4
 
 Sampling is by sorted id where incomplete — the artifact's
 `coverage_note` fields carry the same statement; incomplete coverage is

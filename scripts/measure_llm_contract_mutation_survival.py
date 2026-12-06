@@ -206,6 +206,15 @@ def build_report(results_path: Path, cases: list[dict], mumei_bin: str, timeout:
         "report_only": True,
         "benchmark_digest": source_digest(results_path),
         "limits": {"max_cases": max_cases, "max_mutants_per_case": max_mutants, "verify_timeout_seconds": timeout},
+        "interpretation_caveat": (
+            "carried forward per supersession-not-rewrite (first recorded for mumei-demo#553, "
+            "2026-12-04): this measurer's verdict parser expects verifier status 'verified', but "
+            "the verifier emits 'success' for surviving mutants — survivors are misclassified as "
+            "invalid. Kills remain real kills, but invalid counts may include misclassified "
+            "survivors: every survived==0 aggregate in this artifact is not_established, never "
+            "evidence of absence. Corrected measurement: "
+            "proofs/mutation-survival/defect-directed-sensitivity.json"
+        ),
         "trust_boundary": (
             "finite mutation survival is contract-sensitivity evidence only — not semantic equivalence, "
             "business adequacy, extraction fidelity, or correctness proof; benchmark outcome labels are "

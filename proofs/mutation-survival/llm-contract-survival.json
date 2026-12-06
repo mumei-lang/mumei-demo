@@ -8,6 +8,7 @@
     "max_mutants_per_case": 6,
     "verify_timeout_seconds": 60
   },
+  "interpretation_caveat": "carried forward per supersession-not-rewrite (first recorded for mumei-demo#553, 2026-12-04): this measurer's verdict parser expects verifier status 'verified', but the verifier emits 'success' for surviving mutants \u2014 survivors are misclassified as invalid. Kills remain real kills, but invalid counts may include misclassified survivors: every survived==0 aggregate in this artifact is not_established, never evidence of absence. Corrected measurement: proofs/mutation-survival/defect-directed-sensitivity.json",
   "trust_boundary": "finite mutation survival is contract-sensitivity evidence only \u2014 not semantic equivalence, business adequacy, extraction fidelity, or correctness proof; benchmark outcome labels are digest-pinned inputs, never recomputed or re-judged; incomplete coverage is explicit",
   "bucket_separation": {
     "both_right": {

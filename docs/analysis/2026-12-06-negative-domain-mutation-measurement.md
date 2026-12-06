@@ -11,7 +11,7 @@ gate.
 
 | artifact | sha256 |
 | --- | --- |
-| `proofs/mutation-survival/negative-domain-sensitivity.json` | `fb5bc53c557db3420554150440381134fa59ef76b20bc1a40164b1fa8a51e64d` |
+| `proofs/mutation-survival/negative-domain-sensitivity.json` — **superseded in place by later benchmark epochs; the measured bytes of this record are vendored at `docs/analysis/evidence/negative-domain/baseline-epoch-sensitivity.json`** | `fb5bc53c557db3420554150440381134fa59ef76b20bc1a40164b1fa8a51e64d` |
 | benchmark outcome input `proofs/results/llm-contract-openai__gpt-6-luna.json` | digest-pinned inside the artifact as `benchmark_digest` — labels are inputs, never recomputed |
 
 Measurement environment: mumei binary `fb5b4652` (mumei 0.7.3), z3
