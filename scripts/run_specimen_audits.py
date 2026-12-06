@@ -31,6 +31,7 @@ any audit, so a ruling change does not need a new audit run.
 from __future__ import annotations
 
 import argparse
+import codecs
 import datetime as dt
 import hashlib
 import json
@@ -879,9 +880,16 @@ def pct(n: int, d: int) -> str:
     return f"{(100 * n / d):.0f}%" if d else "-"
 
 
+# python-dotenv's quoted-value grammar (dotenv/parser.py).
+_DOTENV_DOUBLE = re.compile(r'"((?:\\"|[^"])*)"')
+_DOTENV_SINGLE = re.compile(r"'((?:\\'|[^'])*)'")
+_DOTENV_DOUBLE_ESCAPES = re.compile(r"\\[\\'\"abfnrtv]")
+
+
 def _dotenv_values(path: Path) -> dict[str, str]:
     """Minimal .env parser: KEY=VALUE lines, optional `export ` prefix,
-    `#` comments, surrounding single/double quotes stripped."""
+    `#` comment lines and inline comments, surrounding single/double quotes
+    stripped."""
     values: dict[str, str] = {}
     if not path.is_file():
         return values
@@ -895,8 +903,18 @@ def _dotenv_values(path: Path) -> dict[str, str]:
             continue
         key, _, value = line.partition("=")
         key, value = key.strip(), value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
+        quoted = _DOTENV_DOUBLE.match(value) or _DOTENV_SINGLE.match(value)
+        if quoted:
+            # Quoted: the value ends at the closing (unescaped) quote and a
+            # trailing `# comment` is ignored; escapes decode as python-dotenv does.
+            if value[0] == '"':
+                value = _DOTENV_DOUBLE_ESCAPES.sub(
+                    lambda m: codecs.decode(m.group(0), "unicode-escape"), quoted.group(1))
+            else:
+                value = re.sub(r"\\[\\']", lambda m: m.group(0)[-1], quoted.group(1))
+        else:
+            # Unquoted: whitespace followed by `#` starts a comment.
+            value = re.split(r"\s+#", value, maxsplit=1)[0]
         values[key] = value
     return values
 

@@ -1,0 +1,3039 @@
+{
+  "schema": "mumei-demo.execution-log-chain/v0",
+  "round": "protection",
+  "assembly_notice": "post-hoc additive assembly \u2014 normalizes pre-existing artifact references; never rewrites history; fields never captured at origin are explicit null/absent markers",
+  "boundary": "chain-of-custody linkage evidence only \u2014 not correctness, measurement truth, approval, or semantic-equivalence evidence",
+  "events": [
+    {
+      "event_seq": 1,
+      "event_type": "freeze_handoff",
+      "actor": "producer_declared",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/manifest.json",
+          "artifact_sha256": "4cab7b00c610187210b873bb2be4fda4fe688c36e90fbd6518c34f1bfbdfa1ba",
+          "byte_reverification": "match"
+        }
+      ],
+      "policy_id": "iteration2-generation-policy-v0-uniform-blind"
+    },
+    {
+      "event_seq": 2,
+      "event_type": "generation_completion",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "producer_declared",
+      "references": [],
+      "declared_timestamp": "2026-12-05T18:31:53Z",
+      "candidate_manifest_digest": "4cab7b00c610187210b873bb2be4fda4fe688c36e90fbd6518c34f1bfbdfa1ba"
+    },
+    {
+      "event_seq": 3,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS01-D07/run2.txt",
+          "artifact_sha256": "fffe9d5eb2cbfaa98144b287e0731f7d95f4afad9c8701b072325b27b49869d6",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS01-D07/run2.json",
+          "artifact_sha256": "eadf974fecd3280ea908fe5fb509d0cfe63e4a6e007f47c8ee76d4e96efbb270",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS01-D07/run2.json",
+          "artifact_sha256": "227e626109faf77ab8dade3bf243f081258bf593bf5f68f8f667fc5600ace9da",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS01-D07",
+        "run": 2
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 4,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS01-D07/run3.txt",
+          "artifact_sha256": "440046681620e8d3df3d06402ec783e7b33eafd846f6b1bc986be450f8b5bf78",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS01-D07/run3.json",
+          "artifact_sha256": "80216252669527124141c1683b559829c839afbebe9054298b3f45a483ca7f4c",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS01-D07/run3.json",
+          "artifact_sha256": "83dd52bd92619b90e0c2a8f653fc4a8aa35d7f953412f99d3f6f817ccfae218a",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS01-D07",
+        "run": 3
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 5,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS03-D09/run1.txt",
+          "artifact_sha256": "f24f5b7a8e5ff34640d96b6aa67fb28af075a0f56ece04128f1ac5cda5092d5f",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS03-D09/run1.json",
+          "artifact_sha256": "eab034f8e90091a9ec176afc5a7873009621baa3d81183f3750b0c8febf8c982",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run1.json",
+          "artifact_sha256": "18b4cc27ef52629e1f7b24e735e280859b2860cb760452ce77e3865511b75b77",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 1
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 6,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS03-D09/run2.txt",
+          "artifact_sha256": "977578c3ac0e7dd553a58a3a45fbf4ced54f6ea13197239a6d1ca07a21548a7c",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS03-D09/run2.json",
+          "artifact_sha256": "2e00e084dfd102a576524b008e188e045c3987002eee8cb6107028eda7c00aed",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run2.json",
+          "artifact_sha256": "d9fc33ba78f868516c8b023426233b61afe58db002256ed72ce299fc2936d75c",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 2
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 7,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS03-D09/run3.txt",
+          "artifact_sha256": "0608215e8509a2258770f94fb2ba7e4d4a098c6a3e5aa861ffae169083f93dbf",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS03-D09/run3.json",
+          "artifact_sha256": "e86217f631270fcf974edaf813da55cb6c81d45e16997a83f8a8dcf8c7a91fe8",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run3.json",
+          "artifact_sha256": "f181816e5246d393fb1a4be189722d34a008e4d316244f7000681b2a19761567",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 3
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 8,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS03-D09/run4.txt",
+          "artifact_sha256": "5008d8598598420b5c56d4180a91932c1f4c06980caeef97e70387bad4490e3f",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS03-D09/run4.json",
+          "artifact_sha256": "16626d407c106fdb40dab42e745a0e648b8bdd768db624a9cf262609a6249cf9",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run4.json",
+          "artifact_sha256": "c4d339b741a09900430f9f4f2b6b481ad1fe30a619f94147eb61274f0aad9c0c",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 4
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 9,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS03-D09/run5.txt",
+          "artifact_sha256": "f9f6ad6333e2e16e7ee7c9a792d979c8a5bdcdb0660c0377ba9bdb0bfe1207d0",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS03-D09/run5.json",
+          "artifact_sha256": "3ec07b825b9e83a7f93b21f28365591b4a6b51c422e68ce2f91fde68e495245c",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run5.json",
+          "artifact_sha256": "a2a733197d15221b18f8557a21eb660602c4453abbac43620c094cd711f6cdf0",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS03-D09",
+        "run": 5
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 10,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY05-D01/run1.txt",
+          "artifact_sha256": "61ec4a6bd16215b33bda8c88c47724914f58b222c0cc0d4b1a10e4e5241c0b32",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY05-D01/run1.json",
+          "artifact_sha256": "01e441b25e123fea30943c4de4e42a7d302169c7c33c66481b092ce30213fb32",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY05-D01/run1.json",
+          "artifact_sha256": "bc37702b58a913ab9851b91beb1435587bb28482d55139c74808f5789f1f219f",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY05-D01",
+        "run": 1
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 11,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY05-D01/run3.txt",
+          "artifact_sha256": "3a3c5e4941f3c9ac25ebaa08b6e6c3992deb3cc21429a9966f88c1ea9f850771",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY05-D01/run3.json",
+          "artifact_sha256": "f97f08db4528df69f65d4295ff95bd1d1c11253500bd57f0e9903f516be96b78",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY05-D01/run3.json",
+          "artifact_sha256": "004c05ac7c049f7eb8bc59e6dcb9398892855c9c31bfd16b56c705a68bada385",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY05-D01",
+        "run": 3
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 12,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY05-D01/run5.txt",
+          "artifact_sha256": "d106bc9744631a33060577d1022e1cd80f7d86c5d324fc8957f6092e42bebcce",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY05-D01/run5.json",
+          "artifact_sha256": "c2815d859accaeaa20c6824bb44f7d50406756c8caa733e6f7fa6280ded8600a",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY05-D01/run5.json",
+          "artifact_sha256": "534a7f264173343226a51eb91fa1a26a9def91a7e16e1b59e0269655e3639f10",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY05-D01",
+        "run": 5
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 13,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY06-D01/run1.txt",
+          "artifact_sha256": "849613c51d6e6db8d6ff374f6fa2cf3437c6952d8747f6b2c83e7317cc9c0f3a",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY06-D01/run1.json",
+          "artifact_sha256": "5d4448980c0fc3a90f9fc0c8d366ed0ffe025cd1e40ff0864d09b8b1566ce1d6",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run1.json",
+          "artifact_sha256": "ade01662aa34828ebd91030b1f6b999d7492b71bf009c9662b66e76bc880eea7",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 1
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 14,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY06-D01/run2.txt",
+          "artifact_sha256": "d4150695dc13fbccd6c435f82e5cc9bf2a49a9fafc6ea26991d4dbb097983ee0",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY06-D01/run2.json",
+          "artifact_sha256": "712662f67cb13c1a5f9c80b15cef53b7b05cd767239fe6b84387789d4d4ca1b6",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run2.json",
+          "artifact_sha256": "e0fe66c89073462264e09b81b53270621b145bb856eefc43bac19a16142ead0b",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 2
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 15,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY06-D01/run3.txt",
+          "artifact_sha256": "e2f01b97b9b589f680c161d21ebccbaf8f9f7ee99c05dabf0ab7dc2224a860a1",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY06-D01/run3.json",
+          "artifact_sha256": "73c6d988bb4af6c77ac8efd1e959f9da425bd5784977ef633b367721056c0f5b",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run3.json",
+          "artifact_sha256": "c5952605d892e22e36ee7391a7f2ba7cb8a245788699a7555b9fa35b8d49708e",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 3
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 16,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY06-D01/run4.txt",
+          "artifact_sha256": "51dda7434d2aa87a27abcc658487df89c51ae1cdc0fa7b55e9562cb2d1ebb503",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY06-D01/run4.json",
+          "artifact_sha256": "eecba6a1fd3c084a9f7ba3940ac829ae4f4395de9fc5290b90d94454e8876bbf",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run4.json",
+          "artifact_sha256": "153a2207369e58256841bfeb016ebea99e96ce68246d7229bde287924f3cc7d4",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 4
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 17,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY06-D01/run5.txt",
+          "artifact_sha256": "74ee6d10d3becbe51fe8ee283450af82e1abd0db7c0160f76540713b30c609e4",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY06-D01/run5.json",
+          "artifact_sha256": "0c64ac8785795d0d92fdb9301e823f3730ba2db46bf7d04a7d6f606fdb4b3043",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run5.json",
+          "artifact_sha256": "2653b1f70d1d3dafd042fae97f00eff10b071e7a73f775c725e0d289411c60e8",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY06-D01",
+        "run": 5
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 18,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY07-D01/run1.txt",
+          "artifact_sha256": "418df9fe48c30d377a29f9f283af611c670c3272e7d794d9b38e8a109d2c1171",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY07-D01/run1.json",
+          "artifact_sha256": "caa578325cbf4172af7efcd5ade001813a2130943a4a28aa9883fd8044645b08",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY07-D01/run1.json",
+          "artifact_sha256": "1bd24f376c60e26b965ee5e75373fe92d1466911323c19744d9f487e239e8443",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY07-D01",
+        "run": 1
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 19,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY07-D01/run3.txt",
+          "artifact_sha256": "da4156c708e9354d8dd4c756a10be15e4e6b55f1282f29da865dc2a9bb6b5e94",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY07-D01/run3.json",
+          "artifact_sha256": "f7805512f48877cad1743a4a9af58314ff626420243809a8522ecfaf47b5f48c",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY07-D01/run3.json",
+          "artifact_sha256": "2958c3e3cbfc35f009b581a34cdc79f5409cfdca81117f6ba8fd2f82aadf20df",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY07-D01",
+        "run": 3
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 20,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY07-D01/run4.txt",
+          "artifact_sha256": "f9dc0ce4b4e5269e05df7550e79fd67837242db0c61eaca31b569dc3032f37a6",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY07-D01/run4.json",
+          "artifact_sha256": "34eca811968ca311e519150179ebfdd56d2005511550d9aefde8e254a461f45d",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY07-D01/run4.json",
+          "artifact_sha256": "c8019dc983e50500616c3ef9c9f8f7954270a1317038668443e4b142d6f56207",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY07-D01",
+        "run": 4
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 21,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY07-D01/run5.txt",
+          "artifact_sha256": "010f62b35596d7c23fa99e23d690ffcc0dd18edb0956c28d275df8a0c5338990",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY07-D01/run5.json",
+          "artifact_sha256": "2eca6bcc734147a704462dc81a78378b683f10e8170d348fa1632f0c0b2ee077",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY07-D01/run5.json",
+          "artifact_sha256": "89312369473b91aa8091bb6a50a1095d917b0ae40b633a4dd1749e4daa9b333f",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY07-D01",
+        "run": 5
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 22,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY08-D01/run2.txt",
+          "artifact_sha256": "6bec2ff46d4ce729e7cc5b4737340b8ec80dd2218030ebd19a846ffaec28a45e",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY08-D01/run2.json",
+          "artifact_sha256": "0ba5ec519e9278f9cda422800289c280407ce7a5c4ce05984141d456369391b8",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY08-D01/run2.json",
+          "artifact_sha256": "7927c44910dba2c4c373fba5d52b2cd26853970bfc705c5eabebb1d5830a63dd",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY08-D01",
+        "run": 2
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 23,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY08-D01/run3.txt",
+          "artifact_sha256": "872000163c4ff04703a2a70f0910126ba487f071462eb5d62bc78cf8199ef2cc",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY08-D01/run3.json",
+          "artifact_sha256": "99ede0f9486d9d4c1cdbbdf768ac7c63b5cf941c9acb219c11037f38382f0b1a",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY08-D01/run3.json",
+          "artifact_sha256": "2797bbfdb2ed94242341846c48a340eeeabf2766f5ba9a0406e44aa851469034",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY08-D01",
+        "run": 3
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 24,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY08-D01/run4.txt",
+          "artifact_sha256": "2f30cf81a1e8e89ce7283430d5168c5350b790564974ef25566117e2f3bdd9b8",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY08-D01/run4.json",
+          "artifact_sha256": "3c6b5cb78ba2042d6188085493ffc849c621fa6e0b7255927158d59b7b2ed943",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY08-D01/run4.json",
+          "artifact_sha256": "7e00818504813321b51447b1989879d3f853f36d01f1b9f7678efba3aa9c1083",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY08-D01",
+        "run": 4
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 25,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/PY08-D01/run5.txt",
+          "artifact_sha256": "f6cc89958f4b746b1414ac78add96cd1bfb224e62cce74b6b69814fd3fd0b158",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/PY08-D01/run5.json",
+          "artifact_sha256": "39a4a323d2a9e3b8c4e6ad62e1e422f2ee4c3ca640463ca1f6281b75f632cfbe",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/PY08-D01/run5.json",
+          "artifact_sha256": "5f79bc421909d386f21bcf2dd4ac6a4d3c503be5fd8b74fce74c7076cc4fab78",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "PY08-D01",
+        "run": 5
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 26,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS04-D01/run1.txt",
+          "artifact_sha256": "9c15e366eea2dbb2aeebe80ff28f2e3f4b1e7af7b4d70672747fbcd498bce1b5",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS04-D01/run1.json",
+          "artifact_sha256": "30ba8488c65c9c4ab24ff9e9961a47db18e18eae7cf4c24fe874bfb6c97d2606",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run1.json",
+          "artifact_sha256": "558ca4cf09958f226f4107a83a49d2e1ab9ddb58ec2f9a3f1f410927bfd01157",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 1
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 27,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS04-D01/run2.txt",
+          "artifact_sha256": "7c4501fc68a9770a7befcaf05ed01b68fa59bcae487a01f70e296b182913cf84",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS04-D01/run2.json",
+          "artifact_sha256": "5d1edcb054fdfe86cd7b1acde21b40c6e13e838b1ecc0eb9cebdf5b6d2736f8d",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run2.json",
+          "artifact_sha256": "a41e2146099f468a566087f4c3879bd481efdff720a14973758711a19e1648cc",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 2
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 28,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS04-D01/run3.txt",
+          "artifact_sha256": "d178f6d94960030ee63070a26ff67b566fca73f42ee3d83e31a4daa9f34bfbd2",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS04-D01/run3.json",
+          "artifact_sha256": "6b91a828a1d4d09c97e9cd71c31672e6d66ae8a3d47b105025a4593df6b77321",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run3.json",
+          "artifact_sha256": "47689f6b1d6cd27401e13a7d02d206415713943561a95caca01c1db647058656",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 3
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 29,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS04-D01/run4.txt",
+          "artifact_sha256": "784c261b2f2915c25b0acaa7c6f2dd5a14369b8ca4f2762fad86e01dacf12166",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS04-D01/run4.json",
+          "artifact_sha256": "bdc41450447c1353cfb3a35a3bd6a7eacea8b152e530995d8ee722fefff90c74",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run4.json",
+          "artifact_sha256": "f741a44f4090533251012206382eff38607c46101da09d40c9b63fc5ae244749",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 4
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 30,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS04-D01/run5.txt",
+          "artifact_sha256": "35dbd59ac5f8faf73aeb49f25072ea0cfe1416e0f56b12d2c2a293720bd06293",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS04-D01/run5.json",
+          "artifact_sha256": "f30ee6b183c78eed0791de4b70b57c10e4d32117ba2a36a090c054f59fbf9f5e",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run5.json",
+          "artifact_sha256": "17d303ae3abd3d0b6e159247315c4fcc8421ddecec12a222ac92a92895e9aa72",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS04-D01",
+        "run": 5
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 31,
+      "event_type": "generation_row_chain",
+      "actor": "round7-generation-protection",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "generation/prompts/TS03-D04/run6.txt",
+          "artifact_sha256": "d9049bc6ea376af484ca127cfe029b598a3176fc7cdbd4330ef0f64e676e5223",
+          "role": "prompt",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "generation/drafts/TS03-D04/run6.json",
+          "artifact_sha256": "d051649261f168bb163eb2ee90ad7fd23d444ee86990050a4af557a6cd0873b8",
+          "role": "draft",
+          "byte_reverification": "match"
+        },
+        {
+          "artifact_reference": "artifact://candidates/TS03-D04/run6.json",
+          "artifact_sha256": "d04786c4758ac5d1593e8b1555302a0b30130421bdfb00ada082aa54799e0773",
+          "role": "candidate",
+          "byte_reverification": "match"
+        }
+      ],
+      "cohort_key": {
+        "id": "TS03-D04",
+        "run": 6
+      },
+      "llm_request_id": null,
+      "llm_request_id_status": "never_captured_unrecoverable"
+    },
+    {
+      "event_seq": 32,
+      "event_type": "measurement_completion",
+      "actor": "measurement-executor",
+      "timestamp": null,
+      "timestamp_status": "producer_declared",
+      "references": [],
+      "declared_timestamp": "2026-12-06T03:58:00Z",
+      "executor_identity": {
+        "binary_sha256": "b2bc9b01808087994dac7b1642237d6a32d21aa291e4bfaabb4ce01c9f5bfe7f",
+        "binary_version": "mumei-0.7.3",
+        "pin_declaration": "binary identity is pinned by sha256 digest \u2014 the executing binary bytes are byte-identical to the pinned digest; anything else is a declaration",
+        "pin_status": "pinned",
+        "source_commit": "edc25008959581e34374a82fdf92a053106488ad"
+      }
+    },
+    {
+      "event_seq": 33,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/manifest.json",
+          "artifact_sha256": "4cab7b00c610187210b873bb2be4fda4fe688c36e90fbd6518c34f1bfbdfa1ba",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 34,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "round7-freeze-input-sha256:537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+          "artifact_sha256": "537a396145d9e5e99af4a94a9cd64f2358a0fcfe5c8d2dd7636441f8a6ba6119",
+          "byte_reverification": "bytes_absent_from_round_dir"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 35,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://policy.json",
+          "artifact_sha256": "c9fe1f3ae11ee4fbac2d7a0b6fd14811f3fee913a4e56e9b5753351c701dfaa0",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 36,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY05-D01/run1.json",
+          "artifact_sha256": "bc37702b58a913ab9851b91beb1435587bb28482d55139c74808f5789f1f219f",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 37,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY05-D01/run1",
+          "artifact_sha256": "d24ef37a843dd53eec8efd067f44edf20a61afbfc74211b72736ce4f14606575",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 38,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY05-D01/run1",
+          "artifact_sha256": "2cb84d4b7fd2faccdd6222515d3bf05f4bbd98d9e8ad9bcbaa5cebb81f2559e8",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 39,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY05-D01/run1",
+          "artifact_sha256": "52e692069d2d82345a2532ef02c0351ab7927a9ba5639161704cd75f09d4a2cb",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 40,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY05-D01/run3.json",
+          "artifact_sha256": "004c05ac7c049f7eb8bc59e6dcb9398892855c9c31bfd16b56c705a68bada385",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 41,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY05-D01/run3",
+          "artifact_sha256": "236551524d02bbfde4d6e4f53be95beac220c016ab0fa32167994801b8be9807",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 42,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY05-D01/run3",
+          "artifact_sha256": "2cb84d4b7fd2faccdd6222515d3bf05f4bbd98d9e8ad9bcbaa5cebb81f2559e8",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 43,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY05-D01/run3",
+          "artifact_sha256": "530025297fae2ff2882b180cd8e3fe7df5afa7af0bcf08496327e447cdc27727",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 44,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY05-D01/run5.json",
+          "artifact_sha256": "534a7f264173343226a51eb91fa1a26a9def91a7e16e1b59e0269655e3639f10",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 45,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY05-D01/run5",
+          "artifact_sha256": "8f49f8e59769354c123f458b2ed4a80d1510d2bffceae4d71407d9d5ee8b30b4",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 46,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY05-D01/run5",
+          "artifact_sha256": "2cb84d4b7fd2faccdd6222515d3bf05f4bbd98d9e8ad9bcbaa5cebb81f2559e8",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 47,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY05-D01/run5",
+          "artifact_sha256": "d494427467b47d83bdef451363b03851fb1bbe79f41837e77220da7d1d54dc6a",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 48,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run1.json",
+          "artifact_sha256": "ade01662aa34828ebd91030b1f6b999d7492b71bf009c9662b66e76bc880eea7",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 49,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY06-D01/run1",
+          "artifact_sha256": "88e4fdde7dcbcb2bd9ec0434323a7b003533d8a71419aec50b0c888f5d1cd483",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 50,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY06-D01/run1",
+          "artifact_sha256": "2648380d598b36946cbe062f2a77f3382b97b768ca319aa9b4a2d95569b4f4ea",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 51,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY06-D01/run1",
+          "artifact_sha256": "68f927f9f9e56f0877a7774511df5cc5d831b5c70a6650e7d05422c105c43763",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 52,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run2.json",
+          "artifact_sha256": "e0fe66c89073462264e09b81b53270621b145bb856eefc43bac19a16142ead0b",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 53,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY06-D01/run2",
+          "artifact_sha256": "1601a7b41d3d5729dc345c921d69808d748fb69d4c009eaa031d28b254929951",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 54,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY06-D01/run2",
+          "artifact_sha256": "2648380d598b36946cbe062f2a77f3382b97b768ca319aa9b4a2d95569b4f4ea",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 55,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY06-D01/run2",
+          "artifact_sha256": "79d6a1edaef7cfd7d6b086e90e27abf30f1f85204184750418103ea5ef958806",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 56,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run3.json",
+          "artifact_sha256": "c5952605d892e22e36ee7391a7f2ba7cb8a245788699a7555b9fa35b8d49708e",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 57,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY06-D01/run3",
+          "artifact_sha256": "3ec4e5d80049a1f49b8bf1445c52c5af1475064e87989fa9503ed57636814ea1",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 58,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY06-D01/run3",
+          "artifact_sha256": "2648380d598b36946cbe062f2a77f3382b97b768ca319aa9b4a2d95569b4f4ea",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 59,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY06-D01/run3",
+          "artifact_sha256": "3bfd753bf058acc0563d190ff57ff5286e17ddb5deead2d20a7e435eabcbf3c0",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 60,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run4.json",
+          "artifact_sha256": "153a2207369e58256841bfeb016ebea99e96ce68246d7229bde287924f3cc7d4",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 61,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY06-D01/run4",
+          "artifact_sha256": "d1352457e76808de8b743fd33b077a9f37d09c1ba77812012e9ef13a3bcc1653",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 62,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY06-D01/run4",
+          "artifact_sha256": "2648380d598b36946cbe062f2a77f3382b97b768ca319aa9b4a2d95569b4f4ea",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 63,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY06-D01/run4",
+          "artifact_sha256": "59b640d9c026a2dbddd799d840b1b0ea229d60982fff6765d37b686eb6be5fa1",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 64,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY06-D01/run5.json",
+          "artifact_sha256": "2653b1f70d1d3dafd042fae97f00eff10b071e7a73f775c725e0d289411c60e8",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 65,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY06-D01/run5",
+          "artifact_sha256": "e2eb9c6a9f8ee9ef2e8f4256b503dad2496e73b2d7866ee187552061f1cefb6f",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 66,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY06-D01/run5",
+          "artifact_sha256": "2648380d598b36946cbe062f2a77f3382b97b768ca319aa9b4a2d95569b4f4ea",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 67,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY06-D01/run5",
+          "artifact_sha256": "deadc4c0ef520856cc495c22550227899dbd3d4c92544949e2f9fde854b21482",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 68,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY07-D01/run1.json",
+          "artifact_sha256": "1bd24f376c60e26b965ee5e75373fe92d1466911323c19744d9f487e239e8443",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 69,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY07-D01/run1",
+          "artifact_sha256": "57adc2740a0cb6695491a53d4236d7f25ece50d6d918ed51a409bf7eb3b5177d",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 70,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY07-D01/run1",
+          "artifact_sha256": "c8f37c423a0b91e725ff853e6fe8d3553a8173181ce6fe5eab468f1db09e4b92",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 71,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY07-D01/run1",
+          "artifact_sha256": "e7f0222830e1db210e8ec5d69ce2dd42b238c27613f3c02053094e06b5405257",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 72,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY07-D01/run3.json",
+          "artifact_sha256": "2958c3e3cbfc35f009b581a34cdc79f5409cfdca81117f6ba8fd2f82aadf20df",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 73,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY07-D01/run3",
+          "artifact_sha256": "ced5349c35985ce19fb19adf480aa340b24b5cef1dc705cb4d6aa95de8848cb5",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 74,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY07-D01/run3",
+          "artifact_sha256": "c8f37c423a0b91e725ff853e6fe8d3553a8173181ce6fe5eab468f1db09e4b92",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 75,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY07-D01/run3",
+          "artifact_sha256": "836feabf6c3c7b5e624a8fdaa4c493e7e4df8b3a5eb1500c9965c53d139632df",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 76,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY07-D01/run4.json",
+          "artifact_sha256": "c8019dc983e50500616c3ef9c9f8f7954270a1317038668443e4b142d6f56207",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 77,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY07-D01/run4",
+          "artifact_sha256": "ff309c96c6b8a749a517633eb93a4d64e25a77147bfc7ddbbb9bac1aa2647db9",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 78,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY07-D01/run4",
+          "artifact_sha256": "c8f37c423a0b91e725ff853e6fe8d3553a8173181ce6fe5eab468f1db09e4b92",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 79,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY07-D01/run4",
+          "artifact_sha256": "0819ee093046d48f4774848c68c3402c3793e391d77c4d402989d6952d3b0e76",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 80,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY07-D01/run5.json",
+          "artifact_sha256": "89312369473b91aa8091bb6a50a1095d917b0ae40b633a4dd1749e4daa9b333f",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 81,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY07-D01/run5",
+          "artifact_sha256": "46fe1825a0a744b418543b61f3381e53a77be11dc9ecd09241da35fd2be58ecc",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 82,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY07-D01/run5",
+          "artifact_sha256": "c8f37c423a0b91e725ff853e6fe8d3553a8173181ce6fe5eab468f1db09e4b92",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 83,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY07-D01/run5",
+          "artifact_sha256": "6cb109cd9f2285e151ca5cb03cb556a5f8bf5528e23bc91a5f90abc8c1ab2b2e",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 84,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY08-D01/run2.json",
+          "artifact_sha256": "7927c44910dba2c4c373fba5d52b2cd26853970bfc705c5eabebb1d5830a63dd",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 85,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY08-D01/run2",
+          "artifact_sha256": "26334ec325ff3c110fcd089b79939a6187352788b517de4c9f7de4784a730725",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 86,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY08-D01/run2",
+          "artifact_sha256": "34cff1fa6a3482bd78b5fd30be3815033abd7635d05dc0a218d2e186a0170060",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 87,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY08-D01/run2",
+          "artifact_sha256": "3958ad402a6fa81b9fe9fe768cbdbb77081f76b310e95069392c73e3dbb7d856",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 88,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY08-D01/run3.json",
+          "artifact_sha256": "2797bbfdb2ed94242341846c48a340eeeabf2766f5ba9a0406e44aa851469034",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 89,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY08-D01/run3",
+          "artifact_sha256": "d31e589078cf2e89d7c51b12af416c5cf37d1b6ace3924b4e89af935f4983900",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 90,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY08-D01/run3",
+          "artifact_sha256": "34cff1fa6a3482bd78b5fd30be3815033abd7635d05dc0a218d2e186a0170060",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 91,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY08-D01/run3",
+          "artifact_sha256": "9c0661acf083c11a29182f854074c2dc879a870d5898de6dfac9e9537b32b408",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 92,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY08-D01/run4.json",
+          "artifact_sha256": "7e00818504813321b51447b1989879d3f853f36d01f1b9f7678efba3aa9c1083",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 93,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY08-D01/run4",
+          "artifact_sha256": "0a681f2f345fb48e77023ba6142144ca87865849999e846d86b1258430b5d2ea",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 94,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY08-D01/run4",
+          "artifact_sha256": "34cff1fa6a3482bd78b5fd30be3815033abd7635d05dc0a218d2e186a0170060",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 95,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY08-D01/run4",
+          "artifact_sha256": "8fac4853cc332a3be92ffe5eabf179b7b34be37f9bfb8cd39122156d5eb73373",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 96,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/PY08-D01/run5.json",
+          "artifact_sha256": "5f79bc421909d386f21bcf2dd4ac6a4d3c503be5fd8b74fce74c7076cc4fab78",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 97,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/PY08-D01/run5",
+          "artifact_sha256": "0dd29868431f34986a270a6e259e5349621b3e698543cbae50ac122218b3477b",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 98,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/PY08-D01/run5",
+          "artifact_sha256": "34cff1fa6a3482bd78b5fd30be3815033abd7635d05dc0a218d2e186a0170060",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 99,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/PY08-D01/run5",
+          "artifact_sha256": "b9647bdd6a6c0a4451e26ecbad169105d4ada69246b14d68edc9e53905036d27",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 100,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run1.json",
+          "artifact_sha256": "18b4cc27ef52629e1f7b24e735e280859b2860cb760452ce77e3865511b75b77",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 101,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS03-D09/run1",
+          "artifact_sha256": "c30c3cd84d4de25378e5ccf958b4ac83f2f0f87c92caaf2ac33b86578fe25b52",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 102,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS03-D09/run1",
+          "artifact_sha256": "1ef2dfe455b4f0dda6b1598b8a246ebf886d808a9411f041c66212f3a4d081be",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 103,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS03-D09/run1",
+          "artifact_sha256": "fa54be2acb610f5eafaf10481ca32dda4b63cf41391b2ccc8e8c248feb77f162",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 104,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run2.json",
+          "artifact_sha256": "d9fc33ba78f868516c8b023426233b61afe58db002256ed72ce299fc2936d75c",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 105,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS03-D09/run2",
+          "artifact_sha256": "b8c2ab287b946768b48f18fcdb09d331839f67b75b70f788e3a00d97fde2dee0",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 106,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS03-D09/run2",
+          "artifact_sha256": "1ef2dfe455b4f0dda6b1598b8a246ebf886d808a9411f041c66212f3a4d081be",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 107,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS03-D09/run2",
+          "artifact_sha256": "e899dcd1e6eba339e0cef60027c5298f7243545b0bc62389139e76b7d2adf6cf",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 108,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run3.json",
+          "artifact_sha256": "f181816e5246d393fb1a4be189722d34a008e4d316244f7000681b2a19761567",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 109,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS03-D09/run3",
+          "artifact_sha256": "53c65feac3004d42da9283da5758cbb6b69efeb51853ddfded151a3406fb6077",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 110,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS03-D09/run3",
+          "artifact_sha256": "1ef2dfe455b4f0dda6b1598b8a246ebf886d808a9411f041c66212f3a4d081be",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 111,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS03-D09/run3",
+          "artifact_sha256": "40adf9a8980ad2caf587d3aa3011b3b5d616ba683a046018908682c544c4c8ca",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 112,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run4.json",
+          "artifact_sha256": "c4d339b741a09900430f9f4f2b6b481ad1fe30a619f94147eb61274f0aad9c0c",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 113,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS03-D09/run4",
+          "artifact_sha256": "bfc742e3de61d4f2d95b4a826ca2bdb0094aa4f43eb09ae35796191ba4fe55e9",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 114,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS03-D09/run4",
+          "artifact_sha256": "1ef2dfe455b4f0dda6b1598b8a246ebf886d808a9411f041c66212f3a4d081be",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 115,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS03-D09/run4",
+          "artifact_sha256": "cecbea0ff7e83fe5696bc3449e53faf0af85a2393a50f401166870a9a834b87e",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 116,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS03-D09/run5.json",
+          "artifact_sha256": "a2a733197d15221b18f8557a21eb660602c4453abbac43620c094cd711f6cdf0",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 117,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS03-D09/run5",
+          "artifact_sha256": "a7489af55bb9b4d6a0c94da67de55a506ea06b46153c5cb39fb4e2b640280431",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 118,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS03-D09/run5",
+          "artifact_sha256": "1ef2dfe455b4f0dda6b1598b8a246ebf886d808a9411f041c66212f3a4d081be",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 119,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS03-D09/run5",
+          "artifact_sha256": "581a387bad3d0140f78853fc34b6e3b160c7134291a259849ca334f492ffffc8",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 120,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run1.json",
+          "artifact_sha256": "558ca4cf09958f226f4107a83a49d2e1ab9ddb58ec2f9a3f1f410927bfd01157",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 121,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS04-D01/run1",
+          "artifact_sha256": "0c0a969c0b46a488cdcaa34649f3f38187c395cf8d0ba8a3432dae85128cff2e",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 122,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS04-D01/run1",
+          "artifact_sha256": "25d23d43c890062b48803e3e478e05a4fed9207f67919dbc2e31566becdf9e6f",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 123,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS04-D01/run1",
+          "artifact_sha256": "e3fed9bddba603b8bf978972c07e6ad643e942b58edf489ead8f3b350f0320b3",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 124,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run2.json",
+          "artifact_sha256": "a41e2146099f468a566087f4c3879bd481efdff720a14973758711a19e1648cc",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 125,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS04-D01/run2",
+          "artifact_sha256": "5bb3e20d1a49b258d61c27ae59bea0598619db9cd8b6377784f6cdca0e767e4e",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 126,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS04-D01/run2",
+          "artifact_sha256": "25d23d43c890062b48803e3e478e05a4fed9207f67919dbc2e31566becdf9e6f",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 127,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS04-D01/run2",
+          "artifact_sha256": "31129a94731b84d55073a9637e4d3009e57b3aba0dd808b2e72d801ad73fc323",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 128,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run3.json",
+          "artifact_sha256": "47689f6b1d6cd27401e13a7d02d206415713943561a95caca01c1db647058656",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 129,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS04-D01/run3",
+          "artifact_sha256": "fe06df2469ca08020b860217d35323aaa459e4de55cc2f49f2a2302f227e4365",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 130,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS04-D01/run3",
+          "artifact_sha256": "25d23d43c890062b48803e3e478e05a4fed9207f67919dbc2e31566becdf9e6f",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 131,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS04-D01/run3",
+          "artifact_sha256": "1e9325ad9f928af2d77e58185aee1e3ef731e225ec49e4715cbb3853c00b5fea",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 132,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run4.json",
+          "artifact_sha256": "f741a44f4090533251012206382eff38607c46101da09d40c9b63fc5ae244749",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 133,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS04-D01/run4",
+          "artifact_sha256": "a05dd12f8bacc29f31efa0f077ddda3eb9feea419bdbb84603a41ba20af9dca2",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 134,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS04-D01/run4",
+          "artifact_sha256": "25d23d43c890062b48803e3e478e05a4fed9207f67919dbc2e31566becdf9e6f",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 135,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS04-D01/run4",
+          "artifact_sha256": "01fd076a7c868cf0abf678ff564f09926fc86cd59bb830e8e7569f955de81e53",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 136,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS04-D01/run5.json",
+          "artifact_sha256": "17d303ae3abd3d0b6e159247315c4fcc8421ddecec12a222ac92a92895e9aa72",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "training"
+    },
+    {
+      "event_seq": 137,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS04-D01/run5",
+          "artifact_sha256": "3aa58311df5394820bcd6c33ed6548c5728fcecd38993dcb3a5074712b1f919c",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 138,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS04-D01/run5",
+          "artifact_sha256": "25d23d43c890062b48803e3e478e05a4fed9207f67919dbc2e31566becdf9e6f",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 139,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS04-D01/run5",
+          "artifact_sha256": "bb74db16d8e77466fb0c764aa36fdf18384cd5a835db77d11a1a5cde504166f7",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 140,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS01-D07/run2.json",
+          "artifact_sha256": "227e626109faf77ab8dade3bf243f081258bf593bf5f68f8f667fc5600ace9da",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "held_out"
+    },
+    {
+      "event_seq": 141,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS01-D07/run2",
+          "artifact_sha256": "f334f136d6026d45663168d314de34cd479f7ee434b70228149e8d63e66d3ecf",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 142,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS01-D07/run2",
+          "artifact_sha256": "474cd9db53dc1f219b4ac26ed3d8b88167f76264e82afbcd335ff6e65846dc10",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 143,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS01-D07/run2",
+          "artifact_sha256": "97ceb7f8e6e438b2c2efc2071e073e488ab1ad436a40745758a31f07f1eed391",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 144,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS01-D07/run3.json",
+          "artifact_sha256": "83dd52bd92619b90e0c2a8f653fc4a8aa35d7f953412f99d3f6f817ccfae218a",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "held_out"
+    },
+    {
+      "event_seq": 145,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS01-D07/run3",
+          "artifact_sha256": "f334f136d6026d45663168d314de34cd479f7ee434b70228149e8d63e66d3ecf",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 146,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS01-D07/run3",
+          "artifact_sha256": "474cd9db53dc1f219b4ac26ed3d8b88167f76264e82afbcd335ff6e65846dc10",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 147,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS01-D07/run3",
+          "artifact_sha256": "212630c369fd76a37da32cc70377d48cd0c9e7b4c0a045e9ed8324ca91e7f2e7",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 148,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://candidates/TS03-D04/run6.json",
+          "artifact_sha256": "d04786c4758ac5d1593e8b1555302a0b30130421bdfb00ada082aa54799e0773",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "auxiliary"
+    },
+    {
+      "event_seq": 149,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/vacuity/TS03-D04/run6",
+          "artifact_sha256": "06e2b75877a590065a48bba1eb099e7caaf4a4d57bc8cc7b7655f96c869e4568",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 150,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/retention/TS03-D04/run6",
+          "artifact_sha256": "5bdb96d89ee8d1a892e477a26e02cb0e7692231ae9f493b75a17d0806d2dc3b0",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    },
+    {
+      "event_seq": 151,
+      "event_type": "measurement_artifact_access",
+      "actor": "measure_iteration2.py@v0",
+      "timestamp": null,
+      "timestamp_status": "not_captured_at_origin",
+      "references": [
+        {
+          "artifact_reference": "artifact://iteration2/row-evidence/TS03-D04/run6",
+          "artifact_sha256": "9542a9fbe932b9420ce2fc10d1f7649efe6e48efc79c26471a5134dd0f2a823f",
+          "byte_reverification": "match"
+        }
+      ],
+      "access_phase": "measurement",
+      "cohort_scope": "all"
+    }
+  ],
+  "generation_to_measurement_closure": {
+    "candidate_digests_total": 29,
+    "referenced_in_measurement": 29,
+    "rows": [
+      {
+        "candidate_sha256": "004c05ac7c049f7eb8bc59e6dcb9398892855c9c31bfd16b56c705a68bada385",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "153a2207369e58256841bfeb016ebea99e96ce68246d7229bde287924f3cc7d4",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "17d303ae3abd3d0b6e159247315c4fcc8421ddecec12a222ac92a92895e9aa72",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "18b4cc27ef52629e1f7b24e735e280859b2860cb760452ce77e3865511b75b77",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "1bd24f376c60e26b965ee5e75373fe92d1466911323c19744d9f487e239e8443",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "227e626109faf77ab8dade3bf243f081258bf593bf5f68f8f667fc5600ace9da",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "2653b1f70d1d3dafd042fae97f00eff10b071e7a73f775c725e0d289411c60e8",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "2797bbfdb2ed94242341846c48a340eeeabf2766f5ba9a0406e44aa851469034",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "2958c3e3cbfc35f009b581a34cdc79f5409cfdca81117f6ba8fd2f82aadf20df",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "47689f6b1d6cd27401e13a7d02d206415713943561a95caca01c1db647058656",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "534a7f264173343226a51eb91fa1a26a9def91a7e16e1b59e0269655e3639f10",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "558ca4cf09958f226f4107a83a49d2e1ab9ddb58ec2f9a3f1f410927bfd01157",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "5f79bc421909d386f21bcf2dd4ac6a4d3c503be5fd8b74fce74c7076cc4fab78",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "7927c44910dba2c4c373fba5d52b2cd26853970bfc705c5eabebb1d5830a63dd",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "7e00818504813321b51447b1989879d3f853f36d01f1b9f7678efba3aa9c1083",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "83dd52bd92619b90e0c2a8f653fc4a8aa35d7f953412f99d3f6f817ccfae218a",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "89312369473b91aa8091bb6a50a1095d917b0ae40b633a4dd1749e4daa9b333f",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "a2a733197d15221b18f8557a21eb660602c4453abbac43620c094cd711f6cdf0",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "a41e2146099f468a566087f4c3879bd481efdff720a14973758711a19e1648cc",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "ade01662aa34828ebd91030b1f6b999d7492b71bf009c9662b66e76bc880eea7",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "bc37702b58a913ab9851b91beb1435587bb28482d55139c74808f5789f1f219f",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "c4d339b741a09900430f9f4f2b6b481ad1fe30a619f94147eb61274f0aad9c0c",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "c5952605d892e22e36ee7391a7f2ba7cb8a245788699a7555b9fa35b8d49708e",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "c8019dc983e50500616c3ef9c9f8f7954270a1317038668443e4b142d6f56207",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "d04786c4758ac5d1593e8b1555302a0b30130421bdfb00ada082aa54799e0773",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "d9fc33ba78f868516c8b023426233b61afe58db002256ed72ce299fc2936d75c",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "e0fe66c89073462264e09b81b53270621b145bb856eefc43bac19a16142ead0b",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "f181816e5246d393fb1a4be189722d34a008e4d316244f7000681b2a19761567",
+        "referenced_in_measurement_access": true
+      },
+      {
+        "candidate_sha256": "f741a44f4090533251012206382eff38607c46101da09d40c9b63fc5ae244749",
+        "referenced_in_measurement_access": true
+      }
+    ],
+    "note": "closure is at candidate-manifest granularity when measurement access logs reference the manifest rather than per-row candidates; per-row absence here does not alone prove chain breakage \u2014 see event references"
+  },
+  "warnings": [],
+  "summary": {
+    "events_total": 151,
+    "byte_reverification_mismatches": 0,
+    "byte_reverification_absent": 1
+  }
+}
