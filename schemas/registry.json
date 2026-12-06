@@ -257,10 +257,11 @@
   },
   {
    "id": "mumei-demo.guarddrop-audit-input/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/guarddrop-family-v0.md",
+   "layout_spec_sha256": "8a97427f0a4ac904bf01d0d5421922fe3b101e229ce2b616fa81236086c4080f",
    "owner": [
     "scripts/audit_guarddrop_survivors.py",
+    "scripts/build_schema_registry.py",
     "scripts/extract_guarddrop_audit_input.py",
     "scripts/join_guarddrop_decision.py"
    ],
@@ -269,10 +270,11 @@
   },
   {
    "id": "mumei-demo.guarddrop-equivalence-audit/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/guarddrop-family-v0.md",
+   "layout_spec_sha256": "8a97427f0a4ac904bf01d0d5421922fe3b101e229ce2b616fa81236086c4080f",
    "owner": [
     "scripts/audit_guarddrop_survivors.py",
+    "scripts/build_schema_registry.py",
     "scripts/join_guarddrop_decision.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -280,9 +282,10 @@
   },
   {
    "id": "mumei-demo.guarddrop-full-cohort-measurement/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/guarddrop-family-v0.md",
+   "layout_spec_sha256": "8a97427f0a4ac904bf01d0d5421922fe3b101e229ce2b616fa81236086c4080f",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/extract_guarddrop_audit_input.py",
     "scripts/join_guarddrop_decision.py",
     "scripts/measure_guarddrop_full_cohort.py"
@@ -292,9 +295,10 @@
   },
   {
    "id": "mumei-demo.guarddrop-validation-decision/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/guarddrop-validation-decision-v0.md",
+   "layout_spec_sha256": "df9e9c0689885c9ca1527c06cedfd8fd4c66f23c99bfac722fd5a775d3f70ddf",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/join_guarddrop_decision.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",

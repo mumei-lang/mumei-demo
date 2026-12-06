@@ -70,6 +70,10 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.migration-readiness/v0": "docs/schemas/migration-readiness-v0.md",
     "mumei-demo.migration-decision-record/v0": "docs/schemas/migration-decision-record-v0.md",
     "mumei-demo.migration-recommendation-gate/v0": "docs/schemas/migration-recommendation-gate-v0.md",
+    "mumei-demo.guarddrop-validation-decision/v0": "docs/schemas/guarddrop-validation-decision-v0.md",
+    "mumei-demo.guarddrop-audit-input/v0": "docs/schemas/guarddrop-family-v0.md",
+    "mumei-demo.guarddrop-equivalence-audit/v0": "docs/schemas/guarddrop-family-v0.md",
+    "mumei-demo.guarddrop-full-cohort-measurement/v0": "docs/schemas/guarddrop-family-v0.md",
 
     "mumei-demo.iteration2-copy-tier-measurement/v0": "docs/schemas/iteration2-copy-tier-measurement-v0.md",
     "mumei-demo.iteration2-round6-corpus-authoring/v0": "docs/schemas/iteration2-round6-corpus-authoring-v0.md",
