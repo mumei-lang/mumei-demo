@@ -76,13 +76,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source", type=Path, required=True, help="verified .mm source")
     parser.add_argument("--mumei-bin", type=Path, required=True)
-    parser.add_argument("--llc", type=Path, default=Path("/usr/lib/llvm-17/bin/llc"))
+    parser.add_argument("--llc", type=Path, default=None, help="llc binary; default /usr/lib/llvm-17/bin/llc")
     parser.add_argument("--output", type=Path, required=True)
     return parser
 
 
 def main() -> int:
     args = build_parser().parse_args()
+    if args.llc is None:
+        args.llc = Path("/usr/lib/llvm-17/bin/llc")
 
     env = dict(os.environ, LLVM_SYS_170_PREFIX=os.environ.get("LLVM_SYS_170_PREFIX", "/usr/lib/llvm-17"))
     with tempfile.TemporaryDirectory() as td:

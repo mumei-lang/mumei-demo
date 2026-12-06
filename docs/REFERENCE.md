@@ -703,7 +703,7 @@ Machine-TV instruction-stream pilot artifact generator (small scope). Produces t
 |---|---|---|---|---|
 | `--source` | `<SOURCE>` | yes | — | verified .mm source |
 | `--mumei-bin` | `<MUMEI_BIN>` | yes | — | — |
-| `--llc` | `<LLC>` | no | `../../usr/lib/llvm-17/bin/llc` | — |
+| `--llc` | `<LLC>` | no | — | llc binary; default /usr/lib/llvm-17/bin/llc |
 | `--output` | `<OUTPUT>` | yes | — | — |
 
 ### `scripts/measure_iteration2.py`
