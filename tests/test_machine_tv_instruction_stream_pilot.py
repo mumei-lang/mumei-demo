@@ -14,6 +14,21 @@ REQUIRED_KEYS = [
 ]
 
 
+def _all_artifacts() -> list[Path]:
+    return sorted(ARTIFACT.parent.glob("producer-instruction-stream*.json"))
+
+
+def test_specimen_families_cover_arithmetic_and_branch() -> None:
+    """Pilot expansion: arithmetic (add/mul) and branch (max: cmp+jcc) families."""
+    assert len(_all_artifacts()) >= 3
+    mnemonics = set()
+    for path in _all_artifacts():
+        for i in json.loads(path.read_text())["instructions"]:
+            mnemonics.add(i["mnemonic"])
+    assert {"lea", "imul"} <= mnemonics or "imul" in mnemonics
+    assert any(m.startswith("j") for m in mnemonics), "branch family (conditional jump) missing"
+
+
 def test_artifact_matches_consumer_interface_contract() -> None:
     """Consumer-pilot #276 interface manifest: exact required keys + closed vocabulary."""
     artifact = json.loads(ARTIFACT.read_text())
@@ -25,12 +40,13 @@ def test_artifact_matches_consumer_interface_contract() -> None:
 
 
 def test_instructions_byte_consistency() -> None:
-    artifact = json.loads(ARTIFACT.read_text())
-    total = sum(i["byte_count"] for i in artifact["instructions"])
-    assert total == artifact["byte_window"]["byte_count"]
-    for i in artifact["instructions"]:
-        assert len(i["bytes_hex"]) == i["byte_count"] * 2
-        assert i["mnemonic"]
+    for path in _all_artifacts():
+        artifact = json.loads(path.read_text())
+        total = sum(i["byte_count"] for i in artifact["instructions"])
+        assert total == artifact["byte_window"]["byte_count"], path.name
+        for i in artifact["instructions"]:
+            assert len(i["bytes_hex"]) == i["byte_count"] * 2
+            assert i["mnemonic"]
 
 
 def test_boundary_verbatim_honest_scope() -> None:
@@ -62,12 +78,14 @@ def test_object_bytes_recompute_digest_independently() -> None:
     """Consumer blocking closure: object bytes committed content-addressed —
     sha256 recomputation never needs producer cooperation or re-execution."""
     import hashlib
-    artifact = json.loads(ARTIFACT.read_text())
-    ref = artifact["symbol_identity"]["object_artifact"]
-    obj = ARTIFACT.parent / ref
-    assert obj.is_file(), f"object bytes absent at {ref}"
-    assert ref == f"objects/{artifact['object_digest']}.o", "content-addressed path must be the digest"
-    assert hashlib.sha256(obj.read_bytes()).hexdigest() == artifact["object_digest"]
+    import hashlib as _hl
+    for path in _all_artifacts():
+        artifact = json.loads(path.read_text())
+        ref = artifact["symbol_identity"]["object_artifact"]
+        obj = ARTIFACT.parent / ref
+        assert obj.is_file(), f"object bytes absent at {ref}"
+        assert ref == f"objects/{artifact['object_digest']}.o", "content-addressed path must be the digest"
+        assert _hl.sha256(obj.read_bytes()).hexdigest() == artifact["object_digest"]
 
 
 def test_object_bytes_decode_matches_stream() -> None:

@@ -54,3 +54,11 @@ toolchain identity, or outcome-quality evidence.
   `object_digest` from committed bytes independently — no producer
   cooperation or re-execution required. Object bytes are byte-evidence, not
   correctness/provenance evidence beyond the recorded toolchain identity.
+
+- v0 pilot-3 (2026-12-06): multi-specimen expansion — `producer-instruction-stream.json`
+  (pilot_add, canonical consumer path) plus `producer-instruction-stream-mul.json`
+  (arithmetic family: imul) and `producer-instruction-stream-max.json` (branch
+  family: cmp + conditional jump). Each artifact keeps the same v0 schema and
+  its own content-addressed object bytes. Memory-access family honestly
+  deferred: the pilot-scope language surface lacks simple vec/array indexing,
+  and no specimen is faked to claim coverage.
