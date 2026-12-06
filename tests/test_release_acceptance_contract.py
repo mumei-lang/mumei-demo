@@ -75,8 +75,17 @@ def test_upstream_contract_paths_when_checkout_available(repo, paths):
 
 
 def test_audit_lanes_distinguish_tier_from_severity():
-    audit = " ".join(section("Audit lanes").split())
-    assert identifiers(audit) & EXPECTED_AGENT_TIERS == EXPECTED_AGENT_TIERS
+    body = section("Audit lanes")
+    policies = re.findall(r"(?m)^\| `([a-z_]+)` \| ([^|]+?) \|$", body)
+    assert len(policies) == len(EXPECTED_AGENT_TIERS)
+    assert {tier for tier, _ in policies} == EXPECTED_AGENT_TIERS
+    assert [tier for tier, policy in policies if policy == "Eligible for defect gating"] == [
+        "verified_defect_evidence",
+    ]
+    assert all(
+        policy == "Report only" for tier, policy in policies if tier != "verified_defect_evidence"
+    )
+    audit = " ".join(body.split())
     assert "An LLM-only finding must never enter the verified lane." in audit
     assert "SARIF `level` is not `mumei:evidence_tier`" in audit
 

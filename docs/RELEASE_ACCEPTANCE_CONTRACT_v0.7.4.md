@@ -6,6 +6,9 @@ producer implements verification. Acceptance is always for a named claim
 about pinned inputs and within a stated scope; it is not blanket approval
 of a release, deployment, or migration.
 
+The producer generates the evidence. The consumer is the person or system
+deciding what the evidence supports, using checks the producer cannot control.
+
 ## Threat model
 
 - A producer can control its source selection, artifacts, reports, local
@@ -65,12 +68,22 @@ trust. No successful check promotes a weaker edge into proof.
 ## Audit lanes
 
 Classify each finding by how its evidence was obtained, not by the run's
-name or the SARIF severity. For release acceptance, `verified_defect_evidence`
-is the only defect tier eligible for the default gate. `llm_hypothesis`,
-`spec_quality`, `unsupported_extraction`, `environment`, and
-`spec_refinement_candidate` stay separate and do not contribute to the
-verified defect count. Operational failures may still cause the audit to
-exit with an error; that is not a verified finding.
+name or the SARIF severity. The default audit gate treats the finding tiers
+as follows:
+
+| Finding tier | Default policy |
+|---|---|
+| `verified_defect_evidence` | Eligible for defect gating |
+| `llm_hypothesis` | Report only |
+| `spec_quality` | Report only |
+| `unsupported_extraction` | Report only |
+| `environment` | Report only |
+| `spec_refinement_candidate` | Report only |
+
+The gate can also reject deterministic refutations that have no projected
+finding row. Operational or extraction failures can still exit with an
+error; that is not a verified finding. Legacy exit behavior is not a
+substitute for tier-aware evidence acceptance.
 
 An LLM-only finding must never enter the verified lane. A solver result
 about an LLM-influenced model remains a hypothesis about the host code
@@ -87,7 +100,8 @@ verified.
    verifier revision, the inputs and invocation needed for checking, and
    SHA-256 pins for the exact raw artifacts supporting the claim. Every
    measurement report in `docs/analysis/` must include a dedicated
-   digest-pin section for each raw result used to derive its figures.
+   digest-pin section listing each raw result used to derive its figures.
+   Published evidence must not contain credentials or secret values.
 2. For a runbook that pins a merge patch, record
    `patch_digest_input = git diff --binary --full-index <merge>^1 <merge>`
    and the SHA-256, byte count, and Git blob SHA of that exact byte stream.
