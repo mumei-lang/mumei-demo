@@ -1,0 +1,647 @@
+{
+  "specimen": "sol-02-auction",
+  "language": "solidity",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "refuted",
+  "files_audited": 3,
+  "files_with_issues": 1,
+  "counts": {
+    "total": 11,
+    "detected": 4,
+    "function_flagged": 7,
+    "missed": 0
+  },
+  "defects": [
+    {
+      "id": "SOL02-D01",
+      "file": "src/EnglishAuction.sol",
+      "function": "bid",
+      "category": "denial-of-service",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "Solidity function `bid` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+        "counterexample for `bid`: {\"guard\": \"absent\", \"reentrancy_trace\": [\"externalCall: (bool refunded, ) = highestBidder.call{value: highestBid}(\\\"\\\");\", \"stateWrite: highestBidder\"]}"
+      ]
+    },
+    {
+      "id": "SOL02-D02",
+      "file": "src/EnglishAuction.sol",
+      "function": "withdraw",
+      "category": "reentrancy",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `withdraw` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)"
+      ]
+    },
+    {
+      "id": "SOL02-D03",
+      "file": "src/EnglishAuction.sol",
+      "function": "finalize",
+      "category": "invalid-state-transition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `finalize`"
+      ]
+    },
+    {
+      "id": "SOL02-D04",
+      "file": "src/EnglishAuction.sol",
+      "function": "bid",
+      "category": "timestamp-dependence",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "Solidity function `bid` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+        "counterexample for `bid`: {\"guard\": \"absent\", \"reentrancy_trace\": [\"externalCall: (bool refunded, ) = highestBidder.call{value: highestBid}(\\\"\\\");\", \"stateWrite: highestBidder\"]}"
+      ]
+    },
+    {
+      "id": "SOL02-D05",
+      "file": "src/EnglishAuction.sol",
+      "function": "minNextBid",
+      "category": "rounding-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `minNextBid`"
+      ]
+    },
+    {
+      "id": "SOL02-D06",
+      "file": "src/EnglishAuction.sol",
+      "function": "cancelBid",
+      "category": "invariant-violation",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `cancelBid`"
+      ]
+    },
+    {
+      "id": "SOL02-D07",
+      "file": "src/EnglishAuction.sol",
+      "function": "init",
+      "category": "access-control",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `init` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless"
+      ]
+    },
+    {
+      "id": "SOL02-D08",
+      "file": "src/EnglishAuction.sol",
+      "function": "init",
+      "category": "integer-overflow",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `init` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+      ]
+    },
+    {
+      "id": "SOL02-D09",
+      "file": "src/EnglishAuction.sol",
+      "function": "init",
+      "category": "information-exposure",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "Solidity function `init` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `init` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+        "spec precondition assumed, not enforced, by `init`"
+      ]
+    },
+    {
+      "id": "SOL02-D10",
+      "file": "src/EnglishAuction.sol",
+      "function": "drawEarlyBirdBonus",
+      "category": "insecure-randomness",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `drawEarlyBirdBonus` derives random winner selection from predictable block entropy at line 137"
+      ]
+    },
+    {
+      "id": "SOL02-D11",
+      "file": "src/EnglishAuction.sol",
+      "function": "bid",
+      "category": "invariant-violation",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "Solidity function `bid` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+        "counterexample for `bid`: {\"guard\": \"absent\", \"reentrancy_trace\": [\"externalCall: (bool refunded, ) = highestBidder.call{value: highestBid}(\\\"\\\");\", \"stateWrite: highestBidder\"]}"
+      ]
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `hasEnded`"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `earlyBirdCount`"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `fundBonus`"
+    },
+    {
+      "file": "test/TestBase.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: panicCode: unknown_type: unknown type annotation 'u8 []' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: deal: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: stopPrank: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: sign: unknown_type: unknown type annotation 'u256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: addr: unknown_type: unknown type annotation 'u256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): warp.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering warp; none was stated."
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): warp.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering warp; none was stated."
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): roll.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering roll; none was stated."
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): roll.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering roll; none was stated."
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): load.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering load; none was stated."
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): load.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering load; none was stated."
+    }
+  ],
+  "findings": [
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `init` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `init` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `bid` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+      "status": "real",
+      "reason": "The refund call to the previous highestBidder runs before highestBidder/highestBid are updated. That bidder can re-enter bid() and be refunded the same highestBid twice. The planted SOL02-D01 is the related refund DoS on the same call."
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `withdraw` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `drawEarlyBirdBonus` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+      "status": "false_positive",
+      "reason": "bonusPaid is set before the external call, and re-entering drawEarlyBirdBonus reverts on it. The later bonusPool write cannot be exploited."
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `drawEarlyBirdBonus` derives random winner selection from predictable block entropy at line 137",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `init`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `minNextBid`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `cancelBid`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `hasEnded`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `finalize`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `earlyBirdCount`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `fundBonus`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/EnglishAuction.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `drawEarlyBirdBonus`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/TestBase.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: panicCode: unknown_type: unknown type annotation 'u8 []' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: deal: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: stopPrank: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: sign: unknown_type: unknown type annotation 'u256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: addr: unknown_type: unknown type annotation 'u256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "spec_health_issues",
+      "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): warp.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering warp; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): warp.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering warp; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): roll.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering roll; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): roll.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering roll; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): load.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering load; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "test/Vm.sol",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): load.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering load; none was stated.",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 31,
+    "defect_evidence": 4,
+    "real": 1,
+    "false_positive": 1,
+    "unreviewed": 25
+  },
+  "reviews_used": [
+    [
+      "sol-02-auction",
+      "src/EnglishAuction.sol",
+      "Solidity function `bid` may be vulnerable to reentrancy"
+    ],
+    [
+      "sol-02-auction",
+      "src/EnglishAuction.sol",
+      "Solidity function `drawEarlyBirdBonus` may be vulnerable to reentrancy"
+    ]
+  ],
+  "source_hash": "4649be3a3bdce49e82b5def4dfe169569c315e6c5d99cb98a9ed599d54e37a9e",
+  "provenance_version": 2,
+  "input_hash": "227859df2564f048de62c9dc646ee561147cf1ec57d052c6318072547bc31326",
+  "defect_catalog_hash": "d7ebe089d294ba991de47d48c50c7354f89039299d33f9855bea120554310cdf",
+  "meta": {
+    "mumei_agent_commit": "3aae5c059e071ebd8c5683e19e7880d284524067",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T09:09:02Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 11,
+    "still_reported": [],
+    "still_function_flagged": [
+      "SOL02-D03",
+      "SOL02-D05",
+      "SOL02-D06",
+      "SOL02-D07",
+      "SOL02-D08",
+      "SOL02-D09",
+      "SOL02-D10"
+    ],
+    "false_alarms": 23,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "cross_validation_gaps": 9,
+      "spec_health_issues": 14
+    },
+    "findings": [
+      {
+        "file": "src/EnglishAuction.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `init`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/EnglishAuction.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `minNextBid`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/EnglishAuction.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `cancelBid`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/EnglishAuction.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `hasEnded`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/EnglishAuction.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `finalize`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/EnglishAuction.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `fundBonus`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/EnglishAuction.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `drawEarlyBirdBonus`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/EnglishAuction.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): earlyBirdCount.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering earlyBirdCount; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/EnglishAuction.sol",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): earlyBirdCount.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering earlyBirdCount; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/TestBase.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: panicCode: unknown_type: unknown type annotation 'bytes' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: deal: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: prank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: startPrank: unknown_type: unknown type annotation 'address' on param 'sender': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: stopPrank: unknown_type: unknown type annotation 'unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: warp: unknown_type: unknown type annotation 'uint256' on param 'timestamp': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: roll: unknown_type: unknown type annotation 'uint256' on param 'block_number': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: load: unknown_type: unknown type annotation 'address' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: sign: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: addr: unknown_type: unknown type annotation 'uint256' on param 'private_key': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'Option<bytes4>' on param 'selector': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "test/Vm.sol",
+        "kind": "spec_health_issues",
+        "text": "contradiction: expectRevert: unknown_type: unknown type annotation 'Option<bytes4>' on param 'selector': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 23,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 23
+    },
+    "reviews_used": []
+  }
+}

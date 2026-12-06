@@ -1,0 +1,2081 @@
+{
+  "success": true,
+  "source_dir": "specimens/typescript/ts-03-invoice-cli",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "language": "typescript",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "not-extracted: parseArgs ensures: garbled comparison operators '==>'; clause omitted from verification input",
+        "not-extracted: writeInvoice ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `parseArgs`",
+        "spec precondition assumed, not enforced, by `renderInvoice`",
+        "spec precondition assumed, not enforced, by `writeInvoice`",
+        "spec ambiguity (missing_requirement): invoiceId.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering invoiceId; none was stated.",
+        "spec ambiguity (missing_requirement): invoiceId.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering invoiceId; none was stated.",
+        "spec ambiguity (missing_requirement): row.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row; none was stated.",
+        "spec ambiguity (missing_requirement): row.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row; none was stated.",
+        "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 1919-1997",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 1919-1997"
+          ],
+          "subject_count": 1,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 1919-1997",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1919-1997"
+              ],
+              "display": "conditional at Position 1919-1997"
+            }
+          ],
+          "subject_group_count": 1,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "conditional at Position 1919-1997"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 1
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 11,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: parseArgs ensures: garbled comparison operators '==>'; clause omitted from verification input",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "273d7e45ca8ef1f0622233ad4a96e8cb07a33ec9111f17ec266d71c1e2d42e67"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: writeInvoice ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ca2dab0a4890644fd34418aebaa51c9d5e29d02efadf4063a8c8051fff3917b4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `parseArgs`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ea2b0e5f856bad250881e75c7a79484945f94b578a6bb288961c65d0325747ea"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `renderInvoice`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6aee8ea3a3acb5cb7fbda82cfc5e07d8b13d1c6d51dba2f1f94c4c2c7385f489"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `writeInvoice`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f670b0f0ae24446ca2da1e2534e9288c9a7a3e54e10d3915663212e6ed6c969a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): invoiceId.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering invoiceId; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2e16a5161652ebf0faa935c566b5e4b25bdc7cf769e8d43a0ff0684a7f32251c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): invoiceId.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering invoiceId; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "30c62a612211a123d30f501fe4adc02a3979766abad181cfa960519fa63e222d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): row.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "128946404811c46c0490850ddc87259a5c16d666b437b0e26c0adc5408955176"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): row.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c3984832a86eebaa464b082492606e3097fd85e798813d056affd9b11b56435f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "868b17fe7f440b5c0c4cb2b1812a837a39a755f90b770a642239999d53707675"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "cf52c2359ac7dea7cb664477cad8e840aee47a590d72a9942e671a89650b52df"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/typescript/ts-03-invoice-cli/invoice.ts"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 5532,
+        "completion_tokens": 3757,
+        "total_tokens": 9289
+      },
+      "function_verification": {
+        "parseArgs": "unverifiable",
+        "value": "unverifiable",
+        "invoiceId": "unverifiable",
+        "row": "unverifiable",
+        "renderInvoice": "unverifiable",
+        "writeInvoice": "unverifiable",
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "parseArgs": {
+          "requires": [
+            {
+              "clause": "args_length(args) >= 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(args_supported(args)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "required_option_values_present(args)) ==> result_is_ok(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "parsed_options_match_args(result, args)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "options_select_exactly_one_output_mode(result) || (!args_supported(args) || !required_option_values_present(args))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result_is_err(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "invoiceId": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "row": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "renderInvoice": {
+          "requires": [
+            {
+              "clause": "invoice_has_valid_pricing_totals(invoice)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "invoice_items_are_parsed(invoice)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "text_contains_line_items(result, invoice)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "text_contains_subtotal(result, invoice)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "text_contains_discount(result, invoice)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "text_contains_tax(result, invoice)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "text_contains_total(result, invoice)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "text_contains_effective_tax_rate(result, invoice)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "text_contains_all_page_footers(result, page_footers)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "writeInvoice": {
+          "requires": [
+            {
+              "clause": "file_is_writable(output_path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "file_can_be_read_after_write(output_path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result_is_ok(result) ==> file_contents(output_path) == text",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "file_readback(output_path) == text",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "stdout_contains_write_confirmation() || file_readback_succeeds(output_path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "file_readback(output_path) != text ==> result_is_err(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "parseArgs",
+          "clause": "ensures",
+          "operators": [
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        },
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "writeInvoice",
+          "clause": "ensures",
+          "operators": [
+            "==>",
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        }
+      ],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 11,
+        "actionable": 11,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 11
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 11,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "partial",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 11 spec diagnostics to review: specimens/typescript/ts-03-invoice-cli/invoice.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"not-extracted: parseArgs ensures: garbled comparison operators '==>'; clause omitted from verification input\", \"not-extracted: writeInvoice ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `parseArgs`', 'spec precondition assumed, not enforced, by `renderInvoice`', 'spec precondition assumed, not enforced, by `writeInvoice`', 'spec ambiguity (missing_requirement): invoiceId.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering invoiceId; none was stated.', 'spec ambiguity (missing_requirement): invoiceId.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering invoiceId; none was stated.', 'spec ambiguity (missing_requirement): row.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row; none was stated.', 'spec ambiguity (missing_requirement): row.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row; none was stated.', 'spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=11, model_limitations=0, errors=0\nevidence_tiers: spec_quality=11\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 1919-1997\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "language": "typescript",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "not-extracted: parseItem ensures: garbled comparison operators '==>', '==>', '==>', '==>', '==>', '==>'; clause omitted from verification input",
+        "not-extracted: effectiveTaxRate ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+        "not-extracted: pageFooters ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+        "contradiction: parseItem: unknown_type: unknown type annotation 'Dynamic' on param 'description': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: pageFooters: unknown_type: unknown type annotation 'Array<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `parseItem`",
+        "spec precondition assumed, not enforced, by `toCents`",
+        "spec precondition assumed, not enforced, by `lineTotal`",
+        "spec precondition assumed, not enforced, by `applyDiscount`",
+        "spec precondition assumed, not enforced, by `taxAmount`",
+        "spec precondition assumed, not enforced, by `effectiveTaxRate`",
+        "spec precondition assumed, not enforced, by `pageFooters`",
+        "spec precondition assumed, not enforced, by `money`",
+        "spec ambiguity (missing_requirement): parseItems.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseItems; none was stated.",
+        "spec ambiguity (missing_requirement): parseItems.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseItems; none was stated.",
+        "spec ambiguity (missing_requirement): computeTotals.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering computeTotals; none was stated.",
+        "spec ambiguity (missing_requirement): computeTotals.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering computeTotals; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: subtotal.requires+ensures, conditional at Position 2210-2302, conditional at Position 2343-2383, conditional at Position 2731-2771",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "subtotal.requires",
+            "subtotal.ensures",
+            "conditional at Position 2210-2302",
+            "conditional at Position 2343-2383",
+            "conditional at Position 2731-2771"
+          ],
+          "subject_count": 5,
+          "subject_groups": [
+            {
+              "function": "subtotal",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "subtotal.requires",
+                "subtotal.ensures"
+              ],
+              "display": "subtotal.requires+ensures"
+            },
+            {
+              "function": "conditional at Position 2210-2302",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2210-2302"
+              ],
+              "display": "conditional at Position 2210-2302"
+            },
+            {
+              "function": "conditional at Position 2343-2383",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2343-2383"
+              ],
+              "display": "conditional at Position 2343-2383"
+            },
+            {
+              "function": "conditional at Position 2731-2771",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2731-2771"
+              ],
+              "display": "conditional at Position 2731-2771"
+            }
+          ],
+          "subject_group_count": 4,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "subtotal.requires",
+              "subtotal.ensures",
+              "conditional at Position 2210-2302",
+              "conditional at Position 2343-2383",
+              "conditional at Position 2731-2771"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 5
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 17,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: parseItem ensures: garbled comparison operators '==>', '==>', '==>', '==>', '==>', '==>'; clause omitted from verification input",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "605403475f7874c1b6d6a324b284239fea10070558d99127ec7fce28c56a66f9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: effectiveTaxRate ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "bd76c2d7f4f36228d4d1f8a1589be83706f01d4846f0820257f3b20e804c13d7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: pageFooters ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "fa3101af9680b8937aca85470bf4398879387b6596d5528192bbec2cbcfbfc92"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: parseItem: unknown_type: unknown type annotation 'Dynamic' on param 'description': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c02218afbd969f039dd7a3dd9213afc6fa22a5b08c1e946cbb730b0723bc20b3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: pageFooters: unknown_type: unknown type annotation 'Array<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "7218aeaa5f413db33b68b70c2278eeb554e25fd00a0843fa7963bd2c607cfbcb"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `parseItem`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f22b114c262b4d56630f24638b9e1249504cc3b5dae7c5e48f29bf87824af815"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `toCents`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ce6f7c98f401c37f18092f188285a7c8ccaf54f36781ed2a1be7f848d695bf77"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `lineTotal`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "4f51bc88b27c6da2b356d4edbdff408073e895000a0329251d1927ecf2769a1b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `applyDiscount`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a19c1d2428cf389938dec56b9cc86702e6bc1daed7380ea20f952c6d675143ea"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `taxAmount`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "051411844771207d9f027dc69810a71fbc66bb73252c09cf3ca8eeb983d26493"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `effectiveTaxRate`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e690ee7894a0d05eb4fe45bc7e88a8477bce9fa87d2870afc82e750343e5de67"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `pageFooters`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e9a7eeeb130833c92369a3b7e79dc4fd6a672a5807c65c1a21fe57a18c4023d9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `money`",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5b3e77f509a40b1bc0868acf5819056725718dd5d994713709bdfe7b2081c2ad"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): parseItems.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseItems; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "8e40882420bfcbaded451acae9f15a4a4aaf5a30a14bcf889ef0c9788792029e"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): parseItems.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseItems; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a04308a55e1414d089b1a9b5e112c8d187a18a1b391c1371e274c359f19f1bfe"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): computeTotals.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering computeTotals; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "30793c0dd711cc8cb619c64e8af88d5480d8c6b853d250d2b0da767651089f80"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): computeTotals.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering computeTotals; none was stated.",
+          "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f415548cc67e17a5dd9ca3a6fd47667b817024e0eeae5a74733fbd2f8366b9bb"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/typescript/ts-03-invoice-cli/pricing.ts"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 11204,
+        "completion_tokens": 9253,
+        "total_tokens": 20457
+      },
+      "function_verification": {
+        "parseItem": "unverifiable",
+        "parseItems": "unverifiable",
+        "toCents": "unverifiable",
+        "lineTotal": "unverifiable",
+        "subtotal": "unverifiable",
+        "applyDiscount": "unverifiable",
+        "taxAmount": "unverifiable",
+        "computeTotals": "unverifiable",
+        "effectiveTaxRate": "unverifiable",
+        "pageFooters": "unverifiable",
+        "money": "unverifiable"
+      },
+      "spec_provenance": {
+        "parseItem": {
+          "requires": [
+            {
+              "clause": "is_numeric(unit_price)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(sku == \"\" || unit_price < 0.0 || quantity <= 0) ==> is_err(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "parse_error_is_item_validation(error_value(result))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(sku == \"\" || unit_price < 0.0 || quantity <= 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(sku == \"\" ==> parse_error_mentions(error_value(result), \"sku\"))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(unit_price < 0.0 ==> parse_error_mentions(error_value(result), \"unit_price\"))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(quantity <= 0 ==> parse_error_mentions(error_value(result), \"quantity\"))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(is_err(result) ==> !is_ok(result))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(sku != \"\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "unit_price >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "quantity > 0 ==> is_ok(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "item_sku(ok_value(result)) == sku",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "item_unit_price(ok_value(result)) == unit_price",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "item_quantity(ok_value(result)) == quantity",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "item_description(ok_value(result)) == (is_string(description) ? description : \"\"))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parseItems": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toCents": {
+          "requires": [
+            {
+              "clause": "is_finite(amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "amount >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "amount <= i64::MAX / 100",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == round(amount * 100.0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "lineTotal": {
+          "requires": [
+            {
+              "clause": "is_finite(unit_price)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "unit_price >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "quantity > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "quantity <= i64::MAX / max(1, round(unit_price * 100.0))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == (round(unit_price * 100.0) * quantity) / 100.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result * 100.0 == round(unit_price * 100.0) * quantity",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "subtotal": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "applyDiscount": {
+          "requires": [
+            {
+              "clause": "is_finite(amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "amount >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "amount <= i64::MAX / 100",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_finite(discount_percent)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "discount_percent >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "discount_percent <= 100.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == (round(amount * 100.0) - round(round(amount * 100.0) * discount_percent / 100.0)) / 100.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result * 100.0 == round(result * 100.0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "taxAmount": {
+          "requires": [
+            {
+              "clause": "is_finite(net_amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "net_amount >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "net_amount <= i64::MAX / 100",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_finite(tax_rate)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "tax_rate >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "tax_rate <= 100.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == round(net_amount * tax_rate) / 100.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result * 100.0 == round(result * 100.0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "computeTotals": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "effectiveTaxRate": {
+          "requires": [
+            {
+              "clause": "is_finite(net_amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_finite(tax_amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "net_amount >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "tax_amount >= 0.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(net_amount == 0.0 ==> result == 0.0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(net_amount > 0.0 ==> result == (tax_amount / net_amount) * 100.0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "pageFooters": {
+          "requires": [
+            {
+              "clause": "per_page > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(items) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(items), item_sku(items[i]) != \"\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(len(items) <= per_page ==> len(result) == 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(len(items) > per_page ==> len(result) == ceil_div(len(items), per_page))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(p, 0, len(result), footer_first_sku(result[p]) == item_sku(items[page_start(p, per_page)])",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "footer_last_sku(result[p]) == item_sku(items[page_end(p, len(items), per_page)])",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "0 <= page_start(p, per_page)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "page_start(p, per_page) < len(items)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "page_start(p, per_page) <= page_end(p, len(items), per_page)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "page_end(p, len(items), per_page) < len(items))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "money": {
+          "requires": [
+            {
+              "clause": "is_finite(amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "abs(amount) <= i64::MAX / 100",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "has_exactly_two_fractional_digits(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "parses_as_number(result) == round(amount * 100.0) / 100.0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "parseItem",
+          "clause": "ensures",
+          "operators": [
+            "==>",
+            "==>",
+            "==>",
+            "==>",
+            "==>",
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        },
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "effectiveTaxRate",
+          "clause": "ensures",
+          "operators": [
+            "==>",
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        },
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "pageFooters",
+          "clause": "ensures",
+          "operators": [
+            "==>",
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        }
+      ],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 17,
+        "actionable": 17,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 17
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 17,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "partial",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 17 spec diagnostics to review: specimens/typescript/ts-03-invoice-cli/pricing.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"not-extracted: parseItem ensures: garbled comparison operators '==>', '==>', '==>', '==>', '==>', '==>'; clause omitted from verification input\", \"not-extracted: effectiveTaxRate ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input\", \"not-extracted: pageFooters ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input\", \"contradiction: parseItem: unknown_type: unknown type annotation 'Dynamic' on param 'description': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: pageFooters: unknown_type: unknown type annotation 'Array<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `parseItem`', 'spec precondition assumed, not enforced, by `toCents`', 'spec precondition assumed, not enforced, by `lineTotal`', 'spec precondition assumed, not enforced, by `applyDiscount`', 'spec precondition assumed, not enforced, by `taxAmount`', 'spec precondition assumed, not enforced, by `effectiveTaxRate`', 'spec precondition assumed, not enforced, by `pageFooters`', 'spec precondition assumed, not enforced, by `money`', 'spec ambiguity (missing_requirement): parseItems.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseItems; none was stated.', 'spec ambiguity (missing_requirement): parseItems.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseItems; none was stated.', 'spec ambiguity (missing_requirement): computeTotals.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering computeTotals; none was stated.', 'spec ambiguity (missing_requirement): computeTotals.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering computeTotals; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=17, model_limitations=0, errors=0\nevidence_tiers: spec_quality=17\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: subtotal.requires+ensures, conditional at Position 2210-2302, conditional at Position 2343-2383, conditional at Position 2731-2771\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/typescript/ts-03-invoice-cli\n  invoice.ts: 0 violations, 9 gaps\n  pricing.ts: 0 violations, 12 gaps\nSummary: 2 files, 0 files with issues, 2 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=28, model_limitations=0, errors=0\nevidence_tiers: spec_quality=28\ntriage: refuted=0, verified=0, unverifiable=2\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 6件（5グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 2,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 2,
+  "verification_status": "unverifiable",
+  "spec_health_issues": [
+    "invoice.ts: not-extracted: parseArgs ensures: garbled comparison operators '==>'; clause omitted from verification input",
+    "invoice.ts: not-extracted: writeInvoice ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+    "pricing.ts: not-extracted: parseItem ensures: garbled comparison operators '==>', '==>', '==>', '==>', '==>', '==>'; clause omitted from verification input",
+    "pricing.ts: not-extracted: effectiveTaxRate ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+    "pricing.ts: not-extracted: pageFooters ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+    "pricing.ts: contradiction: parseItem: unknown_type: unknown type annotation 'Dynamic' on param 'description': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "pricing.ts: contradiction: pageFooters: unknown_type: unknown type annotation 'Array<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [],
+  "cross_validation_gaps": [
+    "invoice.ts: spec precondition assumed, not enforced, by `parseArgs`",
+    "invoice.ts: spec precondition assumed, not enforced, by `renderInvoice`",
+    "invoice.ts: spec precondition assumed, not enforced, by `writeInvoice`",
+    "invoice.ts: spec ambiguity (missing_requirement): invoiceId.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering invoiceId; none was stated.",
+    "invoice.ts: spec ambiguity (missing_requirement): invoiceId.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering invoiceId; none was stated.",
+    "invoice.ts: spec ambiguity (missing_requirement): row.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row; none was stated.",
+    "invoice.ts: spec ambiguity (missing_requirement): row.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row; none was stated.",
+    "invoice.ts: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+    "invoice.ts: spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+    "pricing.ts: spec precondition assumed, not enforced, by `parseItem`",
+    "pricing.ts: spec precondition assumed, not enforced, by `toCents`",
+    "pricing.ts: spec precondition assumed, not enforced, by `lineTotal`",
+    "pricing.ts: spec precondition assumed, not enforced, by `applyDiscount`",
+    "pricing.ts: spec precondition assumed, not enforced, by `taxAmount`",
+    "pricing.ts: spec precondition assumed, not enforced, by `effectiveTaxRate`",
+    "pricing.ts: spec precondition assumed, not enforced, by `pageFooters`",
+    "pricing.ts: spec precondition assumed, not enforced, by `money`",
+    "pricing.ts: spec ambiguity (missing_requirement): parseItems.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseItems; none was stated.",
+    "pricing.ts: spec ambiguity (missing_requirement): parseItems.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseItems; none was stated.",
+    "pricing.ts: spec ambiguity (missing_requirement): computeTotals.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering computeTotals; none was stated.",
+    "pricing.ts: spec ambiguity (missing_requirement): computeTotals.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering computeTotals; none was stated."
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 6件（5グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 28,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: parseArgs ensures: garbled comparison operators '==>'; clause omitted from verification input",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "273d7e45ca8ef1f0622233ad4a96e8cb07a33ec9111f17ec266d71c1e2d42e67"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: writeInvoice ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ca2dab0a4890644fd34418aebaa51c9d5e29d02efadf4063a8c8051fff3917b4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `parseArgs`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ea2b0e5f856bad250881e75c7a79484945f94b578a6bb288961c65d0325747ea"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `renderInvoice`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6aee8ea3a3acb5cb7fbda82cfc5e07d8b13d1c6d51dba2f1f94c4c2c7385f489"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `writeInvoice`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f670b0f0ae24446ca2da1e2534e9288c9a7a3e54e10d3915663212e6ed6c969a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): invoiceId.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering invoiceId; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2e16a5161652ebf0faa935c566b5e4b25bdc7cf769e8d43a0ff0684a7f32251c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): invoiceId.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering invoiceId; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "30c62a612211a123d30f501fe4adc02a3979766abad181cfa960519fa63e222d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): row.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "128946404811c46c0490850ddc87259a5c16d666b437b0e26c0adc5408955176"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): row.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering row; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c3984832a86eebaa464b082492606e3097fd85e798813d056affd9b11b56435f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "868b17fe7f440b5c0c4cb2b1812a837a39a755f90b770a642239999d53707675"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "cf52c2359ac7dea7cb664477cad8e840aee47a590d72a9942e671a89650b52df"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: parseItem ensures: garbled comparison operators '==>', '==>', '==>', '==>', '==>', '==>'; clause omitted from verification input",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "605403475f7874c1b6d6a324b284239fea10070558d99127ec7fce28c56a66f9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: effectiveTaxRate ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "bd76c2d7f4f36228d4d1f8a1589be83706f01d4846f0820257f3b20e804c13d7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: pageFooters ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "fa3101af9680b8937aca85470bf4398879387b6596d5528192bbec2cbcfbfc92"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: parseItem: unknown_type: unknown type annotation 'Dynamic' on param 'description': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c02218afbd969f039dd7a3dd9213afc6fa22a5b08c1e946cbb730b0723bc20b3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: pageFooters: unknown_type: unknown type annotation 'Array<LineItem>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "7218aeaa5f413db33b68b70c2278eeb554e25fd00a0843fa7963bd2c607cfbcb"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `parseItem`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f22b114c262b4d56630f24638b9e1249504cc3b5dae7c5e48f29bf87824af815"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `toCents`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ce6f7c98f401c37f18092f188285a7c8ccaf54f36781ed2a1be7f848d695bf77"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `lineTotal`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "4f51bc88b27c6da2b356d4edbdff408073e895000a0329251d1927ecf2769a1b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `applyDiscount`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a19c1d2428cf389938dec56b9cc86702e6bc1daed7380ea20f952c6d675143ea"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `taxAmount`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "051411844771207d9f027dc69810a71fbc66bb73252c09cf3ca8eeb983d26493"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `effectiveTaxRate`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e690ee7894a0d05eb4fe45bc7e88a8477bce9fa87d2870afc82e750343e5de67"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `pageFooters`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e9a7eeeb130833c92369a3b7e79dc4fd6a672a5807c65c1a21fe57a18c4023d9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `money`",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5b3e77f509a40b1bc0868acf5819056725718dd5d994713709bdfe7b2081c2ad"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): parseItems.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseItems; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "8e40882420bfcbaded451acae9f15a4a4aaf5a30a14bcf889ef0c9788792029e"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): parseItems.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseItems; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a04308a55e1414d089b1a9b5e112c8d187a18a1b391c1371e274c359f19f1bfe"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): computeTotals.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering computeTotals; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "30793c0dd711cc8cb619c64e8af88d5480d8c6b853d250d2b0da767651089f80"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): computeTotals.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering computeTotals; none was stated.",
+      "source_file": "specimens/typescript/ts-03-invoice-cli/pricing.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f415548cc67e17a5dd9ca3a6fd47667b817024e0eeae5a74733fbd2f8366b9bb"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+        "specimens/typescript/ts-03-invoice-cli/pricing.ts"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 0,
+      "unverifiable": 2,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 2
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 28,
+    "actionable": 28,
+    "non_actionable": 0,
+    "by_bucket": {
+      "spec_review": 28
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 28,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 2,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 4,
+    "prompt_tokens": 11204,
+    "completion_tokens": 9253,
+    "total_tokens": 20457
+  },
+  "function_verification": {
+    "invoice.ts": {
+      "parseArgs": "unverifiable",
+      "value": "unverifiable",
+      "invoiceId": "unverifiable",
+      "row": "unverifiable",
+      "renderInvoice": "unverifiable",
+      "writeInvoice": "unverifiable",
+      "main": "unverifiable"
+    },
+    "pricing.ts": {
+      "parseItem": "unverifiable",
+      "parseItems": "unverifiable",
+      "toCents": "unverifiable",
+      "lineTotal": "unverifiable",
+      "subtotal": "unverifiable",
+      "applyDiscount": "unverifiable",
+      "taxAmount": "unverifiable",
+      "computeTotals": "unverifiable",
+      "effectiveTaxRate": "unverifiable",
+      "pageFooters": "unverifiable",
+      "money": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "partial",
+    "total_files": 2,
+    "full_count": 0,
+    "partial_count": 2,
+    "failed_count": 0,
+    "full_files": [],
+    "partial_files": [
+      "specimens/typescript/ts-03-invoice-cli/invoice.ts",
+      "specimens/typescript/ts-03-invoice-cli/pricing.ts"
+    ],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

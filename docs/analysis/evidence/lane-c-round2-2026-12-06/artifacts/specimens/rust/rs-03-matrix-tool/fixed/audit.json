@@ -1,0 +1,1513 @@
+{
+  "success": true,
+  "source_dir": "specimens/rust/rs-03-matrix-tool",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "not-extracted: parse_cells ensures: garbled comparison operators '==>'; clause omitted from verification input",
+        "not-extracted: append_report ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+        "contradiction: parse_cells: unknown_type: unknown type annotation 'Result<Matrix, Error>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: load_matrix: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: column_total: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: invert2x2: unknown_type: unknown type annotation 'Array<Rational>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: checksum_file: unknown_type: unknown type annotation 'Bytes' on param 'input_bytes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: append_report: unknown_type: unknown type annotation 'Array<i64>' on param 'totals': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `parse_cells`",
+        "spec precondition assumed, not enforced, by `load_matrix`",
+        "spec precondition assumed, not enforced, by `column_total`",
+        "spec precondition assumed, not enforced, by `invert2x2`",
+        "spec precondition assumed, not enforced, by `checksum_file`",
+        "spec precondition assumed, not enforced, by `append_report`",
+        "spec ambiguity (missing_requirement): sha256.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sha256; none was stated.",
+        "spec ambiguity (missing_requirement): sha256.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sha256; none was stated.",
+        "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: at.requires+ensures, mean.requires+ensures, scale.requires+ensures, transpose.requires+ensures, print_matrix.requires+ensures, write_cache.requires+ensures, cache_dir.requires+ensures, fail.requires+ensures, usage.requires+ensures, conditional at Position 3236-3254",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "at.requires",
+            "at.ensures",
+            "mean.requires",
+            "mean.ensures",
+            "scale.requires",
+            "scale.ensures",
+            "transpose.requires",
+            "transpose.ensures",
+            "print_matrix.requires",
+            "print_matrix.ensures",
+            "write_cache.requires",
+            "write_cache.ensures",
+            "cache_dir.requires",
+            "cache_dir.ensures",
+            "fail.requires",
+            "fail.ensures",
+            "usage.requires",
+            "usage.ensures",
+            "conditional at Position 3236-3254"
+          ],
+          "subject_count": 19,
+          "subject_groups": [
+            {
+              "function": "at",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "at.requires",
+                "at.ensures"
+              ],
+              "display": "at.requires+ensures"
+            },
+            {
+              "function": "mean",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "mean.requires",
+                "mean.ensures"
+              ],
+              "display": "mean.requires+ensures"
+            },
+            {
+              "function": "scale",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "scale.requires",
+                "scale.ensures"
+              ],
+              "display": "scale.requires+ensures"
+            },
+            {
+              "function": "transpose",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "transpose.requires",
+                "transpose.ensures"
+              ],
+              "display": "transpose.requires+ensures"
+            },
+            {
+              "function": "print_matrix",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "print_matrix.requires",
+                "print_matrix.ensures"
+              ],
+              "display": "print_matrix.requires+ensures"
+            },
+            {
+              "function": "write_cache",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "write_cache.requires",
+                "write_cache.ensures"
+              ],
+              "display": "write_cache.requires+ensures"
+            },
+            {
+              "function": "cache_dir",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "cache_dir.requires",
+                "cache_dir.ensures"
+              ],
+              "display": "cache_dir.requires+ensures"
+            },
+            {
+              "function": "fail",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "fail.requires",
+                "fail.ensures"
+              ],
+              "display": "fail.requires+ensures"
+            },
+            {
+              "function": "usage",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "usage.requires",
+                "usage.ensures"
+              ],
+              "display": "usage.requires+ensures"
+            },
+            {
+              "function": "conditional at Position 3236-3254",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 3236-3254"
+              ],
+              "display": "conditional at Position 3236-3254"
+            }
+          ],
+          "subject_group_count": 10,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "at.requires",
+              "at.ensures",
+              "mean.requires",
+              "mean.ensures",
+              "scale.requires",
+              "scale.ensures",
+              "transpose.requires",
+              "transpose.ensures",
+              "print_matrix.requires",
+              "print_matrix.ensures",
+              "write_cache.requires",
+              "write_cache.ensures",
+              "cache_dir.requires",
+              "cache_dir.ensures",
+              "fail.requires",
+              "fail.ensures",
+              "usage.requires",
+              "usage.ensures",
+              "conditional at Position 3236-3254"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 19
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 18,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: parse_cells ensures: garbled comparison operators '==>'; clause omitted from verification input",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e7d9c071b3d8d2d0d45e9ad0350447b516352b828314d4019e7f197f95caf7a5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: append_report ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "bf4cc3bab943d614e9f3a887302aaba86a1fe729ae194f6b9dd0ae66847f776e"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: parse_cells: unknown_type: unknown type annotation 'Result<Matrix, Error>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "436e6b8cda40ec919b565cae5faaf437d832551010b006ab955fba4e130fcf15"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: load_matrix: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "54bf3a7dc3c3b3b88fb2a7ef418b04accec822ede23154e73da80a6e33d4a279"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: column_total: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "7c36d0e45d9296b1c02dc39821c32c5e7c92865150e292938ae44c38e4292815"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: invert2x2: unknown_type: unknown type annotation 'Array<Rational>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c9c77dc0ef6d76a85f02ba78a6d8710edb08aabb674281d44abce60059daf1db"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: checksum_file: unknown_type: unknown type annotation 'Bytes' on param 'input_bytes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d8007200a493c47ad1d130266a253d5d835a913af54093d3bf8a75f2236d80b7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: append_report: unknown_type: unknown type annotation 'Array<i64>' on param 'totals': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ce21d29ea7c4793689f60438cc2912044bfc495530f944c569f4ec4bb09e3eb3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `parse_cells`",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e809282d14de2b5edd33ce6d1bfd81b80d370d63c7ea2af042ff6cb857911096"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `load_matrix`",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ddd684347547651af68341dacbbc3cb0cd9c0968791b4857c480698648a84228"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `column_total`",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a897db006e30c677f3e97523c40940b29010c6c4583e1538e7a17d60e853337d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `invert2x2`",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "619fc7090639c0f045cbfdd8c470405b03425f58901d4fa57849e5b56e35528d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `checksum_file`",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2b1823ad860e92b387fe3dfeba71879d1810cefe345d9103c893f96d86af9109"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `append_report`",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6d59f7b656096996cce1a9663df21c4a8942e061c18eab3c733db50a8e0ac618"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sha256.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sha256; none was stated.",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3cac8d38c8c066c52a415600f1a976fc9cce3691a51cb74e5903803881939fce"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sha256.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sha256; none was stated.",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "be3f069954d0a2169318fe3576885f38855a28982480977cf90ffad54b447f5c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2b09dba93b4bcdd2dad912658b28a132fe282061ec7f0918efa29fdd39839911"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e913c11311cb824b799f8613c92b3430c155223833dd07b701d4c73f42ea0e6f"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/rust/rs-03-matrix-tool/src/main.rs"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 8397,
+        "completion_tokens": 5760,
+        "total_tokens": 14157
+      },
+      "function_verification": {
+        "parse_cells": "unverifiable",
+        "load_matrix": "unverifiable",
+        "at": "unverifiable",
+        "column_total": "unverifiable",
+        "mean": "unverifiable",
+        "scale": "unverifiable",
+        "transpose": "unverifiable",
+        "invert2x2": "unverifiable",
+        "checksum_file": "unverifiable",
+        "sha256": "unverifiable",
+        "print_matrix": "unverifiable",
+        "write_cache": "unverifiable",
+        "cache_dir": "unverifiable",
+        "append_report": "unverifiable",
+        "fail": "unverifiable",
+        "usage": "unverifiable",
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "parse_cells": {
+          "requires": [
+            {
+              "clause": "is_valid_utf8(text)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.is_ok == (all_nonblank_tokens_are_i32(text)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "all_nonblank_rows_have_equal_width(text))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(result.is_ok ==> (result.value.rows >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.cols >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(result.value.data) == result.value.rows",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(r, 0, result.value.rows, len(result.value.data[r]) == result.value.cols",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(c, 0, result.value.cols, result.value.data[r][c] >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.data[r][c] <= 2147483647))))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "load_matrix": {
+          "requires": [
+            {
+              "clause": "matrix.rows >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "matrix.cols >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "cell_count > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "cell_count == matrix_cell_count(matrix)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "total == matrix_sum_i64(matrix)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == trunc_div_toward_zero(total, cell_count)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "at": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "column_total": {
+          "requires": [
+            {
+              "clause": "matrix.rows >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "matrix.cols >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(matrix.data) == matrix.rows",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(r, 0, matrix.rows, len(matrix.data[r]) == matrix.cols",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(c, 0, matrix.cols, matrix.data[r][c] >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "matrix.data[r][c] <= 2147483647))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "len(result) == matrix.cols",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(c, 0, matrix.cols, result[c] == column_sum_i64(matrix, c))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "mean": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "scale": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transpose": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "invert2x2": {
+          "requires": [
+            {
+              "clause": "a >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "a <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "b >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "b <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "c >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "c <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "d >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "d <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "a * d - b * c != 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "len(result) == 4",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result[0] == rational(d, a * d - b * c)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result[1] == rational(-b, a * d - b * c)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result[2] == rational(-c, a * d - b * c)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result[3] == rational(a, a * d - b * c)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "checksum_file": {
+          "requires": [
+            {
+              "clause": "len(input_bytes) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == lowercase_hex(sha256(input_bytes))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(result) == 64",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_lowercase_hex(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sha256": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "print_matrix": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "write_cache": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "cache_dir": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "append_report": {
+          "requires": [
+            {
+              "clause": "len(path) > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(totals) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.is_ok ==> (report_file_open_mode(path) == Append",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(report_file_was_new(path) ==> report_file_mode(path) == 384)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "report_file_ends_with_line(path, label, totals))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fail": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "usage": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "parse_cells",
+          "clause": "ensures",
+          "operators": [
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        },
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "append_report",
+          "clause": "ensures",
+          "operators": [
+            "==>",
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        }
+      ],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 18,
+        "actionable": 18,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 18
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 18,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "partial",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 18 spec diagnostics to review: specimens/rust/rs-03-matrix-tool/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"not-extracted: parse_cells ensures: garbled comparison operators '==>'; clause omitted from verification input\", \"not-extracted: append_report ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input\", \"contradiction: parse_cells: unknown_type: unknown type annotation 'Result<Matrix, Error>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: load_matrix: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: column_total: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: invert2x2: unknown_type: unknown type annotation 'Array<Rational>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: checksum_file: unknown_type: unknown type annotation 'Bytes' on param 'input_bytes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: append_report: unknown_type: unknown type annotation 'Array<i64>' on param 'totals': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `parse_cells`', 'spec precondition assumed, not enforced, by `load_matrix`', 'spec precondition assumed, not enforced, by `column_total`', 'spec precondition assumed, not enforced, by `invert2x2`', 'spec precondition assumed, not enforced, by `checksum_file`', 'spec precondition assumed, not enforced, by `append_report`', 'spec ambiguity (missing_requirement): sha256.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sha256; none was stated.', 'spec ambiguity (missing_requirement): sha256.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sha256; none was stated.', 'spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=18, model_limitations=0, errors=0\nevidence_tiers: spec_quality=18\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: at.requires+ensures, mean.requires+ensures, scale.requires+ensures, transpose.requires+ensures, print_matrix.requires+ensures, write_cache.requires+ensures, cache_dir.requires+ensures, fail.requires+ensures, usage.requires+ensures, conditional at Position 3236-3254\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/rust/rs-03-matrix-tool\n  src/main.rs: 0 violations, 10 gaps\nSummary: 1 file, 0 files with issues, 1 file with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=18, model_limitations=0, errors=0\nevidence_tiers: spec_quality=18\ntriage: refuted=0, verified=0, unverifiable=1\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 19件（10グループ） / 1ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 1,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 1,
+  "verification_status": "unverifiable",
+  "spec_health_issues": [
+    "src/main.rs: not-extracted: parse_cells ensures: garbled comparison operators '==>'; clause omitted from verification input",
+    "src/main.rs: not-extracted: append_report ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+    "src/main.rs: contradiction: parse_cells: unknown_type: unknown type annotation 'Result<Matrix, Error>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/main.rs: contradiction: load_matrix: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/main.rs: contradiction: column_total: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/main.rs: contradiction: invert2x2: unknown_type: unknown type annotation 'Array<Rational>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/main.rs: contradiction: checksum_file: unknown_type: unknown type annotation 'Bytes' on param 'input_bytes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/main.rs: contradiction: append_report: unknown_type: unknown type annotation 'Array<i64>' on param 'totals': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [],
+  "cross_validation_gaps": [
+    "src/main.rs: spec precondition assumed, not enforced, by `parse_cells`",
+    "src/main.rs: spec precondition assumed, not enforced, by `load_matrix`",
+    "src/main.rs: spec precondition assumed, not enforced, by `column_total`",
+    "src/main.rs: spec precondition assumed, not enforced, by `invert2x2`",
+    "src/main.rs: spec precondition assumed, not enforced, by `checksum_file`",
+    "src/main.rs: spec precondition assumed, not enforced, by `append_report`",
+    "src/main.rs: spec ambiguity (missing_requirement): sha256.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sha256; none was stated.",
+    "src/main.rs: spec ambiguity (missing_requirement): sha256.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sha256; none was stated.",
+    "src/main.rs: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+    "src/main.rs: spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 19件（10グループ） / 1ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 18,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: parse_cells ensures: garbled comparison operators '==>'; clause omitted from verification input",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e7d9c071b3d8d2d0d45e9ad0350447b516352b828314d4019e7f197f95caf7a5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: append_report ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "bf4cc3bab943d614e9f3a887302aaba86a1fe729ae194f6b9dd0ae66847f776e"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: parse_cells: unknown_type: unknown type annotation 'Result<Matrix, Error>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "436e6b8cda40ec919b565cae5faaf437d832551010b006ab955fba4e130fcf15"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: load_matrix: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "54bf3a7dc3c3b3b88fb2a7ef418b04accec822ede23154e73da80a6e33d4a279"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: column_total: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "7c36d0e45d9296b1c02dc39821c32c5e7c92865150e292938ae44c38e4292815"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: invert2x2: unknown_type: unknown type annotation 'Array<Rational>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c9c77dc0ef6d76a85f02ba78a6d8710edb08aabb674281d44abce60059daf1db"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: checksum_file: unknown_type: unknown type annotation 'Bytes' on param 'input_bytes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d8007200a493c47ad1d130266a253d5d835a913af54093d3bf8a75f2236d80b7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: append_report: unknown_type: unknown type annotation 'Array<i64>' on param 'totals': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ce21d29ea7c4793689f60438cc2912044bfc495530f944c569f4ec4bb09e3eb3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `parse_cells`",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e809282d14de2b5edd33ce6d1bfd81b80d370d63c7ea2af042ff6cb857911096"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `load_matrix`",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ddd684347547651af68341dacbbc3cb0cd9c0968791b4857c480698648a84228"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `column_total`",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a897db006e30c677f3e97523c40940b29010c6c4583e1538e7a17d60e853337d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `invert2x2`",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "619fc7090639c0f045cbfdd8c470405b03425f58901d4fa57849e5b56e35528d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `checksum_file`",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2b1823ad860e92b387fe3dfeba71879d1810cefe345d9103c893f96d86af9109"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `append_report`",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6d59f7b656096996cce1a9663df21c4a8942e061c18eab3c733db50a8e0ac618"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sha256.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sha256; none was stated.",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3cac8d38c8c066c52a415600f1a976fc9cce3691a51cb74e5903803881939fce"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sha256.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sha256; none was stated.",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "be3f069954d0a2169318fe3576885f38855a28982480977cf90ffad54b447f5c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2b09dba93b4bcdd2dad912658b28a132fe282061ec7f0918efa29fdd39839911"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e913c11311cb824b799f8613c92b3430c155223833dd07b701d4c73f42ea0e6f"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/rust/rs-03-matrix-tool/src/main.rs"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 0,
+      "unverifiable": 1,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 1
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 18,
+    "actionable": 18,
+    "non_actionable": 0,
+    "by_bucket": {
+      "spec_review": 18
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 18,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 1,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 2,
+    "prompt_tokens": 8397,
+    "completion_tokens": 5760,
+    "total_tokens": 14157
+  },
+  "function_verification": {
+    "src/main.rs": {
+      "parse_cells": "unverifiable",
+      "load_matrix": "unverifiable",
+      "at": "unverifiable",
+      "column_total": "unverifiable",
+      "mean": "unverifiable",
+      "scale": "unverifiable",
+      "transpose": "unverifiable",
+      "invert2x2": "unverifiable",
+      "checksum_file": "unverifiable",
+      "sha256": "unverifiable",
+      "print_matrix": "unverifiable",
+      "write_cache": "unverifiable",
+      "cache_dir": "unverifiable",
+      "append_report": "unverifiable",
+      "fail": "unverifiable",
+      "usage": "unverifiable",
+      "main": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "partial",
+    "total_files": 1,
+    "full_count": 0,
+    "partial_count": 1,
+    "failed_count": 0,
+    "full_files": [],
+    "partial_files": [
+      "specimens/rust/rs-03-matrix-tool/src/main.rs"
+    ],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}
