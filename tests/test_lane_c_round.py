@@ -572,3 +572,7 @@ def test_resolve_bin_follows_path(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert lcr.resolve_bin("mumei") == str(exe.resolve())
     assert lcr.resolve_bin("./bin/mumei") == str(exe.resolve())
+    (tmp_path / "other").write_text("#!/bin/sh\n")
+    (tmp_path / "other").chmod(0o755)
+    with pytest.raises(SystemExit, match="not found on PATH"):
+        lcr.resolve_bin("other")

@@ -204,8 +204,9 @@ def resolve_bin(name: str) -> str:
     a bare name), so its hash pins the build actually used."""
     if os.sep not in name:
         found = shutil.which(name)
-        if found:
-            return str(Path(found).resolve())
+        if not found:
+            raise SystemExit(f"{name}: not found on PATH")
+        return str(Path(found).resolve())
     return str(Path(name).resolve())
 
 
