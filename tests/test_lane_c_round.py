@@ -576,3 +576,178 @@ def test_resolve_bin_follows_path(tmp_path, monkeypatch):
     (tmp_path / "other").chmod(0o755)
     with pytest.raises(SystemExit, match="not found on PATH"):
         lcr.resolve_bin("other")
+
+
+def _agent_with_temperature(tmp_path):
+    ref = tmp_path / "agent" / "env_reference.py"
+    ref.parent.mkdir(parents=True, exist_ok=True)
+    ref.write_text('EnvVar("LLM_TEMPERATURE", "llm", "value", "", "llm_temperature", "x"),\n')
+
+
+class EnvCapturingInvoke(FakeInvoke):
+    def __call__(self, cmd, cwd, timeout):
+        import os
+        self.seen = os.environ.get("LLM_TEMPERATURE")
+        return super().__call__(cmd, cwd, timeout)
+
+
+def test_cmd_run_temperature_sets_env_and_records_it(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    _agent_with_temperature(tmp_path)
+    wt = make_worktree(tmp_path)
+    inv = EnvCapturingInvoke(["ok"])
+    assert lcr.cmd_run(_run_args(tmp_path, wt, ["--llm-temperature", "0"]), invoke=inv) == 0
+    assert inv.seen == "0"
+    doc = json.loads((tmp_path / "r" / "run.json").read_text())
+    assert doc["protocol"]["llm_temperature"] == 0.0
+    assert doc["pins"]["llm_temperature"] == "0"
+
+
+def test_cmd_run_temperature_overrides_agent_dotenv(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    _agent_with_temperature(tmp_path)
+    (tmp_path / ".env").write_text("LLM_TEMPERATURE=0.7\n")
+    wt = make_worktree(tmp_path)
+    inv = EnvCapturingInvoke(["ok"])
+    lcr.cmd_run(_run_args(tmp_path, wt, ["--llm-temperature", "0"]), invoke=inv)
+    assert inv.seen == "0"
+    assert json.loads((tmp_path / "r" / "run.json").read_text())["pins"]["llm_temperature"] == "0"
+
+
+def test_cmd_run_temperature_refused_without_agent_support(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    wt = make_worktree(tmp_path)
+    with pytest.raises(SystemExit, match="no LLM_TEMPERATURE setting"):
+        lcr.cmd_run(_run_args(tmp_path, wt, ["--llm-temperature", "0"]), invoke=FakeInvoke([]))
+    assert not (tmp_path / "r").exists()
+
+
+@pytest.mark.parametrize("raw", ["-0.5", "nan", "inf"])
+def test_cmd_run_temperature_rejects_invalid(tmp_path, monkeypatch, raw):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    _agent_with_temperature(tmp_path)
+    wt = make_worktree(tmp_path)
+    with pytest.raises(SystemExit, match="finite number"):
+        lcr.cmd_run(_run_args(tmp_path, wt, ["--llm-temperature", raw]), invoke=FakeInvoke([]))
+
+
+def test_cmd_run_without_temperature_keeps_protocol_shape(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    wt = make_worktree(tmp_path)
+    inv = EnvCapturingInvoke(["ok"])
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=inv)
+    doc = json.loads((tmp_path / "r" / "run.json").read_text())
+    assert inv.seen is None
+    assert "llm_temperature" not in doc["protocol"] and "llm_temperature" not in doc["pins"]
+
+
+def test_cmd_run_resumes_round_recorded_without_temperature_pin(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    wt = make_worktree(tmp_path)
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke(["ok"]))
+    run_path = tmp_path / "r" / "run.json"
+    before = json.loads(run_path.read_text())
+    assert "llm_temperature" not in before["pins"]
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke([]))
+    assert json.loads(run_path.read_text())["pins"] == before["pins"]
+
+
+def test_cmd_run_temperature_change_requires_new_round(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    _agent_with_temperature(tmp_path)
+    wt = make_worktree(tmp_path)
+    lcr.cmd_run(_run_args(tmp_path, wt, ["--llm-temperature", "0"]), invoke=FakeInvoke(["ok"]))
+    with pytest.raises(SystemExit, match="protocol differs"):
+        lcr.cmd_run(_run_args(tmp_path, wt, ["--llm-temperature", "0.5"]), invoke=FakeInvoke([]))
+
+
+def _prior_round_repo(repo, other):
+    """Commit a round-2 style evidence dir with artifacts for `other` only."""
+    art = repo / "evidence" / "r2" / "artifacts" / other
+    art.mkdir(parents=True)
+    (art / "coverage.json").write_text(json.dumps(coverage(3, 10, 4, "r2agent")))
+    (repo / "evidence" / "r2" / "run.json").write_text("{}")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "round2")
+
+
+def test_build_summary_prior_round_dir_comparison(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    _prior_round_repo(repo, other)
+    rd = _round(tmp_path, [REL, other], [["ok"], ["ok"]])
+    s = lcr.build_summary(rd, repo, "HEAD~2", "HEAD~1", "r1agent", label="round3",
+                          prior_rounds=(("round2", "HEAD", "evidence/r2/"),))
+    rows = {r["specimen"]: r for r in s["rows"]}
+    assert rows[other]["round2_status"] == "measured" and rows[other]["round2"]["detected"] == 3
+    assert rows[REL]["round2_status"] == "not_measured" and rows[REL]["round2"] is None
+    assert rows[REL]["round3"]["detected"] == 2
+    c = s["cohorts"]["round3_vs_round2_symmetric"]
+    assert c["specimens"] == [other] and c["round2"]["detected"] == 3 and c["round3"]["detected"] == 2
+    assert set(s["cohorts"]) == {"round3_vs_baseline_symmetric", "round3_vs_round1_symmetric",
+                                 "round3_vs_round2_symmetric", "prior_not_measured_vs_baseline"}
+    assert s["round3_corpus"] == {"specimens": 2, "detected": 4, "total": 20}
+    assert s["round_label"] == "round3" and s["prior_rounds"][0]["round_dir"] == "evidence/r2"
+    assert len(s["prior_rounds"][0]["rev"]) == 40
+    assert any(i["label"] == "round2" and i["path"] == f"evidence/r2/artifacts/{other}/coverage.json"
+               for i in s["inputs"])
+
+
+def test_build_summary_default_label_keeps_round2_shape(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    rd = _round(tmp_path, [other], [["ok"]])
+    s = lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent")
+    assert set(s["cohorts"]) == {"round2_vs_baseline_symmetric", "round2_vs_round1_symmetric",
+                                 "prior_not_measured_vs_baseline"}
+    assert "round2_corpus" in s and s["prior_rounds"] == []
+
+
+@pytest.mark.parametrize("label,prior", [("round1", ()), ("baseline", ()), ("status", ()),
+                                         ("round_2", ()), ("Round3", ()),
+                                         ("round3", (("baseline", "HEAD", "d"),)),
+                                         ("round3", (("status", "HEAD", "d"),)),
+                                         ("round2", (("round2", "HEAD", "d"),)),
+                                         ("round3", (("round2", "HEAD", "d"), ("round2", "HEAD", "e")))])
+def test_build_summary_rejects_colliding_labels(tmp_path, label, prior):
+    repo, other = _summary_repo(tmp_path)
+    rd = _round(tmp_path, [other], [["ok"]])
+    with pytest.raises(SystemExit, match="collide"):
+        lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent", label=label, prior_rounds=prior)
+
+
+def test_build_summary_rejects_prior_round_dir_missing_at_rev(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    _prior_round_repo(repo, other)
+    rd = _round(tmp_path, [other], [["ok"]])
+    with pytest.raises(SystemExit, match="not a round evidence directory"):
+        lcr.build_summary(rd, repo, "HEAD~2", "HEAD~1", "r1agent", label="round3",
+                          prior_rounds=(("round2", "HEAD", "evidence/typo"),))
+    with pytest.raises(SystemExit, match="not a round evidence directory"):
+        lcr.build_summary(rd, repo, "HEAD~2", "HEAD~1", "r1agent", label="round3",
+                          prior_rounds=(("round2", "HEAD~1", "evidence/r2"),))
+
+
+def test_build_summary_rejects_unresolvable_prior_round_rev(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    rd = _round(tmp_path, [other], [["ok"]])
+    with pytest.raises(SystemExit):
+        lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent", label="round3",
+                          prior_rounds=(("round2", "no-such-rev", "d"),))
+
+
+@pytest.mark.parametrize("spec,expected", [("round2=abc:docs/x", ("round2", "abc", "docs/x")),
+                                           ("r=a^:d:e", ("r", "a^", "d:e"))])
+def test_parse_prior_round(spec, expected):
+    assert lcr.parse_prior_round(spec) == expected
+
+
+@pytest.mark.parametrize("spec", ["round2", "round2=abc", "=abc:d", "round2=:d", "round2=abc:"])
+def test_parse_prior_round_rejects_malformed(spec):
+    with pytest.raises(SystemExit, match="LABEL=REV:ROUND_DIR"):
+        lcr.parse_prior_round(spec)

@@ -130,7 +130,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_baselines.py` | 13 | Run off-the-shelf static analyzers over the specimens and score them like the audit. |
 | `scripts/run_llm_only.py` | 8 | Ask an LLM alone (no Mumei) to review the specimens, and score it like the baselines. |
 | `scripts/compare_arms.py` | 2 | Compare three ways of reviewing the specimen corpus side by side. |
-| `scripts/lane_c_round.py` | 13 | Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver. |
+| `scripts/lane_c_round.py` | 16 | Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver. |
 | `scripts/run_contract_bench.py` | 11 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
 | `scripts/recheck_lean_dual_checks.py` | 2 | Re-run committed contract-bench proof certificates through the current Lean dual checker. After updating the default results file, run `python3 scripts/run_contract_bench.py --render-only` to regenerate the Markdown summary. |
 | `scripts/run_machine_tv_bench.py` | 6 | Measure native-object acceptance on the paired source-contract benchmark ports. |
@@ -323,6 +323,9 @@ Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver.
 | `--jobs` | `<JOBS>` | no | `4` | — |
 | `--timeout` | `<TIMEOUT>` | no | `900` | per-audit timeout passed to the runner |
 | `--invocation-timeout` | `<INVOCATION_TIMEOUT>` | no | `3900` | — |
+| `--llm-temperature` | `<LLM_TEMPERATURE>` | no | — | run: sampling temperature set as LLM_TEMPERATURE for every audit (default: unset, provider default) |
+| `--round-label` | `<ROUND_LABEL>` | no | `round2` | summarize: key for this round's counts |
+| `--prior-round` | `<LABEL=REV:ROUND_DIR>` | no | `` | summarize: also compare with an earlier round's evidence directory at REV |
 | `--baseline-rev` | `<BASELINE_REV>` | no | — | summarize: git revision of the baseline artifacts |
 | `--round1-rev` | `<ROUND1_REV>` | no | — | summarize: git revision of the previous round |
 | `--round1-agent-prefix` | `<ROUND1_AGENT_PREFIX>` | no | — | summarize: mumei-agent commit prefix that marks a previous-round measurement |
@@ -1247,6 +1250,7 @@ Render a Mumei verification report.
 | `MUMEI_AGENT_PYTHON` | agent .venv/bin/python, otherwise python on PATH or the current interpreter | Read from repos.env, then the process environment, before choosing an available Python. |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible endpoint for `scripts/run_llm_only.py` and the LLM arms of `scripts/run_contract_bench.py` (same name as mumei-agent). |
 | `LLM_MODEL` | `gpt-4o` | Model reviewed by `scripts/run_llm_only.py`; names the `llm_only/<model>.json` records that `scripts/compare_arms.py` reads. |
+| `LLM_TEMPERATURE` | unset | Recorded by `scripts/lane_c_round.py` as the round's temperature pin (process environment, then the mumei-agent `.env`); `--llm-temperature` sets it for every audit (same name as mumei-agent). |
 | `MUMEI_DEMO_TSA_URL` | `http://timestamp.digicert.com` | RFC 3161 timestamp authority queried for the chain-evidence strong witness; acquisition is best-effort and absence degrades the time-authenticity grade only. |
 | `MUMEI_DEMO_SIGSUM_KEY` | unset (witness not produced) | Hex-encoded 32-byte Ed25519 seed signing sigsum leaf submissions for the chain-evidence fork-resistance witness. Sensitive: store only in CI secret storage; never printed. |
 | `MUMEI_DEMO_SIGSUM_LOG_URL` | `https://seasalp.glasklar.is` | sigsum transparency log endpoint for chain-evidence witness submission. |
