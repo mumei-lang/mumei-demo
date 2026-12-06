@@ -72,8 +72,8 @@ def test_compound_arg_substitution_fails_closed():
 }"""
     rep = cd.discharge_report(PRELUDE, body, "true")
     # compound multiplication args are outside the decidable fragment —
-    # rows become trivial, never a spurious discharge verdict
-    assert rep["verdict"] == "discharged"
+    # trivial rows mean the case is unexamined, never a spurious discharge
+    assert rep["verdict"] == "not_established"
     assert all(r["status"] == "trivial" for r in rep["rows"])
 
 
