@@ -209,27 +209,70 @@
           "min": 2
         },
         "python": {
-          "max": 1,
-          "median": 1,
-          "min": 1
+          "max": 9,
+          "median": 9,
+          "min": 9
         },
         "rust": {
-          "max": 1,
-          "median": 1,
-          "min": 1
-        },
-        "solidity": {
-          "max": 6,
-          "median": 6,
-          "min": 6
-        },
-        "typescript": {
           "max": 2,
           "median": 2,
           "min": 2
+        },
+        "solidity": {
+          "max": 7,
+          "median": 7,
+          "min": 7
+        },
+        "typescript": {
+          "max": 5,
+          "median": 5,
+          "min": 5
         }
       },
       "cohorts": [
+        {
+          "cohort": "8e260f481916",
+          "configuration": {
+            "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+            "llm_configured": true,
+            "llm_endpoint": "openrouter.ai",
+            "llm_model": "openai/gpt-6-luna",
+            "llm_opt_in": true,
+            "mumei_agent_commit": "3cd149c4cce498ba8e229f6bf376816a033c9d56",
+            "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+            "mumei_version": "mumei 0.7.3"
+          },
+          "current": true,
+          "detected": 25,
+          "findings_total": 256,
+          "fixed_false_alarms": 240,
+          "generated_at_span": [
+            "2026-12-06T04:35:12Z",
+            "2026-12-06T04:48:05Z",
+            "2026-12-06T04:48:28Z",
+            "2026-12-06T04:52:12Z",
+            "2026-12-06T04:52:26Z",
+            "2026-12-06T04:54:47Z",
+            "2026-12-06T05:06:08Z",
+            "2026-12-06T05:21:29Z",
+            "2026-12-06T05:41:18Z",
+            "2026-12-06T05:50:26Z",
+            "2026-12-06T06:52:46Z"
+          ],
+          "specimens": [
+            "go-02-logscan-cli",
+            "py-01-expense-tracker",
+            "py-02-report-cli",
+            "py-03-ledger-api",
+            "py-04-doc-vault",
+            "rs-02-kv-server",
+            "rs-03-matrix-tool",
+            "sol-01-token-vault",
+            "sol-02-auction",
+            "ts-01-task-board",
+            "ts-02-url-shortener"
+          ]
+        },
         {
           "cohort": "28cb5376d497",
           "configuration": {
@@ -241,91 +284,81 @@
             "mumei_commit": "36eb5346fbe3d401cf3229cd17739fa28c8bbf3f",
             "mumei_version": "mumei 0.6.23"
           },
-          "current": true,
-          "detected": 12,
-          "findings_total": 200,
-          "fixed_false_alarms": 211,
+          "current": false,
+          "detected": 6,
+          "findings_total": 81,
+          "fixed_false_alarms": 91,
           "generated_at_span": [
             "2026-11-03T05:18:58Z"
           ],
           "specimens": [
             "go-01-inventory-api",
-            "go-02-logscan-cli",
             "go-03-auth-gateway",
-            "py-01-expense-tracker",
-            "py-02-report-cli",
-            "py-03-ledger-api",
-            "py-04-doc-vault",
             "rs-01-bank-core",
-            "rs-02-kv-server",
-            "rs-03-matrix-tool",
-            "sol-01-token-vault",
-            "sol-02-auction",
             "sol-03-staking-rewards",
-            "ts-01-task-board",
-            "ts-02-url-shortener",
             "ts-03-invoice-cli"
           ]
         }
       ],
-      "cost_usd": 0.217611,
+      "cost_usd": null,
       "detected": {
-        "max": 12,
-        "median": 12,
-        "min": 12
+        "max": 25,
+        "median": 25,
+        "min": 25
       },
-      "detected_in_any_run": 12,
-      "detected_in_every_run": 12,
+      "detected_in_any_run": 25,
+      "detected_in_every_run": 25,
       "detected_or_flagged": {
-        "max": 65,
-        "median": 65,
-        "min": 65
+        "max": 96,
+        "median": 96,
+        "min": 96
       },
       "findings": {
-        "max": 200,
-        "median": 200,
-        "min": 200
+        "max": 256,
+        "median": 256,
+        "min": 256
       },
       "findings_by_kind": {
         "buggy": {
-          "cross_validation_gaps": 105,
-          "spec_health_issues": 56,
-          "verification_violations": 39
+          "cross_validation_gaps": 149,
+          "spec_health_issues": 84,
+          "verification_violations": 23
         },
         "fixed": {
-          "cross_validation_gaps": 151,
-          "spec_health_issues": 32,
-          "verification_violations": 29
+          "cross_validation_gaps": 231,
+          "spec_health_issues": 89,
+          "verification_violations": 13
         }
       },
       "fixed_false_alarms": {
-        "max": 211,
-        "median": 211,
-        "min": 211
+        "max": 240,
+        "median": 240,
+        "min": 240
       },
-      "fixed_specimens": 16,
+      "fixed_specimens": 11,
       "meta": {
-        "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown",
-        "generated_at": "2026-11-03T05:18:58Z",
+        "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+        "generated_at": "2026-12-06T06:52:46Z",
         "llm_configured": true,
         "llm_endpoint": "openrouter.ai",
         "llm_model": "openai/gpt-6-luna",
-        "mumei_agent_commit": "e8be527273238327ad76847bc271d56bd8876b33",
-        "mumei_commit": "36eb5346fbe3d401cf3229cd17739fa28c8bbf3f",
-        "mumei_version": "mumei 0.6.23"
+        "llm_opt_in": true,
+        "mumei_agent_commit": "3cd149c4cce498ba8e229f6bf376816a033c9d56",
+        "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+        "mumei_version": "mumei 0.7.3"
       },
       "precision": [
         [
-          0.1,
-          0.87
+          0.12109375,
+          0.99609375
         ]
       ],
       "runs": 1,
-      "seconds": 3243.6,
+      "seconds": null,
       "unreviewed": {
-        "max": 154,
-        "median": 154,
-        "min": 154
+        "max": 224,
+        "median": 224,
+        "min": 224
       }
     }
   },
@@ -349,18 +382,18 @@
     {
       "a": "mumei+llm",
       "b": "llm",
-      "both": 11,
-      "only_a": 1,
-      "only_b": 110,
-      "union": 122
+      "both": 21,
+      "only_a": 4,
+      "only_b": 100,
+      "union": 125
     },
     {
       "a": "mumei",
       "b": "mumei+llm",
-      "both": 11,
-      "only_a": 26,
-      "only_b": 1,
-      "union": 38
+      "both": 20,
+      "only_a": 17,
+      "only_b": 5,
+      "union": 42
     }
   ]
 }

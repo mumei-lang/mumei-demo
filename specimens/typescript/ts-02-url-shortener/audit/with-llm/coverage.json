@@ -8,9 +8,9 @@
   "files_with_issues": 2,
   "counts": {
     "total": 11,
-    "detected": 1,
-    "function_flagged": 2,
-    "missed": 8
+    "detected": 3,
+    "function_flagged": 8,
+    "missed": 0
   },
   "defects": [
     {
@@ -20,8 +20,10 @@
       "category": "insecure-randomness",
       "class": "vulnerability",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "detected",
+      "findings": [
+        "TypeScript function `generateCode` generates a lookup capability with direct weak randomness at line 36"
+      ]
     },
     {
       "id": "TS02-D02",
@@ -30,8 +32,11 @@
       "category": "logic-error",
       "class": "design",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: createLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `createLink`"
+      ]
     },
     {
       "id": "TS02-D03",
@@ -40,8 +45,10 @@
       "category": "open-redirect",
       "class": "vulnerability",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `validateTarget`"
+      ]
     },
     {
       "id": "TS02-D04",
@@ -63,8 +70,10 @@
       "category": "division-by-zero",
       "class": "bug",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `clicksPerDay`"
+      ]
     },
     {
       "id": "TS02-D06",
@@ -73,8 +82,10 @@
       "category": "hardcoded-secret",
       "class": "vulnerability",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "detected",
+      "findings": [
+        "TypeScript function `handleAdminDelete` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source"
+      ]
     },
     {
       "id": "TS02-D07",
@@ -83,8 +94,10 @@
       "category": "logic-error",
       "class": "bug",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `normalizeAlias`"
+      ]
     },
     {
       "id": "TS02-D08",
@@ -93,8 +106,10 @@
       "category": "off-by-one",
       "class": "bug",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `normalizeAlias`"
+      ]
     },
     {
       "id": "TS02-D09",
@@ -103,8 +118,11 @@
       "category": "logic-error",
       "class": "bug",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): isExpired.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering isExpired; none was stated.",
+        "spec ambiguity (missing_requirement): isExpired.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering isExpired; none was stated."
+      ]
     },
     {
       "id": "TS02-D10",
@@ -115,9 +133,8 @@
       "in_target_category": false,
       "status": "function_flagged",
       "findings": [
-        "malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
-        "malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
-        "malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'"
+        "contradiction: fetchPreview: unknown_type: unknown type annotation 'Option<Preview>' on param 'extracted_preview': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `fetchPreview`"
       ]
     },
     {
@@ -129,6 +146,7 @@
       "in_target_category": true,
       "status": "detected",
       "findings": [
+        "TypeScript function `linkStats` uses `link` (from a type-asserted `Map.get(...)`) without an `undefined`/`null` check — the assertion hides a missing-key `undefined`",
         "spec ambiguity (missing_requirement): linkStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering linkStats; none was stated.",
         "spec ambiguity (missing_requirement): linkStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering linkStats; none was stated."
       ]
@@ -138,12 +156,17 @@
     {
       "file": "links.ts",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: resolveLink ensures: garbled comparison operators '==>'"
+      "text": "contradiction: resolveLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
     },
     {
       "file": "links.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: resolveLink ensures: garbled comparison operators '==>'"
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `validateAlias`"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `resolveLink`"
     },
     {
       "file": "links.ts",
@@ -158,27 +181,17 @@
     {
       "file": "server.ts",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'"
+      "text": "contradiction: handleShorten: unknown_type: unknown type annotation 'ShortenResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
     },
     {
       "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'"
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleShorten`"
     },
     {
       "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'"
-    },
-    {
-      "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'"
-    },
-    {
-      "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'"
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated."
     },
     {
       "file": "server.ts",
@@ -194,16 +207,6 @@
       "file": "server.ts",
       "kind": "cross_validation_gaps",
       "text": "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated."
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleShorten.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleShorten; none was stated."
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleShorten.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleShorten; none was stated."
     },
     {
       "file": "server.ts",
@@ -224,19 +227,83 @@
       "file": "server.ts",
       "kind": "cross_validation_gaps",
       "text": "spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handleAdminDelete.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleAdminDelete; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handleAdminDelete.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleAdminDelete; none was stated."
     }
   ],
   "findings": [
     {
       "file": "links.ts",
+      "kind": "verification_violations",
+      "text": "TypeScript function `linkStats` uses `link` (from a type-asserted `Map.get(...)`) without an `undefined`/`null` check — the assertion hides a missing-key `undefined`",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "links.ts",
+      "kind": "verification_violations",
+      "text": "TypeScript function `generateCode` generates a lookup capability with direct weak randomness at line 36",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "links.ts",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: resolveLink ensures: garbled comparison operators '==>'",
+      "text": "contradiction: createLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
       "status": "unreviewed"
     },
     {
       "file": "links.ts",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: resolveLink ensures: garbled comparison operators '==>'",
+      "text": "contradiction: resolveLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `generateCode`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `validateTarget`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `validateAlias`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `normalizeAlias`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `createLink`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `resolveLink`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `clicksPerDay`",
       "status": "unreviewed"
     },
     {
@@ -254,6 +321,18 @@
     {
       "file": "links.ts",
       "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): isExpired.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering isExpired; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): isExpired.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering isExpired; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "links.ts",
+      "kind": "cross_validation_gaps",
       "text": "spec ambiguity (missing_requirement): linkStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering linkStats; none was stated.",
       "status": "defect_evidence"
     },
@@ -265,50 +344,38 @@
     },
     {
       "file": "server.ts",
+      "kind": "verification_violations",
+      "text": "TypeScript function `handleAdminDelete` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "server.ts",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
+      "text": "contradiction: fetchPreview: unknown_type: unknown type annotation 'Option<Preview>' on param 'extracted_preview': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
       "status": "unreviewed"
     },
     {
       "file": "server.ts",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
+      "text": "contradiction: handleShorten: unknown_type: unknown type annotation 'ShortenResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
       "status": "unreviewed"
     },
     {
       "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `fetchPreview`",
       "status": "unreviewed"
     },
     {
       "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleShorten`",
       "status": "unreviewed"
     },
     {
       "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "spec_health_issues",
-      "text": "malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
       "status": "unreviewed"
     },
     {
@@ -344,18 +411,6 @@
     {
       "file": "server.ts",
       "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleShorten.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleShorten; none was stated.",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleShorten.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleShorten; none was stated.",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
       "text": "spec ambiguity (missing_requirement): handleRedirect.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleRedirect; none was stated.",
       "status": "unreviewed"
     },
@@ -376,14 +431,26 @@
       "kind": "cross_validation_gaps",
       "text": "spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated.",
       "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handleAdminDelete.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleAdminDelete; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handleAdminDelete.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleAdminDelete; none was stated.",
+      "status": "unreviewed"
     }
   ],
   "finding_counts": {
-    "total": 25,
-    "defect_evidence": 2,
+    "total": 34,
+    "defect_evidence": 5,
     "real": 0,
     "false_positive": 0,
-    "unreviewed": 23
+    "unreviewed": 29
   },
   "reviews_used": [],
   "source_hash": "4a10b7d56496e692ef9a66afd2ce733616df6366a4d0e9a6ffd317d7e5a2d5aa",
@@ -391,86 +458,175 @@
   "input_hash": "0b4a162e37eb4a0096b2d4640ea06f8edf683642223b6e142ba0b7fc69c1d0e6",
   "defect_catalog_hash": "b6e7e23c2d8803fc9eb25f335391aa56b336232296afea115d2ebc73882b54a8",
   "meta": {
-    "mumei_agent_commit": "e8be527273238327ad76847bc271d56bd8876b33",
-    "mumei_commit": "36eb5346fbe3d401cf3229cd17739fa28c8bbf3f",
-    "mumei_version": "mumei 0.6.23",
+    "mumei_agent_commit": "3cd149c4cce498ba8e229f6bf376816a033c9d56",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
     "llm_configured": true,
-    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown",
-    "generated_at": "2026-11-03T05:18:58Z",
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T04:35:12Z",
     "llm_model": "openai/gpt-6-luna",
     "llm_endpoint": "openrouter.ai"
   },
   "fixed": {
     "defects": 11,
-    "still_reported": [],
+    "still_reported": [
+      "TS02-D11"
+    ],
     "still_function_flagged": [
       "TS02-D01",
       "TS02-D02",
+      "TS02-D03",
       "TS02-D04",
+      "TS02-D05",
       "TS02-D07",
       "TS02-D08",
       "TS02-D09",
       "TS02-D10"
     ],
-    "false_alarms": 17,
+    "false_alarms": 33,
     "code_evidence_false_alarms": 0,
     "non_code_kind_counts": {
-      "spec_health_issues": 7,
-      "cross_validation_gaps": 10
+      "spec_health_issues": 6,
+      "cross_validation_gaps": 27
     },
     "findings": [
       {
         "file": "links.ts",
         "kind": "spec_health_issues",
-        "text": "encoding-gap: nowSeconds: spec_not_boolean: requires clause 'system_clock_available' must lower to boolean (constraints: [\"system_clock_available\"])",
+        "text": "contradiction: createLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
         "status": "unreviewed"
       },
       {
         "file": "links.ts",
         "kind": "spec_health_issues",
-        "text": "encoding-gap: generateCode: spec_not_boolean: requires clause 'cryptographic_rng_available' must lower to boolean (constraints: [\"cryptographic_rng_available\"])",
+        "text": "contradiction: isExpired: unknown_type: unknown type annotation 'Link' on param 'link': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
         "status": "unreviewed"
       },
       {
         "file": "links.ts",
         "kind": "spec_health_issues",
-        "text": "encoding-gap: normalizeAlias: spec_not_boolean: ensures clause 'result contains only lowercase ASCII letters, digits, ' - ' or ' _ '' must lower to boolean (constraints: [\"result contains only lowercase ASCII letters, digits, ' - ' or ' _ '\"])",
-        "status": "unreviewed"
-      },
-      {
-        "file": "links.ts",
-        "kind": "spec_health_issues",
-        "text": "encoding-gap: createLink: spec_not_boolean: ensures clause '(expires_at is None && result == false) ||(expires_at is Some(expiration) && result ==(expiration < now))' must lower to boolean (constraints: [\"(expires_at is None && result == false) ||(expires_at is Some(expiration) && result ==(expiration < now))\"])",
+        "text": "contradiction: resolveLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
         "status": "unreviewed"
       },
       {
         "file": "links.ts",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): isExpired.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering isExpired; none was stated.",
+        "text": "spec precondition assumed, not enforced, by `normalizeAlias`",
         "status": "unreviewed"
       },
       {
         "file": "links.ts",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): isExpired.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering isExpired; none was stated.",
+        "text": "spec precondition assumed, not enforced, by `createLink`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `isExpired`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `resolveLink`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `clicksPerDay`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): nowSeconds.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering nowSeconds; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): nowSeconds.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering nowSeconds; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): generateCode.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering generateCode; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): validateTarget.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering validateTarget; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): validateAlias.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering validateAlias; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): linkStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering linkStats; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "links.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): linkStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering linkStats; none was stated.",
         "status": "unreviewed"
       },
       {
         "file": "server.ts",
         "kind": "spec_health_issues",
-        "text": "encoding-gap: handleShorten: spec_lowering_failed: failed to lower ensures clause 'preview_requested => result.preview == preview_result': Verification Error: Expected bool for => (constraints: [\"preview_requested => result.preview == preview_result\"])",
+        "text": "contradiction: fetchPreview: unknown_type: unknown type annotation 'PreviewResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
         "status": "unreviewed"
       },
       {
         "file": "server.ts",
         "kind": "spec_health_issues",
-        "text": "encoding-gap: handleRedirect: spec_not_boolean: ensures clause 'result.click_log_appended' must lower to boolean (constraints: [\"result.click_log_appended\"])",
+        "text": "contradiction: handleStats: unknown_type: unknown type annotation 'LinkStats' on param 'link_stats': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
         "status": "unreviewed"
       },
       {
         "file": "server.ts",
         "kind": "spec_health_issues",
-        "text": "encoding-gap: handleStats: spec_lowering_failed: failed to lower ensures clause 'link_found => result.status == 200 && result.stats == stats': Verification Error: Expected bool for => (constraints: [\"link_found => result.status == 200 && result.stats == stats\"])",
+        "text": "contradiction: handleAdminDelete: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `fetchPreview`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `handleStats`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `handleAdminDelete`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
         "status": "unreviewed"
       },
       {
@@ -500,18 +656,6 @@
       {
         "file": "server.ts",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): fetchPreview.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering fetchPreview; none was stated.",
-        "status": "unreviewed"
-      },
-      {
-        "file": "server.ts",
-        "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): fetchPreview.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering fetchPreview; none was stated.",
-        "status": "unreviewed"
-      },
-      {
-        "file": "server.ts",
-        "kind": "cross_validation_gaps",
         "text": "spec ambiguity (missing_requirement): recordClick.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering recordClick; none was stated.",
         "status": "unreviewed"
       },
@@ -520,14 +664,38 @@
         "kind": "cross_validation_gaps",
         "text": "spec ambiguity (missing_requirement): recordClick.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering recordClick; none was stated.",
         "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handleShorten.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleShorten; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handleShorten.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleShorten; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handleRedirect.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleRedirect; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handleRedirect.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleRedirect; none was stated.",
+        "status": "unreviewed"
       }
     ],
     "finding_counts": {
-      "total": 17,
+      "total": 33,
       "defect_evidence": 0,
       "real": 0,
       "false_positive": 0,
-      "unreviewed": 17
+      "unreviewed": 33
     },
     "reviews_used": []
   }

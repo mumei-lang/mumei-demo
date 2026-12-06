@@ -1,0 +1,68 @@
+{
+  "specimen": "ts-04-invoice-discount",
+  "language": "typescript",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "verified",
+  "files_audited": 1,
+  "files_with_issues": 0,
+  "counts": {
+    "total": 1,
+    "detected": 0,
+    "function_flagged": 1,
+    "missed": 0
+  },
+  "defects": [
+    {
+      "id": "TS04-D01",
+      "file": "discount.ts",
+      "function": "applyDiscount",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: applyDiscount: unknown_type: unknown type annotation 'DiscountResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `applyDiscount`"
+      ]
+    }
+  ],
+  "unmatched_findings": [],
+  "findings": [
+    {
+      "file": "discount.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: applyDiscount: unknown_type: unknown type annotation 'DiscountResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "discount.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `applyDiscount`",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 2,
+    "defect_evidence": 0,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 2
+  },
+  "reviews_used": [],
+  "source_hash": "b7b08882bcea5c991be01fd79262968dd275312bb85f6157ac84abbb21f2dbad",
+  "provenance_version": 2,
+  "input_hash": "eb3b126097d6253509aca57e53482d82a0e1f926632b6216f7c45349ac6d7188",
+  "defect_catalog_hash": "900bcda6f1badd5f2bf66af2ff72aa6cb77cb7b23c8f5e76e0293c769b35d401",
+  "meta": {
+    "mumei_agent_commit": "3cd149c4cce498ba8e229f6bf376816a033c9d56",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T07:24:35Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  }
+}

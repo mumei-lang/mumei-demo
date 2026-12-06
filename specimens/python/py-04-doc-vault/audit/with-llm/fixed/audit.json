@@ -1,10 +1,10 @@
 {
-  "success": false,
+  "success": true,
   "source_dir": "specimens/python/py-04-doc-vault",
   "language": "mixed",
   "file_results": [
     {
-      "success": false,
+      "success": true,
       "source_file": "specimens/python/py-04-doc-vault/app.py",
       "language": "python",
       "spec_extracted": true,
@@ -13,6 +13,8 @@
       "verification_violations": [],
       "counterexample_values": [],
       "cross_validation_gaps": [
+        "spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated.",
+        "spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated.",
         "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
         "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
         "spec ambiguity (missing_requirement): go.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering go; none was stated.",
@@ -35,18 +37,576 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, read_json.requires, respond.requires, respond.ensures, respond_html.requires, respond_html.ensures, respond_text.requires, respond_text.ensures, api_key.requires, dispatch.requires, dispatch.ensures, route.requires, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures, fetch.requires, fetch.ensures, purge.requires, docs_html.requires, docs_html.ensures, main.requires, main.ensures, conditional at Position 2810-2943",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures 他22件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "log_message.requires",
+            "log_message.ensures",
+            "do_POST.requires",
+            "do_POST.ensures",
+            "upload.requires",
+            "upload.ensures",
+            "get_doc.requires",
+            "get_doc.ensures",
+            "share.requires",
+            "share.ensures",
+            "fetch.requires",
+            "fetch.ensures",
+            "purge.requires",
+            "purge.ensures",
+            "docs_html.requires",
+            "docs_html.ensures",
+            "quota.requires",
+            "quota.ensures",
+            "main.requires",
+            "main.ensures",
+            "conditional at Position 2989-3024",
+            "_read_json.requires",
+            "_respond.requires",
+            "_respond.ensures",
+            "_respond_html.requires",
+            "_respond_html.ensures",
+            "_respond_text.requires",
+            "_respond_text.ensures",
+            "_api_key.requires",
+            "_api_key.ensures",
+            "_route.requires",
+            "_route.ensures"
+          ],
+          "subject_count": 32
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 6,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2690765add71150ab16fbf1596d16d9c8bc3026541568c5cbe0f94740330199a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "367835c781fdec78ce4b2908333971af6a20f4eb7815c086e456c99a313c639b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "be812fa0fdafed440d3be91a601639e8e5df64573fc9c06f766389b594849944"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e549590ba114a84e94720c206f045709be5fd418b10b38e49508c4ef07525ae9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): go.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering go; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5d75024bffdff5c9030adc4654a44d47769d7f33f23d5ea60f96dbe3bdaeefb3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): go.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering go; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "dc8da7c3018ff4965a7f5d7d6816f0c748ea8185d410f606f47ac904460d70b2"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-04-doc-vault/app.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 6195,
+        "completion_tokens": 4148,
+        "total_tokens": 10343
+      },
+      "function_verification": {
+        "main": "unverifiable",
+        "log_message": "unverifiable",
+        "_read_json": "unverifiable",
+        "_respond": "unverifiable",
+        "_respond_html": "unverifiable",
+        "_respond_text": "unverifiable",
+        "_api_key": "unverifiable",
+        "_dispatch": "unverifiable",
+        "_route": "unverifiable",
+        "do_GET": "unverifiable",
+        "do_POST": "unverifiable",
+        "upload": "unverifiable",
+        "get_doc": "unverifiable",
+        "share": "unverifiable",
+        "fetch": "unverifiable",
+        "purge": "unverifiable",
+        "go": "unverifiable",
+        "docs_html": "unverifiable",
+        "quota": "unverifiable"
+      },
+      "spec_provenance": {
+        "log_message": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_read_json": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == json.loads(raw)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond_text": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_api_key": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_dispatch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_route": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_GET": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_POST": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "upload": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get_doc": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "share": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fetch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "purge": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "go": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "docs_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "quota": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 6,
+        "actionable": 6,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 6
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 6,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/python/py-04-doc-vault/app.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.', 'spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.', 'spec ambiguity (missing_requirement): go.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering go; none was stated.', 'spec ambiguity (missing_requirement): go.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering go; none was stated.']\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, read_json.requires, respond.requires, respond.ensures, respond_html.requires, respond_html.ensures, respond_text.requires, respond_text.ensures, api_key.requires, dispatch.requires, dispatch.ensures, route.requires, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures, fetch.requires, fetch.ensures, purge.requires, docs_html.requires, docs_html.ensures, main.requires, main.ensures, conditional at Position 2810-2943\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed with 6 spec diagnostics to review: specimens/python/py-04-doc-vault/app.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated.', 'spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated.', 'spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.', 'spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.', 'spec ambiguity (missing_requirement): go.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering go; none was stated.', 'spec ambiguity (missing_requirement): go.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering go; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=6, model_limitations=0, errors=0\nevidence_tiers: spec_quality=6\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures 他22件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     },
     {
-      "success": false,
+      "success": true,
       "source_file": "specimens/python/py-04-doc-vault/vault.py",
       "language": "python",
       "spec_extracted": true,
@@ -55,7 +615,9 @@
       "verification_violations": [],
       "counterexample_values": [],
       "cross_validation_gaps": [
-        "spec ambiguity (missing_requirement): stage.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering stage; none was stated."
+        "spec ambiguity (missing_requirement): get.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering get; none was stated.",
+        "spec ambiguity (missing_requirement): get.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering get; none was stated.",
+        "spec ambiguity (missing_requirement): purge.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering purge; none was stated."
       ],
       "migration_hints": [],
       "healed_files": [],
@@ -74,34 +636,499 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, token_matches.requires, share_expiry.requires, check_remote.requires, check_remote.ensures, get.requires, create_share.requires, usage_for.requires, conditional at Position 858-889, conditional at Position 1801-1909",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, make_share_token.requires, make_share_token.ensures, token_matches.requires, share_expiry.requires, remaining_quota.requires, can_read.requires, can_read.ensures, save_upload.requires 他18件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "redirect_request.requires",
+            "redirect_request.ensures",
+            "make_share_token.requires",
+            "make_share_token.ensures",
+            "token_matches.requires",
+            "share_expiry.requires",
+            "remaining_quota.requires",
+            "can_read.requires",
+            "can_read.ensures",
+            "save_upload.requires",
+            "decode_body.requires",
+            "fetch_remote.requires",
+            "fetch_remote.ensures",
+            "create_share.requires",
+            "create_share.ensures",
+            "usage_for.requires",
+            "usage_for.ensures",
+            "quantifier at Position 3468-3477",
+            "conditional at Position 416-449",
+            "conditional at Position 1141-1171",
+            "conditional at Position 3966-4008",
+            "conditional at Position 4357-4415",
+            "__init__.requires",
+            "__init__.ensures",
+            "_stage.requires",
+            "_stage.ensures",
+            "_check_remote.requires",
+            "_check_remote.ensures"
+          ],
+          "subject_count": 28
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 3,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): get.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering get; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3f79a618470cae5c82cafc0098767604b3797390b97797ea546f482e49ccb21d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): get.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering get; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "01dfce03af07f6cdb41dce404ca7bab6e2fd689a5acfa42f1b6dea6cabd44d20"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): purge.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering purge; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2edb3d98c8d6ce339d61fbd64e19115d7cbdeaa696339588dcef020ed8e33eb0"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-04-doc-vault/vault.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 12830,
+        "completion_tokens": 9869,
+        "total_tokens": 22699
+      },
+      "function_verification": {
+        "make_share_token": "unverifiable",
+        "token_matches": "unverifiable",
+        "share_expiry": "unverifiable",
+        "remaining_quota": "unverifiable",
+        "can_read": "unverifiable",
+        "redirect_request": "unverifiable",
+        "__init__": "unverifiable",
+        "_stage": "unverifiable",
+        "save_upload": "unverifiable",
+        "decode_body": "unverifiable",
+        "_check_remote": "unverifiable",
+        "fetch_remote": "unverifiable",
+        "get": "unverifiable",
+        "create_share": "unverifiable",
+        "usage_for": "unverifiable",
+        "purge": "unverifiable"
+      },
+      "spec_provenance": {
+        "redirect_request": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "make_share_token": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "token_matches": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == hmac.compare_digest(provided.encode(), expected.encode())",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "share_expiry": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == now + ttl_seconds",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "remaining_quota": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == quota_bytes - used_bytes",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "can_read": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__init__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_stage": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "save_upload": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == doc",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "decode_body": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == raw",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_check_remote": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fetch_remote": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "create_share": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "usage_for": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "purge": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == count",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 3,
+        "actionable": 3,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 3
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 3,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/python/py-04-doc-vault/vault.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): stage.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering stage; none was stated.']\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, token_matches.requires, share_expiry.requires, check_remote.requires, check_remote.ensures, get.requires, create_share.requires, usage_for.requires, conditional at Position 858-889, conditional at Position 1801-1909\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed with 3 spec diagnostics to review: specimens/python/py-04-doc-vault/vault.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): get.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering get; none was stated.', 'spec ambiguity (missing_requirement): get.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering get; none was stated.', 'spec ambiguity (missing_requirement): purge.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering purge; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=3, model_limitations=0, errors=0\nevidence_tiers: spec_quality=3\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, make_share_token.requires, make_share_token.ensures, token_matches.requires, share_expiry.requires, remaining_quota.requires, can_read.requires, can_read.ensures, save_upload.requires 他18件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     }
   ],
-  "summary": "Audit directory: specimens/python/py-04-doc-vault\n  app.py: 0 violations, 4 gaps\n  vault.py: 0 violations, 1 gap\nSummary: 2 files, 2 files with issues\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, read_json.requires, respond.requires, respond.ensures, respond_html.requires, respond_html.ensures, respond_text.requires, respond_text.ensures, api_key.requires, dispatch.requires, dispatch.ensures, route.requires, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures, fetch.requires, fetch.ensures, purge.requires, docs_html.requires, docs_html.ensures, main.requires, main.ensures, conditional at Position 2810-2943\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, token_matches.requires, share_expiry.requires, check_remote.requires, check_remote.ensures, get.requires, create_share.requires, usage_for.requires, conditional at Position 858-889, conditional at Position 1801-1909\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/python/py-04-doc-vault\n  app.py: 0 violations, 6 gaps\n  vault.py: 0 violations, 3 gaps\nSummary: 2 files, 0 files with issues, 2 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=9, model_limitations=0, errors=0\nevidence_tiers: spec_quality=9\ntriage: refuted=0, verified=0, unverifiable=2\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 60件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 2,
-  "files_with_issues": 2,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 2,
   "verification_status": "unverifiable",
   "spec_health_issues": [],
   "verification_violations": [],
   "cross_validation_gaps": [
+    "app.py: spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated.",
     "app.py: spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
     "app.py: spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
     "app.py: spec ambiguity (missing_requirement): go.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering go; none was stated.",
     "app.py: spec ambiguity (missing_requirement): go.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering go; none was stated.",
-    "vault.py: spec ambiguity (missing_requirement): stage.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering stage; none was stated."
+    "vault.py: spec ambiguity (missing_requirement): get.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering get; none was stated.",
+    "vault.py: spec ambiguity (missing_requirement): get.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering get; none was stated.",
+    "vault.py: spec ambiguity (missing_requirement): purge.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering purge; none was stated."
   ],
   "migration_hints": [],
   "healed_files": [],
   "heal_errors": [],
   "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
   "next_steps": [
     {
       "priority": "high",
@@ -115,15 +1142,242 @@
     },
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, read_json.requires, respond.requires, respond.ensures, respond_html.requires, respond_html.ensures, respond_text.requires, respond_text.ensures, api_key.requires, dispatch.requires, dispatch.ensures, route.requires, do_POST.requires, do_POST.ensures, upload.requires, upload.ensures, get_doc.requires, get_doc.ensures, share.requires, share.ensures, fetch.requires, fetch.ensures, purge.requires, docs_html.requires, docs_html.ensures, main.requires, main.ensures, conditional at Position 2810-2943",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: redirect_request.requires, redirect_request.ensures, token_matches.requires, share_expiry.requires, check_remote.requires, check_remote.ensures, get.requires, create_share.requires, usage_for.requires, conditional at Position 858-889, conditional at Position 1801-1909",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 60件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 9,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2690765add71150ab16fbf1596d16d9c8bc3026541568c5cbe0f94740330199a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "367835c781fdec78ce4b2908333971af6a20f4eb7815c086e456c99a313c639b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "be812fa0fdafed440d3be91a601639e8e5df64573fc9c06f766389b594849944"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e549590ba114a84e94720c206f045709be5fd418b10b38e49508c4ef07525ae9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): go.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering go; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5d75024bffdff5c9030adc4654a44d47769d7f33f23d5ea60f96dbe3bdaeefb3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): go.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering go; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "dc8da7c3018ff4965a7f5d7d6816f0c748ea8185d410f606f47ac904460d70b2"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): get.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering get; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3f79a618470cae5c82cafc0098767604b3797390b97797ea546f482e49ccb21d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): get.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering get; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "01dfce03af07f6cdb41dce404ca7bab6e2fd689a5acfa42f1b6dea6cabd44d20"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): purge.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering purge; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2edb3d98c8d6ce339d61fbd64e19115d7cbdeaa696339588dcef020ed8e33eb0"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/python/py-04-doc-vault/app.py",
+        "specimens/python/py-04-doc-vault/vault.py"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 0,
+      "unverifiable": 2,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 2
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 9,
+    "actionable": 9,
+    "non_actionable": 0,
+    "by_bucket": {
+      "spec_review": 9
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 9,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 2,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 4,
+    "prompt_tokens": 12830,
+    "completion_tokens": 9869,
+    "total_tokens": 22699
+  },
+  "function_verification": {
+    "app.py": {
+      "main": "unverifiable",
+      "log_message": "unverifiable",
+      "_read_json": "unverifiable",
+      "_respond": "unverifiable",
+      "_respond_html": "unverifiable",
+      "_respond_text": "unverifiable",
+      "_api_key": "unverifiable",
+      "_dispatch": "unverifiable",
+      "_route": "unverifiable",
+      "do_GET": "unverifiable",
+      "do_POST": "unverifiable",
+      "upload": "unverifiable",
+      "get_doc": "unverifiable",
+      "share": "unverifiable",
+      "fetch": "unverifiable",
+      "purge": "unverifiable",
+      "go": "unverifiable",
+      "docs_html": "unverifiable",
+      "quota": "unverifiable"
+    },
+    "vault.py": {
+      "make_share_token": "unverifiable",
+      "token_matches": "unverifiable",
+      "share_expiry": "unverifiable",
+      "remaining_quota": "unverifiable",
+      "can_read": "unverifiable",
+      "redirect_request": "unverifiable",
+      "__init__": "unverifiable",
+      "_stage": "unverifiable",
+      "save_upload": "unverifiable",
+      "decode_body": "unverifiable",
+      "_check_remote": "unverifiable",
+      "fetch_remote": "unverifiable",
+      "get": "unverifiable",
+      "create_share": "unverifiable",
+      "usage_for": "unverifiable",
+      "purge": "unverifiable"
+    }
+  },
   "errors": [],
   "skipped_rate_limited_files": []
 }

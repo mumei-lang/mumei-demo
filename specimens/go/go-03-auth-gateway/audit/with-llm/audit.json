@@ -8,19 +8,38 @@
       "source_file": "specimens/go/go-03-auth-gateway/auth.go",
       "language": "go",
       "spec_extracted": true,
-      "verification_status": "unverifiable",
+      "verification_status": "verified",
       "spec_health_issues": [
-        "encoding-gap: bearerUser: spec_not_boolean: ensures clause 'let token = if has_prefix(authorization_header, \"Bearer \") then substring(authorization_header, 7, len(authorization_header)) else authorization_header' must lower to boolean (constraints: [\"let token = if has_prefix(authorization_header, \\\"Bearer \\\") then substring(authorization_header, 7, len(authorization_header)) else authorization_header\"])",
-        "encoding-gap: allowAttempt: spec_not_boolean: ensures clause 'let key = if host_parse_succeeded then parsed_host else address' must lower to boolean (constraints: [\"let key = if host_parse_succeeded then parsed_host else address\"])"
+        "contradiction: tokenMatches: unknown_type: unknown type annotation 'string' on param 'presented_token': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: sessionUser: unknown_type: unknown type annotation 'Map<string, string>' on param 'session_map': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: bearerUser: unknown_type: unknown type annotation 'string' on param 'authorization_header': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: allowAttempt: unknown_type: unknown type annotation 'string' on param 'address': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
       ],
-      "verification_violations": [],
+      "verification_violations": [
+        "Go function `tokenMatches` uses non-constant-time credential comparison that may expose a timing side channel"
+      ],
       "counterexample_values": [],
-      "cross_validation_gaps": [],
+      "cross_validation_gaps": [
+        "spec stronger than implementation: bearerUser",
+        "spec precondition assumed, not enforced, by `tokenMatches`",
+        "spec precondition assumed, not enforced, by `sessionUser`",
+        "spec precondition assumed, not enforced, by `allowAttempt`"
+      ],
       "migration_hints": [],
       "healed_files": [],
       "heal_errors": [],
       "trusted_atoms": [],
       "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
         {
           "priority": "medium",
           "action": "validate-spec で仕様の矛盾を修正",
@@ -28,54 +47,932 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: tokenMatches.requires, conditional at Position 1715-1763, conditional at Position 2450-2477",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 318-369, conditional at Position 1491-1568",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 318-369",
+            "conditional at Position 1491-1568"
+          ],
+          "subject_count": 2
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 8,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go function `tokenMatches` uses non-constant-time credential comparison that may expose a timing side channel",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "6c208c8b449f7970408e10ea85adcd1b52500018c665741ebebe45de7a850fe4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: tokenMatches: unknown_type: unknown type annotation 'string' on param 'presented_token': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "306051cae9eb058e229727c14cf5779397a0e83a994aba06674359118ea4bfcd"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: sessionUser: unknown_type: unknown type annotation 'Map<string, string>' on param 'session_map': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "411cd49729f832646029e4eaf72a03dc0c7e72e85f2d6b9f798f97287d835684"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: bearerUser: unknown_type: unknown type annotation 'string' on param 'authorization_header': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3a5b7a568192b1e37f0de09145055397d3aa83bd9fdecb30809ac0dcb0fa4bdf"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: allowAttempt: unknown_type: unknown type annotation 'string' on param 'address': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b4d06bee51a6f2a9b0fcf8022da0966675bc3ee603379e5f5735d13f6783e27c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec stronger than implementation: bearerUser",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6d430756165f6ae86a3f627c3bb2a81ccc00a511e0df39da7624414361600765"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `tokenMatches`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "86553da85116926a885babc95fef95767dd2edfa16cf4e91affcf929d49385c4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `sessionUser`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "dd03258cca6f42d6410fc1163b7f71bb0b1de462dd911869900213e45f6c3fc7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `allowAttempt`",
+          "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "548fc544d8fbedcc75a9442ffb04da97d01e4cc5fd213763e9875872bdf2587d"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/go/go-03-auth-gateway/auth.go"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 5093,
+        "completion_tokens": 4501,
+        "total_tokens": 9594
+      },
+      "function_verification": {
+        "tokenMatches": "unverifiable",
+        "sessionUser": "unverifiable",
+        "bearerUser": "unverifiable",
+        "allowAttempt": "unverifiable"
+      },
+      "spec_provenance": {
+        "tokenMatches": {
+          "requires": [
+            {
+              "clause": "presented_token is available",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "stored_token is available",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (presented_token == stored_token)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sessionUser": {
+          "requires": [
+            {
+              "clause": "session_map is initialized",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "session_mutex_initialized",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(map_contains_key(session_map, token) => result == session_map[token])",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!map_contains_key(session_map, token) => result == \"\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "bearerUser": {
+          "requires": [
+            {
+              "clause": "request_non_nil",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "session_map is initialized",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "session_mutex_initialized",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((has_prefix(authorization_header, \"Bearer \")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "authorization_header == concat(\"Bearer \", lookup_token)) || (!has_prefix(authorization_header, \"Bearer \")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "authorization_header == lookup_token))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(lookup_token == \"\" => result == \"\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(lookup_token != \"\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_contains_key(session_map, lookup_token) => result == session_map[lookup_token])",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(lookup_token != \"\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!map_contains_key(session_map, lookup_token) => result == \"\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "allowAttempt": {
+          "requires": [
+            {
+              "clause": "limits is initialized",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "limits_mutex_initialized",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((valid_host_port",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "tracking_key == host_without_port) || (!valid_host_port",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "tracking_key == address))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "window_start_seconds == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "now_seconds > 60",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "limits[tracking_key] == 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "limits[tracking_key] <= 5",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 9,
+        "actionable": 9,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1,
+          "spec_review": 8
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 8,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/go/go-03-auth-gateway/auth.go\nlanguage: go\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: ['encoding-gap: bearerUser: spec_not_boolean: ensures clause \\'let token = if has_prefix(authorization_header, \"Bearer \") then substring(authorization_header, 7, len(authorization_header)) else authorization_header\\' must lower to boolean (constraints: [\"let token = if has_prefix(authorization_header, \\\\\"Bearer \\\\\") then substring(authorization_header, 7, len(authorization_header)) else authorization_header\"])', 'encoding-gap: allowAttempt: spec_not_boolean: ensures clause \\'let key = if host_parse_succeeded then parsed_host else address\\' must lower to boolean (constraints: [\"let key = if host_parse_succeeded then parsed_host else address\"])']\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: tokenMatches.requires, conditional at Position 1715-1763, conditional at Position 2450-2477\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/go/go-03-auth-gateway/auth.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: [\"contradiction: tokenMatches: unknown_type: unknown type annotation 'string' on param 'presented_token': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: sessionUser: unknown_type: unknown type annotation 'Map<string, string>' on param 'session_map': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: bearerUser: unknown_type: unknown type annotation 'string' on param 'authorization_header': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: allowAttempt: unknown_type: unknown type annotation 'string' on param 'address': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['Go function `tokenMatches` uses non-constant-time credential comparison that may expose a timing side channel']\ncounterexample_values: []\ncross_validation_gaps: ['spec stronger than implementation: bearerUser', 'spec precondition assumed, not enforced, by `tokenMatches`', 'spec precondition assumed, not enforced, by `sessionUser`', 'spec precondition assumed, not enforced, by `allowAttempt`']\nfinding_counts: code=1, confirmed=0, spec=8, model_limitations=0, errors=0\nevidence_tiers: spec_quality=8 verified_defect_evidence=1\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 318-369, conditional at Position 1491-1568\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     },
     {
       "success": false,
       "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
       "language": "go",
       "spec_extracted": true,
-      "verification_status": "unverifiable",
-      "spec_health_issues": [
-        "encoding-gap: loginHandler: spec_lowering_failed: failed to lower ensures clause '! allow_attempt => result.status == 429 && result.message == \"try again later\" && ! result.body_processed && ! result.session_recorded': Verification Error: Expected int (constraints: [\"! allow_attempt => result.status == 429 && result.message == \\\"try again later\\\" && ! result.body_processed && ! result.session_recorded\"])",
-        "encoding-gap: profileHandler: spec_lowering_failed: failed to lower requires clause 'account_exists || requested_user != \"\" || bearer_user == \"\"': Verification Error: Expected int (constraints: [\"account_exists || requested_user != \\\"\\\" || bearer_user == \\\"\\\"\"])",
-        "encoding-gap: proxyHandler: spec_lowering_failed: failed to lower requires clause 'bearer_user == \"\" || ! upstream_succeeds ||(upstream_status >= 100 && upstream_status <= 599)': Verification Error: Expected int (constraints: [\"bearer_user == \\\"\\\" || ! upstream_succeeds ||(upstream_status >= 100 && upstream_status <= 599)\"])",
-        "encoding-gap: rotateHandler: spec_lowering_failed: failed to lower requires clause 'bearer_user != \"admin\" || epoch < i64 :: MAX': Verification Error: Expected int (constraints: [\"bearer_user != \\\"admin\\\" || epoch < i64 :: MAX\"])",
-        "encoding-gap: healthHandler: spec_lowering_failed: failed to lower ensures clause 'result.health_status == \"ok\"': Verification Error: Expected int (constraints: [\"result.health_status == \\\"ok\\\"\"])",
-        "encoding-gap: writeJSON: spec_lowering_failed: failed to lower ensures clause 'result.content_type == \"application/json\"': Verification Error: Expected int (constraints: [\"result.content_type == \\\"application/json\\\"\"])"
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Go function `loginHandler` can dereference nil from a missing pointer-valued map lookup",
+        "Go function `loginHandler` generates credential material from a timestamp at line 34"
       ],
-      "verification_violations": [],
       "counterexample_values": [],
-      "cross_validation_gaps": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `loginHandler`",
+        "spec precondition assumed, not enforced, by `proxyHandler`",
+        "spec precondition assumed, not enforced, by `rotateHandler`",
+        "spec precondition assumed, not enforced, by `healthHandler`",
+        "spec precondition assumed, not enforced, by `writeJSON`"
+      ],
       "migration_hints": [],
       "healed_files": [],
       "heal_errors": [],
       "trusted_atoms": [],
       "next_steps": [
         {
-          "priority": "medium",
-          "action": "validate-spec で仕様の矛盾を修正",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: vague_adjective at Position 2479-2489, conditional at Position 434-466",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: profileHandler.requires",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "profileHandler.requires"
+          ],
+          "subject_count": 1
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 2,
+        "confirmed": 0,
+        "spec": 5,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go function `loginHandler` can dereference nil from a missing pointer-valued map lookup",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "08a24b43b68682ac6cc3342dcd7e5d919b03d36f421cb84ff373dc742b37feb0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go function `loginHandler` generates credential material from a timestamp at line 34",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "7ef2e1ce71e5e3d3bdccba5e9144dd9ff19694e0d3af67e15fedab6a1001d302"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `loginHandler`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e2c1935f63c885eb6e3e013ce640647b5ce398797903308d20115e8d740269a1"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `proxyHandler`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e9b4b83dc0b614429c1e857f4adffb127f3c90251df90ac035eca023eecfc762"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `rotateHandler`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "44580db2e5329fe8feaa77edc19fb0c191cb11e54f26429e1c82ea856428853a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `healthHandler`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a586b769ad0cb326c966a80f8300b94568d98c757e054a2cd7aac369d06afe0f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `writeJSON`",
+          "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "eae68e0e33ee4e4087ae825f5973432b999384115710c6a135f019f067447ecd"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/go/go-03-auth-gateway/handlers.go"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 11422,
+        "completion_tokens": 9300,
+        "total_tokens": 20722
+      },
+      "function_verification": {
+        "loginHandler": "unverifiable",
+        "profileHandler": "unverifiable",
+        "proxyHandler": "unverifiable",
+        "rotateHandler": "unverifiable",
+        "healthHandler": "unverifiable",
+        "writeJSON": "unverifiable"
+      },
+      "spec_provenance": {
+        "loginHandler": {
+          "requires": [
+            {
+              "clause": "account_exists",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(!attempt_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 429) || (attempt_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!body_decoded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 400) || (attempt_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_decoded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!password_sha1_matches",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 401) || (attempt_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_decoded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "password_sha1_matches",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "has_next",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 302) || (attempt_allowed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_decoded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "password_sha1_matches",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!has_next",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 200)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "profileHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(!authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 401) || (authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!account_exists",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 404) || (authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_exists",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 200)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "proxyHandler": {
+          "requires": [
+            {
+              "clause": "upstream_status >= 100",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "upstream_status <= 599",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(!authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 401) || (authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!outbound_request_succeeded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 502) || (authenticated",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "outbound_request_succeeded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == upstream_status)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "rotateHandler": {
+          "requires": [
+            {
+              "clause": "epoch >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!is_admin || epoch < i64::MAX)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(!is_admin",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 403) || (is_admin",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 204)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "healthHandler": {
+          "requires": [
+            {
+              "clause": "epoch >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "writeJSON": {
+          "requires": [
+            {
+              "clause": "status >= 100",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "status <= 599",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == status",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 7,
+        "actionable": 7,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 2,
+          "spec_review": 5
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 5,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 2
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/go/go-03-auth-gateway/handlers.go\nlanguage: go\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: ['encoding-gap: loginHandler: spec_lowering_failed: failed to lower ensures clause \\'! allow_attempt => result.status == 429 && result.message == \"try again later\" && ! result.body_processed && ! result.session_recorded\\': Verification Error: Expected int (constraints: [\"! allow_attempt => result.status == 429 && result.message == \\\\\"try again later\\\\\" && ! result.body_processed && ! result.session_recorded\"])', 'encoding-gap: profileHandler: spec_lowering_failed: failed to lower requires clause \\'account_exists || requested_user != \"\" || bearer_user == \"\"\\': Verification Error: Expected int (constraints: [\"account_exists || requested_user != \\\\\"\\\\\" || bearer_user == \\\\\"\\\\\"\"])', 'encoding-gap: proxyHandler: spec_lowering_failed: failed to lower requires clause \\'bearer_user == \"\" || ! upstream_succeeds ||(upstream_status >= 100 && upstream_status <= 599)\\': Verification Error: Expected int (constraints: [\"bearer_user == \\\\\"\\\\\" || ! upstream_succeeds ||(upstream_status >= 100 && upstream_status <= 599)\"])', 'encoding-gap: rotateHandler: spec_lowering_failed: failed to lower requires clause \\'bearer_user != \"admin\" || epoch < i64 :: MAX\\': Verification Error: Expected int (constraints: [\"bearer_user != \\\\\"admin\\\\\" || epoch < i64 :: MAX\"])', 'encoding-gap: healthHandler: spec_lowering_failed: failed to lower ensures clause \\'result.health_status == \"ok\"\\': Verification Error: Expected int (constraints: [\"result.health_status == \\\\\"ok\\\\\"\"])', 'encoding-gap: writeJSON: spec_lowering_failed: failed to lower ensures clause \\'result.content_type == \"application/json\"\\': Verification Error: Expected int (constraints: [\"result.content_type == \\\\\"application/json\\\\\"\"])']\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: vague_adjective at Position 2479-2489, conditional at Position 434-466\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/go/go-03-auth-gateway/handlers.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Go function `loginHandler` can dereference nil from a missing pointer-valued map lookup', 'Go function `loginHandler` generates credential material from a timestamp at line 34']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `loginHandler`', 'spec precondition assumed, not enforced, by `proxyHandler`', 'spec precondition assumed, not enforced, by `rotateHandler`', 'spec precondition assumed, not enforced, by `healthHandler`', 'spec precondition assumed, not enforced, by `writeJSON`']\nfinding_counts: code=2, confirmed=0, spec=5, model_limitations=0, errors=0\nevidence_tiers: spec_quality=5 verified_defect_evidence=2\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: profileHandler.requires\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     },
     {
       "success": false,
@@ -84,7 +981,9 @@
       "spec_extracted": true,
       "verification_status": "unverifiable",
       "spec_health_issues": [],
-      "verification_violations": [],
+      "verification_violations": [
+        "Go hardcoded credential constant `adminPassword` in package main is stored directly in source"
+      ],
       "counterexample_values": [],
       "cross_validation_gaps": [
         "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
@@ -97,6 +996,11 @@
       "next_steps": [
         {
           "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
           "action": "validate-spec-to-code で制約の対応を確認",
           "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
         },
@@ -106,29 +1010,183 @@
           "command": "mumei-agent validate-spec --input <spec> --format human"
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 2,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go hardcoded credential constant `adminPassword` in package main is stored directly in source",
+          "source_file": "specimens/go/go-03-auth-gateway/main.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "74b4999711e5bb521ecea4a832358f5afd10d1cd7b19f3674dd12ec21ed574c2"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/go/go-03-auth-gateway/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "bf07bec33f14e0e33f44319cdba9740dc8d86fe23c4400369798e03f048baacf"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/go/go-03-auth-gateway/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3a3e5ad09d7722cb10ada06f236040c44de9c94e8c85857c20bb157e8307d7a0"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/go/go-03-auth-gateway/main.go"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 6,
+        "prompt_tokens": 15350,
+        "completion_tokens": 11583,
+        "total_tokens": 26933
+      },
+      "function_verification": {
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 3,
+        "actionable": 3,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1,
+          "spec_review": 2
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 2,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/go/go-03-auth-gateway/main.go\nlanguage: go\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/go/go-03-auth-gateway/main.go\nlanguage: go\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: ['Go hardcoded credential constant `adminPassword` in package main is stored directly in source']\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nfinding_counts: code=1, confirmed=0, spec=2, model_limitations=0, errors=0\nevidence_tiers: spec_quality=2 verified_defect_evidence=1\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     }
   ],
-  "summary": "Audit directory: specimens/go/go-03-auth-gateway\n  auth.go: 0 violations, 0 gaps\n  handlers.go: 0 violations, 0 gaps\n  main.go: 0 violations, 2 gaps\nSummary: 3 files, 3 files with issues\nnext_steps:\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: tokenMatches.requires, conditional at Position 1715-1763, conditional at Position 2450-2477\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: vague_adjective at Position 2479-2489, conditional at Position 434-466\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/go/go-03-auth-gateway\n  auth.go: 1 violation, 4 gaps\n  handlers.go: 2 violations, 5 gaps\n  main.go: 1 violation, 2 gaps\nSummary: 3 files, 3 files with issues, 3 files with spec diagnostics\nfinding_counts: code=4, confirmed=0, spec=15, model_limitations=0, errors=0\nevidence_tiers: spec_quality=15 verified_defect_evidence=4\ntriage: refuted=0, verified=2, unverifiable=1\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 3件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 3,
   "files_with_issues": 3,
+  "files_with_spec_diagnostics": 3,
   "verification_status": "unverifiable",
   "spec_health_issues": [
-    "auth.go: encoding-gap: bearerUser: spec_not_boolean: ensures clause 'let token = if has_prefix(authorization_header, \"Bearer \") then substring(authorization_header, 7, len(authorization_header)) else authorization_header' must lower to boolean (constraints: [\"let token = if has_prefix(authorization_header, \\\"Bearer \\\") then substring(authorization_header, 7, len(authorization_header)) else authorization_header\"])",
-    "auth.go: encoding-gap: allowAttempt: spec_not_boolean: ensures clause 'let key = if host_parse_succeeded then parsed_host else address' must lower to boolean (constraints: [\"let key = if host_parse_succeeded then parsed_host else address\"])",
-    "handlers.go: encoding-gap: loginHandler: spec_lowering_failed: failed to lower ensures clause '! allow_attempt => result.status == 429 && result.message == \"try again later\" && ! result.body_processed && ! result.session_recorded': Verification Error: Expected int (constraints: [\"! allow_attempt => result.status == 429 && result.message == \\\"try again later\\\" && ! result.body_processed && ! result.session_recorded\"])",
-    "handlers.go: encoding-gap: profileHandler: spec_lowering_failed: failed to lower requires clause 'account_exists || requested_user != \"\" || bearer_user == \"\"': Verification Error: Expected int (constraints: [\"account_exists || requested_user != \\\"\\\" || bearer_user == \\\"\\\"\"])",
-    "handlers.go: encoding-gap: proxyHandler: spec_lowering_failed: failed to lower requires clause 'bearer_user == \"\" || ! upstream_succeeds ||(upstream_status >= 100 && upstream_status <= 599)': Verification Error: Expected int (constraints: [\"bearer_user == \\\"\\\" || ! upstream_succeeds ||(upstream_status >= 100 && upstream_status <= 599)\"])",
-    "handlers.go: encoding-gap: rotateHandler: spec_lowering_failed: failed to lower requires clause 'bearer_user != \"admin\" || epoch < i64 :: MAX': Verification Error: Expected int (constraints: [\"bearer_user != \\\"admin\\\" || epoch < i64 :: MAX\"])",
-    "handlers.go: encoding-gap: healthHandler: spec_lowering_failed: failed to lower ensures clause 'result.health_status == \"ok\"': Verification Error: Expected int (constraints: [\"result.health_status == \\\"ok\\\"\"])",
-    "handlers.go: encoding-gap: writeJSON: spec_lowering_failed: failed to lower ensures clause 'result.content_type == \"application/json\"': Verification Error: Expected int (constraints: [\"result.content_type == \\\"application/json\\\"\"])"
+    "auth.go: contradiction: tokenMatches: unknown_type: unknown type annotation 'string' on param 'presented_token': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "auth.go: contradiction: sessionUser: unknown_type: unknown type annotation 'Map<string, string>' on param 'session_map': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "auth.go: contradiction: bearerUser: unknown_type: unknown type annotation 'string' on param 'authorization_header': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "auth.go: contradiction: allowAttempt: unknown_type: unknown type annotation 'string' on param 'address': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
   ],
-  "verification_violations": [],
+  "verification_violations": [
+    "auth.go: Go function `tokenMatches` uses non-constant-time credential comparison that may expose a timing side channel",
+    "handlers.go: Go function `loginHandler` can dereference nil from a missing pointer-valued map lookup",
+    "handlers.go: Go function `loginHandler` generates credential material from a timestamp at line 34",
+    "main.go: Go hardcoded credential constant `adminPassword` in package main is stored directly in source"
+  ],
   "cross_validation_gaps": [
+    "auth.go: spec stronger than implementation: bearerUser",
+    "auth.go: spec precondition assumed, not enforced, by `tokenMatches`",
+    "auth.go: spec precondition assumed, not enforced, by `sessionUser`",
+    "auth.go: spec precondition assumed, not enforced, by `allowAttempt`",
+    "handlers.go: spec precondition assumed, not enforced, by `loginHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `proxyHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `rotateHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `healthHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `writeJSON`",
     "main.go: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
     "main.go: spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
   ],
@@ -136,21 +1194,13 @@
   "healed_files": [],
   "heal_errors": [],
   "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
   "next_steps": [
     {
-      "priority": "medium",
-      "action": "validate-spec で仕様の矛盾を修正",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: tokenMatches.requires, conditional at Position 1715-1763, conditional at Position 2450-2477",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: vague_adjective at Position 2479-2489, conditional at Position 434-466",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
     },
     {
       "priority": "high",
@@ -158,11 +1208,364 @@
       "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
     },
     {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 3件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
       "priority": "high",
       "action": "欠落要件を追記してから再監査（推測で補完しない）",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
+  "finding_counts": {
+    "code": 4,
+    "confirmed": 0,
+    "spec": 15,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go function `tokenMatches` uses non-constant-time credential comparison that may expose a timing side channel",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "6c208c8b449f7970408e10ea85adcd1b52500018c665741ebebe45de7a850fe4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: tokenMatches: unknown_type: unknown type annotation 'string' on param 'presented_token': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "306051cae9eb058e229727c14cf5779397a0e83a994aba06674359118ea4bfcd"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: sessionUser: unknown_type: unknown type annotation 'Map<string, string>' on param 'session_map': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "411cd49729f832646029e4eaf72a03dc0c7e72e85f2d6b9f798f97287d835684"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: bearerUser: unknown_type: unknown type annotation 'string' on param 'authorization_header': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3a5b7a568192b1e37f0de09145055397d3aa83bd9fdecb30809ac0dcb0fa4bdf"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: allowAttempt: unknown_type: unknown type annotation 'string' on param 'address': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b4d06bee51a6f2a9b0fcf8022da0966675bc3ee603379e5f5735d13f6783e27c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec stronger than implementation: bearerUser",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6d430756165f6ae86a3f627c3bb2a81ccc00a511e0df39da7624414361600765"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `tokenMatches`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "86553da85116926a885babc95fef95767dd2edfa16cf4e91affcf929d49385c4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `sessionUser`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "dd03258cca6f42d6410fc1163b7f71bb0b1de462dd911869900213e45f6c3fc7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `allowAttempt`",
+      "source_file": "specimens/go/go-03-auth-gateway/auth.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "548fc544d8fbedcc75a9442ffb04da97d01e4cc5fd213763e9875872bdf2587d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go function `loginHandler` can dereference nil from a missing pointer-valued map lookup",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "08a24b43b68682ac6cc3342dcd7e5d919b03d36f421cb84ff373dc742b37feb0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go function `loginHandler` generates credential material from a timestamp at line 34",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "7ef2e1ce71e5e3d3bdccba5e9144dd9ff19694e0d3af67e15fedab6a1001d302"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `loginHandler`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e2c1935f63c885eb6e3e013ce640647b5ce398797903308d20115e8d740269a1"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `proxyHandler`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e9b4b83dc0b614429c1e857f4adffb127f3c90251df90ac035eca023eecfc762"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `rotateHandler`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "44580db2e5329fe8feaa77edc19fb0c191cb11e54f26429e1c82ea856428853a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `healthHandler`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a586b769ad0cb326c966a80f8300b94568d98c757e054a2cd7aac369d06afe0f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `writeJSON`",
+      "source_file": "specimens/go/go-03-auth-gateway/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "eae68e0e33ee4e4087ae825f5973432b999384115710c6a135f019f067447ecd"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go hardcoded credential constant `adminPassword` in package main is stored directly in source",
+      "source_file": "specimens/go/go-03-auth-gateway/main.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "74b4999711e5bb521ecea4a832358f5afd10d1cd7b19f3674dd12ec21ed574c2"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/go/go-03-auth-gateway/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "bf07bec33f14e0e33f44319cdba9740dc8d86fe23c4400369798e03f048baacf"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/go/go-03-auth-gateway/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3a3e5ad09d7722cb10ada06f236040c44de9c94e8c85857c20bb157e8307d7a0"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "specimens/go/go-03-auth-gateway/auth.go",
+      "specimens/go/go-03-auth-gateway/handlers.go"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/go/go-03-auth-gateway/main.go"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 2,
+      "unverifiable": 1,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 1
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 19,
+    "actionable": 19,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 4,
+      "spec_review": 15
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 15,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 4
+    },
+    "not_established_files": 1,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 6,
+    "prompt_tokens": 15350,
+    "completion_tokens": 11583,
+    "total_tokens": 26933
+  },
+  "function_verification": {
+    "auth.go": {
+      "tokenMatches": "unverifiable",
+      "sessionUser": "unverifiable",
+      "bearerUser": "unverifiable",
+      "allowAttempt": "unverifiable"
+    },
+    "handlers.go": {
+      "loginHandler": "unverifiable",
+      "profileHandler": "unverifiable",
+      "proxyHandler": "unverifiable",
+      "rotateHandler": "unverifiable",
+      "healthHandler": "unverifiable",
+      "writeJSON": "unverifiable"
+    },
+    "main.go": {
+      "main": "unverifiable"
+    }
+  },
   "errors": [],
   "skipped_rate_limited_files": []
 }

@@ -8,76 +8,38 @@
       "source_file": "specimens/typescript/ts-01-task-board/board.ts",
       "language": "typescript",
       "spec_extracted": true,
-      "verification_status": "unverifiable",
+      "verification_status": "verified",
       "spec_health_issues": [
-        "malformed-extraction: moveTask ensures: garbled comparison operators '==>'",
-        "malformed-extraction: paginate ensures: garbled comparison operators '==>'"
+        "contradiction: isStatus: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: canMove: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: parsePriority: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: newTask: unknown_type: unknown type annotation 'TaskInput' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: applyPatch: unknown_type: unknown type annotation 'Task' on param 'task': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: moveTask: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: columnOrder: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: completionPercent: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: summarizeBoard: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: searchTasks: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: paginate: unknown_type: unknown type annotation 'Array<Any>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: renderResults: unknown_type: unknown type annotation 'Array<Task>' on param 'results': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
       ],
       "verification_violations": [
         "TypeScript function `moveTask` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches"
       ],
       "counterexample_values": [],
-      "cross_validation_gaps": [],
-      "migration_hints": [],
-      "healed_files": [],
-      "heal_errors": [],
-      "trusted_atoms": [],
-      "next_steps": [
-        {
-          "priority": "high",
-          "action": "migrate-suggest で .mm スケルトンを生成",
-          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
-        },
-        {
-          "priority": "medium",
-          "action": "validate-spec で仕様の矛盾を修正",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
-        },
-        {
-          "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: isStatus.requires, conditional at Position 474-509, conditional at Position 3338-3365, conditional at Position 3886-3977, conditional at Position 5146-5160",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
-        }
-      ],
-      "proof_certificate": null,
-      "lean_bridge": null,
-      "report": "Audit found issues: specimens/typescript/ts-01-task-board/board.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"malformed-extraction: moveTask ensures: garbled comparison operators '==>'\", \"malformed-extraction: paginate ensures: garbled comparison operators '==>'\"]\nverification_violations: ['TypeScript function `moveTask` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches']\ncounterexample_values: []\ncross_validation_gaps: []\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: isStatus.requires, conditional at Position 474-509, conditional at Position 3338-3365, conditional at Position 3886-3977, conditional at Position 5146-5160\n    command: mumei-agent validate-spec --input <spec> --format human",
-      "errors": [],
-      "skipped_rate_limited": false
-    },
-    {
-      "success": false,
-      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
-      "language": "typescript",
-      "spec_extracted": true,
-      "verification_status": "unverifiable",
-      "spec_health_issues": [],
-      "verification_violations": [
-        "TypeScript function `handlePatch` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches",
-        "TypeScript function `handlePatch` indexes with the result of `.indexOf((…)` inline — a miss yields a sentinel (`-1`) used directly as an index"
-      ],
-      "counterexample_values": [],
       "cross_validation_gaps": [
-        "spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.",
-        "spec ambiguity (missing_requirement): readBody.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readBody; none was stated.",
-        "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
-        "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
-        "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
-        "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
-        "spec ambiguity (missing_requirement): sendError.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendError; none was stated.",
-        "spec ambiguity (missing_requirement): sendError.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendError; none was stated.",
-        "spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated.",
-        "spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated.",
-        "spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated.",
-        "spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated.",
-        "spec ambiguity (missing_requirement): handleCreate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleCreate; none was stated.",
-        "spec ambiguity (missing_requirement): handleCreate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleCreate; none was stated.",
-        "spec ambiguity (missing_requirement): handlePatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handlePatch; none was stated.",
-        "spec ambiguity (missing_requirement): handlePatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handlePatch; none was stated.",
-        "spec ambiguity (missing_requirement): handleMove.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleMove; none was stated.",
-        "spec ambiguity (missing_requirement): handleMove.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleMove; none was stated.",
-        "spec ambiguity (missing_requirement): handleSearch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleSearch; none was stated.",
-        "spec ambiguity (missing_requirement): handleSearch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleSearch; none was stated."
+        "spec precondition assumed, not enforced, by `isStatus`",
+        "spec precondition assumed, not enforced, by `canMove`",
+        "spec precondition assumed, not enforced, by `parsePriority`",
+        "spec precondition assumed, not enforced, by `newTask`",
+        "spec precondition assumed, not enforced, by `applyPatch`",
+        "spec precondition assumed, not enforced, by `moveTask`",
+        "spec precondition assumed, not enforced, by `columnOrder`",
+        "spec precondition assumed, not enforced, by `completionPercent`",
+        "spec precondition assumed, not enforced, by `summarizeBoard`",
+        "spec precondition assumed, not enforced, by `searchTasks`",
+        "spec precondition assumed, not enforced, by `paginate`",
+        "spec precondition assumed, not enforced, by `renderResults`"
       ],
       "migration_hints": [],
       "healed_files": [],
@@ -95,37 +57,2015 @@
           "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
         },
         {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 281-370, conditional at Position 3501-3554, conditional at Position 4661-4713, conditional at Position 8299-8324",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 281-370",
+            "conditional at Position 3501-3554",
+            "conditional at Position 4661-4713",
+            "conditional at Position 8299-8324"
+          ],
+          "subject_count": 4
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 24,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "TypeScript function `moveTask` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "36a1ecd8e4543f15806534d25807d8e922916b29c370c5f2be6916901222cee9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: isStatus: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f9c2a82ed56cfc96b739f11ec26930d6df93a4ef4009cc249e97395ff24b20f7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: canMove: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "91a1979df173ac1a565775b5576703352f30445fb638b8757eb2bf789a47ec36"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: parsePriority: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ab6ecf0f21410ab1a11c35e2735fb224cf1ac31034c9c256b5cd188a4a543bb6"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: newTask: unknown_type: unknown type annotation 'TaskInput' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "607fd4f0b73f454c30b70daf8f6d0aa727abb4f03d1067c2824a1c2f48bfab53"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: applyPatch: unknown_type: unknown type annotation 'Task' on param 'task': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "78a67cc0d2242d2032327d9a725bfc3148ec739f071bd06d13fb3ee19deb0d11"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: moveTask: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "4642f3fbe2f30734a7e9587aa4b73d020b3ba1545238268c535e659ce4c8acb2"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: columnOrder: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "391c12c0c3d758b6ad58ad83ef2a0e258cc6775e435f61325562f81bdb5f100d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: completionPercent: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "56bb4ae13968f5d891000086658ec8ab0d0bac37afc65fc9e948f024477a7f7e"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: summarizeBoard: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "fdc4d399052349bc8fae11f43c4b1f25c90f6a33a86dc923da9a2e6e1e838cfa"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: searchTasks: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f019726362f40e82410cadd3d38fc4b475698e6e66a60756250aafb60176215b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: paginate: unknown_type: unknown type annotation 'Array<Any>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "473abdbbde733629deeedfef3e47bcbdefe3b6906d6ebd07d948281e62f2ddd2"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: renderResults: unknown_type: unknown type annotation 'Array<Task>' on param 'results': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "adf1763c04d4f6adc52d8e44fa9a88d568fef877e80db66627aa286c2d060778"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `isStatus`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "25b956367db0b27912e173c173e832db46632f8b21d72ee1612c5da7fbf0c0e7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `canMove`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "22c5708bc651bdf3a8c3ba421663874d11dcc0f642558ced019e485438fc1a3f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `parsePriority`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "541302f963ba0e2a3513ae2c2b883d33705ffed251b47386f026447dd55ed225"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `newTask`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "26a8c7181d6574e3c68e8f02918cdfe7fb4a4667830706999420bb4603f4546e"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `applyPatch`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "cb2856b7cfef3992063aed3b9b3edf5f4d0a11724331118db79097546780a099"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `moveTask`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5ed2481f4041a361255bfd3206aef2a507d5239a60baac830e372719f94f07b4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `columnOrder`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "631def13cfb6636f864ba9330ff2c0a526adcb3177356e75528ec48760448146"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `completionPercent`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "aa023f8d09256693f9ba4c2259931bcbdffd8be81227520f250697ffdb1b83e0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `summarizeBoard`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "defd8e18225cbeb40da01f856e7c7a318bb39b6a18aea7c9c32dec2ed3b8f383"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `searchTasks`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e2764bac6857039d73020769398a36c6feb97d43270274a145cdad45759638dc"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `paginate`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "343dbea483b7bfdfd19439f4b48230ccc435a2ab9ad365bd0b0135cf08b0f3b0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `renderResults`",
+          "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "490e6b2df6f15d8eb673301b0a84cca72eb031d036717d2ea237a7fbb260396f"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/typescript/ts-01-task-board/board.ts"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 7893,
+        "completion_tokens": 7003,
+        "total_tokens": 14896
+      },
+      "function_verification": {
+        "isStatus": "unverifiable",
+        "canMove": "unverifiable",
+        "parsePriority": "unverifiable",
+        "newTask": "unverifiable",
+        "applyPatch": "unverifiable",
+        "moveTask": "unverifiable",
+        "columnOrder": "unverifiable",
+        "completionPercent": "unverifiable",
+        "summarizeBoard": "unverifiable",
+        "searchTasks": "unverifiable",
+        "paginate": "unverifiable",
+        "renderResults": "unverifiable"
+      },
+      "spec_provenance": {
+        "isStatus": {
+          "requires": [
+            {
+              "clause": "is_runtime_value(value)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (is_string(value)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(value == \"todo\" || value == \"in_progress\" || value == \"review\" || value == \"done\" || value == \"archived\"))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "canMove": {
+          "requires": [
+            {
+              "clause": "isStatus(from)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "isStatus(to)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (from != \"archived\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((from == \"todo\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "to == \"in_progress\") || (from == \"in_progress\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(to == \"todo\" || to == \"review\")) || (from == \"review\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(to == \"in_progress\" || to == \"done\")) || (from == \"done\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(to == \"review\" || to == \"archived\"))))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parsePriority": {
+          "requires": [
+            {
+              "clause": "is_runtime_value(value)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "((is_missing(value) || is_null(value))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == 3) || ((!is_missing(value)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!is_null(value))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == parse_int_prefix(to_string(value))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(is_nan(result) || (result >= 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result <= 5)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "newTask": {
+          "requires": [
+            {
+              "clause": "is_record(input)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_string(input.title)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "trim(input.title) != \"\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.id == id",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.owner == owner",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.title == trim(input.title)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.description == (is_string(input.description) ? input.description : \"\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.status == \"todo\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.priority == parsePriority(input.priority)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.createdAt == result.updatedAt",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_iso_timestamp(result.createdAt)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "applyPatch": {
+          "requires": [
+            {
+              "clause": "is_valid_task(task)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_record(patch)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == shallow_merge(task, patch)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.updatedAt == current_timestamp()",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_iso_timestamp(result.updatedAt)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!has_key(patch, \"priority\") || patch.priority == parsePriority(old(patch.priority)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "moveTask": {
+          "requires": [
+            {
+              "clause": "is_valid_task_array(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "exists_index(tasks, id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "0 <= first_index_of_id(tasks, id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "first_index_of_id(tasks, id) < len(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "isStatus(to)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_valid_task(tasks[first_index_of_id(tasks, id)])",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "canMove(tasks[first_index_of_id(tasks, id)].status, to)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == tasks[first_index_of_id(tasks, id)]",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.id == id",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.status == to",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.updatedAt == current_timestamp()",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_iso_timestamp(result.updatedAt)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "columnOrder": {
+          "requires": [
+            {
+              "clause": "is_valid_task_array(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "isStatus(status)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == sort_lex_by_string(map_id(filter_status(tasks, status)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(result) == count_status(tasks, status)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(result), i + 1 >= len(result) || string_lex_le(to_string(result[i]), to_string(result[i + 1])))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "completionPercent": {
+          "requires": [
+            {
+              "clause": "is_valid_task_array(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(count_non_archived(tasks) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_nan(result)) || (count_non_archived(tasks) > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == round_nearest(100 * count_status(tasks, \"done\") / count_non_archived(tasks)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "summarizeBoard": {
+          "requires": [
+            {
+              "clause": "is_valid_task_array(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(tasks), isStatus(tasks[i].status))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "len(result.columns) == 5",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "has_status_entry(result.columns, \"todo\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "has_status_entry(result.columns, \"in_progress\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "has_status_entry(result.columns, \"review\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "has_status_entry(result.columns, \"done\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "has_status_entry(result.columns, \"archived\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, 5, result.columns[i].count == count_status(tasks, result.columns[i].status)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.columns[i].ids == columnOrder(tasks, result.columns[i].status))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.total == len(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.completion == completionPercent(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "searchTasks": {
+          "requires": [
+            {
+              "clause": "is_valid_task_array(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_string(query)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_valid_regex(query)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == stable_filter(tasks, task => regex_case_insensitive_match(query, task.title) || regex_case_insensitive_match(query, task.description))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "paginate": {
+          "requires": [
+            {
+              "clause": "is_array(items)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_number(page)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_number(size)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == javascript_slice(items, (page - 1) * size, (page - 1) * size + size - 1)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(result) <= len(items)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "renderResults": {
+          "requires": [
+            {
+              "clause": "is_valid_task_array(results)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(results), is_string(results[i].status)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_string(results[i].id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_string(results[i].title))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == render_unescaped_html_list(results)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ends_with(result, \"\\n\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(len(results) == 0 ? result == \"<ul>\\n</ul>\\n\" : count_rendered_list_items(result) == len(results))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 25,
+        "actionable": 25,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1,
+          "spec_review": 24
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 24,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/typescript/ts-01-task-board/board.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: verified\nspec_health_issues: [\"contradiction: isStatus: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: canMove: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: parsePriority: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: newTask: unknown_type: unknown type annotation 'TaskInput' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: applyPatch: unknown_type: unknown type annotation 'Task' on param 'task': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: moveTask: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: columnOrder: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: completionPercent: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: summarizeBoard: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: searchTasks: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: paginate: unknown_type: unknown type annotation 'Array<Any>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: renderResults: unknown_type: unknown type annotation 'Array<Task>' on param 'results': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['TypeScript function `moveTask` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `isStatus`', 'spec precondition assumed, not enforced, by `canMove`', 'spec precondition assumed, not enforced, by `parsePriority`', 'spec precondition assumed, not enforced, by `newTask`', 'spec precondition assumed, not enforced, by `applyPatch`', 'spec precondition assumed, not enforced, by `moveTask`', 'spec precondition assumed, not enforced, by `columnOrder`', 'spec precondition assumed, not enforced, by `completionPercent`', 'spec precondition assumed, not enforced, by `summarizeBoard`', 'spec precondition assumed, not enforced, by `searchTasks`', 'spec precondition assumed, not enforced, by `paginate`', 'spec precondition assumed, not enforced, by `renderResults`']\nfinding_counts: code=1, confirmed=0, spec=24, model_limitations=0, errors=0\nevidence_tiers: spec_quality=24 verified_defect_evidence=1\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 281-370, conditional at Position 3501-3554, conditional at Position 4661-4713, conditional at Position 8299-8324\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "language": "typescript",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "contradiction: handleCreate: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: handlePatch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: handleMove: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: handleSearch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `handleCreate`",
+        "spec precondition assumed, not enforced, by `handlePatch`",
+        "spec precondition assumed, not enforced, by `handleMove`",
+        "spec precondition assumed, not enforced, by `handleSearch`",
+        "spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.",
+        "spec ambiguity (missing_requirement): readBody.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readBody; none was stated.",
+        "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
+        "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
+        "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
+        "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
+        "spec ambiguity (missing_requirement): sendError.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendError; none was stated.",
+        "spec ambiguity (missing_requirement): sendError.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendError; none was stated.",
+        "spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated.",
+        "spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated.",
+        "spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated.",
+        "spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
           "priority": "high",
           "action": "欠落要件を追記してから再監査（推測で補完しない）",
           "command": "mumei-agent validate-spec --input <spec> --format human"
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: route.requires, route.ensures, conditional at Position 1431-1489",
+          "action": "validate-spec で仕様の矛盾を修正",
           "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: route.requires, route.ensures, conditional at Position 116-143, conditional at Position 2235-2300, conditional at Position 2335-2414, conditional at Position 2708-2746",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "route.requires",
+            "route.ensures",
+            "conditional at Position 116-143",
+            "conditional at Position 2235-2300",
+            "conditional at Position 2335-2414",
+            "conditional at Position 2708-2746"
+          ],
+          "subject_count": 6
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 20,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: handleCreate: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "300aaf6fc4d5a47d254d90e16eaf19cd76a77654a8d7a53723553bfb0ff32144"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: handlePatch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "aa143b9e50fd5ae324b90d0c8a1780d322ef32449d918d8c1ba194bbb6be2e40"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: handleMove: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f122e6f0cf8e2ca5ca7ab8721a8cc08a7695ef4b5ca6accfba7553f5f5f3cf53"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: handleSearch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "bb731369758d99f031d1a9981d0b4a64c745df908fc1e25e7f90c6d63541c73a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `handleCreate`",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "601cb976e92d0929f120157e438cfa9c0889836b70f9fbe347f0c40451737955"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `handlePatch`",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6d58535d8a28e15e1bf0cc67d5b0761b3eda97cdb14fa47606eefe0a4a9d86b4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `handleMove`",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c900dd7f67b411b5d088936af7c7c58df89a1283ba7ff3b8ea45d8f20a93e626"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `handleSearch`",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f27d7e6078895ae66013f5edfa018d1bef62079c723d1fbd93b3232aeba6c87a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "aada87d6eae531a279e938e00d6716f79bf20201c9481fa4c381d41d474f2bcf"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): readBody.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readBody; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "1508eee4472f0298dbb6828c47fdaec39e5804e3b2e8d1e89fc8b42892019350"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5b0b553eb8fbfd7e74ab22484321994e1518845b8986bc3db09d63d06c5bd1df"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "080a8981e680a2ece998285a20dfd878fe6670d703d004c3b80f4931d2e4be8b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "66fbd577c1eb2d8522aac26e141d7f1a0d657954f4584079807c1ac264dcb632"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "213ad11c00ad083ad3b7d9966cd393a672b6a65b133e4d34a226d1f51051de33"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sendError.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendError; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6b636b3034022d5bc26b8fe0bc64091090fef49bc27eaef6d64ad7ce3e8f88df"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sendError.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendError; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "dba900b22323afb9c15ff22e92bdb800c7fc833e2d09a78a2c82126433bc0d14"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "22360f5f6f2d85cfdd4cf672dd95141064626b08e80fca045724066b7ead2fcc"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "8ea45ea9623f31eb0399c92d97bec6f38729f121348a40372166be5bfa4c8761"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "0f5f940f67ee9b173411f9cfd89780a47fa6676abdd5d569c895ddd8b251796f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated.",
+          "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d40cb33a6bdd06aaa1ea46c7a4f7a179526d12f762566bd5cf3b83cbb40d1dea"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/typescript/ts-01-task-board/server.ts"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 13985,
+        "completion_tokens": 12129,
+        "total_tokens": 26114
+      },
+      "function_verification": {
+        "readBody": "unverifiable",
+        "readJson": "unverifiable",
+        "sendJson": "unverifiable",
+        "sendError": "unverifiable",
+        "currentUser": "unverifiable",
+        "withNext": "unverifiable",
+        "handleCreate": "unverifiable",
+        "handlePatch": "unverifiable",
+        "handleMove": "unverifiable",
+        "handleSearch": "unverifiable",
+        "route": "unverifiable"
+      },
+      "spec_provenance": {
+        "readBody": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "readJson": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sendJson": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sendError": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "currentUser": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "withNext": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleCreate": {
+          "requires": [
+            {
+              "clause": "len(tasks) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "next_id >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "next_id < i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(tasks) < i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(user) > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_valid_task_create_object(body)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.response.status == 201",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.task.id == next_id",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.task.owner == user",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.tasks_after == append(tasks, result.task)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(result.tasks_after) == len(tasks) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.next_id_after == next_id + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.response.task == result.task",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.response.next_statuses == available_next_statuses(result.task)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handlePatch": {
+          "requires": [
+            {
+              "clause": "len(tasks) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "task_id >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(user) > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "exists(i, 0, len(tasks), i >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "i < len(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "tasks[i].id == task_id",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "tasks[i].owner == user)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_valid_task_patch_object(patch)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.response.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.task.id == task_id",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.task.owner == user",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.task == apply_patch(result.previous_task, patch)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.tasks_after[result.task_index] == result.task",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.tasks_after_length == len(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(tasks), i >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "i < len(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(i == result.task_index || result.tasks_after[i] == tasks[i]))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.response.task == result.task",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.response.next_statuses == available_next_statuses(result.task)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleMove": {
+          "requires": [
+            {
+              "clause": "len(tasks) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "task_id >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(user) > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_valid_status(destination)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body.to == destination",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "exists(i, 0, len(tasks), i >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "i < len(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "tasks[i].id == task_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.response.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.task.id == task_id",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.task.status == destination",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.tasks_after_length == len(tasks)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.tasks_after[result.task_index] == result.task",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.response.task == result.task",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.response.next_statuses == available_next_statuses(result.task)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleSearch": {
+          "requires": [
+            {
+              "clause": "len(tasks) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!page_is_set || page_value >= 1)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!size_is_set || size_value > 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.content_type == \"text/html\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((page_is_set",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.page == page_value) || (!page_is_set",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.page == 1))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((size_is_set",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.page_size == size_value) || (!size_is_set",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.page_size == 20))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.search_query == query",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.search_source == tasks",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "route": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 20,
+        "actionable": 20,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 20
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 20,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/typescript/ts-01-task-board/server.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: ['TypeScript function `handlePatch` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches', 'TypeScript function `handlePatch` indexes with the result of `.indexOf((…)` inline — a miss yields a sentinel (`-1`) used directly as an index']\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.', 'spec ambiguity (missing_requirement): readBody.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readBody; none was stated.', 'spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.', 'spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.', 'spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.', 'spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.', 'spec ambiguity (missing_requirement): sendError.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendError; none was stated.', 'spec ambiguity (missing_requirement): sendError.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendError; none was stated.', 'spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated.', 'spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated.', 'spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated.', 'spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated.', 'spec ambiguity (missing_requirement): handleCreate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleCreate; none was stated.', 'spec ambiguity (missing_requirement): handleCreate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleCreate; none was stated.', 'spec ambiguity (missing_requirement): handlePatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handlePatch; none was stated.', 'spec ambiguity (missing_requirement): handlePatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handlePatch; none was stated.', 'spec ambiguity (missing_requirement): handleMove.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleMove; none was stated.', 'spec ambiguity (missing_requirement): handleMove.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleMove; none was stated.', 'spec ambiguity (missing_requirement): handleSearch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleSearch; none was stated.', 'spec ambiguity (missing_requirement): handleSearch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleSearch; none was stated.']\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: route.requires, route.ensures, conditional at Position 1431-1489\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed with 20 spec diagnostics to review: specimens/typescript/ts-01-task-board/server.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: handleCreate: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: handlePatch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: handleMove: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: handleSearch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `handleCreate`', 'spec precondition assumed, not enforced, by `handlePatch`', 'spec precondition assumed, not enforced, by `handleMove`', 'spec precondition assumed, not enforced, by `handleSearch`', 'spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.', 'spec ambiguity (missing_requirement): readBody.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readBody; none was stated.', 'spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.', 'spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.', 'spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.', 'spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.', 'spec ambiguity (missing_requirement): sendError.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendError; none was stated.', 'spec ambiguity (missing_requirement): sendError.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendError; none was stated.', 'spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated.', 'spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated.', 'spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated.', 'spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=20, model_limitations=0, errors=0\nevidence_tiers: spec_quality=20\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: route.requires, route.ensures, conditional at Position 116-143, conditional at Position 2235-2300, conditional at Position 2335-2414, conditional at Position 2708-2746\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     }
   ],
-  "summary": "Audit directory: specimens/typescript/ts-01-task-board\n  board.ts: 1 violation, 0 gaps\n  server.ts: 2 violations, 20 gaps\nSummary: 2 files, 2 files with issues\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: isStatus.requires, conditional at Position 474-509, conditional at Position 3338-3365, conditional at Position 3886-3977, conditional at Position 5146-5160\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: route.requires, route.ensures, conditional at Position 1431-1489\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/typescript/ts-01-task-board\n  board.ts: 1 violation, 12 gaps\n  server.ts: 0 violations, 16 gaps\nSummary: 2 files, 1 file with issues, 2 files with spec diagnostics\nfinding_counts: code=1, confirmed=0, spec=44, model_limitations=0, errors=0\nevidence_tiers: spec_quality=44 verified_defect_evidence=1\ntriage: refuted=0, verified=1, unverifiable=1\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 10件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 2,
-  "files_with_issues": 2,
+  "files_with_issues": 1,
+  "files_with_spec_diagnostics": 2,
   "verification_status": "unverifiable",
   "spec_health_issues": [
-    "board.ts: malformed-extraction: moveTask ensures: garbled comparison operators '==>'",
-    "board.ts: malformed-extraction: paginate ensures: garbled comparison operators '==>'"
+    "board.ts: contradiction: isStatus: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: canMove: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: parsePriority: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: newTask: unknown_type: unknown type annotation 'TaskInput' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: applyPatch: unknown_type: unknown type annotation 'Task' on param 'task': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: moveTask: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: columnOrder: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: completionPercent: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: summarizeBoard: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: searchTasks: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: paginate: unknown_type: unknown type annotation 'Array<Any>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "board.ts: contradiction: renderResults: unknown_type: unknown type annotation 'Array<Task>' on param 'results': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "server.ts: contradiction: handleCreate: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "server.ts: contradiction: handlePatch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "server.ts: contradiction: handleMove: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "server.ts: contradiction: handleSearch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
   ],
   "verification_violations": [
-    "board.ts: TypeScript function `moveTask` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches",
-    "server.ts: TypeScript function `handlePatch` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches",
-    "server.ts: TypeScript function `handlePatch` indexes with the result of `.indexOf((…)` inline — a miss yields a sentinel (`-1`) used directly as an index"
+    "board.ts: TypeScript function `moveTask` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches"
   ],
   "cross_validation_gaps": [
+    "board.ts: spec precondition assumed, not enforced, by `isStatus`",
+    "board.ts: spec precondition assumed, not enforced, by `canMove`",
+    "board.ts: spec precondition assumed, not enforced, by `parsePriority`",
+    "board.ts: spec precondition assumed, not enforced, by `newTask`",
+    "board.ts: spec precondition assumed, not enforced, by `applyPatch`",
+    "board.ts: spec precondition assumed, not enforced, by `moveTask`",
+    "board.ts: spec precondition assumed, not enforced, by `columnOrder`",
+    "board.ts: spec precondition assumed, not enforced, by `completionPercent`",
+    "board.ts: spec precondition assumed, not enforced, by `summarizeBoard`",
+    "board.ts: spec precondition assumed, not enforced, by `searchTasks`",
+    "board.ts: spec precondition assumed, not enforced, by `paginate`",
+    "board.ts: spec precondition assumed, not enforced, by `renderResults`",
+    "server.ts: spec precondition assumed, not enforced, by `handleCreate`",
+    "server.ts: spec precondition assumed, not enforced, by `handlePatch`",
+    "server.ts: spec precondition assumed, not enforced, by `handleMove`",
+    "server.ts: spec precondition assumed, not enforced, by `handleSearch`",
     "server.ts: spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): readBody.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readBody; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
@@ -137,25 +2077,24 @@
     "server.ts: spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handleCreate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleCreate; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handleCreate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleCreate; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handlePatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handlePatch; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handlePatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handlePatch; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handleMove.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleMove; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handleMove.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleMove; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handleSearch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleSearch; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handleSearch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleSearch; none was stated."
+    "server.ts: spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated."
   ],
   "migration_hints": [],
   "healed_files": [],
   "heal_errors": [],
   "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
   "next_steps": [
     {
       "priority": "high",
       "action": "migrate-suggest で .mm スケルトンを生成",
       "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
     },
     {
       "priority": "medium",
@@ -164,25 +2103,705 @@
     },
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: isStatus.requires, conditional at Position 474-509, conditional at Position 3338-3365, conditional at Position 3886-3977, conditional at Position 5146-5160",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 10件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "high",
-      "action": "validate-spec-to-code で制約の対応を確認",
-      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
     },
     {
       "priority": "high",
       "action": "欠落要件を追記してから再監査（推測で補完しない）",
       "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: route.requires, route.ensures, conditional at Position 1431-1489",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
+  "finding_counts": {
+    "code": 1,
+    "confirmed": 0,
+    "spec": 44,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "TypeScript function `moveTask` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "36a1ecd8e4543f15806534d25807d8e922916b29c370c5f2be6916901222cee9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: isStatus: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f9c2a82ed56cfc96b739f11ec26930d6df93a4ef4009cc249e97395ff24b20f7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: canMove: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "91a1979df173ac1a565775b5576703352f30445fb638b8757eb2bf789a47ec36"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: parsePriority: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ab6ecf0f21410ab1a11c35e2735fb224cf1ac31034c9c256b5cd188a4a543bb6"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: newTask: unknown_type: unknown type annotation 'TaskInput' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "607fd4f0b73f454c30b70daf8f6d0aa727abb4f03d1067c2824a1c2f48bfab53"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: applyPatch: unknown_type: unknown type annotation 'Task' on param 'task': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "78a67cc0d2242d2032327d9a725bfc3148ec739f071bd06d13fb3ee19deb0d11"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: moveTask: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "4642f3fbe2f30734a7e9587aa4b73d020b3ba1545238268c535e659ce4c8acb2"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: columnOrder: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "391c12c0c3d758b6ad58ad83ef2a0e258cc6775e435f61325562f81bdb5f100d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: completionPercent: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "56bb4ae13968f5d891000086658ec8ab0d0bac37afc65fc9e948f024477a7f7e"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: summarizeBoard: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "fdc4d399052349bc8fae11f43c4b1f25c90f6a33a86dc923da9a2e6e1e838cfa"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: searchTasks: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f019726362f40e82410cadd3d38fc4b475698e6e66a60756250aafb60176215b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: paginate: unknown_type: unknown type annotation 'Array<Any>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "473abdbbde733629deeedfef3e47bcbdefe3b6906d6ebd07d948281e62f2ddd2"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: renderResults: unknown_type: unknown type annotation 'Array<Task>' on param 'results': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "adf1763c04d4f6adc52d8e44fa9a88d568fef877e80db66627aa286c2d060778"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `isStatus`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "25b956367db0b27912e173c173e832db46632f8b21d72ee1612c5da7fbf0c0e7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `canMove`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "22c5708bc651bdf3a8c3ba421663874d11dcc0f642558ced019e485438fc1a3f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `parsePriority`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "541302f963ba0e2a3513ae2c2b883d33705ffed251b47386f026447dd55ed225"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `newTask`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "26a8c7181d6574e3c68e8f02918cdfe7fb4a4667830706999420bb4603f4546e"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `applyPatch`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "cb2856b7cfef3992063aed3b9b3edf5f4d0a11724331118db79097546780a099"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `moveTask`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5ed2481f4041a361255bfd3206aef2a507d5239a60baac830e372719f94f07b4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `columnOrder`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "631def13cfb6636f864ba9330ff2c0a526adcb3177356e75528ec48760448146"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `completionPercent`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "aa023f8d09256693f9ba4c2259931bcbdffd8be81227520f250697ffdb1b83e0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `summarizeBoard`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "defd8e18225cbeb40da01f856e7c7a318bb39b6a18aea7c9c32dec2ed3b8f383"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `searchTasks`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e2764bac6857039d73020769398a36c6feb97d43270274a145cdad45759638dc"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `paginate`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "343dbea483b7bfdfd19439f4b48230ccc435a2ab9ad365bd0b0135cf08b0f3b0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `renderResults`",
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "490e6b2df6f15d8eb673301b0a84cca72eb031d036717d2ea237a7fbb260396f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: handleCreate: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "300aaf6fc4d5a47d254d90e16eaf19cd76a77654a8d7a53723553bfb0ff32144"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: handlePatch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "aa143b9e50fd5ae324b90d0c8a1780d322ef32449d918d8c1ba194bbb6be2e40"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: handleMove: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f122e6f0cf8e2ca5ca7ab8721a8cc08a7695ef4b5ca6accfba7553f5f5f3cf53"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: handleSearch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "bb731369758d99f031d1a9981d0b4a64c745df908fc1e25e7f90c6d63541c73a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `handleCreate`",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "601cb976e92d0929f120157e438cfa9c0889836b70f9fbe347f0c40451737955"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `handlePatch`",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6d58535d8a28e15e1bf0cc67d5b0761b3eda97cdb14fa47606eefe0a4a9d86b4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `handleMove`",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c900dd7f67b411b5d088936af7c7c58df89a1283ba7ff3b8ea45d8f20a93e626"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `handleSearch`",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f27d7e6078895ae66013f5edfa018d1bef62079c723d1fbd93b3232aeba6c87a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "aada87d6eae531a279e938e00d6716f79bf20201c9481fa4c381d41d474f2bcf"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): readBody.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readBody; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "1508eee4472f0298dbb6828c47fdaec39e5804e3b2e8d1e89fc8b42892019350"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5b0b553eb8fbfd7e74ab22484321994e1518845b8986bc3db09d63d06c5bd1df"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "080a8981e680a2ece998285a20dfd878fe6670d703d004c3b80f4931d2e4be8b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "66fbd577c1eb2d8522aac26e141d7f1a0d657954f4584079807c1ac264dcb632"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "213ad11c00ad083ad3b7d9966cd393a672b6a65b133e4d34a226d1f51051de33"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sendError.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendError; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6b636b3034022d5bc26b8fe0bc64091090fef49bc27eaef6d64ad7ce3e8f88df"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sendError.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendError; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "dba900b22323afb9c15ff22e92bdb800c7fc833e2d09a78a2c82126433bc0d14"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "22360f5f6f2d85cfdd4cf672dd95141064626b08e80fca045724066b7ead2fcc"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "8ea45ea9623f31eb0399c92d97bec6f38729f121348a40372166be5bfa4c8761"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "0f5f940f67ee9b173411f9cfd89780a47fa6676abdd5d569c895ddd8b251796f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated.",
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d40cb33a6bdd06aaa1ea46c7a4f7a179526d12f762566bd5cf3b83cbb40d1dea"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "specimens/typescript/ts-01-task-board/board.ts"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/typescript/ts-01-task-board/server.ts"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 1,
+      "unverifiable": 1,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 1
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 45,
+    "actionable": 45,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 1,
+      "spec_review": 44
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 44,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 1
+    },
+    "not_established_files": 1,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 4,
+    "prompt_tokens": 13985,
+    "completion_tokens": 12129,
+    "total_tokens": 26114
+  },
+  "function_verification": {
+    "board.ts": {
+      "isStatus": "unverifiable",
+      "canMove": "unverifiable",
+      "parsePriority": "unverifiable",
+      "newTask": "unverifiable",
+      "applyPatch": "unverifiable",
+      "moveTask": "unverifiable",
+      "columnOrder": "unverifiable",
+      "completionPercent": "unverifiable",
+      "summarizeBoard": "unverifiable",
+      "searchTasks": "unverifiable",
+      "paginate": "unverifiable",
+      "renderResults": "unverifiable"
+    },
+    "server.ts": {
+      "readBody": "unverifiable",
+      "readJson": "unverifiable",
+      "sendJson": "unverifiable",
+      "sendError": "unverifiable",
+      "currentUser": "unverifiable",
+      "withNext": "unverifiable",
+      "handleCreate": "unverifiable",
+      "handlePatch": "unverifiable",
+      "handleMove": "unverifiable",
+      "handleSearch": "unverifiable",
+      "route": "unverifiable"
+    }
+  },
   "errors": [],
   "skipped_rate_limited_files": []
 }
