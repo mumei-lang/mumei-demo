@@ -101,3 +101,44 @@ def test_derivation_does_not_modify_evidence_tree() -> None:
     before = tree_digest()
     derive_registry(EVIDENCE_ROOT)
     assert tree_digest() == before
+
+def test_round7_row_generation_accounting_exact() -> None:
+    """Phase 2: round-7 both lanes account every row-generation exactly — 87+87=174."""
+    registry = derive_registry(EVIDENCE_ROOT)
+    acc = {a["scope"]: a for a in registry["row_generation_accounting"]}
+    assert acc["round7/protection"]["rows_measured"] == 29
+    assert acc["round7/protection"]["generation_refused_count"] == 58
+    assert acc["round7/protection"]["total_row_generations"] == 87
+    assert acc["round7/naturalistic"]["rows_measured"] == 60
+    assert acc["round7/naturalistic"]["generation_refused_count"] == 27
+    assert acc["round7/naturalistic"]["total_row_generations"] == 87
+    assert acc["round7/protection"]["refusal_source"].startswith("candidates_refusals.json")
+    total = sum(a["total_row_generations"] for a in acc.values() if a["scope"].startswith("round7/"))
+    assert total == 174
+
+
+def test_pre_round7_accounting_honestly_partial() -> None:
+    """Rounds without committed refusals artifacts are marked partial — never silent."""
+    registry = derive_registry(EVIDENCE_ROOT)
+    for a in registry["row_generation_accounting"]:
+        if a["scope"].startswith("round7/"):
+            continue
+        assert "partial" in a["refusal_source"]
+
+
+def test_position_stability_byte_level_only() -> None:
+    """Cross-round stability: positions carry byte-level identity timelines; PY05-D01/run3
+    is stable byte-identical across rounds (known fixture-derived specimen)."""
+    registry = derive_registry(EVIDENCE_ROOT)
+    positions = {p["row_key"]: p for p in registry["position_stability"]}
+    assert positions
+    assert all("candidate_sha256" in a for p in positions.values() for a in p["appearances"])
+    # verified series fact: candidate cand-004c05ac… recurs byte-identical at
+    # PY05-D01/run3 across rounds 2/4/6/7 — cross-round content-coincidence is
+    # machine-checkable from the registry alone (acceptance criterion)
+    stable = positions.get("PY05-D01/run3")
+    assert stable is not None
+    recurring = [a for a in stable["appearances"] if a["candidate_id"] == "cand-004c05ac7c049f7e"]
+    assert {a["round"] for a in recurring} == {"round2", "round4", "round6", "round7"}
+    multi = [k for k, p in positions.items() if p["distinct_candidate_count"] > 1]
+    assert multi, "expected positions whose candidate bytes differ across rounds"
