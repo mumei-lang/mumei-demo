@@ -192,6 +192,7 @@ def test_real_repo_surfaces_cover_every_pin_reference() -> None:
         # The report and captured action outputs pin the measurement, not the current workflow.
         "docs/analysis/2026-12-06-fresh-consumer-ci-adoption-timing.md",
         "docs/analysis/2026-12-06-fresh-consumer-ci-adoption-timing/action-outputs.txt",
+        "docs/analysis/2026-12-06-fresh-consumer-pull-request-timing-sandbox-3/jobs.log",
     }
     offenders = [o for o in offenders if o not in exempt]
     assert not offenders, f"pin referenced outside registered surfaces: {offenders}"
