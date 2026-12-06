@@ -27,11 +27,13 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.parse
 from pathlib import Path
 from typing import Callable
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+from run_specimen_audits import llm_settings  # noqa: E402
 
 # Pre-registered protocol constants. Changing any of them after a round's
 # first invocation is a protocol change and requires a new round.
@@ -77,18 +79,8 @@ def secret_values(env: dict[str, str] | None = None) -> list[str]:
     return [v for v in (env.get(name, "") for name in SECRET_ENV_NAMES) if len(v) >= 8]
 
 
-def assert_no_secret(paths: list[Path], secrets: list[str]) -> None:
-    """Fail closed when a provider key value appears in any round file.
-
-    The offending file is deleted and only its path is reported."""
-    for path in paths:
-        if not path.is_file():
-            continue
-        data = path.read_bytes()
-        for value in secrets:
-            if value.encode() in data:
-                path.unlink()
-                raise SystemExit(f"{path}: contained a provider key value; file removed")
+def contains_secret(texts: list[str], secrets: list[str]) -> bool:
+    return any(value in text for text in texts for value in secrets)
 
 
 def failure_signature(stderr: str) -> str | None:
@@ -130,6 +122,23 @@ def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
     log_dir.mkdir(parents=True, exist_ok=True)
     attempts_path = log_dir / "attempts.jsonl"
     attempts = load_attempts(attempts_path)
+    recorded = {a["attempt"] for a in attempts}
+    for marker in sorted(log_dir.glob("attempt-*.started")):
+        n = int(marker.stem.split("-")[1])
+        if n not in recorded:
+            # An attempt that started but never recorded its outcome (driver
+            # killed mid-invocation) still consumed provider calls: it counts.
+            row = {"specimen": rel, "attempt": n, "started_at": marker.read_text(encoding="utf-8").strip(),
+                   "ended_at": None, "seconds": None, "exit_code": None, "outcome": "failed",
+                   "failure_signature": "interrupted: driver stopped before the attempt finished",
+                   "stdout_sha256": None, "stderr_sha256": None}
+            with attempts_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row, sort_keys=True) + "\n")
+            attempts.append(row)
+            # The killed attempt may have left an unscanned artifact copy.
+            for stale in artifact_dirs(round_dir, rel):
+                shutil.rmtree(stale, ignore_errors=True)
+        marker.unlink()
     if any(a["outcome"] == "success" for a in attempts):
         return {"specimen": rel, "status": "measured", "attempts": len(attempts)}
     out_dir = worktree / rel / WITH_LLM
@@ -137,13 +146,16 @@ def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
         if out_dir.exists():
             shutil.rmtree(out_dir)
         started_at, t0 = utc_now(), time.monotonic()
+        marker = log_dir / f"attempt-{n:02d}.started"
+        marker.write_text(started_at + "\n", encoding="utf-8")
         rc, stdout, stderr = invoke(cmd, worktree, invocation_timeout)
         seconds = round(time.monotonic() - t0, 1)
         stdout, stderr = redact_paths(stdout, replacements), redact_paths(stderr, replacements)
+        if contains_secret([stdout, stderr], secrets):
+            raise SystemExit(f"{rel} attempt {n}: runner output contained a provider key value; nothing written")
         out_path, err_path = log_dir / f"attempt-{n:02d}.stdout", log_dir / f"attempt-{n:02d}.stderr"
         out_path.write_text(stdout, encoding="utf-8")
         err_path.write_text(stderr, encoding="utf-8")
-        assert_no_secret([out_path, err_path], secrets)
         coverage = out_dir / "coverage.json"
         success = rc == 0 and coverage.is_file()
         row = {
@@ -159,19 +171,55 @@ def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
             "stderr_sha256": sha256_bytes(stderr.encode()),
         }
         if success:
-            dest = round_dir / "artifacts" / rel
-            if dest.exists():
-                shutil.rmtree(dest)
-            shutil.copytree(out_dir, dest)
-            copied = sorted(p for p in dest.rglob("*") if p.is_file())
-            for p in copied:
-                p.write_text(redact_paths(p.read_text(encoding="utf-8"), replacements), encoding="utf-8")
-            assert_no_secret(copied, secrets)
+            # Redact and scan in a staging directory, then rename: the
+            # manifest only covers artifacts/<rel>, never an unscanned copy.
+            dest, staging = artifact_dirs(round_dir, rel)
+            for d in (dest, staging):
+                if d.exists():
+                    shutil.rmtree(d)
+            shutil.copytree(out_dir, staging)
+            copied = sorted(p for p in staging.rglob("*") if p.is_file())
+            texts = [redact_paths(p.read_text(encoding="utf-8"), replacements) for p in copied]
+            if contains_secret(texts, secrets):
+                shutil.rmtree(staging)
+                raise SystemExit(f"{rel} attempt {n}: an audit artifact contained a provider key value; removed")
+            for p, text in zip(copied, texts):
+                p.write_text(text, encoding="utf-8")
+            staging.rename(dest)
         with attempts_path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(row, sort_keys=True) + "\n")
+        marker.unlink()
         if success:
             return {"specimen": rel, "status": "measured", "attempts": n}
     return {"specimen": rel, "status": "not_measured", "attempts": max_attempts}
+
+
+def artifact_dirs(round_dir: Path, rel: str) -> tuple[Path, Path]:
+    dest = round_dir / "artifacts" / rel
+    return dest, dest.with_name(dest.name + ".staging")
+
+
+def resolve_bin(name: str) -> str:
+    """Absolute path of the binary the runner will execute (PATH lookup for
+    a bare name), so its hash pins the build actually used."""
+    if os.sep not in name:
+        found = shutil.which(name)
+        if not found:
+            raise SystemExit(f"{name}: not found on PATH")
+        return str(Path(found).resolve())
+    return str(Path(name).resolve())
+
+
+def normalize_specimen(worktree: Path, raw: str) -> str:
+    path = Path(raw)
+    resolved = (path if path.is_absolute() else worktree / path).resolve()
+    try:
+        rel = resolved.relative_to(worktree).as_posix()
+    except ValueError:
+        raise SystemExit(f"{raw}: not inside {worktree}") from None
+    if not (worktree / rel / "DEFECTS.json").is_file():
+        raise SystemExit(f"{raw}: not a specimen in {worktree}")
+    return rel
 
 
 def git_rev(path: Path) -> str | None:
@@ -187,11 +235,11 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
     worktree = Path(args.worktree).resolve()
     agent_repo = str(Path(args.mumei_agent_repo).resolve())
     mumei_repo = str(Path(args.mumei_repo).resolve())
-    mumei_bin = args.mumei_bin or os.environ.get("MUMEI_BIN") or str(Path(mumei_repo) / "target" / "debug" / "mumei")
-    specimens = args.specimens or discover_specimens(worktree)
-    for rel in specimens:
-        if not (worktree / rel / "DEFECTS.json").is_file():
-            raise SystemExit(f"{rel}: not a specimen in {worktree}")
+    mumei_bin = resolve_bin(args.mumei_bin or os.environ.get("MUMEI_BIN")
+                            or str(Path(mumei_repo) / "target" / "debug" / "mumei"))
+    specimens = [normalize_specimen(worktree, s) for s in args.specimens] or discover_specimens(worktree)
+    if len(set(specimens)) != len(specimens):
+        raise SystemExit("duplicate specimen after path normalization")
     secrets = secret_values()
     if not secrets:
         raise SystemExit("no provider key set (LLM_API_KEY/OPENAI_API_KEY); refusing to start a with-LLM round")
@@ -209,27 +257,31 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
         "command": redact_paths(" ".join(runner_command("<specimen>", mumei_bin, agent_repo,
                                                         mumei_repo, args.timeout)), replacements),
     }
-    if run_path.is_file():
-        previous = json.loads(run_path.read_text(encoding="utf-8"))
-        if previous["protocol"] != protocol:
-            raise SystemExit(f"{run_path}: protocol differs from the recorded round; start a new round")
-        run_doc = previous
-    else:
-        version = subprocess.run([mumei_bin, "--version"], capture_output=True, text=True).stdout.strip()
-        run_doc = {
-            "protocol": protocol,
-            "pins": {
+    llm = llm_settings(Path(agent_repo))
+    version = subprocess.run([mumei_bin, "--version"], capture_output=True, text=True).stdout.strip()
+    pins = {
                 "mumei_demo_commit": git_rev(worktree),
                 "mumei_agent_commit": git_rev(Path(agent_repo)),
                 "mumei_commit": git_rev(Path(mumei_repo)),
                 "mumei_version": version,
-                "llm_model": os.environ.get("LLM_MODEL"),
-                "llm_base_url_host": urllib.parse.urlsplit(os.environ.get("LLM_BASE_URL") or "").hostname,
+                "llm_model": llm["llm_model"],
+                "llm_base_url_host": llm["llm_endpoint"],
                 "llm_key_set": True,
                 "openai_api_key_set": bool(os.environ.get("OPENAI_API_KEY")),
-            },
-            "started_at": utc_now(),
-        }
+                "mumei_bin_sha256": sha256_bytes(Path(mumei_bin).read_bytes()) if Path(mumei_bin).is_file() else None,
+    }
+    if run_path.is_file():
+        previous = json.loads(run_path.read_text(encoding="utf-8"))
+        if previous["protocol"] != protocol:
+            raise SystemExit(f"{run_path}: protocol differs from the recorded round; start a new round")
+        if previous["pins"] != pins:
+            changed = sorted(k for k in set(previous["pins"]) | set(pins) if previous["pins"].get(k) != pins.get(k))
+            raise SystemExit(f"{run_path}: tool/model pins differ from the recorded round ({', '.join(changed)}); "
+                             "start a new round")
+        run_doc = previous
+        run_doc.setdefault("resumed_at", []).append(utc_now())
+    else:
+        run_doc = {"protocol": protocol, "pins": pins, "started_at": utc_now()}
     run_path.write_text(json.dumps(run_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     jobs = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
@@ -243,6 +295,14 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
     for r in results:
         print(f"{r['specimen']}: {r['status']} after {r['attempts']} attempt(s)")
     return 0
+
+
+def resolve_commit(repo: Path, rev: str) -> str:
+    proc = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"],
+                          capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise SystemExit(f"{rev}: does not resolve to a commit in {repo}")
+    return proc.stdout.strip()
 
 
 def git_blob(repo: Path, rev: str, rel: str) -> tuple[str, bytes] | None:
@@ -296,6 +356,7 @@ def sum_cohort(rows: list[dict], left: str, right: str, member: Callable[[dict],
 def build_summary(round_dir: Path, repo: Path, baseline_rev: str, round1_rev: str,
                   round1_agent_prefix: str) -> dict:
     run_doc = json.loads((round_dir / "run.json").read_text(encoding="utf-8"))
+    baseline_rev, round1_rev = resolve_commit(repo, baseline_rev), resolve_commit(repo, round1_rev)
     rows, inputs = [], []
     for rel in run_doc["protocol"]["specimens"]:
         attempts = load_attempts(round_dir / "invocations" / rel / "attempts.jsonl")
