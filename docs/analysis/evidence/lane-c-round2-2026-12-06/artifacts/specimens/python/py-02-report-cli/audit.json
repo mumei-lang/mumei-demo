@@ -1,0 +1,1586 @@
+{
+  "success": false,
+  "source_dir": "specimens/python/py-02-report-cli",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec ambiguity (missing_requirement): parse_args.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parse_args; none was stated.",
+        "spec ambiguity (missing_requirement): parse_args.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parse_args; none was stated.",
+        "spec ambiguity (missing_requirement): aggregate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering aggregate; none was stated.",
+        "spec ambiguity (missing_requirement): aggregate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering aggregate; none was stated.",
+        "spec ambiguity (missing_requirement): render.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering render; none was stated.",
+        "spec ambiguity (missing_requirement): render.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering render; none was stated.",
+        "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: parse_row.requires+ensures, load_entries.requires+ensures, post_process.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "parse_row.requires",
+            "parse_row.ensures",
+            "load_entries.requires",
+            "load_entries.ensures",
+            "post_process.requires",
+            "post_process.ensures"
+          ],
+          "subject_count": 6,
+          "subject_groups": [
+            {
+              "function": "parse_row",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "parse_row.requires",
+                "parse_row.ensures"
+              ],
+              "display": "parse_row.requires+ensures"
+            },
+            {
+              "function": "load_entries",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "load_entries.requires",
+                "load_entries.ensures"
+              ],
+              "display": "load_entries.requires+ensures"
+            },
+            {
+              "function": "post_process",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "post_process.requires",
+                "post_process.ensures"
+              ],
+              "display": "post_process.requires+ensures"
+            }
+          ],
+          "subject_group_count": 3,
+          "provenance_density": {
+            "docstring_present": [
+              "parse_row.requires",
+              "parse_row.ensures"
+            ],
+            "source_mention_only": [
+              "load_entries.requires",
+              "load_entries.ensures",
+              "post_process.requires",
+              "post_process.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 2,
+              "source_mention_only": 4,
+              "unknown": 0
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 2件 / source-mention-only 4件 / unknown 0件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [
+              "parse_row.requires",
+              "parse_row.ensures"
+            ],
+            "source_mention_only": [
+              "load_entries.requires",
+              "load_entries.ensures",
+              "post_process.requires",
+              "post_process.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 2,
+              "source_mention_only": 4,
+              "unknown": 0
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 7,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): parse_args.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parse_args; none was stated.",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "74bdc075db0fb552ffd159ff4d7844ab720ee0203d8743642338d36377a5080c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): parse_args.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parse_args; none was stated.",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2fa715ac5785f1a06867a4f4c7b26e2d90f1426b4e4a82383a68b6bdd5c220fa"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): aggregate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering aggregate; none was stated.",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b93edc47957ddd9b5daa0c07a41c96e100074d7beeec30ada4a421696a8bff23"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): aggregate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering aggregate; none was stated.",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5322c231b9b4d1374e045c55de2248656f0d3a2258d2105055c167d9f219724a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): render.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering render; none was stated.",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "16e4641a4c2afe90e8ced6a0f8632c80db084ef6576d323bc0cd8ed013450bb0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): render.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering render; none was stated.",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e5e6ab18300b001ada7e839a8cf127cdec3c7060cdb58a191fbb9e39f74be0fa"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e37f78a6727158d5bbac82ca794749ff729f330d3218c6d19e7d0182528fa99f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": 26,
+          "triage_bucket": "informational",
+          "fingerprint": "27d519ef08aec2d99df277c76ba90cc2743107c45cdbde44137471421440fbe5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": 36,
+          "triage_bucket": "informational",
+          "fingerprint": "b30d3b5eaa40238425efbad42f80130ce00290ff7f572185bf6dbb50acdc1d0c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": 42,
+          "triage_bucket": "informational",
+          "fingerprint": "a73fc60380476229f16177d5f26dadfa76233438b086a192d3feb9a8cdabff3f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": 49,
+          "triage_bucket": "informational",
+          "fingerprint": "84c3bfea4eaa68534c20a0cf7b79ab155964d1cc4a343e9dd1ca642600b3e806"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": 50,
+          "triage_bucket": "informational",
+          "fingerprint": "5f9789c51bac08ebdc047ef1a8ec899dd71e270c942e455596d785e07390ae6f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": 54,
+          "triage_bucket": "informational",
+          "fingerprint": "62e76565aef6f6a48de58a21a8095728adcc414a670027356330efad7fb2ac70"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-02-report-cli/report.py",
+          "line": 64,
+          "triage_bucket": "informational",
+          "fingerprint": "78274def98c4b4b6f06c697f496f6fb525a39eeaa2180083b9f32f934d67e37e"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 26,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 36,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 42,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 49,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 50,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 54,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 64,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-02-report-cli/report.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 5025,
+        "completion_tokens": 4078,
+        "total_tokens": 9103
+      },
+      "function_verification": {
+        "parse_args": "unverifiable",
+        "parse_row": "unverifiable",
+        "load_entries": "unverifiable",
+        "aggregate": "unverifiable",
+        "render": "unverifiable",
+        "post_process": "unverifiable",
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "parse_args": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parse_row": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "load_entries": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "aggregate": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "render": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "post_process": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 14,
+        "actionable": 7,
+        "non_actionable": 7,
+        "by_bucket": {
+          "informational": 7,
+          "spec_review": 7
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 7,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 7,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 7 spec diagnostics to review: specimens/python/py-02-report-cli/report.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): parse_args.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parse_args; none was stated.', 'spec ambiguity (missing_requirement): parse_args.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parse_args; none was stated.', 'spec ambiguity (missing_requirement): aggregate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering aggregate; none was stated.', 'spec ambiguity (missing_requirement): aggregate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering aggregate; none was stated.', 'spec ambiguity (missing_requirement): render.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering render; none was stated.', 'spec ambiguity (missing_requirement): render.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering render; none was stated.', 'spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=7, model_limitations=0, errors=0\nevidence_tiers: spec_quality=7 unsupported_extraction=7\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_row.requires+ensures, load_entries.requires+ensures, post_process.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 2件 / source-mention-only 4件 / unknown 0件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "refuted",
+      "spec_health_issues": [
+        "not-extracted: parse_duration ensures: garbled comparison operators '==>'; clause omitted from verification input",
+        "not-extracted: overtime_minutes ensures: garbled comparison operators '==>'; clause omitted from verification input",
+        "contradiction: overtime_minutes: unknown_type: unknown type annotation 'Array<Int>' on param 'minutes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: is_weekend: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [
+        "Python function `share_of_total` can divide by `whole` without a non-zero contract (Z3 counterexample: whole=0)"
+      ],
+      "counterexample_values": [
+        {
+          "function_name": "share_of_total",
+          "counterexample": {
+            "whole": 0
+          }
+        }
+      ],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `parse_duration`",
+        "spec precondition assumed, not enforced, by `overtime_minutes`",
+        "spec precondition assumed, not enforced, by `is_weekend`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 2172-2276, format_minutes.requires",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 2172-2276",
+            "format_minutes.requires"
+          ],
+          "subject_count": 2,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 2172-2276",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2172-2276"
+              ],
+              "display": "conditional at Position 2172-2276"
+            },
+            {
+              "function": "format_minutes",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "format_minutes.requires"
+              ],
+              "display": "format_minutes.requires"
+            }
+          ],
+          "subject_group_count": 2,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "format_minutes.requires"
+            ],
+            "unknown": [
+              "conditional at Position 2172-2276"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 1,
+              "unknown": 1
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 1件 / unknown 1件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "format_minutes.requires"
+            ],
+            "unknown": [
+              "conditional at Position 2172-2276"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 1,
+              "unknown": 1
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 7,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "z3",
+          "evidence_tier": "llm_hypothesis",
+          "message": "Python function `share_of_total` can divide by `whole` without a non-zero contract (Z3 counterexample: whole=0)",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "be248dbc4d00d0bb43836f2dbc49b8bef7f8dfc062dd9903ca1816436a5f5f79"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: parse_duration ensures: garbled comparison operators '==>'; clause omitted from verification input",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a93c689710dfca163c1daf30da21b792e1189abde7e9c4f929cb917b19c1920f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: overtime_minutes ensures: garbled comparison operators '==>'; clause omitted from verification input",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "8e794b9c7b8e94600e7582a6b631a6adb91c2b82beb21913f16a869b67a37638"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: overtime_minutes: unknown_type: unknown type annotation 'Array<Int>' on param 'minutes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "10df757ba3385b8fea526651bede2ceb7493ed1e7e665582a10b9d151179f191"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: is_weekend: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "50223a7a7c8fb49b88883007986027e5d347b37bf1cdbb6d4875cb0ad5c66f45"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `parse_duration`",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "afa3f8463147d8f7be4cc8a593bd674619ca6f7b54186edc9c09c034baaaa75f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `overtime_minutes`",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "0e5b0a8edfa8d4ec80ecfd5911aad0e19e49f001baab032c1ee6b760c6a9ec21"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `is_weekend`",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "de1fd71050ab8cbd9460a368c10b437af8b1cc500d8c065dc2545d57d17af84d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "info",
+          "confidence": "medium",
+          "verification_basis": "refinement-counterexample",
+          "evidence_tier": "spec_refinement_candidate",
+          "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): share_of_total",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f5dc6c018b0cc508a0e39f451e22b4d43806468b1611d48866b6953092563b9c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+          "line": 28,
+          "triage_bucket": "informational",
+          "fingerprint": "44cacb7009aca0591ca35e12fb8ff8699cb3a7730769b2f145d19acf3afaaa27"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 28,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [
+          "specimens/python/py-02-report-cli/timesheet.py"
+        ],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 1,
+          "verified": 0,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 9911,
+        "completion_tokens": 7190,
+        "total_tokens": 17101
+      },
+      "function_verification": {
+        "parse_duration": "unverifiable",
+        "share_of_total": "refuted",
+        "overtime_minutes": "unverifiable",
+        "is_weekend": "unverifiable",
+        "format_minutes": "unverifiable"
+      },
+      "spec_provenance": {
+        "parse_duration": {
+          "requires": [
+            {
+              "clause": "matches_duration_pattern(duration_text)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == sum_explicit_duration_units_in_minutes(duration_text)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(no_explicit_hour_or_minute_units(duration_text) ==> result == 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "share_of_total": {
+          "requires": [
+            {
+              "clause": "whole != 0.0",
+              "source": "inference",
+              "quote": "return part / whole",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == part / whole",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "overtime_minutes": {
+          "requires": [
+            {
+              "clause": "len(minutes) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == sum(i, 1, len(minutes), if minutes[i] > threshold then minutes[i] - threshold else 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(forall(i, 1, len(minutes), minutes[i] <= threshold) ==> result == 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "is_weekend": {
+          "requires": [
+            {
+              "clause": "weekday_value >= i64::MIN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "weekday_value <= i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (weekday_value > 5)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "format_minutes": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (if minutes < 0 then \"-\" else \"\") ++ to_string(abs(minutes) / 60) ++ \"h\" ++ pad_two_digits(abs(minutes) % 60) ++ \"m\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "parse_duration",
+          "clause": "ensures",
+          "operators": [
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        },
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "overtime_minutes",
+          "clause": "ensures",
+          "operators": [
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        }
+      ],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 10,
+        "actionable": 9,
+        "non_actionable": 1,
+        "by_bucket": {
+          "code_review": 1,
+          "informational": 1,
+          "spec_review": 8
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 1,
+          "spec_quality": 7,
+          "spec_refinement_candidate": 1,
+          "unsupported_extraction": 1,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "partial",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/python/py-02-report-cli/timesheet.py\nlanguage: python\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: [\"not-extracted: parse_duration ensures: garbled comparison operators '==>'; clause omitted from verification input\", \"not-extracted: overtime_minutes ensures: garbled comparison operators '==>'; clause omitted from verification input\", \"contradiction: overtime_minutes: unknown_type: unknown type annotation 'Array<Int>' on param 'minutes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: is_weekend: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['Python function `share_of_total` can divide by `whole` without a non-zero contract (Z3 counterexample: whole=0)']\ncounterexample_values: [{'function_name': 'share_of_total', 'counterexample': {'whole': 0}}]\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `parse_duration`', 'spec precondition assumed, not enforced, by `overtime_minutes`', 'spec precondition assumed, not enforced, by `is_weekend`']\nfinding_counts: code=1, confirmed=0, spec=7, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=7 spec_refinement_candidate=1 unsupported_extraction=1\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 2172-2276, format_minutes.requires\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 1件 / unknown 1件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/python/py-02-report-cli\n  report.py: 0 violations, 7 gaps\n  timesheet.py: 1 violation, 3 gaps\nSummary: 2 files, 1 file with issues, 2 files with spec diagnostics\nfinding_counts: code=1, confirmed=0, spec=14, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=14 spec_refinement_candidate=1 unsupported_extraction=8\ntriage: refuted=1, verified=0, unverifiable=1\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 8件（5グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 2,
+  "files_with_issues": 1,
+  "files_with_spec_diagnostics": 2,
+  "verification_status": "refuted",
+  "spec_health_issues": [
+    "timesheet.py: not-extracted: parse_duration ensures: garbled comparison operators '==>'; clause omitted from verification input",
+    "timesheet.py: not-extracted: overtime_minutes ensures: garbled comparison operators '==>'; clause omitted from verification input",
+    "timesheet.py: contradiction: overtime_minutes: unknown_type: unknown type annotation 'Array<Int>' on param 'minutes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "timesheet.py: contradiction: is_weekend: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [
+    "timesheet.py: Python function `share_of_total` can divide by `whole` without a non-zero contract (Z3 counterexample: whole=0)"
+  ],
+  "cross_validation_gaps": [
+    "report.py: spec ambiguity (missing_requirement): parse_args.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parse_args; none was stated.",
+    "report.py: spec ambiguity (missing_requirement): parse_args.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parse_args; none was stated.",
+    "report.py: spec ambiguity (missing_requirement): aggregate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering aggregate; none was stated.",
+    "report.py: spec ambiguity (missing_requirement): aggregate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering aggregate; none was stated.",
+    "report.py: spec ambiguity (missing_requirement): render.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering render; none was stated.",
+    "report.py: spec ambiguity (missing_requirement): render.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering render; none was stated.",
+    "report.py: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+    "timesheet.py: spec precondition assumed, not enforced, by `parse_duration`",
+    "timesheet.py: spec precondition assumed, not enforced, by `overtime_minutes`",
+    "timesheet.py: spec precondition assumed, not enforced, by `is_weekend`"
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 8件（5グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 1,
+    "confirmed": 0,
+    "spec": 14,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): parse_args.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parse_args; none was stated.",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "74bdc075db0fb552ffd159ff4d7844ab720ee0203d8743642338d36377a5080c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): parse_args.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parse_args; none was stated.",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2fa715ac5785f1a06867a4f4c7b26e2d90f1426b4e4a82383a68b6bdd5c220fa"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): aggregate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering aggregate; none was stated.",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b93edc47957ddd9b5daa0c07a41c96e100074d7beeec30ada4a421696a8bff23"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): aggregate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering aggregate; none was stated.",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5322c231b9b4d1374e045c55de2248656f0d3a2258d2105055c167d9f219724a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): render.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering render; none was stated.",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "16e4641a4c2afe90e8ced6a0f8632c80db084ef6576d323bc0cd8ed013450bb0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): render.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering render; none was stated.",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e5e6ab18300b001ada7e839a8cf127cdec3c7060cdb58a191fbb9e39f74be0fa"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e37f78a6727158d5bbac82ca794749ff729f330d3218c6d19e7d0182528fa99f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": 26,
+      "triage_bucket": "informational",
+      "fingerprint": "27d519ef08aec2d99df277c76ba90cc2743107c45cdbde44137471421440fbe5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": 36,
+      "triage_bucket": "informational",
+      "fingerprint": "b30d3b5eaa40238425efbad42f80130ce00290ff7f572185bf6dbb50acdc1d0c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": 42,
+      "triage_bucket": "informational",
+      "fingerprint": "a73fc60380476229f16177d5f26dadfa76233438b086a192d3feb9a8cdabff3f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": 49,
+      "triage_bucket": "informational",
+      "fingerprint": "84c3bfea4eaa68534c20a0cf7b79ab155964d1cc4a343e9dd1ca642600b3e806"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": 50,
+      "triage_bucket": "informational",
+      "fingerprint": "5f9789c51bac08ebdc047ef1a8ec899dd71e270c942e455596d785e07390ae6f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": 54,
+      "triage_bucket": "informational",
+      "fingerprint": "62e76565aef6f6a48de58a21a8095728adcc414a670027356330efad7fb2ac70"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-02-report-cli/report.py",
+      "line": 64,
+      "triage_bucket": "informational",
+      "fingerprint": "78274def98c4b4b6f06c697f496f6fb525a39eeaa2180083b9f32f934d67e37e"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "evidence_tier": "llm_hypothesis",
+      "message": "Python function `share_of_total` can divide by `whole` without a non-zero contract (Z3 counterexample: whole=0)",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "be248dbc4d00d0bb43836f2dbc49b8bef7f8dfc062dd9903ca1816436a5f5f79"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: parse_duration ensures: garbled comparison operators '==>'; clause omitted from verification input",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a93c689710dfca163c1daf30da21b792e1189abde7e9c4f929cb917b19c1920f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: overtime_minutes ensures: garbled comparison operators '==>'; clause omitted from verification input",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "8e794b9c7b8e94600e7582a6b631a6adb91c2b82beb21913f16a869b67a37638"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: overtime_minutes: unknown_type: unknown type annotation 'Array<Int>' on param 'minutes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "10df757ba3385b8fea526651bede2ceb7493ed1e7e665582a10b9d151179f191"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: is_weekend: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "50223a7a7c8fb49b88883007986027e5d347b37bf1cdbb6d4875cb0ad5c66f45"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `parse_duration`",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "afa3f8463147d8f7be4cc8a593bd674619ca6f7b54186edc9c09c034baaaa75f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `overtime_minutes`",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "0e5b0a8edfa8d4ec80ecfd5911aad0e19e49f001baab032c1ee6b760c6a9ec21"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `is_weekend`",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "de1fd71050ab8cbd9460a368c10b437af8b1cc500d8c065dc2545d57d17af84d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "info",
+      "confidence": "medium",
+      "verification_basis": "refinement-counterexample",
+      "evidence_tier": "spec_refinement_candidate",
+      "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): share_of_total",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f5dc6c018b0cc508a0e39f451e22b4d43806468b1611d48866b6953092563b9c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-02-report-cli/timesheet.py",
+      "line": 28,
+      "triage_bucket": "informational",
+      "fingerprint": "44cacb7009aca0591ca35e12fb8ff8699cb3a7730769b2f145d19acf3afaaa27"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [
+      "specimens/python/py-02-report-cli/timesheet.py"
+    ],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/python/py-02-report-cli/report.py"
+      ]
+    },
+    "counts": {
+      "refuted": 1,
+      "verified": 0,
+      "unverifiable": 1,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 1
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 24,
+    "actionable": 16,
+    "non_actionable": 8,
+    "by_bucket": {
+      "code_review": 1,
+      "informational": 8,
+      "spec_review": 15
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 1,
+      "spec_quality": 14,
+      "spec_refinement_candidate": 1,
+      "unsupported_extraction": 8,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 1,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 4,
+    "prompt_tokens": 9911,
+    "completion_tokens": 7190,
+    "total_tokens": 17101
+  },
+  "function_verification": {
+    "report.py": {
+      "parse_args": "unverifiable",
+      "parse_row": "unverifiable",
+      "load_entries": "unverifiable",
+      "aggregate": "unverifiable",
+      "render": "unverifiable",
+      "post_process": "unverifiable",
+      "main": "unverifiable"
+    },
+    "timesheet.py": {
+      "parse_duration": "unverifiable",
+      "share_of_total": "refuted",
+      "overtime_minutes": "unverifiable",
+      "is_weekend": "unverifiable",
+      "format_minutes": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "partial",
+    "total_files": 2,
+    "full_count": 1,
+    "partial_count": 1,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/python/py-02-report-cli/report.py"
+    ],
+    "partial_files": [
+      "specimens/python/py-02-report-cli/timesheet.py"
+    ],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

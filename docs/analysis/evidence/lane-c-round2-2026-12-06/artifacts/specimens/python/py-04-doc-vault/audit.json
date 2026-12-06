@@ -1,0 +1,2905 @@
+{
+  "success": false,
+  "source_dir": "specimens/python/py-04-doc-vault",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec ambiguity (missing_requirement): _route.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _route; none was stated.",
+        "spec ambiguity (missing_requirement): _route.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _route; none was stated.",
+        "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+        "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 1317-1328, log_message.requires+ensures, do_POST.requires+ensures, upload.requires+ensures, get_doc.requires+ensures, share.requires+ensures, fetch.requires+ensures, purge.requires+ensures, go.requires+ensures, docs_html.requires+ensures 他8グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 1317-1328",
+            "log_message.requires",
+            "log_message.ensures",
+            "do_POST.requires",
+            "do_POST.ensures",
+            "upload.requires",
+            "upload.ensures",
+            "get_doc.requires",
+            "get_doc.ensures",
+            "share.requires",
+            "share.ensures",
+            "fetch.requires",
+            "fetch.ensures",
+            "purge.requires",
+            "purge.ensures",
+            "go.requires",
+            "go.ensures",
+            "docs_html.requires",
+            "docs_html.ensures",
+            "quota.requires",
+            "quota.ensures",
+            "main.requires",
+            "main.ensures",
+            "_read_json.requires",
+            "_read_json.ensures",
+            "_respond.requires",
+            "_respond.ensures",
+            "_respond_html.requires",
+            "_respond_html.ensures",
+            "_respond_text.requires",
+            "_respond_text.ensures",
+            "_api_key.requires",
+            "_api_key.ensures",
+            "_dispatch.requires",
+            "_dispatch.ensures"
+          ],
+          "subject_count": 35,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 1317-1328",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1317-1328"
+              ],
+              "display": "conditional at Position 1317-1328"
+            },
+            {
+              "function": "log_message",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "log_message.requires",
+                "log_message.ensures"
+              ],
+              "display": "log_message.requires+ensures"
+            },
+            {
+              "function": "do_POST",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "do_POST.requires",
+                "do_POST.ensures"
+              ],
+              "display": "do_POST.requires+ensures"
+            },
+            {
+              "function": "upload",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "upload.requires",
+                "upload.ensures"
+              ],
+              "display": "upload.requires+ensures"
+            },
+            {
+              "function": "get_doc",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "get_doc.requires",
+                "get_doc.ensures"
+              ],
+              "display": "get_doc.requires+ensures"
+            },
+            {
+              "function": "share",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "share.requires",
+                "share.ensures"
+              ],
+              "display": "share.requires+ensures"
+            },
+            {
+              "function": "fetch",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "fetch.requires",
+                "fetch.ensures"
+              ],
+              "display": "fetch.requires+ensures"
+            },
+            {
+              "function": "purge",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "purge.requires",
+                "purge.ensures"
+              ],
+              "display": "purge.requires+ensures"
+            },
+            {
+              "function": "go",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "go.requires",
+                "go.ensures"
+              ],
+              "display": "go.requires+ensures"
+            },
+            {
+              "function": "docs_html",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "docs_html.requires",
+                "docs_html.ensures"
+              ],
+              "display": "docs_html.requires+ensures"
+            },
+            {
+              "function": "quota",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "quota.requires",
+                "quota.ensures"
+              ],
+              "display": "quota.requires+ensures"
+            },
+            {
+              "function": "main",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "main.requires",
+                "main.ensures"
+              ],
+              "display": "main.requires+ensures"
+            },
+            {
+              "function": "_read_json",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_read_json.requires",
+                "_read_json.ensures"
+              ],
+              "display": "_read_json.requires+ensures"
+            },
+            {
+              "function": "_respond",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_respond.requires",
+                "_respond.ensures"
+              ],
+              "display": "_respond.requires+ensures"
+            },
+            {
+              "function": "_respond_html",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_respond_html.requires",
+                "_respond_html.ensures"
+              ],
+              "display": "_respond_html.requires+ensures"
+            },
+            {
+              "function": "_respond_text",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_respond_text.requires",
+                "_respond_text.ensures"
+              ],
+              "display": "_respond_text.requires+ensures"
+            },
+            {
+              "function": "_api_key",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_api_key.requires",
+                "_api_key.ensures"
+              ],
+              "display": "_api_key.requires+ensures"
+            },
+            {
+              "function": "_dispatch",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_dispatch.requires",
+                "_dispatch.ensures"
+              ],
+              "display": "_dispatch.requires+ensures"
+            }
+          ],
+          "subject_group_count": 18,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "log_message.requires",
+              "log_message.ensures",
+              "_read_json.requires",
+              "_read_json.ensures",
+              "_respond.requires",
+              "_respond.ensures",
+              "_respond_html.requires",
+              "_respond_html.ensures",
+              "_respond_text.requires",
+              "_respond_text.ensures",
+              "_api_key.requires",
+              "_api_key.ensures",
+              "_dispatch.requires",
+              "_dispatch.ensures",
+              "do_POST.requires",
+              "do_POST.ensures",
+              "upload.requires",
+              "upload.ensures",
+              "get_doc.requires",
+              "get_doc.ensures",
+              "share.requires",
+              "share.ensures",
+              "fetch.requires",
+              "fetch.ensures",
+              "purge.requires",
+              "purge.ensures",
+              "go.requires",
+              "go.ensures",
+              "docs_html.requires",
+              "docs_html.ensures",
+              "quota.requires",
+              "quota.ensures",
+              "main.requires",
+              "main.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 1317-1328"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 34,
+              "unknown": 1
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 34件 / unknown 1件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "log_message.requires",
+              "log_message.ensures",
+              "_read_json.requires",
+              "_read_json.ensures",
+              "_respond.requires",
+              "_respond.ensures",
+              "_respond_html.requires",
+              "_respond_html.ensures",
+              "_respond_text.requires",
+              "_respond_text.ensures",
+              "_api_key.requires",
+              "_api_key.ensures",
+              "_dispatch.requires",
+              "_dispatch.ensures",
+              "do_POST.requires",
+              "do_POST.ensures",
+              "upload.requires",
+              "upload.ensures",
+              "get_doc.requires",
+              "get_doc.ensures",
+              "share.requires",
+              "share.ensures",
+              "fetch.requires",
+              "fetch.ensures",
+              "purge.requires",
+              "purge.ensures",
+              "go.requires",
+              "go.ensures",
+              "docs_html.requires",
+              "docs_html.ensures",
+              "quota.requires",
+              "quota.ensures",
+              "main.requires",
+              "main.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 1317-1328"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 34,
+              "unknown": 1
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 4,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): _route.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _route; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "0f67f0fcbe610983bd376deed3b093a9e0fdcefd8c2d263def5aa09956e70bd8"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): _route.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _route; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "061bec7fa3e5f20c48325b14a433ee628d7caeb89adffd772853b566f06ab3c0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "be812fa0fdafed440d3be91a601639e8e5df64573fc9c06f766389b594849944"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e549590ba114a84e94720c206f045709be5fd418b10b38e49508c4ef07525ae9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "specimens/python/py-04-doc-vault/app.py",
+          "line": 63,
+          "triage_bucket": "informational",
+          "fingerprint": "8cb009c579054cf9b2dace6af3504eaf25b2733f9ebc04fd3a46e0768d1fdaf2"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 63,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-04-doc-vault/app.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 6240,
+        "completion_tokens": 5835,
+        "total_tokens": 12075
+      },
+      "function_verification": {
+        "main": "unverifiable",
+        "log_message": "unverifiable",
+        "_read_json": "unverifiable",
+        "_respond": "unverifiable",
+        "_respond_html": "unverifiable",
+        "_respond_text": "unverifiable",
+        "_api_key": "unverifiable",
+        "_dispatch": "unverifiable",
+        "_route": "unverifiable",
+        "do_GET": "unverifiable",
+        "do_POST": "unverifiable",
+        "upload": "unverifiable",
+        "get_doc": "unverifiable",
+        "share": "unverifiable",
+        "fetch": "unverifiable",
+        "purge": "unverifiable",
+        "go": "unverifiable",
+        "docs_html": "unverifiable",
+        "quota": "unverifiable"
+      },
+      "spec_provenance": {
+        "log_message": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_read_json": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond_text": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_api_key": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_dispatch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_route": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_GET": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_POST": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "upload": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get_doc": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "share": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fetch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "purge": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "go": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "docs_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "quota": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 5,
+        "actionable": 4,
+        "non_actionable": 1,
+        "by_bucket": {
+          "informational": 1,
+          "spec_review": 4
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 4,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 1,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 4 spec diagnostics to review: specimens/python/py-04-doc-vault/app.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): _route.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _route; none was stated.', 'spec ambiguity (missing_requirement): _route.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _route; none was stated.', 'spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.', 'spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=4, model_limitations=0, errors=0\nevidence_tiers: spec_quality=4 unsupported_extraction=1\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 1317-1328, log_message.requires+ensures, do_POST.requires+ensures, upload.requires+ensures, get_doc.requires+ensures, share.requires+ensures, fetch.requires+ensures, purge.requires+ensures, go.requires+ensures, docs_html.requires+ensures 他8グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 34件 / unknown 1件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "contradiction: token_matches: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: can_read: unknown_type: unknown type annotation 'Document' on param 'document': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: save_upload: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: decode_body: unknown_type: unknown type annotation 'Mapping' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: fetch_remote: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: get: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: create_share: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: usage_for: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: purge: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [
+        "Python function `token_matches` uses early-exit credential comparison that may expose a timing side channel",
+        "Python function `make_share_token` generates credential material with direct weak randomness at line 25"
+      ],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `token_matches`",
+        "spec precondition assumed, not enforced, by `share_expiry`",
+        "spec precondition assumed, not enforced, by `remaining_quota`",
+        "spec precondition assumed, not enforced, by `can_read`",
+        "spec precondition assumed, not enforced, by `DocumentStore.save_upload`",
+        "spec precondition assumed, not enforced, by `DocumentStore.decode_body`",
+        "spec precondition assumed, not enforced, by `DocumentStore.create_share`",
+        "spec precondition assumed, not enforced, by `DocumentStore.purge`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: quantifier at Position 3166-3175, conditional at Position 2377-2416, conditional at Position 5139-5170, conditional at Position 5364-5429, conditional at Position 6545-6573, make_share_token.requires, get.requires, usage_for.requires, __init__.requires+ensures, _stage.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "quantifier at Position 3166-3175",
+            "conditional at Position 2377-2416",
+            "conditional at Position 5139-5170",
+            "conditional at Position 5364-5429",
+            "conditional at Position 6545-6573",
+            "make_share_token.requires",
+            "get.requires",
+            "usage_for.requires",
+            "__init__.requires",
+            "__init__.ensures",
+            "_stage.requires",
+            "_stage.ensures"
+          ],
+          "subject_count": 12,
+          "subject_groups": [
+            {
+              "function": "quantifier at Position 3166-3175",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "quantifier at Position 3166-3175"
+              ],
+              "display": "quantifier at Position 3166-3175"
+            },
+            {
+              "function": "conditional at Position 2377-2416",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2377-2416"
+              ],
+              "display": "conditional at Position 2377-2416"
+            },
+            {
+              "function": "conditional at Position 5139-5170",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 5139-5170"
+              ],
+              "display": "conditional at Position 5139-5170"
+            },
+            {
+              "function": "conditional at Position 5364-5429",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 5364-5429"
+              ],
+              "display": "conditional at Position 5364-5429"
+            },
+            {
+              "function": "conditional at Position 6545-6573",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 6545-6573"
+              ],
+              "display": "conditional at Position 6545-6573"
+            },
+            {
+              "function": "make_share_token",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "make_share_token.requires"
+              ],
+              "display": "make_share_token.requires"
+            },
+            {
+              "function": "get",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "get.requires"
+              ],
+              "display": "get.requires"
+            },
+            {
+              "function": "usage_for",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "usage_for.requires"
+              ],
+              "display": "usage_for.requires"
+            },
+            {
+              "function": "__init__",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "__init__.requires",
+                "__init__.ensures"
+              ],
+              "display": "__init__.requires+ensures"
+            },
+            {
+              "function": "_stage",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_stage.requires",
+                "_stage.ensures"
+              ],
+              "display": "_stage.requires+ensures"
+            }
+          ],
+          "subject_group_count": 10,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "make_share_token.requires",
+              "__init__.requires",
+              "__init__.ensures",
+              "_stage.requires",
+              "_stage.ensures",
+              "get.requires",
+              "usage_for.requires"
+            ],
+            "unknown": [
+              "quantifier at Position 3166-3175",
+              "conditional at Position 2377-2416",
+              "conditional at Position 5139-5170",
+              "conditional at Position 5364-5429",
+              "conditional at Position 6545-6573"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 7,
+              "unknown": 5
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 7件 / unknown 5件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "make_share_token.requires",
+              "__init__.requires",
+              "__init__.ensures",
+              "_stage.requires",
+              "_stage.ensures",
+              "get.requires",
+              "usage_for.requires"
+            ],
+            "unknown": [
+              "quantifier at Position 3166-3175",
+              "conditional at Position 2377-2416",
+              "conditional at Position 5139-5170",
+              "conditional at Position 5364-5429",
+              "conditional at Position 6545-6573"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 7,
+              "unknown": 5
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 2,
+        "confirmed": 0,
+        "spec": 17,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Python function `token_matches` uses early-exit credential comparison that may expose a timing side channel",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "f2f564b3d309a6f1f1063ab1661eabf2cb6bdcc5a017a461bd01fd9bd5e00683"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Python function `make_share_token` generates credential material with direct weak randomness at line 25",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "3bac8dfa9f9ac8783d5eda2abb9dec3ecdb30af64b9612e2138ef68d6c6c9ebe"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: token_matches: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c71cc0d8d2724930a0fb3ff73cb0a52b6670e99228cd3553fdba299637533ab4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: can_read: unknown_type: unknown type annotation 'Document' on param 'document': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "060da74baac23f5d0632edcc9764ed8340f8b4ef4729d840c06b1d495060a4b9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: save_upload: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "184aa0176b929bd9340968dd2038c2ece201d8de3776faa41235ca4724c7f836"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: decode_body: unknown_type: unknown type annotation 'Mapping' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d2c9aafff777b1ca5b9be7243e098072af0e4850d9ff84db503361b08699bff6"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: fetch_remote: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c17281528eaa6c29f276aae35dbd86d18c985718c173be5aea716ba5b85d65b4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: get: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "deccec5d018e4947ea8c993e2240b08f76c557a095056b4df99419c909c63ef9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: create_share: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "46f91a5890e7d52d6687229ae99676085848d9e3363a917e70b5866ee8311ca7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: usage_for: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "aad4c41a07ccf12876ffd5a0129cb282ee3c8707d2705621b40ce07c581878b3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: purge: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5a79d653380c7e8cda8288bdf8c718e5d9084b68e34e6c193d1acafb27a3542b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `token_matches`",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b775ec60666e021b6afcf8e008e02a4176295f0db8a0582a7fed12df15802f35"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `share_expiry`",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "896551d71159012372c568b1a446e41418d00837e15560ec6ffb287d062390fe"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `remaining_quota`",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "cbc01f80992dbdc438537ce208a162800d35595fcfee352860dfc28cda0c839b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `can_read`",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "84d973ca4afc122a688e67ae42bb45cb97f3d206bea0e8c1524cb82952a52933"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `DocumentStore.save_upload`",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a62b9321d5830294069c1c2e3de5a799fed00d17c8e95d3d7027cd9ba842f535"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `DocumentStore.decode_body`",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "64aa80b86c328ce2d87b252677e879bef0b07ce8b587f008879c7b42588b6e6b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `DocumentStore.create_share`",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "7687b0022dd288cba66f3cefa4187a35f1a664a5db785a38ce62dedd426b850f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `DocumentStore.purge`",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "9fa0a5abc1b2816ad8babfd6b020daef4990154d57b7f1060f9a9fcb3e6cc6f6"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": 65,
+          "triage_bucket": "informational",
+          "fingerprint": "676f03f4118d452aeaa4590592d71dd9f3449b53d0379eed30e2359d92643b81"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": 66,
+          "triage_bucket": "informational",
+          "fingerprint": "bb28ee51d8636082fc6326a08d3f6ca795331252b6c8a5d92567e2a8ddad8412"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": 83,
+          "triage_bucket": "informational",
+          "fingerprint": "5d4bb97618545cd618f2e424678db72ae07bcefbbbf2984ff1e84187b5f82d8c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": 88,
+          "triage_bucket": "informational",
+          "fingerprint": "aea91bdeb6a82b0763e29b510d7e7de469c95cc36c60fa7a368379e922868405"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_count_maxsplit_semantics): rsplit with explicit count/maxsplit — operation-count-dependent behavior is outside the model",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": 101,
+          "triage_bucket": "informational",
+          "fingerprint": "c8a64d3ad1d3058ed5ec77c1a28d86021d9f3ebe43b6935819df740408416205"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_negative_index_slicing): negative index — wraparound indexing is deliberately narrowed",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": 101,
+          "triage_bucket": "informational",
+          "fingerprint": "9a6cf9e15f8e21c7eb9478a2193a0d57f30fa9cce9dbbb2da0a9057318e69590"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-04-doc-vault/vault.py",
+          "line": 108,
+          "triage_bucket": "informational",
+          "fingerprint": "cfda7c85976a4901a6ba298f9f0cf3912d64adf88d359859814acc1104c4a666"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 65,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 66,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 83,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 88,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_count_maxsplit_semantics",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 101,
+          "detail": "rsplit with explicit count/maxsplit — operation-count-dependent behavior is outside the model",
+          "not_established": "operation-count-dependent behavior is not_established — a defect that depends on the exact count/maxsplit boundary is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_negative_index_slicing",
+          "classification": "deliberate_domain_narrowing",
+          "evidence_class": "finite_static_observation",
+          "line": 101,
+          "detail": "negative index — wraparound indexing is deliberately narrowed",
+          "not_established": "literal/slice wraparound behavior is not_established — an off-by-one defect that only appears through those forms is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 108,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-04-doc-vault/vault.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 14214,
+        "completion_tokens": 12202,
+        "total_tokens": 26416
+      },
+      "function_verification": {
+        "make_share_token": "unverifiable",
+        "token_matches": "unverifiable",
+        "share_expiry": "unverifiable",
+        "remaining_quota": "unverifiable",
+        "can_read": "unverifiable",
+        "__init__": "unverifiable",
+        "_stage": "unverifiable",
+        "save_upload": "unverifiable",
+        "decode_body": "unverifiable",
+        "fetch_remote": "unverifiable",
+        "get": "unverifiable",
+        "create_share": "unverifiable",
+        "usage_for": "unverifiable",
+        "purge": "unverifiable"
+      },
+      "spec_provenance": {
+        "make_share_token": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "len(result) == 12",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, 12, is_lower_hex_char(result[i]))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "token_matches": {
+          "requires": [
+            {
+              "clause": "supports_length_and_iteration(provided)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "supports_length_and_iteration(expected)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (len(provided) == len(expected)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(provided), provided[i] == expected[i]))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "share_expiry": {
+          "requires": [
+            {
+              "clause": "i64::MIN - created_at <= ttl",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ttl <= i64::MAX - created_at",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == created_at + ttl",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "remaining_quota": {
+          "requires": [
+            {
+              "clause": "i64::MIN <= quota - usage",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "quota - usage <= i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == quota - usage",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "can_read": {
+          "requires": [
+            {
+              "clause": "has_field(document, \"owner\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(caller == document.owner || (has_field(document, \"share\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(document.share == none || (has_field(document.share, \"expires_at\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "has_field(document.share, \"token\")))))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (caller == document.owner || (document.share != none",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "provided_token != none",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "document.share.expires_at >= clock_now()",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "token_matches(provided_token.value, document.share.token)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__init__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_stage": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "save_upload": {
+          "requires": [
+            {
+              "clause": "0 <= map_get_or(store.usage, api_key, 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_get_or(store.usage, api_key, 0) <= 65536",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "0 <= len(payload)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "directory_writable(store.temporary_dir)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "directory_writable(store.document_dir)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "filesystem_operations_succeed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "((result.is_ok",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_get_or(store.usage, api_key, 0) == old(map_get_or(store.usage, api_key, 0)) + len(payload)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_contains_key(store.documents, result.value.id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "store.documents[result.value.id] == result.value",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.owner == api_key",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.title == title",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.body == payload",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.share == none",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "file_exists(join(store.document_dir, stringify(result.value.id)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "file_contents(join(store.document_dir, stringify(result.value.id))) == payload) || (result.is_err",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.error == QuotaExceeded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "old(map_get_or(store.usage, api_key, 0)) + len(payload) > 65536",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_get_or(store.usage, api_key, 0) == old(map_get_or(store.usage, api_key, 0))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_size(store.documents) == old(map_size(store.documents))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "stage_count() == old(stage_count())))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "decode_body": {
+          "requires": [
+            {
+              "clause": "mapping_like(input)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "base64_decodable(mapping_get_or(input, \"body\", \"\"))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(mapping_get_or(mapping_get_or(input, \"metadata\", {}), \"format\", \"text\") != \"object\" || pickle_deserializable(base64_decode(mapping_get_or(input, \"body\", \"\"))))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == base64_decode(mapping_get_or(input, \"body\", \"\"))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fetch_remote": {
+          "requires": [
+            {
+              "clause": "url_openable(url)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "response_readable(url)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "filesystem_operations_succeed",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_get_or(store.usage, api_key, 0) + len(response_body(url)) <= 65536",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.is_ok",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.owner == api_key",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.title == concat(\"fetched:\", if url_last_path_component(url) == \"\" then url else url_last_path_component(url))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.body == response_body(url)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_contains_key(store.documents, result.value.id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(map_contains_key(store.documents, document_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == some(store.documents[document_id])) || (!map_contains_key(store.documents, document_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == none)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "create_share": {
+          "requires": [
+            {
+              "clause": "map_contains_key(store.documents, document_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "has_field(store.documents[document_id], \"owner\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "i64::MIN - clock_now() <= ttl",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ttl <= i64::MAX - clock_now()",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "((result.is_ok",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller == store.documents[document_id].owner",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.token == make_share_token()",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(result.value.token) == 12",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.created_at == clock_now()",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.value.expires_at == result.value.created_at + ttl",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "store.documents[document_id].share == result.value) || (result.is_err",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.error == Forbidden",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "caller != store.documents[document_id].owner",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "store.documents[document_id].share == old(store.documents[document_id].share)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "usage_for": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == map_get_or(store.usage, api_key, 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "purge": {
+          "requires": [
+            {
+              "clause": "directory_accessible(store.document_dir)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "directory_accessible(store.temporary_dir)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "all_directory_entries_removable_by_file_removal(store.document_dir)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "all_directory_entries_removable_by_file_removal(store.temporary_dir)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == old(map_size(store.documents))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_size(store.documents) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_size(store.usage) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "directory_entry_count(store.document_dir) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "directory_entry_count(store.temporary_dir) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "store.next_id == old(store.next_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 26,
+        "actionable": 19,
+        "non_actionable": 7,
+        "by_bucket": {
+          "code_review": 2,
+          "informational": 7,
+          "spec_review": 17
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 17,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 7,
+          "verified_defect_evidence": 2
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/python/py-04-doc-vault/vault.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: token_matches: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: can_read: unknown_type: unknown type annotation 'Document' on param 'document': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: save_upload: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: decode_body: unknown_type: unknown type annotation 'Mapping' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: fetch_remote: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: get: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: create_share: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: usage_for: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: purge: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['Python function `token_matches` uses early-exit credential comparison that may expose a timing side channel', 'Python function `make_share_token` generates credential material with direct weak randomness at line 25']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `token_matches`', 'spec precondition assumed, not enforced, by `share_expiry`', 'spec precondition assumed, not enforced, by `remaining_quota`', 'spec precondition assumed, not enforced, by `can_read`', 'spec precondition assumed, not enforced, by `DocumentStore.save_upload`', 'spec precondition assumed, not enforced, by `DocumentStore.decode_body`', 'spec precondition assumed, not enforced, by `DocumentStore.create_share`', 'spec precondition assumed, not enforced, by `DocumentStore.purge`']\nfinding_counts: code=2, confirmed=0, spec=17, model_limitations=0, errors=0\nevidence_tiers: spec_quality=17 unsupported_extraction=7 verified_defect_evidence=2\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: quantifier at Position 3166-3175, conditional at Position 2377-2416, conditional at Position 5139-5170, conditional at Position 5364-5429, conditional at Position 6545-6573, make_share_token.requires, get.requires, usage_for.requires, __init__.requires+ensures, _stage.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 7件 / unknown 5件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/python/py-04-doc-vault\n  app.py: 0 violations, 4 gaps\n  vault.py: 2 violations, 8 gaps\nSummary: 2 files, 1 file with issues, 2 files with spec diagnostics\nfinding_counts: code=2, confirmed=0, spec=21, model_limitations=0, errors=0\nevidence_tiers: spec_quality=21 unsupported_extraction=8 verified_defect_evidence=2\ntriage: refuted=0, verified=0, unverifiable=2\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 47件（28グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 2,
+  "files_with_issues": 1,
+  "files_with_spec_diagnostics": 2,
+  "verification_status": "unverifiable",
+  "spec_health_issues": [
+    "vault.py: contradiction: token_matches: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "vault.py: contradiction: can_read: unknown_type: unknown type annotation 'Document' on param 'document': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "vault.py: contradiction: save_upload: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "vault.py: contradiction: decode_body: unknown_type: unknown type annotation 'Mapping' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "vault.py: contradiction: fetch_remote: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "vault.py: contradiction: get: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "vault.py: contradiction: create_share: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "vault.py: contradiction: usage_for: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "vault.py: contradiction: purge: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [
+    "vault.py: Python function `token_matches` uses early-exit credential comparison that may expose a timing side channel",
+    "vault.py: Python function `make_share_token` generates credential material with direct weak randomness at line 25"
+  ],
+  "cross_validation_gaps": [
+    "app.py: spec ambiguity (missing_requirement): _route.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _route; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): _route.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _route; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+    "vault.py: spec precondition assumed, not enforced, by `token_matches`",
+    "vault.py: spec precondition assumed, not enforced, by `share_expiry`",
+    "vault.py: spec precondition assumed, not enforced, by `remaining_quota`",
+    "vault.py: spec precondition assumed, not enforced, by `can_read`",
+    "vault.py: spec precondition assumed, not enforced, by `DocumentStore.save_upload`",
+    "vault.py: spec precondition assumed, not enforced, by `DocumentStore.decode_body`",
+    "vault.py: spec precondition assumed, not enforced, by `DocumentStore.create_share`",
+    "vault.py: spec precondition assumed, not enforced, by `DocumentStore.purge`"
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 47件（28グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 2,
+    "confirmed": 0,
+    "spec": 21,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): _route.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _route; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "0f67f0fcbe610983bd376deed3b093a9e0fdcefd8c2d263def5aa09956e70bd8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): _route.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _route; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "061bec7fa3e5f20c48325b14a433ee628d7caeb89adffd772853b566f06ab3c0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "be812fa0fdafed440d3be91a601639e8e5df64573fc9c06f766389b594849944"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e549590ba114a84e94720c206f045709be5fd418b10b38e49508c4ef07525ae9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "specimens/python/py-04-doc-vault/app.py",
+      "line": 63,
+      "triage_bucket": "informational",
+      "fingerprint": "8cb009c579054cf9b2dace6af3504eaf25b2733f9ebc04fd3a46e0768d1fdaf2"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Python function `token_matches` uses early-exit credential comparison that may expose a timing side channel",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "f2f564b3d309a6f1f1063ab1661eabf2cb6bdcc5a017a461bd01fd9bd5e00683"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Python function `make_share_token` generates credential material with direct weak randomness at line 25",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "3bac8dfa9f9ac8783d5eda2abb9dec3ecdb30af64b9612e2138ef68d6c6c9ebe"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: token_matches: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c71cc0d8d2724930a0fb3ff73cb0a52b6670e99228cd3553fdba299637533ab4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: can_read: unknown_type: unknown type annotation 'Document' on param 'document': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "060da74baac23f5d0632edcc9764ed8340f8b4ef4729d840c06b1d495060a4b9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: save_upload: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "184aa0176b929bd9340968dd2038c2ece201d8de3776faa41235ca4724c7f836"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: decode_body: unknown_type: unknown type annotation 'Mapping' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d2c9aafff777b1ca5b9be7243e098072af0e4850d9ff84db503361b08699bff6"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: fetch_remote: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c17281528eaa6c29f276aae35dbd86d18c985718c173be5aea716ba5b85d65b4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: get: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "deccec5d018e4947ea8c993e2240b08f76c557a095056b4df99419c909c63ef9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: create_share: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "46f91a5890e7d52d6687229ae99676085848d9e3363a917e70b5866ee8311ca7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: usage_for: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "aad4c41a07ccf12876ffd5a0129cb282ee3c8707d2705621b40ce07c581878b3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: purge: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5a79d653380c7e8cda8288bdf8c718e5d9084b68e34e6c193d1acafb27a3542b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `token_matches`",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b775ec60666e021b6afcf8e008e02a4176295f0db8a0582a7fed12df15802f35"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `share_expiry`",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "896551d71159012372c568b1a446e41418d00837e15560ec6ffb287d062390fe"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `remaining_quota`",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "cbc01f80992dbdc438537ce208a162800d35595fcfee352860dfc28cda0c839b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `can_read`",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "84d973ca4afc122a688e67ae42bb45cb97f3d206bea0e8c1524cb82952a52933"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `DocumentStore.save_upload`",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a62b9321d5830294069c1c2e3de5a799fed00d17c8e95d3d7027cd9ba842f535"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `DocumentStore.decode_body`",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "64aa80b86c328ce2d87b252677e879bef0b07ce8b587f008879c7b42588b6e6b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `DocumentStore.create_share`",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "7687b0022dd288cba66f3cefa4187a35f1a664a5db785a38ce62dedd426b850f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `DocumentStore.purge`",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "9fa0a5abc1b2816ad8babfd6b020daef4990154d57b7f1060f9a9fcb3e6cc6f6"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": 65,
+      "triage_bucket": "informational",
+      "fingerprint": "676f03f4118d452aeaa4590592d71dd9f3449b53d0379eed30e2359d92643b81"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": 66,
+      "triage_bucket": "informational",
+      "fingerprint": "bb28ee51d8636082fc6326a08d3f6ca795331252b6c8a5d92567e2a8ddad8412"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": 83,
+      "triage_bucket": "informational",
+      "fingerprint": "5d4bb97618545cd618f2e424678db72ae07bcefbbbf2984ff1e84187b5f82d8c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": 88,
+      "triage_bucket": "informational",
+      "fingerprint": "aea91bdeb6a82b0763e29b510d7e7de469c95cc36c60fa7a368379e922868405"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_count_maxsplit_semantics): rsplit with explicit count/maxsplit — operation-count-dependent behavior is outside the model",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": 101,
+      "triage_bucket": "informational",
+      "fingerprint": "c8a64d3ad1d3058ed5ec77c1a28d86021d9f3ebe43b6935819df740408416205"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_negative_index_slicing): negative index — wraparound indexing is deliberately narrowed",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": 101,
+      "triage_bucket": "informational",
+      "fingerprint": "9a6cf9e15f8e21c7eb9478a2193a0d57f30fa9cce9dbbb2da0a9057318e69590"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-04-doc-vault/vault.py",
+      "line": 108,
+      "triage_bucket": "informational",
+      "fingerprint": "cfda7c85976a4901a6ba298f9f0cf3912d64adf88d359859814acc1104c4a666"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/python/py-04-doc-vault/app.py",
+        "specimens/python/py-04-doc-vault/vault.py"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 0,
+      "unverifiable": 2,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 2
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 31,
+    "actionable": 23,
+    "non_actionable": 8,
+    "by_bucket": {
+      "code_review": 2,
+      "informational": 8,
+      "spec_review": 21
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 21,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 8,
+      "verified_defect_evidence": 2
+    },
+    "not_established_files": 2,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 4,
+    "prompt_tokens": 14214,
+    "completion_tokens": 12202,
+    "total_tokens": 26416
+  },
+  "function_verification": {
+    "app.py": {
+      "main": "unverifiable",
+      "log_message": "unverifiable",
+      "_read_json": "unverifiable",
+      "_respond": "unverifiable",
+      "_respond_html": "unverifiable",
+      "_respond_text": "unverifiable",
+      "_api_key": "unverifiable",
+      "_dispatch": "unverifiable",
+      "_route": "unverifiable",
+      "do_GET": "unverifiable",
+      "do_POST": "unverifiable",
+      "upload": "unverifiable",
+      "get_doc": "unverifiable",
+      "share": "unverifiable",
+      "fetch": "unverifiable",
+      "purge": "unverifiable",
+      "go": "unverifiable",
+      "docs_html": "unverifiable",
+      "quota": "unverifiable"
+    },
+    "vault.py": {
+      "make_share_token": "unverifiable",
+      "token_matches": "unverifiable",
+      "share_expiry": "unverifiable",
+      "remaining_quota": "unverifiable",
+      "can_read": "unverifiable",
+      "__init__": "unverifiable",
+      "_stage": "unverifiable",
+      "save_upload": "unverifiable",
+      "decode_body": "unverifiable",
+      "fetch_remote": "unverifiable",
+      "get": "unverifiable",
+      "create_share": "unverifiable",
+      "usage_for": "unverifiable",
+      "purge": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 2,
+    "full_count": 2,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/python/py-04-doc-vault/app.py",
+      "specimens/python/py-04-doc-vault/vault.py"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

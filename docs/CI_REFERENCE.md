@@ -2,9 +2,17 @@
 
 Use the upstream composite action for the initial existing-code audit gate. The richer evidence-pack reference in this repository remains the migration/proof-pack example; it does not fabricate SARIF or baseline data.
 
+For just an audit gate and an independent audit JSON/SARIF envelope check,
+copy the [audit-only starter](../templates/audit-only-starter/) with its
+hidden workflow. It does not set up migration evidence or a baseline.
+Code-scanning upload is off by default for private repos without GitHub
+Advanced Security; it does not affect the downloadable SARIF file. See
+the [local adoption timing report](analysis/2026-12-06-fresh-consumer-ci-adoption-timing.md)
+for the measured boundary; a fresh GitHub-hosted run was not reached.
+
 ## Updating the pinned action commit
 
-When a new mumei-agent commit should be adopted, run `python3 scripts/update_mumei_agent_pin.py <full-40-hex-sha>` (`--dry-run` to preview, `--check` for a network-free consistency audit). The script verifies the commit resolves upstream with the composite action and artifact verifier files, rewrites the six registered pin surfaces, and fails closed on any drifted or partial pin state — including a manually reintroduced verifier raw-URL pin in the workflow surfaces, which is a regression now that the verifier revision is derived from the action output. It does not touch the `mumei-version` toolchain axis. Boundary: the script only performs the mechanical propagation — a pin update PR must additionally prove the new pin's behavior in real consumer CI (as the summary/annotation/strict-verification waves did) before merge.
+When a new mumei-agent commit should be adopted, run `python3 scripts/update_mumei_agent_pin.py <full-40-hex-sha>` (`--dry-run` to preview, `--check` for a network-free consistency audit). The script verifies the commit resolves upstream with the composite action and artifact verifier files, rewrites the registered pin surfaces (including the audit-only starter workflow), and fails closed on any drifted or partial pin state — including a manually reintroduced verifier raw-URL pin in the workflow surfaces, which is a regression now that the payment verifier revision is derived from the action output. It does not touch the `mumei-version` toolchain axis or rewrite historical measurement pins. Boundary: the script only performs the mechanical propagation — a pin update PR must additionally prove the new pin's behavior in real consumer CI (as the summary/annotation/strict-verification waves did) before merge.
 
 ## Payment/ledger vertical quick start
 

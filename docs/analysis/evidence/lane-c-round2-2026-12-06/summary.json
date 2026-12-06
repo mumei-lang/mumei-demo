@@ -1,0 +1,1289 @@
+{
+  "attempts_total": 21,
+  "baseline_rev": "412032fa^",
+  "cohorts": {
+    "prior_not_measured_vs_baseline": {
+      "baseline": {
+        "detected": 6,
+        "fixed_false_alarms_raw": 91,
+        "rate": 0.1111,
+        "total": 54
+      },
+      "round2": {
+        "detected": 20,
+        "fixed_false_alarms_raw": 173,
+        "rate": 0.3704,
+        "total": 54
+      },
+      "specimens": [
+        "specimens/go/go-01-inventory-api",
+        "specimens/go/go-03-auth-gateway",
+        "specimens/rust/rs-01-bank-core",
+        "specimens/solidity/sol-03-staking-rewards",
+        "specimens/typescript/ts-03-invoice-cli"
+      ]
+    },
+    "round2_vs_baseline_symmetric": {
+      "baseline": {
+        "detected": 12,
+        "fixed_false_alarms_raw": 211,
+        "rate": 0.0702,
+        "total": 171
+      },
+      "round2": {
+        "detected": 45,
+        "fixed_false_alarms_raw": 435,
+        "rate": 0.2632,
+        "total": 171
+      },
+      "specimens": [
+        "specimens/go/go-01-inventory-api",
+        "specimens/go/go-02-logscan-cli",
+        "specimens/go/go-03-auth-gateway",
+        "specimens/python/py-01-expense-tracker",
+        "specimens/python/py-02-report-cli",
+        "specimens/python/py-03-ledger-api",
+        "specimens/python/py-04-doc-vault",
+        "specimens/rust/rs-01-bank-core",
+        "specimens/rust/rs-02-kv-server",
+        "specimens/rust/rs-03-matrix-tool",
+        "specimens/solidity/sol-01-token-vault",
+        "specimens/solidity/sol-02-auction",
+        "specimens/solidity/sol-03-staking-rewards",
+        "specimens/typescript/ts-01-task-board",
+        "specimens/typescript/ts-02-url-shortener",
+        "specimens/typescript/ts-03-invoice-cli"
+      ]
+    },
+    "round2_vs_round1_symmetric": {
+      "round1": {
+        "detected": 25,
+        "fixed_false_alarms_raw": null,
+        "rate": 0.2049,
+        "total": 122
+      },
+      "round2": {
+        "detected": 25,
+        "fixed_false_alarms_raw": null,
+        "rate": 0.2049,
+        "total": 122
+      },
+      "specimens": [
+        "specimens/go/go-02-logscan-cli",
+        "specimens/python/py-01-expense-tracker",
+        "specimens/python/py-02-report-cli",
+        "specimens/python/py-03-ledger-api",
+        "specimens/python/py-04-doc-vault",
+        "specimens/python/py-05-intutils",
+        "specimens/python/py-06-payment-posting",
+        "specimens/python/py-07-seq-posting",
+        "specimens/python/py-08-payout-split",
+        "specimens/rust/rs-02-kv-server",
+        "specimens/rust/rs-03-matrix-tool",
+        "specimens/solidity/sol-01-token-vault",
+        "specimens/solidity/sol-02-auction",
+        "specimens/typescript/ts-01-task-board",
+        "specimens/typescript/ts-02-url-shortener",
+        "specimens/typescript/ts-04-invoice-discount"
+      ]
+    }
+  },
+  "inputs": [
+    {
+      "bytes": 18735,
+      "git_blob": "48154469b85362fb1ff8292951b7e46c49911b1c",
+      "label": "baseline",
+      "path": "specimens/go/go-01-inventory-api/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "200971eee8a95e661ecfcb9fe90a4d3b07ef0b3f8be49899c01fd01a5bc48538"
+    },
+    {
+      "bytes": 18735,
+      "git_blob": "48154469b85362fb1ff8292951b7e46c49911b1c",
+      "label": "round1",
+      "path": "specimens/go/go-01-inventory-api/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "200971eee8a95e661ecfcb9fe90a4d3b07ef0b3f8be49899c01fd01a5bc48538"
+    },
+    {
+      "bytes": 12127,
+      "git_blob": "39555f0d6f8c1bddf98e137919c300e1d31a60fd",
+      "label": "baseline",
+      "path": "specimens/go/go-02-logscan-cli/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "a40fac014f23a005b2d39f175be606047750dc8dfbb138a39ce2a87455e49f23"
+    },
+    {
+      "bytes": 16645,
+      "git_blob": "4fd2b1fe94e51e7d287776cccf13b30ed28c00cf",
+      "label": "round1",
+      "path": "specimens/go/go-02-logscan-cli/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "afced5e3be2cfe8c2fb29e1d05f8a666eecbd911113fcd5b185e6b21052450f7"
+    },
+    {
+      "bytes": 16973,
+      "git_blob": "72e74fa2decfa0bb44eb33fcb9cd9ef93912ff83",
+      "label": "baseline",
+      "path": "specimens/go/go-03-auth-gateway/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "1881fa78912911298f9d6db6e98ad30de463bd6077e2b743e31b4bb902e313c2"
+    },
+    {
+      "bytes": 16973,
+      "git_blob": "72e74fa2decfa0bb44eb33fcb9cd9ef93912ff83",
+      "label": "round1",
+      "path": "specimens/go/go-03-auth-gateway/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "1881fa78912911298f9d6db6e98ad30de463bd6077e2b743e31b4bb902e313c2"
+    },
+    {
+      "bytes": 11449,
+      "git_blob": "d07fb149d4debb15c805b3ffe5ba9a31e1035d65",
+      "label": "baseline",
+      "path": "specimens/python/py-01-expense-tracker/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "7bf70996304fd2cec69ab631242916af248c505e797130ca40ec2ca0946b130d"
+    },
+    {
+      "bytes": 21602,
+      "git_blob": "b862c767cd328ba3f99718781570a2a434a30259",
+      "label": "round1",
+      "path": "specimens/python/py-01-expense-tracker/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "96d0ea16cb3550eede53b4caf2d266eef850a08eccb78511eaaa16d9264e134e"
+    },
+    {
+      "bytes": 8282,
+      "git_blob": "0c541cd27945b4b8389c9e14ecc93d059f945bec",
+      "label": "baseline",
+      "path": "specimens/python/py-02-report-cli/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "3cc72b8173924a2f2bfb2f6460d3bff5954f34ee8621e3b9d89bbf4a36e3ef74"
+    },
+    {
+      "bytes": 11472,
+      "git_blob": "379318bb02c174bf28436d71673b9fa9ce97075d",
+      "label": "round1",
+      "path": "specimens/python/py-02-report-cli/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "323e51820d4bbd3377fee7502dc64033ea3a9989f1dad612f3b60f6a6d1c543d"
+    },
+    {
+      "bytes": 10504,
+      "git_blob": "bc94fbdd8fc52d65fffc651868e369c3de0f3144",
+      "label": "baseline",
+      "path": "specimens/python/py-03-ledger-api/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "024593aad39f76ce103c890faed68ca435ffb6e88bfe2a9634ff6b12932e6ea8"
+    },
+    {
+      "bytes": 19549,
+      "git_blob": "096501fdfe3e2db6f4bf2a6a3c83f092f54dad53",
+      "label": "round1",
+      "path": "specimens/python/py-03-ledger-api/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "f68ead9cc0cc3e2c9f2b5baac9433b57279c93f213e23f631fee01d10d12d39d"
+    },
+    {
+      "bytes": 9595,
+      "git_blob": "b0992113966a169a06a72f9dedc8b239a19dd7ee",
+      "label": "baseline",
+      "path": "specimens/python/py-04-doc-vault/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "369d6a3a5ddc7f49ee31528aa102e962db9e997b619a04eb12651d6f3a29cbb8"
+    },
+    {
+      "bytes": 18626,
+      "git_blob": "47b881daa255897779b7b2719ace4441a862f531",
+      "label": "round1",
+      "path": "specimens/python/py-04-doc-vault/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "04877fb02eced8ee35e874714ce5b67cbb8eb0826e5588cf5655e5738140cdfa"
+    },
+    {
+      "bytes": 1496,
+      "git_blob": "5ffe2cb0a746c31efec187483c28e8a8bd84d1cb",
+      "label": "round1",
+      "path": "specimens/python/py-05-intutils/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "328edb8bdfe491a2f59ddeadca866b051f2e8145e23a321b24266d1210b84490"
+    },
+    {
+      "bytes": 1505,
+      "git_blob": "45a0cea8e3dbc31b699497f53c92188c83de1617",
+      "label": "round1",
+      "path": "specimens/python/py-06-payment-posting/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "a9c95975e04a6677092e08be525209741136530f0a0a047821c1ba1381f19993"
+    },
+    {
+      "bytes": 2451,
+      "git_blob": "ea7a020daa44867a2838fa1785ae9c32edaa5892",
+      "label": "round1",
+      "path": "specimens/python/py-07-seq-posting/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "d713af0cfcbb66e97d659fcef4b2cdd02c4d37873f80c066e58bbc51748cb0b4"
+    },
+    {
+      "bytes": 1503,
+      "git_blob": "a4cd027c1b5497b7fc508ca95246c6a146632cbc",
+      "label": "round1",
+      "path": "specimens/python/py-08-payout-split/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "6a74a9f2165626f7e5afe8c055dac029c0deb193d501e84292505ea167728f71"
+    },
+    {
+      "bytes": 11446,
+      "git_blob": "06345f5175525fba97308c50ca7c20cdd0d7f414",
+      "label": "baseline",
+      "path": "specimens/rust/rs-01-bank-core/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "ef053ccf6186e1a779ad82a6627485f49ce5f0145e7d667044f98ad59c86c232"
+    },
+    {
+      "bytes": 11446,
+      "git_blob": "06345f5175525fba97308c50ca7c20cdd0d7f414",
+      "label": "round1",
+      "path": "specimens/rust/rs-01-bank-core/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "ef053ccf6186e1a779ad82a6627485f49ce5f0145e7d667044f98ad59c86c232"
+    },
+    {
+      "bytes": 10214,
+      "git_blob": "61154283d751d3c6a9aa6cdc0f2c6ecc3a1bebbf",
+      "label": "baseline",
+      "path": "specimens/rust/rs-02-kv-server/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "85856915b451edd087a228ea44f82260b7eecccf10bec9cc09b5df1c518cfec9"
+    },
+    {
+      "bytes": 19099,
+      "git_blob": "5407efe3a08bb8a6721e86f0d845c57381b0f295",
+      "label": "round1",
+      "path": "specimens/rust/rs-02-kv-server/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "9aa144453f3b60bb41efde73feaee27235314b7ccadbd3c402ac28fb769c29dd"
+    },
+    {
+      "bytes": 5982,
+      "git_blob": "1d1a0064211ded62b0f09e8c1a9435ad8287d9d4",
+      "label": "baseline",
+      "path": "specimens/rust/rs-03-matrix-tool/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "c3c61596beb097344b5e086e085b214f61822a392300cca05f6d9c25ed30c051"
+    },
+    {
+      "bytes": 12902,
+      "git_blob": "4ddf3855f0bb07fb045c3f920b7d178b1cc07687",
+      "label": "round1",
+      "path": "specimens/rust/rs-03-matrix-tool/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "ff7811c7ed606acec7b8ad8f81381a2196fda77117ffbf31e530b150b0570e21"
+    },
+    {
+      "bytes": 26631,
+      "git_blob": "d8642a3ccc1894b8a131d2e7ad865309b8fdb5a8",
+      "label": "baseline",
+      "path": "specimens/solidity/sol-01-token-vault/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "6b3c0d62cbd30ad514bf063d15f784bf60be9b4d236586913475dec01457a51d"
+    },
+    {
+      "bytes": 35202,
+      "git_blob": "c5399c9107abadb8bf5ede08b297b920801804b0",
+      "label": "round1",
+      "path": "specimens/solidity/sol-01-token-vault/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "07dd879862b219b639578fa9a38ae4d5f624adc4d78299b880951215a198130d"
+    },
+    {
+      "bytes": 24384,
+      "git_blob": "8c586912b151938c4bd3b3952d9566e48c05e6b8",
+      "label": "baseline",
+      "path": "specimens/solidity/sol-02-auction/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "9d22904b5fdc7f24f872922cac5232cdf27eb8ab4085cc44d942ebb73e4dbc89"
+    },
+    {
+      "bytes": 38645,
+      "git_blob": "18fefe019570f1f323ecd67ab6ee16ad6cdd2ff4",
+      "label": "round1",
+      "path": "specimens/solidity/sol-02-auction/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "f7cb3afa6e395a6ea91a8121cd76ec3f2afbd7a50cb925e66dec5f505ae4aeae"
+    },
+    {
+      "bytes": 39501,
+      "git_blob": "3886e1212d101aec5e9dd12195669c34c8b75f9b",
+      "label": "baseline",
+      "path": "specimens/solidity/sol-03-staking-rewards/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "867a9f39cdb9d1d3127efad72eed709173483d292d84172fad39836586a02577"
+    },
+    {
+      "bytes": 39501,
+      "git_blob": "3886e1212d101aec5e9dd12195669c34c8b75f9b",
+      "label": "round1",
+      "path": "specimens/solidity/sol-03-staking-rewards/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "867a9f39cdb9d1d3127efad72eed709173483d292d84172fad39836586a02577"
+    },
+    {
+      "bytes": 28190,
+      "git_blob": "66acbd8bfa7af981f7c7d527e1dd44530e69c79f",
+      "label": "baseline",
+      "path": "specimens/typescript/ts-01-task-board/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "66762597fbdc89dcbaa001032098a65b93daecc654047cd54ce48be0f6876a15"
+    },
+    {
+      "bytes": 41277,
+      "git_blob": "8b036905e9b1c3b315fbb50b73fc1f14502d64fc",
+      "label": "round1",
+      "path": "specimens/typescript/ts-01-task-board/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "7ef4dce8fff64b1ece207676bcfb79c099c6059612e5a839ddccedb2c1867e67"
+    },
+    {
+      "bytes": 22996,
+      "git_blob": "495c270c911013fc6593a6b4cfd5e08319791ef8",
+      "label": "baseline",
+      "path": "specimens/typescript/ts-02-url-shortener/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "caa90aab4adc5632caea9299b58e0f1743c555787430ff7ea35cc2bccaef9f19"
+    },
+    {
+      "bytes": 32458,
+      "git_blob": "9806e4a5a6491f1f360e8d3087ef7a9a1e9abf9f",
+      "label": "round1",
+      "path": "specimens/typescript/ts-02-url-shortener/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "00623b42614010292b220872213b78aa0d96d9df34f4c4c512d22aea3427b99b"
+    },
+    {
+      "bytes": 16241,
+      "git_blob": "be0a4c179a322d35067f5f99db2393d97846b5e7",
+      "label": "baseline",
+      "path": "specimens/typescript/ts-03-invoice-cli/audit/with-llm/coverage.json",
+      "rev": "412032fa^",
+      "sha256": "bc164b5ed51b520fcc3650e43479c9e2690ad714912b01d9e91b1e452eab0b2f"
+    },
+    {
+      "bytes": 16241,
+      "git_blob": "be0a4c179a322d35067f5f99db2393d97846b5e7",
+      "label": "round1",
+      "path": "specimens/typescript/ts-03-invoice-cli/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "bc164b5ed51b520fcc3650e43479c9e2690ad714912b01d9e91b1e452eab0b2f"
+    },
+    {
+      "bytes": 2449,
+      "git_blob": "0939cd826aa4a41a6c115ab0d0f5088984373106",
+      "label": "round1",
+      "path": "specimens/typescript/ts-04-invoice-discount/audit/with-llm/coverage.json",
+      "rev": "412032fa",
+      "sha256": "0fd974f3b5b3f0083490ec7abb7b219d02de57c49a23a931831a95b081e2a6b4"
+    }
+  ],
+  "pins": {
+    "llm_base_url_host": "openrouter.ai",
+    "llm_key_set": true,
+    "llm_model": "openai/gpt-6-luna",
+    "mumei_agent_commit": "3aae5c059e071ebd8c5683e19e7880d284524067",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_demo_commit": "a57014edec7791ea7cb393cdeb7daeb23e4acaa8",
+    "mumei_version": "mumei 0.7.3",
+    "openai_api_key_set": false
+  },
+  "protocol": {
+    "audit_timeout": 900,
+    "command": "<python> scripts/run_specimen_audits.py --with-llm --mumei-bin <mumei-bin> --mumei-agent-repo <mumei-agent> --mumei-repo <mumei> --timeout 900 <specimen>",
+    "invocation_timeout": 3900,
+    "jobs": 4,
+    "max_attempts": 10,
+    "prior_not_measured": [
+      "specimens/rust/rs-01-bank-core",
+      "specimens/solidity/sol-03-staking-rewards",
+      "specimens/go/go-01-inventory-api",
+      "specimens/go/go-03-auth-gateway",
+      "specimens/typescript/ts-03-invoice-cli"
+    ],
+    "specimens": [
+      "specimens/go/go-01-inventory-api",
+      "specimens/go/go-02-logscan-cli",
+      "specimens/go/go-03-auth-gateway",
+      "specimens/python/py-01-expense-tracker",
+      "specimens/python/py-02-report-cli",
+      "specimens/python/py-03-ledger-api",
+      "specimens/python/py-04-doc-vault",
+      "specimens/python/py-05-intutils",
+      "specimens/python/py-06-payment-posting",
+      "specimens/python/py-07-seq-posting",
+      "specimens/python/py-08-payout-split",
+      "specimens/rust/rs-01-bank-core",
+      "specimens/rust/rs-02-kv-server",
+      "specimens/rust/rs-03-matrix-tool",
+      "specimens/solidity/sol-01-token-vault",
+      "specimens/solidity/sol-02-auction",
+      "specimens/solidity/sol-03-staking-rewards",
+      "specimens/typescript/ts-01-task-board",
+      "specimens/typescript/ts-02-url-shortener",
+      "specimens/typescript/ts-03-invoice-cli",
+      "specimens/typescript/ts-04-invoice-discount"
+    ]
+  },
+  "round1_agent_commit_prefix": "3cd149c4",
+  "round1_rev": "412032fa",
+  "round2_corpus": {
+    "detected": 45,
+    "specimens": 21,
+    "total": 176
+  },
+  "rows": [
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 18,
+        "function_flagged": 4,
+        "missed": 5,
+        "total": 11
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 4
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "full": 3,
+          "partial": 1
+        },
+        "spec_extraction_gaps": 3
+      },
+      "failure_signatures": [],
+      "prior_not_measured": true,
+      "round1": null,
+      "round1_status": "not_measured",
+      "round2": {
+        "detected": 4,
+        "fixed_false_alarms_raw": 37,
+        "function_flagged": 7,
+        "missed": 0,
+        "total": 11
+      },
+      "specimen": "specimens/go/go-01-inventory-api",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 12,
+        "function_flagged": 3,
+        "missed": 7,
+        "total": 10
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 12,
+        "function_flagged": 6,
+        "missed": 2,
+        "total": 10
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 14,
+        "function_flagged": 6,
+        "missed": 2,
+        "total": 10
+      },
+      "specimen": "specimens/go/go-02-logscan-cli",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 13,
+        "function_flagged": 9,
+        "missed": 2,
+        "total": 11
+      },
+      "extraction": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "full": 2,
+          "partial": 1
+        },
+        "spec_extraction_gaps": 2
+      },
+      "extraction_fixed": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "full": 2,
+          "partial": 1
+        },
+        "spec_extraction_gaps": 2
+      },
+      "failure_signatures": [],
+      "prior_not_measured": true,
+      "round1": null,
+      "round1_status": "not_measured",
+      "round2": {
+        "detected": 4,
+        "fixed_false_alarms_raw": 32,
+        "function_flagged": 7,
+        "missed": 0,
+        "total": 11
+      },
+      "specimen": "specimens/go/go-03-auth-gateway",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 8,
+        "function_flagged": 1,
+        "missed": 10,
+        "total": 11
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 4
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "full": 3,
+          "partial": 1
+        },
+        "spec_extraction_gaps": 2
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 19,
+        "function_flagged": 6,
+        "missed": 2,
+        "total": 11
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 23,
+        "function_flagged": 5,
+        "missed": 3,
+        "total": 11
+      },
+      "specimen": "specimens/python/py-01-expense-tracker",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 1,
+        "fixed_false_alarms_raw": 5,
+        "function_flagged": 1,
+        "missed": 7,
+        "total": 9
+      },
+      "extraction": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "full": 1,
+          "partial": 1
+        },
+        "spec_extraction_gaps": 2
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 2
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 6,
+        "function_flagged": 5,
+        "missed": 2,
+        "total": 9
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 14,
+        "function_flagged": 4,
+        "missed": 3,
+        "total": 9
+      },
+      "specimen": "specimens/python/py-02-report-cli",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 7,
+        "function_flagged": 1,
+        "missed": 9,
+        "total": 10
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 2
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 2
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 1,
+        "fixed_false_alarms_raw": 20,
+        "function_flagged": 6,
+        "missed": 3,
+        "total": 10
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 1,
+        "fixed_false_alarms_raw": 19,
+        "function_flagged": 6,
+        "missed": 3,
+        "total": 10
+      },
+      "specimen": "specimens/python/py-03-ledger-api",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 5,
+        "function_flagged": 0,
+        "missed": 11,
+        "total": 11
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 2
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 2
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 9,
+        "function_flagged": 6,
+        "missed": 2,
+        "total": 11
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 25,
+        "function_flagged": 5,
+        "missed": 3,
+        "total": 11
+      },
+      "specimen": "specimens/python/py-04-doc-vault",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": null,
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "specimen": "specimens/python/py-05-intutils",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": null,
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "specimen": "specimens/python/py-06-payment-posting",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": null,
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 1,
+        "missed": 0,
+        "total": 1
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "specimen": "specimens/python/py-07-seq-posting",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": null,
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 1,
+        "missed": 0,
+        "total": 1
+      },
+      "specimen": "specimens/python/py-08-payout-split",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 1,
+        "fixed_false_alarms_raw": 12,
+        "function_flagged": 2,
+        "missed": 9,
+        "total": 12
+      },
+      "extraction": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "full": 2,
+          "partial": 1
+        },
+        "spec_extraction_gaps": 2
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 3
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": true,
+      "round1": null,
+      "round1_status": "not_measured",
+      "round2": {
+        "detected": 4,
+        "fixed_false_alarms_raw": 24,
+        "function_flagged": 6,
+        "missed": 2,
+        "total": 12
+      },
+      "specimen": "specimens/rust/rs-01-bank-core",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 10,
+        "function_flagged": 0,
+        "missed": 11,
+        "total": 11
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 13,
+        "function_flagged": 7,
+        "missed": 2,
+        "total": 11
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 11,
+        "function_flagged": 7,
+        "missed": 2,
+        "total": 11
+      },
+      "specimen": "specimens/rust/rs-02-kv-server",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 2,
+        "function_flagged": 1,
+        "missed": 10,
+        "total": 11
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "partial": 1
+        },
+        "spec_extraction_gaps": 2
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 22,
+        "function_flagged": 4,
+        "missed": 7,
+        "total": 11
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 18,
+        "function_flagged": 5,
+        "missed": 6,
+        "total": 11
+      },
+      "specimen": "specimens/rust/rs-03-matrix-tool",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 1,
+        "fixed_false_alarms_raw": 21,
+        "function_flagged": 6,
+        "missed": 3,
+        "total": 10
+      },
+      "extraction": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "full": 3,
+          "partial": 1
+        },
+        "spec_extraction_gaps": 13
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 4
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 32,
+        "function_flagged": 6,
+        "missed": 1,
+        "total": 10
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 39,
+        "function_flagged": 6,
+        "missed": 1,
+        "total": 10
+      },
+      "specimen": "specimens/solidity/sol-01-token-vault",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 9,
+        "function_flagged": 9,
+        "missed": 0,
+        "total": 11
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 3
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 3
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 4,
+        "fixed_false_alarms_raw": 29,
+        "function_flagged": 7,
+        "missed": 0,
+        "total": 11
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 4,
+        "fixed_false_alarms_raw": 23,
+        "function_flagged": 7,
+        "missed": 0,
+        "total": 11
+      },
+      "specimen": "specimens/solidity/sol-02-auction",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 27,
+        "function_flagged": 6,
+        "missed": 1,
+        "total": 10
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 4
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 4
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": true,
+      "round1": null,
+      "round1_status": "not_measured",
+      "round2": {
+        "detected": 5,
+        "fixed_false_alarms_raw": 52,
+        "function_flagged": 4,
+        "missed": 1,
+        "total": 10
+      },
+      "specimen": "specimens/solidity/sol-03-staking-rewards",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 1,
+        "fixed_false_alarms_raw": 24,
+        "function_flagged": 4,
+        "missed": 7,
+        "total": 12
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 2
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "full": 1,
+          "partial": 1
+        },
+        "spec_extraction_gaps": 6
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 45,
+        "function_flagged": 10,
+        "missed": 0,
+        "total": 12
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 2,
+        "fixed_false_alarms_raw": 45,
+        "function_flagged": 10,
+        "missed": 0,
+        "total": 12
+      },
+      "specimen": "specimens/typescript/ts-01-task-board",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 1,
+        "fixed_false_alarms_raw": 17,
+        "function_flagged": 2,
+        "missed": 8,
+        "total": 11
+      },
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 2
+        },
+        "spec_extraction_gaps": 0
+      },
+      "extraction_fixed": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 2
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 33,
+        "function_flagged": 8,
+        "missed": 0,
+        "total": 11
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 31,
+        "function_flagged": 8,
+        "missed": 0,
+        "total": 11
+      },
+      "specimen": "specimens/typescript/ts-02-url-shortener",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": {
+        "detected": 0,
+        "fixed_false_alarms_raw": 21,
+        "function_flagged": 4,
+        "missed": 6,
+        "total": 10
+      },
+      "extraction": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "full": 1,
+          "partial": 1
+        },
+        "spec_extraction_gaps": 2
+      },
+      "extraction_fixed": {
+        "directory_status": "partial",
+        "file_status_counts": {
+          "partial": 2
+        },
+        "spec_extraction_gaps": 5
+      },
+      "failure_signatures": [],
+      "prior_not_measured": true,
+      "round1": null,
+      "round1_status": "not_measured",
+      "round2": {
+        "detected": 3,
+        "fixed_false_alarms_raw": 28,
+        "function_flagged": 7,
+        "missed": 0,
+        "total": 10
+      },
+      "specimen": "specimens/typescript/ts-03-invoice-cli",
+      "status": "measured",
+      "success_attempt": 1
+    },
+    {
+      "attempts": 1,
+      "baseline": null,
+      "extraction": {
+        "directory_status": "full_success",
+        "file_status_counts": {
+          "full": 1
+        },
+        "spec_extraction_gaps": 0
+      },
+      "failure_signatures": [],
+      "prior_not_measured": false,
+      "round1": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 1,
+        "missed": 0,
+        "total": 1
+      },
+      "round1_status": "measured",
+      "round2": {
+        "detected": 0,
+        "fixed_false_alarms_raw": null,
+        "function_flagged": 1,
+        "missed": 0,
+        "total": 1
+      },
+      "specimen": "specimens/typescript/ts-04-invoice-discount",
+      "status": "measured",
+      "success_attempt": 1
+    }
+  ],
+  "schema": "mumei-demo/lane-c-round-summary/v1",
+  "status_counts": {
+    "incomplete": 0,
+    "measured": 21,
+    "not_measured": 0
+  }
+}
