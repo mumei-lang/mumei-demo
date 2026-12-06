@@ -110,6 +110,43 @@
           "min": 5
         }
       },
+      "cohorts": [
+        {
+          "cohort": "d14598043896",
+          "configuration": {
+            "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+            "llm_configured": false,
+            "mumei_agent_commit": "bb49e10cdef06550c8a1fefef070178f46d742a0",
+            "mumei_commit": "7e9b9545fa78a2e2dea9bc0196bcc418e486f2c3",
+            "mumei_version": "mumei 0.7.1"
+          },
+          "current": true,
+          "detected": 37,
+          "findings_total": 45,
+          "fixed_false_alarms": 0,
+          "generated_at_span": [
+            "2026-11-29T22:51:14Z"
+          ],
+          "specimens": [
+            "go-01-inventory-api",
+            "go-02-logscan-cli",
+            "go-03-auth-gateway",
+            "py-01-expense-tracker",
+            "py-02-report-cli",
+            "py-03-ledger-api",
+            "py-04-doc-vault",
+            "rs-01-bank-core",
+            "rs-02-kv-server",
+            "rs-03-matrix-tool",
+            "sol-01-token-vault",
+            "sol-02-auction",
+            "sol-03-staking-rewards",
+            "ts-01-task-board",
+            "ts-02-url-shortener",
+            "ts-03-invoice-cli"
+          ]
+        }
+      ],
       "cost_usd": 0.0,
       "detected": {
         "max": 37,
@@ -192,6 +229,45 @@
           "min": 2
         }
       },
+      "cohorts": [
+        {
+          "cohort": "28cb5376d497",
+          "configuration": {
+            "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown",
+            "llm_configured": true,
+            "llm_endpoint": "openrouter.ai",
+            "llm_model": "openai/gpt-6-luna",
+            "mumei_agent_commit": "e8be527273238327ad76847bc271d56bd8876b33",
+            "mumei_commit": "36eb5346fbe3d401cf3229cd17739fa28c8bbf3f",
+            "mumei_version": "mumei 0.6.23"
+          },
+          "current": true,
+          "detected": 12,
+          "findings_total": 200,
+          "fixed_false_alarms": 211,
+          "generated_at_span": [
+            "2026-11-03T05:18:58Z"
+          ],
+          "specimens": [
+            "go-01-inventory-api",
+            "go-02-logscan-cli",
+            "go-03-auth-gateway",
+            "py-01-expense-tracker",
+            "py-02-report-cli",
+            "py-03-ledger-api",
+            "py-04-doc-vault",
+            "rs-01-bank-core",
+            "rs-02-kv-server",
+            "rs-03-matrix-tool",
+            "sol-01-token-vault",
+            "sol-02-auction",
+            "sol-03-staking-rewards",
+            "ts-01-task-board",
+            "ts-02-url-shortener",
+            "ts-03-invoice-cli"
+          ]
+        }
+      ],
       "cost_usd": 0.217611,
       "detected": {
         "max": 12,

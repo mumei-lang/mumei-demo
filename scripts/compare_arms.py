@@ -7,7 +7,11 @@
   written by scripts/run_llm_only.py)
 
 All three are scored against the same DEFECTS.json ground truth, so the
-counts line up. This script reads committed output only; it calls no model
+counts line up. Audit-arm coverage may span multiple measurement
+configurations (for example a re-measured corpus beside preserved baseline
+artifacts): configuration cohorts are aggregated strictly per configuration —
+never mixed — and non-current cohorts stay visible as explicit cohort rows
+rather than being dropped. This script reads committed output only; it calls no model
 and runs no audit. It writes specimens/scoreboard/arms.{json,svg},
 specimens/COMPARISON.md and the comparison block of the top-level README.
 """
@@ -48,6 +52,25 @@ def _detected(defects: list[dict], statuses=("detected",)) -> set[tuple[str, str
     return {(d["specimen"], d["id"]) for d in defects if d["status"] in statuses}
 
 
+TIMING_META_KEYS = ("generated_at", "rescored_at")
+
+
+def configuration_key(meta: dict) -> str:
+    """Measurement-configuration identity of one coverage meta, excluding
+    wall-clock timing fields. Two audit invocations with identical tool
+    commits, versions, model, endpoint and command are the same measurement
+    configuration even when they ran at different times; anything else is a
+    different configuration cohort and must never be silently aggregated."""
+    config = {k: v for k, v in sorted(meta.items())
+              if k not in TIMING_META_KEYS and not k.endswith("_at")}
+    return json.dumps(config, sort_keys=True)
+
+
+def cohort_digest(key: str) -> str:
+    import hashlib
+    return hashlib.sha256(key.encode()).hexdigest()[:12]
+
+
 def load_audit_arm(specimens: list[Path], llm: bool) -> dict | None:
     """Per-defect results of one audit mode, or None when any specimen lacks it."""
     covs = []
@@ -63,21 +86,55 @@ def load_audit_arm(specimens: list[Path], llm: bool) -> dict | None:
             raise SystemExit(f"{d.name}: defect catalog changed since the {'with-LLM' if llm else 'no-LLM'} "
                              "audit was scored; run scripts/run_specimen_audits.py --rescore")
         covs.append(cov)
-    metas = {json.dumps(c["meta"], sort_keys=True) for c in covs}
-    if len(metas) != 1:
-        raise SystemExit(f"{'with-LLM' if llm else 'no-LLM'} audit output comes from different runs")
-    defects = [dict(df, specimen=c["specimen"], language=c["language"]) for c in covs for df in c["defects"]]
-    fixed = [c["fixed"] for c in covs if c.get("fixed")]
-    return {
-        "meta": covs[0]["meta"],
-        "defects": defects,
-        "kinds": _audit_kinds(specimens, covs, llm),
-        "runs": [{
-            "detected": _detected(defects),
-            "flagged": _detected(defects, ("detected", "function_flagged")),
-            "findings": _sum_findings([c["finding_counts"] for c in covs]),
+    for c in covs:
+        if not c.get("meta"):
+            raise SystemExit(f"{c['specimen']}: {'with-LLM' if llm else 'no-LLM'} coverage.json has no run "
+                             "metadata; configuration cohorts cannot be established")
+    cohorts: dict[str, list[dict]] = {}
+    for c in covs:
+        cohorts.setdefault(configuration_key(c["meta"]), []).append(c)
+    stamps = {k: max((c["meta"].get("generated_at") or "" for c in cs), default="")
+              for k, cs in cohorts.items()}
+    current_key = max(stamps, key=lambda k: stamps[k])
+    runs = []
+    cohort_rows = []
+    for key in sorted(cohorts, key=lambda k: (k != current_key, k)):
+        cs = cohorts[key]
+        defects = [dict(df, specimen=c["specimen"], language=c["language"]) for c in cs for df in c["defects"]]
+        fixed = [c["fixed"] for c in cs if c.get("fixed")]
+        is_current = key == current_key
+        cohort_rows.append({
+            "cohort": cohort_digest(key),
+            "current": is_current,
+            "specimens": sorted(c["specimen"] for c in cs),
+            "detected": len(_detected(defects)),
+            "findings_total": sum(c["finding_counts"].get("total", 0) for c in cs),
             "fixed_false_alarms": sum(f["false_alarms"] for f in fixed),
-        }],
+            "configuration": {k: v for k, v in sorted(cs[0]["meta"].items())
+                              if k not in TIMING_META_KEYS and not k.endswith("_at")},
+            "generated_at_span": sorted({c["meta"].get("generated_at") for c in cs if c["meta"].get("generated_at")}),
+        })
+    # The arm's aggregated measurement rows cover exactly one configuration —
+    # the current cohort. Stale cohorts are never aggregated into these rows;
+    # they remain visible only through the explicit cohort listing above.
+    cs = cohorts[current_key]
+    defects = [dict(df, specimen=c["specimen"], language=c["language"]) for c in cs for df in c["defects"]]
+    fixed = [c["fixed"] for c in cs if c.get("fixed")]
+    runs.append({
+        "detected": _detected(defects),
+        "flagged": _detected(defects, ("detected", "function_flagged")),
+        "findings": _sum_findings([c["finding_counts"] for c in cs]),
+        "fixed_false_alarms": sum(f["false_alarms"] for f in fixed),
+        "cohort": cohort_digest(current_key),
+        "cohort_current": True,
+    })
+    current_covs = cohorts[current_key]
+    return {
+        "meta": current_covs[0]["meta"],
+        "defects": defects,
+        "kinds": _audit_kinds(specimens, current_covs, llm),
+        "runs": runs,
+        "cohorts": cohort_rows,
         "fixed_specimens": len(fixed),
     }
 
@@ -194,6 +251,8 @@ def summarize(arms: dict[str, dict | None], history: dict, total: int,
             "by_language": langs,
             "meta": arm["meta"],
         }
+        if arm.get("cohorts") is not None:
+            entry["cohorts"] = arm["cohorts"]
         if name == "llm":
             entry["cost_usd"] = round(sum(u["cost_usd"] for u in arm["usage"]) / len(arm["usage"]), 6)
             entry["seconds"] = round(sum(u["seconds"] for u in arm["usage"]) / len(arm["usage"]), 1)
@@ -416,6 +475,29 @@ def readme_block(summary: dict) -> str:
     return "\n".join(lines)
 
 
+def cohort_lines(summary: dict) -> list[str]:
+    """Explicit visibility for multi-cohort arms: which specimens belong to
+    which measurement configuration, with the stale cohorts labeled — never
+    dropped, never aggregated into the current measurement rows."""
+    rows = []
+    for name in ARMS:
+        entry = (summary.get("arms") or {}).get(name)
+        cohorts = (entry or {}).get("cohorts") or []
+        if len(cohorts) < 2:
+            continue
+        rows.append(f"**{ARM_LABEL[name]}** — {len(cohorts)} configuration cohorts present; "
+                    "aggregated rows above cover the current cohort only:")
+        for c in cohorts:
+            label = "current" if c["current"] else "stale (preserved baseline — not aggregated)"
+            cfg = c["configuration"]
+            pins = ", ".join(f"{k} `{str(v)[:12]}`" for k, v in cfg.items()
+                             if k in ("mumei_commit", "mumei_agent_commit", "llm_model", "mumei_version"))
+            rows.append(f"- cohort `{c['cohort']}` ({label}): {len(c['specimens'])} specimens, "
+                        f"detected {c['detected']}, false alarms {c['fixed_false_alarms']} — {pins}")
+        rows.append("")
+    return rows
+
+
 def report(summary: dict) -> str:
     model = _model(summary)
     lines = [
@@ -450,6 +532,12 @@ def report(summary: dict) -> str:
         "model response time for LLM only, so the two are not directly comparable.",
         "",
     ]
+    cl = cohort_lines(summary)
+    if cl:
+        lines += ["## Configuration cohorts", "",
+                  "Coverage artifacts from different measurement configurations are never "
+                  "aggregated together. Each cohort is listed explicitly; stale cohorts are "
+                  "preserved measurement history, not part of the current rows.", ""] + cl
     ov = overlap_lines(summary)
     if ov:
         lines += ["## Complementarity", "",
