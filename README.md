@@ -65,7 +65,7 @@ Evidence snapshot: recorded 2026-11-30 and 2026-12-06; verifier for mumei-checke
 | mumei (reference ports) | — | 71 / 71 | 0 | 0 | — |
 | LLM only (judges the source) | openai/gpt-6-luna | 58 (55–59) / 71 | 2 (0–2) | 11 (10–16) | $0.14 |
 | mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 46 (46–48) / 71 | 0 | 2 (1–3) | $0.15 |
-| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 54 (48–55) / 71 | 4 (3–4) | 11 (10–11) | $0.07 |
+| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 51 / 71 | 4 | 12 | $0.03 |
 
 Fidelity gate note: mumei + LLM (LLM ports, mumei checks) excludes 21 (21–23) raw verifier proof(s) per run from acceptance. False acceptance and fixed-proven are post-gate projections; raw verifier outcomes, unresolved/unsupported rows and fixed-side impact are in [proofs/RESULTS.md](proofs/RESULTS.md).
 

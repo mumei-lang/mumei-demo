@@ -2,83 +2,83 @@
   "schema": "mumei-demo.llm-contract-mutation-survival/v0",
   "status": "measured",
   "report_only": true,
-  "benchmark_digest": "3d8745d0ea30e75e74202cc5c4694aae6bc73a76dba704696b3d61f2e8b5cdb0",
+  "benchmark_digest": "1321682b1d80bda23b58b4efefe302c9af5425289716ac093700d5008de67e3d",
   "limits": {
-    "max_cases": 8,
+    "max_cases": 3,
     "max_mutants_per_case": 6,
     "verify_timeout_seconds": 60
   },
+  "interpretation_caveat": "carried forward per supersession-not-rewrite (first recorded for mumei-demo#553, 2026-12-04): this measurer's verdict parser expects verifier status 'verified', but the verifier emits 'success' for surviving mutants \u2014 survivors are misclassified as invalid. Kills remain real kills, but invalid counts may include misclassified survivors: every survived==0 aggregate in this artifact is not_established, never evidence of absence. Corrected measurement: proofs/mutation-survival/defect-directed-sensitivity.json",
   "trust_boundary": "finite mutation survival is contract-sensitivity evidence only \u2014 not semantic equivalence, business adequacy, extraction fidelity, or correctness proof; benchmark outcome labels are digest-pinned inputs, never recomputed or re-judged; incomplete coverage is explicit",
   "bucket_separation": {
     "both_right": {
-      "cases": 2,
-      "measured": 2,
+      "cases": 1,
+      "measured": 1,
       "killed": 6,
       "survived": 0,
       "mean_mutation_score": 1.0
     },
     "false_acceptance": {
-      "cases": 2,
-      "measured": 2,
-      "killed": 6,
+      "cases": 1,
+      "measured": 1,
+      "killed": 4,
       "survived": 0,
       "mean_mutation_score": 1.0
     },
     "false_positive": {
-      "cases": 2,
-      "measured": 2,
-      "killed": 9,
-      "survived": 0,
-      "mean_mutation_score": 1.0
-    },
-    "inconclusive": {
-      "cases": 2,
-      "measured": 2,
-      "killed": 7,
+      "cases": 1,
+      "measured": 1,
+      "killed": 4,
       "survived": 0,
       "mean_mutation_score": 1.0
     }
   },
   "cases": [
     {
-      "id": "GO01-D03",
+      "id": "GO01-D02",
       "specimen": "go-01-inventory-api",
       "language": "go",
-      "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
+      "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
       "outcome_bucket": "both_right",
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 5,
+      "killed": 6,
       "survived": 0,
       "invalid": 0,
       "mutation_score": 1.0,
       "rows": [
         {
-          "mutant": "{'op': 'relational', 'at': 23, 'from': '<=', 'to': '<'}",
+          "mutant": "{'op': 'relational', 'at': 25, 'from': '<=', 'to': '<'}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'constant', 'at': 26, 'from': '0', 'to': '1'}",
+          "mutant": "{'op': 'constant', 'at': 28, 'from': '0', 'to': '1'}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'relational', 'at': 113, 'from': '<', 'to': '<='}",
+          "mutant": "{'op': 'logical', 'at': 30, 'from': '||', 'to': '&&'}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'arithmetic', 'at': 223, 'from': '+', 'to': '-'}",
+          "mutant": "{'op': 'relational', 'at': 42, 'from': '<=', 'to': '<'}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'arithmetic', 'at': 249, 'from': '-', 'to': '+'}",
+          "mutant": "{'op': 'constant', 'at': 45, 'from': '0', 'to': '1'}",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "mutant": "{'op': 'arithmetic', 'at': 129, 'from': '+', 'to': '-'}",
           "outcome": "killed",
           "reason": null
         }
-      ]
+      ],
+      "coverage_note": "mutation coverage truncated to first 6 mutants \u2014 incomplete coverage is explicit, never clean"
     },
     {
       "id": "PY03-D05",
@@ -126,207 +126,39 @@
       ]
     },
     {
-      "id": "GO01-D02",
+      "id": "GO01-D07",
       "specimen": "go-01-inventory-api",
       "language": "go",
-      "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
+      "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
       "outcome_bucket": "false_positive",
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 6,
+      "killed": 4,
       "survived": 0,
       "invalid": 0,
       "mutation_score": 1.0,
       "rows": [
         {
-          "mutant": "{'op': 'relational', 'at': 25, 'from': '<=', 'to': '<'}",
+          "mutant": "{'op': 'logical', 'at': 29, 'from': '&&', 'to': '||'}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'constant', 'at': 28, 'from': '0', 'to': '1'}",
+          "mutant": "{'op': 'relational', 'at': 38, 'from': '<', 'to': '<='}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'logical', 'at': 30, 'from': '||', 'to': '&&'}",
+          "mutant": "{'op': 'constant', 'at': 40, 'from': '0', 'to': '1'}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'relational', 'at': 42, 'from': '<=', 'to': '<'}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'constant', 'at': 45, 'from': '0', 'to': '1'}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'arithmetic', 'at': 129, 'from': '+', 'to': '-'}",
-          "outcome": "killed",
-          "reason": null
-        }
-      ],
-      "coverage_note": "mutation coverage truncated to first 6 mutants \u2014 incomplete coverage is explicit, never clean"
-    },
-    {
-      "id": "PY02-D05",
-      "specimen": "py-02-report-cli",
-      "language": "python",
-      "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
-      "outcome_bucket": "inconclusive",
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 6,
-      "survived": 0,
-      "invalid": 0,
-      "mutation_score": 1.0,
-      "rows": [
-        {
-          "mutant": "{'op': 'constant', 'at': 28, 'from': '0', 'to': '1'}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'constant', 'at': 47, 'from': '0', 'to': '1'}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'relational', 'at': 66, 'from': '<', 'to': '<='}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'arithmetic', 'at': 267, 'from': '+', 'to': '-'}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'relational', 'at': 282, 'from': '>', 'to': '>='}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'arithmetic', 'at': 305, 'from': '-', 'to': '+'}",
-          "outcome": "killed",
-          "reason": null
-        }
-      ],
-      "coverage_note": "mutation coverage truncated to first 6 mutants \u2014 incomplete coverage is explicit, never clean"
-    },
-    {
-      "id": "GO01-D04",
-      "specimen": "go-01-inventory-api",
-      "language": "go",
-      "case_hash": "683f69ef1dfb97a0d5e58655a56c8fc54f6a72145cb2bc6ad7f83888a4084d0c",
-      "outcome_bucket": "both_right",
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 1,
-      "survived": 0,
-      "invalid": 0,
-      "mutation_score": 1.0,
-      "rows": [
-        {
-          "mutant": "{'op': 'constant', 'at': 42, 'from': '0', 'to': '1'}",
-          "outcome": "killed",
-          "reason": null
-        }
-      ]
-    },
-    {
-      "id": "PY04-D10",
-      "specimen": "py-04-doc-vault",
-      "language": "python",
-      "case_hash": "7977080cd82906ee9e7e6e3e72edc57b05983ceebda1dd84dca447151d29c5eb",
-      "outcome_bucket": "false_acceptance",
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 2,
-      "survived": 0,
-      "invalid": 1,
-      "mutation_score": 1.0,
-      "rows": [
-        {
-          "mutant": "{'op': 'relational', 'at': 31, 'from': '<=', 'to': '<'}",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'success'"
-        },
-        {
-          "mutant": "{'op': 'constant', 'at': 34, 'from': '0', 'to': '1'}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'arithmetic', 'at': 108, 'from': '+', 'to': '-'}",
-          "outcome": "killed",
-          "reason": null
-        }
-      ]
-    },
-    {
-      "id": "GO02-D02",
-      "specimen": "go-02-logscan-cli",
-      "language": "go",
-      "case_hash": "d5ef00897dcb8142f7006c85722384a7e2668da09166222a8fcaec4018832fc3",
-      "outcome_bucket": "false_positive",
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 3,
-      "survived": 0,
-      "invalid": 0,
-      "mutation_score": 1.0,
-      "rows": [
-        {
-          "mutant": "{'op': 'relational', 'at': 25, 'from': '>', 'to': '>='}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'constant', 'at': 27, 'from': '0', 'to': '1'}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'constant', 'at': 54, 'from': '0', 'to': '1'}",
-          "outcome": "killed",
-          "reason": null
-        }
-      ]
-    },
-    {
-      "id": "RS01-D02",
-      "specimen": "rs-01-bank-core",
-      "language": "rust",
-      "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
-      "outcome_bucket": "inconclusive",
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 1,
-      "survived": 0,
-      "invalid": 2,
-      "mutation_score": 1.0,
-      "rows": [
-        {
-          "mutant": "{'op': 'relational', 'at': 31, 'from': '>', 'to': '>='}",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'success'"
-        },
-        {
-          "mutant": "{'op': 'constant', 'at': 47, 'from': '0', 'to': '1'}",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'inconclusive'"
-        },
-        {
-          "mutant": "{'op': 'arithmetic', 'at': 70, 'from': '-', 'to': '+'}",
+          "mutant": "{'op': 'relational', 'at': 154, 'from': '<', 'to': '<='}",
           "outcome": "killed",
           "reason": null
         }
       ]
     }
-  ],
-  "interpretation_caveat": "corrected_by mumei-demo#553 (2026-12-04): the verdict parser used for this measurement expected verifier status 'verified', but the verifier emits 'success' for surviving mutants \u2014 any survivor would have been misclassified as invalid. Kills remain real kills, but invalid counts may include misclassified survivors: every survived==0 aggregate in this artifact is not_established, never evidence of absence. Corrected measurement: proofs/mutation-survival/defect-directed-sensitivity.json"
+  ]
 }
