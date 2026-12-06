@@ -313,9 +313,19 @@ def discharge_report(prelude: str, body: str, caller_requires: str) -> dict:
             "undischarged": undischarged,
             "context": sorted(context),
         })
+    undischarged = sum(1 for r in rows if r["status"] == "undischarged")
+    decided = sum(1 for r in rows if r["status"] in ("undischarged", "discharged"))
+    if undischarged:
+        verdict = "callee-precondition-risk"
+    elif decided:
+        verdict = "discharged"
+    else:
+        # every row is trivial (undecidable fragment) or there are no calls at
+        # all — recording "discharged" would equate unexamined with verified
+        verdict = "not_established"
     return {
         "calls": len(rows),
-        "undischarged_calls": sum(1 for r in rows if r["status"] == "undischarged"),
-        "verdict": "callee-precondition-risk" if any(r["status"] == "undischarged" for r in rows) else "discharged",
+        "undischarged_calls": undischarged,
+        "verdict": verdict,
         "rows": [{k: v for k, v in r.items() if k != "pos"} for r in rows],
     }
