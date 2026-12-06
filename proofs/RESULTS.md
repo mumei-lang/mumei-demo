@@ -9,7 +9,7 @@ Each of the 71 specimen defects in a category Mumei targets has a requirement an
 | mumei (reference ports) | — | 1 | 71 / 71 | 71 / 71 | 71 | 0 | 0 | 0 | 0 | 0 | 0 | — |
 | LLM only (judges the source) | openai/gpt-6-luna | 3 | 69 (69–71) / 71 | 60 (55–61) / 71 | 58 (55–59) | 2 (0–2) | 11 (10–16) | 0 | 0 | 0 | 0 | $0.14 |
 | mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 3 | 60 (59–61) / 71 | 56 (55–56) / 71 | 46 (46–48) | 0 | 2 (1–3) | 22 (22–24) | 2 (1–2) | 0 | 0 | $0.15 |
-| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 3 | 61 (61–62) / 71 | 55 / 71 | 50 (49–51) | 4 (4–5) | 12 (10–12) | 6 (6–10) | 3 (2–3) | 0 | 0 | $0.08 |
+| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 3 | 65 (60–66) / 71 | 58 (52–59) / 71 | 54 (48–55) | 4 (3–4) | 11 (10–11) | 2 (2–13) | 2 (1–3) | 0 | 0 | $0.07 |
 
 Outcome taxonomy: false acceptance is a buggy body proven; false positive is a fixed body refuted; unsupported means the input, generated port/contract or verifier capability cannot represent the case; inconclusive means no evidence either way; environment failure means tool/transport failure; budget exhausted means the declared timeout was consumed. These categories are mutually exclusive per-variant outcomes, not proof grades; one shared LLM request failure can therefore produce two environment-failure outcomes.
 
@@ -22,7 +22,7 @@ Fidelity acceptance gate: mumei + LLM (LLM ports, mumei checks) blocks 21 (21–
 | mumei (reference ports) | — | — | 33.4s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
 | LLM only (judges the source) | openai/gpt-6-luna | 2194.6s | — | — |
 | mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 2349.4s | 156.4s / 1166 of 1166 calls | 139920.0s / 1166 of 1166 calls |
-| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 1484.1s | 58.0s / 639 of 639 calls | 76680.0s / 639 of 639 calls |
+| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 999.9s | 57.3s / 639 of 639 calls | 76680.0s / 639 of 639 calls |
 
 Verification time and budget are wall seconds and the declared per-attempt timeout aggregated over recorded outcome-determining verifier calls, including vacuity controls, fidelity replay calls, output-equivalence calls and the per-call input/output glue inside `verify_text`. Certificate emission/rechecks, case-level orchestration and provider calls are outside that measurement. Older committed rows show the measured fraction of expected verifier calls, so partial `--only` refreshes cannot look fully instrumented. Model time/cost come only from provider usage metadata.
 
@@ -42,32 +42,33 @@ Proof certificates: 71 / 71 proven fixed ports have one, emitted with `mumei ver
 
 Lean bridge: not run for this result (`--lean-bridge`).
 
-Vacuity control for mumei + LLM contract (LLM writes the contract, reference ports) (openai/gpt-6-luna), per run: 61 / 71, 61 / 71, 62 / 71 pass. A raw verifier proof under a weak or vacuous contract still indicates a contract-writing error, but the fidelity gate keeps it out of benchmark acceptance as unsupported/inconclusive evidence.
+Vacuity control for mumei + LLM contract (LLM writes the contract, reference ports) (openai/gpt-6-luna), per run: 66 / 71, 65 / 71, 60 / 71 pass. A raw verifier proof under a weak or vacuous contract still indicates a contract-writing error, but the fidelity gate keeps it out of benchmark acceptance as unsupported/inconclusive evidence.
 
 Proof certificates for mumei + LLM (LLM ports, mumei checks) (openai/gpt-6-luna), per run: 68 / 68, 67 / 67, 69 / 69 proven fixed ports have one, emitted and re-checked like the reference ones and committed as `mumei-llm/<model>-run<n>.fixed.proof.json` next to the case. Trust: Z3 204.
 
 ## Raw verifier/model wrong answers by case (runs out of total, before fidelity projection)
 
-- mumei + LLM contract (LLM writes the contract, reference ports): `GO01-D02` fixed rejected (2/3), `GO02-D02` fixed rejected (1/3), `PY02-D04` fixed rejected (3/3), `PY02-D08` fixed rejected (3/3), `PY03-D05` buggy accepted (3/3), `PY04-D10` buggy accepted (3/3), `RS01-D05` fixed rejected (1/3), `SOL01-D02` fixed rejected (2/3), `SOL01-D06` fixed rejected (1/3), `SOL01-D08` fixed rejected (3/3), `SOL02-D06` fixed rejected (3/3), `SOL02-D08` fixed rejected (3/3), `SOL03-D02` buggy accepted (3/3), `SOL03-D03` fixed rejected (3/3), `SOL03-D07` fixed rejected (3/3), `TS01-D04` fixed rejected (3/3), `TS01-D12` fixed rejected (3/3), `TS03-D05` buggy accepted (1/3), `TS03-D09` buggy accepted (3/3)
-  - `GO01-D02` model's ensures (from a wrong run): `(request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647 => result.ok) && ((packs == 0 || per_pack == 0) => !result.`
-  - `GO02-D02` model's ensures (from a wrong run): `(count == 0 => result == 0) && (count != 0 => result == total / count)`
-  - `PY02-D04` model's ensures (from a wrong run): `((len(row) < 4) => (!result.ok)) && ((len(row) >= 4) => (result.ok && (result.value == row[3])))`
-  - `PY02-D08` model's ensures (from a wrong run): `(result.ok => (hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && hours * 60 + minutes > 0)) && ((hours >= 0 && minutes >= 0 && hours <= 9999 &&`
+- mumei + LLM contract (LLM writes the contract, reference ports): `GO01-D03` fixed rejected (1/3), `PY02-D04` fixed rejected (3/3), `PY02-D08` fixed rejected (3/3), `PY03-D05` buggy accepted (2/3), `PY04-D10` buggy accepted (2/3), `RS01-D12` buggy accepted (1/3), `SOL01-D02` fixed rejected (1/3), `SOL01-D06` fixed rejected (2/3), `SOL01-D08` fixed rejected (3/3), `SOL02-D06` fixed rejected (3/3), `SOL02-D07` fixed rejected (1/3), `SOL02-D08` fixed rejected (3/3), `SOL02-D11` fixed rejected (1/3), `SOL03-D02` buggy accepted (1/3), `SOL03-D02` fixed rejected (1/3), `SOL03-D03` fixed rejected (2/3), `SOL03-D07` fixed rejected (3/3), `TS01-D04` fixed rejected (3/3), `TS01-D12` fixed rejected (2/3), `TS03-D05` buggy accepted (2/3), `TS03-D09` buggy accepted (3/3)
+  - `GO01-D03` model's ensures (from a wrong run): `result.ok == (request_valid && item_exists && qty > 0 && qty <= reserved && stock + qty <= 2147483647) && (result.ok => result.stock == stock + qty && result.re`
+  - `PY02-D04` model's ensures (from a wrong run): `(len(row) < 4 => !result.ok) && (len(row) >= 4 => result.ok && result.value == row[3])`
+  - `PY02-D08` model's ensures (from a wrong run): `((hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 && hours * 60 + minutes > 0) => result.ok) && (result.ok => (hours >= 0 && hours <= 9999 && mi`
   - `PY03-D05` model's ensures (from a wrong run): `result.ok && ((offset <= n) => (result.start == offset)) && ((offset > n) => (result.start == n))` — vacuity control not passed in that run
-  - `PY04-D10` model's ensures (from a wrong run): `(ttl_seconds > 0) => (result.ok && result.value == now + ttl_seconds && result.value > now)` — vacuity control not passed in that run
-  - `RS01-D05` model's ensures (from a wrong run): `result.ok == (0 <= index && index < accounts) && (result.ok => result.value == pick(accounts, index))`
-  - `SOL01-D02` model's ensures (from a wrong run): `(result.ok == (allowed >= amount && balance >= amount && recipient_room)) && (result.ok => result.value == allowed - amount)`
-  - `SOL01-D06` model's ensures (from a wrong run): `((sender_is_owner && bps >= 0 && bps <= max_fee) => result == bps) && ((!sender_is_owner || bps < 0 || bps > max_fee) => result == current)`
-  - `SOL01-D08` model's ensures (from a wrong run): `(result.ok => (result.value == pos_shares + shares && pos_shares + shares <= cap)) && (deposit_state_ok && shares > 0 && pos_shares + shares <= cap => result.ok`
-  - `SOL02-D06` model's ensures (from a wrong run): `result == (!is_highest && amount > 0 && auction_active)`
-  - `SOL02-D08` model's ensures (from a wrong run): `(result.ok => (result.value >= now && result.value >= 0 && result.value <= cap)) && ((init_state_ok && increment_valid && max_duration_valid && duration > 0 && `
-  - `SOL03-D02` model's ensures (from a wrong run): `(rpt >= paid) => (result.ok && (result.value == rewards + bal * (rpt - paid) / 1000000000000000000) && (result.value >= rewards))` — vacuity control not passed in that run
-  - `SOL03-D03` model's ensures (from a wrong run): `(is_owner && reward_funded && duration > 0 && rate_positive => result) && (result => is_owner && reward_funded && duration > 0 && rate_positive)`
-  - `SOL03-D07` model's ensures (from a wrong run): `!same_token`
-  - `TS01-D04` model's ensures (from a wrong run): `(active == 0 => result == 0) && (active != 0 => result >= 0 && result <= 100)`
-  - `TS01-D12` model's ensures (from a wrong run): `(page * size >= n => result == 0) && (page * size < n && n < (page + 1) * size => result == n - page * size) && ((page + 1) * size <= n => result == size)`
-  - `TS03-D05` model's ensures (from a wrong run): `result == page * per_page + per_page + (0 - 1)` — vacuity control not passed in that run
-  - `TS03-D09` model's ensures (from a wrong run): `!result.ok || (result.value >= 0 && result.value <= amount && (amount * percent != (amount * percent / 100) * 100 || result.value == amount - amount * percent /` — vacuity control not passed in that run
+  - `PY04-D10` model's ensures (from a wrong run): `(ttl_seconds > 0) => result.ok` — vacuity control not passed in that run
+  - `RS01-D12` model's ensures (from a wrong run): `result.ok && result.balance == balance - cents && result.balance < balance` — vacuity control not passed in that run
+  - `SOL01-D02` model's ensures (from a wrong run): `result.ok == (allowed >= amount && balance >= amount && recipient_room) && (result.ok => result.value == allowed - amount)`
+  - `SOL01-D06` model's ensures (from a wrong run): `((sender_is_owner && bps >= 0 && bps <= max_fee) => result == bps) && (!(sender_is_owner && bps >= 0 && bps <= max_fee) => result == current)`
+  - `SOL01-D08` model's ensures (from a wrong run): `(result.ok => (deposit_state_ok && shares > 0 && pos_shares + shares >= 0 && pos_shares + shares <= cap && result.value == pos_shares + shares)) && (deposit_sta`
+  - `SOL02-D06` model's ensures (from a wrong run): `(result => (!is_highest && amount > 0 && auction_active)) && ((!is_highest && amount > 0 && auction_active) => result)`
+  - `SOL02-D07` model's ensures (from a wrong run): `(result => (sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid)) && ((sender_is_deployer && !initialized && seller_valid &&`
+  - `SOL02-D08` model's ensures (from a wrong run): `(init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap) => result.o`
+  - `SOL02-D11` model's ensures (from a wrong run): `(same_bidder => (result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of)) && ((has_previous && !same_bidder) => (result.bid_of == 0 && result.`
+  - `SOL03-D02` model's ensures (from a wrong run): `!result.ok || (result.value == (rewards + (bal * (rpt - paid) / 1000000000000000000)) )` — vacuity control not passed in that run
+  - `SOL03-D03` model's ensures (from a wrong run): `result == (is_owner && reward_funded && duration > 0 && rate_positive)`
+  - `SOL03-D07` model's ensures (from a wrong run): `result == !same_token`
+  - `TS01-D04` model's ensures (from a wrong run): `(active == 0 => result == 0) && (!(active == 0) => (result >= 0 && result <= 100))`
+  - `TS01-D12` model's ensures (from a wrong run): `(page * size >= n => result == 0) && (page * size < n && (page + 1) * size <= n => result == size) && (page * size < n && (page + 1) * size > n => result == n -`
+  - `TS03-D05` model's ensures (from a wrong run): `result == (page + 1) * per_page - 1 && page * per_page >= 0 && page * per_page < n && result >= 0 && result < n` — vacuity control not passed in that run
+  - `TS03-D09` model's ensures (from a wrong run): `result.ok && result.value >= 0 && result.value <= amount && result.value == amount - amount * percent / 100` — vacuity control not passed in that run
 - LLM only (judges the source): `GO01-D05` fixed rejected (3/3), `GO01-D07` fixed rejected (1/3), `GO02-D01` fixed rejected (3/3), `GO02-D03` fixed rejected (1/3), `GO03-D06` fixed rejected (1/3), `GO03-D07` fixed rejected (1/3), `PY02-D04` fixed rejected (3/3), `PY03-D01` fixed rejected (3/3), `PY03-D02` fixed rejected (3/3), `PY03-D05` buggy accepted (1/3), `PY03-D06` fixed rejected (2/3), `PY04-D10` buggy accepted (2/3), `RS02-D01` fixed rejected (3/3), `RS03-D08` fixed rejected (2/3), `SOL01-D06` fixed rejected (2/3), `SOL02-D06` fixed rejected (1/3), `SOL03-D02` buggy accepted (1/3), `TS01-D12` fixed rejected (2/3), `TS03-D03` fixed rejected (3/3), `TS03-D04` fixed rejected (2/3), `TS03-D09` fixed rejected (1/3)
   - `GO01-D05` fixed rejected, witness: total = 2, locations has length 4294967294 (on a 64-bit system)
   - `GO01-D07` fixed rejected, witness: On a 32-bit Go target: n=0, has_limit=true, limit=2147483648.
@@ -96,4 +97,4 @@ Proof certificates for mumei + LLM (LLM ports, mumei checks) (openai/gpt-6-luna)
 | mumei (reference ports) | — | 15 / 15 | 11 / 11 | 14 / 14 | 12 / 12 | 19 / 19 |
 | LLM only (judges the source) | openai/gpt-6-luna | 11 / 15 | 9 / 11 | 12 / 14 | 9 / 12 | 18 / 19 |
 | mumei + LLM (LLM ports, mumei checks) | openai/gpt-6-luna | 11 / 15 | 7 / 11 | 9 / 14 | 9 / 12 | 11 / 19 |
-| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 9 / 15 | 9 / 11 | 12 / 14 | 8 / 12 | 12 / 19 |
+| mumei + LLM contract (LLM writes the contract, reference ports) | openai/gpt-6-luna | 10 / 15 | 11 / 11 | 13 / 14 | 8 / 12 | 11 / 19 |
