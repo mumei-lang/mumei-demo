@@ -120,6 +120,13 @@ CONTRACT_SYSTEM = (
     "assumption is `true` — never invent validation the requirement does not state, and never narrow "
     "the input domain to only the values that make the promise easy to keep. `ensures` must cover "
     "every input the requirement covers, including boundary and error cases the requirement mentions. "
+    "Correctness promises must not be conditionalized away for inputs the requirement covers: an "
+    "`ensures` implication whose antecedent excludes inputs the written requirement does not itself "
+    "exclude is the same defect as a shrinking `requires`, in a different position. `requires` must "
+    "carry exactly the guarantees the requirement itself states callers have — requirement-derived, "
+    "never invented, never narrower, and never broader than the requirement. When the requirement is "
+    "silent, `requires` is `true`, and the contract must still be written so that the implementation's "
+    "own internal calls can be verified. "
     'Reply with JSON only: {"requires": "<expression>", "ensures": "<expression>"}.'
 )
 CLAUSE_FORBIDDEN = re.compile(r";|\b(requires|ensures|body)\s*:|\batom\s|\btrusted\b")
