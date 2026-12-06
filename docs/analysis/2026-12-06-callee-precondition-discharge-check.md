@@ -21,9 +21,11 @@ Inputs: vendored replication and first-run artifacts pinned in
 [the multi-round comparison](2026-12-06-multiround-prompt-comparison.md).
 Per-round per-case verdicts replayed offline; raw replay output vendored at
 `docs/analysis/evidence/callee-precondition-discharge-replay.json`, sha256
-`5e450a9e91222850c35bd073f4c3c6e9ff01f606705fa49ebc75f64a3a2ac12c` (173884 bytes).
+`7ff6cb9cbdfd1441443b2764728c24cebd9cf142a11de7b68b0eaef557e6ae61` (180774 bytes).
 
-### Results (identical across replication and first run — the check depends only on contract text and body, both stable in the relevant rows)
+#Verdict semantics correction (Devin Review finding, applied before vendoring): cases whose every call row is trivial (undecidable fragment) report `not_established`, never `discharged` — unexamined is not verified.
+
+## Results (identical across replication and first run — the check depends only on contract text and body, both stable in the relevant rows)
 
 - **Detection**: RS01-D05 flagged `callee-precondition-risk` in **all 5
   rounds of arm B in both runs** — and the fixed side was actually refuted
