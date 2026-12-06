@@ -1,0 +1,51 @@
+{
+  "ended_at": "2026-12-06T09:20:53Z",
+  "pins": {
+    "llm_base_url_host": "openrouter.ai",
+    "llm_key_set": true,
+    "llm_model": "openai/gpt-6-luna",
+    "mumei_agent_commit": "3aae5c059e071ebd8c5683e19e7880d284524067",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_demo_commit": "a57014edec7791ea7cb393cdeb7daeb23e4acaa8",
+    "mumei_version": "mumei 0.7.3",
+    "openai_api_key_set": false
+  },
+  "protocol": {
+    "audit_timeout": 900,
+    "command": "<python> scripts/run_specimen_audits.py --with-llm --mumei-bin <mumei-bin> --mumei-agent-repo <mumei-agent> --mumei-repo <mumei> --timeout 900 <specimen>",
+    "invocation_timeout": 3900,
+    "jobs": 4,
+    "max_attempts": 10,
+    "prior_not_measured": [
+      "specimens/rust/rs-01-bank-core",
+      "specimens/solidity/sol-03-staking-rewards",
+      "specimens/go/go-01-inventory-api",
+      "specimens/go/go-03-auth-gateway",
+      "specimens/typescript/ts-03-invoice-cli"
+    ],
+    "specimens": [
+      "specimens/go/go-01-inventory-api",
+      "specimens/go/go-02-logscan-cli",
+      "specimens/go/go-03-auth-gateway",
+      "specimens/python/py-01-expense-tracker",
+      "specimens/python/py-02-report-cli",
+      "specimens/python/py-03-ledger-api",
+      "specimens/python/py-04-doc-vault",
+      "specimens/python/py-05-intutils",
+      "specimens/python/py-06-payment-posting",
+      "specimens/python/py-07-seq-posting",
+      "specimens/python/py-08-payout-split",
+      "specimens/rust/rs-01-bank-core",
+      "specimens/rust/rs-02-kv-server",
+      "specimens/rust/rs-03-matrix-tool",
+      "specimens/solidity/sol-01-token-vault",
+      "specimens/solidity/sol-02-auction",
+      "specimens/solidity/sol-03-staking-rewards",
+      "specimens/typescript/ts-01-task-board",
+      "specimens/typescript/ts-02-url-shortener",
+      "specimens/typescript/ts-03-invoice-cli",
+      "specimens/typescript/ts-04-invoice-discount"
+    ]
+  },
+  "started_at": "2026-12-06T08:58:04Z"
+}
