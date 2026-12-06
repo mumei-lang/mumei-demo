@@ -434,7 +434,7 @@ def main(argv=None) -> int:
     elif args.artifact:
         result = evaluate_artifact(args.artifact)
     else:
-        parser.error("--contract-json or --artifact required")
+        build_parser().error("--contract-json or --artifact required")
     text = json.dumps(result, indent=2, sort_keys=True)
     if args.out:
         args.out.write_text(text, encoding="utf-8")
