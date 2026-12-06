@@ -153,12 +153,16 @@ def assemble_round(round_dir: Path, verify_bytes: bool) -> dict:
     }
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--round", required=True, help="evidence/iteration2/roundN directory")
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--verify-bytes", action="store_true")
-    args = ap.parse_args()
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Assemble additive execution-log chain artifact for iteration-2 rounds")
+    parser.add_argument("--round", required=True, help="evidence/iteration2/roundN directory")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--verify-bytes", action="store_true")
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
     round_dir = Path(args.round)
     result = assemble_round(round_dir, args.verify_bytes)
     out = Path(args.out)

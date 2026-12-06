@@ -182,6 +182,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_golden_path_live_llm.py` | 7 | Golden path live LLM candidate-generation lane — observation lane runner. Implements docs/analysis/2026-12-05-golden-path-live-llm-lane-design.md: the consumer-facing product loop demonstrated end-to-end — an LLM proposes contract candidates for payment-ledger atoms, machinery verifies them with the real verifier (Z3), and verified evidence is packaged for human review. Lane discipline: - NEVER in CI: LLM nondeterminism is structurally incompatible with CI determinism. no workflow references this lane. tests are hermetic only (mock transport bytes), never a live endpoint. - explicit opt-in: `--with-llm` is required for any live model call, consistent with the #667 permanent fix — environment key presence alone NEVER enters the LLM path. without `--with-llm` the lane runs in deterministic fixture mode (mock provider bytes) — always runnable, never degraded. - observation lane, not a gate: no pass/fail semantics on LLM output quality. fail-closed applies to machinery integrity only. - LLM output is untrusted draft bytes: parsed as data, never executed as text, never fed into any execution path. raw output bytes are persisted digest-pinned; reports carry digest+byte_count+verification outcome only, full text capped in length and only when explicitly requested. Cost evidence (observability, never CI): model name, request token usage when the provider reports it, and metering metadata are recorded in a digest-pinned artifact per lane execution. Scope (design review answer): payment-ledger migration only, one atom bundle (split_cents) — minimal surface. Boundary: nothing in this lane is correctness, adequacy, approval, defect-detection, or semantic-equivalence evidence. verification outcomes are mechanical facts about the ported candidate bytes only. |
 | `scripts/generate_iteration2_freeze_plan.py` | 8 | iteration-2 v2 freeze plan generator machinery |
 | `scripts/replay_requires_witness.py` | 3 | Pinned replay-witness evaluator — requires-region non-emptiness scaffolding only |
+| `scripts/assemble_execution_log_chain.py` | 3 | Assemble additive execution-log chain artifact for iteration-2 rounds |
 | `scripts/evaluate_baseline_witness_retention.py` | 5 | independent pinned baseline defect witness retention evaluator |
 | `scripts/check_test_lane_registration.py` | 2 | Fail-closed CI lane registration gate for top-level pytest files. |
 | `scripts/generate_decision_packets.py` | 2 | Deterministic human decision packet generation for open real-migration rows. Prepares review; never manufactures approval. See docs/analysis/2026-12-04-human-decision-packets.md. |
@@ -894,6 +895,16 @@ Pinned replay-witness evaluator — requires-region non-emptiness scaffolding on
 | `--mumei-bin` | `<MUMEI_BIN>` | yes | — | — |
 | `--plan-digest` | `<PLAN_DIGEST>` | no | — | — |
 | `--output` | `<OUTPUT>` | no | — | — |
+
+### `scripts/assemble_execution_log_chain.py`
+
+Assemble additive execution-log chain artifact for iteration-2 rounds
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--round` | `<ROUND>` | yes | — | evidence/iteration2/roundN directory |
+| `--out` | `<OUT>` | yes | — | — |
+| `--verify-bytes` | — | no | `false` | — |
 
 ### `scripts/evaluate_baseline_witness_retention.py`
 

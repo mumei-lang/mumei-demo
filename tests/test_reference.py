@@ -362,6 +362,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
     "scripts/join_guarddrop_decision.py": ["--measurement", "--audit-input", "--audit", "--results", "--output"],
         "scripts/generate_migration_readiness_report.py": ["--check", "--lane"],
         "scripts/replay_requires_witness.py": ["--mumei-bin", "--plan-digest", "--output"],
+        "scripts/assemble_execution_log_chain.py": ["--round", "--out", "--verify-bytes"],
         "scripts/evaluate_baseline_witness_retention.py": ["--requires", "--params", "--types", "--defect", "--root"],
         "scripts/validate_iteration2_v2_schemas.py": ["--plan", "--report", "--candidate-manifest"],
         "scripts/validate_iteration2_measurement_manifests.py": ["--plan", "--manifest", "--record", "--bundle-dir"],
