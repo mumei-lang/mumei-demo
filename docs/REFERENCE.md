@@ -185,6 +185,8 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/replay_requires_witness.py` | 3 | Pinned replay-witness evaluator — requires-region non-emptiness scaffolding only |
 | `scripts/reconstruct_replay_sidecar.py` | 6 | Consumer-side replay sidecar reconstruction and closure validation |
 | `scripts/assemble_execution_log_chain.py` | 3 | Assemble additive execution-log chain artifact for iteration-2 rounds |
+| `scripts/lint_ensures_antecedent_exclusion.py` | 3 | Deterministic offline lint for implication-shifted domain exclusion |
+| `scripts/evaluate_antecedent_exclusion_lint.py` | 2 | Offline replay evaluation of the antecedent-exclusion lint over pinned artifacts |
 | `scripts/evaluate_baseline_witness_retention.py` | 5 | independent pinned baseline defect witness retention evaluator |
 | `scripts/check_test_lane_registration.py` | 2 | Fail-closed CI lane registration gate for top-level pytest files. |
 | `scripts/generate_decision_packets.py` | 2 | Deterministic human decision packet generation for open real-migration rows. Prepares review; never manufactures approval. See docs/analysis/2026-12-04-human-decision-packets.md. |
@@ -935,6 +937,25 @@ Assemble additive execution-log chain artifact for iteration-2 rounds
 | `--round` | `<ROUND>` | yes | — | evidence/iteration2/roundN directory |
 | `--out` | `<OUT>` | yes | — | — |
 | `--verify-bytes` | — | no | `false` | — |
+
+### `scripts/lint_ensures_antecedent_exclusion.py`
+
+Deterministic offline lint for implication-shifted domain exclusion
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--contract-json` | `<CONTRACT_JSON>` | no | — | single contract {requires, ensures} JSON to lint |
+| `--artifact` | `<ARTIFACT>` | no | — | pinned benchmark artifact to evaluate |
+| `--out` | `<OUT>` | no | — | — |
+
+### `scripts/evaluate_antecedent_exclusion_lint.py`
+
+Offline replay evaluation of the antecedent-exclusion lint over pinned artifacts
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--repo` | `<REPO>` | no | `.` | — |
+| `--out` | `<OUT>` | yes | — | — |
 
 ### `scripts/evaluate_baseline_witness_retention.py`
 
