@@ -23,6 +23,21 @@ SCHEMA_RE = re.compile(r"mumei-demo\.[a-zA-Z0-9._-]+/v[0-9]+")
 
 # canonical layout specs that exist today — phase 2 authors the rest
 KNOWN_LAYOUT_SPECS = {
+    "mumei-demo.execution-chain-head/v1": "docs/schemas/execution-chain-head-v1.md",
+    "mumei-demo.chain-evidence/v4": "docs/schemas/chain-evidence-v4.md",
+    "mumei-demo.chain-evidence-check/v7": "docs/schemas/chain-evidence-check-v7.md",
+    "mumei-demo.chain-witness/v1": "docs/schemas/chain-witness-v1.md",
+    "mumei-demo.chain-head-publication/v1": "docs/schemas/chain-head-publication-v1.md",
+    "mumei-demo.human-decision-command/v0": "docs/schemas/human-decision-command.md",
+    "mumei-demo.human-decision-command/v1": "docs/schemas/human-decision-command.md",
+    "mumei-demo.human-decision-command/v2": "docs/schemas/human-decision-command.md",
+    "mumei-demo.human-decision-packet/v0": "docs/schemas/human-decision-packet-v0.md",
+    "mumei-demo.human-decision-ingestion/v0": "docs/schemas/human-decision-ingestion-v0.md",
+    "mumei-demo.human-decision-application/v0": "docs/schemas/human-decision-application-v0.md",
+    "mumei-demo.decision-packet-pack-integration/v0": "docs/schemas/decision-packet-pack-integration-v0.md",
+    "mumei-demo.decision-actor-policy/v0": "docs/schemas/decision-actor-policy-v0.md",
+    "mumei-demo.decision-refinement-rehearsal/v0": "docs/schemas/decision-refinement-rehearsal-v0.md",
+    "mumei-demo.external-decision-event/v0": "docs/schemas/external-decision-event-v0.md",
     "mumei-demo.iteration2-semantic-copy-measurement/v0": "docs/iteration2/semantic_copy_canonical_spec.md",
     "mumei-demo.iteration2-replay-sidecar/v1": "docs/schemas/iteration2-replay-sidecar-v1.md",
     "mumei-demo.iteration2-evaluation-plan/v2": "docs/schemas/iteration2-evaluation-plan-v2.md",

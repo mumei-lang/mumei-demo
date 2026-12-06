@@ -25,9 +25,10 @@
   },
   {
    "id": "mumei-demo.chain-evidence-check/v7",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/chain-evidence-check-v7.md",
+   "layout_spec_sha256": "c768052e7961ad9c089fde3b098924ca98e8fc45dbe0436c131fb8329ffc7287",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/verify_chain_evidence.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -35,9 +36,10 @@
   },
   {
    "id": "mumei-demo.chain-evidence/v4",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/chain-evidence-v4.md",
+   "layout_spec_sha256": "5324bbf0d83c0cf5188d17cbcabac7c6ece7b4803abf20621baa5b52c33ff8e4",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/run_chain_evidence.py",
     "scripts/verify_chain_evidence.py"
    ],
@@ -46,9 +48,10 @@
   },
   {
    "id": "mumei-demo.chain-head-publication/v1",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/chain-head-publication-v1.md",
+   "layout_spec_sha256": "be51cc024ac0394bcff32edce12b20fd82738d96a967a7370b41c0ff72c69daa",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/check_execution_chain_continuity.py",
     "scripts/publish_execution_chain_head.py"
    ],
@@ -57,9 +60,10 @@
   },
   {
    "id": "mumei-demo.chain-witness/v1",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/chain-witness-v1.md",
+   "layout_spec_sha256": "c125e1b163b8e23203ad170c179541105730776e609ab78eb3be4dc6b1d686dd",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/run_chain_evidence.py",
     "scripts/verify_chain_evidence.py"
    ],
@@ -99,9 +103,10 @@
   },
   {
    "id": "mumei-demo.decision-actor-policy/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/decision-actor-policy-v0.md",
+   "layout_spec_sha256": "e00bd4a91007e3c84144ef242af71a8f1e0b5a942a7b98eb67eb32ea82802532",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/ingest_human_decision.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -109,9 +114,10 @@
   },
   {
    "id": "mumei-demo.decision-packet-pack-integration/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/decision-packet-pack-integration-v0.md",
+   "layout_spec_sha256": "2f93748ce310354b97a51e25f0c5dd08451566ac0a0f1cab10f397aeeff6e261",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/integrate_decision_packet_edges.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -119,9 +125,10 @@
   },
   {
    "id": "mumei-demo.decision-refinement-rehearsal/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/decision-refinement-rehearsal-v0.md",
+   "layout_spec_sha256": "8816821a4f9ca6732ee604decdcb3624319b45454209ed7f2ce257b5db15e55b",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/run_decision_rehearsal.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -189,10 +196,11 @@
   },
   {
    "id": "mumei-demo.execution-chain-head/v1",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/execution-chain-head-v1.md",
+   "layout_spec_sha256": "d3f2ce27775518a6b52305aa8ec2ab1af95d7f6b949b690e87d89f6a03516f89",
    "owner": [
     "scripts/build_ci_evidence_pack.py",
+    "scripts/build_schema_registry.py",
     "scripts/verify_ci_evidence_pack.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -200,9 +208,10 @@
   },
   {
    "id": "mumei-demo.external-decision-event/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/external-decision-event-v0.md",
+   "layout_spec_sha256": "0fe8d945e10478e17f3646d419c565fee88833e4e9103ea94e7f2aa3e98e3b3e",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/ingest_human_decision.py",
     "scripts/retrieve_decision_event.py"
    ],
@@ -286,19 +295,21 @@
   },
   {
    "id": "mumei-demo.human-decision-application/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/human-decision-application-v0.md",
+   "layout_spec_sha256": "c7f5ef91f2d8a20fce4206097e3fc9068f1d9201341b41beda4a72831529d72e",
    "owner": [
-    "scripts/apply_ingested_decision.py"
+    "scripts/apply_ingested_decision.py",
+    "scripts/build_schema_registry.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
    "status": "active"
   },
   {
    "id": "mumei-demo.human-decision-command/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/human-decision-command.md",
+   "layout_spec_sha256": "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/ingest_human_decision.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -306,9 +317,10 @@
   },
   {
    "id": "mumei-demo.human-decision-command/v1",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/human-decision-command.md",
+   "layout_spec_sha256": "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/ingest_human_decision.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -316,9 +328,10 @@
   },
   {
    "id": "mumei-demo.human-decision-command/v2",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/human-decision-command.md",
+   "layout_spec_sha256": "5b6367dac3326fd29d443ae35c0ecdf87ce60e3011dc0183a40f422298692240",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/ingest_human_decision.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -326,9 +339,10 @@
   },
   {
    "id": "mumei-demo.human-decision-ingestion/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/human-decision-ingestion-v0.md",
+   "layout_spec_sha256": "f7c5496e2bd43b748615a189b45fa6d9a4e352314ff2f3b71fa279d61b56ce94",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/ingest_human_decision.py"
    ],
    "registered_at_commit": "2d72e64d5d393362c0f1ca3e9cd5a3312ffacde3",
@@ -336,9 +350,10 @@
   },
   {
    "id": "mumei-demo.human-decision-packet/v0",
-   "layout_spec": null,
-   "layout_spec_sha256": null,
+   "layout_spec": "docs/schemas/human-decision-packet-v0.md",
+   "layout_spec_sha256": "abac64fb9b4e30261d69270cfa096f03fd3ead354dd64c719bb61ce8b2ac93ec",
    "owner": [
+    "scripts/build_schema_registry.py",
     "scripts/generate_decision_packets.py",
     "scripts/integrate_decision_packet_edges.py"
    ],
