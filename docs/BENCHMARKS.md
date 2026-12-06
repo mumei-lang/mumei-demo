@@ -27,7 +27,7 @@ finding scored as a false alarm, not the share of audit findings.
 | A — Source-contract | Same 71 pairs | **71/71** buggy refuted; **71/71** fixed proven; **71/71** vacuity controls rejected | 2026-11-25 | Core [`a0fc10fd`](https://github.com/mumei-lang/mumei/commit/a0fc10fdefb3ba572336ce7be435c56998adac12) |
 | B — Source→machine TV | Same 71 pairs (142 variants) | **71/71 (100%)** buggy rejected at source verification in both runs; **39/71 (54.9%)** then **42/71 (59.2%)** fixed accepted; **11/142 (7.7%)** then **12/142 (8.5%)** outside profile (all fixed) | 2026-11-25 | Core [`a0fc10fd`](https://github.com/mumei-lang/mumei/commit/a0fc10fdefb3ba572336ce7be435c56998adac12) |
 | C — Existing-code audit, no LLM | Same 171 defects in 16 specimens | **11/171 (6.4%)** detected; **9/16 (56.25%)** fixed specimens had false alarms (28 alarms) | 2026-11-25 | Core [`a0fc10fd`](https://github.com/mumei-lang/mumei/commit/a0fc10fdefb3ba572336ce7be435c56998adac12); Agent [`569f478f`](https://github.com/mumei-lang/mumei-agent/commit/569f478fe5b35f13809338c2071680e17cbe36b3) |
-| C — Existing-code audit, LLM | Same 171 defects | Not remeasured; no comparable LLM run was available | — | — |
+| C — Existing-code audit, LLM | Same cohort; 11/16 specimens measurable (5 blocked by extraction failure) | **25/117 (21.4%)** detected on the measurable subset; false alarms not bare-comparable (unreviewed-conservative 240 vs post-adjudication 211 baseline) — see [re-measurement analysis](analysis/2026-12-06-lane-c-llm-remeasurement.md) | 2026-12-06 | Core [`fb5b4652`](https://github.com/mumei-lang/mumei/commit/fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3); Agent `3cd149c4` |
 
 ## Lane B: original baseline breakdown
 

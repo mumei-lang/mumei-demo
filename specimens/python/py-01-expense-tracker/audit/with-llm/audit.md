@@ -3,8 +3,10 @@
 - ステータス: **要レビュー**
 - 言語: `mixed`
 - Source: `specimens/python/py-01-expense-tracker`
-- verification_status: `unverifiable`
-- Summary: Audit directory: specimens/python/py-01-expense-tracker\n  app.py: 0 violations, 5 gaps\n  config.py: 0 violations, 0 gaps\n  ledger.py: 0 violations, 0 gaps\n  store.py: 0 violations, 0 gaps\nSummary: 4 files, 3 files with issues\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, read_json.requires, respond_text.requires, respond_text.ensures, dispatch.requires, dispatch.ensures, do_POST.requires, do_POST.ensures, summary.requires, summary.ensures, create_report.requires, create_report.ensures, export.requires, export.ensures, health.requires, health.ensures, main.requires, main.ensures, conditional at Position 1581-1592, conditional at Position 2763-2840, conditional at Position 3378-3404\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 2058-2152\n    command: mumei-agent validate-spec --input <spec> --format human
+- verification_status: `refuted`
+- finding_counts: `code=3, confirmed=0, spec=13, model_limitations=0, errors=0`
+- files_with_spec_diagnostics: `2`
+- Summary: Audit directory: specimens/python/py-01-expense-tracker\n  app.py: 0 violations, 6 gaps\n  config.py: 1 violation, 0 gaps\n  ledger.py: 2 violations, 4 gaps\n  store.py: 0 violations, 0 gaps\nSummary: 4 files, 2 files with issues, 2 files with spec diagnostics\nfinding_counts: code=3, confirmed=0, spec=13, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=13 verified_defect_evidence=2\ntriage: refuted=1, verified=1, unverifiable=2\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 36件 / 3ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm
 
 ### 次の手順 (V1-E-1)
 1. **[V1-E-1:重要]** validate-spec-to-code で制約の対応を確認
@@ -15,31 +17,41 @@
    ```bash
    mumei-agent validate-spec --input <spec> --format human
    ```
-3. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: log_message.requires, log_message.ensures, read_json.requires, respond_text.requires, respond_text.ensures, dispatch.requires, dispatch.ensures, do_POST.requires, do_POST.ensures, summary.requires, summary.ensures, create_report.requires, create_report.ensures, export.requires, export.ensures, health.requires, health.ensures, main.requires, main.ensures, conditional at Position 1581-1592, conditional at Position 2763-2840, conditional at Position 3378-3404
+3. **[V1-E-1:通常]** validate-spec で仕様の矛盾を修正
    ```bash
    mumei-agent validate-spec --input <spec> --format human
    ```
-4. **[V1-E-1:通常]** validate-spec で仕様の矛盾を修正
+4. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: 36件 / 3ファイル。完全な対象一覧は file_results[].next_steps を参照
    ```bash
    mumei-agent validate-spec --input <spec> --format human
    ```
-5. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: conditional at Position 2058-2152
+5. **[V1-E-1:重要]** migrate-suggest で .mm スケルトンを生成
    ```bash
-   mumei-agent validate-spec --input <spec> --format human
+   mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm
    ```
 
 ### 人手レビュー入口
 - `next_steps` が human review の最初の入口です。
-- `cross_validation_gaps`: ["app.py: spec ambiguity (missing_requirement): row_to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row_to_dict; none was stated.", "app.py: spec ambiguity (missing_requirement): respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering respond; none was stated.", "app.py: spec ambiguity (missing_requirement): respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering respond; none was stated."]
+- `cross_validation_gaps`: ["app.py: spec precondition assumed, not enforced, by `Handler.create_expense`", "app.py: spec precondition assumed, not enforced, by `Handler.list_expenses`", "app.py: spec ambiguity (missing_requirement): _respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _respond; none was stated."]
+- `verification_violations`: ["config.py: Python hardcoded credential constant `ADMIN_TOKEN` is stored directly in source", "ledger.py: Python function `daily_average` can divide by `days` without a non-zero contract (Z3 counterexample: days=0)", "ledger.py: Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard"]
 
 ### 検出事項
+- `verification_violations`
+  - config.py: Python hardcoded credential constant `ADMIN_TOKEN` is stored directly in source
+  - ledger.py: Python function `daily_average` can divide by `days` without a non-zero contract (Z3 counterexample: days=0)
+  - ledger.py: Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard
 - `cross_validation_gaps`
-  - app.py: spec ambiguity (missing_requirement): row_to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row_to_dict; none was stated.
-  - app.py: spec ambiguity (missing_requirement): respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering respond; none was stated.
-  - app.py: spec ambiguity (missing_requirement): respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering respond; none was stated.
+  - app.py: spec precondition assumed, not enforced, by `Handler.create_expense`
+  - app.py: spec precondition assumed, not enforced, by `Handler.list_expenses`
+  - app.py: spec ambiguity (missing_requirement): _respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _respond; none was stated.
+  - app.py: spec ambiguity (missing_requirement): _respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _respond; none was stated.
   - app.py: spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.
   - app.py: spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.
+  - ledger.py: spec precondition assumed, not enforced, by `daily_average`
+  - ledger.py: spec precondition assumed, not enforced, by `average_expense`
+  - ledger.py: spec precondition assumed, not enforced, by `is_over_budget`
+  - ledger.py: spec precondition assumed, not enforced, by `subcategory`
 - `spec_health_issues`
-  - ledger.py: encoding-gap: average_expense: spec_lowering_failed: failed to lower requires clause 'len(amounts) > 0 && true': Type Error: len() expects an array or string argument; `amounts` is neither (constraints: ["len(amounts) > 0 && true"])
-  - store.py: malformed-extraction: release ensures: garbled comparison operators '==>'
-  - store.py: malformed-extraction: release ensures: garbled comparison operators '==>'
+  - app.py: contradiction: create_expense: unknown_type: unknown type annotation 'string' on param 'day': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - app.py: contradiction: list_expenses: unknown_type: unknown type annotation 'string' on param 'user': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - ledger.py: contradiction: average_expense: unknown_type: unknown type annotation 'Array<i64>' on param 'expenses': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])

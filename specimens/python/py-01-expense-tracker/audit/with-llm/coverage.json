@@ -3,14 +3,14 @@
   "language": "python",
   "audit_exit_code": 0,
   "audit_markdown_exit_code": 0,
-  "verification_status": "unverifiable",
+  "verification_status": "refuted",
   "files_audited": 4,
-  "files_with_issues": 3,
+  "files_with_issues": 2,
   "counts": {
     "total": 11,
-    "detected": 0,
-    "function_flagged": 1,
-    "missed": 10
+    "detected": 3,
+    "function_flagged": 6,
+    "missed": 2
   },
   "defects": [
     {
@@ -20,8 +20,11 @@
       "category": "sql-injection",
       "class": "vulnerability",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: list_expenses: unknown_type: unknown type annotation 'Database' on param 'database': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `Handler.list_expenses`"
+      ]
     },
     {
       "id": "PY01-D02",
@@ -40,8 +43,10 @@
       "category": "division-by-zero",
       "class": "bug",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "detected",
+      "findings": [
+        "Python function `daily_average` can divide by `days` without a non-zero contract (Z3 counterexample: days=0)"
+      ]
     },
     {
       "id": "PY01-D04",
@@ -52,7 +57,7 @@
       "in_target_category": false,
       "status": "function_flagged",
       "findings": [
-        "encoding-gap: average_expense: spec_lowering_failed: failed to lower requires clause 'len(amounts) > 0 && true': Type Error: len() expects an array or string argument; `amounts` is neither (constraints: [\"len(amounts) > 0 && true\"])"
+        "spec precondition assumed, not enforced, by `average_expense`"
       ]
     },
     {
@@ -72,8 +77,11 @@
       "category": "idor",
       "class": "vulnerability",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: list_expenses: unknown_type: unknown type annotation 'Database' on param 'database': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `Handler.list_expenses`"
+      ]
     },
     {
       "id": "PY01-D07",
@@ -82,8 +90,11 @@
       "category": "resource-leak",
       "class": "design",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: create_expense: unknown_type: unknown type annotation 'Database' on param 'database': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `Handler.create_expense`"
+      ]
     },
     {
       "id": "PY01-D08",
@@ -92,8 +103,10 @@
       "category": "out-of-bounds",
       "class": "bug",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "detected",
+      "findings": [
+        "Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard"
+      ]
     },
     {
       "id": "PY01-D09",
@@ -102,8 +115,10 @@
       "category": "hardcoded-secret",
       "class": "vulnerability",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "detected",
+      "findings": [
+        "Python hardcoded credential constant `ADMIN_TOKEN` is stored directly in source"
+      ]
     },
     {
       "id": "PY01-D10",
@@ -112,8 +127,10 @@
       "category": "missing-precondition",
       "class": "bug",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: parse_amount: unknown_type: unknown type annotation 'PythonIntConvertible' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ]
     },
     {
       "id": "PY01-D11",
@@ -122,25 +139,23 @@
       "category": "information-exposure",
       "class": "vulnerability",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated.",
+        "spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated."
+      ]
     }
   ],
   "unmatched_findings": [
     {
       "file": "app.py",
       "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): row_to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row_to_dict; none was stated."
+      "text": "spec ambiguity (missing_requirement): _respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _respond; none was stated."
     },
     {
       "file": "app.py",
       "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering respond; none was stated."
-    },
-    {
-      "file": "app.py",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering respond; none was stated."
+      "text": "spec ambiguity (missing_requirement): _respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _respond; none was stated."
     },
     {
       "file": "app.py",
@@ -155,31 +170,71 @@
     {
       "file": "store.py",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: release ensures: garbled comparison operators '==>'"
+      "text": "contradiction: acquire: unknown_type: unknown type annotation 'ConnectionRegistry' on param 'registry': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
     },
     {
       "file": "store.py",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: release ensures: garbled comparison operators '==>'"
+      "text": "contradiction: release: unknown_type: unknown type annotation 'RequestId' on param 'request_id': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "store.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: open_count: unknown_type: unknown type annotation 'ConnectionRegistry' on param 'registry': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "store.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Database.acquire`"
     }
   ],
   "findings": [
     {
       "file": "app.py",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): row_to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering row_to_dict; none was stated.",
+      "kind": "spec_health_issues",
+      "text": "contradiction: create_expense: unknown_type: unknown type annotation 'Database' on param 'database': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: list_expenses: unknown_type: unknown type annotation 'Database' on param 'database': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
       "status": "unreviewed"
     },
     {
       "file": "app.py",
       "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering respond; none was stated.",
+      "text": "spec precondition assumed, not enforced, by `Handler.create_expense`",
       "status": "unreviewed"
     },
     {
       "file": "app.py",
       "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering respond; none was stated.",
+      "text": "spec precondition assumed, not enforced, by `Handler.list_expenses`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _respond; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _respond; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated.",
       "status": "unreviewed"
     },
     {
@@ -195,69 +250,145 @@
       "status": "unreviewed"
     },
     {
+      "file": "config.py",
+      "kind": "verification_violations",
+      "text": "Python hardcoded credential constant `ADMIN_TOKEN` is stored directly in source",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "verification_violations",
+      "text": "Python function `daily_average` can divide by `days` without a non-zero contract (Z3 counterexample: days=0)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "verification_violations",
+      "text": "Python function `subcategory` indexes a `str.split(...)` result with a positive literal index without a dominating length guard",
+      "status": "defect_evidence"
+    },
+    {
       "file": "ledger.py",
       "kind": "spec_health_issues",
-      "text": "encoding-gap: average_expense: spec_lowering_failed: failed to lower requires clause 'len(amounts) > 0 && true': Type Error: len() expects an array or string argument; `amounts` is neither (constraints: [\"len(amounts) > 0 && true\"])",
+      "text": "contradiction: parse_amount: unknown_type: unknown type annotation 'PythonIntConvertible' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `average_expense`",
+      "status": "real",
+      "reason": "`average_expense` divides by `len(amounts)` with no empty-input guard, so an empty list raises ZeroDivisionError; the unenforced precondition identifies a genuine crash hazard regardless of the catalog's rounding-error label."
+    },
+    {
+      "file": "store.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: acquire: unknown_type: unknown type annotation 'ConnectionRegistry' on param 'registry': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
       "status": "unreviewed"
     },
     {
       "file": "store.py",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: release ensures: garbled comparison operators '==>'",
+      "text": "contradiction: release: unknown_type: unknown type annotation 'RequestId' on param 'request_id': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
       "status": "unreviewed"
     },
     {
       "file": "store.py",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: release ensures: garbled comparison operators '==>'",
+      "text": "contradiction: open_count: unknown_type: unknown type annotation 'ConnectionRegistry' on param 'registry': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Database.acquire`",
       "status": "unreviewed"
     }
   ],
   "finding_counts": {
-    "total": 8,
-    "defect_evidence": 0,
-    "real": 0,
+    "total": 19,
+    "defect_evidence": 3,
+    "real": 1,
     "false_positive": 0,
-    "unreviewed": 8
+    "unreviewed": 15
   },
-  "reviews_used": [],
+  "reviews_used": [
+    [
+      "py-01-expense-tracker",
+      "ledger.py",
+      "spec precondition assumed, not enforced, by `average_expense`"
+    ]
+  ],
   "source_hash": "0468722f07853392606cdfb4cd0014613e56edf40f4506d4dcfe2007d466c3d2",
   "provenance_version": 2,
   "input_hash": "318a8ca1a5b2623f36a5576f325431241dc4191ff5954b889242551df33d0970",
   "defect_catalog_hash": "6d058a64c1c05bcbc065e13e4459271304bff2a4ef516800856b4517eb1d8505",
   "meta": {
-    "mumei_agent_commit": "e8be527273238327ad76847bc271d56bd8876b33",
-    "mumei_commit": "36eb5346fbe3d401cf3229cd17739fa28c8bbf3f",
-    "mumei_version": "mumei 0.6.23",
+    "mumei_agent_commit": "3cd149c4cce498ba8e229f6bf376816a033c9d56",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
     "llm_configured": true,
-    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown",
-    "generated_at": "2026-11-03T05:18:58Z",
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T05:21:29Z",
     "llm_model": "openai/gpt-6-luna",
     "llm_endpoint": "openrouter.ai"
   },
   "fixed": {
     "defects": 11,
-    "still_reported": [],
-    "still_function_flagged": [
-      "PY01-D04"
+    "still_reported": [
+      "PY01-D10"
     ],
-    "false_alarms": 8,
+    "still_function_flagged": [
+      "PY01-D01",
+      "PY01-D03",
+      "PY01-D04",
+      "PY01-D05",
+      "PY01-D06",
+      "PY01-D07",
+      "PY01-D08"
+    ],
+    "false_alarms": 19,
     "code_evidence_false_alarms": 0,
     "non_code_kind_counts": {
-      "cross_validation_gaps": 5,
-      "spec_health_issues": 3
+      "spec_health_issues": 5,
+      "cross_validation_gaps": 15
     },
     "findings": [
       {
         "file": "app.py",
-        "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): log_message.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering log_message; none was stated.",
+        "kind": "spec_health_issues",
+        "text": "contradiction: create_expense: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: list_expenses: unknown_type: unknown type annotation 'Array<Expense>' on param 'stored_expenses': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
         "status": "unreviewed"
       },
       {
         "file": "app.py",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): log_message.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering log_message; none was stated.",
+        "text": "spec precondition assumed, not enforced, by `Handler.create_expense`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `Handler.list_expenses`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): _respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _respond; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): _respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _respond; none was stated.",
         "status": "unreviewed"
       },
       {
@@ -275,35 +406,90 @@
       {
         "file": "app.py",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): caller.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering caller; none was stated.",
+        "text": "spec ambiguity (missing_requirement): _caller.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _caller; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): _caller.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _caller; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
         "status": "unreviewed"
       },
       {
         "file": "ledger.py",
         "kind": "spec_health_issues",
-        "text": "encoding-gap: average_expense: spec_lowering_failed: failed to lower ensures clause '(len(amounts) == 0 && result == 0) ||(len(amounts) > 0 && result == floor_div(sum_range(amounts, 0, len(amounts)) + floor_div(len(amounts), 2), len(amounts)))': Type Error: len() expects an array or string argument; `amounts` is neither (constraints: [\"(len(amounts) == 0 && result == 0) ||(len(amounts) > 0 && result == floor_div(sum_range(amounts, 0, len(amounts)) + floor_div(len(amounts), 2), len(amounts)))\"])",
+        "text": "contradiction: parse_amount: unknown_type: unknown type annotation 'Result<i64, ValueError>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "spec_health_issues",
+        "text": "encoding-gap: average_expense: spec_lowering_failed: failed to lower requires clause 'len(amounts) >= 0 && true && sum(amounts) <= i64 :: MAX - len(amounts) / 2': Type Error: len() expects an array or string argument; `amounts` is neither (constraints: [\"len(amounts) >= 0 && true && sum(amounts) <= i64 :: MAX - len(amounts) / 2\"])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `parse_amount`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `daily_average`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `average_expense`",
+        "status": "real",
+        "reason": "`average_expense` divides by `len(amounts)` with no empty-input guard, so an empty list raises ZeroDivisionError; the unenforced precondition identifies a genuine crash hazard regardless of the catalog's rounding-error label."
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `is_over_budget`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `subcategory`",
         "status": "unreviewed"
       },
       {
         "file": "store.py",
         "kind": "spec_health_issues",
-        "text": "malformed-extraction: release ensures: garbled comparison operators '==>'",
-        "status": "unreviewed"
-      },
-      {
-        "file": "store.py",
-        "kind": "spec_health_issues",
-        "text": "malformed-extraction: release ensures: garbled comparison operators '==>'",
+        "text": "encoding-gap: open_count: spec_not_boolean: ensures clause 'registry_read_is_lock_protected' must lower to boolean (constraints: [\"registry_read_is_lock_protected\"])",
         "status": "unreviewed"
       }
     ],
     "finding_counts": {
-      "total": 8,
+      "total": 20,
       "defect_evidence": 0,
-      "real": 0,
+      "real": 1,
       "false_positive": 0,
-      "unreviewed": 8
+      "unreviewed": 19
     },
-    "reviews_used": []
+    "reviews_used": [
+      [
+        "py-01-expense-tracker",
+        "ledger.py",
+        "spec precondition assumed, not enforced, by `average_expense`"
+      ]
+    ]
   }
 }

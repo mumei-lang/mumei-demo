@@ -5,12 +5,12 @@
   "audit_markdown_exit_code": 0,
   "verification_status": "unverifiable",
   "files_audited": 1,
-  "files_with_issues": 1,
+  "files_with_issues": 0,
   "counts": {
     "total": 11,
     "detected": 0,
-    "function_flagged": 1,
-    "missed": 10
+    "function_flagged": 4,
+    "missed": 7
   },
   "defects": [
     {
@@ -40,8 +40,10 @@
       "category": "division-by-zero",
       "class": "bug",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `invert2x2`"
+      ]
     },
     {
       "id": "RS03-D04",
@@ -70,8 +72,10 @@
       "category": "logic-error",
       "class": "design",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `load_matrix`"
+      ]
     },
     {
       "id": "RS03-D07",
@@ -113,8 +117,10 @@
       "category": "weak-crypto",
       "class": "vulnerability",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `checksum_file`"
+      ]
     },
     {
       "id": "RS03-D11",
@@ -132,6 +138,24 @@
     {
       "file": "src/main.rs",
       "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `load_matrix`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `invert2x2`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `checksum_file`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "src/main.rs",
+      "kind": "cross_validation_gaps",
       "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
       "status": "unreviewed"
     },
@@ -143,11 +167,11 @@
     }
   ],
   "finding_counts": {
-    "total": 2,
+    "total": 5,
     "defect_evidence": 0,
     "real": 0,
     "false_positive": 0,
-    "unreviewed": 2
+    "unreviewed": 5
   },
   "reviews_used": [],
   "source_hash": "f7bc196d4962d0408ae4e9b7f9dde8bcd41b12e0e9882d4da9974a2aac63509e",
@@ -155,25 +179,146 @@
   "input_hash": "0a91e78805ffa472be98daf6ee3a2db14a4514d73106da9f92960b311de2b18f",
   "defect_catalog_hash": "2c0fc5957c71e982005ba99c28d48511aef4ef9ab67822edcb5c9c8ff850332c",
   "meta": {
-    "mumei_agent_commit": "e8be527273238327ad76847bc271d56bd8876b33",
-    "mumei_commit": "36eb5346fbe3d401cf3229cd17739fa28c8bbf3f",
-    "mumei_version": "mumei 0.6.23",
+    "mumei_agent_commit": "3cd149c4cce498ba8e229f6bf376816a033c9d56",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
     "llm_configured": true,
-    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown",
-    "generated_at": "2026-11-03T05:18:58Z",
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T04:52:12Z",
     "llm_model": "openai/gpt-6-luna",
     "llm_endpoint": "openrouter.ai"
   },
   "fixed": {
     "defects": 11,
     "still_reported": [],
-    "still_function_flagged": [],
-    "false_alarms": 2,
+    "still_function_flagged": [
+      "RS03-D02",
+      "RS03-D03",
+      "RS03-D04",
+      "RS03-D05",
+      "RS03-D06",
+      "RS03-D07",
+      "RS03-D08",
+      "RS03-D09",
+      "RS03-D10",
+      "RS03-D11"
+    ],
+    "false_alarms": 22,
     "code_evidence_false_alarms": 0,
     "non_code_kind_counts": {
-      "cross_validation_gaps": 2
+      "spec_health_issues": 9,
+      "cross_validation_gaps": 13
     },
     "findings": [
+      {
+        "file": "src/main.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: parse_cells: unknown_type: unknown type annotation 'Array<String>' on param 'args': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: load_matrix: unknown_type: unknown type annotation 'Result<Matrix, Error>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: mean: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: scale: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: transpose: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: invert2x2: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: checksum_file: unknown_type: unknown type annotation 'Array<u8>' on param 'input_bytes': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "spec_health_issues",
+        "text": "encoding-gap: write_cache: spec_not_boolean: ensures clause 'operation_success_remains_successful' must lower to boolean (constraints: [\"operation_success_remains_successful\"])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "spec_health_issues",
+        "text": "contradiction: append_report: unknown_type: unknown type annotation 'Matrix' on param 'matrix': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `parse_cells`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `load_matrix`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `mean`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `scale`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `transpose`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `invert2x2`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `checksum_file`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `write_cache`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `append_report`",
+        "status": "unreviewed"
+      },
       {
         "file": "src/main.rs",
         "kind": "cross_validation_gaps",
@@ -185,14 +330,26 @@
         "kind": "cross_validation_gaps",
         "text": "spec ambiguity (missing_requirement): sha256.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sha256; none was stated.",
         "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "src/main.rs",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
       }
     ],
     "finding_counts": {
-      "total": 2,
+      "total": 22,
       "defect_evidence": 0,
       "real": 0,
       "false_positive": 0,
-      "unreviewed": 2
+      "unreviewed": 22
     },
     "reviews_used": []
   }

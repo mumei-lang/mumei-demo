@@ -9,20 +9,42 @@
       "language": "rust",
       "spec_extracted": true,
       "verification_status": "unverifiable",
-      "spec_health_issues": [],
-      "verification_violations": [],
+      "spec_health_issues": [
+        "contradiction: keys_with_prefix: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: flush: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: read_request: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: respond: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [
+        "Rust function `handle` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source",
+        "Rust function `read_request` indexes a split-produced `Vec` with a positive literal index without a dominating length guard"
+      ],
       "counterexample_values": [],
       "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `data_dir`",
+        "spec precondition assumed, not enforced, by `incr`",
+        "spec precondition assumed, not enforced, by `keys_with_prefix`",
+        "spec precondition assumed, not enforced, by `flush`",
+        "spec precondition assumed, not enforced, by `respond`",
         "spec ambiguity (missing_requirement): find_subslice.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering find_subslice; none was stated.",
         "spec ambiguity (missing_requirement): find_subslice.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering find_subslice; none was stated.",
-        "spec ambiguity (missing_requirement): respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering respond; none was stated.",
-        "spec ambiguity (missing_requirement): respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering respond; none was stated."
+        "spec ambiguity (missing_requirement): split_target.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering split_target; none was stated.",
+        "spec ambiguity (missing_requirement): split_target.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering split_target; none was stated.",
+        "spec ambiguity (missing_requirement): url_decode.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering url_decode; none was stated.",
+        "spec ambiguity (missing_requirement): url_decode.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering url_decode; none was stated.",
+        "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
       ],
       "migration_hints": [],
       "healed_files": [],
       "heal_errors": [],
       "trusted_atoms": [],
       "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
         {
           "priority": "high",
           "action": "validate-spec-to-code で制約の対応を確認",
@@ -35,34 +57,760 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot.requires, snapshot.ensures, log_line.requires, log_line.ensures, read_request.requires, read_request.ensures, split_target.requires, split_target.ensures, url_decode.requires, url_decode.ensures, handle.requires, handle.ensures, main.requires, main.ensures, vague_adjective at Position 2336-2346, conditional at Position 1433-1508, conditional at Position 1762-1799, conditional at Position 4610-4662",
+          "action": "validate-spec で仕様の矛盾を修正",
           "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: normalize_key.requires, normalize_key.ensures, snapshot.requires, snapshot.ensures, log_line.requires, log_line.ensures, handle.requires, handle.ensures, vague_adjective at Position 657-668, conditional at Position 830-860 他1件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "normalize_key.requires",
+            "normalize_key.ensures",
+            "snapshot.requires",
+            "snapshot.ensures",
+            "log_line.requires",
+            "log_line.ensures",
+            "handle.requires",
+            "handle.ensures",
+            "vague_adjective at Position 657-668",
+            "conditional at Position 830-860",
+            "conditional at Position 2163-2239"
+          ],
+          "subject_count": 11
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 2,
+        "confirmed": 0,
+        "spec": 17,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Rust function `handle` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "228083528af8979cfac4c8fb0a4eb4b5c01642d3c1e76380ac8e2f9f7dcfdeb8"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Rust function `read_request` indexes a split-produced `Vec` with a positive literal index without a dominating length guard",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "361f49683195adf6f718944332fcdfadbf43007497c922c1217f9ab8c494f74f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: keys_with_prefix: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b16086ae06aecd74ca9001ee069d7aa7ecadc694d634b5355bb6a8a99ef4db34"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: flush: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "17b3acd5d775f711543cee45ab4536edb9e3c95d9241b9ad82e3e92ecb0f62f6"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: read_request: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "1044a971df439c9110c907143d2a8b615a44d876ef057b2d08536b2a079ddb49"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: respond: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6b21e8242d1625015f9395767c8b2753b641b01c12a380fe965b4e7c27c15f29"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `data_dir`",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b6c40569a51b4489cf5388b442edf77fbbc601951f3022fa8413832bc2d11ac1"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `incr`",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6627c753b8df4cf2cf67c5f89c94e60ed03befa53b45590b124b78495576f33b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `keys_with_prefix`",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e750e9a673b0b0ed4204362b4e69304ac8559500a0e4dc3f76593e59648eb69e"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `flush`",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a0ea812ab3b93a967c2bec76ec13da6ec486b075d638e298dfd4a1ea4a1be54d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `respond`",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c7a890b9e8e6dbcb55638e09a0124c7c9c8576ec134a41d68817b2b0ad40f78d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): find_subslice.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering find_subslice; none was stated.",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c41d6f96a735936468c6f9b97286153aeba77f62ec728aeb6e6fa8b56dd58fe7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): find_subslice.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering find_subslice; none was stated.",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "7bbd02f06cadc52b2819a79cd0ee823064f782ba61214a2419f707d775289e1e"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): split_target.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering split_target; none was stated.",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "29b1c1634a2f964f4ffa396061137114328f24bff2960b91cb33ca5579bd2b4d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): split_target.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering split_target; none was stated.",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e9a41d6a9cfe679639c66d8df7abbf466c60f50fcc64595b100540cbb09a05dd"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): url_decode.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering url_decode; none was stated.",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "00e0e332950452f941af8a39ba1db9c0fe3773a1b4a453d1cad8a11fb8674996"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): url_decode.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering url_decode; none was stated.",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "8468d12202abb2a754270c85a27b64a67b502f6cdc47e9e4ed64657c494e970e"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2b09dba93b4bcdd2dad912658b28a132fe282061ec7f0918efa29fdd39839911"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e913c11311cb824b799f8613c92b3430c155223833dd07b701d4c73f42ea0e6f"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/rust/rs-02-kv-server/src/main.rs"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 7586,
+        "completion_tokens": 5439,
+        "total_tokens": 13025
+      },
+      "function_verification": {
+        "data_dir": "unverifiable",
+        "normalize_key": "unverifiable",
+        "incr": "unverifiable",
+        "keys_with_prefix": "unverifiable",
+        "snapshot": "unverifiable",
+        "flush": "unverifiable",
+        "log_line": "unverifiable",
+        "read_request": "unverifiable",
+        "find_subslice": "unverifiable",
+        "split_target": "unverifiable",
+        "url_decode": "unverifiable",
+        "respond": "unverifiable",
+        "handle": "unverifiable",
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "data_dir": {
+          "requires": [
+            {
+              "clause": "byte_len(data_directory) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "normalize_key": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "incr": {
+          "requires": [
+            {
+              "clause": "byte_len(key) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "counter_before >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "counter_before <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "parsed_delta >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "parsed_delta <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "counter_before + (if delta_parse_succeeded then parsed_delta else 1) >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "counter_before + (if delta_parse_succeeded then parsed_delta else 1) <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == counter_before + (if delta_parse_succeeded then parsed_delta else 1)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "counter_get(key) == result",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "keys_with_prefix": {
+          "requires": [
+            {
+              "clause": "list_len(keys) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.body == join_newlines(sort_lexicographically(filter_prefix(keys, prefix)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_lexicographically_sorted(filter_prefix(keys, prefix))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "snapshot": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "flush": {
+          "requires": [
+            {
+              "clause": "byte_len(supplied_token) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "byte_len(configured_token) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "supplied_token == configured_token",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_size(kv_map) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_size(counter_map) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "log_line": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "read_request": {
+          "requires": [
+            {
+              "clause": "error_code >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.status == 500",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "find_subslice": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "split_target": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "url_decode": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "respond": {
+          "requires": [
+            {
+              "clause": "byte_len(method) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "byte_len(path) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.status == 404",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handle": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 19,
+        "actionable": 19,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 2,
+          "spec_review": 17
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 17,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 2
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/rust/rs-02-kv-server/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): find_subslice.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering find_subslice; none was stated.', 'spec ambiguity (missing_requirement): find_subslice.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering find_subslice; none was stated.', 'spec ambiguity (missing_requirement): respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering respond; none was stated.', 'spec ambiguity (missing_requirement): respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering respond; none was stated.']\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot.requires, snapshot.ensures, log_line.requires, log_line.ensures, read_request.requires, read_request.ensures, split_target.requires, split_target.ensures, url_decode.requires, url_decode.ensures, handle.requires, handle.ensures, main.requires, main.ensures, vague_adjective at Position 2336-2346, conditional at Position 1433-1508, conditional at Position 1762-1799, conditional at Position 4610-4662\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/rust/rs-02-kv-server/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: keys_with_prefix: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: flush: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: read_request: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: respond: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['Rust function `handle` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source', 'Rust function `read_request` indexes a split-produced `Vec` with a positive literal index without a dominating length guard']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `data_dir`', 'spec precondition assumed, not enforced, by `incr`', 'spec precondition assumed, not enforced, by `keys_with_prefix`', 'spec precondition assumed, not enforced, by `flush`', 'spec precondition assumed, not enforced, by `respond`', 'spec ambiguity (missing_requirement): find_subslice.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering find_subslice; none was stated.', 'spec ambiguity (missing_requirement): find_subslice.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering find_subslice; none was stated.', 'spec ambiguity (missing_requirement): split_target.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering split_target; none was stated.', 'spec ambiguity (missing_requirement): split_target.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering split_target; none was stated.', 'spec ambiguity (missing_requirement): url_decode.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering url_decode; none was stated.', 'spec ambiguity (missing_requirement): url_decode.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering url_decode; none was stated.', 'spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nfinding_counts: code=2, confirmed=0, spec=17, model_limitations=0, errors=0\nevidence_tiers: spec_quality=17 verified_defect_evidence=2\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: normalize_key.requires, normalize_key.ensures, snapshot.requires, snapshot.ensures, log_line.requires, log_line.ensures, handle.requires, handle.ensures, vague_adjective at Position 657-668, conditional at Position 830-860 他1件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     }
   ],
-  "summary": "Audit directory: specimens/rust/rs-02-kv-server\n  src/main.rs: 0 violations, 4 gaps\nSummary: 1 file, 1 file with issues\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot.requires, snapshot.ensures, log_line.requires, log_line.ensures, read_request.requires, read_request.ensures, split_target.requires, split_target.ensures, url_decode.requires, url_decode.ensures, handle.requires, handle.ensures, main.requires, main.ensures, vague_adjective at Position 2336-2346, conditional at Position 1433-1508, conditional at Position 1762-1799, conditional at Position 4610-4662\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/rust/rs-02-kv-server\n  src/main.rs: 2 violations, 13 gaps\nSummary: 1 file, 1 file with issues, 1 file with spec diagnostics\nfinding_counts: code=2, confirmed=0, spec=17, model_limitations=0, errors=0\nevidence_tiers: spec_quality=17 verified_defect_evidence=2\ntriage: refuted=0, verified=0, unverifiable=1\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 11件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 1,
   "files_with_issues": 1,
+  "files_with_spec_diagnostics": 1,
   "verification_status": "unverifiable",
-  "spec_health_issues": [],
-  "verification_violations": [],
+  "spec_health_issues": [
+    "src/main.rs: contradiction: keys_with_prefix: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/main.rs: contradiction: flush: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/main.rs: contradiction: read_request: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/main.rs: contradiction: respond: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [
+    "src/main.rs: Rust function `handle` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source",
+    "src/main.rs: Rust function `read_request` indexes a split-produced `Vec` with a positive literal index without a dominating length guard"
+  ],
   "cross_validation_gaps": [
+    "src/main.rs: spec precondition assumed, not enforced, by `data_dir`",
+    "src/main.rs: spec precondition assumed, not enforced, by `incr`",
+    "src/main.rs: spec precondition assumed, not enforced, by `keys_with_prefix`",
+    "src/main.rs: spec precondition assumed, not enforced, by `flush`",
+    "src/main.rs: spec precondition assumed, not enforced, by `respond`",
     "src/main.rs: spec ambiguity (missing_requirement): find_subslice.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering find_subslice; none was stated.",
     "src/main.rs: spec ambiguity (missing_requirement): find_subslice.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering find_subslice; none was stated.",
-    "src/main.rs: spec ambiguity (missing_requirement): respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering respond; none was stated.",
-    "src/main.rs: spec ambiguity (missing_requirement): respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering respond; none was stated."
+    "src/main.rs: spec ambiguity (missing_requirement): split_target.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering split_target; none was stated.",
+    "src/main.rs: spec ambiguity (missing_requirement): split_target.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering split_target; none was stated.",
+    "src/main.rs: spec ambiguity (missing_requirement): url_decode.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering url_decode; none was stated.",
+    "src/main.rs: spec ambiguity (missing_requirement): url_decode.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering url_decode; none was stated.",
+    "src/main.rs: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+    "src/main.rs: spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
   ],
   "migration_hints": [],
   "healed_files": [],
   "heal_errors": [],
   "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
   "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
     {
       "priority": "high",
       "action": "validate-spec-to-code で制約の対応を確認",
@@ -75,10 +823,354 @@
     },
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: data_dir.requires, data_dir.ensures, keys_with_prefix.requires, keys_with_prefix.ensures, snapshot.requires, snapshot.ensures, log_line.requires, log_line.ensures, read_request.requires, read_request.ensures, split_target.requires, split_target.ensures, url_decode.requires, url_decode.ensures, handle.requires, handle.ensures, main.requires, main.ensures, vague_adjective at Position 2336-2346, conditional at Position 1433-1508, conditional at Position 1762-1799, conditional at Position 4610-4662",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 11件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
+  "finding_counts": {
+    "code": 2,
+    "confirmed": 0,
+    "spec": 17,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Rust function `handle` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "228083528af8979cfac4c8fb0a4eb4b5c01642d3c1e76380ac8e2f9f7dcfdeb8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Rust function `read_request` indexes a split-produced `Vec` with a positive literal index without a dominating length guard",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "361f49683195adf6f718944332fcdfadbf43007497c922c1217f9ab8c494f74f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: keys_with_prefix: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b16086ae06aecd74ca9001ee069d7aa7ecadc694d634b5355bb6a8a99ef4db34"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: flush: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "17b3acd5d775f711543cee45ab4536edb9e3c95d9241b9ad82e3e92ecb0f62f6"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: read_request: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "1044a971df439c9110c907143d2a8b615a44d876ef057b2d08536b2a079ddb49"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: respond: unknown_type: unknown type annotation 'HttpResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6b21e8242d1625015f9395767c8b2753b641b01c12a380fe965b4e7c27c15f29"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `data_dir`",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b6c40569a51b4489cf5388b442edf77fbbc601951f3022fa8413832bc2d11ac1"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `incr`",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6627c753b8df4cf2cf67c5f89c94e60ed03befa53b45590b124b78495576f33b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `keys_with_prefix`",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e750e9a673b0b0ed4204362b4e69304ac8559500a0e4dc3f76593e59648eb69e"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `flush`",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a0ea812ab3b93a967c2bec76ec13da6ec486b075d638e298dfd4a1ea4a1be54d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `respond`",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c7a890b9e8e6dbcb55638e09a0124c7c9c8576ec134a41d68817b2b0ad40f78d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): find_subslice.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering find_subslice; none was stated.",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c41d6f96a735936468c6f9b97286153aeba77f62ec728aeb6e6fa8b56dd58fe7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): find_subslice.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering find_subslice; none was stated.",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "7bbd02f06cadc52b2819a79cd0ee823064f782ba61214a2419f707d775289e1e"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): split_target.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering split_target; none was stated.",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "29b1c1634a2f964f4ffa396061137114328f24bff2960b91cb33ca5579bd2b4d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): split_target.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering split_target; none was stated.",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e9a41d6a9cfe679639c66d8df7abbf466c60f50fcc64595b100540cbb09a05dd"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): url_decode.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering url_decode; none was stated.",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "00e0e332950452f941af8a39ba1db9c0fe3773a1b4a453d1cad8a11fb8674996"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): url_decode.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering url_decode; none was stated.",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "8468d12202abb2a754270c85a27b64a67b502f6cdc47e9e4ed64657c494e970e"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2b09dba93b4bcdd2dad912658b28a132fe282061ec7f0918efa29fdd39839911"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/rust/rs-02-kv-server/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e913c11311cb824b799f8613c92b3430c155223833dd07b701d4c73f42ea0e6f"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/rust/rs-02-kv-server/src/main.rs"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 0,
+      "unverifiable": 1,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 1
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 19,
+    "actionable": 19,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 2,
+      "spec_review": 17
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 17,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 2
+    },
+    "not_established_files": 1,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 2,
+    "prompt_tokens": 7586,
+    "completion_tokens": 5439,
+    "total_tokens": 13025
+  },
+  "function_verification": {
+    "src/main.rs": {
+      "data_dir": "unverifiable",
+      "normalize_key": "unverifiable",
+      "incr": "unverifiable",
+      "keys_with_prefix": "unverifiable",
+      "snapshot": "unverifiable",
+      "flush": "unverifiable",
+      "log_line": "unverifiable",
+      "read_request": "unverifiable",
+      "find_subslice": "unverifiable",
+      "split_target": "unverifiable",
+      "url_decode": "unverifiable",
+      "respond": "unverifiable",
+      "handle": "unverifiable",
+      "main": "unverifiable"
+    }
+  },
   "errors": [],
   "skipped_rate_limited_files": []
 }

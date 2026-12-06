@@ -1,10 +1,10 @@
 {
-  "success": false,
+  "success": true,
   "source_dir": "specimens/rust/rs-03-matrix-tool",
   "language": "mixed",
   "file_results": [
     {
-      "success": false,
+      "success": true,
       "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
       "language": "rust",
       "spec_extracted": true,
@@ -13,6 +13,9 @@
       "verification_violations": [],
       "counterexample_values": [],
       "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `load_matrix`",
+        "spec precondition assumed, not enforced, by `invert2x2`",
+        "spec precondition assumed, not enforced, by `checksum_file`",
         "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
         "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
       ],
@@ -33,24 +36,634 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures, transpose.requires, transpose.ensures, print_matrix.requires, print_matrix.ensures, write_cache.requires, append_report.requires, append_report.ensures, usage.requires, usage.ensures, conditional at Position 4644-4657",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, at.requires, at.ensures, column_total.requires, column_total.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures 他10件（subjectsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "parse_cells.requires",
+            "parse_cells.ensures",
+            "at.requires",
+            "at.ensures",
+            "column_total.requires",
+            "column_total.ensures",
+            "mean.requires",
+            "mean.ensures",
+            "scale.requires",
+            "scale.ensures",
+            "transpose.requires",
+            "transpose.ensures",
+            "print_matrix.requires",
+            "print_matrix.ensures",
+            "write_cache.requires",
+            "write_cache.ensures",
+            "append_report.requires",
+            "append_report.ensures",
+            "usage.requires",
+            "usage.ensures"
+          ],
+          "subject_count": 20
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 5,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `load_matrix`",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ddd684347547651af68341dacbbc3cb0cd9c0968791b4857c480698648a84228"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `invert2x2`",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "619fc7090639c0f045cbfdd8c470405b03425f58901d4fa57849e5b56e35528d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `checksum_file`",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2b1823ad860e92b387fe3dfeba71879d1810cefe345d9103c893f96d86af9109"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2b09dba93b4bcdd2dad912658b28a132fe282061ec7f0918efa29fdd39839911"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e913c11311cb824b799f8613c92b3430c155223833dd07b701d4c73f42ea0e6f"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/rust/rs-03-matrix-tool/src/main.rs"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 6519,
+        "completion_tokens": 5375,
+        "total_tokens": 11894
+      },
+      "function_verification": {
+        "parse_cells": "unverifiable",
+        "load_matrix": "unverifiable",
+        "at": "unverifiable",
+        "column_total": "unverifiable",
+        "mean": "unverifiable",
+        "scale": "unverifiable",
+        "transpose": "unverifiable",
+        "invert2x2": "unverifiable",
+        "checksum_file": "unverifiable",
+        "print_matrix": "unverifiable",
+        "write_cache": "unverifiable",
+        "append_report": "unverifiable",
+        "usage": "unverifiable",
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "parse_cells": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "load_matrix": {
+          "requires": [
+            {
+              "clause": "cell_count > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "cell_count == len(data)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "sum == sum_i64(data)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "sum >= -9223372036854775808",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "sum <= 9223372036854775807",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == trunc_div(sum, cell_count)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "stdout_contains_mean(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "cache_write_attempted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "at": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "column_total": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "mean": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "scale": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transpose": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "invert2x2": {
+          "requires": [
+            {
+              "clause": "rows == 2",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "cols == 2",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(data) >= 4",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "a >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "a <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "b >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "b <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "c >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "c <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "d >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "d <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "determinant == a * d - b * c",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "len(result) == 4",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result[0] == ieee_divide(d, determinant)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result[1] == ieee_divide(-b, determinant)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result[2] == ieee_divide(-c, determinant)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result[3] == ieee_divide(a, determinant)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "stdout_contains_inverse(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "cache_write_attempted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "checksum_file": {
+          "requires": [
+            {
+              "clause": "forall(i, 0, len(bytes), bytes[i] >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "bytes[i] <= 255)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result >= -2147483648",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result <= 2147483647",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == wrapping_sum_i32(bytes)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "stdout_contains_checksum(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "cache_write_attempted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "print_matrix": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "write_cache": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "append_report": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "usage": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 5,
+        "actionable": 5,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 5
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 5,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/rust/rs-03-matrix-tool/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures, transpose.requires, transpose.ensures, print_matrix.requires, print_matrix.ensures, write_cache.requires, append_report.requires, append_report.ensures, usage.requires, usage.ensures, conditional at Position 4644-4657\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit passed with 5 spec diagnostics to review: specimens/rust/rs-03-matrix-tool/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `load_matrix`', 'spec precondition assumed, not enforced, by `invert2x2`', 'spec precondition assumed, not enforced, by `checksum_file`', 'spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=5, model_limitations=0, errors=0\nevidence_tiers: spec_quality=5\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, at.requires, at.ensures, column_total.requires, column_total.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures 他10件（subjectsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     }
   ],
-  "summary": "Audit directory: specimens/rust/rs-03-matrix-tool\n  src/main.rs: 0 violations, 2 gaps\nSummary: 1 file, 1 file with issues\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures, transpose.requires, transpose.ensures, print_matrix.requires, print_matrix.ensures, write_cache.requires, append_report.requires, append_report.ensures, usage.requires, usage.ensures, conditional at Position 4644-4657\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/rust/rs-03-matrix-tool\n  src/main.rs: 0 violations, 5 gaps\nSummary: 1 file, 0 files with issues, 1 file with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=5, model_limitations=0, errors=0\nevidence_tiers: spec_quality=5\ntriage: refuted=0, verified=0, unverifiable=1\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 20件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 1,
-  "files_with_issues": 1,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 1,
   "verification_status": "unverifiable",
   "spec_health_issues": [],
   "verification_violations": [],
   "cross_validation_gaps": [
+    "src/main.rs: spec precondition assumed, not enforced, by `load_matrix`",
+    "src/main.rs: spec precondition assumed, not enforced, by `invert2x2`",
+    "src/main.rs: spec precondition assumed, not enforced, by `checksum_file`",
     "src/main.rs: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
     "src/main.rs: spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
   ],
@@ -58,6 +671,8 @@
   "healed_files": [],
   "heal_errors": [],
   "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
   "next_steps": [
     {
       "priority": "high",
@@ -71,10 +686,166 @@
     },
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: parse_cells.requires, parse_cells.ensures, load_matrix.requires, load_matrix.ensures, at.requires, at.ensures, mean.requires, mean.ensures, scale.requires, scale.ensures, transpose.requires, transpose.ensures, print_matrix.requires, print_matrix.ensures, write_cache.requires, append_report.requires, append_report.ensures, usage.requires, usage.ensures, conditional at Position 4644-4657",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 20件 / 1ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 5,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `load_matrix`",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ddd684347547651af68341dacbbc3cb0cd9c0968791b4857c480698648a84228"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `invert2x2`",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "619fc7090639c0f045cbfdd8c470405b03425f58901d4fa57849e5b56e35528d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `checksum_file`",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2b1823ad860e92b387fe3dfeba71879d1810cefe345d9103c893f96d86af9109"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2b09dba93b4bcdd2dad912658b28a132fe282061ec7f0918efa29fdd39839911"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/rust/rs-03-matrix-tool/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e913c11311cb824b799f8613c92b3430c155223833dd07b701d4c73f42ea0e6f"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/rust/rs-03-matrix-tool/src/main.rs"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 0,
+      "unverifiable": 1,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 1
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 5,
+    "actionable": 5,
+    "non_actionable": 0,
+    "by_bucket": {
+      "spec_review": 5
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 5,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 1,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 2,
+    "prompt_tokens": 6519,
+    "completion_tokens": 5375,
+    "total_tokens": 11894
+  },
+  "function_verification": {
+    "src/main.rs": {
+      "parse_cells": "unverifiable",
+      "load_matrix": "unverifiable",
+      "at": "unverifiable",
+      "column_total": "unverifiable",
+      "mean": "unverifiable",
+      "scale": "unverifiable",
+      "transpose": "unverifiable",
+      "invert2x2": "unverifiable",
+      "checksum_file": "unverifiable",
+      "print_matrix": "unverifiable",
+      "write_cache": "unverifiable",
+      "append_report": "unverifiable",
+      "usage": "unverifiable",
+      "main": "unverifiable"
+    }
+  },
   "errors": [],
   "skipped_rate_limited_files": []
 }

@@ -4,42 +4,57 @@
 - 言語: `mixed`
 - Source: `specimens/rust/rs-01-bank-core`
 - verification_status: `refuted`
-- Summary: Audit directory: specimens/rust/rs-01-bank-core\n  src/bank.rs: 3 violations, 0 gaps\n  src/main.rs: 0 violations, 0 gaps\n  src/store.rs: 0 violations, 0 gaps\nSummary: 3 files, 2 files with issues\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: accrue_interest.requires, remaining_daily_allowance.requires, find_index.requires, get_mut.requires, open_account.requires, deposit.requires, request_transfer.requires, settle.requires, close_account.requires, charge_fee.requires, apply_interest.requires, adjust.requires, record_audit.requires, recent_audit.requires\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_cents.requires, parse_cents.ensures, usage.requires, usage.ensures, main.requires, main.ensures, conditional at Position 2069-2084, conditional at Position 2416-2565\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 582-611\n    command: mumei-agent validate-spec --input <spec> --format human
+- finding_counts: `code=3, confirmed=0, spec=30, model_limitations=0, errors=0`
+- files_with_spec_diagnostics: `3`
+- Summary: Audit directory: specimens/rust/rs-01-bank-core\n  src/bank.rs: 3 violations, 14 gaps\n  src/main.rs: 0 violations, 1 gap\n  src/store.rs: 0 violations, 1 gap\nSummary: 3 files, 1 file with issues, 3 files with spec diagnostics\nfinding_counts: code=3, confirmed=0, spec=30, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=30 verified_defect_evidence=2\ntriage: refuted=1, verified=2, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 18件 / 3ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human
 
 ### 次の手順 (V1-E-1)
 1. **[V1-E-1:重要]** migrate-suggest で .mm スケルトンを生成
    ```bash
    mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm
    ```
-2. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: accrue_interest.requires, remaining_daily_allowance.requires, find_index.requires, get_mut.requires, open_account.requires, deposit.requires, request_transfer.requires, settle.requires, close_account.requires, charge_fee.requires, apply_interest.requires, adjust.requires, record_audit.requires, recent_audit.requires
+2. **[V1-E-1:重要]** validate-spec-to-code で制約の対応を確認
+   ```bash
+   mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human
+   ```
+3. **[V1-E-1:通常]** validate-spec で仕様の矛盾を修正
    ```bash
    mumei-agent validate-spec --input <spec> --format human
    ```
-3. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: parse_cents.requires, parse_cents.ensures, usage.requires, usage.ensures, main.requires, main.ensures, conditional at Position 2069-2084, conditional at Position 2416-2565
-   ```bash
-   mumei-agent validate-spec --input <spec> --format human
-   ```
-4. **[V1-E-1:通常]** validate-spec で仕様の矛盾を修正
-   ```bash
-   mumei-agent validate-spec --input <spec> --format human
-   ```
-5. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: conditional at Position 582-611
+4. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: 18件 / 3ファイル。完全な対象一覧は file_results[].next_steps を参照
    ```bash
    mumei-agent validate-spec --input <spec> --format human
    ```
 
 ### 人手レビュー入口
 - `next_steps` が human review の最初の入口です。
-- `verification_violations`: ["src/bank.rs: Rust function `request_transfer` can truncate `amount_cents` in cast to `u64` without a range contract (amount_cents outside 0..=18446744073709551615 wraps)", "src/bank.rs: Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)", "src/bank.rs: Z3 Counter-example: amount_cents=-9223372036854775808"]
+- `cross_validation_gaps`: ["src/bank.rs: spec precondition assumed, not enforced, by `accrue_interest`", "src/bank.rs: spec precondition assumed, not enforced, by `remaining_daily_allowance`", "src/bank.rs: spec precondition assumed, not enforced, by `split_payment`"]
+- `verification_violations`: ["src/bank.rs: Rust function `split_payment` can divide by `recipients.len()` without a non-zero contract (Z3 counterexample: recipients.len()=0)", "src/bank.rs: Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)", "src/bank.rs: Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source"]
 
 ### 検出事項
 - `verification_violations`
-  - src/bank.rs: Rust function `request_transfer` can truncate `amount_cents` in cast to `u64` without a range contract (amount_cents outside 0..=18446744073709551615 wraps)
+  - src/bank.rs: Rust function `split_payment` can divide by `recipients.len()` without a non-zero contract (Z3 counterexample: recipients.len()=0)
   - src/bank.rs: Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)
-  - src/bank.rs: Z3 Counter-example: amount_cents=-9223372036854775808
+  - src/bank.rs: Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source
+- `cross_validation_gaps`
+  - src/bank.rs: spec precondition assumed, not enforced, by `accrue_interest`
+  - src/bank.rs: spec precondition assumed, not enforced, by `remaining_daily_allowance`
+  - src/bank.rs: spec precondition assumed, not enforced, by `split_payment`
+  - src/bank.rs: spec precondition assumed, not enforced, by `find_index`
+  - src/bank.rs: spec precondition assumed, not enforced, by `get_mut`
+  - src/bank.rs: spec precondition assumed, not enforced, by `open_account`
+  - src/bank.rs: spec precondition assumed, not enforced, by `deposit`
+  - src/bank.rs: spec precondition assumed, not enforced, by `request_transfer`
+  - src/bank.rs: spec precondition assumed, not enforced, by `close_account`
+  - src/bank.rs: spec precondition assumed, not enforced, by `charge_fee`
 - `spec_health_issues`
-  - src/store.rs: malformed-extraction: load ensures: garbled comparison operators '==>'
-  - src/store.rs: malformed-extraction: load ensures: garbled comparison operators '==>'
-  - src/store.rs: malformed-extraction: load ensures: garbled comparison operators '==>'
-  - src/store.rs: malformed-extraction: save ensures: garbled comparison operators '==>'
-  - src/store.rs: malformed-extraction: save ensures: garbled comparison operators '==>'
+  - src/bank.rs: contradiction: split_payment: unknown_type: unknown type annotation 'Array<Recipient>' on param 'recipients': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - src/bank.rs: contradiction: find_index: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - src/bank.rs: contradiction: get_mut: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - src/bank.rs: contradiction: open_account: unknown_type: unknown type annotation '& mut Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - src/bank.rs: contradiction: deposit: unknown_type: unknown type annotation '& mut Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - src/bank.rs: contradiction: request_transfer: unknown_type: unknown type annotation '& mut Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - src/bank.rs: contradiction: close_account: unknown_type: unknown type annotation '& mut Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - src/bank.rs: contradiction: charge_fee: unknown_type: unknown type annotation '& mut Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - src/bank.rs: contradiction: apply_interest: unknown_type: unknown type annotation '& mut Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])
+  - src/bank.rs: contradiction: adjust: unknown_type: unknown type annotation '& mut Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])

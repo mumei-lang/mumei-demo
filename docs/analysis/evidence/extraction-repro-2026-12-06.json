@@ -1,0 +1,68 @@
+{
+ "rs-01-bank-core": {
+  "audit_exit_code": 2,
+  "top_errors": [],
+  "files": [
+   {
+    "file": "bank.rs",
+    "malformed_count": 0,
+    "signatures": [],
+    "findings": 31
+   },
+   {
+    "file": "main.rs",
+    "malformed_count": 0,
+    "signatures": [],
+    "findings": 3
+   },
+   {
+    "file": "store.rs",
+    "malformed_count": 7,
+    "signatures": [
+     "blocked-function: load: malformed extraction excluded this function from verification",
+     "blocked-function: save: malformed extraction excluded this function from verification",
+     "malformed-extraction: load ensures: garbled comparison operators '==>'",
+     "malformed-extraction: save ensures: garbled comparison operators '==>'"
+    ],
+    "findings": 7
+   }
+  ],
+  "repro_command": "uv run python -m agent audit --code-file <scratch> --format json --fail-on never (env: LLM_BASE_URL=openrouter, LLM_MODEL=openai/gpt-6-luna, LLM_API_KEY unset)"
+ },
+ "sol-03-staking-rewards": {
+  "audit_exit_code": 2,
+  "top_errors": [],
+  "files": [
+   {
+    "file": "StakeToken.sol",
+    "malformed_count": 9,
+    "signatures": [
+     "blocked-function: transfer: malformed extraction excluded this function from verification",
+     "blocked-function: transferFrom: malformed extraction excluded this function from verification",
+     "malformed-extraction: transfer ensures: garbled comparison operators '==>'",
+     "malformed-extraction: transferFrom ensures: garbled comparison operators '==>'"
+    ],
+    "findings": 17
+   },
+   {
+    "file": "StakingRewards.sol",
+    "malformed_count": 0,
+    "signatures": [],
+    "findings": 20
+   },
+   {
+    "file": "TestBase.sol",
+    "malformed_count": 0,
+    "signatures": [],
+    "findings": 1
+   },
+   {
+    "file": "Vm.sol",
+    "malformed_count": 0,
+    "signatures": [],
+    "findings": 13
+   }
+  ],
+  "repro_command": "uv run python -m agent audit --code-file <scratch> --format json --fail-on never (env: LLM_BASE_URL=openrouter, LLM_MODEL=openai/gpt-6-luna, LLM_API_KEY unset)"
+ }
+}

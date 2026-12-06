@@ -10,14 +10,26 @@
       "spec_extracted": true,
       "verification_status": "unverifiable",
       "spec_health_issues": [
-        "malformed-extraction: resolveLink ensures: garbled comparison operators '==>'",
-        "malformed-extraction: resolveLink ensures: garbled comparison operators '==>'"
+        "contradiction: createLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: resolveLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
       ],
-      "verification_violations": [],
+      "verification_violations": [
+        "TypeScript function `linkStats` uses `link` (from a type-asserted `Map.get(...)`) without an `undefined`/`null` check — the assertion hides a missing-key `undefined`",
+        "TypeScript function `generateCode` generates a lookup capability with direct weak randomness at line 36"
+      ],
       "counterexample_values": [],
       "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `generateCode`",
+        "spec precondition assumed, not enforced, by `validateTarget`",
+        "spec precondition assumed, not enforced, by `validateAlias`",
+        "spec precondition assumed, not enforced, by `normalizeAlias`",
+        "spec precondition assumed, not enforced, by `createLink`",
+        "spec precondition assumed, not enforced, by `resolveLink`",
+        "spec precondition assumed, not enforced, by `clicksPerDay`",
         "spec ambiguity (missing_requirement): nowSeconds.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering nowSeconds; none was stated.",
         "spec ambiguity (missing_requirement): nowSeconds.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering nowSeconds; none was stated.",
+        "spec ambiguity (missing_requirement): isExpired.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering isExpired; none was stated.",
+        "spec ambiguity (missing_requirement): isExpired.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering isExpired; none was stated.",
         "spec ambiguity (missing_requirement): linkStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering linkStats; none was stated.",
         "spec ambiguity (missing_requirement): linkStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering linkStats; none was stated."
       ],
@@ -28,6 +40,11 @@
       "next_steps": [
         {
           "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
           "action": "validate-spec-to-code で制約の対応を確認",
           "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
         },
@@ -43,15 +60,683 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 1466-1513, conditional at Position 1687-1788, conditional at Position 3570-3658",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 1242-1291",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 1242-1291"
+          ],
+          "subject_count": 1
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 2,
+        "confirmed": 0,
+        "spec": 15,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "TypeScript function `linkStats` uses `link` (from a type-asserted `Map.get(...)`) without an `undefined`/`null` check — the assertion hides a missing-key `undefined`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "e420fd70fcfac1f076bf4e0d953d2ef700c8616982222704538a0dc73b08ce42"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "TypeScript function `generateCode` generates a lookup capability with direct weak randomness at line 36",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "c52bba4705bf0e01819a2ca6913910409030d50eeb2ce0e2994869fe13eb4786"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: createLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "28e5c84c0f973f534be118f15e1084b91cf0823ea8bb87a1e0bf6c821c7a207c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: resolveLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c6186df6ed76a2edbb2cf3180e504dd10353f22894bafc9c91ccc97ceb3ac4fb"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `generateCode`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "99c41a7f35ba8ed99d59996a130ccf0a91b26891ba5dc3a092cfe7cdf77c08ed"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `validateTarget`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "24c1bd4011c9b4e89b88c391a9e8492f433de17e41b6974da775acf322ef9c47"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `validateAlias`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f0c20d59199bb206345211c4d55f02f190d3b2866aaa5b85dbe5ba7f5b7d4e99"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `normalizeAlias`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3c4e40951da40d973322cd08af439e4a20da580eb98331280b4d0be1158bfe62"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `createLink`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6121bae947b6c30001c8f54e760df8ad8ad38167b0fa0fa103309b27a2dea0ae"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `resolveLink`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "018bb2d3329fff1094332227860f2add2829def76c4e86552a4b0f9967e5fe49"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `clicksPerDay`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f781c0adb80d6ded993e2825e0ed4ff4774d21f58e613e571af1c9c78c04b465"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): nowSeconds.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering nowSeconds; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "1ac48dc0295d2bf69d76cf9b9df9feb6cdf33a555b1b1811c7956a9564b1df6f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): nowSeconds.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering nowSeconds; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "40cdc661265735bd04ed77e9f0bb976aede3ad7cb52376b67db35a0b725090a8"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): isExpired.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering isExpired; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "939036ee997282dbe805a7c6d2575045f71478929606125da26d473a46400421"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): isExpired.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering isExpired; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "0da902465833d824f1912a7e7ed02f91758811b48a41737002cf655cca462706"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): linkStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering linkStats; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "2a90c030d772df34fd4c58fe4dc31fc8e4d1322cad61ada81b8eee08c6e9af60"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): linkStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering linkStats; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b09a7a9e24c3108bd8981965b9236649726bb835aa21137d6c7a02b93c9e9721"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/typescript/ts-02-url-shortener/links.ts"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 5522,
+        "completion_tokens": 5964,
+        "total_tokens": 11486
+      },
+      "function_verification": {
+        "nowSeconds": "unverifiable",
+        "generateCode": "unverifiable",
+        "validateTarget": "unverifiable",
+        "validateAlias": "unverifiable",
+        "normalizeAlias": "unverifiable",
+        "createLink": "unverifiable",
+        "isExpired": "unverifiable",
+        "resolveLink": "unverifiable",
+        "clicksPerDay": "unverifiable",
+        "linkStats": "unverifiable"
+      },
+      "spec_provenance": {
+        "nowSeconds": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "generateCode": {
+          "requires": [
+            {
+              "clause": "random_source_is_available()",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "string_length(result) <= 7",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_base36_ascii(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == take_prefix(random_base36_string(), 7)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "validateTarget": {
+          "requires": [
+            {
+              "clause": "string_length(target) >= 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "string_length(target) <= 2048",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "runtime_accepts_absolute_url(target)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == target",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "validateAlias": {
+          "requires": [
+            {
+              "clause": "string_length(alias) <= 8",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, string_length(alias), is_ascii_letter(string_char_at(alias, i)) || is_ascii_digit(string_char_at(alias, i)) || string_char_at(alias, i) == '-' || string_char_at(alias, i) == '_')",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == alias",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "normalizeAlias": {
+          "requires": [
+            {
+              "clause": "string_length(alias) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == take_prefix(lowercase(alias), 7)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "string_length(result) <= 7",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "createLink": {
+          "requires": [
+            {
+              "clause": "map_is_usable(links)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "string_length(target) >= 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "string_length(target) <= 2048",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "runtime_accepts_absolute_url(target)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(is_none(alias) || (string_length(unwrap(alias)) <= 8",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, string_length(unwrap(alias)), is_ascii_letter(string_char_at(unwrap(alias), i)) || is_ascii_digit(string_char_at(unwrap(alias), i)) || string_char_at(unwrap(alias), i) == '-' || string_char_at(unwrap(alias), i) == '_')))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.target == target",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.clicks == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.created_at_seconds == system_unix_time_seconds_at_creation()",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((is_none(alias)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.code == generated_code_for_creation()",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "string_length(result.code) <= 7",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_base36_ascii(result.code)) || (is_some(alias)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.code == take_prefix(lowercase(unwrap(alias)), 7)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((ttl_ms == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_none(result.expires_at_ms)) || (ttl_ms != 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "is_some(result.expires_at_ms)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "unwrap(result.expires_at_ms) == system_time_milliseconds_at_creation() + ttl_ms))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_get(links, result.code) == some(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "isExpired": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "resolveLink": {
+          "requires": [
+            {
+              "clause": "map_is_usable(links)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(map_contains_key(links, code) implies link_timestamps_are_usable(map_get(links, code)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(map_contains_key(links, code)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!(is_some(map_get(links, code).expires_at_ms)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "unwrap(map_get(links, code).expires_at_ms) < now_ms) implies result == some(map_get(links, code)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!(map_contains_key(links, code)) || (is_some(map_get(links, code).expires_at_ms)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "unwrap(map_get(links, code).expires_at_ms) < now_ms) implies is_none(result))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "clicksPerDay": {
+          "requires": [
+            {
+              "clause": "created_at_seconds >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == round_to_two_decimal_places(ieee_divide(clicks, floor_div(now_seconds - created_at_seconds, 86400)))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "linkStats": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 17,
+        "actionable": 17,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 2,
+          "spec_review": 15
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 15,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 2
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/typescript/ts-02-url-shortener/links.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"malformed-extraction: resolveLink ensures: garbled comparison operators '==>'\", \"malformed-extraction: resolveLink ensures: garbled comparison operators '==>'\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): nowSeconds.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering nowSeconds; none was stated.', 'spec ambiguity (missing_requirement): nowSeconds.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering nowSeconds; none was stated.', 'spec ambiguity (missing_requirement): linkStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering linkStats; none was stated.', 'spec ambiguity (missing_requirement): linkStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering linkStats; none was stated.']\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 1466-1513, conditional at Position 1687-1788, conditional at Position 3570-3658\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/typescript/ts-02-url-shortener/links.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: createLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: resolveLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['TypeScript function `linkStats` uses `link` (from a type-asserted `Map.get(...)`) without an `undefined`/`null` check — the assertion hides a missing-key `undefined`', 'TypeScript function `generateCode` generates a lookup capability with direct weak randomness at line 36']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `generateCode`', 'spec precondition assumed, not enforced, by `validateTarget`', 'spec precondition assumed, not enforced, by `validateAlias`', 'spec precondition assumed, not enforced, by `normalizeAlias`', 'spec precondition assumed, not enforced, by `createLink`', 'spec precondition assumed, not enforced, by `resolveLink`', 'spec precondition assumed, not enforced, by `clicksPerDay`', 'spec ambiguity (missing_requirement): nowSeconds.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering nowSeconds; none was stated.', 'spec ambiguity (missing_requirement): nowSeconds.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering nowSeconds; none was stated.', 'spec ambiguity (missing_requirement): isExpired.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering isExpired; none was stated.', 'spec ambiguity (missing_requirement): isExpired.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering isExpired; none was stated.', 'spec ambiguity (missing_requirement): linkStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering linkStats; none was stated.', 'spec ambiguity (missing_requirement): linkStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering linkStats; none was stated.']\nfinding_counts: code=2, confirmed=0, spec=15, model_limitations=0, errors=0\nevidence_tiers: spec_quality=15 verified_defect_evidence=2\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 1242-1291\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     },
     {
       "success": false,
@@ -60,35 +745,39 @@
       "spec_extracted": true,
       "verification_status": "unverifiable",
       "spec_health_issues": [
-        "malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
-        "malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
-        "malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
-        "malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'",
-        "malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'",
-        "malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'",
-        "malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'",
-        "malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'"
+        "contradiction: fetchPreview: unknown_type: unknown type annotation 'Option<Preview>' on param 'extracted_preview': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: handleShorten: unknown_type: unknown type annotation 'ShortenResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
       ],
-      "verification_violations": [],
+      "verification_violations": [
+        "TypeScript function `handleAdminDelete` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source"
+      ],
       "counterexample_values": [],
       "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `fetchPreview`",
+        "spec precondition assumed, not enforced, by `handleShorten`",
+        "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
         "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
         "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
         "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
         "spec ambiguity (missing_requirement): recordClick.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering recordClick; none was stated.",
         "spec ambiguity (missing_requirement): recordClick.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering recordClick; none was stated.",
-        "spec ambiguity (missing_requirement): handleShorten.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleShorten; none was stated.",
-        "spec ambiguity (missing_requirement): handleShorten.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleShorten; none was stated.",
         "spec ambiguity (missing_requirement): handleRedirect.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleRedirect; none was stated.",
         "spec ambiguity (missing_requirement): handleRedirect.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleRedirect; none was stated.",
         "spec ambiguity (missing_requirement): handleStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleStats; none was stated.",
-        "spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated."
+        "spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated.",
+        "spec ambiguity (missing_requirement): handleAdminDelete.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleAdminDelete; none was stated.",
+        "spec ambiguity (missing_requirement): handleAdminDelete.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleAdminDelete; none was stated."
       ],
       "migration_hints": [],
       "healed_files": [],
       "heal_errors": [],
       "trusted_atoms": [],
       "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
         {
           "priority": "high",
           "action": "validate-spec-to-code で制約の対応を確認",
@@ -106,56 +795,625 @@
         },
         {
           "priority": "medium",
-          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 1162-1285, conditional at Position 1341-1382, conditional at Position 1635-1676, conditional at Position 2245-2373, conditional at Position 2466-2571",
-          "command": "mumei-agent validate-spec --input <spec> --format human"
+          "action": "underspecified な意図を明文化（推測で補完しない）: route.requires, route.ensures, vague_adjective at Position 526-537, conditional at Position 1621-1645, conditional at Position 2184-2277",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "route.requires",
+            "route.ensures",
+            "vague_adjective at Position 526-537",
+            "conditional at Position 1621-1645",
+            "conditional at Position 2184-2277"
+          ],
+          "subject_count": 5
         }
       ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 16,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "TypeScript function `handleAdminDelete` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "fb40db6d4e0a526a5b3dcf92d9f5832dc8a98d39fbde519a5758cc8e360b2a3a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: fetchPreview: unknown_type: unknown type annotation 'Option<Preview>' on param 'extracted_preview': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5eeca7632f934b21668c2d85db067791d6c6d0bdcd1fd68ef4981656eaa6ddce"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: handleShorten: unknown_type: unknown type annotation 'ShortenResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "551dc38ce8caef6b4a91e53702683b3d88421a7989cc381086e0f03cb5f2cd65"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `fetchPreview`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "748cf857c1ead9e1c59bd8c7e7da3a2ba21f95a97f502685c60b4fbde12ed24c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `handleShorten`",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b9acb1e2d3ad9ce37e16c4a83821a3ba5b63b9e0d36c430ed3e401d0b1d4adf8"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5b0b553eb8fbfd7e74ab22484321994e1518845b8986bc3db09d63d06c5bd1df"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "080a8981e680a2ece998285a20dfd878fe6670d703d004c3b80f4931d2e4be8b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "66fbd577c1eb2d8522aac26e141d7f1a0d657954f4584079807c1ac264dcb632"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "213ad11c00ad083ad3b7d9966cd393a672b6a65b133e4d34a226d1f51051de33"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): recordClick.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering recordClick; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "52a4c9efedf84c2f8e7ecbbfc6c797cdb3b8d96e13c986cf6c97ce152d686428"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): recordClick.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering recordClick; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "87c1796933b8b0b73e7116ac4900f305ed6bd9b5c0fd5c8685ee04ad2a1b729f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): handleRedirect.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleRedirect; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "db8240c5bc13c907d2b35ae70ad8b316af4bf3b446225bbe91ea74a31c7d9c28"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): handleRedirect.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleRedirect; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ce2ea897fa2673d4e67da22a1d94b241bbaef3ca2efacbf4940eefe5eff5f952"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): handleStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleStats; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "8b0b2a17689713a23d360a3f5a5a67351cce6acb2cbb0cfd57b4977f86e6589c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "1aab649b2262c78f4c6823a9559477931725a74bf8a36f0b02c8936edc91586d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): handleAdminDelete.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleAdminDelete; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e28d9a1c9d9efb39f318d47c53a0955c1911c7af91911a55c589953e01b61714"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): handleAdminDelete.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleAdminDelete; none was stated.",
+          "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a36806f0843320094772a75ea21e8a5e9d5895e800c38dd1055b436c0eaddafc"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/typescript/ts-02-url-shortener/server.ts"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 11479,
+        "completion_tokens": 10717,
+        "total_tokens": 22196
+      },
+      "function_verification": {
+        "readJson": "unverifiable",
+        "sendJson": "unverifiable",
+        "fetchPreview": "unverifiable",
+        "recordClick": "unverifiable",
+        "handleShorten": "unverifiable",
+        "handleRedirect": "unverifiable",
+        "handleStats": "unverifiable",
+        "handleAdminDelete": "unverifiable",
+        "route": "unverifiable"
+      },
+      "spec_provenance": {
+        "readJson": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sendJson": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fetchPreview": {
+          "requires": [
+            {
+              "clause": "timeout_ms == 3000",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(fetch_succeeds",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == extracted_preview) || (!fetch_succeeds",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == None)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "recordClick": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleShorten": {
+          "requires": [
+            {
+              "clause": "link_count_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_bytes >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "body_bytes <= 65536",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(body_is_empty || (json_is_valid",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "json_is_object))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "create_link_accepts_request",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.link_count_after == link_count_before + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.link.target == target",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.code == result.link.code",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.short_url == result.link.short_url",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.preview_requested == preview_requested",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleRedirect": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleStats": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleAdminDelete": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "route": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 17,
+        "actionable": 17,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1,
+          "spec_review": 16
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 16,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
       "proof_certificate": null,
       "lean_bridge": null,
-      "report": "Audit found issues: specimens/typescript/ts-02-url-shortener/server.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'\", \"malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'\", \"malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'\", \"malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'\", \"malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'\", \"malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'\", \"malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'\", \"malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.', 'spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.', 'spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.', 'spec ambiguity (missing_requirement): recordClick.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering recordClick; none was stated.', 'spec ambiguity (missing_requirement): recordClick.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering recordClick; none was stated.', 'spec ambiguity (missing_requirement): handleShorten.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleShorten; none was stated.', 'spec ambiguity (missing_requirement): handleShorten.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleShorten; none was stated.', 'spec ambiguity (missing_requirement): handleRedirect.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleRedirect; none was stated.', 'spec ambiguity (missing_requirement): handleRedirect.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleRedirect; none was stated.', 'spec ambiguity (missing_requirement): handleStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleStats; none was stated.', 'spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated.']\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 1162-1285, conditional at Position 1341-1382, conditional at Position 1635-1676, conditional at Position 2245-2373, conditional at Position 2466-2571\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "report": "Audit found issues: specimens/typescript/ts-02-url-shortener/server.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: fetchPreview: unknown_type: unknown type annotation 'Option<Preview>' on param 'extracted_preview': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: handleShorten: unknown_type: unknown type annotation 'ShortenResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['TypeScript function `handleAdminDelete` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `fetchPreview`', 'spec precondition assumed, not enforced, by `handleShorten`', 'spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.', 'spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.', 'spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.', 'spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.', 'spec ambiguity (missing_requirement): recordClick.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering recordClick; none was stated.', 'spec ambiguity (missing_requirement): recordClick.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering recordClick; none was stated.', 'spec ambiguity (missing_requirement): handleRedirect.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleRedirect; none was stated.', 'spec ambiguity (missing_requirement): handleRedirect.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleRedirect; none was stated.', 'spec ambiguity (missing_requirement): handleStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleStats; none was stated.', 'spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated.', 'spec ambiguity (missing_requirement): handleAdminDelete.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleAdminDelete; none was stated.', 'spec ambiguity (missing_requirement): handleAdminDelete.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleAdminDelete; none was stated.']\nfinding_counts: code=1, confirmed=0, spec=16, model_limitations=0, errors=0\nevidence_tiers: spec_quality=16 verified_defect_evidence=1\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: route.requires, route.ensures, vague_adjective at Position 526-537, conditional at Position 1621-1645, conditional at Position 2184-2277\n    command: mumei-agent validate-spec --input <spec> --format human",
       "errors": [],
-      "skipped_rate_limited": false
+      "skipped_rate_limited": false,
+      "specification_quality": null
     }
   ],
-  "summary": "Audit directory: specimens/typescript/ts-02-url-shortener\n  links.ts: 0 violations, 4 gaps\n  server.ts: 0 violations, 11 gaps\nSummary: 2 files, 2 files with issues\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 1466-1513, conditional at Position 1687-1788, conditional at Position 3570-3658\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 1162-1285, conditional at Position 1341-1382, conditional at Position 1635-1676, conditional at Position 2245-2373, conditional at Position 2466-2571\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "summary": "Audit directory: specimens/typescript/ts-02-url-shortener\n  links.ts: 2 violations, 13 gaps\n  server.ts: 1 violation, 14 gaps\nSummary: 2 files, 2 files with issues, 2 files with spec diagnostics\nfinding_counts: code=3, confirmed=0, spec=31, model_limitations=0, errors=0\nevidence_tiers: spec_quality=31 verified_defect_evidence=3\ntriage: refuted=0, verified=0, unverifiable=2\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 6件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
   "total_files": 2,
   "files_with_issues": 2,
+  "files_with_spec_diagnostics": 2,
   "verification_status": "unverifiable",
   "spec_health_issues": [
-    "links.ts: malformed-extraction: resolveLink ensures: garbled comparison operators '==>'",
-    "links.ts: malformed-extraction: resolveLink ensures: garbled comparison operators '==>'",
-    "server.ts: malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
-    "server.ts: malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
-    "server.ts: malformed-extraction: fetchPreview ensures: garbled comparison operators '==>'",
-    "server.ts: malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'",
-    "server.ts: malformed-extraction: handleAdminDelete requires: garbled comparison operators '==>'",
-    "server.ts: malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'",
-    "server.ts: malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'",
-    "server.ts: malformed-extraction: handleAdminDelete ensures: garbled comparison operators '==>'"
+    "links.ts: contradiction: createLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "links.ts: contradiction: resolveLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "server.ts: contradiction: fetchPreview: unknown_type: unknown type annotation 'Option<Preview>' on param 'extracted_preview': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "server.ts: contradiction: handleShorten: unknown_type: unknown type annotation 'ShortenResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
   ],
-  "verification_violations": [],
+  "verification_violations": [
+    "links.ts: TypeScript function `linkStats` uses `link` (from a type-asserted `Map.get(...)`) without an `undefined`/`null` check — the assertion hides a missing-key `undefined`",
+    "links.ts: TypeScript function `generateCode` generates a lookup capability with direct weak randomness at line 36",
+    "server.ts: TypeScript function `handleAdminDelete` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source"
+  ],
   "cross_validation_gaps": [
+    "links.ts: spec precondition assumed, not enforced, by `generateCode`",
+    "links.ts: spec precondition assumed, not enforced, by `validateTarget`",
+    "links.ts: spec precondition assumed, not enforced, by `validateAlias`",
+    "links.ts: spec precondition assumed, not enforced, by `normalizeAlias`",
+    "links.ts: spec precondition assumed, not enforced, by `createLink`",
+    "links.ts: spec precondition assumed, not enforced, by `resolveLink`",
+    "links.ts: spec precondition assumed, not enforced, by `clicksPerDay`",
     "links.ts: spec ambiguity (missing_requirement): nowSeconds.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering nowSeconds; none was stated.",
     "links.ts: spec ambiguity (missing_requirement): nowSeconds.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering nowSeconds; none was stated.",
+    "links.ts: spec ambiguity (missing_requirement): isExpired.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering isExpired; none was stated.",
+    "links.ts: spec ambiguity (missing_requirement): isExpired.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering isExpired; none was stated.",
     "links.ts: spec ambiguity (missing_requirement): linkStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering linkStats; none was stated.",
     "links.ts: spec ambiguity (missing_requirement): linkStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering linkStats; none was stated.",
+    "server.ts: spec precondition assumed, not enforced, by `fetchPreview`",
+    "server.ts: spec precondition assumed, not enforced, by `handleShorten`",
+    "server.ts: spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): recordClick.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering recordClick; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): recordClick.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering recordClick; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handleShorten.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleShorten; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handleShorten.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleShorten; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): handleRedirect.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleRedirect; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): handleRedirect.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleRedirect; none was stated.",
     "server.ts: spec ambiguity (missing_requirement): handleStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleStats; none was stated.",
-    "server.ts: spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated."
+    "server.ts: spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated.",
+    "server.ts: spec ambiguity (missing_requirement): handleAdminDelete.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleAdminDelete; none was stated.",
+    "server.ts: spec ambiguity (missing_requirement): handleAdminDelete.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleAdminDelete; none was stated."
   ],
   "migration_hints": [],
   "healed_files": [],
   "heal_errors": [],
   "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
   "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
     {
       "priority": "high",
       "action": "validate-spec-to-code で制約の対応を確認",
@@ -173,15 +1431,552 @@
     },
     {
       "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 1466-1513, conditional at Position 1687-1788, conditional at Position 3570-3658",
-      "command": "mumei-agent validate-spec --input <spec> --format human"
-    },
-    {
-      "priority": "medium",
-      "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 1162-1285, conditional at Position 1341-1382, conditional at Position 1635-1676, conditional at Position 2245-2373, conditional at Position 2466-2571",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 6件 / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
       "command": "mumei-agent validate-spec --input <spec> --format human"
     }
   ],
+  "finding_counts": {
+    "code": 3,
+    "confirmed": 0,
+    "spec": 31,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "TypeScript function `linkStats` uses `link` (from a type-asserted `Map.get(...)`) without an `undefined`/`null` check — the assertion hides a missing-key `undefined`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "e420fd70fcfac1f076bf4e0d953d2ef700c8616982222704538a0dc73b08ce42"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "TypeScript function `generateCode` generates a lookup capability with direct weak randomness at line 36",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "c52bba4705bf0e01819a2ca6913910409030d50eeb2ce0e2994869fe13eb4786"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: createLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "28e5c84c0f973f534be118f15e1084b91cf0823ea8bb87a1e0bf6c821c7a207c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: resolveLink: unknown_type: unknown type annotation 'Map<String, Link>' on param 'links': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c6186df6ed76a2edbb2cf3180e504dd10353f22894bafc9c91ccc97ceb3ac4fb"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `generateCode`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "99c41a7f35ba8ed99d59996a130ccf0a91b26891ba5dc3a092cfe7cdf77c08ed"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `validateTarget`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "24c1bd4011c9b4e89b88c391a9e8492f433de17e41b6974da775acf322ef9c47"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `validateAlias`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f0c20d59199bb206345211c4d55f02f190d3b2866aaa5b85dbe5ba7f5b7d4e99"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `normalizeAlias`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3c4e40951da40d973322cd08af439e4a20da580eb98331280b4d0be1158bfe62"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `createLink`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6121bae947b6c30001c8f54e760df8ad8ad38167b0fa0fa103309b27a2dea0ae"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `resolveLink`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "018bb2d3329fff1094332227860f2add2829def76c4e86552a4b0f9967e5fe49"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `clicksPerDay`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f781c0adb80d6ded993e2825e0ed4ff4774d21f58e613e571af1c9c78c04b465"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): nowSeconds.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering nowSeconds; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "1ac48dc0295d2bf69d76cf9b9df9feb6cdf33a555b1b1811c7956a9564b1df6f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): nowSeconds.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering nowSeconds; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "40cdc661265735bd04ed77e9f0bb976aede3ad7cb52376b67db35a0b725090a8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): isExpired.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering isExpired; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "939036ee997282dbe805a7c6d2575045f71478929606125da26d473a46400421"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): isExpired.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering isExpired; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "0da902465833d824f1912a7e7ed02f91758811b48a41737002cf655cca462706"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): linkStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering linkStats; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "2a90c030d772df34fd4c58fe4dc31fc8e4d1322cad61ada81b8eee08c6e9af60"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): linkStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering linkStats; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b09a7a9e24c3108bd8981965b9236649726bb835aa21137d6c7a02b93c9e9721"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "TypeScript function `handleAdminDelete` uses hardcoded credential constant `ADMIN_TOKEN` stored directly in source",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "fb40db6d4e0a526a5b3dcf92d9f5832dc8a98d39fbde519a5758cc8e360b2a3a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: fetchPreview: unknown_type: unknown type annotation 'Option<Preview>' on param 'extracted_preview': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5eeca7632f934b21668c2d85db067791d6c6d0bdcd1fd68ef4981656eaa6ddce"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: handleShorten: unknown_type: unknown type annotation 'ShortenResponse' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "551dc38ce8caef6b4a91e53702683b3d88421a7989cc381086e0f03cb5f2cd65"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `fetchPreview`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "748cf857c1ead9e1c59bd8c7e7da3a2ba21f95a97f502685c60b4fbde12ed24c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `handleShorten`",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b9acb1e2d3ad9ce37e16c4a83821a3ba5b63b9e0d36c430ed3e401d0b1d4adf8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5b0b553eb8fbfd7e74ab22484321994e1518845b8986bc3db09d63d06c5bd1df"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "080a8981e680a2ece998285a20dfd878fe6670d703d004c3b80f4931d2e4be8b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "66fbd577c1eb2d8522aac26e141d7f1a0d657954f4584079807c1ac264dcb632"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "213ad11c00ad083ad3b7d9966cd393a672b6a65b133e4d34a226d1f51051de33"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): recordClick.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering recordClick; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "52a4c9efedf84c2f8e7ecbbfc6c797cdb3b8d96e13c986cf6c97ce152d686428"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): recordClick.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering recordClick; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "87c1796933b8b0b73e7116ac4900f305ed6bd9b5c0fd5c8685ee04ad2a1b729f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): handleRedirect.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleRedirect; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "db8240c5bc13c907d2b35ae70ad8b316af4bf3b446225bbe91ea74a31c7d9c28"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): handleRedirect.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleRedirect; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ce2ea897fa2673d4e67da22a1d94b241bbaef3ca2efacbf4940eefe5eff5f952"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): handleStats.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleStats; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "8b0b2a17689713a23d360a3f5a5a67351cce6acb2cbb0cfd57b4977f86e6589c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): handleStats.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleStats; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "1aab649b2262c78f4c6823a9559477931725a74bf8a36f0b02c8936edc91586d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): handleAdminDelete.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleAdminDelete; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e28d9a1c9d9efb39f318d47c53a0955c1911c7af91911a55c589953e01b61714"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): handleAdminDelete.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleAdminDelete; none was stated.",
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a36806f0843320094772a75ea21e8a5e9d5895e800c38dd1055b436c0eaddafc"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/typescript/ts-02-url-shortener/links.ts",
+        "specimens/typescript/ts-02-url-shortener/server.ts"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 0,
+      "unverifiable": 2,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 2
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 34,
+    "actionable": 34,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 3,
+      "spec_review": 31
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 31,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 3
+    },
+    "not_established_files": 2,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 4,
+    "prompt_tokens": 11479,
+    "completion_tokens": 10717,
+    "total_tokens": 22196
+  },
+  "function_verification": {
+    "links.ts": {
+      "nowSeconds": "unverifiable",
+      "generateCode": "unverifiable",
+      "validateTarget": "unverifiable",
+      "validateAlias": "unverifiable",
+      "normalizeAlias": "unverifiable",
+      "createLink": "unverifiable",
+      "isExpired": "unverifiable",
+      "resolveLink": "unverifiable",
+      "clicksPerDay": "unverifiable",
+      "linkStats": "unverifiable"
+    },
+    "server.ts": {
+      "readJson": "unverifiable",
+      "sendJson": "unverifiable",
+      "fetchPreview": "unverifiable",
+      "recordClick": "unverifiable",
+      "handleShorten": "unverifiable",
+      "handleRedirect": "unverifiable",
+      "handleStats": "unverifiable",
+      "handleAdminDelete": "unverifiable",
+      "route": "unverifiable"
+    }
+  },
   "errors": [],
   "skipped_rate_limited_files": []
 }

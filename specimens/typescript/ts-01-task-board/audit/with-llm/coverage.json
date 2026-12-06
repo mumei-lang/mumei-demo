@@ -5,12 +5,12 @@
   "audit_markdown_exit_code": 0,
   "verification_status": "unverifiable",
   "files_audited": 2,
-  "files_with_issues": 2,
+  "files_with_issues": 1,
   "counts": {
     "total": 12,
-    "detected": 1,
-    "function_flagged": 4,
-    "missed": 7
+    "detected": 2,
+    "function_flagged": 10,
+    "missed": 0
   },
   "defects": [
     {
@@ -20,8 +20,11 @@
       "category": "invalid-state-transition",
       "class": "bug",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: canMove: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `canMove`"
+      ]
     },
     {
       "id": "TS01-D02",
@@ -30,8 +33,11 @@
       "category": "mass-assignment",
       "class": "vulnerability",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: applyPatch: unknown_type: unknown type annotation 'Task' on param 'task': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `applyPatch`"
+      ]
     },
     {
       "id": "TS01-D03",
@@ -52,8 +58,11 @@
       "category": "division-by-zero",
       "class": "bug",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: completionPercent: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `completionPercent`"
+      ]
     },
     {
       "id": "TS01-D05",
@@ -62,8 +71,11 @@
       "category": "redos",
       "class": "vulnerability",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: searchTasks: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `searchTasks`"
+      ]
     },
     {
       "id": "TS01-D06",
@@ -72,8 +84,11 @@
       "category": "logic-error",
       "class": "bug",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: columnOrder: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `columnOrder`"
+      ]
     },
     {
       "id": "TS01-D07",
@@ -82,8 +97,10 @@
       "category": "missing-precondition",
       "class": "bug",
       "in_target_category": true,
-      "status": "missed",
-      "findings": []
+      "status": "detected",
+      "findings": [
+        "spec precondition assumed, not enforced, by `parsePriority`"
+      ]
     },
     {
       "id": "TS01-D08",
@@ -92,8 +109,11 @@
       "category": "xss",
       "class": "vulnerability",
       "in_target_category": false,
-      "status": "missed",
-      "findings": []
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: renderResults: unknown_type: unknown type annotation 'Array<Task>' on param 'results': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `renderResults`"
+      ]
     },
     {
       "id": "TS01-D09",
@@ -117,8 +137,8 @@
       "in_target_category": false,
       "status": "function_flagged",
       "findings": [
-        "spec ambiguity (missing_requirement): handleMove.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleMove; none was stated.",
-        "spec ambiguity (missing_requirement): handleMove.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleMove; none was stated."
+        "contradiction: handleMove: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `handleMove`"
       ]
     },
     {
@@ -143,20 +163,71 @@
       "in_target_category": true,
       "status": "function_flagged",
       "findings": [
-        "malformed-extraction: paginate ensures: garbled comparison operators '==>'"
+        "contradiction: paginate: unknown_type: unknown type annotation 'Array<Any>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `paginate`"
       ]
     }
   ],
   "unmatched_findings": [
     {
-      "file": "server.ts",
-      "kind": "verification_violations",
-      "text": "TypeScript function `handlePatch` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches"
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: isStatus: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: newTask: unknown_type: unknown type annotation 'TaskInput' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: summarizeBoard: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `isStatus`"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `newTask`"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `summarizeBoard`"
     },
     {
       "file": "server.ts",
-      "kind": "verification_violations",
-      "text": "TypeScript function `handlePatch` indexes with the result of `.indexOf((…)` inline — a miss yields a sentinel (`-1`) used directly as an index"
+      "kind": "spec_health_issues",
+      "text": "contradiction: handleCreate: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "server.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: handlePatch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "server.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: handleSearch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleCreate`"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handlePatch`"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleSearch`"
     },
     {
       "file": "server.ts",
@@ -197,36 +268,6 @@
       "file": "server.ts",
       "kind": "cross_validation_gaps",
       "text": "spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated."
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleCreate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleCreate; none was stated."
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleCreate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleCreate; none was stated."
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handlePatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handlePatch; none was stated."
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handlePatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handlePatch; none was stated."
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleSearch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleSearch; none was stated."
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleSearch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleSearch; none was stated."
     }
   ],
   "findings": [
@@ -239,28 +280,194 @@
     {
       "file": "board.ts",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: moveTask ensures: garbled comparison operators '==>'",
+      "text": "contradiction: isStatus: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
       "status": "unreviewed"
     },
     {
       "file": "board.ts",
       "kind": "spec_health_issues",
-      "text": "malformed-extraction: paginate ensures: garbled comparison operators '==>'",
+      "text": "contradiction: canMove: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: parsePriority: unknown_type: unknown type annotation 'Any' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: newTask: unknown_type: unknown type annotation 'TaskInput' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: applyPatch: unknown_type: unknown type annotation 'Task' on param 'task': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: moveTask: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: columnOrder: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: completionPercent: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: summarizeBoard: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: searchTasks: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: paginate: unknown_type: unknown type annotation 'Array<Any>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: renderResults: unknown_type: unknown type annotation 'Array<Task>' on param 'results': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `isStatus`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `canMove`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `parsePriority`",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `newTask`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `applyPatch`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `moveTask`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `columnOrder`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `completionPercent`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `summarizeBoard`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `searchTasks`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `paginate`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `renderResults`",
       "status": "unreviewed"
     },
     {
       "file": "server.ts",
-      "kind": "verification_violations",
-      "text": "TypeScript function `handlePatch` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches",
-      "status": "false_positive",
-      "reason": "`if (!task) return sendJson(res, 404, ...)` runs right after the find."
+      "kind": "spec_health_issues",
+      "text": "contradiction: handleCreate: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
     },
     {
       "file": "server.ts",
-      "kind": "verification_violations",
-      "text": "TypeScript function `handlePatch` indexes with the result of `.indexOf((…)` inline — a miss yields a sentinel (`-1`) used directly as an index",
-      "status": "real",
-      "reason": "handlePatch awaits the request body between find and indexOf, and replaces the task object. A concurrent PATCH of the same task makes indexOf return -1, so `tasks[-1] = updated` silently drops one update. The ground truth does not list this."
+      "kind": "spec_health_issues",
+      "text": "contradiction: handlePatch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: handleMove: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: handleSearch: unknown_type: unknown type annotation 'TaskArray' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleCreate`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handlePatch`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleMove`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleSearch`",
+      "status": "unreviewed"
     },
     {
       "file": "server.ts",
@@ -333,86 +540,28 @@
       "kind": "cross_validation_gaps",
       "text": "spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated.",
       "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleCreate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleCreate; none was stated.",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleCreate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleCreate; none was stated.",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handlePatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handlePatch; none was stated.",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handlePatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handlePatch; none was stated.",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleMove.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleMove; none was stated.",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleMove.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleMove; none was stated.",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleSearch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleSearch; none was stated.",
-      "status": "unreviewed"
-    },
-    {
-      "file": "server.ts",
-      "kind": "cross_validation_gaps",
-      "text": "spec ambiguity (missing_requirement): handleSearch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleSearch; none was stated.",
-      "status": "unreviewed"
     }
   ],
   "finding_counts": {
-    "total": 25,
-    "defect_evidence": 1,
-    "real": 1,
-    "false_positive": 1,
-    "unreviewed": 22
+    "total": 45,
+    "defect_evidence": 2,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 43
   },
-  "reviews_used": [
-    [
-      "ts-01-task-board",
-      "server.ts",
-      "TypeScript function `handlePatch` indexes with the result of `.indexOf("
-    ],
-    [
-      "ts-01-task-board",
-      "server.ts",
-      "TypeScript function `handlePatch` uses `task` (from `.find(...)`)"
-    ]
-  ],
+  "reviews_used": [],
   "source_hash": "6bb7847600bb5841c7963e094222d5adbc986c2824fd3e900cd373e7b64c8f02",
   "provenance_version": 2,
   "input_hash": "361fe5dfda7ae85238fd4659d0e636b665f8cfd1fa6494267206ff27c11d7ca4",
   "defect_catalog_hash": "b74539f456c73f2cb761e1cb59397426a75426336aaad439c3a39d9506d56907",
   "meta": {
-    "mumei_agent_commit": "e8be527273238327ad76847bc271d56bd8876b33",
-    "mumei_commit": "36eb5346fbe3d401cf3229cd17739fa28c8bbf3f",
-    "mumei_version": "mumei 0.6.23",
+    "mumei_agent_commit": "3cd149c4cce498ba8e229f6bf376816a033c9d56",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
     "llm_configured": true,
-    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown",
-    "generated_at": "2026-11-03T05:18:58Z",
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T04:54:47Z",
     "llm_model": "openai/gpt-6-luna",
     "llm_endpoint": "openrouter.ai"
   },
@@ -423,21 +572,154 @@
     ],
     "still_function_flagged": [
       "TS01-D01",
+      "TS01-D02",
+      "TS01-D03",
+      "TS01-D04",
+      "TS01-D05",
+      "TS01-D06",
+      "TS01-D08",
       "TS01-D09",
       "TS01-D10",
-      "TS01-D11"
+      "TS01-D11",
+      "TS01-D12"
     ],
-    "false_alarms": 24,
-    "code_evidence_false_alarms": 2,
+    "false_alarms": 45,
+    "code_evidence_false_alarms": 0,
     "non_code_kind_counts": {
-      "cross_validation_gaps": 21,
-      "spec_health_issues": 1
+      "spec_health_issues": 12,
+      "cross_validation_gaps": 33
     },
     "findings": [
       {
         "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: parsePriority: unknown_type: unknown type annotation 'Option<RawValue>' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: newTask: unknown_type: unknown type annotation 'NewTaskInput' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: applyPatch: unknown_type: unknown type annotation 'Task' on param 'task': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: moveTask: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: columnOrder: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: completionPercent: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: summarizeBoard: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: searchTasks: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: paginate: unknown_type: unknown type annotation 'Array<T>' on param 'items': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: renderResults: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `parsePriority`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `newTask`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `applyPatch`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `moveTask`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `columnOrder`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `completionPercent`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `summarizeBoard`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `searchTasks`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `paginate`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `renderResults`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
         "kind": "cross_validation_gaps",
         "text": "spec ambiguity (missing_requirement): isStatus.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering isStatus; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): canMove.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering canMove; none was stated.",
         "status": "unreviewed"
       },
       {
@@ -449,39 +731,43 @@
       {
         "file": "board.ts",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): parsePriority.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parsePriority; none was stated.",
+        "text": "spec ambiguity (missing_requirement): escapeHtml.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering escapeHtml; none was stated.",
         "status": "unreviewed"
       },
       {
         "file": "board.ts",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): escapeHtml.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering escapeHtml; none was stated.",
-        "status": "unreviewed"
-      },
-      {
-        "file": "server.ts",
-        "kind": "verification_violations",
-        "text": "TypeScript function `handlePatch` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches",
-        "status": "false_positive",
-        "reason": "`if (!task) return sendJson(res, 404, ...)` runs right after the find."
-      },
-      {
-        "file": "server.ts",
-        "kind": "verification_violations",
-        "text": "TypeScript function `handlePatch` indexes with the result of `.indexOf((…)` inline — a miss yields a sentinel (`-1`) used directly as an index",
-        "status": "real",
-        "reason": "handlePatch awaits the request body between find and indexOf, and replaces the task object. A concurrent PATCH of the same task makes indexOf return -1, so `tasks[-1] = updated` silently drops one update. The ground truth does not list this."
-      },
-      {
-        "file": "server.ts",
-        "kind": "verification_violations",
-        "text": "TypeScript function `handleMove` uses `owned` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches",
+        "text": "spec ambiguity (missing_requirement): escapeHtml.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering escapeHtml; none was stated.",
         "status": "unreviewed"
       },
       {
         "file": "server.ts",
         "kind": "spec_health_issues",
-        "text": "encoding-gap: handleSearch: spec_not_boolean: ensures clause 'result.is_html' must lower to boolean (constraints: [\"result.is_html\"])",
+        "text": "contradiction: handleCreate: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks_before': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: handleMove: unknown_type: unknown type annotation 'Array<Task>' on param 'tasks_before': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `handleCreate`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `handleMove`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.",
         "status": "unreviewed"
       },
       {
@@ -553,18 +839,6 @@
       {
         "file": "server.ts",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): handleCreate.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleCreate; none was stated.",
-        "status": "unreviewed"
-      },
-      {
-        "file": "server.ts",
-        "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): handleCreate.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleCreate; none was stated.",
-        "status": "unreviewed"
-      },
-      {
-        "file": "server.ts",
-        "kind": "cross_validation_gaps",
         "text": "spec ambiguity (missing_requirement): handlePatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handlePatch; none was stated.",
         "status": "unreviewed"
       },
@@ -577,34 +851,23 @@
       {
         "file": "server.ts",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): handleMove.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleMove; none was stated.",
+        "text": "spec ambiguity (missing_requirement): handleSearch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleSearch; none was stated.",
         "status": "unreviewed"
       },
       {
         "file": "server.ts",
         "kind": "cross_validation_gaps",
-        "text": "spec ambiguity (missing_requirement): handleMove.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleMove; none was stated.",
+        "text": "spec ambiguity (missing_requirement): handleSearch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleSearch; none was stated.",
         "status": "unreviewed"
       }
     ],
     "finding_counts": {
-      "total": 25,
+      "total": 45,
       "defect_evidence": 0,
-      "real": 1,
-      "false_positive": 1,
-      "unreviewed": 23
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 45
     },
-    "reviews_used": [
-      [
-        "ts-01-task-board",
-        "server.ts",
-        "TypeScript function `handlePatch` indexes with the result of `.indexOf("
-      ],
-      [
-        "ts-01-task-board",
-        "server.ts",
-        "TypeScript function `handlePatch` uses `task` (from `.find(...)`)"
-      ]
-    ]
+    "reviews_used": []
   }
 }
