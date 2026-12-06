@@ -166,6 +166,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_iteration2_generation_evidence.py` | 2 | iteration-2 generation policy / evidence package validator |
 | `scripts/generate_iteration2_candidates.py` | 10 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
 | `scripts/build_candidate_registry.py` | 2 | Build the cumulative iteration-2 candidate registry by derivation. Implements the candidate-ID stability design (docs/analysis/2026-12-06-candidate-id-stability-design.md), phase 1: - scans the frozen per-round measurement reports under evidence/iteration2/round{1..7}/ (round-7: both lanes) and derives the cumulative registry keyed by candidate id `cand-<sha256[:16]>` - derivation only: historical artifacts are never read for rewriting and never modified; the registry is additive-only - deterministic output: sorted keys, stable formatting, no timestamps Usage: python3 scripts/build_candidate_registry.py --evidence-root evidence/iteration2 --output <path> |
+| `scripts/generate_machine_tv_instruction_stream_pilot.py` | 4 | Machine-TV instruction-stream pilot artifact generator (small scope). Produces the first producer-side `machine-tv-instruction-stream/v0` artifact: a byte-level instruction-stream recording over a real object file compiled from a verified .mm source through the pinned mumei toolchain (.mm -> llvm-ir -> object -> objdump decode). Honest scope: byte-level objdump transcription only. Never translation correctness, hardware equivalence, semantic equivalence, ISA correctness of the comparison, adequacy, approval, or defect absence. The artifact exists so consumer interface validation (consumer-pilot #276) can move off not_established: digests recompute, byte windows reconstruct, decode outcomes are closed-vocabulary. |
 | `scripts/measure_iteration2.py` | 11 | iteration-2 measurement executor — frozen plan measurement machinery |
 | `scripts/measure_iteration2_copy_tiers.py` | 1 | iteration-2 copy-tier measurement — M4/M5 copy-shape classification machinery |
 | `scripts/measure_iteration2_semantic_copy.py` | 1 | iteration-2 semantic-copy tier measurement — alpha-renaming-robust copy detection machinery |
@@ -692,6 +693,17 @@ Build the cumulative iteration-2 candidate registry by derivation. Implements th
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--evidence-root` | `<EVIDENCE_ROOT>` | no | `evidence/iteration2` | — |
+| `--output` | `<OUTPUT>` | yes | — | — |
+
+### `scripts/generate_machine_tv_instruction_stream_pilot.py`
+
+Machine-TV instruction-stream pilot artifact generator (small scope). Produces the first producer-side `machine-tv-instruction-stream/v0` artifact: a byte-level instruction-stream recording over a real object file compiled from a verified .mm source through the pinned mumei toolchain (.mm -> llvm-ir -> object -> objdump decode). Honest scope: byte-level objdump transcription only. Never translation correctness, hardware equivalence, semantic equivalence, ISA correctness of the comparison, adequacy, approval, or defect absence. The artifact exists so consumer interface validation (consumer-pilot #276) can move off not_established: digests recompute, byte windows reconstruct, decode outcomes are closed-vocabulary.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--source` | `<SOURCE>` | yes | — | verified .mm source |
+| `--mumei-bin` | `<MUMEI_BIN>` | yes | — | — |
+| `--llc` | `<LLC>` | no | — | llc binary; default /usr/lib/llvm-17/bin/llc |
 | `--output` | `<OUTPUT>` | yes | — | — |
 
 ### `scripts/measure_iteration2.py`

@@ -56,6 +56,7 @@ CLI_SCRIPTS = (
     ("scripts/validate_iteration2_generation_evidence.py", "validate_iteration2_generation_evidence"),
     ("scripts/generate_iteration2_candidates.py", "generate_iteration2_candidates"),
     ("scripts/build_candidate_registry.py", "build_candidate_registry"),
+    ("scripts/generate_machine_tv_instruction_stream_pilot.py", "generate_machine_tv_instruction_stream_pilot"),
     ("scripts/measure_iteration2.py", "measure_iteration2"),
     ("scripts/measure_iteration2_copy_tiers.py", "measure_iteration2_copy_tiers"),
     ("scripts/measure_iteration2_semantic_copy.py", "measure_iteration2_semantic_copy"),
@@ -209,7 +210,8 @@ INTERNAL_ENV_ALLOWLIST = {
     "GITHUB_WORKFLOW": "Read-only GitHub Actions workflow metadata for the chain witness binding; not user configuration.",
     "LLM_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
     "OPENROUTER_API_KEY": "Credential for the opt-in OpenRouter generation adapter; the value is never reported.",
-    "MUMEI_STD_PATH": "Internal child-process override for the Mumei standard-library path.",
+    "MUMEI_STD_PATH": "Internal child-process override for the Mumei standard-library path.",    "LLVM_SYS_170_PREFIX": "Toolchain locator passed through to the pinned mumei/llvm child processes; not user configuration.",
+
     "HOME": "Isolated per-invocation by the golden path lane so the mumei proof-store cache never makes re-verification dishonest; not user configuration.",
     "OPENAI_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
 }

@@ -1,0 +1,34 @@
+{
+  "schema": "machine-tv-instruction-stream/v0",
+  "version": "pilot-1",
+  "object_digest": "f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59",
+  "byte_window": {
+    "section": ".text",
+    "start_offset": 0,
+    "byte_count": 5,
+    "encoding": "x86-64 machine code, objdump decimal-offset transcription"
+  },
+  "isa_profile": "x86-64 scalar subset \u2014 lifter-deferred areas (x87/mxcsr/i128/loops/calls) absent by construction of the pilot source",
+  "instructions": [
+    {
+      "offset": 0,
+      "byte_count": 4,
+      "bytes_hex": "488d0437",
+      "mnemonic": "lea",
+      "operands_text": "(%rdi,%rsi,1),%rax"
+    },
+    {
+      "offset": 4,
+      "byte_count": 1,
+      "bytes_hex": "c3",
+      "mnemonic": "ret",
+      "operands_text": ""
+    }
+  ],
+  "outside_profile_reasons": [],
+  "symbol_identity": {
+    "function": "pilot_add",
+    "toolchain": "mumei build --emit llvm-ir + llc -filetype=obj + objdump -d"
+  },
+  "boundary": "byte-level objdump transcription of a real compiled object only \u2014 never translation correctness, hardware equivalence, semantic equivalence, ISA correctness, adequacy, approval, defect absence, build provenance beyond the recorded toolchain identity, or outcome-quality evidence. comparison against any model is outside scope here and belongs to the consumer's independent validation"
+}
