@@ -230,6 +230,23 @@ extraction failure does not merely block specimens, it multiplies the cost
 of every attempted measurement of affected languages.
 
 
+
+### Adjudication-database maintenance disclosure
+
+Re-measurement replaced the committed with-LLM coverage artifacts, so 14 of
+the 35 pre-existing adjudication rulings no longer matched any finding in
+any committed coverage (either mode) — the machinery's definition of stale.
+They were retired from `specimens/scoreboard/adjudications.json` in this
+change, exactly as the repository's own staleness gate
+(`test_committed_finding_reviews_load_and_are_not_stale`) requires; without
+retirement no re-measurement can ever land. This is not reclassification:
+the rulings themselves are unchanged in git history, they simply no longer
+apply to any current artifact. The 21 rulings that still match were kept —
+which is why the new coverage shows 4 reviewed-real and 1 reviewed-false-
+positive rather than zero reviewed findings. The 224 unreviewed findings
+await the same adjudication process the baseline went through; adding new
+rulings was deliberately not part of this measurement.
+
 ## Raw artifact digest pins
 
 All numbers derive from the per-specimen coverage artifacts committed in
