@@ -97,6 +97,9 @@ def test_load_audit_arm_counts(tree):
     assert run["fixed_false_alarms"] == 2
     assert run["findings"] == _fc(4, 1, 1, 2)
     assert arm["fixed_specimens"] == 2
+    # negative control: a single-configuration corpus still yields exactly one
+    # cohort and one run — the pre-refinement gate behavior is preserved
+    assert len(arm["cohorts"]) == 1 and arm["cohorts"][0]["current"]
 
 
 def test_load_audit_arm_reads_with_llm_dir(tree):
@@ -106,11 +109,52 @@ def test_load_audit_arm_reads_with_llm_dir(tree):
     assert arm["meta"]["llm_model"] == MODEL
 
 
-def test_load_audit_arm_rejects_mixed_runs(tree):
+def test_load_audit_arm_mixed_configurations_form_explicit_cohorts(tree):
+    """Different measurement configurations are never silently aggregated:
+    the arm reports the current cohort's rows and keeps the stale cohort
+    visible as an explicit labeled row."""
     root, a, b = tree
-    _coverage(a, ["missed"] * 3, meta={"llm_configured": False, "mumei_agent_commit": "a"})
-    _coverage(b, ["missed"] * 2, meta={"llm_configured": False, "mumei_agent_commit": "b"})
-    with pytest.raises(SystemExit, match="different runs"):
+    _coverage(a, ["detected", "missed", "missed"],
+              meta={"llm_configured": False, "mumei_agent_commit": "new", "generated_at": "2026-12-06T00:00:00Z"})
+    _coverage(b, ["missed", "detected"],
+              meta={"llm_configured": False, "mumei_agent_commit": "old", "generated_at": "2025-01-02T00:00:00Z"})
+    arm = ca.load_audit_arm(rsa.discover(root), False)
+    (run,) = arm["runs"]
+    assert run["detected"] == {("py-01-a", "D1")}  # current cohort only — go-01-b D2 not aggregated
+    assert run["cohort_current"] is True
+    assert len(arm["cohorts"]) == 2
+    current = next(c for c in arm["cohorts"] if c["current"])
+    stale = next(c for c in arm["cohorts"] if not c["current"])
+    assert current["specimens"] == ["py-01-a"]
+    assert current["configuration"]["mumei_agent_commit"] == "new"
+    assert stale["specimens"] == ["go-01-b"]
+    assert stale["detected"] == 1  # visible, never hidden — but not in arm rows
+    assert arm["meta"]["mumei_agent_commit"] == "new"
+
+
+def test_load_audit_arm_same_configuration_across_invocations_is_one_cohort(tree):
+    """Wall-clock timing is not configuration: identical tool commits, model,
+    endpoint and command measured at different times aggregate as one cohort —
+    the disclosed retry-style measurement shape."""
+    root, a, b = tree
+    base = {"llm_configured": False, "mumei_agent_commit": "same", "mumei_commit": "same"}
+    _coverage(a, ["detected", "missed", "missed"], meta={**base, "generated_at": "2026-12-06T01:00:00Z"})
+    _coverage(b, ["missed", "detected"], meta={**base, "generated_at": "2026-12-06T05:30:00Z"})
+    arm = ca.load_audit_arm(rsa.discover(root), False)
+    assert len(arm["cohorts"]) == 1
+    assert arm["cohorts"][0]["specimens"] == ["go-01-b", "py-01-a"]
+    assert arm["runs"][0]["detected"] == {("py-01-a", "D1"), ("go-01-b", "D2")}
+
+
+def test_load_audit_arm_missing_meta_fails_closed(tree):
+    root, a, b = tree
+    _coverage(a, ["missed"] * 3, meta={"llm_configured": False})
+    _coverage(b, ["missed"] * 2, meta={"llm_configured": False, "generated_at": "2026-01-01T00:00:00Z"})
+    path = rsa.audit_dir(b, False) / "coverage.json"
+    cov = json.loads(path.read_text())
+    del cov["meta"]
+    path.write_text(json.dumps(cov))
+    with pytest.raises(SystemExit, match="no run"):
         ca.load_audit_arm(rsa.discover(root), False)
 
 
@@ -695,3 +739,25 @@ def test_spec_note_separates_findings_reviewed_as_real(tree, false_alarms, expec
     else:
         arm["fixed_false_alarms"] = {"min": false_alarms, "median": false_alarms, "max": false_alarms}
     assert ca._spec_note(summary).startswith(expected)
+
+
+def test_cohort_lines_hidden_when_single_cohort():
+    summary = {"arms": {"mumei": {"cohorts": [{"cohort": "x", "current": True, "specimens": ["a"],
+                                               "detected": 1, "fixed_false_alarms": 0,
+                                               "configuration": {}}]}}}
+    assert ca.cohort_lines(summary) == []
+
+
+def test_cohort_lines_label_stale_cohorts_without_dropping():
+    cohorts = [
+        {"cohort": "newc", "current": True, "specimens": ["a"], "detected": 2,
+         "fixed_false_alarms": 1, "configuration": {"mumei_agent_commit": "new"}},
+        {"cohort": "oldc", "current": False, "specimens": ["b"], "detected": 0,
+         "fixed_false_alarms": 5, "configuration": {"mumei_agent_commit": "old"}},
+    ]
+    summary = {"arms": {"mumei": {"cohorts": cohorts}}}
+    lines = ca.cohort_lines(summary)
+    text = "\n".join(lines)
+    assert "stale (preserved baseline — not aggregated)" in text
+    assert "oldc" in text and "newc" in text
+    assert "detected 0" in text  # stale cohort stats stay visible
