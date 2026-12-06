@@ -1,6 +1,6 @@
 {
   "schema": "machine-tv-instruction-stream/v0",
-  "version": "pilot-1",
+  "version": "pilot-2",
   "object_digest": "f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59",
   "byte_window": {
     "section": ".text",
@@ -28,7 +28,8 @@
   "outside_profile_reasons": [],
   "symbol_identity": {
     "function": "pilot_add",
-    "toolchain": "mumei build --emit llvm-ir + llc -filetype=obj + objdump -d"
+    "toolchain": "mumei build --emit llvm-ir + llc -filetype=obj + objdump -d",
+    "object_artifact": "objects/f76c3bc3c2981ba7610ffb440e94f8a17b23a386f3e28bd955a9469afe2efb59.o"
   },
   "boundary": "byte-level objdump transcription of a real compiled object only \u2014 never translation correctness, hardware equivalence, semantic equivalence, ISA correctness, adequacy, approval, defect absence, build provenance beyond the recorded toolchain identity, or outcome-quality evidence. comparison against any model is outside scope here and belongs to the consumer's independent validation"
 }

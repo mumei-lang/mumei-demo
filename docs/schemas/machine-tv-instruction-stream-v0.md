@@ -17,7 +17,9 @@ the pinned toolchain (.mm → llvm-ir → object → objdump decode).
 
 Required top-level keys: `schema`, `version`, `object_digest`, `byte_window`,
 `isa_profile`, `instructions`, `outside_profile_reasons`, `boundary`.
-Optional: `symbol_identity`.
+Optional: `symbol_identity` — carries `function`, `toolchain`, and (from
+pilot-2) `object_artifact`, the repository-relative path of the
+content-addressed object bytes whose sha256 is exactly `object_digest`.
 
 - `schema` — exactly `machine-tv-instruction-stream/v0`
 - `object_digest` — sha256 of the object file bytes
@@ -46,3 +48,9 @@ toolchain identity, or outcome-quality evidence.
 
 - v0 pilot-1 (2026-12-06): initial producer supply — consumer validation
   moves off not_established.
+- v0 pilot-2 (2026-12-06): consumer blocking closure — compiled object bytes
+  committed content-addressed at `evidence/machine-tv/objects/<digest>.o`;
+  `symbol_identity.object_artifact` references the path. Consumer recomputes
+  `object_digest` from committed bytes independently — no producer
+  cooperation or re-execution required. Object bytes are byte-evidence, not
+  correctness/provenance evidence beyond the recorded toolchain identity.
