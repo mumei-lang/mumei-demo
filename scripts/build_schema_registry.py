@@ -67,6 +67,9 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.tsa-witness/v1": "docs/schemas/tsa-witness-v1.md",
     "mumei-demo.sigsum-monitor/v1": "docs/schemas/sigsum-monitor-v1.md",
     "mumei-demo.sigsum-policy/v1": "docs/schemas/sigsum-policy-v1.md",
+    "mumei-demo.migration-readiness/v0": "docs/schemas/migration-readiness-v0.md",
+    "mumei-demo.migration-decision-record/v0": "docs/schemas/migration-decision-record-v0.md",
+    "mumei-demo.migration-recommendation-gate/v0": "docs/schemas/migration-recommendation-gate-v0.md",
 
     "mumei-demo.iteration2-copy-tier-measurement/v0": "docs/schemas/iteration2-copy-tier-measurement-v0.md",
     "mumei-demo.iteration2-round6-corpus-authoring/v0": "docs/schemas/iteration2-round6-corpus-authoring-v0.md",
