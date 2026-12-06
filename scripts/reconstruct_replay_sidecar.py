@@ -188,8 +188,20 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
                 diverged += 1
             else:
                 not_established += 1
+    ports_keys = set(manifest["ports"].keys())
+    replayed_keys = set(row_results.keys())
     report["replay_rows"] = row_results
     report["replay_summary"] = {"reproduced": reproduced, "diverged": diverged, "not_established": not_established}
+    report["replay_coverage"] = {
+        "port_rows_total": len(ports_keys),
+        "rows_replayed": len(replayed_keys),
+        "port_rows_without_recorded_report_row": sorted(ports_keys - replayed_keys),
+        "note": "rows absent from all report.*.json cohort files cannot be replay-compared; absence is disclosed, never silently dropped",
+    }
+    report["witness_verification"] = {
+        "status": "not_implemented",
+        "reason": "vacuity witness regeneration requires witness-capture semantics beyond verdict-level replay; deferred as honest boundary rather than partial silent implementation",
+    }
 
     ports_ok = ports["summary"]["diverged_or_missing_rows"] == 0
     z3_ok = z3_result.get("status") in ("verified", "not_established")
