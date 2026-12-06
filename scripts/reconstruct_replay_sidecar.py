@@ -219,15 +219,19 @@ def close_round(repo: Path, round_dir: Path, executor: Path, report_out: Path, r
     return 0 if report["closure_status"] == "compared" else 1
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--repo", default=".", help="mumei-demo checkout root")
-    ap.add_argument("--round", required=True, help="evidence/iteration2/roundN")
-    ap.add_argument("--executor", required=True, help="path to rebuilt mumei executor binary")
-    ap.add_argument("--report", required=True, help="output report JSON path")
-    ap.add_argument("--rows", nargs="*", default=[], help="restrict replay to row ids (e.g. GO03-D06/run1)")
-    ap.add_argument("--timeout", type=int, default=120)
-    args = ap.parse_args()
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Consumer-side replay sidecar reconstruction and closure validation")
+    parser.add_argument("--repo", default=".", help="mumei-demo checkout root")
+    parser.add_argument("--round", required=True, help="evidence/iteration2/roundN")
+    parser.add_argument("--executor", required=True, help="path to rebuilt mumei executor binary")
+    parser.add_argument("--report", required=True, help="output report JSON path")
+    parser.add_argument("--rows", nargs="*", default=[], help="restrict replay to row ids (e.g. GO03-D06/run1)")
+    parser.add_argument("--timeout", type=int, default=120)
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
     return close_round(Path(args.repo), Path(args.repo) / args.round, Path(args.executor), Path(args.report), args.rows, args.timeout)
 
 
