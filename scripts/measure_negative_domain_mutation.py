@@ -233,6 +233,114 @@ def negative_domain_mutants(body: str) -> list[dict]:
     return out
 
 
+def implication_antecedents(ensures: str) -> list[str]:
+    """Antecedents of implication-form ensures clauses (`g => P`), the
+    syntactic position the implication-shifted exclusion mechanism lives in:
+    correctness conditionalized on `g`, vacuous wherever `g` is false.
+    Both parenthesized antecedents (`(g) => P`) and bare antecedents nested
+    in a parenthesized clause (`(g => P)`) are captured — the same exclusion
+    mechanism with different surface bracketing. Purely structural, outcome-
+    blind."""
+    out: list[str] = []
+    for m in re.finditer(r"=>", ensures):
+        i = m.start() - 1
+        while i >= 0 and ensures[i] == " ":
+            i -= 1
+        if i < 0:
+            continue
+        if ensures[i] == ")":
+            depth = 0
+            j = i
+            while j >= 0:
+                if ensures[j] == ")":
+                    depth += 1
+                elif ensures[j] == "(":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j -= 1
+            guard = ensures[j + 1:i].strip() if j >= 0 and depth == 0 else ""
+        else:
+            j = i
+            while j >= 0 and ensures[j] not in "(&|":
+                j -= 1
+            guard = ensures[j + 1:i + 1].strip()
+        # output-conditional implications (`result.ok => …`) are not input-
+        # domain exclusion: they conditionalize on the outcome, and their
+        # vacuous region is the rejection path where the happy payload is
+        # unreachable by construction — including them would measure
+        # reachability noise, never input-space vacuity
+        if guard and "result" not in guard and guard not in out:
+            out.append(guard)
+    return out
+
+
+def _corrupt_first_literal(text: str) -> str | None:
+    """Minimal type-plausible corruption of a payload expression: shift the
+    first integer literal by +1, else flip the first boolean literal. None
+    when nothing corruptible exists — the mutant is then never generated."""
+    m = re.search(r"(?<![\w.\d])(\d+)(?![\w.\d])", text)
+    if m:
+        return text[: m.start(1)] + str(int(m.group(1)) + 1) + text[m.end(1):]
+    m = re.search(r"\b(true|false)\b", text)
+    if m:
+        flipped = "false" if m.group(1) == "true" else "true"
+        return text[: m.start(1)] + flipped + text[m.end(1):]
+    return None
+
+
+def antecedent_vacuity_mutants(body: str, ensures: str) -> list[dict]:
+    """Guard-targeted corruption mutants. For each ensures implication
+    antecedent `g` and each validation branch happy payload `H`, the mutant
+    rewrites `H` into `if (g) { H } else { Hc }` where `Hc` corrupts one
+    literal: correct behavior wherever the contract's promise holds, wrong
+    behavior only inside the antecedent-excluded region. A contract whose
+    ensures is vacuous there cannot kill it; unconditional coverage can.
+
+    Reachability caveat (honest operator boundary): when the body's own
+    validation already rejects every `g`-false input, the corrupted arm is
+    unreachable and the mutant survives trivially regardless of the contract
+    — a surviving row is therefore vacuity evidence only when the exclusion
+    is genuine, and survival counts here are upper bounds. This is reported,
+    never hidden.
+    """
+    guards = implication_antecedents(ensures)
+    if not guards:
+        return []
+    out: list[dict] = []
+    seen: set[str] = set()
+    for br in validation_branches(body):
+        happy = br.get("happy")
+        if not happy or not happy.strip():
+            continue
+        corrupted = _corrupt_first_literal(happy)
+        if corrupted is None:
+            continue
+        # happy payload span: it is the then- or else-arm content; locate it
+        # inside the branch text. scan_if_else exposes payload text only, so
+        # the span is recovered by searching the branch body region.
+        branch_text = body[br["if_start"]:br["end"]]
+        rel = branch_text.find(happy)
+        if rel < 0:
+            continue
+        h_start = br["if_start"] + rel
+        h_end = h_start + len(happy)
+        for guard in guards:
+            replacement = f"if ({guard}) {{{happy}}} else {{{corrupted}}}"
+            text = body[:h_start] + replacement + body[h_end:]
+            if text in seen:
+                continue
+            seen.add(text)
+            out.append({
+                "op": "antecedent-vacuity",
+                "at": h_start,
+                "end": h_end,
+                "replacement": replacement,
+                "description": f"antecedent-vacuity: corrupt happy payload where guard '{guard[:40]}' is false",
+            })
+    return out
+
+
 def measure_case(case_bench: dict, outcome_case: dict, mumei_bin: str, timeout: int, max_mutants: int, workdir_root: Path) -> dict:
     requires = outcome_case.get("contract", {}).get("requires")
     ensures = outcome_case.get("contract", {}).get("ensures")
@@ -241,7 +349,18 @@ def measure_case(case_bench: dict, outcome_case: dict, mumei_bin: str, timeout: 
         return {"id": case_id, "status": "not_established", "reason": "missing contract source — fails closed"}
     header = cb.contract_header(case_bench, requires, ensures)
     body = cb.split_port(case_bench["ports"]["fixed"], case_bench["atom"])[2]
-    mutants = negative_domain_mutants(body)
+    negative = negative_domain_mutants(body)
+    vacuity = antecedent_vacuity_mutants(body, ensures)
+    # round-robin interleave across operator families before truncation:
+    # concatenating families in fixed order would let the per-case cap
+    # silently starve whichever family sorts last, producing absent rows
+    # indistinguishable from structural inapplicability
+    mutants: list[dict] = []
+    pools = [negative, vacuity]
+    while any(pools):
+        for pool in pools:
+            if pool:
+                mutants.append(pool.pop(0))
     coverage_note = None
     truncated = False
     if len(mutants) > max_mutants:
@@ -370,7 +489,7 @@ def build_report(results_path: Path, cases: list[dict], mumei_bin: str, timeout:
         "report_only": True,
         "benchmark_digest": first_order.source_digest(results_path),
         "preregistration": "docs/analysis/2026-12-06-negative-domain-mutation-operators-preregistration.md",
-        "operators": ["drop-lower-bound", "drop-upper-bound", "widen-bound", "drop-rejection-path"],
+        "operators": ["drop-lower-bound", "drop-upper-bound", "widen-bound", "drop-rejection-path", "antecedent-vacuity"],
         "limits": {"max_mutants_per_case": max_mutants, "verify_timeout_seconds": timeout, "parallel_workers": 8},
         "cohort_coverage": coverage,
         "trust_boundary": (

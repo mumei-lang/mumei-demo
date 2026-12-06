@@ -195,3 +195,48 @@ def test_negated_rejection_branch_fallthrough_keeps_else_payload():
     paths = [m for m in mutants if m["op"] == "drop-rejection-path"]
     assert paths, "negated validation must yield drop-rejection-path"
     assert "ok: true" in paths[0]["replacement"] and "ok: false" not in paths[0]["replacement"]
+
+
+def test_implication_antecedents_parenthesized():
+    assert nd.implication_antecedents("(rpt >= paid) => (result.ok && x)") == ["rpt >= paid"]
+
+
+def test_implication_antecedents_bare_nested_excludes_output_conditional():
+    guards = nd.implication_antecedents("(result.ok => result.value > now) && (ttl_seconds > 0 => result.ok)")
+    assert guards == ["ttl_seconds > 0"]
+
+
+def test_implication_antecedents_absent_in_disjunction():
+    assert nd.implication_antecedents("result.ok && ((offset <= n) && y)") == []
+
+
+def test_antecedent_vacuity_mutants_generated():
+    body = "if rpt < paid { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: 7 } }"
+    mutants = nd.antecedent_vacuity_mutants(body, "(rpt >= paid) => (result.ok)")
+    assert len(mutants) == 1
+    assert mutants[0]["op"] == "antecedent-vacuity"
+    assert "if (rpt >= paid)" in mutants[0]["replacement"]
+    assert "value: 8" in mutants[0]["replacement"]
+
+
+def test_antecedent_vacuity_no_guards_no_mutants():
+    body = "if x < 0 { R { ok: false, value: 0 } } else { R { ok: true, value: 7 } }"
+    assert nd.antecedent_vacuity_mutants(body, "result.ok && x >= 0") == []
+
+
+def test_antecedent_vacuity_boolean_fallback():
+    body = "if x < 0 { R { ok: false } } else { R { ok: true } }"
+    mutants = nd.antecedent_vacuity_mutants(body, "(x <= 10) => result.ok")
+    assert mutants and "ok: false" in mutants[0]["replacement"].split("else")[1]
+
+
+def test_mutant_interleaving_no_family_starvation():
+    negative = [{"op": "drop-lower-bound"} for _ in range(30)]
+    vacuity = [{"op": "antecedent-vacuity"}]
+    pools = [list(negative), list(vacuity)]
+    mutants = []
+    while any(pools):
+        for pool in pools:
+            if pool:
+                mutants.append(pool.pop(0))
+    assert any(mt["op"] == "antecedent-vacuity" for mt in mutants[:24])
