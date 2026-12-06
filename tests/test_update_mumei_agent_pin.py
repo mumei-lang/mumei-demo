@@ -26,6 +26,7 @@ WORKFLOW_TEXT = "steps:\n" + ACTION_LINE
 def write_fixture_tree(root: Path, *, drifted: bool = False, missing_surface: bool = False) -> None:
     surfaces = {
         ".github/workflows/audit-action-consumer.yml": WORKFLOW_TEXT,
+        "templates/audit-only-starter/.github/workflows/mumei-audit.yml": WORKFLOW_TEXT,
         "templates/payment-ledger-starter/.github/workflows/mumei-audit.yml": WORKFLOW_TEXT,
         "templates/payment-ledger-starter/README.md": f"pinned to commit {OLD_SHA} exactly.\n",
         "docs/CI_REFERENCE.md": f"see pin {OLD_SHA} for the verifier.\n",
@@ -188,6 +189,9 @@ def test_real_repo_surfaces_cover_every_pin_reference() -> None:
         "tests/test_update_mumei_agent_pin.py",
         "docs/ADOPTION_EVIDENCE.md",
         "templates/payment-ledger-starter/MIGRATION_REVIEW.md",
+        # The report and captured action outputs pin the measurement, not the current workflow.
+        "docs/analysis/2026-12-06-fresh-consumer-ci-adoption-timing.md",
+        "docs/analysis/2026-12-06-fresh-consumer-ci-adoption-timing/action-outputs.txt",
     }
     offenders = [o for o in offenders if o not in exempt]
     assert not offenders, f"pin referenced outside registered surfaces: {offenders}"
