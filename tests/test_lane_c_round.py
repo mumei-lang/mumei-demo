@@ -643,7 +643,19 @@ def test_cmd_run_without_temperature_keeps_protocol_shape(tmp_path, monkeypatch)
     lcr.cmd_run(_run_args(tmp_path, wt), invoke=inv)
     doc = json.loads((tmp_path / "r" / "run.json").read_text())
     assert inv.seen is None
-    assert "llm_temperature" not in doc["protocol"] and doc["pins"]["llm_temperature"] is None
+    assert "llm_temperature" not in doc["protocol"] and "llm_temperature" not in doc["pins"]
+
+
+def test_cmd_run_resumes_round_recorded_without_temperature_pin(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    wt = make_worktree(tmp_path)
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke(["ok"]))
+    run_path = tmp_path / "r" / "run.json"
+    before = json.loads(run_path.read_text())
+    assert "llm_temperature" not in before["pins"]
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke([]))
+    assert json.loads(run_path.read_text())["pins"] == before["pins"]
 
 
 def test_cmd_run_temperature_change_requires_new_round(tmp_path, monkeypatch):
@@ -661,6 +673,7 @@ def _prior_round_repo(repo, other):
     art = repo / "evidence" / "r2" / "artifacts" / other
     art.mkdir(parents=True)
     (art / "coverage.json").write_text(json.dumps(coverage(3, 10, 4, "r2agent")))
+    (repo / "evidence" / "r2" / "run.json").write_text("{}")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-qm", "round2")
 
@@ -695,13 +708,29 @@ def test_build_summary_default_label_keeps_round2_shape(tmp_path):
     assert "round2_corpus" in s and s["prior_rounds"] == []
 
 
-@pytest.mark.parametrize("label,prior", [("round1", ()), ("baseline", ()),
-                                         ("round2", (("round2", "HEAD", "d"),))])
+@pytest.mark.parametrize("label,prior", [("round1", ()), ("baseline", ()), ("status", ()),
+                                         ("round_2", ()), ("Round3", ()),
+                                         ("round3", (("baseline", "HEAD", "d"),)),
+                                         ("round3", (("status", "HEAD", "d"),)),
+                                         ("round2", (("round2", "HEAD", "d"),)),
+                                         ("round3", (("round2", "HEAD", "d"), ("round2", "HEAD", "e")))])
 def test_build_summary_rejects_colliding_labels(tmp_path, label, prior):
     repo, other = _summary_repo(tmp_path)
     rd = _round(tmp_path, [other], [["ok"]])
-    with pytest.raises(SystemExit, match="collides"):
+    with pytest.raises(SystemExit, match="collide"):
         lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent", label=label, prior_rounds=prior)
+
+
+def test_build_summary_rejects_prior_round_dir_missing_at_rev(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    _prior_round_repo(repo, other)
+    rd = _round(tmp_path, [other], [["ok"]])
+    with pytest.raises(SystemExit, match="not a round evidence directory"):
+        lcr.build_summary(rd, repo, "HEAD~2", "HEAD~1", "r1agent", label="round3",
+                          prior_rounds=(("round2", "HEAD", "evidence/typo"),))
+    with pytest.raises(SystemExit, match="not a round evidence directory"):
+        lcr.build_summary(rd, repo, "HEAD~2", "HEAD~1", "r1agent", label="round3",
+                          prior_rounds=(("round2", "HEAD~1", "evidence/r2"),))
 
 
 def test_build_summary_rejects_unresolvable_prior_round_rev(tmp_path):

@@ -24,6 +24,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -285,11 +286,15 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
                 "mumei_version": version,
                 "llm_model": llm["llm_model"],
                 "llm_base_url_host": llm["llm_endpoint"],
-                "llm_temperature": _agent_setting(Path(agent_repo), "LLM_TEMPERATURE") or None,
                 "llm_key_set": True,
                 "openai_api_key_set": bool(os.environ.get("OPENAI_API_KEY")),
                 "mumei_bin_sha256": sha256_bytes(Path(mumei_bin).read_bytes()) if Path(mumei_bin).is_file() else None,
     }
+    temperature = _agent_setting(Path(agent_repo), "LLM_TEMPERATURE")
+    if temperature:
+        # Only a set temperature is pinned, so rounds recorded before the pin
+        # existed still resume with an unchanged setup.
+        pins["llm_temperature"] = temperature
     if run_path.is_file():
         previous = json.loads(run_path.read_text(encoding="utf-8"))
         if previous["protocol"] != protocol:
@@ -373,17 +378,29 @@ def sum_cohort(rows: list[dict], left: str, right: str, member: Callable[[dict],
     return out
 
 
+RESERVED_ROW_LABELS = {"baseline", "round1", "specimen", "attempts", "status", "extraction"}
+
+
 def build_summary(round_dir: Path, repo: Path, baseline_rev: str, round1_rev: str,
                   round1_agent_prefix: str, label: str = "round2",
                   prior_rounds: tuple[tuple[str, str, str], ...] = ()) -> dict:
     """`label` names this round's counts; `prior_rounds` adds comparisons
     against earlier rounds' evidence directories as (label, rev, repo-relative
     round dir), reading `<dir>/artifacts/<specimen>/coverage.json` at rev."""
-    if label in {"baseline", "round1"} | {p[0] for p in prior_rounds}:
-        raise SystemExit(f"round label {label!r} collides with a comparison label")
+    labels = [label, *(p[0] for p in prior_rounds)]
+    for lbl in labels:
+        # Labels become row keys next to the fixed ones (and `<label>_status`),
+        # so they are lowercase alphanumerics outside the reserved set.
+        if not re.fullmatch(r"[a-z][a-z0-9]*", lbl) or lbl in RESERVED_ROW_LABELS:
+            raise SystemExit(f"round label {lbl!r} collides with a summary key; use e.g. round3")
+    if len(set(labels)) != len(labels):
+        raise SystemExit(f"round labels {labels} collide with each other")
     run_doc = json.loads((round_dir / "run.json").read_text(encoding="utf-8"))
     baseline_rev, round1_rev = resolve_commit(repo, baseline_rev), resolve_commit(repo, round1_rev)
     prior_rounds = tuple((lbl, resolve_commit(repo, rev), d.strip("/")) for lbl, rev, d in prior_rounds)
+    for lbl, rev, d in prior_rounds:
+        if git_blob(repo, rev, f"{d}/run.json") is None:
+            raise SystemExit(f"--prior-round {lbl}: {d}/run.json is not in {rev}; not a round evidence directory")
     rows, inputs = [], []
     for rel in run_doc["protocol"]["specimens"]:
         attempts = load_attempts(round_dir / "invocations" / rel / "attempts.jsonl")
