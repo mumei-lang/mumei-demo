@@ -78,7 +78,7 @@ README_START, README_END = "<!-- contract-bench:start -->", "<!-- contract-bench
 LANGUAGES = ("python", "go", "rust", "typescript", "solidity")
 VARIANTS = ("buggy", "fixed")
 EXPECTED = {"buggy": "refuted", "fixed": "proven"}
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 ARMS = ("mumei", "llm", "mumei-llm", "llm-contract")
 RATE_LIMIT_RETRIES = 8
 TRANSPORT_ERROR = "LLM request failed"
@@ -115,6 +115,11 @@ CONTRACT_SYSTEM = (
     "(`result.ok`), `len(a)`, `a[i]`, integer arithmetic, comparisons, `&&`, `||`, `!`, `=>` and calls to the "
     "prelude atoms. Write negative literals as `(0 - 3)`. Use `true` for no assumption. Do not guess at a "
     "possible mistake in the code; state the requirement. "
+    "`requires` must not exclude inputs the written requirement does not itself exclude: when the "
+    "requirement is silent about an input region, callers offer no guarantee there, and the correct "
+    "assumption is `true` — never invent validation the requirement does not state, and never narrow "
+    "the input domain to only the values that make the promise easy to keep. `ensures` must cover "
+    "every input the requirement covers, including boundary and error cases the requirement mentions. "
     'Reply with JSON only: {"requires": "<expression>", "ensures": "<expression>"}.'
 )
 CLAUSE_FORBIDDEN = re.compile(r";|\b(requires|ensures|body)\s*:|\batom\s|\btrusted\b")
