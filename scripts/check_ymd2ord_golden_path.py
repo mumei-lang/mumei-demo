@@ -82,6 +82,60 @@ def validate(payload: dict) -> list[str]:
     for before, after in [((1970, 1, 1), (1970, 1, 2)), ((1971, 2, 28), (1971, 3, 1)), ((1972, 2, 29), (1972, 3, 1)), ((2000, 2, 29), (2000, 3, 1))]:
         if before in observations and after in observations and observations[after] - observations[before] != 1:
             errors.append(f"adjacent observations {before}->{after} are not monotonic by one")
+    vacuity_path = FIXTURE / "vacuity_witnesses.json"
+    try:
+        vacuity = json.loads(vacuity_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        errors.append("vacuity witnesses artifact missing or unreadable")
+        vacuity = None
+    if vacuity is not None:
+        if vacuity.get("schema") != "mumei-demo.ymd2ord-vacuity-witnesses/v0":
+            errors.append("vacuity witnesses: unexpected schema")
+        atoms = {a.get("name"): a for a in vacuity.get("atoms", [])}
+        if set(atoms) != {"is_leap_year", "days_before_month", "ymd2ord_epoch_day"}:
+            errors.append("vacuity witnesses must cover all three contract atoms exactly")
+        for name, atom in atoms.items():
+            if not atom.get("requires_satisfied"):
+                errors.append(f"vacuity {name}: requires witness must be satisfied")
+            w = atom.get("requires_witness", {})
+            if name == "is_leap_year":
+                y = w.get("year")
+                if not (isinstance(y, int) and 1970 <= y <= 9999):
+                    errors.append(f"vacuity {name}: witness violates requires mirror")
+                elif atom.get("body_evaluation") != (1 if is_leap(y) else 0):
+                    errors.append(f"vacuity {name}: body evaluation mismatch")
+            elif name == "days_before_month":
+                m = w.get("month")
+                if not (isinstance(m, int) and 1 <= m <= 12):
+                    errors.append(f"vacuity {name}: witness violates requires mirror")
+                elif atom.get("body_evaluation") != (-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)[m]:
+                    errors.append(f"vacuity {name}: body evaluation mismatch")
+            elif name == "ymd2ord_epoch_day":
+                y, m, d = w.get("year"), w.get("month"), w.get("day")
+                valid = (isinstance(y, int) and isinstance(m, int) and isinstance(d, int)
+                         and 1970 <= y <= 9999 and 1 <= m <= 12 and d >= 1
+                         and (m in (1, 3, 5, 7, 8, 10, 12) and d <= 31
+                              or m in (4, 6, 9, 11) and d <= 30
+                              or m == 2 and (d <= 28 or (d == 29 and is_leap(y)))))
+                if not valid:
+                    errors.append(f"vacuity {name}: witness violates requires mirror")
+                elif atom.get("body_evaluation") != host_reference(y, m, d):
+                    errors.append(f"vacuity {name}: body evaluation mismatch")
+        if "Never host semantic-equivalence proof" not in vacuity.get("evidence_boundary", ""):
+            errors.append("vacuity boundary must disclaim host semantic-equivalence proof")
+    certificate_path = FIXTURE / "mumei" / "ymd2ord.proof.json"
+    try:
+        certificate = json.loads(certificate_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        errors.append("proof certificate artifact missing or unreadable")
+        certificate = None
+    if certificate is not None:
+        if certificate.get("all_verified") is not True:
+            errors.append("proof certificate: all_verified must be true")
+        if sorted(a.get("name") for a in certificate.get("atoms", [])) != ["days_before_month", "is_leap_year", "ymd2ord_epoch_day"]:
+            errors.append("proof certificate must cover all three contract atoms exactly")
+        if not certificate.get("certificate_hash"):
+            errors.append("proof certificate: missing certificate_hash")
     return errors
 
 
@@ -106,6 +160,8 @@ EXPECTED_PRODUCER_CLASSES = {
     "spec_validation_after_epoch_refinement_reqlinked": "content_identity",
     "spec_refinement_candidates": "content_identity",
     "readiness_report": "content_identity",
+    "proof_certificate": "content_identity",
+    "vacuity_witnesses": "finite_observation",
 }
 
 # decision-packet edges (mumei-demo#546) are derived mechanically from open

@@ -576,6 +576,112 @@ def validate_decision_chain_extension(root: Path) -> dict:
             "detail": "post-epoch divergence is exactly the recorded R11 narrow_domain decision application — confirmatory narrow, status transition only, no hidden edits; internal consistency only, never approval/correctness/adequacy"}
 
 
+def verify_certificate(root: Path) -> dict:
+    """Consumer re-check of the pinned proof certificate: structural integrity
+    plus, when a binary is available, independent regeneration whose semantic
+    content (atom coverage and all_verified) must match — certificate bytes
+    carry timestamps, so byte-identity is neither expected nor required."""
+    fixture = root / "scenarios" / "real_migration_ymd2ord"
+    cert_path = fixture / "mumei" / "ymd2ord.proof.json"
+    try:
+        cert = load_json(cert_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"name": "proof_certificate", "edge_class": "finite_observation", "status": "failed",
+                "detail": f"certificate unreadable: {exc}"}
+    problems = []
+    if cert.get("all_verified") is not True:
+        problems.append("all_verified is not true")
+    if sorted(a.get("name") for a in cert.get("atoms", [])) != ["days_before_month", "is_leap_year", "ymd2ord_epoch_day"]:
+        problems.append("certificate atom coverage mismatch")
+    if not cert.get("certificate_hash"):
+        problems.append("certificate_hash missing")
+    binary = find_mumei(root)
+    regenerated = "not reran — no mumei binary available"
+    if binary is not None:
+        target = fixture / "mumei" / "ymd2ord.mm"
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "ymd2ord.mm"
+            work.write_bytes(target.read_bytes())
+            proc = subprocess.run([binary, "verify", str(work), "--proof-cert", "--json"],
+                                  cwd=tmp, text=True, capture_output=True, check=False, timeout=120)
+            regen_path = Path(tmp) / "ymd2ord.proof.json"
+            if proc.returncode != 0 or not regen_path.is_file():
+                problems.append("consumer certificate regeneration failed")
+            else:
+                try:
+                    regen = load_json(regen_path)
+                    if regen.get("all_verified") is not True:
+                        problems.append("regenerated certificate not all_verified")
+                    if sorted(a.get("name") for a in regen.get("atoms", [])) != sorted(a.get("name") for a in cert.get("atoms", [])):
+                        problems.append("regenerated atom coverage differs from pinned certificate")
+                    regenerated = "consumer regenerated the certificate and compared atom coverage and verification outcome"
+                except json.JSONDecodeError:
+                    problems.append("regenerated certificate unreadable")
+    return {
+        "name": "proof_certificate",
+        "edge_class": "finite_observation",
+        "status": "failed" if problems else "established",
+        "detail": ("; ".join(problems)) if problems else f"pinned certificate structure valid; {regenerated}",
+    }
+
+
+def verify_vacuity_witnesses(root: Path) -> dict:
+    """Consumer re-evaluation of the vacuity witness mirrors — the consumer
+    recomputes requires-clause satisfaction and body evaluations independently
+    of the producer checker."""
+    fixture = root / "scenarios" / "real_migration_ymd2ord"
+    try:
+        vacuity = load_json(fixture / "vacuity_witnesses.json")
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"name": "vacuity_witnesses", "edge_class": "finite_observation", "status": "failed",
+                "detail": f"vacuity artifact unreadable: {exc}"}
+
+    def is_leap(y):
+        return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+
+    def host(y, m, d):
+        yy = y - 1
+        dbm = (-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)[m]
+        return yy * 365 + yy // 4 - yy // 100 + yy // 400 + 1 - 719163 + dbm + int(m > 2 and is_leap(y)) + d - 1
+
+    problems = []
+    atoms = {a.get("name"): a for a in vacuity.get("atoms", [])}
+    if set(atoms) != {"is_leap_year", "days_before_month", "ymd2ord_epoch_day"}:
+        problems.append("vacuity witnesses must cover exactly the three contract atoms")
+    for name, atom in atoms.items():
+        w = atom.get("requires_witness", {})
+        if name == "is_leap_year":
+            y = w.get("year")
+            if not (isinstance(y, int) and 1970 <= y <= 9999):
+                problems.append(f"{name}: witness violates requires mirror")
+            elif atom.get("body_evaluation") != (1 if is_leap(y) else 0):
+                problems.append(f"{name}: body evaluation mismatch")
+        elif name == "days_before_month":
+            m = w.get("month")
+            if not (isinstance(m, int) and 1 <= m <= 12):
+                problems.append(f"{name}: witness violates requires mirror")
+            elif atom.get("body_evaluation") != (-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)[m]:
+                problems.append(f"{name}: body evaluation mismatch")
+        elif name == "ymd2ord_epoch_day":
+            y, m, d = w.get("year"), w.get("month"), w.get("day")
+            valid = (isinstance(y, int) and isinstance(m, int) and isinstance(d, int)
+                     and 1970 <= y <= 9999 and 1 <= m <= 12 and d >= 1
+                     and (m in (1, 3, 5, 7, 8, 10, 12) and d <= 31
+                          or m in (4, 6, 9, 11) and d <= 30
+                          or m == 2 and (d <= 28 or (d == 29 and is_leap(y)))))
+            if not valid:
+                problems.append(f"{name}: witness violates requires mirror")
+            elif atom.get("body_evaluation") != host(y, m, d):
+                problems.append(f"{name}: body evaluation mismatch")
+    return {
+        "name": "vacuity_witnesses",
+        "edge_class": "finite_observation",
+        "status": "failed" if problems else "established",
+        "detail": ("; ".join(problems)) if problems else
+        "consumer independently re-evaluated every requires witness against its own mirror of the contract requires clauses and recomputed body evaluations",
+    }
+
+
 def recheck(root: Path = ROOT) -> dict:
     fixture = root / "scenarios" / "real_migration_ymd2ord"
     pack_path = fixture / "evidence" / "pack.json"
@@ -654,6 +760,14 @@ def recheck(root: Path = ROOT) -> dict:
     if chain_extension["status"] == "failed":
         errors.append("decision-application chain-extension validation failed")
 
+    certificate = verify_certificate(root)
+    if certificate["status"] == "failed":
+        errors.append("consumer proof-certificate re-check failed")
+
+    vacuity = verify_vacuity_witnesses(root)
+    if vacuity["status"] == "failed":
+        errors.append("consumer vacuity-witness re-check failed")
+
     gaps = [
         {
             "name": "host_semantic_equivalence",
@@ -681,7 +795,7 @@ def recheck(root: Path = ROOT) -> dict:
             "detail": "the contract deliberately excludes invalid dates rather than claiming host behavior for them",
         },
     ]
-    edges = artifact_results + [fixture_check, verification, mutations, agent_quality, refinement, chain_extension]
+    edges = artifact_results + [fixture_check, verification, mutations, agent_quality, refinement, chain_extension, certificate, vacuity]
     return {
         "schema": SCHEMA,
         "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",

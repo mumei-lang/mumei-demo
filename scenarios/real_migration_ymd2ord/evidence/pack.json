@@ -132,6 +132,26 @@
       "producer_metadata_note": "frozen post-epoch-refinement traceability snapshot \u2014 the epoch chain validation binds review after-snapshots to these frozen bytes, never the live traceability; the freeze is not a human review or approval event"
     },
     {
+      "id": "proof_certificate",
+      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
+      "edge_class": "content_identity",
+      "producer_classification": "content_identity",
+      "role": "proof_certificate",
+      "adoption_evidence": false,
+      "producer_note": "Z3 proof certificate bytes for the three contract atoms; certificate identity is pinned, validity is re-verified consumer-side when a binary is available. Never host semantic-equivalence evidence.",
+      "sha256": "e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf"
+    },
+    {
+      "id": "vacuity_witnesses",
+      "path": "scenarios/real_migration_ymd2ord/vacuity_witnesses.json",
+      "edge_class": "content_identity",
+      "producer_classification": "finite_observation",
+      "role": "vacuity_witness_matrix",
+      "adoption_evidence": false,
+      "producer_note": "Exhibited requires-satisfiability witnesses plus finite non-vacuity indication through mutation sensitivity. Finite evidence, never whole-domain proof or adoption evidence.",
+      "sha256": "5567536bf9ba2aec14fa8c721727b261a94721279b99d56121758656a0ab282f"
+    },
+    {
       "id": "decision_packet_R10",
       "path": "scenarios/real_migration_ymd2ord/decision_packets/R10.json",
       "sha256": "1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252",

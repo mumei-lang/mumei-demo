@@ -577,12 +577,13 @@ class TestSemanticHonesty:
     def test_epoch_refinement_review_never_finite_observation(self):
         # regression pin for the parent blocking: retrospective/curated
         # refinement artifacts are never finite observations — finite stays
-        # limited to host observations and mutation controls
+        # limited to host observations, mutation controls and vacuity witnesses
+        # (bounded input-output mirror-evaluable evidence, never correctness)
         lr = lane_report(mtr.build_report(ROOT, ["real_migration_ymd2ord"]), "real_migration_ymd2ord")
         kinds = {e.get("kind"): e["edge_class"] for e in lr["edges"] if e["layer"] == "semantic"}
         assert kinds.get("refinement_review_record") == "producer_declared"
         finite_kinds = {e.get("kind") for e in lr["edges"] if e["layer"] == "semantic" and e["edge_class"] == "finite_observation"}
-        assert finite_kinds == {"mutation_control_observations", "host_observations"}, finite_kinds
+        assert finite_kinds == {"mutation_control_observations", "host_observations", "vacuity_witness_observations"}, finite_kinds
 
     def test_before_refinement_traceability_is_assumed_not_finite(self):
         lr = lane_report(mtr.build_report(ROOT, ["real_migration_ymd2ord"]), "real_migration_ymd2ord")
