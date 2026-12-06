@@ -226,6 +226,7 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
                 "llm_model": os.environ.get("LLM_MODEL"),
                 "llm_base_url_host": urllib.parse.urlsplit(os.environ.get("LLM_BASE_URL") or "").hostname,
                 "llm_key_set": True,
+                "openai_api_key_set": bool(os.environ.get("OPENAI_API_KEY")),
             },
             "started_at": utc_now(),
         }
@@ -269,7 +270,8 @@ def extraction_profile(audit: dict) -> dict:
     statuses: dict[str, int] = {}
     gaps = 0
     for fr in files:
-        s = fr.get("extraction_status") or "unreported"
+        # Same fallback as mumei-agent's directory extraction summary.
+        s = fr.get("extraction_status") or ("full" if fr.get("spec_extracted", True) else "failed")
         statuses[s] = statuses.get(s, 0) + 1
         gaps += len(fr.get("spec_extraction_gaps") or [])
     summary = audit.get("extraction_summary") or {}
@@ -322,6 +324,8 @@ def build_summary(round_dir: Path, repo: Path, baseline_rev: str, round1_rev: st
             got = git_blob(repo, rev, rel_cov)
             if got is None:
                 row[label] = None
+                if label == "round1":
+                    row["round1_status"] = "absent"
                 continue
             blob, data = got
             cov = json.loads(data)

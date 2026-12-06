@@ -188,6 +188,8 @@ def test_extraction_profile_counts():
     assert prof == {"directory_status": "partial", "file_status_counts": {"full": 1, "partial": 2},
                     "spec_extraction_gaps": 4}
     assert lcr.extraction_profile({})["directory_status"] == "unreported"
+    legacy = lcr.extraction_profile({"file_results": [{"spec_extracted": True}, {"spec_extracted": False}]})
+    assert legacy["file_status_counts"] == {"failed": 1, "full": 1}
 
 
 def test_sum_cohort_symmetric_and_none_false_alarms():
@@ -343,6 +345,7 @@ def _run_args(tmp_path, wt, extra=()):
 
 def test_cmd_run_end_to_end_with_fake_invoke(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.setenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
     other = "specimens/go/go-02-logscan-cli"
     wt = make_worktree(tmp_path, (REL, other))
@@ -355,6 +358,7 @@ def test_cmd_run_end_to_end_with_fake_invoke(tmp_path, monkeypatch, capsys):
     assert run_doc["protocol"]["specimens"] == [other, REL]
     assert run_doc["pins"]["llm_base_url_host"] == "openrouter.ai"
     assert run_doc["pins"]["llm_key_set"] is True
+    assert run_doc["pins"]["openai_api_key_set"] is False
     assert SECRET not in (tmp_path / "r" / "run.json").read_text()
     assert str(tmp_path) not in run_doc["protocol"]["command"]
     assert "measured after 2 attempt(s)" in capsys.readouterr().out
@@ -428,3 +432,14 @@ def test_preregistration_does_not_edit_round1_record():
                       "docs/analysis/2026-12-06-lane-c-llm-remeasurement.md", "specimens"],
                      capture_output=True, text=True, check=True).stdout.split()
     assert changed == []
+
+
+def test_build_summary_marks_absent_round1(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    new = "specimens/python/py-09-new"
+    rd = _round(tmp_path, [new], [["ok"]])
+    s = lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent")
+    row = s["rows"][0]
+    assert row["round1_status"] == "absent" and row["baseline"] is None
+    assert s["cohorts"]["round2_vs_baseline_symmetric"]["specimens"] == []
+    assert s["round2_corpus"] == {"specimens": 1, "detected": 2, "total": 10}
