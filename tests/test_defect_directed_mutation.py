@@ -270,7 +270,10 @@ class TestCommittedArtifact:
     def test_analysis_doc_denominators_match_artifact(self):
         # regression prevention for the 5/6-vs-5/5 denominator mismatch the
         # review caught: the doc's cohort coverage claims must match the artifact
-        doc_text = (ROOT / "docs/analysis/2026-12-04-defect-directed-mutation-sensitivity.md").read_text()
+        doc_text = (ROOT / "docs/analysis/2026-12-06-defect-directed-mutation-sensitivity-remeasurement.md").read_text()
+        # the pinned doc is the live superseding re-measurement record; the frozen
+        # 2026-12-04 original keeps its historical denominators verbatim and is
+        # superseded (never rewritten) whenever the benchmark outcomes move
         d = json.loads(ARTIFACT.read_text())
         inc = d["cohort_coverage"]["inconclusive"]
         assert f"inconclusive {inc['selected']}/{inc['bucket_total']}" in doc_text
