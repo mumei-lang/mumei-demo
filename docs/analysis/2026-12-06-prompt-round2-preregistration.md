@@ -50,7 +50,7 @@ the hash is recorded in the results doc. No other prompt component changes.
 - Guardrail: mean both_right regression ≤ 2 cases vs arm A baseline —
   unchanged from #773 so rounds are comparable.
 - New secondary measurement, fixed here before measurement: the
-  antecedent-vacuity mutation discriminator (#776) is run offline against
+  antecedent-vacuity mutation discriminator (#777) is run offline against
   each round's generated contracts, and per-arm vacuity-mutant survival is
   reported as mechanistic evidence for whether implication-shifted exclusion
   moved — never as a substitute for the primary outcome.
