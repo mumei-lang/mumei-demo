@@ -165,6 +165,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/validate_iteration2_measurement_manifests.py` | 4 | iteration-2 measurement manifest / invalidation record validator |
 | `scripts/validate_iteration2_generation_evidence.py` | 2 | iteration-2 generation policy / evidence package validator |
 | `scripts/generate_iteration2_candidates.py` | 10 | iteration-2 candidate generation runner — uniform-blind, mock-provider machinery |
+| `scripts/build_candidate_registry.py` | 2 | Build the cumulative iteration-2 candidate registry by derivation. Implements the candidate-ID stability design (docs/analysis/2026-12-06-candidate-id-stability-design.md), phase 1: - scans the frozen per-round measurement reports under evidence/iteration2/round{1..7}/ (round-7: both lanes) and derives the cumulative registry keyed by candidate id `cand-<sha256[:16]>` - derivation only: historical artifacts are never read for rewriting and never modified; the registry is additive-only - deterministic output: sorted keys, stable formatting, no timestamps Usage: python3 scripts/build_candidate_registry.py --evidence-root evidence/iteration2 --output <path> |
 | `scripts/measure_iteration2.py` | 11 | iteration-2 measurement executor — frozen plan measurement machinery |
 | `scripts/measure_iteration2_copy_tiers.py` | 1 | iteration-2 copy-tier measurement — M4/M5 copy-shape classification machinery |
 | `scripts/measure_iteration2_semantic_copy.py` | 1 | iteration-2 semantic-copy tier measurement — alpha-renaming-robust copy detection machinery |
@@ -683,6 +684,15 @@ iteration-2 candidate generation runner — uniform-blind, mock-provider machine
 | `--openrouter-base-url` | `<OPENROUTER_BASE_URL>` | no | `https://openrouter.ai/api/v1/chat/completions` | OpenRouter-compatible endpoint base URL |
 | `--guidance-variant` | `{protection, naturalistic}` | no | `protection` | round-7 lane identity — protection carries the R3 copy prohibition verbatim, naturalistic omits it (pre-registration #713) |
 | `--corpus-rows` | `{round6, round7}` | no | `round6` | row universe — round7 adds extension runs 6/7 for confirmatory/auxiliary defects |
+
+### `scripts/build_candidate_registry.py`
+
+Build the cumulative iteration-2 candidate registry by derivation. Implements the candidate-ID stability design (docs/analysis/2026-12-06-candidate-id-stability-design.md), phase 1: - scans the frozen per-round measurement reports under evidence/iteration2/round{1..7}/ (round-7: both lanes) and derives the cumulative registry keyed by candidate id `cand-<sha256[:16]>` - derivation only: historical artifacts are never read for rewriting and never modified; the registry is additive-only - deterministic output: sorted keys, stable formatting, no timestamps Usage: python3 scripts/build_candidate_registry.py --evidence-root evidence/iteration2 --output <path>
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--evidence-root` | `<EVIDENCE_ROOT>` | no | `evidence/iteration2` | — |
+| `--output` | `<OUTPUT>` | yes | — | — |
 
 ### `scripts/measure_iteration2.py`
 

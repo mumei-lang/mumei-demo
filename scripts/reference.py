@@ -55,6 +55,7 @@ CLI_SCRIPTS = (
     ("scripts/validate_iteration2_measurement_manifests.py", "validate_iteration2_measurement_manifests"),
     ("scripts/validate_iteration2_generation_evidence.py", "validate_iteration2_generation_evidence"),
     ("scripts/generate_iteration2_candidates.py", "generate_iteration2_candidates"),
+    ("scripts/build_candidate_registry.py", "build_candidate_registry"),
     ("scripts/measure_iteration2.py", "measure_iteration2"),
     ("scripts/measure_iteration2_copy_tiers.py", "measure_iteration2_copy_tiers"),
     ("scripts/measure_iteration2_semantic_copy.py", "measure_iteration2_semantic_copy"),
