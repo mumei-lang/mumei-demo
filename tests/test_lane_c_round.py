@@ -30,10 +30,11 @@ def coverage(detected=2, total=10, false_alarms=3, agent="newagent"):
             "meta": {"mumei_agent_commit": agent}}
 
 
-def audit(statuses=("full", "partial"), gaps=1):
+def audit(statuses=("full", "partial"), gaps=1, llm_calls=2):
     files = [{"extraction_status": s, "spec_extraction_gaps": [{}] * (gaps if s == "partial" else 0)}
              for s in statuses]
-    return {"file_results": files, "extraction_summary": {"status": "partial" if "partial" in statuses else "full_success"}}
+    return {"file_results": files, "extraction_summary": {"status": "partial" if "partial" in statuses else "full_success"},
+            "llm_usage": {"calls": llm_calls} if llm_calls is not None else None}
 
 
 def make_worktree(tmp_path, rels=(REL,)):
@@ -62,11 +63,13 @@ class FakeInvoke:
         stdout = f"ran {rel} {self.path_echo or ''}"
         if self.leak:
             stdout += SECRET
-        if outcome == "ok":
+        if outcome in ("ok", "no-llm-fixed", "no-llm-zero"):
             (out_dir / "fixed").mkdir(parents=True, exist_ok=True)
             (out_dir / "coverage.json").write_text(json.dumps(coverage()))
-            (out_dir / "audit.json").write_text(json.dumps(audit()))
-            (out_dir / "fixed" / "audit.json").write_text(json.dumps(audit(("full",))))
+            (out_dir / "audit.json").write_text(
+                json.dumps(audit(llm_calls=0 if outcome == "no-llm-zero" else 2)))
+            (out_dir / "fixed" / "audit.json").write_text(
+                json.dumps(audit(("full",), llm_calls=None if outcome == "no-llm-fixed" else 2)))
             (out_dir / "audit.md").write_text(f"report {self.path_echo or ''}")
             return 0, stdout, ""
         if outcome == "partial-write":
@@ -80,6 +83,33 @@ def run_one(tmp_path, invoke, max_attempts=3, wt=None, replacements=None):
     round_dir = tmp_path / "round"
     return lcr.measure_specimen(REL, round_dir, wt, ["py", REL], max_attempts, 10,
                                 replacements or {}, [SECRET], invoke), round_dir, wt
+
+
+@pytest.mark.parametrize("outcome,where", [("no-llm-fixed", "fixed/audit.json"),
+                                           ("no-llm-zero", "audit.json")])
+def test_audit_without_llm_calls_is_a_failed_attempt(tmp_path, outcome, where):
+    inv = FakeInvoke([outcome, "ok"])
+    res, rd, _ = run_one(tmp_path, inv)
+    assert res == {"specimen": REL, "status": "measured", "attempts": 2}
+    rows = lcr.load_attempts(rd / "invocations" / REL / "attempts.jsonl")
+    assert rows[0]["outcome"] == "failed" and rows[0]["exit_code"] == 0
+    assert rows[0]["failure_signature"] == f"no LLM calls recorded in {where}"
+    assert rows[1]["outcome"] == "success"
+
+
+def test_audits_without_llm_calls_exhaust_the_cap(tmp_path):
+    res, rd, _ = run_one(tmp_path, FakeInvoke(["no-llm-fixed"] * 3), max_attempts=3)
+    assert res["status"] == "not_measured"
+    assert not (rd / "artifacts" / REL).exists()
+
+
+def test_audits_without_llm_calls_lists_every_report(tmp_path):
+    (tmp_path / "fixed").mkdir()
+    (tmp_path / "audit.json").write_text(json.dumps({"llm_usage": {"calls": 3}}))
+    (tmp_path / "fixed" / "audit.json").write_text(json.dumps({"llm_usage": None}))
+    assert lcr.audits_without_llm_calls(tmp_path) == ["fixed/audit.json"]
+    (tmp_path / "audit.json").write_text(json.dumps({}))
+    assert lcr.audits_without_llm_calls(tmp_path) == ["audit.json", "fixed/audit.json"]
 
 
 def test_first_success_stops_and_vendors(tmp_path):
