@@ -110,11 +110,14 @@ The full reproduction artifacts (complete audit JSON) are preserved at
 `docs/analysis/evidence/extraction-repro-2026-12-06.json` in this repository —
 committed as measurement evidence, digest-pinned below.
 
-Quantification available in this measurement: of 21 specimens, 19
-completed at least once within the retry budget and 2 never completed —
-specimen-level completion 90.5% within budget, with the failures
-concentrated in Rust/Solidity specimens carrying the affected function
-shapes. Per-file/per-extraction failure rates are not directly observable
+Quantification available in this measurement: of 21 specimens, 16
+completed at least once within the retry budget and 5 never completed —
+specimen-level completion 76.2% within budget, with the failures
+concentrated in Rust/Solidity/Go specimens carrying the affected function
+shapes. (Correction history: an earlier revision said "19 completed / 2
+never completed" — an intermediate measurement state before the go/ts
+specimens entered scope and the final not_measured determinations; see the
+correction log.) Per-file/per-extraction failure rates are not directly observable
 in runner outputs (failed runs write no partial coverage); the honest
 observable is the per-specimen attempt counts below.
 
@@ -317,3 +320,8 @@ keeps the corrections visible rather than rewriting them away.
    specimens" not_measured (an intermediate measurement state before the
    go/ts specimens entered scope) while the results section correctly said
    5. Unified to the accurate final count of 5.
+3. **Residual intermediate-state quantification** — the extraction-failure
+   quantification paragraph retained "19 completed / 2 never completed"
+   from the same intermediate state. Corrected to the final 16 completed /
+   5 never completed (76.2%) in a post-merge follow-up commit; the consumer
+   pre-review detected the residue after the round-2 corrections.
