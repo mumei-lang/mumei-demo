@@ -1,0 +1,42 @@
+name: Mumei audit
+
+on: [pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run deterministic Mumei audit
+        uses: mumei-lang/mumei-agent/.github/actions/mumei-audit@e9cae9ae4f00a9b6148bf13923f382add295361e
+        env:
+          LLM_API_KEY: ""
+          OPENAI_API_KEY: ""
+        with:
+          code-file: src/example.py
+          language: python
+          mumei-version: v0.7.1
+          audit-args: --fail-on high-confidence
+          artifact-name: mumei-audit-evidence
+          upload-sarif: "false"
+
+  verify-downloaded-evidence:
+    needs: audit
+    if: always() && needs.audit.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mumei-audit-evidence
+          path: evidence
+      - name: Check audit evidence files independently of the audit verdict
+        run: python3 verify_audit_artifact.py evidence
