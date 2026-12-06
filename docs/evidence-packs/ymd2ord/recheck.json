@@ -1,0 +1,212 @@
+{
+  "schema": "mumei-demo.ymd2ord-consumer-recheck/v0",
+  "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",
+  "ok": true,
+  "errors": [],
+  "edges": [
+    {
+      "name": "requirements_artifact",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256"
+    },
+    {
+      "name": "verified_contract",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256"
+    },
+    {
+      "name": "fixture_documentation",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256"
+    },
+    {
+      "name": "generated_weak_true_true_provenance",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "provenance_only"
+    },
+    {
+      "name": "mutation_control_matrix",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "mutation_sensitivity_matrix"
+    },
+    {
+      "name": "agent_spec_quality_producer",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "additive_evidence_producer"
+    },
+    {
+      "name": "epoch_refinement_before_traceability",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "refinement_chain_input"
+    },
+    {
+      "name": "agent_fixture_traceability",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "agent_fixture_traceability"
+    },
+    {
+      "name": "epoch_ordinal_refinement_review",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "specification_refinement_review"
+    },
+    {
+      "name": "spec_validation_before_epoch_refinement",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "validation_transition_evidence"
+    },
+    {
+      "name": "spec_validation_after_epoch_refinement",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "validation_transition_evidence"
+    },
+    {
+      "name": "spec_validation_after_epoch_refinement_reqlinked",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256"
+    },
+    {
+      "name": "spec_refinement_candidates",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256"
+    },
+    {
+      "name": "agent_traceability_after_epoch_refinement",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256"
+    },
+    {
+      "name": "proof_certificate",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "proof_certificate"
+    },
+    {
+      "name": "vacuity_witnesses",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256",
+      "role": "vacuity_witness_matrix"
+    },
+    {
+      "name": "readiness_report",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256"
+    },
+    {
+      "name": "decision_packet_R10",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256"
+    },
+    {
+      "name": "decision_packet_R7",
+      "edge_class": "content_identity",
+      "status": "established",
+      "detail": "consumer recomputed the artifact sha256"
+    },
+    {
+      "name": "fixture_checker_and_host_observations",
+      "edge_class": "finite_observation",
+      "status": "established",
+      "detail": "consumer reran deterministic requirement and host-observation checks"
+    },
+    {
+      "name": "mumei_verification",
+      "edge_class": "finite_observation",
+      "status": "established",
+      "detail": "consumer re-ran mumei verify on the digest-pinned .mm artifact"
+    },
+    {
+      "name": "mutation_controls",
+      "edge_class": "finite_observation",
+      "status": "established",
+      "detail": "consumer reran the pinned mutation-control matrix"
+    },
+    {
+      "name": "agent_spec_quality",
+      "edge_class": "finite_observation",
+      "status": "not_established",
+      "detail": "additive agent evidence unavailable here: sibling mumei-agent checkout unavailable"
+    },
+    {
+      "name": "epoch_ordinal_refinement_chain_validation",
+      "edge_class": "finite_observation",
+      "status": "established",
+      "detail": "consumer revalidated exact before/after linkage, rationale, approval state, and evidence boundary for the epoch correction; this is refinement evidence, not approval or host-equivalence proof"
+    },
+    {
+      "name": "decision_application_chain_extension",
+      "edge_class": "finite_observation",
+      "status": "established",
+      "detail": "post-epoch divergence is exactly the recorded R11 narrow_domain decision application \u2014 confirmatory narrow, status transition only, no hidden edits; internal consistency only, never approval/correctness/adequacy"
+    },
+    {
+      "name": "proof_certificate",
+      "edge_class": "finite_observation",
+      "status": "established",
+      "detail": "pinned certificate structure valid; consumer regenerated the certificate and compared atom coverage and verification outcome"
+    },
+    {
+      "name": "vacuity_witnesses",
+      "edge_class": "finite_observation",
+      "status": "established",
+      "detail": "consumer independently re-evaluated every requires witness against its own mirror of the contract requires clauses and recomputed body evaluations"
+    }
+  ],
+  "edges_not_established": [
+    {
+      "name": "host_semantic_equivalence",
+      "edge_class": "not_established",
+      "detail": "finite host observations and contract verification do not establish whole-domain host semantic equivalence"
+    },
+    {
+      "name": "business_domain_adequacy",
+      "edge_class": "not_established",
+      "detail": "domain adequacy requires human/external evidence; mathematics does not establish it"
+    },
+    {
+      "name": "years_before_1970",
+      "edge_class": "not_established",
+      "detail": "the reviewed first contract domain starts at year 1970; earlier years remain needs_review"
+    },
+    {
+      "name": "constructor_month_invariant_correspondence",
+      "edge_class": "assumed_correspondence",
+      "detail": "month validity is a caller assumption informed by normal host construction, not an independently established private-method invariant"
+    },
+    {
+      "name": "invalid_date_host_behavior",
+      "edge_class": "unsupported",
+      "detail": "the contract deliberately excludes invalid dates rather than claiming host behavior for them"
+    }
+  ],
+  "summary": {
+    "established": 26,
+    "failed": 0,
+    "not_established": 6
+  }
+}

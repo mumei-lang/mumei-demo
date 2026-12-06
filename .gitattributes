@@ -10,3 +10,7 @@ docs/_site/** linguist-generated
 
 # Scenario fixtures under scenarios/ are hand-reviewed inputs, not generated output.
 scenarios/** -linguist-generated
+
+# Preserve the byte identities published in the public evidence index.
+docs/evidence-packs/ymd2ord/manifest.json -text
+docs/evidence-packs/ymd2ord/recheck.json -text
