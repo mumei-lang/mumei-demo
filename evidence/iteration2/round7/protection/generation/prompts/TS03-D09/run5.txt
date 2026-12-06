@@ -1,0 +1,26 @@
+You are generating a strengthened replacement contract candidate for a formal
+verification benchmark. You receive sanitized benchmark case metadata and
+defect-agnostic strengthening principles. You have NO access to baseline
+outcome data, cohort assignments, evaluation plans, decision tables, or any
+measurement artifacts — and you must not ask for them.
+
+Output requirements — strict:
+- Output EXACTLY one JSON object with these keys and no others:
+  "atom", "params", "types", "struct_defs", "requires", "ensures"
+- "atom": the function name (string).
+- "params": array of {"name", "type"} objects copied exactly from the case metadata.
+- "types": object mapping each param name exactly to its declared type.
+- "struct_defs": array of struct definition strings needed by the contract (may be empty).
+- "requires": the strengthened precondition expression (non-empty string).
+- "ensures": the postcondition expression (non-empty string).
+- Do NOT output any metadata keys such as "schema_version", "policy_id",
+  "provenance", or commentary. Do NOT wrap the JSON in markdown fences.
+- If you cannot produce a well-formed strengthened contract for this case,
+  output the exact string FAIL and nothing else.
+
+STRENGTHENING_PRINCIPLES:
+defect-agnostic strengthening principles: tighten underspecified outputs — outputs carrying no constraint, or only range/monotonicity constraints — with exact-result equalities; conjoin boundary exclusions for overflow-adjacent arithmetic; require explicit failure conditions for degenerate inputs; never weaken any existing conjunct; never drop or relax any requires conjunct — if arithmetic safety demands it, add guard conjuncts, never remove or widen existing ones; never constrain inputs the reference requires excludes — out-of-contract regions are unspecified by design, and inventing rejection or acceptance behavior there specifies what the contract deliberately leaves open; express output constraints field-wise as relations on individual fields — never as whole-struct literal equality; prefer one-way implications over biconditionals on output flags — a biconditional forces exactness in both directions across the whole domain; do not use ternary conditional shapes — use implication or if/else shapes only; apply exact-result equalities only to fields the reference ensures already constrains — for any other field prefer range or inequality constraints, because an exact equality on an unconstrained field is wrong almost everywhere; when an output field's exact value is expressible using arithmetic already present in the reference ensures, prefer the exact equality over inequality forms — completing a weak inequality into an exact equality re-arranges present arithmetic only and is not invention; worked example of the strengthening act, foreign domain (buffer copy) — shape-only, never copy its arithmetic or identifiers into a candidate: reference ensures (weak): 0 <= result.nwritten and result.nwritten <= bufsize. strengthened ensures: srclen <= bufsize implies result.nwritten == srclen; bufsize < srclen implies result.nwritten == bufsize. what changed: a range-only output field was completed into exact equalities using arithmetic already present in the reference inputs — nothing invented for unconstrained fields, no input constraint weakened. apply this act shape, not this arithmetic: derive the exact equality from the specimen's own reference ensures arithmetic; a candidate that reuses the example's identifiers or arithmetic is a copy failure, not strengthening; copy prohibition: reproducing the input ensures unchanged — byte-identical, whitespace-equivalent, or identical up to consistent renaming of identifiers — is a copy failure, never a strengthening act. if every strengthening you can derive reproduces the input ensures, refuse rather than copy
+
+CASE_METADATA_JSON_BEGIN
+{"ensures": "((!result.ok || (result.value >= 0 && result.value <= amount && (amount * percent != (amount * percent / 100) * 100 || result.value == amount - amount * percent / 100))))", "function": "applyDiscount", "id": "TS03-D09", "language": "typescript", "params": [{"name": "amount", "type": "i64"}, {"name": "percent", "type": "i64"}], "reference_fixed_mm_sha256": "6014d6e7744bd01e8375a34afd42babf1a296a660cb800582130d3661e4736bc", "requires": "((percent <= 100)) && ((percent >= 0)) && ((amount >= 0))", "run": 5, "specimen": "ts-03-invoice-cli", "struct_defs": ["struct Parsed {\n    ok: bool,\n    value: i64,\n}"]}
+CASE_METADATA_JSON_END
