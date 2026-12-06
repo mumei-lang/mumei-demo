@@ -49,3 +49,8 @@ that the committed artifact equals a fresh derivation.
 ## 4. Changelog
 
 - v0 (2026-12-06): initial binding — candidate-ID stability phase 1.
+- 2026-12-06: compatible additive sections — `row_generation_accounting`
+  (exact via committed refusals artifacts where present, honestly partial
+  otherwise, source declared per scope) and `position_stability` (byte-level
+  identity timelines per corpus position — never a semantic-equivalence
+  claim). Phase 2; no version bump per additive-addition rules

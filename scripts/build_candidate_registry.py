@@ -95,6 +95,82 @@ def derive_registry(evidence_root: Path) -> dict:
         if rows_in_round:
             rounds_seen.append(round_name)
     registry_entries = [entries[cid] for cid in sorted(entries)]
+
+    # phase 2 — row-generation exact accounting: every generation row is either
+    # a measured candidate row or a generation-refused row (report aggregations
+    # carry generation_refused verbatim); never silently dropped from accounting
+    accounting: dict[str, dict] = {}
+    for round_dir in sorted(evidence_root.glob("round*"), key=lambda p: int(p.name[len("round"):])):
+        round_name = round_dir.name
+        lanes_present = [lane for lane, _ in iter_report_files(round_dir)]
+        if any(lane is not None for lane in lanes_present):
+            scopes = [(round_dir / lane, f"{round_name}/{lane}", lane) for lane in sorted({l for l in lanes_present if l})]
+        else:
+            scopes = [(round_dir, round_name, None)]
+        for scope_dir, lane_key, lane in scopes:
+            acc = accounting.setdefault(
+                lane_key,
+                {"scope": lane_key, "rows_measured": 0, "generation_refused_rows": [], "total_row_generations": 0},
+            )
+            refusals_path = scope_dir / "candidates_refusals.json"
+            if refusals_path.is_file():
+                # exact path: the committed generation refusals artifact accounts
+                # every refused row-generation, including fully-refused cohorts that
+                # never reach a measurement report (empty denominator prohibited)
+                acc["refusal_source"] = "candidates_refusals.json — exact"
+                for entry in (json.loads(refusals_path.read_text()).get("entries") or []):
+                    ck = entry.get("cohort_key") or {}
+                    acc["generation_refused_rows"].append({"row_key": f"{ck.get('id')}/run{ck.get('run')}", "cohort": "generation-record"})
+            else:
+                # partial path: report aggregations only — cohorts whose rows were
+                # all refused produce no report, so the accounting is honestly partial
+                acc["refusal_source"] = "measurement report aggregations only — partial: fully-refused cohorts are structurally absent"
+                for lane2, report_path in iter_report_files(round_dir):
+                    if lane is not None and lane2 != lane:
+                        continue
+                    if lane is None and lane2 is not None:
+                        continue
+                    report = json.loads(report_path.read_text())
+                    cohort = report.get("cohort") or report_path.stem.split(".", 1)[-1]
+                    agg = report.get("aggregation") or {}
+                    for key in agg.get("generation_refused") or []:
+                        record = {"row_key": key, "cohort": cohort}
+                        if record not in acc["generation_refused_rows"]:
+                            acc["generation_refused_rows"].append(record)
+        for lane2, report_path in iter_report_files(round_dir):
+            lane_key = f"{round_name}/{lane2}" if lane2 else round_name
+            acc = accounting[lane_key]
+            report = json.loads(report_path.read_text())
+            agg = report.get("aggregation") or {}
+            acc["rows_measured"] += agg.get("rows_measured") or len(report.get("rows", []))
+    for acc in accounting.values():
+        acc["generation_refused_rows"] = sorted(acc["generation_refused_rows"], key=lambda r: r["row_key"])
+        acc["generation_refused_count"] = len(acc["generation_refused_rows"])
+        acc["total_row_generations"] = acc["rows_measured"] + acc["generation_refused_count"]
+    accounting_list = [accounting[k] for k in sorted(accounting)]
+
+    # phase 2 — cross-round position stability: byte-level identity timeline per
+    # corpus position. Byte-level identity only — never a semantic-equivalence claim
+    positions: dict[str, list] = {}
+    for entry in registry_entries:
+        for row in entry["rows_carried"]:
+            pos = positions.setdefault(row["row_key"], [])
+            appearance = {"round": row["round"], "candidate_id": entry["candidate_id"], "candidate_sha256": entry["candidate_sha256"]}
+            if "lane" in row:
+                appearance["lane"] = row["lane"]
+            if appearance not in pos:
+                pos.append(appearance)
+    stability = []
+    for row_key in sorted(positions):
+        appearances = sorted(positions[row_key], key=lambda a: (int(a["round"][len("round"):]), a.get("lane") or ""))
+        distinct = sorted({a["candidate_id"] for a in appearances})
+        stability.append({
+            "row_key": row_key,
+            "appearances": appearances,
+            "distinct_candidate_count": len(distinct),
+            "byte_identical_across_all_appearances": len(distinct) == 1,
+        })
+
     for entry in registry_entries:
         entry["rounds_carried"] = sorted(entry["rounds_carried"], key=lambda r: int(r[len("round"):]))
     return {
@@ -106,6 +182,8 @@ def derive_registry(evidence_root: Path) -> dict:
         },
         "candidate_count": len(registry_entries),
         "candidates": registry_entries,
+        "row_generation_accounting": accounting_list,
+        "position_stability": stability,
     }
 
 
