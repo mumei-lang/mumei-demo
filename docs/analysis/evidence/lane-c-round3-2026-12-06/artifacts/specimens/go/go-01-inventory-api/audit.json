@@ -1,0 +1,2455 @@
+{
+  "success": false,
+  "source_dir": "specimens/go/go-01-inventory-api",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": false,
+      "source_file": "specimens/go/go-01-inventory-api/calc.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "refuted",
+      "spec_health_issues": [
+        "contradiction: appendMovement: unknown_type: unknown type annotation 'string' on param 'sku': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [
+        "Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)"
+      ],
+      "counterexample_values": [
+        {
+          "function_name": "reorderPoint",
+          "counterexample": {
+            "int32(len(locations))": 0
+          }
+        }
+      ],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `reorderPoint`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: appendMovement.requires, conditional at Position 881-987, conditional at Position 1240-1256, conditional at Position 1426-1453",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "appendMovement.requires",
+            "conditional at Position 881-987",
+            "conditional at Position 1240-1256",
+            "conditional at Position 1426-1453"
+          ],
+          "subject_count": 4,
+          "subject_groups": [
+            {
+              "function": "appendMovement",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "appendMovement.requires"
+              ],
+              "display": "appendMovement.requires"
+            },
+            {
+              "function": "conditional at Position 881-987",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 881-987"
+              ],
+              "display": "conditional at Position 881-987"
+            },
+            {
+              "function": "conditional at Position 1240-1256",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1240-1256"
+              ],
+              "display": "conditional at Position 1240-1256"
+            },
+            {
+              "function": "conditional at Position 1426-1453",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1426-1453"
+              ],
+              "display": "conditional at Position 1426-1453"
+            }
+          ],
+          "subject_group_count": 4,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "appendMovement.requires",
+              "conditional at Position 881-987",
+              "conditional at Position 1240-1256",
+              "conditional at Position 1426-1453"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 4
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 2,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "z3",
+          "evidence_tier": "llm_hypothesis",
+          "message": "Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)",
+          "source_file": "specimens/go/go-01-inventory-api/calc.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "6ae44df06eb24a4400c53d3ad8e4c68111e5790c65358bd791ca9eae3e78b1ff"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: appendMovement: unknown_type: unknown type annotation 'string' on param 'sku': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-01-inventory-api/calc.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ce431b73b39ad74142f80bd319a8aea04aeb9d9d1d3194f139a179349e85fae5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `reorderPoint`",
+          "source_file": "specimens/go/go-01-inventory-api/calc.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "bd6d07ade587a1802dee7d559c1c18b946e6b3e9b13d6a90c64e8cca4750f5ff"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "info",
+          "confidence": "medium",
+          "verification_basis": "refinement-counterexample",
+          "evidence_tier": "spec_refinement_candidate",
+          "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): reorderPoint",
+          "source_file": "specimens/go/go-01-inventory-api/calc.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "8ebad3ba2e1778cf0deb203cb42629158dacaa0b3e3d37a62f22a00f2f2feeb5"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [
+          "specimens/go/go-01-inventory-api/calc.go"
+        ],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 1,
+          "verified": 0,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 3971,
+        "completion_tokens": 3520,
+        "total_tokens": 7491
+      },
+      "function_verification": {
+        "reorderPoint": "refuted",
+        "appendMovement": "unverifiable"
+      },
+      "spec_provenance": {
+        "reorderPoint": {
+          "requires": [
+            {
+              "clause": "converted_len == int32(locations_len)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "converted_len != 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == trunc_div(total, converted_len)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "appendMovement": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == unit",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "mutex_released",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(open_succeeds -> write_attempted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "sync_attempted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "close_attempted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "attempted_line == sku ++ \" \" ++ int_to_string(qty) ++ \"\\n\")",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!open_succeeds -> !write_attempted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!sync_attempted",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!close_attempted)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 4,
+        "actionable": 4,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1,
+          "spec_review": 3
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 1,
+          "spec_quality": 2,
+          "spec_refinement_candidate": 1,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/go/go-01-inventory-api/calc.go\nlanguage: go\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: [\"contradiction: appendMovement: unknown_type: unknown type annotation 'string' on param 'sku': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)']\ncounterexample_values: [{'function_name': 'reorderPoint', 'counterexample': {'int32(len(locations))': 0}}]\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `reorderPoint`']\nfinding_counts: code=1, confirmed=0, spec=2, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=2 spec_refinement_candidate=1\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=1 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: appendMovement.requires, conditional at Position 881-987, conditional at Position 1240-1256, conditional at Position 1426-1453\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "contradiction: itemHandler: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: createItem: unknown_type: unknown type annotation 'CreateItemResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: viewItem: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: resetHandler: unknown_type: unknown type annotation 'ResetResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [
+        "Go function `viewItem` can dereference nil through a pointer struct field chain",
+        "Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard"
+      ],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `itemHandler`",
+        "spec precondition assumed, not enforced, by `createItem`",
+        "spec precondition assumed, not enforced, by `viewItem`",
+        "spec precondition assumed, not enforced, by `resetHandler`",
+        "spec ambiguity (missing_requirement): reserveHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+        "spec ambiguity (missing_requirement): reserveHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+        "spec ambiguity (missing_requirement): releaseHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+        "spec ambiguity (missing_requirement): releaseHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+        "spec ambiguity (missing_requirement): restockHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering restockHandler; none was stated.",
+        "spec ambiguity (missing_requirement): restockHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering restockHandler; none was stated.",
+        "spec ambiguity (missing_requirement): searchHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering searchHandler; none was stated.",
+        "spec ambiguity (missing_requirement): searchHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering searchHandler; none was stated.",
+        "spec ambiguity (missing_requirement): writeJSON.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeJSON; none was stated.",
+        "spec ambiguity (missing_requirement): writeJSON.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering writeJSON; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: reportHandler.requires+ensures, conditional at Position 2504-2529, conditional at Position 3286-3301, conditional at Position 3560-3593",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "reportHandler.requires",
+            "reportHandler.ensures",
+            "conditional at Position 2504-2529",
+            "conditional at Position 3286-3301",
+            "conditional at Position 3560-3593"
+          ],
+          "subject_count": 5,
+          "subject_groups": [
+            {
+              "function": "reportHandler",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "reportHandler.requires",
+                "reportHandler.ensures"
+              ],
+              "display": "reportHandler.requires+ensures"
+            },
+            {
+              "function": "conditional at Position 2504-2529",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2504-2529"
+              ],
+              "display": "conditional at Position 2504-2529"
+            },
+            {
+              "function": "conditional at Position 3286-3301",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 3286-3301"
+              ],
+              "display": "conditional at Position 3286-3301"
+            },
+            {
+              "function": "conditional at Position 3560-3593",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 3560-3593"
+              ],
+              "display": "conditional at Position 3560-3593"
+            }
+          ],
+          "subject_group_count": 4,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "reportHandler.requires",
+              "reportHandler.ensures",
+              "conditional at Position 2504-2529",
+              "conditional at Position 3286-3301",
+              "conditional at Position 3560-3593"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 5
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 2,
+        "confirmed": 0,
+        "spec": 18,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go function `viewItem` can dereference nil through a pointer struct field chain",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "9d18b8ecf66e0ce44cff6255cadf6a5947e565c9db4270cd3d5e41b7a4f2ca59"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "f2fd25dc88a1e5e87a09ae35c7479107ceb6891ed4515ccbf934289ebbe9143a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: itemHandler: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "719b69214bbaa955c7bb883d6c1a036beb1eb75fb25e1bf81494d308ba44d132"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: createItem: unknown_type: unknown type annotation 'CreateItemResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "fcde5e7e4114a6b5352843cd6a290fc5a48f1862e0ef9833780999f369ae8706"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: viewItem: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "98f4211ed8fd2e4f5624ff0d4ea361ef38e551cb2432d82d1ff376e85db523fa"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: resetHandler: unknown_type: unknown type annotation 'ResetResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5ff634460eecd735beb61d561e75c6bfbd82f67e96e06281caf9d32b5de0ad32"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `itemHandler`",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3418e4b75fba7686c56882ccdd93bbb630da49316b60e8d18344891b86cbe0f9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `createItem`",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d13446afdc049769d6e5403a7ec84b5cef933774dafaef8e8668c6d8875b6272"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `viewItem`",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5e283953aab46c39805d9ecc54cfc81ec40c05b32583f3c2f280ba87e7c57244"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `resetHandler`",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c6f97fb4f081117b7427acd88ebffc6795a1aadf50b522dae95290b453bcce88"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): reserveHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e43b28fcef55599474c39f3feef39354404fe87cc0a9068fe086e899dd1a457f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): reserveHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a9f76f5668303e0b6a0c507f3e0f6fd4843df035827672fcf66aced9af7f506c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): releaseHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "0fd07e37343e5525cdff95f6d55b94abe41b6d8247b2276b28a22961b7e6e5d3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): releaseHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e1e99810b8b1f85f42420b9b58f8cb5fe3a38a380a70dd05632f27455c5a537d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): restockHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering restockHandler; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d20d22fa4839220beb2cf5e752767299b3fc2b730250917aca925bdc639e684c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): restockHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering restockHandler; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b763f079b5666af471aaf1738e3bb4bf478814df8c552761c497b82b10af7af9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): searchHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering searchHandler; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "fca6643202342bc0b2f2a6c3cb6fa56298a3fe23eb5803269bce609b15e8862b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): searchHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering searchHandler; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "a0bab68bbdde09d3670d5842165c293af6a3afdf6a3f4be46c89e89026e16a31"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): writeJSON.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeJSON; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d658df5b08ea318175e5c504d0d2b9cd5853867f931999078bd4dfeeba201b72"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): writeJSON.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering writeJSON; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3bf5366379fae4dd46c27a6a51e30b29a29461c014d323862ac0b7b9eb9498f0"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/go/go-01-inventory-api/handlers.go"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 10316,
+        "completion_tokens": 9784,
+        "total_tokens": 20100
+      },
+      "function_verification": {
+        "itemHandler": "unverifiable",
+        "createItem": "unverifiable",
+        "viewItem": "unverifiable",
+        "reserveHandler": "unverifiable",
+        "releaseHandler": "unverifiable",
+        "restockHandler": "unverifiable",
+        "reportHandler": "unverifiable",
+        "searchHandler": "unverifiable",
+        "resetHandler": "unverifiable",
+        "writeJSON": "unverifiable"
+      },
+      "spec_provenance": {
+        "itemHandler": {
+          "requires": [
+            {
+              "clause": "path_segment_count >= 2",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(sku) > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(sku) <= MAX_STRING_LEN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(item_found == 0 || item_found == 1)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(item_found == 0 => result.status == 404)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(item_found == 1 => result.status == 200",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.view.sku == item.sku)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "createItem": {
+          "requires": [
+            {
+              "clause": "body_decoded == 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(sku) > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(sku) <= MAX_STRING_LEN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(name) <= MAX_STRING_LEN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "stock >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "reserved >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "inventory_count >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.status == 201",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.stored_sku == sku",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.stored_name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.stored_stock == stock",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.stored_reserved == reserved",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(existing_item == 1 => result.inventory_count == inventory_count)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(existing_item == 0 => result.inventory_count == inventory_count + 1)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "viewItem": {
+          "requires": [
+            {
+              "clause": "item_is_valid(item) == 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "supplier_is_valid(supplier) == 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(item.sku) > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(item.sku) <= MAX_STRING_LEN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(item.name) <= MAX_STRING_LEN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "item.stock >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "item.reserved >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.sku == item.sku",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.name == item.name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.stock == item.stock",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.reserved == item.reserved",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.locations == item.locations",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.reorder_point == calculate_reorder_point(item.stock, item.locations)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.supplier_name == supplier.name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "reserveHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "releaseHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "restockHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "reportHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "searchHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "resetHandler": {
+          "requires": [
+            {
+              "clause": "len(provided_token) <= MAX_TOKEN_LEN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(configured_token) <= MAX_TOKEN_LEN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "inventory_count >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(provided_token != configured_token => result.status == 403",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.inventory_count == inventory_count)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(provided_token == configured_token => result.status == 204",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.inventory_count == 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "writeJSON": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 20,
+        "actionable": 20,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 2,
+          "spec_review": 18
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 18,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 2
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/go/go-01-inventory-api/handlers.go\nlanguage: go\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: itemHandler: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: createItem: unknown_type: unknown type annotation 'CreateItemResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: viewItem: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: resetHandler: unknown_type: unknown type annotation 'ResetResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: ['Go function `viewItem` can dereference nil through a pointer struct field chain', 'Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `itemHandler`', 'spec precondition assumed, not enforced, by `createItem`', 'spec precondition assumed, not enforced, by `viewItem`', 'spec precondition assumed, not enforced, by `resetHandler`', 'spec ambiguity (missing_requirement): reserveHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering reserveHandler; none was stated.', 'spec ambiguity (missing_requirement): reserveHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering reserveHandler; none was stated.', 'spec ambiguity (missing_requirement): releaseHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering releaseHandler; none was stated.', 'spec ambiguity (missing_requirement): releaseHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering releaseHandler; none was stated.', 'spec ambiguity (missing_requirement): restockHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering restockHandler; none was stated.', 'spec ambiguity (missing_requirement): restockHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering restockHandler; none was stated.', 'spec ambiguity (missing_requirement): searchHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering searchHandler; none was stated.', 'spec ambiguity (missing_requirement): searchHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering searchHandler; none was stated.', 'spec ambiguity (missing_requirement): writeJSON.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeJSON; none was stated.', 'spec ambiguity (missing_requirement): writeJSON.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering writeJSON; none was stated.']\nfinding_counts: code=2, confirmed=0, spec=18, model_limitations=0, errors=0\nevidence_tiers: spec_quality=18 verified_defect_evidence=2\nevidence_lanes: verified_defect_evidence=2 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: reportHandler.requires+ensures, conditional at Position 2504-2529, conditional at Position 3286-3301, conditional at Position 3560-3593\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "specimens/go/go-01-inventory-api/main.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Go hardcoded credential constant `adminToken` in package main is stored directly in source"
+      ],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `auditRequests`",
+        "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 1736-1772, conditional at Position 1820-1860, conditional at Position 2557-2577",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 1736-1772",
+            "conditional at Position 1820-1860",
+            "conditional at Position 2557-2577"
+          ],
+          "subject_count": 3,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 1736-1772",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1736-1772"
+              ],
+              "display": "conditional at Position 1736-1772"
+            },
+            {
+              "function": "conditional at Position 1820-1860",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1820-1860"
+              ],
+              "display": "conditional at Position 1820-1860"
+            },
+            {
+              "function": "conditional at Position 2557-2577",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 2557-2577"
+              ],
+              "display": "conditional at Position 2557-2577"
+            }
+          ],
+          "subject_group_count": 3,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "conditional at Position 1736-1772",
+              "conditional at Position 1820-1860",
+              "conditional at Position 2557-2577"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 3
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 3,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go hardcoded credential constant `adminToken` in package main is stored directly in source",
+          "source_file": "specimens/go/go-01-inventory-api/main.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "56a65c947461091f49af676ca2385201b8a3299660430b33d78fb6cade9e9372"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `auditRequests`",
+          "source_file": "specimens/go/go-01-inventory-api/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c15ffeb246bb5ab684c79a0229aece6bcc37b99f2a2c4ce83398fc8df15ca1dd"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "bf07bec33f14e0e33f44319cdba9740dc8d86fe23c4400369798e03f048baacf"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/go/go-01-inventory-api/main.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "3a3e5ad09d7722cb10ada06f236040c44de9c94e8c85857c20bb157e8307d7a0"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/go/go-01-inventory-api/main.go"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 6,
+        "prompt_tokens": 14941,
+        "completion_tokens": 13889,
+        "total_tokens": 28830
+      },
+      "function_verification": {
+        "main": "unverifiable",
+        "auditRequests": "unverifiable"
+      },
+      "spec_provenance": {
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "auditRequests": {
+          "requires": [
+            {
+              "clause": "file_write_succeeded => file_open_succeeded",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 4,
+        "actionable": 4,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1,
+          "spec_review": 3
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 3,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/go/go-01-inventory-api/main.go\nlanguage: go\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: []\nverification_violations: ['Go hardcoded credential constant `adminToken` in package main is stored directly in source']\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `auditRequests`', 'spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nfinding_counts: code=1, confirmed=0, spec=3, model_limitations=0, errors=0\nevidence_tiers: spec_quality=3 verified_defect_evidence=1\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 1736-1772, conditional at Position 1820-1860, conditional at Position 2557-2577\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/go/go-01-inventory-api/store.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [
+        "contradiction: NewStore: unknown_type: unknown type annotation 'StorePtr' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `NewStore`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: Put.requires+ensures, Get.ensures, All.requires+ensures, Reset.requires+ensures, conditional at Position 1993-2017",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "Put.requires",
+            "Put.ensures",
+            "Get.ensures",
+            "All.requires",
+            "All.ensures",
+            "Reset.requires",
+            "Reset.ensures",
+            "conditional at Position 1993-2017"
+          ],
+          "subject_count": 8,
+          "subject_groups": [
+            {
+              "function": "Put",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "Put.requires",
+                "Put.ensures"
+              ],
+              "display": "Put.requires+ensures"
+            },
+            {
+              "function": "Get",
+              "clauses": [
+                "ensures"
+              ],
+              "subjects": [
+                "Get.ensures"
+              ],
+              "display": "Get.ensures"
+            },
+            {
+              "function": "All",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "All.requires",
+                "All.ensures"
+              ],
+              "display": "All.requires+ensures"
+            },
+            {
+              "function": "Reset",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "Reset.requires",
+                "Reset.ensures"
+              ],
+              "display": "Reset.requires+ensures"
+            },
+            {
+              "function": "conditional at Position 1993-2017",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1993-2017"
+              ],
+              "display": "conditional at Position 1993-2017"
+            }
+          ],
+          "subject_group_count": 5,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "Put.requires",
+              "Put.ensures",
+              "Get.ensures",
+              "All.requires",
+              "All.ensures",
+              "Reset.requires",
+              "Reset.ensures",
+              "conditional at Position 1993-2017"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 8
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 2,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: NewStore: unknown_type: unknown type annotation 'StorePtr' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/go/go-01-inventory-api/store.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "806353c4197f716f689ff5b0584b4b9e0cd6e78a0ea55687c956674277b1e9a4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `NewStore`",
+          "source_file": "specimens/go/go-01-inventory-api/store.go",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c4ee6dc7a846c6c5a7db3634237b09e6512db022d1278c35e82857c481bab5df"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/go/go-01-inventory-api/store.go"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 9,
+        "prompt_tokens": 23948,
+        "completion_tokens": 19597,
+        "total_tokens": 43545
+      },
+      "function_verification": {
+        "NewStore": "unverifiable",
+        "Put": "unverifiable",
+        "Get": "unverifiable",
+        "All": "unverifiable",
+        "Reset": "unverifiable"
+      },
+      "spec_provenance": {
+        "NewStore": {
+          "requires": [
+            {
+              "clause": "store_allocation_succeeds",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result != nil",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.items_initialized",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "map_size(result.items) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Put": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Get": {
+          "requires": [
+            {
+              "clause": "s != nil",
+              "source": "inference",
+              "quote": "s.mu.RLock()",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "All": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Reset": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 2,
+        "actionable": 2,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 2
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 2,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 2 spec diagnostics to review: specimens/go/go-01-inventory-api/store.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: [\"contradiction: NewStore: unknown_type: unknown type annotation 'StorePtr' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `NewStore`']\nfinding_counts: code=0, confirmed=0, spec=2, model_limitations=0, errors=0\nevidence_tiers: spec_quality=2\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: Put.requires+ensures, Get.ensures, All.requires+ensures, Reset.requires+ensures, conditional at Position 1993-2017\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/go/go-01-inventory-api\n  calc.go: 1 violation, 1 gap\n  handlers.go: 2 violations, 14 gaps\n  main.go: 1 violation, 3 gaps\n  store.go: 0 violations, 1 gap\nSummary: 4 files, 3 files with issues, 4 files with spec diagnostics\nfinding_counts: code=4, confirmed=0, spec=25, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=25 spec_refinement_candidate=1 verified_defect_evidence=3\nevidence_lanes: verified_defect_evidence=3 llm_hypothesis=1 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=1, verified=1, unverifiable=2\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 20件（16グループ） / 4ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 4,
+  "files_with_issues": 3,
+  "files_with_spec_diagnostics": 4,
+  "verification_status": "refuted",
+  "spec_health_issues": [
+    "calc.go: contradiction: appendMovement: unknown_type: unknown type annotation 'string' on param 'sku': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "handlers.go: contradiction: itemHandler: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "handlers.go: contradiction: createItem: unknown_type: unknown type annotation 'CreateItemResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "handlers.go: contradiction: viewItem: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "handlers.go: contradiction: resetHandler: unknown_type: unknown type annotation 'ResetResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "store.go: contradiction: NewStore: unknown_type: unknown type annotation 'StorePtr' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [
+    "calc.go: Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)",
+    "handlers.go: Go function `viewItem` can dereference nil through a pointer struct field chain",
+    "handlers.go: Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard",
+    "main.go: Go hardcoded credential constant `adminToken` in package main is stored directly in source"
+  ],
+  "cross_validation_gaps": [
+    "calc.go: spec precondition assumed, not enforced, by `reorderPoint`",
+    "handlers.go: spec precondition assumed, not enforced, by `itemHandler`",
+    "handlers.go: spec precondition assumed, not enforced, by `createItem`",
+    "handlers.go: spec precondition assumed, not enforced, by `viewItem`",
+    "handlers.go: spec precondition assumed, not enforced, by `resetHandler`",
+    "handlers.go: spec ambiguity (missing_requirement): reserveHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+    "handlers.go: spec ambiguity (missing_requirement): reserveHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+    "handlers.go: spec ambiguity (missing_requirement): releaseHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+    "handlers.go: spec ambiguity (missing_requirement): releaseHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+    "handlers.go: spec ambiguity (missing_requirement): restockHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering restockHandler; none was stated.",
+    "handlers.go: spec ambiguity (missing_requirement): restockHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering restockHandler; none was stated.",
+    "handlers.go: spec ambiguity (missing_requirement): searchHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering searchHandler; none was stated.",
+    "handlers.go: spec ambiguity (missing_requirement): searchHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering searchHandler; none was stated.",
+    "handlers.go: spec ambiguity (missing_requirement): writeJSON.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeJSON; none was stated.",
+    "handlers.go: spec ambiguity (missing_requirement): writeJSON.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering writeJSON; none was stated.",
+    "main.go: spec precondition assumed, not enforced, by `auditRequests`",
+    "main.go: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+    "main.go: spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+    "store.go: spec precondition assumed, not enforced, by `NewStore`"
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 20件（16グループ） / 4ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 4,
+    "confirmed": 0,
+    "spec": 25,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "evidence_tier": "llm_hypothesis",
+      "message": "Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)",
+      "source_file": "specimens/go/go-01-inventory-api/calc.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "6ae44df06eb24a4400c53d3ad8e4c68111e5790c65358bd791ca9eae3e78b1ff"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: appendMovement: unknown_type: unknown type annotation 'string' on param 'sku': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-01-inventory-api/calc.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ce431b73b39ad74142f80bd319a8aea04aeb9d9d1d3194f139a179349e85fae5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `reorderPoint`",
+      "source_file": "specimens/go/go-01-inventory-api/calc.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "bd6d07ade587a1802dee7d559c1c18b946e6b3e9b13d6a90c64e8cca4750f5ff"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "info",
+      "confidence": "medium",
+      "verification_basis": "refinement-counterexample",
+      "evidence_tier": "spec_refinement_candidate",
+      "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): reorderPoint",
+      "source_file": "specimens/go/go-01-inventory-api/calc.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "8ebad3ba2e1778cf0deb203cb42629158dacaa0b3e3d37a62f22a00f2f2feeb5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go function `viewItem` can dereference nil through a pointer struct field chain",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "9d18b8ecf66e0ce44cff6255cadf6a5947e565c9db4270cd3d5e41b7a4f2ca59"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "f2fd25dc88a1e5e87a09ae35c7479107ceb6891ed4515ccbf934289ebbe9143a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: itemHandler: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "719b69214bbaa955c7bb883d6c1a036beb1eb75fb25e1bf81494d308ba44d132"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: createItem: unknown_type: unknown type annotation 'CreateItemResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "fcde5e7e4114a6b5352843cd6a290fc5a48f1862e0ef9833780999f369ae8706"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: viewItem: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "98f4211ed8fd2e4f5624ff0d4ea361ef38e551cb2432d82d1ff376e85db523fa"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: resetHandler: unknown_type: unknown type annotation 'ResetResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5ff634460eecd735beb61d561e75c6bfbd82f67e96e06281caf9d32b5de0ad32"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `itemHandler`",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3418e4b75fba7686c56882ccdd93bbb630da49316b60e8d18344891b86cbe0f9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `createItem`",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d13446afdc049769d6e5403a7ec84b5cef933774dafaef8e8668c6d8875b6272"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `viewItem`",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5e283953aab46c39805d9ecc54cfc81ec40c05b32583f3c2f280ba87e7c57244"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `resetHandler`",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c6f97fb4f081117b7427acd88ebffc6795a1aadf50b522dae95290b453bcce88"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): reserveHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e43b28fcef55599474c39f3feef39354404fe87cc0a9068fe086e899dd1a457f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): reserveHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a9f76f5668303e0b6a0c507f3e0f6fd4843df035827672fcf66aced9af7f506c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): releaseHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "0fd07e37343e5525cdff95f6d55b94abe41b6d8247b2276b28a22961b7e6e5d3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): releaseHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e1e99810b8b1f85f42420b9b58f8cb5fe3a38a380a70dd05632f27455c5a537d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): restockHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering restockHandler; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d20d22fa4839220beb2cf5e752767299b3fc2b730250917aca925bdc639e684c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): restockHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering restockHandler; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b763f079b5666af471aaf1738e3bb4bf478814df8c552761c497b82b10af7af9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): searchHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering searchHandler; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "fca6643202342bc0b2f2a6c3cb6fa56298a3fe23eb5803269bce609b15e8862b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): searchHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering searchHandler; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "a0bab68bbdde09d3670d5842165c293af6a3afdf6a3f4be46c89e89026e16a31"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): writeJSON.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeJSON; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d658df5b08ea318175e5c504d0d2b9cd5853867f931999078bd4dfeeba201b72"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): writeJSON.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering writeJSON; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/handlers.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3bf5366379fae4dd46c27a6a51e30b29a29461c014d323862ac0b7b9eb9498f0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go hardcoded credential constant `adminToken` in package main is stored directly in source",
+      "source_file": "specimens/go/go-01-inventory-api/main.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "56a65c947461091f49af676ca2385201b8a3299660430b33d78fb6cade9e9372"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `auditRequests`",
+      "source_file": "specimens/go/go-01-inventory-api/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c15ffeb246bb5ab684c79a0229aece6bcc37b99f2a2c4ce83398fc8df15ca1dd"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "bf07bec33f14e0e33f44319cdba9740dc8d86fe23c4400369798e03f048baacf"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/go/go-01-inventory-api/main.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "3a3e5ad09d7722cb10ada06f236040c44de9c94e8c85857c20bb157e8307d7a0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: NewStore: unknown_type: unknown type annotation 'StorePtr' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/go/go-01-inventory-api/store.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "806353c4197f716f689ff5b0584b4b9e0cd6e78a0ea55687c956674277b1e9a4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `NewStore`",
+      "source_file": "specimens/go/go-01-inventory-api/store.go",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c4ee6dc7a846c6c5a7db3634237b09e6512db022d1278c35e82857c481bab5df"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [
+      "specimens/go/go-01-inventory-api/calc.go"
+    ],
+    "verified": [
+      "specimens/go/go-01-inventory-api/store.go"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/go/go-01-inventory-api/handlers.go",
+        "specimens/go/go-01-inventory-api/main.go"
+      ]
+    },
+    "counts": {
+      "refuted": 1,
+      "verified": 1,
+      "unverifiable": 2,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 2
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 30,
+    "actionable": 30,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 4,
+      "spec_review": 26
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 1,
+      "spec_quality": 25,
+      "spec_refinement_candidate": 1,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 3
+    },
+    "not_established_files": 2,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 9,
+    "prompt_tokens": 23948,
+    "completion_tokens": 19597,
+    "total_tokens": 43545
+  },
+  "function_verification": {
+    "calc.go": {
+      "reorderPoint": "refuted",
+      "appendMovement": "unverifiable"
+    },
+    "handlers.go": {
+      "itemHandler": "unverifiable",
+      "createItem": "unverifiable",
+      "viewItem": "unverifiable",
+      "reserveHandler": "unverifiable",
+      "releaseHandler": "unverifiable",
+      "restockHandler": "unverifiable",
+      "reportHandler": "unverifiable",
+      "searchHandler": "unverifiable",
+      "resetHandler": "unverifiable",
+      "writeJSON": "unverifiable"
+    },
+    "main.go": {
+      "main": "unverifiable",
+      "auditRequests": "unverifiable"
+    },
+    "store.go": {
+      "NewStore": "unverifiable",
+      "Put": "unverifiable",
+      "Get": "unverifiable",
+      "All": "unverifiable",
+      "Reset": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 4,
+    "full_count": 4,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/go/go-01-inventory-api/calc.go",
+      "specimens/go/go-01-inventory-api/handlers.go",
+      "specimens/go/go-01-inventory-api/main.go",
+      "specimens/go/go-01-inventory-api/store.go"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

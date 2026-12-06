@@ -1,0 +1,1091 @@
+{
+  "success": true,
+  "source_dir": "specimens/typescript/ts-02-url-shortener",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/typescript/ts-02-url-shortener/links.ts",
+      "language": "typescript",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: nowSeconds.requires+ensures, generateCode.requires+ensures, validateTarget.requires+ensures, validateAlias.requires+ensures, normalizeAlias.requires+ensures, createLink.requires+ensures, isExpired.requires+ensures, resolveLink.requires+ensures, clicksPerDay.requires+ensures, linkStats.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "nowSeconds.requires",
+            "nowSeconds.ensures",
+            "generateCode.requires",
+            "generateCode.ensures",
+            "validateTarget.requires",
+            "validateTarget.ensures",
+            "validateAlias.requires",
+            "validateAlias.ensures",
+            "normalizeAlias.requires",
+            "normalizeAlias.ensures",
+            "createLink.requires",
+            "createLink.ensures",
+            "isExpired.requires",
+            "isExpired.ensures",
+            "resolveLink.requires",
+            "resolveLink.ensures",
+            "clicksPerDay.requires",
+            "clicksPerDay.ensures",
+            "linkStats.requires",
+            "linkStats.ensures"
+          ],
+          "subject_count": 20,
+          "subject_groups": [
+            {
+              "function": "nowSeconds",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "nowSeconds.requires",
+                "nowSeconds.ensures"
+              ],
+              "display": "nowSeconds.requires+ensures"
+            },
+            {
+              "function": "generateCode",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "generateCode.requires",
+                "generateCode.ensures"
+              ],
+              "display": "generateCode.requires+ensures"
+            },
+            {
+              "function": "validateTarget",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "validateTarget.requires",
+                "validateTarget.ensures"
+              ],
+              "display": "validateTarget.requires+ensures"
+            },
+            {
+              "function": "validateAlias",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "validateAlias.requires",
+                "validateAlias.ensures"
+              ],
+              "display": "validateAlias.requires+ensures"
+            },
+            {
+              "function": "normalizeAlias",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "normalizeAlias.requires",
+                "normalizeAlias.ensures"
+              ],
+              "display": "normalizeAlias.requires+ensures"
+            },
+            {
+              "function": "createLink",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "createLink.requires",
+                "createLink.ensures"
+              ],
+              "display": "createLink.requires+ensures"
+            },
+            {
+              "function": "isExpired",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "isExpired.requires",
+                "isExpired.ensures"
+              ],
+              "display": "isExpired.requires+ensures"
+            },
+            {
+              "function": "resolveLink",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "resolveLink.requires",
+                "resolveLink.ensures"
+              ],
+              "display": "resolveLink.requires+ensures"
+            },
+            {
+              "function": "clicksPerDay",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "clicksPerDay.requires",
+                "clicksPerDay.ensures"
+              ],
+              "display": "clicksPerDay.requires+ensures"
+            },
+            {
+              "function": "linkStats",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "linkStats.requires",
+                "linkStats.ensures"
+              ],
+              "display": "linkStats.requires+ensures"
+            }
+          ],
+          "subject_group_count": 10,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "nowSeconds.requires",
+              "nowSeconds.ensures",
+              "generateCode.requires",
+              "generateCode.ensures",
+              "validateTarget.requires",
+              "validateTarget.ensures",
+              "validateAlias.requires",
+              "validateAlias.ensures",
+              "normalizeAlias.requires",
+              "normalizeAlias.ensures",
+              "createLink.requires",
+              "createLink.ensures",
+              "isExpired.requires",
+              "isExpired.ensures",
+              "resolveLink.requires",
+              "resolveLink.ensures",
+              "clicksPerDay.requires",
+              "clicksPerDay.ensures",
+              "linkStats.requires",
+              "linkStats.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 20
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/typescript/ts-02-url-shortener/links.ts"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "nowSeconds": "unverifiable",
+        "generateCode": "unverifiable",
+        "validateTarget": "unverifiable",
+        "validateAlias": "unverifiable",
+        "normalizeAlias": "unverifiable",
+        "createLink": "unverifiable",
+        "isExpired": "unverifiable",
+        "resolveLink": "unverifiable",
+        "clicksPerDay": "unverifiable",
+        "linkStats": "unverifiable"
+      },
+      "spec_provenance": {
+        "nowSeconds": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "generateCode": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "validateTarget": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "validateAlias": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "normalizeAlias": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "createLink": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "isExpired": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "resolveLink": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "clicksPerDay": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "linkStats": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/typescript/ts-02-url-shortener/links.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: nowSeconds.requires+ensures, generateCode.requires+ensures, validateTarget.requires+ensures, validateAlias.requires+ensures, normalizeAlias.requires+ensures, createLink.requires+ensures, isExpired.requires+ensures, resolveLink.requires+ensures, clicksPerDay.requires+ensures, linkStats.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/typescript/ts-02-url-shortener/server.ts",
+      "language": "typescript",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: readJson.requires+ensures, sendJson.requires+ensures, assertPublicHost.requires+ensures, fetchPreview.requires+ensures, recordClick.requires+ensures, handleShorten.requires+ensures, handleRedirect.requires+ensures, handleStats.requires+ensures, handleAdminDelete.requires+ensures, route.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "readJson.requires",
+            "readJson.ensures",
+            "sendJson.requires",
+            "sendJson.ensures",
+            "assertPublicHost.requires",
+            "assertPublicHost.ensures",
+            "fetchPreview.requires",
+            "fetchPreview.ensures",
+            "recordClick.requires",
+            "recordClick.ensures",
+            "handleShorten.requires",
+            "handleShorten.ensures",
+            "handleRedirect.requires",
+            "handleRedirect.ensures",
+            "handleStats.requires",
+            "handleStats.ensures",
+            "handleAdminDelete.requires",
+            "handleAdminDelete.ensures",
+            "route.requires",
+            "route.ensures"
+          ],
+          "subject_count": 20,
+          "subject_groups": [
+            {
+              "function": "readJson",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "readJson.requires",
+                "readJson.ensures"
+              ],
+              "display": "readJson.requires+ensures"
+            },
+            {
+              "function": "sendJson",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "sendJson.requires",
+                "sendJson.ensures"
+              ],
+              "display": "sendJson.requires+ensures"
+            },
+            {
+              "function": "assertPublicHost",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "assertPublicHost.requires",
+                "assertPublicHost.ensures"
+              ],
+              "display": "assertPublicHost.requires+ensures"
+            },
+            {
+              "function": "fetchPreview",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "fetchPreview.requires",
+                "fetchPreview.ensures"
+              ],
+              "display": "fetchPreview.requires+ensures"
+            },
+            {
+              "function": "recordClick",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "recordClick.requires",
+                "recordClick.ensures"
+              ],
+              "display": "recordClick.requires+ensures"
+            },
+            {
+              "function": "handleShorten",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "handleShorten.requires",
+                "handleShorten.ensures"
+              ],
+              "display": "handleShorten.requires+ensures"
+            },
+            {
+              "function": "handleRedirect",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "handleRedirect.requires",
+                "handleRedirect.ensures"
+              ],
+              "display": "handleRedirect.requires+ensures"
+            },
+            {
+              "function": "handleStats",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "handleStats.requires",
+                "handleStats.ensures"
+              ],
+              "display": "handleStats.requires+ensures"
+            },
+            {
+              "function": "handleAdminDelete",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "handleAdminDelete.requires",
+                "handleAdminDelete.ensures"
+              ],
+              "display": "handleAdminDelete.requires+ensures"
+            },
+            {
+              "function": "route",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "route.requires",
+                "route.ensures"
+              ],
+              "display": "route.requires+ensures"
+            }
+          ],
+          "subject_group_count": 10,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "readJson.requires",
+              "readJson.ensures",
+              "sendJson.requires",
+              "sendJson.ensures",
+              "assertPublicHost.requires",
+              "assertPublicHost.ensures",
+              "fetchPreview.requires",
+              "fetchPreview.ensures",
+              "recordClick.requires",
+              "recordClick.ensures",
+              "handleShorten.requires",
+              "handleShorten.ensures",
+              "handleRedirect.requires",
+              "handleRedirect.ensures",
+              "handleStats.requires",
+              "handleStats.ensures",
+              "handleAdminDelete.requires",
+              "handleAdminDelete.ensures",
+              "route.requires",
+              "route.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 20
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/typescript/ts-02-url-shortener/server.ts"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "readJson": "unverifiable",
+        "sendJson": "unverifiable",
+        "assertPublicHost": "unverifiable",
+        "fetchPreview": "unverifiable",
+        "recordClick": "unverifiable",
+        "handleShorten": "unverifiable",
+        "handleRedirect": "unverifiable",
+        "handleStats": "unverifiable",
+        "handleAdminDelete": "unverifiable",
+        "route": "unverifiable"
+      },
+      "spec_provenance": {
+        "readJson": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sendJson": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "assertPublicHost": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "fetchPreview": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "recordClick": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleShorten": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleRedirect": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleStats": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleAdminDelete": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "route": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/typescript/ts-02-url-shortener/server.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: readJson.requires+ensures, sendJson.requires+ensures, assertPublicHost.requires+ensures, fetchPreview.requires+ensures, recordClick.requires+ensures, handleShorten.requires+ensures, handleRedirect.requires+ensures, handleStats.requires+ensures, handleAdminDelete.requires+ensures, route.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/typescript/ts-02-url-shortener\n  links.ts: 0 violations, 0 gaps\n  server.ts: 0 violations, 0 gaps\nSummary: 2 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=0, verified=2, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 40件（20グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 2,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 0,
+  "verification_status": "verified",
+  "spec_health_issues": [],
+  "verification_violations": [],
+  "cross_validation_gaps": [],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 40件（20グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 0,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "specimens/typescript/ts-02-url-shortener/links.ts",
+      "specimens/typescript/ts-02-url-shortener/server.ts"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 2,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 0,
+    "actionable": 0,
+    "non_actionable": 0,
+    "by_bucket": {},
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 0,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "links.ts": {
+      "nowSeconds": "unverifiable",
+      "generateCode": "unverifiable",
+      "validateTarget": "unverifiable",
+      "validateAlias": "unverifiable",
+      "normalizeAlias": "unverifiable",
+      "createLink": "unverifiable",
+      "isExpired": "unverifiable",
+      "resolveLink": "unverifiable",
+      "clicksPerDay": "unverifiable",
+      "linkStats": "unverifiable"
+    },
+    "server.ts": {
+      "readJson": "unverifiable",
+      "sendJson": "unverifiable",
+      "assertPublicHost": "unverifiable",
+      "fetchPreview": "unverifiable",
+      "recordClick": "unverifiable",
+      "handleShorten": "unverifiable",
+      "handleRedirect": "unverifiable",
+      "handleStats": "unverifiable",
+      "handleAdminDelete": "unverifiable",
+      "route": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 2,
+    "full_count": 2,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/typescript/ts-02-url-shortener/links.ts",
+      "specimens/typescript/ts-02-url-shortener/server.ts"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}
