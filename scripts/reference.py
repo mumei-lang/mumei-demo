@@ -75,6 +75,8 @@ CLI_SCRIPTS = (
     ("scripts/replay_requires_witness.py", "replay_requires_witness"),
     ("scripts/reconstruct_replay_sidecar.py", "reconstruct_replay_sidecar"),
     ("scripts/assemble_execution_log_chain.py", "assemble_execution_log_chain"),
+    ("scripts/lint_ensures_antecedent_exclusion.py", "lint_ensures_antecedent_exclusion"),
+    ("scripts/evaluate_antecedent_exclusion_lint.py", "evaluate_antecedent_exclusion_lint"),
     ("scripts/evaluate_baseline_witness_retention.py", "evaluate_baseline_witness_retention"),
     ("scripts/check_test_lane_registration.py", "check_test_lane_registration"),
     ("scripts/generate_decision_packets.py", "generate_decision_packets"),
