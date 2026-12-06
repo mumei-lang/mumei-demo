@@ -104,10 +104,18 @@ def main() -> int:
     if not instructions:
         raise SystemExit("no instructions decoded — empty stream is never a valid pilot artifact")
     total_bytes = sum(i["byte_count"] for i in instructions)
+    object_digest = sha256_bytes(obj_bytes)
+    # content-addressed object bytes: consumers recompute the digest from the
+    # committed bytes and never need producer cooperation or re-execution
+    objects_dir = args.output.parent / "objects"
+    objects_dir.mkdir(parents=True, exist_ok=True)
+    object_path = objects_dir / f"{object_digest}.o"
+    object_path.write_bytes(obj_bytes)
+    object_ref = f"objects/{object_digest}.o"
     artifact = {
         "schema": SCHEMA,
-        "version": "pilot-1",
-        "object_digest": sha256_bytes(obj_bytes),
+        "version": "pilot-2",
+        "object_digest": object_digest,
         "byte_window": {
             "section": ".text",
             "start_offset": 0,
@@ -117,13 +125,17 @@ def main() -> int:
         "isa_profile": "x86-64 scalar subset — lifter-deferred areas (x87/mxcsr/i128/loops/calls) absent by construction of the pilot source",
         "instructions": instructions,
         "outside_profile_reasons": failures,
-        "symbol_identity": {"function": args.source.stem, "toolchain": "mumei build --emit llvm-ir + llc -filetype=obj + objdump -d"},
+        "symbol_identity": {
+            "function": args.source.stem,
+            "toolchain": "mumei build --emit llvm-ir + llc -filetype=obj + objdump -d",
+            "object_artifact": object_ref,
+        },
         "boundary": BOUNDARY,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     encoded = json.dumps(artifact, indent=2) + "\n"
     args.output.write_text(encoded)
-    print(f"instruction-stream pilot: {len(instructions)} instructions, {total_bytes} bytes, object {artifact['object_digest'][:16]}... -> {args.output}")
+    print(f"instruction-stream pilot: {len(instructions)} instructions, {total_bytes} bytes, object {artifact['object_digest'][:16]}... -> {args.output}; object bytes -> {object_path}")
     return 0
 
 

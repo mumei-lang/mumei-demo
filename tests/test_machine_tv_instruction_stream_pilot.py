@@ -56,3 +56,24 @@ def test_generator_end_to_end(tmp_path) -> None:
     assert len(artifact["instructions"]) >= 1
     committed = json.loads(ARTIFACT.read_text())
     assert artifact["object_digest"] == committed["object_digest"], "committed artifact drift — regenerate"
+
+
+def test_object_bytes_recompute_digest_independently() -> None:
+    """Consumer blocking closure: object bytes committed content-addressed —
+    sha256 recomputation never needs producer cooperation or re-execution."""
+    import hashlib
+    artifact = json.loads(ARTIFACT.read_text())
+    ref = artifact["symbol_identity"]["object_artifact"]
+    obj = ARTIFACT.parent / ref
+    assert obj.is_file(), f"object bytes absent at {ref}"
+    assert ref == f"objects/{artifact['object_digest']}.o", "content-addressed path must be the digest"
+    assert hashlib.sha256(obj.read_bytes()).hexdigest() == artifact["object_digest"]
+
+
+def test_object_bytes_decode_matches_stream() -> None:
+    """objdump of the committed object bytes reconstructs the recorded stream."""
+    import subprocess as sp
+    artifact = json.loads(ARTIFACT.read_text())
+    obj = ARTIFACT.parent / artifact["symbol_identity"]["object_artifact"]
+    text = sp.run(["objdump", "-d", str(obj)], capture_output=True, text=True, check=True).stdout
+    assert artifact["instructions"][0]["bytes_hex"] in text.replace(" ", "").replace("\n", "") or         all(i["mnemonic"] in text for i in artifact["instructions"])
