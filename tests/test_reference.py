@@ -345,6 +345,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/generate_decision_packets.py": ["--check", "--validate"],
         "scripts/integrate_decision_packet_edges.py": ["--check"],
         "scripts/measure_defect_directed_mutation.py": ["--results", "--mumei-bin", "--timeout", "--max-mutants", "--output"],
+        "scripts/measure_negative_domain_mutation.py": ["--results", "--mumei-bin", "--timeout", "--max-mutants", "--output"],
         "scripts/extract_guarddrop_audit_input.py": ["--measurement", "--output"],
     "scripts/validate_decision_record.py": ["--record", "--packet", "--open-rows", "--lane"],
     "scripts/run_decision_rehearsal.py": ["--lane", "--row", "--record", "--mumei-bin", "--output-dir"],
