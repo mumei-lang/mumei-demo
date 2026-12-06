@@ -44,3 +44,10 @@ validation surface), never emitted again.
 ### Changelog
 
 - 2026-12-06: initial canonical spec, documenting the round-6 as-built layout
+- 2026-12-06: compatible optional addition — row field `candidate_id`
+  (`cand-<first 16 lowercase hex of candidate_artifact.sha256>`), the content
+  identity axis of the candidate-ID stability design
+  (docs/analysis/2026-12-06-candidate-id-stability-design.md). Consumers must
+  tolerate presence and absence alike; when present it must exactly match the
+  row's candidate artifact digest. No version bump per the schema versioning
+  rules for additive optional fields

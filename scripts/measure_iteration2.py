@@ -399,6 +399,9 @@ def measure_row(
             {"reference": evidence_ref, "sha256": evidence_digest},
         ],
         "candidate_artifact": {"reference": candidate_reference, "sha256": candidate_sha256},
+        # candidate-ID stability design (docs/analysis/2026-12-06-candidate-id-stability-design.md):
+        # additive content identity alongside the row key (a corpus position, never a candidate identity)
+        "candidate_id": f"cand-{candidate_sha256[:16]}",
     }
     table = (plan.get("classification") or {}).get("decision_table")
     reapplied = v2.reapply_classification(table, row)

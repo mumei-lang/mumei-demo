@@ -848,7 +848,11 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
     for index, row in enumerate(rows):
         path = f"report.rows[{index}]"
         _scan_merged_fields(row, path, problems)
-        if not _exact_keys(row, row_keys, path, problems):
+        # candidate-ID stability design: candidate_id is a compatible optional
+        # addition (schema versioning rules) — validators must tolerate its
+        # presence and its absence alike
+        expected_keys = row_keys | ({"candidate_id"} if "candidate_id" in row else set())
+        if not _exact_keys(row, expected_keys, path, problems):
             continue
         rendered = _cohort_key(row["cohort_key"])
         if rendered is None:
@@ -927,6 +931,14 @@ def validate_report(report: object, expected_plan_digest: str | None = None) -> 
                 problems.append(f"{path}.candidate_artifact.reference: required — the measured candidate must be machine-readably bound")
             if not _sha256(cand.get("sha256")):
                 problems.append(f"{path}.candidate_artifact.sha256: malformed")
+
+        if "candidate_id" in row:
+            cid = row["candidate_id"]
+            digest = (row.get("candidate_artifact") or {}).get("sha256")
+            if not isinstance(cid, str) or not re.fullmatch(r"cand-[0-9a-f]{16}", cid):
+                problems.append(f"{path}.candidate_id: malformed — must be cand-<first 16 lowercase hex of the candidate digest>")
+            elif isinstance(digest, str) and _sha256(digest) and cid != f"cand-{digest[:16]}":
+                problems.append(f"{path}.candidate_id: inconsistent with candidate_artifact.sha256 — the two identity axes must never diverge within a row")
 
         if row.get("classification") not in ALLOWED_CLASSIFICATIONS:
             problems.append(f"{path}.classification: undefined classification")
