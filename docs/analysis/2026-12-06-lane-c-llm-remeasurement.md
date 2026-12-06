@@ -22,7 +22,15 @@ per the measurement-integrity requirements.
   <specimen-dir>` per specimen, positional-dir mode; corpus specimens were
   never modified (planted defects frozen); adjudication rules unchanged
   (`scoreboard/adjudications.json` as committed)
-- Planted-defect catalogs unchanged; no specimen input edits of any kind
+- Planted-defect catalogs unchanged during this measurement; no specimen
+  input edits of any kind. Qualification for exactness: rs-01-bank-core's
+  `DEFECTS.json` ground truth was corrected in `b395d078` (2026-11-28,
+  operator token) — after the pre-P0 baseline but before this measurement.
+  The catalog correction predates every invocation here, so the measurement
+  itself ran against a frozen catalog; it does however mean rs-01's baseline
+  row and its current row are scored against slightly different catalogs.
+  rs-01 is not_measured in this re-measurement, so the correction has no
+  effect on any comparison in this document — recorded for exactness only
 
 ## Corpus coverage and the operational-completion problem
 
@@ -122,6 +130,18 @@ in runner outputs (failed runs write no partial coverage); the honest
 observable is the per-specimen attempt counts below.
 
 ## Retry accounting (selection-effect transparency, required disclosure)
+
+**Vendored invocation evidence**: the per-attempt runner records are
+committed verbatim at `docs/analysis/evidence/lane-c-runner-logs/` —
+`lanec-status.txt` (the authoritative attempt log), the wrapper scripts
+(`runspec.sh`, `mopup.sh`, `final5.sh`, `goretry.sh`) that generated it,
+and per-specimen summary logs, each sha256-pinned in `MANIFEST.json`.
+Coverage honesty: the vendored log covers the mopup/sticky/final5 phases;
+the very first corpus batch invocations predate the status log, so the
+attempt counts in the table below are conservative minimums (hence "+"),
+not exact totals. The raw log also records artifact-phase anomalies (e.g.
+py-01 lines emitted by a broken driver invocation) — the counting rules in
+this document, not the raw line count, are the accounting of record.
 
 The runner retries are part of the measurement protocol only for transient
 operational failures; outcomes are whatever the first successful complete
@@ -325,3 +345,9 @@ keeps the corrections visible rather than rewriting them away.
    from the same intermediate state. Corrected to the final 16 completed /
    5 never completed (76.2%) in a post-merge follow-up commit; the consumer
    pre-review detected the residue after the round-2 corrections.
+
+4. **Vendored invocation evidence + catalog exactness** — post-merge
+   residual completion: runner invocation logs vendored with digest pins
+   (retry counts independently verifiable), and the catalog-immutability
+   statement qualified for rs-01's pre-measurement ground-truth correction
+   `b395d078`. Neither correction changes any number in this document.
