@@ -2,7 +2,7 @@
   "schema": "mumei-demo.defect-directed-mutation-sensitivity/v0",
   "status": "measured",
   "report_only": true,
-  "benchmark_digest": "3d8745d0ea30e75e74202cc5c4694aae6bc73a76dba704696b3d61f2e8b5cdb0",
+  "benchmark_digest": "4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50",
   "preregistration": "docs/analysis/2026-12-04-defect-directed-mutation-preregistration.md",
   "operators": [
     "guard-drop-disjunct",
@@ -17,46 +17,46 @@
   },
   "cohort_coverage": {
     "both_right": {
-      "bucket_total": 49,
+      "bucket_total": 54,
       "selected": 10,
-      "coverage_note": "sampled 10 of 49 by sorted id \u2014 incomplete coverage is explicit"
+      "coverage_note": "sampled 10 of 54 by sorted id \u2014 incomplete coverage is explicit"
     },
     "false_acceptance": {
-      "bucket_total": 5,
-      "selected": 5,
+      "bucket_total": 4,
+      "selected": 4,
       "coverage_note": null
     },
     "false_positive": {
-      "bucket_total": 12,
+      "bucket_total": 11,
       "selected": 5,
-      "coverage_note": "sampled 5 of 12 by sorted id \u2014 incomplete coverage is explicit"
+      "coverage_note": "sampled 5 of 11 by sorted id \u2014 incomplete coverage is explicit"
     },
     "inconclusive": {
-      "bucket_total": 5,
-      "selected": 5,
+      "bucket_total": 2,
+      "selected": 2,
       "coverage_note": null
     }
   },
   "trust_boundary": "finite mutation survival is contract-sensitivity evidence only \u2014 not semantic equivalence, correctness, extraction fidelity, business adequacy, or a CI gate; benchmark outcome labels are digest-pinned inputs, never recomputed or re-judged; invalid/timeout mutants count in neither denominator; incomplete coverage is explicit",
   "bucket_separation": {
-    "false_positive": {
-      "cases": 5,
-      "measured": 4,
-      "killed": 21,
-      "survived": 0,
-      "invalid": 0,
-      "mean_mutation_score": 1.0
-    },
     "both_right": {
       "cases": 10,
-      "measured": 9,
-      "killed": 23,
+      "measured": 10,
+      "killed": 29,
       "survived": 9,
       "invalid": 0,
-      "mean_mutation_score": 0.7962962962962963
+      "mean_mutation_score": 0.8166666666666667
+    },
+    "false_positive": {
+      "cases": 5,
+      "measured": 2,
+      "killed": 11,
+      "survived": 0,
+      "invalid": 2,
+      "mean_mutation_score": 1.0
     },
     "inconclusive": {
-      "cases": 5,
+      "cases": 2,
       "measured": 1,
       "killed": 4,
       "survived": 0,
@@ -64,18 +64,18 @@
       "mean_mutation_score": 1.0
     },
     "false_acceptance": {
-      "cases": 5,
-      "measured": 5,
-      "killed": 5,
-      "survived": 10,
+      "cases": 4,
+      "measured": 4,
+      "killed": 7,
+      "survived": 7,
       "invalid": 0,
-      "mean_mutation_score": 0.45714285714285713
+      "mean_mutation_score": 0.6428571428571428
     }
   },
   "cases": [
     {
       "id": "GO01-D02",
-      "outcome_bucket": "false_positive",
+      "outcome_bucket": "both_right",
       "vacuity_control": "inconclusive",
       "status": "measured",
       "killed": 6,
@@ -428,7 +428,7 @@
     },
     {
       "id": "GO02-D02",
-      "outcome_bucket": "false_positive",
+      "outcome_bucket": "both_right",
       "vacuity_control": "inconclusive",
       "status": "measured",
       "killed": 2,
@@ -506,44 +506,6 @@
           "op": "boundary-decrement",
           "mutant": "constant 1 -> 0",
           "outcome": "survived",
-          "reason": null
-        },
-        {
-          "op": "boundary-decrement",
-          "mutant": "constant 0 -> -1",
-          "outcome": "killed",
-          "reason": null
-        }
-      ]
-    },
-    {
-      "id": "GO03-D07",
-      "outcome_bucket": "both_right",
-      "status": "not_established",
-      "reason": "no defect-directed mutants derivable from body \u2014 incomplete coverage, never a kill"
-    },
-    {
-      "id": "PY01-D03",
-      "outcome_bucket": "both_right",
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 2,
-      "survived": 0,
-      "invalid": 0,
-      "timeouts": 0,
-      "mutation_score": 1.0,
-      "per_operator": {
-        "boundary-decrement": {
-          "killed": 2,
-          "survived": 0,
-          "invalid": 0
-        }
-      },
-      "rows": [
-        {
-          "op": "boundary-decrement",
-          "mutant": "constant 0 -> -1",
-          "outcome": "killed",
           "reason": null
         },
         {
@@ -652,16 +614,16 @@
       "outcome_bucket": "false_positive",
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 9,
+      "killed": 7,
       "survived": 0,
-      "invalid": 0,
+      "invalid": 2,
       "timeouts": 0,
       "mutation_score": 1.0,
       "per_operator": {
         "guard-drop-disjunct": {
-          "killed": 2,
+          "killed": 0,
           "survived": 0,
-          "invalid": 0
+          "invalid": 2
         },
         "boundary-decrement": {
           "killed": 5,
@@ -678,14 +640,14 @@
         {
           "op": "guard-drop-disjunct",
           "mutant": "guard-drop-disjunct: drop right operand of ||",
-          "outcome": "killed",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "guard-drop-disjunct",
           "mutant": "guard-drop-disjunct: drop left operand of ||",
-          "outcome": "killed",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "boundary-decrement",
@@ -781,92 +743,6 @@
       ]
     },
     {
-      "id": "PY04-D10",
-      "outcome_bucket": "false_acceptance",
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 0,
-      "survived": 1,
-      "invalid": 0,
-      "timeouts": 0,
-      "mutation_score": 0.0,
-      "per_operator": {
-        "boundary-decrement": {
-          "killed": 0,
-          "survived": 1,
-          "invalid": 0
-        }
-      },
-      "rows": [
-        {
-          "op": "boundary-decrement",
-          "mutant": "constant 0 -> -1",
-          "outcome": "survived",
-          "reason": null
-        }
-      ]
-    },
-    {
-      "id": "RS01-D02",
-      "outcome_bucket": "inconclusive",
-      "vacuity_control": "inconclusive",
-      "status": "not_established",
-      "killed": 0,
-      "survived": 0,
-      "invalid": 1,
-      "timeouts": 0,
-      "mutation_score": null,
-      "per_operator": {
-        "boundary-decrement": {
-          "killed": 0,
-          "survived": 0,
-          "invalid": 1
-        }
-      },
-      "rows": [
-        {
-          "op": "boundary-decrement",
-          "mutant": "constant 0 -> -1",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'inconclusive'"
-        }
-      ],
-      "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
-    },
-    {
-      "id": "RS01-D06",
-      "outcome_bucket": "inconclusive",
-      "vacuity_control": "inconclusive",
-      "status": "not_established",
-      "killed": 0,
-      "survived": 0,
-      "invalid": 2,
-      "timeouts": 0,
-      "mutation_score": null,
-      "per_operator": {
-        "boundary-decrement": {
-          "killed": 0,
-          "survived": 0,
-          "invalid": 2
-        }
-      },
-      "rows": [
-        {
-          "op": "boundary-decrement",
-          "mutant": "constant 0 -> -1",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
-        },
-        {
-          "op": "boundary-decrement",
-          "mutant": "constant 0 -> -1",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
-        }
-      ],
-      "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
-    },
-    {
       "id": "RS01-D12",
       "outcome_bucket": "inconclusive",
       "vacuity_control": "inconclusive",
@@ -894,63 +770,19 @@
       "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
     },
     {
-      "id": "RS03-D04",
-      "outcome_bucket": "inconclusive",
-      "vacuity_control": "inconclusive",
+      "id": "SOL01-D02",
+      "outcome_bucket": "false_positive",
       "status": "not_established",
-      "killed": 0,
-      "survived": 0,
-      "invalid": 5,
-      "timeouts": 0,
-      "mutation_score": null,
-      "per_operator": {
-        "boundary-decrement": {
-          "killed": 0,
-          "survived": 0,
-          "invalid": 3
-        },
-        "zero-inject": {
-          "killed": 0,
-          "survived": 0,
-          "invalid": 2
-        }
-      },
-      "rows": [
-        {
-          "op": "boundary-decrement",
-          "mutant": "constant 2147483647 -> 2147483646",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
-        },
-        {
-          "op": "zero-inject",
-          "mutant": "constant 2147483647 -> 0",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
-        },
-        {
-          "op": "boundary-decrement",
-          "mutant": "constant 0 -> -1",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
-        },
-        {
-          "op": "boundary-decrement",
-          "mutant": "constant 2147483648 -> 2147483647",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
-        },
-        {
-          "op": "zero-inject",
-          "mutant": "constant 2147483648 -> 0",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
-        }
-      ],
-      "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
+      "reason": "no defect-directed mutants derivable from body \u2014 incomplete coverage, never a kill"
     },
     {
       "id": "SOL01-D06",
+      "outcome_bucket": "false_positive",
+      "status": "not_established",
+      "reason": "no defect-directed mutants derivable from body \u2014 incomplete coverage, never a kill"
+    },
+    {
+      "id": "SOL01-D08",
       "outcome_bucket": "false_positive",
       "status": "not_established",
       "reason": "no defect-directed mutants derivable from body \u2014 incomplete coverage, never a kill"
@@ -1023,11 +855,11 @@
       "outcome_bucket": "false_acceptance",
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 2,
-      "survived": 5,
+      "killed": 4,
+      "survived": 3,
       "invalid": 0,
       "timeouts": 0,
-      "mutation_score": 0.2857142857142857,
+      "mutation_score": 0.5714285714285714,
       "per_operator": {
         "guard-drop-conjunct": {
           "killed": 0,
@@ -1035,13 +867,13 @@
           "invalid": 0
         },
         "boundary-decrement": {
-          "killed": 1,
-          "survived": 2,
+          "killed": 2,
+          "survived": 1,
           "invalid": 0
         },
         "zero-inject": {
-          "killed": 1,
-          "survived": 1,
+          "killed": 2,
+          "survived": 0,
           "invalid": 0
         }
       },
@@ -1067,13 +899,13 @@
         {
           "op": "boundary-decrement",
           "mutant": "constant 100 -> 99",
-          "outcome": "survived",
+          "outcome": "killed",
           "reason": null
         },
         {
           "op": "zero-inject",
           "mutant": "constant 100 -> 0",
-          "outcome": "survived",
+          "outcome": "killed",
           "reason": null
         },
         {
