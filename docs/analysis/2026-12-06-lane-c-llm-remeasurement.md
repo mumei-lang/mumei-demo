@@ -26,11 +26,15 @@ per the measurement-integrity requirements.
 
 ## Corpus coverage and the operational-completion problem
 
-The corpus is 21 specimens / 176 catalogued defects. **2 specimens could
-not be measured and are honestly recorded `not_measured`**: rs-01-bank-core
-(14 consecutive failed attempts) and sol-03-staking-rewards (10+
-consecutive failed attempts), both hitting the extraction failure described
-below. All other specimens completed within 1–12 attempts.
+The corpus is 21 specimens / 176 catalogued defects. **5 of the 16
+baseline-cohort specimens could not be measured and are honestly recorded
+`not_measured`**: rs-01-bank-core (14+ consecutive failed attempts),
+sol-03-staking-rewards (10+), go-01-inventory-api (8+), go-03-auth-gateway
+(4+) and ts-03-invoice-cli (4+), all hitting the extraction failure
+described below. All other specimens completed within 1–12 attempts.
+(Correction history: an earlier revision of this section said "2 specimens"
+— written before the go/ts specimens entered the measurement scope; see the
+correction log at the end of this document.)
 
 ### The dominant operational failure: malformed LLM extraction
 
@@ -169,15 +173,26 @@ ts-03-invoice-cli, all on the extraction failure documented above after
 | metric | pre-P0 baseline (2026-11-03) | re-measured (2026-12-06) |
 | --- | --- | --- |
 | cohort coverage | 16/16 specimens, 171 defects | 11/16 specimens, 117 defects measurable |
-| detected | 12/171 (7.0%) | **25/117 (21.4%) on the measurable subset** |
+| detected — symmetric comparison, same 11 specimens | **6/117 (5.1%)** | **25/117 (21.4%)** |
+| detected — whole-cohort baseline (asymmetric, secondary) | 12/171 (7.0%) | n/a — different population composition |
 | function-flagged | 53 | 71 |
 | missed | 106 | 21 |
 | fixed-variant false alarms | 211 (post-adjudication) | 240 raw unreviewed-conservative — **not comparable as a bare total**, see below |
 
-Detection improved roughly 3× on the measurable subset (7.0% → 21.4%),
-converging with the no-LLM wave-0/1 re-measurement (21.6%) that the LLM lane
-previously trailed. Every specimen that completed shows equal or better
-detection than its own baseline; none regressed (per-specimen table below).
+Detection improved roughly 4× on the symmetric measurable subset
+(5.1% → 21.4%), converging with the no-LLM wave-0/1 re-measurement (21.6%)
+that the LLM lane previously trailed. The correct symmetric baseline is
+6/117 — the pre-P0 detection count restricted to the same 11 specimens —
+not the whole-cohort 12/171 (7.0%): the two populations have different
+composition, and the five not_measured specimens happen to be ones where
+the baseline detected 6 of its 12 defects, so the asymmetric comparison
+understates the improvement. The whole-cohort figure is retained above as
+clearly labeled secondary information only. Every specimen that completed
+shows equal or better detection than its own baseline; none regressed
+(per-specimen table below). (Correction history: the first revision of this
+document headlined the asymmetric 7.0% comparison as primary and called the
+improvement "roughly 3×"; the consumer pre-review recomputation established
+the symmetric 6/117 baseline. See the correction log.)
 
 The false-alarm comparison must not be read as a bare 211 vs 240: the
 baseline figure is post-adjudication (rulings marked some findings real);
@@ -284,3 +299,21 @@ the git tree `specimens/` at the merge commit binds them all — consumers
 verify with `git rev-parse HEAD:specimens` on the merge commit, and every
 figure in this document recomputes from those bytes with the counting
 procedure described in the sections above.
+
+## Correction log (supersession-not-rewrite)
+
+Corrections applied after consumer pre-review recomputation, before merge.
+The first revision of this document is preserved in git history; this log
+keeps the corrections visible rather than rewriting them away.
+
+1. **Headline comparison asymmetry** — the first revision compared
+   25/117 (21.4%) against the whole-cohort baseline 12/171 (7.0%) and
+   described the improvement as "roughly 3×". The populations differ in
+   composition; the correct symmetric baseline restricted to the same 11
+   measurable specimens is 6/117 (5.1%), making the improvement roughly 4×.
+   Corrected in place with the asymmetric figure demoted to labeled
+   secondary information.
+2. **Internal count contradiction** — the coverage section said "2
+   specimens" not_measured (an intermediate measurement state before the
+   go/ts specimens entered scope) while the results section correctly said
+   5. Unified to the accurate final count of 5.
