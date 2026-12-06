@@ -130,6 +130,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_baselines.py` | 13 | Run off-the-shelf static analyzers over the specimens and score them like the audit. |
 | `scripts/run_llm_only.py` | 8 | Ask an LLM alone (no Mumei) to review the specimens, and score it like the baselines. |
 | `scripts/compare_arms.py` | 2 | Compare three ways of reviewing the specimen corpus side by side. |
+| `scripts/lane_c_round.py` | 13 | Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver. |
 | `scripts/run_contract_bench.py` | 11 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
 | `scripts/recheck_lean_dual_checks.py` | 2 | Re-run committed contract-bench proof certificates through the current Lean dual checker. After updating the default results file, run `python3 scripts/run_contract_bench.py --render-only` to regenerate the Markdown summary. |
 | `scripts/run_machine_tv_bench.py` | 6 | Measure native-object acceptance on the paired source-contract benchmark ports. |
@@ -301,6 +302,27 @@ Compare three ways of reviewing the specimen corpus side by side.
 |---|---|---|---|---|
 | `--model` | `<MODEL>` | no | — | model whose LLM-only records to compare (default: $LLM_MODEL or the run_llm_only.py default) |
 | `--check` | — | no | `false` | fail if the committed comparison files are out of date instead of writing them |
+
+### `scripts/lane_c_round.py`
+
+Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `specimens` | `<SPECIMENS>...` | no | — | run: specimen paths relative to the worktree (default: all) |
+| `--round-dir` | `<ROUND_DIR>` | yes | — | round evidence directory |
+| `--summarize` | — | no | `false` | derive per-specimen rows, symmetric cohorts and the manifest instead of running |
+| `--worktree` | `<WORKTREE>` | no | — | run: scratch checkout of this repo at the pinned commit |
+| `--mumei-agent-repo` | `<MUMEI_AGENT_REPO>` | no | — | — |
+| `--mumei-repo` | `<MUMEI_REPO>` | no | — | — |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | — |
+| `--max-attempts` | `<MAX_ATTEMPTS>` | no | `10` | — |
+| `--jobs` | `<JOBS>` | no | `4` | — |
+| `--timeout` | `<TIMEOUT>` | no | `900` | per-audit timeout passed to the runner |
+| `--invocation-timeout` | `<INVOCATION_TIMEOUT>` | no | `3900` | — |
+| `--baseline-rev` | `<BASELINE_REV>` | no | — | summarize: git revision of the baseline artifacts |
+| `--round1-rev` | `<ROUND1_REV>` | no | — | summarize: git revision of the previous round |
+| `--round1-agent-prefix` | `<ROUND1_AGENT_PREFIX>` | no | — | summarize: mumei-agent commit prefix that marks a previous-round measurement |
 
 ### `scripts/run_contract_bench.py`
 
