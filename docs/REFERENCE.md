@@ -130,6 +130,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_baselines.py` | 13 | Run off-the-shelf static analyzers over the specimens and score them like the audit. |
 | `scripts/run_llm_only.py` | 8 | Ask an LLM alone (no Mumei) to review the specimens, and score it like the baselines. |
 | `scripts/compare_arms.py` | 2 | Compare three ways of reviewing the specimen corpus side by side. |
+| `scripts/lane_c_round.py` | 13 | Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver. |
 | `scripts/run_contract_bench.py` | 11 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
 | `scripts/recheck_lean_dual_checks.py` | 2 | Re-run committed contract-bench proof certificates through the current Lean dual checker. After updating the default results file, run `python3 scripts/run_contract_bench.py --render-only` to regenerate the Markdown summary. |
 | `scripts/run_machine_tv_bench.py` | 6 | Measure native-object acceptance on the paired source-contract benchmark ports. |
@@ -141,6 +142,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/build_trust_report.py` | 6 | Consumer trust report for a mumei-demo chain-evidence directory. The chain-evidence verifier answers "did every link check pass?" — a boolean. This report answers the question a consumer actually needs: *what kind of evidence stands behind each edge, and what is not established at all?* Design rules: - The classification is not derived from the evidence; it is pinned in scripts/evidence_edges.py and drift-checked against the verifier itself. A producer cannot reclassify its own evidence by editing artifacts. - A passing check never upgrades an edge: ``verify_verdict`` stays producer-declared when it passes, because the descriptor is unsigned in this slice. Pass means "the structural/binding check held", nothing more. - ``unsupported``/``not_established`` edges are fail-closed by default: the report lists them with disposition ``fail_closed``. A consumer may explicitly opt in to producer-declared content with ``--accept-producer-declared`` — the opt-in is recorded in the report so downstream readers can see exactly what was accepted on trust. - Nothing here replaces the boolean verdict: ``ok`` is preserved verbatim from the verifier report, and the trust view is additive. |
 | `scripts/build_migration_trust_report.py` | 5 | Migration evidence pack trust report (mumei-demo#557). The readiness validators answer "is the packaging internally consistent?" — a boolean. This report answers the question a consumer actually needs: *what kind of evidence stands behind each edge of the migration evidence pack, and what is not established at all?* Design rules — same discipline as build_trust_report.py, extended to the migration evidence chain: - Two layers are never conflated. Digest-pin and chain-pin edges are ``content_identity``: they establish WHICH bytes the evidence is about. Artifact content carries its own semantic edge class — requirements documents, readiness verdicts, decision packets and traceability correspondences stay producer-declared or assumed even when every digest matches. Classifying content as content_identity because it is pinned is a semantic overclaim. - The classification is pinned in scripts/evidence_edges.py, never derived from the evidence. Any pack artifact kind the taxonomy does not classify deliberately fails closed — silent passing is drift. - A passing check never upgrades an edge: the readiness verdict stays producer-declared even when the pack is byte-perfect. - ``producer_declared``/``assumed_correspondence`` content never becomes accepted semantic evidence without an explicit consumer opt-in, and the opt-in is recorded in the report. - Nothing here replaces the readiness validators or the consumer-pilot re-checks: this report is additive, and it never establishes approval, correctness, production or business adequacy, or host semantic equivalence. Cryptographic chain integrity and semantic chain correctness are different things. |
 | `scripts/check_ymd2ord_golden_path.py` | 1 | — |
+| `scripts/package_ymd2ord_public_evidence.py` | 1 | Package the pinned public ymd2ord evidence and its consumer re-check. |
 | `scripts/check_easter3_golden_path.py` | 1 | — |
 | `scripts/check_payment_ledger_golden_path.py` | 1 | Validate the payment/ledger migration golden-path fixture deterministically. Deterministic: no network, no LLM, no sibling-checkout dependency. The host observation rows are checked for internal consistency with Python arithmetic — the same semantics the host fixture implements — which is a finite consistency check, never host semantic-equivalence proof. |
 | `scripts/evidence_completeness_matrix.py` | 2 | Report-only cross-lane evidence completeness matrix (mumei-demo#510). Reads existing ymd2ord/easter3/payment-ledger artifacts and classifies what evidence is genuinely present per dimension per lane — never reinterpreting or weakening the artifacts. The matrix is report-only: missing evidence degrades a cell to explicit `not_established`, never fails the lane, and never improves the matrix's own appearance. Strict distinctions enforced by construction: - contemporaneous evidence vs historical reconstruction (a cell derived from reconstruction-labeled artifacts is never reported as contemporaneous) - producer-declared vs independently recomputed evidence - finite observation vs semantic equivalence (semantic equivalence is never inferred from finite observations) - absence of evidence (not_established) vs evidence of absence (unsupported) - unknown vs not_checkable vs not_established where source artifacts preserve the distinction |
@@ -301,6 +303,27 @@ Compare three ways of reviewing the specimen corpus side by side.
 | `--model` | `<MODEL>` | no | — | model whose LLM-only records to compare (default: $LLM_MODEL or the run_llm_only.py default) |
 | `--check` | — | no | `false` | fail if the committed comparison files are out of date instead of writing them |
 
+### `scripts/lane_c_round.py`
+
+Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `specimens` | `<SPECIMENS>...` | no | — | run: specimen paths relative to the worktree (default: all) |
+| `--round-dir` | `<ROUND_DIR>` | yes | — | round evidence directory |
+| `--summarize` | — | no | `false` | derive per-specimen rows, symmetric cohorts and the manifest instead of running |
+| `--worktree` | `<WORKTREE>` | no | — | run: scratch checkout of this repo at the pinned commit |
+| `--mumei-agent-repo` | `<MUMEI_AGENT_REPO>` | no | — | — |
+| `--mumei-repo` | `<MUMEI_REPO>` | no | — | — |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | — |
+| `--max-attempts` | `<MAX_ATTEMPTS>` | no | `10` | — |
+| `--jobs` | `<JOBS>` | no | `4` | — |
+| `--timeout` | `<TIMEOUT>` | no | `900` | per-audit timeout passed to the runner |
+| `--invocation-timeout` | `<INVOCATION_TIMEOUT>` | no | `3900` | — |
+| `--baseline-rev` | `<BASELINE_REV>` | no | — | summarize: git revision of the baseline artifacts |
+| `--round1-rev` | `<ROUND1_REV>` | no | — | summarize: git revision of the previous round |
+| `--round1-agent-prefix` | `<ROUND1_AGENT_PREFIX>` | no | — | summarize: mumei-agent commit prefix that marks a previous-round measurement |
+
 ### `scripts/run_contract_bench.py`
 
 Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract?
@@ -432,6 +455,14 @@ Migration evidence pack trust report (mumei-demo#557). The readiness validators 
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `--output` | `<OUTPUT>` | no | — | — |
+
+### `scripts/package_ymd2ord_public_evidence.py`
+
+Package the pinned public ymd2ord evidence and its consumer re-check.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--output` | `<OUTPUT>` | yes | — | Write the ZIP to a new path. |
 
 ### `scripts/check_easter3_golden_path.py`
 

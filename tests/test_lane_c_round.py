@@ -1,0 +1,445 @@
+"""Tests for scripts/lane_c_round.py (pre-registered Lane C round driver).
+
+No LLM, network or real audit: the runner invocation is replaced by a fake
+that writes (or does not write) with-LLM artifacts into a scratch worktree.
+"""
+
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = REPO_ROOT / "scripts" / "lane_c_round.py"
+spec = importlib.util.spec_from_file_location("lane_c_round", SCRIPT)
+lcr = importlib.util.module_from_spec(spec)
+sys.modules["lane_c_round"] = lcr
+spec.loader.exec_module(lcr)
+
+SECRET = "sk-fake-sentinel-0123456789"
+REL = "specimens/rust/rs-01-bank-core"
+
+
+def coverage(detected=2, total=10, false_alarms=3, agent="newagent"):
+    return {"counts": {"detected": detected, "total": total, "function_flagged": 1,
+                       "missed": total - detected - 1},
+            "fixed": {"false_alarms": false_alarms},
+            "meta": {"mumei_agent_commit": agent}}
+
+
+def audit(statuses=("full", "partial"), gaps=1):
+    files = [{"extraction_status": s, "spec_extraction_gaps": [{}] * (gaps if s == "partial" else 0)}
+             for s in statuses]
+    return {"file_results": files, "extraction_summary": {"status": "partial" if "partial" in statuses else "full_success"}}
+
+
+def make_worktree(tmp_path, rels=(REL,)):
+    wt = tmp_path / "wt"
+    for rel in rels:
+        (wt / rel).mkdir(parents=True)
+        (wt / rel / "DEFECTS.json").write_text("{}")
+    return wt
+
+
+class FakeInvoke:
+    """Outcome script: list of 'fail'/'ok' consumed per call."""
+
+    def __init__(self, outcomes, stderr="x: audit exited 2", leak=False, path_echo=None):
+        self.outcomes = list(outcomes)
+        self.calls = 0
+        self.stderr = stderr
+        self.leak = leak
+        self.path_echo = path_echo
+
+    def __call__(self, cmd, cwd, timeout):
+        self.calls += 1
+        outcome = self.outcomes.pop(0)
+        rel = cmd[-1]
+        out_dir = Path(cwd) / rel / "audit" / "with-llm"
+        stdout = f"ran {rel} {self.path_echo or ''}"
+        if self.leak:
+            stdout += SECRET
+        if outcome == "ok":
+            (out_dir / "fixed").mkdir(parents=True, exist_ok=True)
+            (out_dir / "coverage.json").write_text(json.dumps(coverage()))
+            (out_dir / "audit.json").write_text(json.dumps(audit()))
+            (out_dir / "fixed" / "audit.json").write_text(json.dumps(audit(("full",))))
+            (out_dir / "audit.md").write_text(f"report {self.path_echo or ''}")
+            return 0, stdout, ""
+        if outcome == "partial-write":
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / "audit.json").write_text("{}")
+        return 1, stdout, self.stderr
+
+
+def run_one(tmp_path, invoke, max_attempts=3, wt=None, replacements=None):
+    wt = wt or make_worktree(tmp_path)
+    round_dir = tmp_path / "round"
+    return lcr.measure_specimen(REL, round_dir, wt, ["py", REL], max_attempts, 10,
+                                replacements or {}, [SECRET], invoke), round_dir, wt
+
+
+def test_first_success_stops_and_vendors(tmp_path):
+    inv = FakeInvoke(["ok", "ok"])
+    res, rd, _ = run_one(tmp_path, inv)
+    assert res == {"specimen": REL, "status": "measured", "attempts": 1}
+    assert inv.calls == 1
+    assert (rd / "artifacts" / REL / "coverage.json").is_file()
+    assert (rd / "artifacts" / REL / "fixed" / "audit.json").is_file()
+
+
+def test_retries_until_success_and_logs_every_attempt(tmp_path):
+    inv = FakeInvoke(["fail", "fail", "ok"])
+    res, rd, _ = run_one(tmp_path, inv, max_attempts=5)
+    assert res["attempts"] == 3 and res["status"] == "measured"
+    rows = lcr.load_attempts(rd / "invocations" / REL / "attempts.jsonl")
+    assert [r["outcome"] for r in rows] == ["failed", "failed", "success"]
+    assert rows[0]["failure_signature"] == "x: audit exited 2"
+    assert rows[2]["failure_signature"] is None
+    for n in (1, 2, 3):
+        assert (rd / "invocations" / REL / f"attempt-{n:02d}.stderr").is_file()
+
+
+def test_cap_exhausted_is_not_measured_not_dropped(tmp_path):
+    inv = FakeInvoke(["fail"] * 3)
+    res, rd, _ = run_one(tmp_path, inv, max_attempts=3)
+    assert res == {"specimen": REL, "status": "not_measured", "attempts": 3}
+    assert not (rd / "artifacts" / REL).exists()
+    assert len(lcr.load_attempts(rd / "invocations" / REL / "attempts.jsonl")) == 3
+
+
+def test_nonzero_exit_with_coverage_is_failure(tmp_path):
+    def inv(cmd, cwd, timeout):
+        out = Path(cwd) / REL / "audit" / "with-llm"
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "coverage.json").write_text("{}")
+        return 2, "", "boom"
+    res, _, _ = run_one(tmp_path, inv, max_attempts=1)
+    assert res["status"] == "not_measured"
+
+
+def test_zero_exit_without_coverage_is_failure(tmp_path):
+    res, _, _ = run_one(tmp_path, lambda c, w, t: (0, "", ""), max_attempts=1)
+    assert res["status"] == "not_measured"
+
+
+def test_stale_partial_output_removed_before_each_attempt(tmp_path):
+    wt = make_worktree(tmp_path)
+    stale = wt / REL / "audit" / "with-llm"
+    stale.mkdir(parents=True)
+    (stale / "coverage.json").write_text(json.dumps(coverage(detected=9)))
+    inv = FakeInvoke(["partial-write"])
+    res, _, _ = run_one(tmp_path, inv, max_attempts=1, wt=wt)
+    assert res["status"] == "not_measured"
+    assert not (stale / "coverage.json").exists()
+
+
+def test_resume_never_reruns_success(tmp_path):
+    inv = FakeInvoke(["ok"])
+    _, rd, wt = run_one(tmp_path, inv)
+    inv2 = FakeInvoke([])
+    res = lcr.measure_specimen(REL, rd, wt, ["py", REL], 3, 10, {}, [SECRET], inv2)
+    assert res["status"] == "measured" and inv2.calls == 0
+
+
+def test_resume_counts_recorded_failures_toward_cap(tmp_path):
+    _, rd, wt = run_one(tmp_path, FakeInvoke(["fail", "fail"]), max_attempts=2)
+    inv = FakeInvoke(["ok"])
+    res = lcr.measure_specimen(REL, rd, wt, ["py", REL], 3, 10, {}, [SECRET], inv)
+    assert res["attempts"] == 3 and inv.calls == 1
+
+
+def test_secret_in_log_fails_closed_and_removes_file(tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        run_one(tmp_path, FakeInvoke(["fail"], leak=True))
+    assert SECRET not in str(exc.value)
+    files = list((tmp_path / "round").rglob("attempt-01.stdout"))
+    assert files == []
+
+
+def test_paths_redacted_in_logs_and_artifacts(tmp_path):
+    wt = make_worktree(tmp_path)
+    inv = FakeInvoke(["ok"], path_echo=str(wt))
+    _, rd, _ = run_one(tmp_path, inv, wt=wt, replacements={str(wt): "<worktree>"})
+    assert str(wt) not in (rd / "invocations" / REL / "attempt-01.stdout").read_text()
+    assert "<worktree>" in (rd / "artifacts" / REL / "audit.md").read_text()
+
+
+def test_redact_prefers_longest_match():
+    text = lcr.redact_paths("/a/b/c and /a/b", {"/a/b": "<short>", "/a/b/c": "<long>"})
+    assert text == "<long> and <short>"
+
+
+def test_secret_values_ignores_empty_and_short():
+    assert lcr.secret_values({"LLM_API_KEY": "", "OPENAI_API_KEY": "abc"}) == []
+    assert lcr.secret_values({"LLM_API_KEY": SECRET}) == [SECRET]
+
+
+def test_failure_signature_last_nonempty_line():
+    assert lcr.failure_signature("a\n\nb: audit exited 2\n\n") == "b: audit exited 2"
+    assert lcr.failure_signature("") is None
+
+
+def test_extraction_profile_counts():
+    prof = lcr.extraction_profile(audit(("full", "partial", "partial"), gaps=2))
+    assert prof == {"directory_status": "partial", "file_status_counts": {"full": 1, "partial": 2},
+                    "spec_extraction_gaps": 4}
+    assert lcr.extraction_profile({})["directory_status"] == "unreported"
+    legacy = lcr.extraction_profile({"file_results": [{"spec_extracted": True}, {"spec_extracted": False}]})
+    assert legacy["file_status_counts"] == {"failed": 1, "full": 1}
+
+
+def test_sum_cohort_symmetric_and_none_false_alarms():
+    rows = [{"specimen": "a", "x": {"detected": 1, "total": 4, "fixed_false_alarms_raw": 2},
+             "y": {"detected": 0, "total": 4, "fixed_false_alarms_raw": None}},
+            {"specimen": "b", "x": {"detected": 3, "total": 6, "fixed_false_alarms_raw": 1},
+             "y": {"detected": 2, "total": 6, "fixed_false_alarms_raw": 5}}]
+    out = lcr.sum_cohort(rows, "x", "y", lambda r: True)
+    assert out["x"] == {"detected": 4, "total": 10, "rate": 0.4, "fixed_false_alarms_raw": 3}
+    assert out["y"]["fixed_false_alarms_raw"] is None
+    empty = lcr.sum_cohort(rows, "x", "y", lambda r: False)
+    assert empty["x"]["rate"] is None and empty["specimens"] == []
+
+
+def _git(repo, *args):
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+
+def _summary_repo(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "t@example.invalid")
+    _git(repo, "config", "user.name", "t")
+    other = "specimens/go/go-02-logscan-cli"
+    for rel, cov in ((REL, coverage(1, 12, 12, "oldagent")), (other, coverage(0, 10, 9, "oldagent"))):
+        p = repo / rel / "audit" / "with-llm"
+        p.mkdir(parents=True)
+        (p / "coverage.json").write_text(json.dumps(cov))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "baseline")
+    (repo / other / "audit" / "with-llm" / "coverage.json").write_text(json.dumps(coverage(2, 10, 7, "r1agent")))
+    _git(repo, "commit", "-qam", "round1")
+    return repo, other
+
+
+def _round(tmp_path, specimens, outcomes, max_attempts=2):
+    rd = tmp_path / "round"
+    wt = make_worktree(tmp_path, specimens)
+    for rel, outs in zip(specimens, outcomes):
+        lcr.measure_specimen(rel, rd, wt, ["py", rel], max_attempts, 10, {}, [SECRET], FakeInvoke(outs))
+    (rd / "run.json").write_text(json.dumps({"protocol": {"specimens": list(specimens),
+                                                          "max_attempts": max_attempts},
+                                             "pins": {}}))
+    return rd
+
+
+def test_build_summary_symmetric_cohorts(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    rd = _round(tmp_path, [REL, other], [["fail", "ok"], ["ok"]])
+    s = lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent")
+    rows = {r["specimen"]: r for r in s["rows"]}
+    assert rows[REL]["status"] == "measured" and rows[REL]["success_attempt"] == 2
+    assert rows[REL]["round1"] is None and rows[REL]["round1_status"] == "not_measured"
+    assert rows[REL]["prior_not_measured"] is True
+    assert rows[other]["round1_status"] == "measured"
+    base = s["cohorts"]["round2_vs_baseline_symmetric"]
+    assert base["specimens"] == [REL, other]
+    assert base["baseline"]["detected"] == 1 and base["baseline"]["total"] == 22
+    r1 = s["cohorts"]["round2_vs_round1_symmetric"]
+    assert r1["specimens"] == [other] and r1["round1"]["detected"] == 2
+    assert s["cohorts"]["prior_not_measured_vs_baseline"]["specimens"] == [REL]
+    assert s["status_counts"] == {"measured": 2, "not_measured": 0, "incomplete": 0}
+    assert all(len(i["sha256"]) == 64 and i["git_blob"] for i in s["inputs"])
+
+
+def test_build_summary_not_measured_excluded_from_cohorts(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    rd = _round(tmp_path, [REL, other], [["fail", "fail"], ["ok"]])
+    s = lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent")
+    assert s["status_counts"]["not_measured"] == 1
+    assert s["cohorts"]["round2_vs_baseline_symmetric"]["specimens"] == [other]
+    row = next(r for r in s["rows"] if r["specimen"] == REL)
+    assert row["failure_signatures"] == ["x: audit exited 2"]
+
+
+def test_build_summary_incomplete_when_cap_not_reached(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    rd = _round(tmp_path, [REL], [["fail"]], max_attempts=1)
+    doc = json.loads((rd / "run.json").read_text())
+    doc["protocol"]["max_attempts"] = 5
+    (rd / "run.json").write_text(json.dumps(doc))
+    s = lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent")
+    assert s["rows"][0]["status"] == "incomplete"
+
+
+def test_build_summary_rejects_double_success(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    rd = _round(tmp_path, [other], [["ok"]])
+    att = rd / "invocations" / other / "attempts.jsonl"
+    att.write_text(att.read_text() * 2)
+    with pytest.raises(SystemExit, match="more than one successful"):
+        lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent")
+
+
+def test_build_summary_rejects_attempt_after_success(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    rd = _round(tmp_path, [other], [["ok"]])
+    att = rd / "invocations" / other / "attempts.jsonl"
+    row = json.loads(att.read_text())
+    row.update(outcome="failed", attempt=2, failure_signature="late")
+    att.write_text(att.read_text() + json.dumps(row) + "\n")
+    with pytest.raises(SystemExit, match="after a success"):
+        lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent")
+
+
+def test_build_summary_rejects_prior_not_measured_with_round1_coverage(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    (repo / REL / "audit" / "with-llm" / "coverage.json").write_text(json.dumps(coverage(agent="r1agent")))
+    _git(repo, "commit", "-qam", "bad")
+    rd = _round(tmp_path, [REL], [["ok"]])
+    with pytest.raises(SystemExit, match="pre-registered prior not_measured"):
+        lcr.build_summary(rd, repo, "HEAD~2", "HEAD", "r1agent")
+
+
+def test_manifest_lists_every_file_but_itself(tmp_path):
+    rd = tmp_path / "r"
+    (rd / "a").mkdir(parents=True)
+    (rd / "a" / "x.json").write_text("1")
+    (rd / "y.txt").write_text("22")
+    (rd / lcr.MANIFEST_NAME).write_text("old")
+    out = lcr.write_manifest(rd).read_text().splitlines()
+    assert [ln.split("  ")[2] for ln in out] == ["a/x.json", "y.txt"]
+    assert out[1].split("  ")[1] == "2"
+
+
+def test_cmd_run_refuses_without_key(tmp_path, monkeypatch):
+    for name in lcr.SECRET_ENV_NAMES:
+        monkeypatch.delenv(name, raising=False)
+    wt = make_worktree(tmp_path)
+    args = lcr.build_parser().parse_args(["--round-dir", str(tmp_path / "r"), "--worktree", str(wt)])
+    args.mumei_agent_repo, args.mumei_repo = str(tmp_path), str(tmp_path)
+    with pytest.raises(SystemExit, match="no provider key"):
+        lcr.cmd_run(args)
+
+
+def test_cmd_run_rejects_unknown_specimen(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    args = lcr.build_parser().parse_args(["specimens/x/nope", "--round-dir", str(tmp_path / "r"),
+                                          "--worktree", str(wt)])
+    args.mumei_agent_repo, args.mumei_repo = str(tmp_path), str(tmp_path)
+    with pytest.raises(SystemExit, match="not a specimen"):
+        lcr.cmd_run(args)
+
+
+def _run_args(tmp_path, wt, extra=()):
+    args = lcr.build_parser().parse_args(["--round-dir", str(tmp_path / "r"), "--worktree", str(wt),
+                                          "--mumei-bin", "/bin/echo", "--jobs", "2", *extra])
+    args.mumei_agent_repo, args.mumei_repo = str(tmp_path), str(tmp_path)
+    return args
+
+
+def test_cmd_run_end_to_end_with_fake_invoke(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
+    other = "specimens/go/go-02-logscan-cli"
+    wt = make_worktree(tmp_path, (REL, other))
+    outcomes = {REL: ["fail", "ok"], other: ["ok"]}
+
+    def inv(cmd, cwd, timeout):
+        return FakeInvoke([outcomes[cmd[-1]].pop(0)])(cmd, cwd, timeout)
+    assert lcr.cmd_run(_run_args(tmp_path, wt), invoke=inv) == 0
+    run_doc = json.loads((tmp_path / "r" / "run.json").read_text())
+    assert run_doc["protocol"]["specimens"] == [other, REL]
+    assert run_doc["pins"]["llm_base_url_host"] == "openrouter.ai"
+    assert run_doc["pins"]["llm_key_set"] is True
+    assert run_doc["pins"]["openai_api_key_set"] is False
+    assert SECRET not in (tmp_path / "r" / "run.json").read_text()
+    assert str(tmp_path) not in run_doc["protocol"]["command"]
+    assert "measured after 2 attempt(s)" in capsys.readouterr().out
+
+
+def test_cmd_run_protocol_change_requires_new_round(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke(["ok"]))
+    with pytest.raises(SystemExit, match="protocol differs"):
+        lcr.cmd_run(_run_args(tmp_path, wt, ("--max-attempts", "3")), invoke=FakeInvoke([]))
+
+
+def test_prior_not_measured_constant_is_the_round1_set():
+    assert {Path(p).name for p in lcr.PRIOR_NOT_MEASURED} == {
+        "rs-01-bank-core", "sol-03-staking-rewards", "go-01-inventory-api",
+        "go-03-auth-gateway", "ts-03-invoice-cli"}
+    for rel in lcr.PRIOR_NOT_MEASURED:
+        assert (REPO_ROOT / rel / "DEFECTS.json").is_file()
+
+
+def test_discover_specimens_matches_corpus():
+    found = lcr.discover_specimens(REPO_ROOT)
+    assert len(found) == 21 and all(f.startswith("specimens/") for f in found)
+    assert set(lcr.PRIOR_NOT_MEASURED) <= set(found)
+
+
+def test_main_summarize_requires_revs(tmp_path):
+    with pytest.raises(SystemExit):
+        lcr.main(["--round-dir", str(tmp_path), "--summarize", "--baseline-rev", "HEAD"])
+
+
+def test_main_summarize_rejects_specimens(tmp_path):
+    with pytest.raises(SystemExit):
+        lcr.main([REL, "--round-dir", str(tmp_path), "--summarize", "--baseline-rev", "a",
+                  "--round1-rev", "b", "--round1-agent-prefix", "c"])
+
+
+def test_main_run_requires_worktree(tmp_path):
+    with pytest.raises(SystemExit):
+        lcr.main(["--round-dir", str(tmp_path)])
+
+
+PREREG = REPO_ROOT / "docs" / "analysis" / "2026-12-06-lane-c-round2-preregistration.md"
+
+
+def test_preregistration_matches_driver_constants():
+    text = PREREG.read_text(encoding="utf-8")
+    assert f"retry cap: {lcr.DEFAULT_MAX_ATTEMPTS} attempts per specimen" in text
+    assert f"{lcr.DEFAULT_JOBS} specimens in parallel" in text
+    assert f"{lcr.DEFAULT_TIMEOUT} s per" in text
+    assert f"{4 * lcr.DEFAULT_TIMEOUT + 300} s per runner invocation" in text
+    for rel in lcr.PRIOR_NOT_MEASURED:
+        assert f"`{rel}`" in text
+
+
+def test_preregistration_pins_agent_commits_with_partial_extraction():
+    text = PREREG.read_text(encoding="utf-8")
+    for short in ("3aae5c05", "69a1a1f2", "4f59d7b1", "3fd3498e", "fb5b4652", "412032fa", "3cd149c4"):
+        assert short in text
+    assert "openai/gpt-6-luna" in text and "https://openrouter.ai/api/v1" in text
+
+
+def test_preregistration_does_not_edit_round1_record():
+    import subprocess as sp
+    base = sp.run(["git", "-C", str(REPO_ROOT), "merge-base", "HEAD", "origin/main"],
+                  capture_output=True, text=True)
+    if base.returncode != 0:
+        pytest.skip("origin/main not available")
+    changed = sp.run(["git", "-C", str(REPO_ROOT), "diff", "--name-only", base.stdout.strip(), "HEAD", "--",
+                      "docs/analysis/2026-12-06-lane-c-llm-remeasurement.md", "specimens"],
+                     capture_output=True, text=True, check=True).stdout.split()
+    assert changed == []
+
+
+def test_build_summary_marks_absent_round1(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    new = "specimens/python/py-09-new"
+    rd = _round(tmp_path, [new], [["ok"]])
+    s = lcr.build_summary(rd, repo, "HEAD~1", "HEAD", "r1agent")
+    row = s["rows"][0]
+    assert row["round1_status"] == "absent" and row["baseline"] is None
+    assert s["cohorts"]["round2_vs_baseline_symmetric"]["specimens"] == []
+    assert s["round2_corpus"] == {"specimens": 1, "detected": 2, "total": 10}
