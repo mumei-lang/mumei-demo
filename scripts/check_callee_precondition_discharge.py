@@ -85,17 +85,19 @@ def numeric_bound_entails(context: set[str], need: str) -> bool:
             continue
         cv = int(crhs)
         cop = cm.group("op")
-        # lower-bound chaining: context gives a lower bound cv on x
+        # lower-bound chaining over integers: `x > cv` means `x >= cv + 1`
+        eff_low = cv + 1 if cop == ">" else cv
         if cop in (">=", ">"):
-            if op == ">=" and cv >= need_v:
+            if op == ">=" and eff_low >= need_v:
                 return True
-            if op == ">" and (cv >= need_v + 1 or (cop == ">" and cv >= need_v)):
+            if op == ">" and eff_low >= need_v + 1:
                 return True
-        # upper-bound chaining
+        # upper-bound chaining over integers: `x < cv` means `x <= cv - 1`
+        eff_high = cv - 1 if cop == "<" else cv
         if cop in ("<=", "<"):
-            if op == "<=" and cv <= need_v:
+            if op == "<=" and eff_high <= need_v:
                 return True
-            if op == "<" and (cv <= need_v - 1 or (cop == "<" and cv <= need_v)):
+            if op == "<" and eff_high <= need_v - 1:
                 return True
     return False
 
