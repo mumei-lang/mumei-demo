@@ -1,0 +1,48 @@
+# Canonical layout spec — `machine-tv-instruction-stream/v0`
+
+Status: canonical. Not registry-discoverable: the literal carries no
+`mumei-demo.` prefix (it is the consumer-contract schema of
+`mumei-audit-consumer-pilot`'s interface manifest, #276), so the producer
+registry's scan cannot inventory it — recorded here declaratively.
+
+## 1. Artifact identity
+
+Producer-side Machine-TV instruction-stream pilot artifact, written by
+`scripts/generate_machine_tv_instruction_stream_pilot.py` as
+`evidence/machine-tv/producer-instruction-stream.json`. Byte-level objdump
+transcription of a real object compiled from a verified .mm source through
+the pinned toolchain (.mm → llvm-ir → object → objdump decode).
+
+## 2. Layout (consumer interface contract exact)
+
+Required top-level keys: `schema`, `version`, `object_digest`, `byte_window`,
+`isa_profile`, `instructions`, `outside_profile_reasons`, `boundary`.
+Optional: `symbol_identity`.
+
+- `schema` — exactly `machine-tv-instruction-stream/v0`
+- `object_digest` — sha256 of the object file bytes
+- `byte_window` — `section`, `start_offset`, `byte_count`, `encoding`;
+  `byte_count` must equal the sum of per-instruction `byte_count` values
+  (reconstruction check)
+- `instructions` — entries with `offset`, `byte_count`, `bytes_hex` (exactly
+  2× byte_count hex chars), `mnemonic`, `operands_text`; undecodable bytes
+  are recorded with mnemonic `decode_failure` and a verbatim entry in
+  `outside_profile_reasons` — never silently dropped
+- `outside_profile_reasons` — closed-vocabulary-adjacent reasons; empty
+  array declares zero outside-profile observations
+- closed comparison outcomes (consumer-side vocabulary): `agree`,
+  `diverge`, `unknown`, `outside_profile`, `decode_failure`; semantics
+  comparison is outside initial scope and producer code execution is
+  prohibited consumer-side
+
+## 3. Binding and versioning notes
+
+Boundary verbatim: byte-level transcription only — never translation
+correctness, hardware equivalence, semantic equivalence, ISA correctness,
+adequacy, approval, defect absence, build provenance beyond the recorded
+toolchain identity, or outcome-quality evidence.
+
+## 4. Changelog
+
+- v0 pilot-1 (2026-12-06): initial producer supply — consumer validation
+  moves off not_established.
