@@ -57,6 +57,12 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.fixed-alarm-regression/v1": "docs/schemas/fixed-alarm-regression-v1.md",
     "mumei-demo.output-equivalence-coverage/v1": "docs/schemas/output-equivalence-coverage-v1.md",
     "mumei-demo.record-checks/v1": "docs/schemas/record-checks-v1.md",
+    "mumei-demo.evidence-trust-report/v1": "docs/schemas/evidence-trust-report-v1.md",
+    "mumei-demo.fixed-alarm-budget/v2": "docs/schemas/fixed-alarm-budget-v2.md",
+    "mumei-demo.reference-verification/v1": "docs/schemas/reference-verification-v1.md",
+    "mumei-demo.ci-evidence-pack/v2": "docs/schemas/ci-evidence-pack-v2.md",
+    "mumei-demo.port-fidelity-gate/v18": "docs/schemas/port-fidelity-gate-v18.md",
+    "mumei-demo.contract-fidelity-gate/v1": "docs/schemas/contract-fidelity-gate-v1.md",
 
     "mumei-demo.iteration2-copy-tier-measurement/v0": "docs/schemas/iteration2-copy-tier-measurement-v0.md",
     "mumei-demo.iteration2-round6-corpus-authoring/v0": "docs/schemas/iteration2-round6-corpus-authoring-v0.md",
