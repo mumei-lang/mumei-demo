@@ -1,169 +1,189 @@
 {
-  "schema": "mumei-demo.ymd2ord-evidence-pack/v0",
-  "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",
-  "artifacts": [
-    {
-      "id": "requirements_artifact",
-      "path": "scenarios/real_migration_ymd2ord/requirements.json",
-      "sha256": "929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity"
-    },
-    {
-      "id": "verified_contract",
-      "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
-      "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity"
-    },
-    {
-      "id": "fixture_documentation",
-      "path": "scenarios/real_migration_ymd2ord/README.md",
-      "sha256": "375d44d7798cc6cda3d9c1ea3737096e00451ab9b1705355aa8ccf37b8c1efce",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity"
-    },
-    {
-      "id": "generated_weak_true_true_provenance",
-      "path": "scenarios/real_migration_ymd2ord/generated_weak_true_true.mm",
-      "sha256": "b250bf205b6b0e31d5de9c735ec85154a10a3fdfc18ad7fc4550f73392972b32",
-      "edge_class": "content_identity",
-      "role": "provenance_only",
-      "adoption_evidence": false,
-      "producer_note": "Original mumei-agent migration skeleton; verification success on this weak true/true artifact is provenance, not migration approval.",
-      "producer_classification": "content_identity"
-    },
-    {
-      "id": "mutation_control_matrix",
-      "path": "scenarios/real_migration_ymd2ord/mutation_controls.json",
-      "sha256": "528a66931f02c07c61fa9859ad1dab1237f2a70981bb4f628c6d4537d2a4b598",
-      "edge_class": "content_identity",
-      "role": "mutation_sensitivity_matrix",
-      "adoption_evidence": false,
-      "producer_note": "Mutation rows are finite sensitivity controls; the insensitive precondition mutation is a fidelity gap, not host behavior evidence.",
-      "producer_classification": "finite_observation"
-    },
-    {
-      "id": "agent_spec_quality_producer",
-      "path": "scripts/agent_spec_quality_ymd2ord.py",
-      "sha256": "d181ade14512824aaa92ab0436671121f0b3c3406703f28db57ecc6d22024190",
-      "edge_class": "content_identity",
-      "role": "additive_evidence_producer",
-      "adoption_evidence": false,
-      "producer_note": "Produces additive agent specification-quality evidence (spec-validation, deterministic mutation sensitivity, contract-fidelity) when a sibling mumei-agent checkout and verifier binary are available. The generated artifact is environment-dependent and therefore intentionally not digest-pinned; the consumer re-derives it and validates classification integrity instead. Generated evidence is never approval evidence.",
-      "producer_classification": "content_identity"
-    },
-    {
-      "id": "epoch_refinement_before_traceability",
-      "path": "scenarios/real_migration_ymd2ord/agent_traceability_before_epoch_refinement.json",
-      "sha256": "aef91b617773c0663db40989d0e159435b371f383f2ffd8e03a38ebafeec31e7",
-      "edge_class": "content_identity",
-      "role": "refinement_chain_input",
-      "adoption_evidence": false,
-      "producer_note": "Retrospective reconstruction of pre-correction R4 linkage; evidence-chain input only, never approval evidence.",
-      "producer_classification": "content_identity"
-    },
-    {
-      "id": "agent_fixture_traceability",
-      "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
-      "sha256": "6ede3466415c27aaf0901725e60291e7e5f221bd3b97bca3d74bfbbc6ba1376a",
-      "edge_class": "content_identity",
-      "role": "agent_fixture_traceability",
-      "adoption_evidence": false,
-      "producer_note": "Current agent-authored-fixture requirement-to-clause linkage, including revision metadata for the epoch correction; provenance relabeled per the #523/#524 audit.",
-      "producer_classification": "content_identity"
-    },
-    {
-      "id": "epoch_ordinal_refinement_review",
-      "path": "scenarios/real_migration_ymd2ord/epoch_ordinal_refinement_review.json",
-      "sha256": "0ac48eed0bb7eadb8a188be22081f699f437d2d615a935449715735c3c3d389f",
-      "edge_class": "content_identity",
-      "role": "specification_refinement_review",
-      "adoption_evidence": false,
-      "producer_note": "Machine-checkable before/after refinement chain for the epoch ordinal correction. Entries remain unreviewed unless explicit human approval is recorded; artifact creation is not approval.",
-      "producer_classification": "content_identity"
-    },
-    {
-      "id": "spec_validation_before_epoch_refinement",
-      "path": "scenarios/real_migration_ymd2ord/spec_validation_before_epoch_refinement.json",
-      "sha256": "0253c020b08be5232e9a2f6fcbc9c020ca0babcf98fa458732608c79b2ff255b",
-      "producer_classification": "content_identity",
-      "edge_class": "content_identity",
-      "role": "validation_transition_evidence"
-    },
-    {
-      "id": "spec_validation_after_epoch_refinement",
-      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement.json",
-      "sha256": "a08563bbc44ed638b9fd25c25c31094f8933af5bbb1f0c9532f150a93a47ef0e",
-      "producer_classification": "content_identity",
-      "edge_class": "content_identity",
-      "role": "validation_transition_evidence"
-    },
-    {
-      "id": "spec_validation_after_epoch_refinement_reqlinked",
-      "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
-      "sha256": "c178eaecda03f1ef51fcbbac7f2edb3883be63b1865e1c9e7366a4fa6278291a",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "producer_metadata_note": "post-hoc regeneration of the after-epoch validation with requirement traceability input \u2014 internal-consistency evidence only, never approval or adequacy"
-    },
-    {
-      "id": "spec_refinement_candidates",
-      "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
-      "sha256": "52ecf0f568444ffc2d125e135e5b8a68e0a08d580cd9f1fbb33b4ffa3bd1c85d",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "producer_metadata_note": "deterministic report-only refinement candidates derived from the lane validation artifact \u2014 unreviewed review prompts, never adopted, never approval/correctness/adequacy evidence, never proof a validation warning was resolved"
-    },
-    {
-      "id": "readiness_report",
-      "path": "scenarios/real_migration_ymd2ord/readiness_report.json",
-      "sha256": "300ea25b749f82534bf095f46fb077b24cfe7a0a274b478f2ba55c30ce3342d9",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "producer_metadata_note": "deterministic readiness packaging over digest-pinned lane evidence \u2014 ready_for_human_review is reviewer-ready packaging only, never approval/correctness/adequacy; open business decisions stay visible"
-    },
-    {
-      "id": "agent_traceability_after_epoch_refinement",
-      "path": "scenarios/real_migration_ymd2ord/agent_traceability_after_epoch_refinement.json",
-      "sha256": "9b71c9b8af1eef38a7f24f6130c8809f94f786814b75015331263884669df9d6",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "producer_metadata_note": "frozen post-epoch-refinement traceability snapshot \u2014 the epoch chain validation binds review after-snapshots to these frozen bytes, never the live traceability; the freeze is not a human review or approval event"
-    },
-    {
-      "id": "decision_packet_R10",
-      "path": "scenarios/real_migration_ymd2ord/decision_packets/R10.json",
-      "sha256": "1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "evidence_role": "review_preparation",
-      "not_evidence_for": [
-        "approval",
-        "adequacy",
-        "correctness",
-        "resolution",
-        "requirement_status"
-      ]
-    },
-    {
-      "id": "decision_packet_R7",
-      "path": "scenarios/real_migration_ymd2ord/decision_packets/R7.json",
-      "sha256": "ba7a91403613298ce4cd5a6ba02d1f05e2f8e574774e118f189c09f29e32839e",
-      "edge_class": "content_identity",
-      "producer_classification": "content_identity",
-      "evidence_role": "review_preparation",
-      "not_evidence_for": [
-        "approval",
-        "adequacy",
-        "correctness",
-        "resolution",
-        "requirement_status"
-      ]
-    }
-  ],
-  "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy.",
-  "consumer_recheck_boundary": "Established edges are limited to content identity and independently rerun finite observations. Assumed constructor correspondence, invalid-date host behavior, host semantic equivalence, and business/domain adequacy are not established.",
-  "producer_metadata_note": "producer_classification fields are producer_declared claims, additive and optional. They never upgrade or replace consumer-pinned edge classifications; cross-check verdicts follow the mismatch matrix in mumei docs/analysis/2026-12-03-producer-edge-metadata-contract.md. Absence means not_established; unknown vocabulary fails closed.",
-  "producer_metadata_taxonomy_version": "consumer-taxonomy-sha256:3778e500a69f2047"
+ "schema": "mumei-demo.ymd2ord-evidence-pack/v0",
+ "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",
+ "artifacts": [
+  {
+   "id": "requirements_artifact",
+   "path": "scenarios/real_migration_ymd2ord/requirements.json",
+   "sha256": "929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity"
+  },
+  {
+   "id": "verified_contract",
+   "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm",
+   "sha256": "3eacff20a763722ec7fc06732f00e25b910b66c344a68582d6197016f004677a",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity"
+  },
+  {
+   "id": "fixture_documentation",
+   "path": "scenarios/real_migration_ymd2ord/README.md",
+   "sha256": "375d44d7798cc6cda3d9c1ea3737096e00451ab9b1705355aa8ccf37b8c1efce",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity"
+  },
+  {
+   "id": "generated_weak_true_true_provenance",
+   "path": "scenarios/real_migration_ymd2ord/generated_weak_true_true.mm",
+   "sha256": "b250bf205b6b0e31d5de9c735ec85154a10a3fdfc18ad7fc4550f73392972b32",
+   "edge_class": "content_identity",
+   "role": "provenance_only",
+   "adoption_evidence": false,
+   "producer_note": "Original mumei-agent migration skeleton; verification success on this weak true/true artifact is provenance, not migration approval.",
+   "producer_classification": "content_identity"
+  },
+  {
+   "id": "mutation_control_matrix",
+   "path": "scenarios/real_migration_ymd2ord/mutation_controls.json",
+   "sha256": "528a66931f02c07c61fa9859ad1dab1237f2a70981bb4f628c6d4537d2a4b598",
+   "edge_class": "content_identity",
+   "role": "mutation_sensitivity_matrix",
+   "adoption_evidence": false,
+   "producer_note": "Mutation rows are finite sensitivity controls; the insensitive precondition mutation is a fidelity gap, not host behavior evidence.",
+   "producer_classification": "finite_observation"
+  },
+  {
+   "id": "agent_spec_quality_producer",
+   "path": "scripts/agent_spec_quality_ymd2ord.py",
+   "sha256": "d181ade14512824aaa92ab0436671121f0b3c3406703f28db57ecc6d22024190",
+   "edge_class": "content_identity",
+   "role": "additive_evidence_producer",
+   "adoption_evidence": false,
+   "producer_note": "Produces additive agent specification-quality evidence (spec-validation, deterministic mutation sensitivity, contract-fidelity) when a sibling mumei-agent checkout and verifier binary are available. The generated artifact is environment-dependent and therefore intentionally not digest-pinned; the consumer re-derives it and validates classification integrity instead. Generated evidence is never approval evidence.",
+   "producer_classification": "content_identity"
+  },
+  {
+   "id": "epoch_refinement_before_traceability",
+   "path": "scenarios/real_migration_ymd2ord/agent_traceability_before_epoch_refinement.json",
+   "sha256": "aef91b617773c0663db40989d0e159435b371f383f2ffd8e03a38ebafeec31e7",
+   "edge_class": "content_identity",
+   "role": "refinement_chain_input",
+   "adoption_evidence": false,
+   "producer_note": "Retrospective reconstruction of pre-correction R4 linkage; evidence-chain input only, never approval evidence.",
+   "producer_classification": "content_identity"
+  },
+  {
+   "id": "agent_fixture_traceability",
+   "path": "scenarios/real_migration_ymd2ord/agent_traceability.json",
+   "sha256": "6ede3466415c27aaf0901725e60291e7e5f221bd3b97bca3d74bfbbc6ba1376a",
+   "edge_class": "content_identity",
+   "role": "agent_fixture_traceability",
+   "adoption_evidence": false,
+   "producer_note": "Current agent-authored-fixture requirement-to-clause linkage, including revision metadata for the epoch correction; provenance relabeled per the #523/#524 audit.",
+   "producer_classification": "content_identity"
+  },
+  {
+   "id": "epoch_ordinal_refinement_review",
+   "path": "scenarios/real_migration_ymd2ord/epoch_ordinal_refinement_review.json",
+   "sha256": "0ac48eed0bb7eadb8a188be22081f699f437d2d615a935449715735c3c3d389f",
+   "edge_class": "content_identity",
+   "role": "specification_refinement_review",
+   "adoption_evidence": false,
+   "producer_note": "Machine-checkable before/after refinement chain for the epoch ordinal correction. Entries remain unreviewed unless explicit human approval is recorded; artifact creation is not approval.",
+   "producer_classification": "content_identity"
+  },
+  {
+   "id": "spec_validation_before_epoch_refinement",
+   "path": "scenarios/real_migration_ymd2ord/spec_validation_before_epoch_refinement.json",
+   "sha256": "0253c020b08be5232e9a2f6fcbc9c020ca0babcf98fa458732608c79b2ff255b",
+   "producer_classification": "content_identity",
+   "edge_class": "content_identity",
+   "role": "validation_transition_evidence"
+  },
+  {
+   "id": "spec_validation_after_epoch_refinement",
+   "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement.json",
+   "sha256": "a08563bbc44ed638b9fd25c25c31094f8933af5bbb1f0c9532f150a93a47ef0e",
+   "producer_classification": "content_identity",
+   "edge_class": "content_identity",
+   "role": "validation_transition_evidence"
+  },
+  {
+   "id": "spec_validation_after_epoch_refinement_reqlinked",
+   "path": "scenarios/real_migration_ymd2ord/spec_validation_after_epoch_refinement_reqlinked.json",
+   "sha256": "c178eaecda03f1ef51fcbbac7f2edb3883be63b1865e1c9e7366a4fa6278291a",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity",
+   "producer_metadata_note": "post-hoc regeneration of the after-epoch validation with requirement traceability input — internal-consistency evidence only, never approval or adequacy"
+  },
+  {
+   "id": "spec_refinement_candidates",
+   "path": "scenarios/real_migration_ymd2ord/spec_refinement_candidates.json",
+   "sha256": "52ecf0f568444ffc2d125e135e5b8a68e0a08d580cd9f1fbb33b4ffa3bd1c85d",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity",
+   "producer_metadata_note": "deterministic report-only refinement candidates derived from the lane validation artifact — unreviewed review prompts, never adopted, never approval/correctness/adequacy evidence, never proof a validation warning was resolved"
+  },
+  {
+   "id": "readiness_report",
+   "path": "scenarios/real_migration_ymd2ord/readiness_report.json",
+   "sha256": "300ea25b749f82534bf095f46fb077b24cfe7a0a274b478f2ba55c30ce3342d9",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity",
+   "producer_metadata_note": "deterministic readiness packaging over digest-pinned lane evidence — ready_for_human_review is reviewer-ready packaging only, never approval/correctness/adequacy; open business decisions stay visible"
+  },
+  {
+   "id": "agent_traceability_after_epoch_refinement",
+   "path": "scenarios/real_migration_ymd2ord/agent_traceability_after_epoch_refinement.json",
+   "sha256": "9b71c9b8af1eef38a7f24f6130c8809f94f786814b75015331263884669df9d6",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity",
+   "producer_metadata_note": "frozen post-epoch-refinement traceability snapshot — the epoch chain validation binds review after-snapshots to these frozen bytes, never the live traceability; the freeze is not a human review or approval event"
+  },
+  {
+   "id": "decision_packet_R10",
+   "path": "scenarios/real_migration_ymd2ord/decision_packets/R10.json",
+   "sha256": "1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity",
+   "evidence_role": "review_preparation",
+   "not_evidence_for": [
+    "approval",
+    "adequacy",
+    "correctness",
+    "resolution",
+    "requirement_status"
+   ]
+  },
+  {
+   "id": "decision_packet_R7",
+   "path": "scenarios/real_migration_ymd2ord/decision_packets/R7.json",
+   "sha256": "ba7a91403613298ce4cd5a6ba02d1f05e2f8e574774e118f189c09f29e32839e",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity",
+   "evidence_role": "review_preparation",
+   "not_evidence_for": [
+    "approval",
+    "adequacy",
+    "correctness",
+    "resolution",
+    "requirement_status"
+   ]
+  },
+  {
+   "id": "proof_certificate",
+   "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
+   "edge_class": "content_identity",
+   "producer_classification": "content_identity",
+   "role": "proof_certificate",
+   "adoption_evidence": false,
+   "producer_note": "Z3 proof certificate bytes for the three contract atoms; certificate identity is pinned, validity is re-verified consumer-side when a binary is available. Never host semantic-equivalence evidence.",
+   "sha256": "e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf"
+  },
+  {
+   "id": "vacuity_witnesses",
+   "path": "scenarios/real_migration_ymd2ord/vacuity_witnesses.json",
+   "edge_class": "content_identity",
+   "producer_classification": "finite_observation",
+   "role": "vacuity_witness_matrix",
+   "adoption_evidence": false,
+   "producer_note": "Exhibited requires-satisfiability witnesses plus finite non-vacuity indication through mutation sensitivity. Finite evidence, never whole-domain proof or adoption evidence.",
+   "sha256": "5567536bf9ba2aec14fa8c721727b261a94721279b99d56121758656a0ab282f"
+  }
+ ],
+ "producer_boundary": "This pack pins fixture content. Consumer re-checks establish identity and finite observations only; they do not establish host semantic equivalence or business-domain adequacy.",
+ "consumer_recheck_boundary": "Established edges are limited to content identity and independently rerun finite observations. Assumed constructor correspondence, invalid-date host behavior, host semantic equivalence, and business/domain adequacy are not established.",
+ "producer_metadata_note": "producer_classification fields are producer_declared claims, additive and optional. They never upgrade or replace consumer-pinned edge classifications; cross-check verdicts follow the mismatch matrix in mumei docs/analysis/2026-12-03-producer-edge-metadata-contract.md. Absence means not_established; unknown vocabulary fails closed.",
+ "producer_metadata_taxonomy_version": "consumer-taxonomy-sha256:3778e500a69f2047"
 }

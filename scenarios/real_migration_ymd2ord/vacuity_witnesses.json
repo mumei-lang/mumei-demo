@@ -1,0 +1,30 @@
+{
+  "schema": "mumei-demo.ymd2ord-vacuity-witnesses/v0",
+  "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",
+  "method": "exhibited witness — a single satisfying assignment is a complete proof that the requires clause as written is satisfiable; satisfaction is evaluated by the deterministic fixture mirror and re-evaluated consumer-side. ensures non-vacuity: for each atom the ensures clause references result in a way that excludes the trivially-true contract shape, and the witness evaluation of the body shows the ensures clause is actually constrained — this is finite non-vacuity evidence for the witnessed input, never whole-domain proof",
+  "atoms": [
+    {
+      "name": "is_leap_year",
+      "requires_witness": {"year": 1972},
+      "requires_satisfied": true,
+      "body_evaluation": 1,
+      "ensures_distinguishing_power": "the ensures clause pins result to exactly 0 or 1 and ties the value to the Gregorian leap rule — a true/true contract would not constrain mutations M3/M4/M5, all of which are rejected controls"
+    },
+    {
+      "name": "days_before_month",
+      "requires_witness": {"month": 3},
+      "requires_satisfied": true,
+      "body_evaluation": 59,
+      "ensures_distinguishing_power": "the ensures clause is the exact month-table equality — mutation M2 (month-table shift by one day) is a rejecting control, impossible under a vacuous contract"
+    },
+    {
+      "name": "ymd2ord_epoch_day",
+      "requires_witness": {"year": 1972, "month": 2, "day": 29},
+      "requires_satisfied": true,
+      "body_evaluation": 789,
+      "ensures_distinguishing_power": "the ensures clause is the exact ordinal formula — mutations M1-M6 are rejecting controls; the leap-day witness (1972-02-29) exercises the leap correction clause directly"
+    }
+  ],
+  "witness_cross_check": "every requires witness input also appears in the pinned host observations or boundary checks of requirements.json, so the same rows constrain both the contract and the host observation fixture",
+  "evidence_boundary": "vacuity witness evidence for the written contract only — requires-satisfiability as written, finite non-vacuity indication through mutation sensitivity. Never host semantic-equivalence proof, correctness, adequacy, approval, or defect-absence evidence"
+}
