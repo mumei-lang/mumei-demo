@@ -2,7 +2,7 @@
   "schema": "mumei-demo.negative-domain-mutation-sensitivity/v0",
   "status": "measured",
   "report_only": true,
-  "benchmark_digest": "4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50",
+  "benchmark_digest": "1321682b1d80bda23b58b4efefe302c9af5425289716ac093700d5008de67e3d",
   "preregistration": "docs/analysis/2026-12-06-negative-domain-mutation-operators-preregistration.md",
   "operators": [
     "drop-lower-bound",
@@ -17,9 +17,9 @@
   },
   "cohort_coverage": {
     "both_right": {
-      "bucket_total": 54,
+      "bucket_total": 51,
       "selected": 10,
-      "coverage_note": "sampled 10 of 54 by sorted id \u2014 incomplete coverage is explicit"
+      "coverage_note": "sampled 10 of 51 by sorted id \u2014 incomplete coverage is explicit"
     },
     "false_acceptance": {
       "bucket_total": 4,
@@ -27,13 +27,13 @@
       "coverage_note": null
     },
     "false_positive": {
-      "bucket_total": 11,
+      "bucket_total": 12,
       "selected": 5,
-      "coverage_note": "sampled 5 of 11 by sorted id \u2014 incomplete coverage is explicit"
+      "coverage_note": "sampled 5 of 12 by sorted id \u2014 incomplete coverage is explicit"
     },
     "inconclusive": {
-      "bucket_total": 2,
-      "selected": 2,
+      "bucket_total": 4,
+      "selected": 4,
       "coverage_note": null
     }
   },
@@ -41,49 +41,49 @@
   "bucket_separation": {
     "both_right": {
       "cases": 10,
-      "measured": 4,
-      "inapplicable": 6,
-      "killed": 13,
-      "survived": 4,
-      "invalid": 0,
-      "mean_mutation_score": 0.6875
-    },
-    "false_positive": {
-      "cases": 5,
-      "measured": 4,
-      "inapplicable": 1,
-      "killed": 13,
+      "measured": 1,
+      "inapplicable": 9,
+      "killed": 7,
       "survived": 0,
       "invalid": 0,
       "mean_mutation_score": 1.0
     },
     "inconclusive": {
-      "cases": 2,
+      "cases": 4,
       "measured": 0,
-      "inapplicable": 1,
+      "inapplicable": 2,
       "killed": 0,
       "survived": 0,
-      "invalid": 3,
+      "invalid": 7,
       "mean_mutation_score": null
+    },
+    "false_positive": {
+      "cases": 5,
+      "measured": 4,
+      "inapplicable": 1,
+      "killed": 16,
+      "survived": 0,
+      "invalid": 0,
+      "mean_mutation_score": 1.0
     },
     "false_acceptance": {
       "cases": 4,
-      "measured": 3,
-      "inapplicable": 1,
+      "measured": 4,
+      "inapplicable": 0,
       "killed": 0,
-      "survived": 11,
+      "survived": 14,
       "invalid": 0,
       "mean_mutation_score": 0.0
     }
   },
   "hypothesis_evaluation": {
     "with_domain_shrinking_rows": {
-      "measured_cases": 11,
-      "mean_mutation_score": 0.6136363636363636
+      "measured_cases": 8,
+      "mean_mutation_score": 0.625
     },
     "without_domain_shrinking_rows": {
-      "measured_cases": 0,
-      "mean_mutation_score": null
+      "measured_cases": 1,
+      "mean_mutation_score": 0.0
     }
   },
   "cases": [
@@ -162,70 +162,71 @@
     },
     {
       "id": "GO01-D03",
-      "outcome_bucket": "both_right",
+      "outcome_bucket": "inconclusive",
       "domain_shrinking_rows": 3,
       "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 3,
-      "survived": 1,
-      "invalid": 0,
+      "status": "not_established",
+      "killed": 0,
+      "survived": 0,
+      "invalid": 4,
       "timeouts": 0,
-      "mutation_score": 0.75,
+      "mutation_score": null,
       "per_operator": {
         "drop-lower-bound": {
-          "killed": 1,
+          "killed": 0,
           "survived": 0,
-          "invalid": 0
+          "invalid": 1
         },
         "widen-bound": {
-          "killed": 1,
+          "killed": 0,
           "survived": 0,
-          "invalid": 0
+          "invalid": 1
         },
         "drop-rejection-path": {
-          "killed": 1,
-          "survived": 1,
-          "invalid": 0
+          "killed": 0,
+          "survived": 0,
+          "invalid": 2
         }
       },
       "rows": [
         {
           "op": "drop-lower-bound",
           "mutant": "drop-lower-bound: single-clause validation branch 'qty <= 0' removed \u2014 falls through to happy path",
-          "outcome": "killed",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
-          "outcome": "killed",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "drop-rejection-path",
           "mutant": "drop-rejection-path: validation branch 'qty <= 0' removed \u2014 falls through to happy path",
-          "outcome": "killed",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "drop-rejection-path",
           "mutant": "drop-rejection-path: validation branch 'reserved < qty' removed \u2014 falls through to happy path",
-          "outcome": "survived",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         }
-      ]
+      ],
+      "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
     },
     {
       "id": "GO01-D04",
       "outcome_bucket": "both_right",
-      "domain_shrinking_rows": 2,
+      "domain_shrinking_rows": 1,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
       "id": "GO01-D05",
       "outcome_bucket": "both_right",
-      "domain_shrinking_rows": 4,
+      "domain_shrinking_rows": 1,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
@@ -238,8 +239,8 @@
     },
     {
       "id": "GO01-D07",
-      "outcome_bucket": "both_right",
-      "domain_shrinking_rows": 5,
+      "outcome_bucket": "false_positive",
+      "domain_shrinking_rows": 3,
       "vacuity_control": "inconclusive",
       "status": "measured",
       "killed": 3,
@@ -288,42 +289,42 @@
     {
       "id": "GO02-D01",
       "outcome_bucket": "both_right",
-      "domain_shrinking_rows": 5,
+      "domain_shrinking_rows": 2,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
       "id": "GO02-D02",
-      "outcome_bucket": "both_right",
-      "domain_shrinking_rows": 0,
+      "outcome_bucket": "false_positive",
+      "domain_shrinking_rows": 2,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
       "id": "GO02-D03",
-      "outcome_bucket": "both_right",
+      "outcome_bucket": "false_positive",
       "domain_shrinking_rows": 2,
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 0,
-      "survived": 3,
+      "killed": 3,
+      "survived": 0,
       "invalid": 0,
       "timeouts": 0,
-      "mutation_score": 0.0,
+      "mutation_score": 1.0,
       "per_operator": {
         "drop-lower-bound": {
-          "killed": 0,
-          "survived": 1,
+          "killed": 1,
+          "survived": 0,
           "invalid": 0
         },
         "widen-bound": {
-          "killed": 0,
-          "survived": 1,
+          "killed": 1,
+          "survived": 0,
           "invalid": 0
         },
         "drop-rejection-path": {
-          "killed": 0,
-          "survived": 1,
+          "killed": 1,
+          "survived": 0,
           "invalid": 0
         }
       },
@@ -331,19 +332,19 @@
         {
           "op": "drop-lower-bound",
           "mutant": "drop-lower-bound: single-clause validation branch 'top < 0' removed \u2014 falls through to happy path",
-          "outcome": "survived",
+          "outcome": "killed",
           "reason": null
         },
         {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
-          "outcome": "survived",
+          "outcome": "killed",
           "reason": null
         },
         {
           "op": "drop-rejection-path",
           "mutant": "drop-rejection-path: validation branch 'top < 0' removed \u2014 falls through to happy path",
-          "outcome": "survived",
+          "outcome": "killed",
           "reason": null
         }
       ]
@@ -352,6 +353,34 @@
       "id": "GO03-D06",
       "outcome_bucket": "both_right",
       "domain_shrinking_rows": 0,
+      "status": "inapplicable",
+      "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
+    },
+    {
+      "id": "GO03-D07",
+      "outcome_bucket": "both_right",
+      "domain_shrinking_rows": 0,
+      "status": "inapplicable",
+      "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
+    },
+    {
+      "id": "PY01-D03",
+      "outcome_bucket": "both_right",
+      "domain_shrinking_rows": 2,
+      "status": "inapplicable",
+      "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
+    },
+    {
+      "id": "PY01-D05",
+      "outcome_bucket": "both_right",
+      "domain_shrinking_rows": 0,
+      "status": "inapplicable",
+      "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
+    },
+    {
+      "id": "PY01-D08",
+      "outcome_bucket": "both_right",
+      "domain_shrinking_rows": 2,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
@@ -407,14 +436,14 @@
     {
       "id": "PY02-D05",
       "outcome_bucket": "inconclusive",
-      "domain_shrinking_rows": 1,
+      "domain_shrinking_rows": 0,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
       "id": "PY02-D08",
       "outcome_bucket": "false_positive",
-      "domain_shrinking_rows": 2,
+      "domain_shrinking_rows": 1,
       "vacuity_control": "inconclusive",
       "status": "measured",
       "killed": 7,
@@ -487,7 +516,7 @@
     {
       "id": "PY03-D05",
       "outcome_bucket": "false_acceptance",
-      "domain_shrinking_rows": 4,
+      "domain_shrinking_rows": 2,
       "vacuity_control": "inconclusive",
       "status": "measured",
       "killed": 0,
@@ -546,6 +575,55 @@
       ]
     },
     {
+      "id": "PY04-D10",
+      "outcome_bucket": "false_acceptance",
+      "domain_shrinking_rows": 1,
+      "vacuity_control": "inconclusive",
+      "status": "measured",
+      "killed": 0,
+      "survived": 3,
+      "invalid": 0,
+      "timeouts": 0,
+      "mutation_score": 0.0,
+      "per_operator": {
+        "drop-lower-bound": {
+          "killed": 0,
+          "survived": 1,
+          "invalid": 0
+        },
+        "widen-bound": {
+          "killed": 0,
+          "survived": 1,
+          "invalid": 0
+        },
+        "drop-rejection-path": {
+          "killed": 0,
+          "survived": 1,
+          "invalid": 0
+        }
+      },
+      "rows": [
+        {
+          "op": "drop-lower-bound",
+          "mutant": "drop-lower-bound: single-clause validation branch 'ttl_seconds <= 0' removed \u2014 falls through to happy path",
+          "outcome": "survived",
+          "reason": null
+        },
+        {
+          "op": "widen-bound",
+          "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
+          "outcome": "survived",
+          "reason": null
+        },
+        {
+          "op": "drop-rejection-path",
+          "mutant": "drop-rejection-path: validation branch 'ttl_seconds <= 0' removed \u2014 falls through to happy path",
+          "outcome": "survived",
+          "reason": null
+        }
+      ]
+    },
+    {
       "id": "RS01-D12",
       "outcome_bucket": "inconclusive",
       "domain_shrinking_rows": 2,
@@ -596,76 +674,16 @@
       "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
     },
     {
-      "id": "SOL01-D02",
-      "outcome_bucket": "false_positive",
-      "domain_shrinking_rows": 4,
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 1,
-      "survived": 0,
-      "invalid": 0,
-      "timeouts": 0,
-      "mutation_score": 1.0,
-      "per_operator": {
-        "drop-rejection-path": {
-          "killed": 1,
-          "survived": 0,
-          "invalid": 0
-        }
-      },
-      "rows": [
-        {
-          "op": "drop-rejection-path",
-          "mutant": "drop-rejection-path: validation branch 'allowed >= amount' removed \u2014 falls through to happy path",
-          "outcome": "killed",
-          "reason": null
-        }
-      ]
-    },
-    {
       "id": "SOL01-D06",
-      "outcome_bucket": "false_positive",
+      "outcome_bucket": "inconclusive",
       "domain_shrinking_rows": 2,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
-      "id": "SOL01-D08",
-      "outcome_bucket": "false_positive",
-      "domain_shrinking_rows": 2,
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 2,
-      "survived": 0,
-      "invalid": 0,
-      "timeouts": 0,
-      "mutation_score": 1.0,
-      "per_operator": {
-        "drop-rejection-path": {
-          "killed": 2,
-          "survived": 0,
-          "invalid": 0
-        }
-      },
-      "rows": [
-        {
-          "op": "drop-rejection-path",
-          "mutant": "drop-rejection-path: validation branch 'shares > cap' removed \u2014 falls through to happy path",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "op": "drop-rejection-path",
-          "mutant": "drop-rejection-path: validation branch 'pos_shares + shares > cap' removed \u2014 falls through to happy path",
-          "outcome": "killed",
-          "reason": null
-        }
-      ]
-    },
-    {
       "id": "SOL03-D02",
       "outcome_bucket": "false_acceptance",
-      "domain_shrinking_rows": 4,
+      "domain_shrinking_rows": 0,
       "vacuity_control": "inconclusive",
       "status": "measured",
       "killed": 0,
@@ -688,13 +706,6 @@
           "reason": null
         }
       ]
-    },
-    {
-      "id": "TS03-D05",
-      "outcome_bucket": "false_acceptance",
-      "domain_shrinking_rows": 3,
-      "status": "inapplicable",
-      "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
       "id": "TS03-D09",
