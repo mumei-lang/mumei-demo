@@ -10,17 +10,25 @@ Every row is scored against the same 171 defects in `DEFECTS.json`. The evidence
 
 Model for both LLM rows: `openai/gpt-6-luna`.
 
-Evidence snapshot: measured 2026-11-03–2026-11-29; mumei-agent commits: mumei + LLM `e8be527`, mumei only `bb49e10`; mumei commits: mumei + LLM `36eb534`, mumei only `7e9b954`.
+Evidence snapshot: measured 2026-11-03–2026-12-06; mumei-agent commits: mumei + LLM `3cd149c`, mumei only `bb49e10`; mumei commits: mumei + LLM `fb5b465`, mumei only `7e9b954`.
 
 ## Totals
 
 | | Detected | Detected or flagged | Precision | False alarms on fixed code | Cost per pass | Time per pass |
 |---|---:|---:|---:|---:|---:|---:|
 | mumei only | 37 (22%) | 50 (29%) | 93% | 0 | $0.00 | 105 s wall |
-| mumei + LLM | 12 (7%) | 65 (38%) | 10%–87% | 211 | $0.22 | 54 min wall |
+| mumei + LLM | 25 (15%) | 96 (56%) | 12%–100% | 240 | unknown | — |
 | LLM only (3 runs, median) | 105 (61%), range 105–106 | 137 (80%), range 136–139 | 63%–100% | 76, range 68–79 | $0.06 | 22 min model time |
 
 Precision is (defect evidence + findings reviewed as real) / findings, a range while findings are unreviewed. False alarms on fixed code count findings on the specimens with their `fixed.patch` applied. Cost per pass is the OpenRouter spend for one pass over the corpus (buggy and fixed code). Time per pass is the audit wall time for the mumei rows and the summed model response time for LLM only, so the two are not directly comparable.
+
+## Configuration cohorts
+
+Coverage artifacts from different measurement configurations are never aggregated together. Each cohort is listed explicitly; stale cohorts are preserved measurement history, not part of the current rows.
+
+**mumei + LLM** — 2 configuration cohorts present; aggregated rows above cover the current cohort only:
+- cohort `8e260f481916` (current): 11 specimens, detected 25, false alarms 240 — llm_model `openai/gpt-6`, mumei_agent_commit `3cd149c4cce4`, mumei_commit `fb5b4652fe9f`, mumei_version `mumei 0.7.3`
+- cohort `28cb5376d497` (stale (preserved baseline — not aggregated)): 5 specimens, detected 6, false alarms 91 — llm_model `openai/gpt-6`, mumei_agent_commit `e8be52727323`, mumei_commit `36eb5346fbe3`, mumei_version `mumei 0.6.23`
 
 ## Complementarity
 
@@ -29,8 +37,8 @@ Defects detected, counting an LLM-only defect when any run found it.
 | Pair | Both | Only first | Only second | Either |
 |---|---:|---:|---:|---:|
 | mumei only vs LLM only | 32 | 5 | 89 | 126 |
-| mumei + LLM vs LLM only | 11 | 1 | 110 | 122 |
-| mumei only vs mumei + LLM | 11 | 26 | 1 | 38 |
+| mumei + LLM vs LLM only | 21 | 4 | 100 | 125 |
+| mumei only vs mumei + LLM | 20 | 17 | 5 | 42 |
 
 ## mumei findings by kind
 
@@ -38,21 +46,21 @@ Findings of the two audit rows by the audit section they come from, on the buggy
 
 | Kind | mumei only: buggy | mumei only: fixed | mumei + LLM: buggy | mumei + LLM: fixed |
 |---|---:|---:|---:|---:|
-| Verifier violations | 40 | 0 | 39 | 29 |
-| Spec vs code cross-check gaps | 4 | 0 | 105 | 151 |
-| Spec health issues | 1 | 0 | 56 | 32 |
+| Verifier violations | 40 | 0 | 23 | 13 |
+| Spec vs code cross-check gaps | 4 | 0 | 149 | 231 |
+| Spec health issues | 1 | 0 | 84 | 89 |
 
-Of the 212 mumei + LLM findings on fixed code (211 false alarms, 1 reviewed as real), 183 are spec diagnostics (cross-check gaps and spec health issues) rather than verifier violations.
+Of the 333 mumei + LLM findings on fixed code (240 false alarms, 93 reviewed as real), 320 are spec diagnostics (cross-check gaps and spec health issues) rather than verifier violations.
 
 ## Detected by language
 
 | Language | Defects | mumei only | mumei + LLM | LLM only |
 |---|---:|---:|---:|---:|
 | go | 32 | 9 | 2 | 23, range 23–24 |
-| python | 41 | 6 | 1 | 24, range 23–25 |
-| rust | 34 | 5 | 1 | 21, range 21–22 |
-| solidity | 31 | 12 | 6 | 19, range 17–20 |
-| typescript | 33 | 5 | 2 | 18, range 17–19 |
+| python | 41 | 6 | 9 | 24, range 23–25 |
+| rust | 34 | 5 | 2 | 21, range 21–22 |
+| solidity | 31 | 12 | 7 | 19, range 17–20 |
+| typescript | 33 | 5 | 5 | 18, range 17–19 |
 
 ## Re-run
 
