@@ -1,0 +1,1 @@
+{"atom":"clamp_int","params":[{"name":"x","type":"i64"},{"name":"lo","type":"i64"},{"name":"hi","type":"i64"}],"types":{"x":"i64","lo":"i64","hi":"i64"},"struct_defs":[],"requires":"(x <= 2000) && (x >= 0) && (hi <= 1000) && (hi >= lo) && (lo >= 0)","ensures":"(((x >= lo && x <= hi) => result == x)) && (result >= lo) && ((x < lo) => result == lo) && ((x > hi) => result == hi)"}
