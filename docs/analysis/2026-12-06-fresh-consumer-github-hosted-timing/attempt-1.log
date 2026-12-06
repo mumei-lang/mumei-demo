@@ -1,0 +1,24 @@
+Cloning into '<local>/v074-hosted-adoption-first/consumer'...
+warning: You appear to have cloned an empty repository.
+To https://git-manager.devin.ai/proxy/github.com/mumei-lang/mumei-fresh-consumer-sandbox.git
+ * [new branch]      HEAD -> main
+Traceback (most recent call last):
+  File "<local>/v074_hosted_adoption_measure.py", line 140, in <module>
+    measure(*(Path(arg).resolve() for arg in sys.argv[1:]))
+  File "<local>/v074_hosted_adoption_measure.py", line 80, in measure
+    until(120, 2, lambda: any(
+  File "<local>/v074_hosted_adoption_measure.py", line 44, in until
+    result = check()
+             ^^^^^^^
+  File "<local>/v074_hosted_adoption_measure.py", line 82, in <lambda>
+    for row in json.loads(gh("workflow", "list", "--json", "path"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local>/.pyenv/versions/3.12.16/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local>/.pyenv/versions/3.12.16/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local>/.pyenv/versions/3.12.16/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)

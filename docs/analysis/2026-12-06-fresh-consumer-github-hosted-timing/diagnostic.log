@@ -1,0 +1,16 @@
+Cloning into '<local>/v074-hosted-adoption-diagnostic/consumer'...
+could not create workflow dispatch event: HTTP 403: Resource not accessible by integration (https://api.github.com/repos/mumei-lang/mumei-fresh-consumer-sandbox/actions/workflows/442833841/dispatches)
+Traceback (most recent call last):
+  File "<local>/v074_hosted_adoption_diagnostic.py", line 103, in <module>
+    diagnostic(Path(sys.argv[1]).resolve())
+  File "<local>/v074_hosted_adoption_diagnostic.py", line 45, in diagnostic
+    gh("workflow", "run", WORKFLOW, "--ref", "main")
+  File "<local>/v074_hosted_adoption_diagnostic.py", line 29, in gh
+    return subprocess.check_output(["gh", *args, "-R", REPO], text=True, timeout=75)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local>/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local>/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['gh', 'workflow', 'run', 'mumei-audit.yml', '--ref', 'main', '-R', 'mumei-lang/mumei-fresh-consumer-sandbox']' returned non-zero exit status 1.
