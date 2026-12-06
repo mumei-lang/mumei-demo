@@ -1,6 +1,6 @@
 {
   "success": false,
-  "source_file": "/home/ubuntu/v074-audit-lanes.MD916r/input/tiny_ledger.py",
+  "source_file": "<workspace>/tiny_ledger.py",
   "language": "python",
   "spec_extracted": true,
   "verification_status": "refuted",
@@ -100,7 +100,7 @@
       "verification_basis": "z3",
       "evidence_tier": "llm_hypothesis",
       "message": "Python function `split_cents` can divide by `recipients` without a non-zero contract (Z3 counterexample: recipients=0)",
-      "source_file": "/home/ubuntu/v074-audit-lanes.MD916r/input/tiny_ledger.py",
+      "source_file": "<workspace>/tiny_ledger.py",
       "line": null,
       "triage_bucket": "code_review",
       "fingerprint": "b36bcd0ada6790534c6a0d0408badd4c1998e4aa087a30e2ae458db55dfb47e2"
@@ -113,7 +113,7 @@
       "verification_basis": "refinement-counterexample",
       "evidence_tier": "spec_refinement_candidate",
       "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): split_cents",
-      "source_file": "/home/ubuntu/v074-audit-lanes.MD916r/input/tiny_ledger.py",
+      "source_file": "<workspace>/tiny_ledger.py",
       "line": null,
       "triage_bucket": "spec_review",
       "fingerprint": "6c50e820adf5d96de463f5d2ba15dc66474f6a148ccc075f9393164384429d2f"
@@ -123,7 +123,7 @@
   "triage": {
     "schema": "mumei.audit-triage/v1",
     "refuted": [
-      "/home/ubuntu/v074-audit-lanes.MD916r/input/tiny_ledger.py"
+      "<workspace>/tiny_ledger.py"
     ],
     "verified": [],
     "unverifiable": {
@@ -213,7 +213,7 @@
   "extraction_status": "full",
   "proof_certificate": null,
   "lean_bridge": null,
-  "report": "Audit found issues: /home/ubuntu/v074-audit-lanes.MD916r/input/tiny_ledger.py\nlanguage: python\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Python function `split_cents` can divide by `recipients` without a non-zero contract (Z3 counterexample: recipients=0)']\ncounterexample_values: [{'function_name': 'split_cents', 'counterexample': {'recipients': 0}}]\ncross_validation_gaps: []\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_refinement_candidate=1\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: split_cents.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 1件 / unknown 0件\n    command: ",
+  "report": "Audit found issues: <workspace>/tiny_ledger.py\nlanguage: python\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Python function `split_cents` can divide by `recipients` without a non-zero contract (Z3 counterexample: recipients=0)']\ncounterexample_values: [{'function_name': 'split_cents', 'counterexample': {'recipients': 0}}]\ncross_validation_gaps: []\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_refinement_candidate=1\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: split_cents.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 1件 / unknown 0件\n    command: ",
   "errors": [],
   "skipped_rate_limited": false
 }

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -88,9 +89,7 @@ def test_same_sarif_severity_does_not_promote_hypothesis(lane, tier):
     assert code["evidence_tier"] == tier
     assert audit["spec_extraction_llm"] is (lane == "llm")
     if lane == "llm":
-        for row in audit["findings"]:
-            if row["evidence_tier"] == "verified_defect_evidence":
-                assert row["verification_basis"] in {"native-replay", "deterministic-static-analysis"}
+        assert not any(row["evidence_tier"] == "verified_defect_evidence" for row in audit["findings"])
     sarif, = load(f"{lane}/audit.sarif")["runs"][0]["results"]
     assert sarif["level"] == "error"
     assert sarif["properties"][BY_TIER] == tier
@@ -125,7 +124,15 @@ def test_diagnostic_streams_are_retained_and_empty(lane):
         assert (ARTIFACTS / lane / stream).read_bytes() == b""
 
 
-def test_exact_raw_digests_and_published_prefixes():
+@pytest.mark.parametrize("lane", LANES)
+def test_published_reports_redact_absolute_workspace_paths(lane):
+    for name in ("audit.json", "human.txt"):
+        data = (ARTIFACTS / lane / name).read_bytes()
+        assert b"<workspace>/tiny_ledger.py" in data
+        assert not re.search(rb"(?:/home/|/Users/|/tmp/|\b[A-Za-z]:(?:/|\\\\))", data)
+
+
+def test_exact_capture_digests_and_published_prefixes():
     pins = load("pins.json")
     report = (ANALYSIS / f"{STEM}-evidence.md").read_text()
     section = report.split("## Digest pins\n", 1)[1]

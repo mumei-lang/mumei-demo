@@ -103,36 +103,38 @@ change does not edit Agent.
 did not exercise a source-direct or replay-verified finding alongside an
 LLM hypothesis, operational error exit 2, or GitHub code-scanning
 presentation. It does not establish those paths or behavior on other
-inputs/models. The raw audit/human outputs retain the fixed test file's
-scratch-workspace path as emitted by Agent; no LLM requests or replies
-were recorded as transport artifacts, and the audit and validator
+inputs/models. For publication only, the absolute scratch input directory
+prefix in the JSON and human captures was replaced with `<workspace>/`.
+The relative source filename, tiers, findings, and exits are unchanged.
+No LLM requests or replies were recorded as transport artifacts, and the audit and validator
 diagnostic streams were empty.
 
 ## Digest pins
 
 Artifact paths are relative to the [capture directory](2026-12-06-verified-hypothesis-lane-ux/).
 Only digest prefixes appear here; [`pins.json`](2026-12-06-verified-hypothesis-lane-ux/pins.json)
-contains the full digests of the exact raw bytes.
+contains the full digests of the published capture bytes, after the
+path-only redaction described above. All other captures are unchanged.
 
 | Artifact | SHA-256 prefix | Bytes | Git blob SHA prefix |
 |---|---|---:|---|
 | `run_lane.py` | `877c3cc6cfb6afcc` | 2727 | `10388f09e398559f` |
 | `tiny_ledger.py` | `4e274d49c74cb970` | 96 | `55991293204865ce` |
-| `deterministic/audit.json` | `4008f3e52826a61e` | 7656 | `f05e2161a8db1f5a` |
+| `deterministic/audit.json` | `755348dba624267a` | 7501 | `d38199e73051129b` |
 | `deterministic/audit.sarif` | `69e765a8ca2b14e6` | 3004 | `922f6cdc6e0c12e1` |
 | `deterministic/audit.stderr` | `e3b0c44298fc1c14` | 0 | `e69de29bb2d1d643` |
 | `deterministic/audit.stdout` | `e3b0c44298fc1c14` | 0 | `e69de29bb2d1d643` |
 | `deterministic/exit.json` | `ca55b9fa26ea5f2c` | 27 | `9e9b144b2f728830` |
 | `deterministic/harness.json` | `1658a0b7aca3966c` | 126 | `01a3ce40370680a0` |
-| `deterministic/human.txt` | `c6bf3f606fae4ce7` | 1266 | `cf01854aaa000a16` |
+| `deterministic/human.txt` | `7fbab0d59050c8b9` | 1235 | `5e9e1f345a3627db` |
 | `deterministic/validation.json` | `8fbfbd7117d942c4` | 299 | `12b6995c08208251` |
 | `deterministic/validation.stderr` | `e3b0c44298fc1c14` | 0 | `e69de29bb2d1d643` |
-| `llm/audit.json` | `53d475816a89b193` | 7735 | `adcab0603aa59347` |
+| `llm/audit.json` | `27285935e8f67a6f` | 7580 | `b935393a49ce1150` |
 | `llm/audit.sarif` | `ffe68d409e5b8df2` | 2984 | `34d2f1978749cb2c` |
 | `llm/audit.stderr` | `e3b0c44298fc1c14` | 0 | `e69de29bb2d1d643` |
 | `llm/audit.stdout` | `e3b0c44298fc1c14` | 0 | `e69de29bb2d1d643` |
 | `llm/exit.json` | `9d41481e6b560a76` | 27 | `aa57efbda1ca0cae` |
 | `llm/harness.json` | `15d8d2404ede7830` | 256 | `e7da5b43df5ef5ac` |
-| `llm/human.txt` | `c6bf3f606fae4ce7` | 1266 | `cf01854aaa000a16` |
+| `llm/human.txt` | `7fbab0d59050c8b9` | 1235 | `5e9e1f345a3627db` |
 | `llm/validation.json` | `8fbfbd7117d942c4` | 299 | `12b6995c08208251` |
 | `llm/validation.stderr` | `e3b0c44298fc1c14` | 0 | `e69de29bb2d1d643` |
