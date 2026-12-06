@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:08Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:59:17Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 0,
         "diagnostics": []
       },
-      "proof_hash": "85fc5a346b223cd8ea8c305159dd7e810d1e5ab029ee80c31a346d4cd8089c36",
+      "proof_hash": "7d79f94f9e81b44a230f2a64952d641f762d2c79c0e58359d2e7b05567996468",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
@@ -35,6 +35,7 @@
       "body_expr": "{ let shares_at_payout = shares_before - shares; shares_at_payout }",
       "body_summary": "{ let shares_at_payout = shares_before - shares; shares_at_payout }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -43,7 +44,7 @@
         "shares": "shares",
         "shares_before": "shares_before"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -93,10 +94,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:08Z"
+        "process_end_time": "2026-12-06T04:59:17Z"
       }
     }
   ],
-  "certificate_hash": "7f1bca62d9c3321dde2efb4c85961fe5899fb2adab4ec0d48cf2e821f4fe234b",
-  "all_verified": true
+  "certificate_hash": "a6e855501f63ab1232b37d0577b3d3bda79c75678a8388da4767add519969da3",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

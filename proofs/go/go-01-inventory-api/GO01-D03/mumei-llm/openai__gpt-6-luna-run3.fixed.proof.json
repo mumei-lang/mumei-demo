@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T09:06:05Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:59:27Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "98a8f4b564dfdc71931424ebead1b01d1ea8b08b3755bdb84a43884a83b53e9d",
+      "proof_hash": "df8cb66615baba22bf4c184a28205d9d46e858220fd9deb81c2d54ac822c2bf7",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Stock": "eb45a498cc91873c52169a9faec1f6b938a460f1fd036bd7b9606ac47f181556"
@@ -37,6 +37,7 @@
       "body_expr": "{ if request_valid && qty > 0 && item_exists && reserved >= qty { Stock { ok: true, stock: stock + qty, reserved: reserved - qty } } else { Stock { ok: false, stock: stock, reserved: reserved } } }",
       "body_summary": "{ if request_valid && qty > 0 && item_exists && reserved >= qty { Stock { ok: true, stock: stock + qty, reserved: reserved - qty } } else { Stock { ok: false, stock: stock, reserved: reserved } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -48,7 +49,7 @@
         "result": "result",
         "stock": "stock"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -119,10 +120,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T09:06:05Z"
+        "process_end_time": "2026-12-06T04:59:27Z"
       }
     }
   ],
-  "certificate_hash": "93547aec1425f18d394a995bcf4c72c9bc797cb13372adb02215b4e89e047bee",
-  "all_verified": true
+  "certificate_hash": "2031f510e7ea9e9f3b49f7b8209f55699fe54676bd2fc9b559b42db02e4a3825",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

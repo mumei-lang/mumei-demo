@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T04:08:43Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T05:00:08Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -27,7 +27,7 @@
           "ensures clause 2 implies clause 1 under requires"
         ]
       },
-      "proof_hash": "fe8904ff28c0fd2961b2cad8ef1bcd6c24cc302bca0f43306fc9dd4bc6b52039",
+      "proof_hash": "e4da24b8458ec1f2e4f8c238f6a8fc3947872724d5cb0b880b26baf00cd0ea4a",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Queued": "a4453c464f83eb0aab7f77b28a20dfb9344178793c40291175706d497a90edfb"
@@ -39,6 +39,7 @@
       "body_expr": "{ if amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } } }",
       "body_summary": "{ if amount > 0 && balance - queued >= amount && spent <= limit && amount <= limit - spent { Queued { ok: true, spent: spent + amount } } else { Queued { ok: false, spent: spent } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -50,7 +51,7 @@
         "result": "result",
         "spent": "spent"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -121,10 +122,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T04:08:43Z"
+        "process_end_time": "2026-12-06T05:00:08Z"
       }
     }
   ],
-  "certificate_hash": "dc056e37682bc660661c6627506fabfbc656badecb9e1f4fa7bfb0f046f937b1",
-  "all_verified": true
+  "certificate_hash": "f95153af10eb4d659de2c8546f121f011385a902abc27340ad5fbd495074088c",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T07:07:42Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:59:13Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "bf90b22d45926f93dc98fbc219a603906fe4a6e0aa987e8e15c96d05bb8a527f",
+      "proof_hash": "581bce58109ee776742bc54413b1c772cef5ffc89b7cb8f6130625e2ddd4a6b4",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Fee": "8ce90d227dc2cabbe78f2cb81922d6c08cfbf60dcfa20e7fe4d7f57c8ecf7b56"
@@ -37,6 +37,7 @@
       "body_expr": "{ if cents <= 0 { Fee { ok: false, balance: balance } } else { if account_exists { if balance >=((0 - 9223372036854775807) - 1 + cents) { Fee { ok: true, balance: balance - cents } } else { Fee { ok: false, balance: balance } } } else { Fee { ok: false, balance: balance } } } }",
       "body_summary": "{ if cents <= 0 { Fee { ok: false, balance: balance } } else { if account_exists { if balance >=((0 - 9223372036854775807) - 1 + cents) { Fee { ok: true, balance: balance - cents } } else { Fee { ok: false, balance: balance } } } else { Fee { ok: false, balance: balance } } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -46,7 +47,7 @@
         "cents": "cents",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -103,10 +104,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T07:07:42Z"
+        "process_end_time": "2026-12-06T04:59:13Z"
       }
     }
   ],
-  "certificate_hash": "3ed840e985f5a43108ca24a01ef1d0dbf34ece324cdd892ad24dff93ad72379d",
-  "all_verified": true
+  "certificate_hash": "d3060c8ae1b58fa76db245214b9dca0ddb370517b3ca10d14fb4ae6f66857653",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

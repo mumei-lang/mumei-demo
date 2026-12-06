@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T07:08:10Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:59:21Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "5e5fef1e763bdc336f5dca75459289c805a427c24953ec9f4aa5e05c4890e85b",
+      "proof_hash": "972c0f85b88fbbdf92f60af2a9f0c19892ed75d3be9083f86a968807a33363af",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -37,6 +37,7 @@
       "body_expr": "{ if rpt >= paid { Parsed { ok: true, value: rewards + bal *(rpt - paid) / 1000000000000000000 } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ if rpt >= paid { Parsed { ok: true, value: rewards + bal *(rpt - paid) / 1000000000000000000 } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
       "logic_fragment_tags": [
@@ -50,7 +51,7 @@
         "rewards": "rewards",
         "rpt": "rpt"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -123,10 +124,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T07:08:10Z"
+        "process_end_time": "2026-12-06T04:59:21Z"
       }
     }
   ],
-  "certificate_hash": "c7612908d1b693c2299668c6e3e38107220022ae0f4cac6a158fe513ce712f73",
-  "all_verified": true
+  "certificate_hash": "9bd8afcdba1aa2929ea8dc8a669109039f9239259b47d3d46d15e35d76c1dd49",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

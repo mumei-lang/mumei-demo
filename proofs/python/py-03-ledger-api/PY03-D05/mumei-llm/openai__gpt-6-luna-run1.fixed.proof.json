@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T07:06:07Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:58:31Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "c0f1318428767bd9a45b2cde089e7d0bff9370ca38460f419fc959d0d9c75726",
+      "proof_hash": "5fc9256c6f71bdfcc50f06f237da3591a3f4d57a11708015c28439bd587cb7fb",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Window": "fe315ddea235f241378f9a0b2ad41fddb189138d4851feaf3053337a0ec92b25"
@@ -37,6 +37,7 @@
       "body_expr": "{ if offset < 0 || limit < 0 { Window { ok: false, start: 0 } } else { if offset > n { Window { ok: true, start: n } } else { Window { ok: true, start: offset } } } }",
       "body_summary": "{ if offset < 0 || limit < 0 { Window { ok: false, start: 0 } } else { if offset > n { Window { ok: true, start: n } } else { Window { ok: true, start: offset } } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -46,7 +47,7 @@
         "offset": "offset",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -103,10 +104,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T07:06:07Z"
+        "process_end_time": "2026-12-06T04:58:31Z"
       }
     }
   ],
-  "certificate_hash": "762c18ceaf580cc91c860deebc918a75cb66b8df8fdca539ec9f1c8cd777a89e",
-  "all_verified": true
+  "certificate_hash": "4f150df782022dd72f359bb6d17c705d89b2f8ea54aa8c2e00276778941ca7ec",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

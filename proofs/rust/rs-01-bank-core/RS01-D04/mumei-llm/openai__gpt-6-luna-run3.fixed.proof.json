@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:26Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T05:00:08Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 0,
         "diagnostics": []
       },
-      "proof_hash": "8c717fd2330dad35fd692d52c3c8a77751829c2445913e44b999714434fadf78",
+      "proof_hash": "203e6badbbb326f2b0a22770d674397e28d2ee317107160344dec92eee5078a7",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -37,6 +37,7 @@
       "body_expr": "{ if recipients == 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: amount_cents / recipients } } }",
       "body_summary": "{ if recipients == 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: amount_cents / recipients } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
       "logic_fragment_tags": [
@@ -48,7 +49,7 @@
         "recipients": "recipients",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -107,10 +108,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:26Z"
+        "process_end_time": "2026-12-06T05:00:08Z"
       }
     }
   ],
-  "certificate_hash": "1a8453f82dc399dff633c850d34a989e9947c4c5cabf4f988ace0308b44a14e6",
-  "all_verified": true
+  "certificate_hash": "86b4ddd2947924495bbd11094bb0ba920553530e9088b1c0db315b0d14d6953e",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

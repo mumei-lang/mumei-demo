@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T07:09:03Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T05:00:14Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "3c3c55fb2491efdc9bb02c5f078d23f3ec9e7b1977bee6dafd78d2d5be5e4e3a",
+      "proof_hash": "1f8290bb7450be59c240ce9d51716d2eed0190041385424272c9ef8e4a0b849b",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Payout": "3f887a19539ae2c6234573f1f7e289dc03ec8b24abbf345c78b4efe5a216fd0b"
@@ -37,6 +37,7 @@
       "body_expr": "{ if fee == 0 { Payout { ok: true, owed: 0 } } else if fee_paid { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: fee } } }",
       "body_summary": "{ if fee == 0 { Payout { ok: true, owed: 0 } } else if fee_paid { Payout { ok: true, owed: 0 } } else { Payout { ok: false, owed: fee } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -45,7 +46,7 @@
         "fee_paid": "fee_paid",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -95,10 +96,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T07:09:03Z"
+        "process_end_time": "2026-12-06T05:00:14Z"
       }
     }
   ],
-  "certificate_hash": "fb9d727d9efb48498cdf565faec5db90ae0ab524dad496f8dea3ce3c673eb279",
-  "all_verified": true
+  "certificate_hash": "a5caa152455251012775a86a45cbc36cc1daf620e7ef1e55b42edad5c3c91204",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

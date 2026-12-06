@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T09:06:05Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T05:00:06Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "75a66666a7cb08c3f8a669f26772d0a98c5b1ede3954e25a56a8d1b4a4852a43",
+      "proof_hash": "6fac7253257469bcabd82636ce157849f4308f117821b132c218dcfe3d467360",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -37,6 +37,7 @@
       "body_expr": "{ let valid = hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 &&(hours > 0 || minutes > 0); if valid { Parsed { ok: true, value: hours * 60 + minutes } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ let valid = hours >= 0 && hours <= 9999 && minutes >= 0 && minutes <= 99999 &&(hours > 0 || minutes > 0); if valid { Parsed { ok: true, value: hours * 60 + minutes } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -45,7 +46,7 @@
         "minutes": "minutes",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -95,10 +96,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T09:06:05Z"
+        "process_end_time": "2026-12-06T05:00:06Z"
       }
     }
   ],
-  "certificate_hash": "4a4bbff75118d9dea228ead10ead99683dbcf354e3df613476ec318ad11b288a",
-  "all_verified": true
+  "certificate_hash": "7789c337c6d52c1fd7c7141c4ed4e775321c9eaf66f53b67c82521def8dc0c88",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }
