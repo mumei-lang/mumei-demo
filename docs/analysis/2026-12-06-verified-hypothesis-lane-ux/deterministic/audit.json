@@ -1,0 +1,214 @@
+{
+  "success": false,
+  "source_file": "<workspace>/tiny_ledger.py",
+  "language": "python",
+  "spec_extracted": true,
+  "verification_status": "refuted",
+  "spec_health_issues": [],
+  "verification_violations": [
+    "Python function `split_cents` can divide by `recipients` without a non-zero contract (Z3 counterexample: recipients=0)"
+  ],
+  "counterexample_values": [
+    {
+      "function_name": "split_cents",
+      "counterexample": {
+        "recipients": 0
+      }
+    }
+  ],
+  "cross_validation_gaps": [],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: split_cents.ensures",
+      "command": "mumei-agent validate-spec --input <spec> --format human",
+      "subjects": [
+        "split_cents.ensures"
+      ],
+      "subject_count": 1,
+      "subject_groups": [
+        {
+          "function": "split_cents",
+          "clauses": [
+            "ensures"
+          ],
+          "subjects": [
+            "split_cents.ensures"
+          ],
+          "display": "split_cents.ensures"
+        }
+      ],
+      "subject_group_count": 1,
+      "provenance_density": {
+        "docstring_present": [],
+        "source_mention_only": [
+          "split_cents.ensures"
+        ],
+        "unknown": [],
+        "counts": {
+          "docstring_present": 0,
+          "source_mention_only": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "priority": "info",
+      "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 1件 / unknown 0件",
+      "command": "",
+      "provenance_density": {
+        "docstring_present": [],
+        "source_mention_only": [
+          "split_cents.ensures"
+        ],
+        "unknown": [],
+        "counts": {
+          "docstring_present": 0,
+          "source_mention_only": 1,
+          "unknown": 0
+        }
+      },
+      "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+    }
+  ],
+  "body_ports": [],
+  "native_replays": [],
+  "scheduled_verification": null,
+  "scheduled_verification_check": null,
+  "finding_counts": {
+    "code": 1,
+    "confirmed": 0,
+    "spec": 0,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Python function `split_cents` can divide by `recipients` without a non-zero contract (Z3 counterexample: recipients=0)",
+      "source_file": "<workspace>/tiny_ledger.py",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "b36bcd0ada6790534c6a0d0408badd4c1998e4aa087a30e2ae458db55dfb47e2"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "info",
+      "confidence": "medium",
+      "verification_basis": "refinement-counterexample",
+      "evidence_tier": "spec_refinement_candidate",
+      "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): split_cents",
+      "source_file": "<workspace>/tiny_ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6c50e820adf5d96de463f5d2ba15dc66474f6a148ccc075f9393164384429d2f"
+    }
+  ],
+  "coverage_limitations": [],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [
+      "<workspace>/tiny_ledger.py"
+    ],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 1,
+      "verified": 0,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "split_cents": "refuted"
+  },
+  "spec_provenance": {
+    "split_cents": {
+      "requires": [
+        {
+          "clause": "recipients != 0",
+          "source": "inference",
+          "quote": "return total_cents // recipients",
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    }
+  },
+  "spec_extraction_gaps": [],
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 2,
+    "actionable": 2,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 1,
+      "spec_review": 1
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 0,
+      "spec_refinement_candidate": 1,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 1
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "spec_extraction_llm": false,
+  "extraction_status": "full",
+  "proof_certificate": null,
+  "lean_bridge": null,
+  "report": "Audit found issues: <workspace>/tiny_ledger.py\nlanguage: python\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Python function `split_cents` can divide by `recipients` without a non-zero contract (Z3 counterexample: recipients=0)']\ncounterexample_values: [{'function_name': 'split_cents', 'counterexample': {'recipients': 0}}]\ncross_validation_gaps: []\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: spec_refinement_candidate=1 verified_defect_evidence=1\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: split_cents.ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 1件 / unknown 0件\n    command: ",
+  "errors": [],
+  "skipped_rate_limited": false
+}
