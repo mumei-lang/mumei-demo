@@ -226,6 +226,8 @@ INTERNAL_ENV_ALLOWLIST = {
 
     "HOME": "Isolated per-invocation by the golden path lane so the mumei proof-store cache never makes re-verification dishonest; not user configuration.",
     "OPENAI_API_KEY": "Credential for audit metadata and the LLM-only review; the value is never reported.",
+    "OUT": "Private capture directory passed from the preregistration harness to the offline GitHub CLI fixture.",
+    "PATH": "System tool search path inherited by the offline dry run after prepending its GitHub CLI fixture.",
 }
 
 
