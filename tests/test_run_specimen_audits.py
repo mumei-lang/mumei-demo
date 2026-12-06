@@ -2390,3 +2390,29 @@ def test_llm_settings_quoted_url_with_comment(tmp_path, monkeypatch):
     )
     assert rsa.llm_settings(tmp_path) == {"llm_model": "openai/gpt-6-luna",
                                           "llm_endpoint": "openrouter.ai"}
+
+
+@pytest.mark.parametrize(
+    "line,expected",
+    [
+        (r'LLM_MODEL="vendor/m\"x" # c', 'vendor/m"x'),
+        (r"LLM_MODEL='vendor/m\'x' # c", "vendor/m'x"),
+        (r'LLM_MODEL="a\\b"', "a\\b"),
+        (r'LLM_MODEL="tab\there"', "tab\there"),
+        (r"LLM_MODEL='raw\n'", r"raw\n"),
+    ],
+    ids=["dq-escaped-quote", "sq-escaped-quote", "dq-backslash", "dq-tab", "sq-no-decode"],
+)
+def test_dotenv_values_escapes_match_python_dotenv(tmp_path, line, expected):
+    (tmp_path / ".env").write_text(line + "\n", encoding="utf-8")
+    assert rsa._dotenv_values(tmp_path / ".env") == {"LLM_MODEL": expected}
+    dotenv = pytest.importorskip("dotenv")
+    assert dotenv.dotenv_values(tmp_path / ".env") == {"LLM_MODEL": expected}
+
+
+def test_llm_settings_escaped_quote_in_userinfo_keeps_real_host(tmp_path, monkeypatch):
+    for name in ("LLM_BASE_URL", "LLM_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    (tmp_path / ".env").write_text(
+        r'LLM_BASE_URL="https://user:pa\"ss@openrouter.ai/api/v1" # pinned' + "\n", encoding="utf-8")
+    assert rsa.llm_settings(tmp_path)["llm_endpoint"] == "openrouter.ai"
