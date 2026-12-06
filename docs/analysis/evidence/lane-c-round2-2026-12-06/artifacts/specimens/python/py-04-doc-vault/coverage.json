@@ -1,0 +1,549 @@
+{
+  "specimen": "py-04-doc-vault",
+  "language": "python",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "unverifiable",
+  "files_audited": 2,
+  "files_with_issues": 1,
+  "counts": {
+    "total": 11,
+    "detected": 3,
+    "function_flagged": 5,
+    "missed": 3
+  },
+  "defects": [
+    {
+      "id": "PY04-D01",
+      "file": "vault.py",
+      "function": "make_share_token",
+      "category": "insecure-randomness",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Python function `make_share_token` generates credential material with direct weak randomness at line 25"
+      ]
+    },
+    {
+      "id": "PY04-D02",
+      "file": "vault.py",
+      "function": "token_matches",
+      "category": "timing-side-channel",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Python function `token_matches` uses early-exit credential comparison that may expose a timing side channel"
+      ]
+    },
+    {
+      "id": "PY04-D03",
+      "file": "vault.py",
+      "function": "fetch_remote",
+      "category": "ssrf",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: fetch_remote: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ]
+    },
+    {
+      "id": "PY04-D04",
+      "file": "vault.py",
+      "function": "decode_body",
+      "category": "insecure-deserialization",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: decode_body: unknown_type: unknown type annotation 'Mapping' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `DocumentStore.decode_body`"
+      ]
+    },
+    {
+      "id": "PY04-D05",
+      "file": "app.py",
+      "function": "purge",
+      "category": "missing-authentication",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D06",
+      "file": "vault.py",
+      "function": "save_upload",
+      "category": "toctou",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: save_upload: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `DocumentStore.save_upload`"
+      ]
+    },
+    {
+      "id": "PY04-D07",
+      "file": "app.py",
+      "function": "go",
+      "category": "open-redirect",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D08",
+      "file": "app.py",
+      "function": "docs_html",
+      "category": "xss",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D09",
+      "file": "vault.py",
+      "function": "save_upload",
+      "category": "unbounded-resource",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: save_upload: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `DocumentStore.save_upload`"
+      ]
+    },
+    {
+      "id": "PY04-D10",
+      "file": "vault.py",
+      "function": "share_expiry",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "spec precondition assumed, not enforced, by `share_expiry`"
+      ]
+    },
+    {
+      "id": "PY04-D11",
+      "file": "vault.py",
+      "function": "can_read",
+      "category": "null-dereference",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: can_read: unknown_type: unknown type annotation 'Document' on param 'document': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `can_read`"
+      ]
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _route.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _route; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _route.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _route; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated."
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: get: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: create_share: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: usage_for: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: purge: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `remaining_quota`"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `DocumentStore.create_share`"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `DocumentStore.purge`"
+    }
+  ],
+  "findings": [
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _route.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _route; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _route.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _route; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "verification_violations",
+      "text": "Python function `token_matches` uses early-exit credential comparison that may expose a timing side channel",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "vault.py",
+      "kind": "verification_violations",
+      "text": "Python function `make_share_token` generates credential material with direct weak randomness at line 25",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: token_matches: unknown_type: unknown type annotation 'Bool' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: can_read: unknown_type: unknown type annotation 'Document' on param 'document': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: save_upload: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: decode_body: unknown_type: unknown type annotation 'Mapping' on param 'input': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: fetch_remote: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: get: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: create_share: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: usage_for: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: purge: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `token_matches`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `share_expiry`",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `remaining_quota`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `can_read`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `DocumentStore.save_upload`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `DocumentStore.decode_body`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `DocumentStore.create_share`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `DocumentStore.purge`",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 23,
+    "defect_evidence": 3,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 20
+  },
+  "reviews_used": [],
+  "source_hash": "72e439da48aa288e49aec62eec0bd658c64d3b6eeb98a6cebfc9acaf41568107",
+  "provenance_version": 2,
+  "input_hash": "ba907c51ab9799149df009df6dd1864d833a29f82085772a2e3c6c9c1cd7a69f",
+  "defect_catalog_hash": "aee0ede7043f21a2429f626ab0ef2239d3c4c44440bd8662fa92fd10b6e34f38",
+  "meta": {
+    "mumei_agent_commit": "3aae5c059e071ebd8c5683e19e7880d284524067",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T09:04:01Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 11,
+    "still_reported": [
+      "PY04-D10"
+    ],
+    "still_function_flagged": [
+      "PY04-D01",
+      "PY04-D02",
+      "PY04-D03",
+      "PY04-D04",
+      "PY04-D06",
+      "PY04-D07",
+      "PY04-D09",
+      "PY04-D11"
+    ],
+    "false_alarms": 25,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "cross_validation_gaps": 15,
+      "spec_health_issues": 10
+    },
+    "findings": [
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): go.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering go; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): go.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering go; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: make_share_token: unknown_type: unknown type annotation 'string' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: token_matches: unknown_type: unknown type annotation 'string' on param 'provided': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: can_read: unknown_type: unknown type annotation 'string' on param 'owner': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: save_upload: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: decode_body: unknown_type: unknown type annotation 'JsonObject' on param 'data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: fetch_remote: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: get: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: create_share: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: usage_for: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: purge: unknown_type: unknown type annotation 'DocumentStore' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `token_matches`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `share_expiry`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `remaining_quota`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `can_read`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `DocumentStore.save_upload`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `DocumentStore.decode_body`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `DocumentStore.create_share`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `DocumentStore.usage_for`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "vault.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `DocumentStore.purge`",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 25,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 25
+    },
+    "reviews_used": []
+  }
+}

@@ -1,0 +1,488 @@
+{
+  "specimen": "py-03-ledger-api",
+  "language": "python",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "unverifiable",
+  "files_audited": 2,
+  "files_with_issues": 0,
+  "counts": {
+    "total": 10,
+    "detected": 1,
+    "function_flagged": 6,
+    "missed": 3
+  },
+  "defects": [
+    {
+      "id": "PY03-D01",
+      "file": "ledger.py",
+      "function": "transfer",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "spec precondition assumed, not enforced, by `Ledger.transfer`"
+      ]
+    },
+    {
+      "id": "PY03-D02",
+      "file": "ledger.py",
+      "function": "transfer",
+      "category": "invariant-violation",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `Ledger.transfer`"
+      ]
+    },
+    {
+      "id": "PY03-D03",
+      "file": "ledger.py",
+      "function": "close_account",
+      "category": "invalid-state-transition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: close_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `Ledger.close_account`"
+      ]
+    },
+    {
+      "id": "PY03-D04",
+      "file": "ledger.py",
+      "function": "transfer",
+      "category": "race-condition",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `Ledger.transfer`"
+      ]
+    },
+    {
+      "id": "PY03-D05",
+      "file": "ledger.py",
+      "function": "page",
+      "category": "out-of-bounds",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: page: unknown_type: unknown type annotation 'List<Entry>' on param 'entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `page`"
+      ]
+    },
+    {
+      "id": "PY03-D06",
+      "file": "ledger.py",
+      "function": "transfer",
+      "category": "invariant-violation",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `Ledger.transfer`"
+      ]
+    },
+    {
+      "id": "PY03-D07",
+      "file": "app.py",
+      "function": "show_account",
+      "category": "idor",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY03-D08",
+      "file": "app.py",
+      "function": "statement_html",
+      "category": "xss",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY03-D09",
+      "file": "ledger.py",
+      "function": "create_account",
+      "category": "mass-assignment",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: create_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `Ledger.create_account`"
+      ]
+    },
+    {
+      "id": "PY03-D10",
+      "file": "app.py",
+      "function": "do_transfer",
+      "category": "missing-authorization",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "app.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: create_account: unknown_type: unknown type annotation 'LedgerService' on param 'service': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Handler.create_account`"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _respond; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _respond; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+    },
+    {
+      "file": "ledger.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: closing_entry: unknown_type: unknown type annotation 'Entry' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `can_cover`"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `closing_entry`"
+    }
+  ],
+  "findings": [
+    {
+      "file": "app.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: create_account: unknown_type: unknown type annotation 'LedgerService' on param 'service': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Handler.create_account`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _respond; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _respond; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: page: unknown_type: unknown type annotation 'List<Entry>' on param 'entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: closing_entry: unknown_type: unknown type annotation 'Entry' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: create_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: close_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "spec_health_issues",
+      "text": "contradiction: statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `can_cover`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `page`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `closing_entry`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Ledger.create_account`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Ledger.transfer`",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "ledger.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Ledger.close_account`",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 20,
+    "defect_evidence": 1,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 19
+  },
+  "reviews_used": [],
+  "source_hash": "99b373335ac90ed3090f35d654ab0faed1a89d019b8f87c714205ffbe5cc5246",
+  "provenance_version": 2,
+  "input_hash": "3f22a50dff99afc0818bbd07363495835e711fcbbea660c6dbf7748dce4e70ba",
+  "defect_catalog_hash": "7dbd7db1b290851b8c147379a3f079a20a3aabe483c0a7bfd55ff779797ae57a",
+  "meta": {
+    "mumei_agent_commit": "3aae5c059e071ebd8c5683e19e7880d284524067",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T09:03:35Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 10,
+    "still_reported": [
+      "PY03-D01"
+    ],
+    "still_function_flagged": [
+      "PY03-D02",
+      "PY03-D03",
+      "PY03-D04",
+      "PY03-D05",
+      "PY03-D06",
+      "PY03-D09"
+    ],
+    "false_alarms": 19,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "cross_validation_gaps": 12,
+      "spec_health_issues": 7
+    },
+    "findings": [
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): _respond.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _respond; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): _respond.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _respond; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "app.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: page: unknown_type: unknown type annotation 'List<Entry>' on param 'entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: closing_entry: unknown_type: unknown type annotation 'Entry' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: get: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: create_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: close_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "spec_health_issues",
+        "text": "contradiction: statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `can_cover`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `page`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `closing_entry`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `Ledger.create_account`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `Ledger.transfer`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "ledger.py",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `Ledger.close_account`",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 19,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 19
+    },
+    "reviews_used": []
+  }
+}
