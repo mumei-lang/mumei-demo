@@ -62,3 +62,11 @@ toolchain identity, or outcome-quality evidence.
   its own content-addressed object bytes. Memory-access family honestly
   deferred: the pilot-scope language surface lacks simple vec/array indexing,
   and no specimen is faked to claim coverage.
+- v0 pilot-4 (2026-12-06): memory-access family resolved — the pilot-3 deferral
+  was wrong about the language surface: `[i64]` array parameters with `arr[i]`
+  indexing exist (std/list.mm) and compile to real memory operands.
+  `producer-instruction-stream-load.json` records `pilot_load` (`arr[0]` read):
+  8 instructions/17 bytes including a genuine memory dereference
+  `mov (%rsi),%rax` plus the compiler-inserted bounds-check branch machinery
+  (xor/test/jcc pairs). The deferral record above is kept verbatim — honest
+  history, never rewritten.

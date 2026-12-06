@@ -1,0 +1,77 @@
+{
+  "schema": "machine-tv-instruction-stream/v0",
+  "version": "pilot-2",
+  "object_digest": "3e967a51dd00969b9cd17f148874276db5275bd2e927d4c5a34d6d6f528220b5",
+  "byte_window": {
+    "section": ".text",
+    "start_offset": 0,
+    "byte_count": 17,
+    "encoding": "x86-64 machine code, objdump decimal-offset transcription"
+  },
+  "isa_profile": "x86-64 scalar subset \u2014 lifter-deferred areas (x87/mxcsr/i128/loops/calls) absent by construction of the pilot source",
+  "instructions": [
+    {
+      "offset": 0,
+      "byte_count": 2,
+      "bytes_hex": "31c0",
+      "mnemonic": "xor",
+      "operands_text": "%eax,%eax"
+    },
+    {
+      "offset": 2,
+      "byte_count": 3,
+      "bytes_hex": "4885ff",
+      "mnemonic": "test",
+      "operands_text": "%rdi,%rdi"
+    },
+    {
+      "offset": 5,
+      "byte_count": 2,
+      "bytes_hex": "7e09",
+      "mnemonic": "jle",
+      "operands_text": "10 <pilot_load+0x10>"
+    },
+    {
+      "offset": 7,
+      "byte_count": 2,
+      "bytes_hex": "31c9",
+      "mnemonic": "xor",
+      "operands_text": "%ecx,%ecx"
+    },
+    {
+      "offset": 9,
+      "byte_count": 2,
+      "bytes_hex": "84c9",
+      "mnemonic": "test",
+      "operands_text": "%cl,%cl"
+    },
+    {
+      "offset": 11,
+      "byte_count": 2,
+      "bytes_hex": "7503",
+      "mnemonic": "jne",
+      "operands_text": "10 <pilot_load+0x10>"
+    },
+    {
+      "offset": 13,
+      "byte_count": 3,
+      "bytes_hex": "488b06",
+      "mnemonic": "mov",
+      "operands_text": "(%rsi),%rax"
+    },
+    {
+      "offset": 16,
+      "byte_count": 1,
+      "bytes_hex": "c3",
+      "mnemonic": "ret",
+      "operands_text": ""
+    }
+  ],
+  "outside_profile_reasons": [],
+  "symbol_identity": {
+    "function": "pilot_load",
+    "toolchain": "mumei build --emit llvm-ir + llc -filetype=obj + objdump -d",
+    "object_artifact": "objects/3e967a51dd00969b9cd17f148874276db5275bd2e927d4c5a34d6d6f528220b5.o"
+  },
+  "boundary": "byte-level objdump transcription of a real compiled object only \u2014 never translation correctness, hardware equivalence, semantic equivalence, ISA correctness, adequacy, approval, defect absence, build provenance beyond the recorded toolchain identity, or outcome-quality evidence. comparison against any model is outside scope here and belongs to the consumer's independent validation"
+}

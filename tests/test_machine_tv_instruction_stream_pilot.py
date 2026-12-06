@@ -29,6 +29,14 @@ def test_specimen_families_cover_arithmetic_and_branch() -> None:
     assert any(m.startswith("j") for m in mnemonics), "branch family (conditional jump) missing"
 
 
+def test_load_specimen_memory_access_family() -> None:
+    """Memory-access family: the load specimen must contain an actual memory
+    operand dereference, not only arithmetic on registers."""
+    path = ARTIFACT.parent / "producer-instruction-stream-load.json"
+    artifact = json.loads(path.read_text())
+    assert any("(%r" in i["operands_text"] for i in artifact["instructions"]),         "no memory dereference operand — memory-access family claim would be false"
+
+
 def test_artifact_matches_consumer_interface_contract() -> None:
     """Consumer-pilot #276 interface manifest: exact required keys + closed vocabulary."""
     artifact = json.loads(ARTIFACT.read_text())
