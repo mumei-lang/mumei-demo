@@ -2,7 +2,7 @@
   "schema": "mumei-demo.llm-contract-mutation-survival/v0",
   "status": "measured",
   "report_only": true,
-  "benchmark_digest": "1321682b1d80bda23b58b4efefe302c9af5425289716ac093700d5008de67e3d",
+  "benchmark_digest": "c6c4cc80361a9298ffd1785b780a495d8bc257d027c908ef425e8a9dc71b02c6",
   "limits": {
     "max_cases": 3,
     "max_mutants_per_case": 6,
@@ -21,14 +21,14 @@
     "false_acceptance": {
       "cases": 1,
       "measured": 1,
-      "killed": 4,
+      "killed": 2,
       "survived": 0,
       "mean_mutation_score": 1.0
     },
     "false_positive": {
       "cases": 1,
       "measured": 1,
-      "killed": 4,
+      "killed": 3,
       "survived": 0,
       "mean_mutation_score": 1.0
     }
@@ -81,80 +81,60 @@
       "coverage_note": "mutation coverage truncated to first 6 mutants \u2014 incomplete coverage is explicit, never clean"
     },
     {
-      "id": "PY03-D05",
-      "specimen": "py-03-ledger-api",
+      "id": "PY04-D10",
+      "specimen": "py-04-doc-vault",
       "language": "python",
-      "case_hash": "a5aeaa40ced7ad37ea12ec5a89499c0671c4dabe2abc28f239a5a84a044d546c",
+      "case_hash": "7977080cd82906ee9e7e6e3e72edc57b05983ceebda1dd84dca447151d29c5eb",
       "outcome_bucket": "false_acceptance",
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 4,
+      "killed": 2,
       "survived": 0,
-      "invalid": 2,
+      "invalid": 1,
       "mutation_score": 1.0,
       "rows": [
         {
-          "mutant": "{'op': 'relational', 'at': 26, 'from': '<', 'to': '<='}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'constant', 'at': 28, 'from': '0', 'to': '1'}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'logical', 'at': 30, 'from': '||', 'to': '&&'}",
+          "mutant": "{'op': 'relational', 'at': 31, 'from': '<=', 'to': '<'}",
           "outcome": "invalid",
           "reason": "unrecognized verifier status 'success'"
         },
         {
-          "mutant": "{'op': 'relational', 'at': 39, 'from': '<', 'to': '<='}",
+          "mutant": "{'op': 'constant', 'at': 34, 'from': '0', 'to': '1'}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'constant', 'at': 41, 'from': '0', 'to': '1'}",
+          "mutant": "{'op': 'arithmetic', 'at': 108, 'from': '+', 'to': '-'}",
           "outcome": "killed",
           "reason": null
-        },
-        {
-          "mutant": "{'op': 'relational', 'at': 130, 'from': '>', 'to': '>='}",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'success'"
         }
       ]
     },
     {
-      "id": "GO01-D07",
-      "specimen": "go-01-inventory-api",
-      "language": "go",
-      "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
+      "id": "PY01-D03",
+      "specimen": "py-01-expense-tracker",
+      "language": "python",
+      "case_hash": "0098d0618259ced34f3fdd98b051aeb0ab8c6af0a4ac9f508c9571c14467ef1e",
       "outcome_bucket": "false_positive",
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 4,
+      "killed": 3,
       "survived": 0,
       "invalid": 0,
       "mutation_score": 1.0,
       "rows": [
         {
-          "mutant": "{'op': 'logical', 'at': 29, 'from': '&&', 'to': '||'}",
+          "mutant": "{'op': 'relational', 'at': 24, 'from': '<=', 'to': '<'}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'relational', 'at': 38, 'from': '<', 'to': '<='}",
+          "mutant": "{'op': 'constant', 'at': 27, 'from': '0', 'to': '1'}",
           "outcome": "killed",
           "reason": null
         },
         {
-          "mutant": "{'op': 'constant', 'at': 40, 'from': '0', 'to': '1'}",
-          "outcome": "killed",
-          "reason": null
-        },
-        {
-          "mutant": "{'op': 'relational', 'at': 154, 'from': '<', 'to': '<='}",
+          "mutant": "{'op': 'constant', 'at': 31, 'from': '0', 'to': '1'}",
           "outcome": "killed",
           "reason": null
         }

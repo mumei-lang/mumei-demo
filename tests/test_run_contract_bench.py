@@ -1103,17 +1103,24 @@ def test_prompt_template_change_marks_llm_results_stale(repo, monkeypatch):
 
 def test_port_prompt_is_reverted_to_pre_v3_baseline():
     # prompt pins after the pre-registered anti-domain-shrinking strengthening
-    # round (docs/analysis/2026-12-06-prompt-strengthening-preregistration.md):
-    # CONTRACT_SYSTEM gains anti-shrinking guidance; the shared version marker
-    # stays 2 because the change is captured by content hashing and the other
-    # arms' prompts are byte-identical — bumping it would spuriously
-    # invalidate their pinned measurements
+    # round (docs/analysis/2026-12-06-prompt-strengthening-preregistration.md)
+    # and the pre-registered prompt round 2 refinement
+    # (docs/analysis/2026-12-06-prompt-round2-preregistration.md): arm B adds
+    # anti-conditionalization and requirement-derived-requires guidance;
+    # the shared version marker stays 2 because the change is captured by
+    # content hashing and the other arms' prompts are byte-identical —
+    # bumping it would spuriously invalidate their pinned measurements.
+    # The round-1 strengthened hash e372d5f9471d9762 remains the arm-A
+    # control of the round-2 measurement and is never reused as arm B
     assert cb.PROMPT_VERSION == 2
     assert cb.prompt_hash() == "25086e50e3857bea"
-    assert cb.prompt_hash("llm-contract") == "e372d5f9471d9762"
+    assert cb.prompt_hash("llm-contract") == "2c7a4b1d1b47d493"
+    assert cb.prompt_hash("llm-contract") != "e372d5f9471d9762"
     assert "do not guard it away" not in cb.PORT_SYSTEM
     assert "For example," not in cb.PORT_SYSTEM
     assert "never invent validation the requirement does not state" in cb.CONTRACT_SYSTEM
+    assert "requirement-derived" in cb.CONTRACT_SYSTEM
+    assert "conditionalized away" in cb.CONTRACT_SYSTEM
 
 
 def test_current_prompt_hash_is_valid_but_unknown_hash_is_stale():

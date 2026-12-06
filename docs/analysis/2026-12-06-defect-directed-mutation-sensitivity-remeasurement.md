@@ -1,5 +1,7 @@
 # Defect-directed mutation sensitivity — re-measurement (2026-12-06)
 
+Cohort denominators updated 2026-12-06 following the prompt round 2 canonical artifact regeneration (sha256 c6c4cc80361a…): the superseding re-measurement was re-run against the new pinned bytes and this doc's denominators follow it, per its live-record designation; historical numbers remain in git history, never rewritten retroactively.
+
 Supersedes the cohort-coverage numbers of
 [2026-12-04-defect-directed-mutation-sensitivity.md](2026-12-04-defect-directed-mutation-sensitivity.md),
 which remains verbatim as the record of the original measurement against the
@@ -25,10 +27,10 @@ verdict on the benchmark.
 
 ## Cohort coverage of the re-measured artifact
 
-- false_acceptance complete (4/4)
-- both_right 10/51
-- false_positive 5/12
-- inconclusive 4/4
+- false_acceptance complete (2/2)
+- both_right 10/49
+- false_positive 5/14
+- inconclusive 6/6
 
 Sampling is by sorted id where incomplete — the artifact's
 `coverage_note` fields carry the same statement; incomplete coverage is

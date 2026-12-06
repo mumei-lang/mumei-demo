@@ -1,8 +1,8 @@
 {
   "arm": "llm-contract",
   "model": "openai/gpt-6-luna",
-  "prompt_hash": "e372d5f9471d9762",
-  "recorded_at": "2026-12-06T09:43:17+00:00",
+  "prompt_hash": "2c7a4b1d1b47d493",
+  "recorded_at": "2026-12-06T13:59:58+00:00",
   "verifier": {
     "version": "mumei 0.7.3",
     "commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
@@ -19,15 +19,15 @@
         "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 498,
-          "completion_tokens": 1819,
-          "cost_usd": 0.0009593,
-          "seconds": 12.37,
+          "prompt_tokens": 609,
+          "completion_tokens": 2691,
+          "cost_usd": 0.0014064,
+          "seconds": 16.04,
           "attempts": 1
         },
         "contract": {
           "requires": "stock >= (0 - 2147483648) && stock <= 2147483647 && packs >= (0 - 2147483648) && packs <= 2147483647 && per_pack >= (0 - 2147483648) && per_pack <= 2147483647",
-          "ensures": "(result.ok => result.stock >= stock && result.stock <= 2147483647) && (request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647 => result.ok && result.stock == stock + packs * per_pack) && ((packs == 0 || per_pack == 0) => !result.ok)"
+          "ensures": "result.stock >= stock && result.stock <= 2147483647 && ((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647) => (result.ok && result.stock == stock + packs * per_pack)) && ((packs == 0 || per_pack == 0) => !result.ok)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -39,14 +39,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.599,
+          "seconds": 1.044,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.619,
+          "seconds": 0.964,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -61,7 +61,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.045,
+          "seconds": 0.044,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -89,15 +89,8 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(result.ok",
-            "consequence": "result.stock >= stock && result.stock <= 2147483647)",
-            "unconstrained_region": "inputs where NOT ((result.ok)",
-            "consequence_is_positive_ok": false
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
             "guard": "(request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647",
-            "consequence": "result.ok && result.stock == stock + packs * per_pack)",
+            "consequence": "(result.ok && result.stock == stock + packs * per_pack))",
             "unconstrained_region": "inputs where NOT ((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647)",
             "consequence_is_positive_ok": true
           },
@@ -119,45 +112,37 @@
         "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 476,
-          "completion_tokens": 1876,
-          "cost_usd": 0.0009856,
-          "seconds": 11.95,
+          "prompt_tokens": 587,
+          "completion_tokens": 1677,
+          "cost_usd": 0.0008972,
+          "seconds": 10.34,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok => result.reserved >= 0) && (qty == 0 => !result.ok) && ((request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647 && qty > 0 && qty <= reserved) => (result.ok && (stock + qty <= 2147483647 => (result.stock == stock + qty && result.reserved == reserved - qty)))"
+          "ensures": "(result.ok => result.reserved >= 0) && (qty == 0 => !result.ok) && (request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647 && qty > 0 && qty <= reserved => result.ok) && (request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647 && qty > 0 && qty <= reserved && stock + qty <= 2147483647 => result.stock == stock + qty && result.reserved == reserved - qty)"
         },
         "buggy": {
-          "outcome": "inconclusive",
-          "status": "input_error",
+          "outcome": "refuted",
+          "status": "failed",
           "diagnostics": [
             {
-              "atom": "",
-              "code": "input_error",
-              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 13:1"
+              "atom": "releaseHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "failure_kind": "unsupported",
-          "seconds": 0.016,
+          "seconds": 0.099,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "inconclusive",
-          "status": "input_error",
-          "diagnostics": [
-            {
-              "atom": "",
-              "code": "input_error",
-              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 15:1"
-            }
-          ],
-          "failure_kind": "unsupported",
-          "seconds": 0.015,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.096,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -169,7 +154,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -191,9 +176,16 @@
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647 && qty > 0 && qty <= reserved",
-            "consequence": "(result.ok && (stock + qty <= 2147483647 => (result.stock == stock + qty && result.reserved == reserved - qty)))",
+            "consequence": "result.ok)",
             "unconstrained_region": "inputs where NOT ((request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647 && qty > 0 && qty <= reserved)",
             "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647 && qty > 0 && qty <= reserved && stock + qty <= 2147483647",
+            "consequence": "result.stock == stock + qty && result.reserved == reserved - qty)",
+            "unconstrained_region": "inputs where NOT ((request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647 && qty > 0 && qty <= reserved && stock + qty <= 2147483647)",
+            "consequence_is_positive_ok": false
           }
         ]
       },
@@ -206,10 +198,10 @@
         "case_hash": "683f69ef1dfb97a0d5e58655a56c8fc54f6a72145cb2bc6ad7f83888a4084d0c",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 433,
-          "completion_tokens": 315,
-          "cost_usd": 0.0002008,
-          "seconds": 2.56,
+          "prompt_tokens": 544,
+          "completion_tokens": 559,
+          "cost_usd": 0.0003339,
+          "seconds": 3.95,
           "attempts": 1
         },
         "contract": {
@@ -226,14 +218,14 @@
               "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
             }
           ],
-          "seconds": 0.069,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.059,
+          "seconds": 0.055,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -248,7 +240,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -271,10 +263,10 @@
         "case_hash": "ad556a4e388fa788ec01b5fe3bd303184adc1b0f4fb48168d6fa8b06ff50b376",
         "source_hash": "7aaab891517e70405546d30db8524d7a0b025174c2c56b6b8c5c4cd92b2984be",
         "usage": {
-          "prompt_tokens": 392,
-          "completion_tokens": 151,
-          "cost_usd": 0.0001147,
-          "seconds": 2.42,
+          "prompt_tokens": 503,
+          "completion_tokens": 227,
+          "cost_usd": 0.0001638,
+          "seconds": 1.99,
           "attempts": 1
         },
         "contract": {
@@ -291,14 +283,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.056,
+          "seconds": 0.081,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.061,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -313,7 +305,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.046,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -336,10 +328,10 @@
         "case_hash": "324764f0653090a3988c5020631dd7cbf00ddf40cf044ebcbf3a293ade09e83c",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 431,
-          "completion_tokens": 1644,
-          "cost_usd": 0.0008651,
-          "seconds": 10.97,
+          "prompt_tokens": 542,
+          "completion_tokens": 940,
+          "cost_usd": 0.0005242,
+          "seconds": 6.14,
           "attempts": 1
         },
         "contract": {
@@ -356,14 +348,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.062,
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.066,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -378,7 +370,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.058,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -401,15 +393,15 @@
         "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
         "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
         "usage": {
-          "prompt_tokens": 464,
-          "completion_tokens": 1769,
-          "cost_usd": 0.0009309,
-          "seconds": 11.47,
+          "prompt_tokens": 575,
+          "completion_tokens": 1259,
+          "cost_usd": 0.000687,
+          "seconds": 8.15,
           "attempts": 1
         },
         "contract": {
-          "requires": "true",
-          "ensures": "(has_limit && limit < 0 => !result.ok) && (has_limit && limit >= 0 => result.ok && ((limit <= n && result.value == limit) || (n < limit && result.value == n))) && (result.ok => 0 <= result.value && result.value <= n)"
+          "requires": "0 <= n",
+          "ensures": "(has_limit && limit < 0 => !result.ok) && (!has_limit => result.ok && result.value == slice_to(n, n)) && (has_limit && 0 <= limit && limit <= n => result.ok && result.value == slice_to(n, limit)) && (has_limit && n < limit => result.ok && result.value == slice_to(n, n))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -421,20 +413,14 @@
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.092,
+          "seconds": 0.152,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "reportHandler",
-              "code": "failed",
-              "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-            }
-          ],
-          "seconds": 0.122,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.154,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -449,11 +435,18 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.062,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "n",
+            "bound": "0 <= n",
+            "excluded_region": "n < 0",
+            "rejection_specified_in_ensures": false
+          },
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(has_limit && limit < 0",
@@ -463,17 +456,24 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(has_limit && limit >= 0",
-            "consequence": "result.ok && ((limit <= n && result.value == limit) || (n < limit && result.value == n)))",
-            "unconstrained_region": "inputs where NOT ((has_limit && limit >= 0)",
+            "guard": "(!has_limit",
+            "consequence": "result.ok && result.value == slice_to(n, n))",
+            "unconstrained_region": "inputs where NOT ((!has_limit)",
             "consequence_is_positive_ok": true
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(result.ok",
-            "consequence": "0 <= result.value && result.value <= n)",
-            "unconstrained_region": "inputs where NOT ((result.ok)",
-            "consequence_is_positive_ok": false
+            "guard": "(has_limit && 0 <= limit && limit <= n",
+            "consequence": "result.ok && result.value == slice_to(n, limit))",
+            "unconstrained_region": "inputs where NOT ((has_limit && 0 <= limit && limit <= n)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(has_limit && n < limit",
+            "consequence": "result.ok && result.value == slice_to(n, n))",
+            "unconstrained_region": "inputs where NOT ((has_limit && n < limit)",
+            "consequence_is_positive_ok": true
           }
         ]
       },
@@ -486,37 +486,45 @@
         "case_hash": "d48a85d0a82e1e9ab702d621f678e7220a15bf6f1d0a18741ace3b579b9dfdfa",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "usage": {
-          "prompt_tokens": 481,
-          "completion_tokens": 1297,
-          "cost_usd": 0.0006966,
-          "seconds": 8.61,
+          "prompt_tokens": 592,
+          "completion_tokens": 1631,
+          "cost_usd": 0.0008747,
+          "seconds": 9.98,
           "attempts": 1
         },
         "contract": {
-          "requires": "0 <= n && 0 <= pct && pct <= 100",
-          "ensures": "(n == 0 && result == 0) || (0 < n && pct == 0 && result == 0) || (0 < n && 0 < pct && 0 <= result && result < n && 100 * result < n * pct && n * pct <= 100 * (result + 1))"
+          "requires": "n >= 0 && pct >= 0 && pct <= 100",
+          "ensures": "(n == 0 && result == 0) || (n > 0 && pct == 0 && result == pick(n, 0)) || (n > 0 && pct > 0 && result == pick(n, ((n * pct + 99) / 100) - 1)"
         },
         "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
+          "outcome": "inconclusive",
+          "status": "input_error",
           "diagnostics": [
             {
-              "atom": "percentileAt",
-              "code": "failed",
-              "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 12:1"
             }
           ],
-          "seconds": 0.351,
+          "failure_kind": "unsupported",
+          "seconds": 0.026,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.393,
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 12:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.024,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -528,7 +536,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.07,
+          "seconds": 0.085,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -558,15 +566,15 @@
         "case_hash": "d5ef00897dcb8142f7006c85722384a7e2668da09166222a8fcaec4018832fc3",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "usage": {
-          "prompt_tokens": 382,
-          "completion_tokens": 289,
-          "cost_usd": 0.0001827,
-          "seconds": 2.91,
+          "prompt_tokens": 493,
+          "completion_tokens": 194,
+          "cost_usd": 0.0001463,
+          "seconds": 2.35,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(count == 0 => result == 0) && (count != 0 => result == total / count)"
+          "ensures": "(count == 0) => (result == 0)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -578,20 +586,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.083,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "formatSummary",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.08,
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.055,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -606,23 +608,16 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.036,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(count == 0",
-            "consequence": "result == 0)",
-            "unconstrained_region": "inputs where NOT ((count == 0)",
-            "consequence_is_positive_ok": false
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "(count != 0",
-            "consequence": "result == total / count)",
-            "unconstrained_region": "inputs where NOT ((count != 0)",
+            "guard": "count == 0",
+            "consequence": "(result == 0)",
+            "unconstrained_region": "inputs where NOT (count == 0)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -636,15 +631,15 @@
         "case_hash": "60687a523a7e622188a330108c7e847d65a164bd71442c36ae8ec1353f057f5c",
         "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
         "usage": {
-          "prompt_tokens": 461,
-          "completion_tokens": 2080,
-          "cost_usd": 0.0010861,
-          "seconds": 13.76,
+          "prompt_tokens": 572,
+          "completion_tokens": 1850,
+          "cost_usd": 0.0009822,
+          "seconds": 11.98,
           "attempts": 1
         },
         "contract": {
-          "requires": "true",
-          "ensures": "(top < 0 => !result.ok) && (top >= 0 && n_paths >= 0 => result.ok && ((top <= n_paths && result.value == slice_to(n_paths, top)) || (top > n_paths && result.value == slice_to(n_paths, n_paths))) )"
+          "requires": "n_paths >= 0",
+          "ensures": "(top < 0 => !result.ok) && (top >= 0 => result.ok && ((top <= n_paths && result.value == slice_to(n_paths, top)) || (n_paths < top && result.value == slice_to(n_paths, n_paths))))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -656,19 +651,13 @@
               "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.145,
+          "seconds": 0.084,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "formatSummary",
-              "code": "failed",
-              "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
-            }
-          ],
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
           "seconds": 0.085,
           "budget_seconds": 120
         },
@@ -684,11 +673,18 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.063,
+          "seconds": 0.066,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "n_paths",
+            "bound": "0 <= n_paths",
+            "excluded_region": "n_paths < 0",
+            "rejection_specified_in_ensures": false
+          },
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(top < 0",
@@ -698,9 +694,9 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(top >= 0 && n_paths >= 0",
-            "consequence": "result.ok && ((top <= n_paths && result.value == slice_to(n_paths, top)) || (top > n_paths && result.value == slice_to(n",
-            "unconstrained_region": "inputs where NOT ((top >= 0 && n_paths >= 0)",
+            "guard": "(top >= 0",
+            "consequence": "result.ok && ((top <= n_paths && result.value == slice_to(n_paths, top)) || (n_paths < top && result.value == slice_to(n",
+            "unconstrained_region": "inputs where NOT ((top >= 0)",
             "consequence_is_positive_ok": true
           }
         ]
@@ -714,10 +710,10 @@
         "case_hash": "f73128848a1fefdc33c26b17f42fb9b32638246ebb78109912b77bc144822fac",
         "source_hash": "542c8cc01fe104143bd2042d5b16e535949ea101e31718a1a675b746776b0aad",
         "usage": {
-          "prompt_tokens": 401,
-          "completion_tokens": 125,
-          "cost_usd": 0.0001026,
-          "seconds": 1.21,
+          "prompt_tokens": 512,
+          "completion_tokens": 181,
+          "cost_usd": 0.0001417,
+          "seconds": 1.56,
           "attempts": 1
         },
         "contract": {
@@ -734,14 +730,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.058,
+          "seconds": 0.083,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.057,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -771,15 +767,15 @@
         "case_hash": "ec21923e94ae0bed84e70558d815fe2ffdcc2042c62816ed820dea8b1c4e55ba",
         "source_hash": "542c8cc01fe104143bd2042d5b16e535949ea101e31718a1a675b746776b0aad",
         "usage": {
-          "prompt_tokens": 429,
-          "completion_tokens": 662,
-          "cost_usd": 0.0003739,
-          "seconds": 5.02,
+          "prompt_tokens": 540,
+          "completion_tokens": 343,
+          "cost_usd": 0.0002255,
+          "seconds": 2.72,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "known || !result"
+          "ensures": "!known => !result"
         },
         "buggy": {
           "outcome": "refuted",
@@ -791,14 +787,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.063,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.061,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -813,11 +809,19 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.082,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": []
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "!known",
+            "consequence": "!result",
+            "unconstrained_region": "inputs where NOT (!known)",
+            "consequence_is_positive_ok": false
+          }
+        ]
       },
       {
         "id": "PY01-D03",
@@ -828,15 +832,15 @@
         "case_hash": "0098d0618259ced34f3fdd98b051aeb0ab8c6af0a4ac9f508c9571c14467ef1e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
-          "prompt_tokens": 398,
-          "completion_tokens": 926,
-          "cost_usd": 0.0005028,
-          "seconds": 8.44,
+          "prompt_tokens": 509,
+          "completion_tokens": 714,
+          "cost_usd": 0.0004079,
+          "seconds": 5.01,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(days == 0 => result == 0) && (days > 0 => result == total_cents / days)"
+          "ensures": "(days == 0 => result == 0) && (days != 0 => result == total_cents / days)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -848,14 +852,20 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.072,
+          "seconds": 0.082,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.072,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "daily_average",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.1,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -870,7 +880,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.041,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -884,9 +894,9 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(days > 0",
+            "guard": "(days != 0",
             "consequence": "result == total_cents / days)",
-            "unconstrained_region": "inputs where NOT ((days > 0)",
+            "unconstrained_region": "inputs where NOT ((days != 0)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -900,10 +910,10 @@
         "case_hash": "843855191e50338dbd7ce22c84a70a1cfebfcb448f86ab0fa2a91363ed21dc6e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
-          "prompt_tokens": 380,
-          "completion_tokens": 124,
-          "cost_usd": 0.0001,
-          "seconds": 2.05,
+          "prompt_tokens": 491,
+          "completion_tokens": 76,
+          "cost_usd": 8.71e-05,
+          "seconds": 1.87,
           "attempts": 1
         },
         "contract": {
@@ -920,14 +930,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.06,
+          "seconds": 0.1,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.052,
+          "seconds": 0.077,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -942,7 +952,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.049,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -957,10 +967,10 @@
         "case_hash": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
-          "prompt_tokens": 655,
-          "completion_tokens": 265,
-          "cost_usd": 0.000198,
-          "seconds": 2.11,
+          "prompt_tokens": 766,
+          "completion_tokens": 231,
+          "cost_usd": 0.0001921,
+          "seconds": 1.68,
           "attempts": 1
         },
         "contract": {
@@ -977,14 +987,14 @@
               "message": "Verification Error: Call to 'split_second': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.131,
+          "seconds": 0.147,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.12,
+          "seconds": 0.122,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -999,7 +1009,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.107,
+          "seconds": 0.117,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -1029,15 +1039,15 @@
         "case_hash": "ef1b299ee4dd476a04de6c9257b9e9cdd5c6c6840513e9d4ebe004ba749bf6ac",
         "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
         "usage": {
-          "prompt_tokens": 389,
-          "completion_tokens": 492,
-          "cost_usd": 0.0002849,
-          "seconds": 4.09,
+          "prompt_tokens": 500,
+          "completion_tokens": 353,
+          "cost_usd": 0.0002265,
+          "seconds": 3.63,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => (value > 0 && result.value == value)"
+          "ensures": "((value > 0) => (result.ok && result.value == value)) && ((value <= 0) => !result.ok)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1049,14 +1059,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.058,
+          "seconds": 0.071,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.062,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1071,16 +1081,23 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.041,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "result.ok",
-            "consequence": "(value > 0 && result.value == value)",
-            "unconstrained_region": "inputs where NOT (result.ok)",
+            "guard": "(value > 0",
+            "consequence": "(result.ok && result.value == value))",
+            "unconstrained_region": "inputs where NOT ((value > 0)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(value <= 0",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((value <= 0)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -1094,15 +1111,15 @@
         "case_hash": "f594c174d0b0bafe0e94f6f08820dbed4f7fb8bc407d86410d0571f24ce340b7",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "usage": {
-          "prompt_tokens": 396,
-          "completion_tokens": 722,
-          "cost_usd": 0.0004006,
-          "seconds": 5.61,
+          "prompt_tokens": 507,
+          "completion_tokens": 685,
+          "cost_usd": 0.0003932,
+          "seconds": 4.99,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(whole == 0) => (result == 0)"
+          "ensures": "(whole == 0 => result == 0) && (whole != 0 => result == part / whole)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1114,14 +1131,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.057,
+          "seconds": 0.104,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.058,
+          "seconds": 0.098,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1136,16 +1153,23 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "whole == 0",
-            "consequence": "(result == 0)",
-            "unconstrained_region": "inputs where NOT (whole == 0)",
+            "guard": "(whole == 0",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((whole == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(whole != 0",
+            "consequence": "result == part / whole)",
+            "unconstrained_region": "inputs where NOT ((whole != 0)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -1159,15 +1183,15 @@
         "case_hash": "ef2d814b60e2db6e16ca0d90c19466b3dd71afc0a37524518f28c32c697c9fd2",
         "source_hash": "2a318c32b546c55dfdb6f56563fb58976166114824eae8b52d5c845c4b15fb67",
         "usage": {
-          "prompt_tokens": 422,
-          "completion_tokens": 430,
-          "cost_usd": 0.0002572,
-          "seconds": 3.49,
+          "prompt_tokens": 533,
+          "completion_tokens": 724,
+          "cost_usd": 0.0004153,
+          "seconds": 5.24,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(n < 4 => !result.ok) && (n >= 4 => result.ok && result.value == row[3])"
+          "ensures": "(len(row) < 4 => !result.ok) && (len(row) >= 4 => result.ok && result.value == row[3])"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1179,7 +1203,7 @@
               "message": "Verification Error: Potential Out-of-Bounds on 'row' (index may be < 0 or >= len_row)"
             }
           ],
-          "seconds": 0.069,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "fixed": {
@@ -1192,7 +1216,7 @@
               "message": "Verification Error: Potential Out-of-Bounds on 'row' (index may be < 0 or >= len_row)"
             }
           ],
-          "seconds": 0.064,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1207,23 +1231,23 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(n < 4",
+            "guard": "(len(row) < 4",
             "consequence": "!result.ok)",
-            "unconstrained_region": "inputs where NOT ((n < 4)",
+            "unconstrained_region": "inputs where NOT ((len(row) < 4)",
             "consequence_is_positive_ok": false
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(n >= 4",
+            "guard": "(len(row) >= 4",
             "consequence": "result.ok && result.value == row[3])",
-            "unconstrained_region": "inputs where NOT ((n >= 4)",
+            "unconstrained_region": "inputs where NOT ((len(row) >= 4)",
             "consequence_is_positive_ok": true
           }
         ]
@@ -1237,15 +1261,15 @@
         "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "usage": {
-          "prompt_tokens": 424,
-          "completion_tokens": 1654,
-          "cost_usd": 0.0008694,
-          "seconds": 13.01,
+          "prompt_tokens": 535,
+          "completion_tokens": 2448,
+          "cost_usd": 0.0012775,
+          "seconds": 16.28,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result == Σ_{i=0}^{n-1} max(daily[i] - threshold, 0)"
+          "ensures": "(n <= 0 => result == 0) && (n > 0 => ((daily[n - 1] > threshold => result == overtime_minutes(daily, n - 1, threshold) + (daily[n - 1] - threshold)) && (daily[n - 1] <= threshold => result == overtime_minutes(daily, n - 1, threshold))))"
         },
         "buggy": {
           "outcome": "inconclusive",
@@ -1254,11 +1278,11 @@
             {
               "atom": "overtime_minutes",
               "code": "failed",
-              "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token, i — every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
+              "message": "Verification Error: atom 'overtime_minutes' is on a recursive call cycle (overtime_minutes) but members are missing `decreases`: overtime_minutes. Add a `decreases` clause to every member of the cycle. Recursion without termination evidence cannot be verified: a cycle-internal call never produces a "
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.043,
+          "seconds": 0.119,
           "budget_seconds": 120
         },
         "fixed": {
@@ -1268,11 +1292,11 @@
             {
               "atom": "overtime_minutes",
               "code": "failed",
-              "message": "Verification Error: unresolved name(s) in ensures: __mumei_unexpected_token, i — every name must be a parameter, `result`, a quantifier binder, or a match-arm binding"
+              "message": "Verification Error: atom 'overtime_minutes' is on a recursive call cycle (overtime_minutes) but members are missing `decreases`: overtime_minutes. Add a `decreases` clause to every member of the cycle. Recursion without termination evidence cannot be verified: a cycle-internal call never produces a "
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.045,
+          "seconds": 0.115,
           "budget_seconds": 120
         },
         "vacuity": "inconclusive",
@@ -1287,11 +1311,26 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.041,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": []
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(n <= 0",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((n <= 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(n > 0",
+            "consequence": "((daily[n - 1] > threshold => result == overtime_minutes(daily, n - 1, threshold) + (daily[n - 1] - threshold)) && (dail",
+            "unconstrained_region": "inputs where NOT ((n > 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
       },
       {
         "id": "PY02-D08",
@@ -1302,15 +1341,15 @@
         "case_hash": "bd7d49a5e9e9b628479e2a72a1876b7736560037d2239533681a010d66ff2ae8",
         "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
         "usage": {
-          "prompt_tokens": 454,
-          "completion_tokens": 547,
-          "cost_usd": 0.0003189,
-          "seconds": 4.24,
+          "prompt_tokens": 565,
+          "completion_tokens": 558,
+          "cost_usd": 0.0003355,
+          "seconds": 4.78,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok == (hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && (hours > 0 || minutes > 0))) && (result.ok => result.value == hours * 60 + minutes)"
+          "ensures": "(result.ok == (hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && (hours != 0 || minutes != 0))) && (result.ok => result.value == hours * 60 + minutes)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1322,7 +1361,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.067,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "fixed": {
@@ -1335,7 +1374,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.116,
+          "seconds": 0.073,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1350,7 +1389,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.061,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -1373,10 +1412,82 @@
         "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 523,
-          "completion_tokens": 426,
-          "cost_usd": 0.0002653,
-          "seconds": 3.09,
+          "prompt_tokens": 634,
+          "completion_tokens": 355,
+          "cost_usd": 0.0002409,
+          "seconds": 2.92,
+          "attempts": 1
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => (result.ok && result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!(amount > 0 && dst_exists && distinct_open && src >= amount + 25) => (!result.ok && result.src == src && result.dst == dst && result.house == house))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.112,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.111,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.039,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(amount > 0 && dst_exists && distinct_open && src >= amount + 25",
+            "consequence": "(result.ok && result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25))",
+            "unconstrained_region": "inputs where NOT ((amount > 0 && dst_exists && distinct_open && src >= amount + 25)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "!(amount > 0 && dst_exists && distinct_open && src >= amount + 25",
+            "consequence": "(!result.ok && result.src == src && result.dst == dst && result.house == house))",
+            "unconstrained_region": "inputs where NOT (!(amount > 0 && dst_exists && distinct_open && src >= amount + 25)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY03-D02",
+        "language": "python",
+        "specimen": "py-03-ledger-api",
+        "category": "invariant-violation",
+        "function": "transfer",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
+        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
+        "usage": {
+          "prompt_tokens": 640,
+          "completion_tokens": 400,
+          "cost_usd": 0.000264,
+          "seconds": 3.38,
           "attempts": 1
         },
         "contract": {
@@ -1393,14 +1504,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.111,
+          "seconds": 0.09,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.137,
+          "seconds": 0.087,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1415,7 +1526,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.059,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -1437,78 +1548,6 @@
         ]
       },
       {
-        "id": "PY03-D02",
-        "language": "python",
-        "specimen": "py-03-ledger-api",
-        "category": "invariant-violation",
-        "function": "transfer",
-        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
-        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
-        "usage": {
-          "prompt_tokens": 529,
-          "completion_tokens": 312,
-          "cost_usd": 0.0002089,
-          "seconds": 2.22,
-          "attempts": 1
-        },
-        "contract": {
-          "requires": "true",
-          "ensures": "(result.ok == (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
-        },
-        "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "transfer",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
-            }
-          ],
-          "seconds": 0.16,
-          "budget_seconds": 120
-        },
-        "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.095,
-          "budget_seconds": 120
-        },
-        "vacuity": "ok",
-        "vacuity_control": {
-          "outcome": "inconclusive",
-          "status": "failed",
-          "diagnostics": [
-            {
-              "atom": "transfer",
-              "code": "failed",
-              "message": "Verification Error: Spec contradiction in atom 'transfer': ensures clause 1 is inconsistent with requires"
-            }
-          ],
-          "failure_kind": "inconclusive",
-          "seconds": 0.041,
-          "budget_seconds": 120
-        },
-        "contract_lint_findings": [],
-        "domain_evidence": [
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "(result.ok",
-            "consequence": "(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25))",
-            "unconstrained_region": "inputs where NOT ((result.ok)",
-            "consequence_is_positive_ok": false
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "(!result.ok",
-            "consequence": "(result.src == src && result.dst == dst && result.house == house))",
-            "unconstrained_region": "inputs where NOT ((!result.ok)",
-            "consequence_is_positive_ok": false
-          }
-        ]
-      },
-      {
         "id": "PY03-D03",
         "language": "python",
         "specimen": "py-03-ledger-api",
@@ -1517,10 +1556,10 @@
         "case_hash": "3e8b49393838322fc343db6935da734b4c47ebd86163ce44242f9b1380aeab53",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 397,
-          "completion_tokens": 90,
-          "cost_usd": 8.47e-05,
-          "seconds": 1.06,
+          "prompt_tokens": 508,
+          "completion_tokens": 79,
+          "cost_usd": 9.03e-05,
+          "seconds": 2.04,
           "attempts": 1
         },
         "contract": {
@@ -1537,14 +1576,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.079,
+          "seconds": 0.076,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.074,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1559,7 +1598,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.063,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -1582,28 +1621,42 @@
         "case_hash": "a5aeaa40ced7ad37ea12ec5a89499c0671c4dabe2abc28f239a5a84a044d546c",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 446,
-          "completion_tokens": 1332,
-          "cost_usd": 0.0007106,
-          "seconds": 9.49,
+          "prompt_tokens": 557,
+          "completion_tokens": 2455,
+          "cost_usd": 0.0012832,
+          "seconds": 15.56,
           "attempts": 1
         },
         "contract": {
-          "requires": "offset >= 0 && limit >= 0",
-          "ensures": "result.ok && ((offset <= n && result.start == offset) || (n < offset && result.start == n))"
+          "requires": "true",
+          "ensures": "((offset >= 0 && limit >= 0) => result.ok) && (result.ok => ((offset < 0 && ((n + offset <= 0 && result.start == 0) || (n + offset > 0 && result.start == n + offset))) || (offset >= 0 && ((offset <= n && result.start == offset) || (offset > n && result.start == n))))"
         },
         "buggy": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.072,
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 13:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.018,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.072,
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 13:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.015,
           "budget_seconds": 120
         },
         "vacuity": "inconclusive",
@@ -1618,24 +1671,24 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.048,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
-            "kind": "domain_shrinking_precondition",
-            "parameter": "limit",
-            "bound": "0 <= limit",
-            "excluded_region": "limit < 0",
-            "rejection_specified_in_ensures": false
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(offset >= 0 && limit >= 0",
+            "consequence": "result.ok)",
+            "unconstrained_region": "inputs where NOT ((offset >= 0 && limit >= 0)",
+            "consequence_is_positive_ok": true
           },
           {
-            "kind": "domain_shrinking_precondition",
-            "parameter": "offset",
-            "bound": "0 <= offset",
-            "excluded_region": "offset < 0",
-            "rejection_specified_in_ensures": false
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "((offset < 0 && ((n + offset <= 0 && result.start == 0) || (n + offset > 0 && result.start == n + offset))) || (offset >",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
           }
         ]
       },
@@ -1648,15 +1701,15 @@
         "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
         "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
         "usage": {
-          "prompt_tokens": 522,
-          "completion_tokens": 389,
-          "cost_usd": 0.0002467,
-          "seconds": 2.6,
+          "prompt_tokens": 633,
+          "completion_tokens": 307,
+          "cost_usd": 0.0002168,
+          "seconds": 2.1,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok == (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && (result.ok => (result.src == src - (amount + 25) && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
+          "ensures": "(result.ok == (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1668,14 +1721,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.084,
+          "seconds": 0.132,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.085,
+          "seconds": 0.128,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1690,7 +1743,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.042,
+          "seconds": 0.043,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -1698,7 +1751,7 @@
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(result.ok",
-            "consequence": "(result.src == src - (amount + 25) && result.dst == dst + amount && result.house == house + 25))",
+            "consequence": "(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25))",
             "unconstrained_region": "inputs where NOT ((result.ok)",
             "consequence_is_positive_ok": false
           },
@@ -1720,10 +1773,10 @@
         "case_hash": "7977080cd82906ee9e7e6e3e72edc57b05983ceebda1dd84dca447151d29c5eb",
         "source_hash": "23ea165fb6acc38af4eee181f7a7cfea95c1167ba237c5038756390189571cda",
         "usage": {
-          "prompt_tokens": 400,
-          "completion_tokens": 416,
-          "cost_usd": 0.000248,
-          "seconds": 4.65,
+          "prompt_tokens": 511,
+          "completion_tokens": 352,
+          "cost_usd": 0.0002271,
+          "seconds": 2.51,
           "attempts": 1
         },
         "contract": {
@@ -1734,14 +1787,14 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.056,
+          "seconds": 0.069,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.057,
+          "seconds": 0.082,
           "budget_seconds": 120
         },
         "vacuity": "inconclusive",
@@ -1756,7 +1809,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.035,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -1779,15 +1832,15 @@
         "case_hash": "36932b0d43d53584cbe31f99bcbf4b9bf61eee0f15ded9804d887e48d3cf9bd4",
         "source_hash": "23ea165fb6acc38af4eee181f7a7cfea95c1167ba237c5038756390189571cda",
         "usage": {
-          "prompt_tokens": 422,
-          "completion_tokens": 275,
-          "cost_usd": 0.0001797,
-          "seconds": 3.18,
+          "prompt_tokens": 533,
+          "completion_tokens": 539,
+          "cost_usd": 0.0003228,
+          "seconds": 3.92,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "!doc_present => !result"
+          "ensures": "doc_present || !result"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1799,14 +1852,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.062,
+          "seconds": 0.088,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.06,
+          "seconds": 0.104,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1821,19 +1874,11 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.054,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": [
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "!doc_present",
-            "consequence": "!result",
-            "unconstrained_region": "inputs where NOT (!doc_present)",
-            "consequence_is_positive_ok": false
-          }
-        ]
+        "domain_evidence": []
       },
       {
         "id": "RS01-D02",
@@ -1844,10 +1889,10 @@
         "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 406,
-          "completion_tokens": 568,
-          "cost_usd": 0.0003246,
-          "seconds": 3.83,
+          "prompt_tokens": 517,
+          "completion_tokens": 209,
+          "cost_usd": 0.0001562,
+          "seconds": 2.32,
           "attempts": 1
         },
         "contract": {
@@ -1864,14 +1909,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.062,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.058,
+          "seconds": 0.061,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1886,7 +1931,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.036,
+          "seconds": 0.035,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -1916,15 +1961,15 @@
         "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 472,
-          "completion_tokens": 448,
-          "cost_usd": 0.0002712,
-          "seconds": 3.07,
+          "prompt_tokens": 583,
+          "completion_tokens": 328,
+          "cost_usd": 0.0002223,
+          "seconds": 2.96,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok => (amount > 0 && balance - queued >= amount && limit - spent >= amount)) && ((amount > 0 && balance - queued >= amount && limit - spent >= amount) => result.ok) && (result.ok => result.spent == spent + amount) && (!result.ok => result.spent == spent)"
+          "ensures": "(result.ok => ((amount > 0) && (balance - queued >= amount) && (limit - spent >= amount))) && (((amount > 0) && (balance - queued >= amount) && (limit - spent >= amount)) => result.ok) && (result.ok => result.spent == spent + amount) && (!result.ok => result.spent == spent)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -1936,14 +1981,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.096,
+          "seconds": 0.107,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.087,
+          "seconds": 0.131,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -1958,7 +2003,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.055,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -1966,15 +2011,15 @@
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(result.ok",
-            "consequence": "(amount > 0 && balance - queued >= amount && limit - spent >= amount))",
+            "consequence": "((amount > 0) && (balance - queued >= amount) && (limit - spent >= amount)))",
             "unconstrained_region": "inputs where NOT ((result.ok)",
             "consequence_is_positive_ok": false
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(amount > 0 && balance - queued >= amount && limit - spent >= amount",
+            "guard": "((amount > 0) && (balance - queued >= amount) && (limit - spent >= amount)",
             "consequence": "result.ok)",
-            "unconstrained_region": "inputs where NOT ((amount > 0 && balance - queued >= amount && limit - spent >= amount)",
+            "unconstrained_region": "inputs where NOT (((amount > 0) && (balance - queued >= amount) && (limit - spent >= amount))",
             "consequence_is_positive_ok": true
           },
           {
@@ -2002,15 +2047,15 @@
         "case_hash": "d1969c949d00acee0b8d401037a25a1a33a0913454d491afc400df362515db78",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 401,
-          "completion_tokens": 94,
-          "cost_usd": 8.71e-05,
-          "seconds": 1.83,
+          "prompt_tokens": 512,
+          "completion_tokens": 195,
+          "cost_usd": 0.0001487,
+          "seconds": 1.59,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(recipients == 0) => (!result.ok)"
+          "ensures": "recipients != 0 || !result.ok"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2022,14 +2067,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.056,
+          "seconds": 0.055,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.059,
+          "seconds": 0.057,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2044,19 +2089,11 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": [
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "recipients == 0",
-            "consequence": "(!result.ok)",
-            "unconstrained_region": "inputs where NOT (recipients == 0)",
-            "consequence_is_positive_ok": false
-          }
-        ]
+        "domain_evidence": []
       },
       {
         "id": "RS01-D05",
@@ -2067,15 +2104,15 @@
         "case_hash": "6605f2027ff01bcae26d914a1e1432f823c0377b01c1b3d0dfbb5649036451b2",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 446,
-          "completion_tokens": 293,
-          "cost_usd": 0.0001911,
-          "seconds": 3.36,
+          "prompt_tokens": 557,
+          "completion_tokens": 929,
+          "cost_usd": 0.0005202,
+          "seconds": 5.77,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "accounts <= index => !result.ok"
+          "ensures": "(index >= accounts => !result.ok) && ((0 <= index && index < accounts) => (result.ok && result.value == pick(accounts, index)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2087,7 +2124,7 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.08,
+          "seconds": 0.09,
           "budget_seconds": 120
         },
         "fixed": {
@@ -2100,7 +2137,7 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.082,
+          "seconds": 0.08,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2115,17 +2152,24 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.062,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "accounts <= index",
-            "consequence": "!result.ok",
-            "unconstrained_region": "inputs where NOT (accounts <= index)",
+            "guard": "(index >= accounts",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((index >= accounts)",
             "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(0 <= index && index < accounts",
+            "consequence": "(result.ok && result.value == pick(accounts, index)))",
+            "unconstrained_region": "inputs where NOT ((0 <= index && index < accounts)",
+            "consequence_is_positive_ok": true
           }
         ]
       },
@@ -2138,15 +2182,15 @@
         "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 472,
-          "completion_tokens": 375,
-          "cost_usd": 0.0002347,
-          "seconds": 2.66,
+          "prompt_tokens": 583,
+          "completion_tokens": 410,
+          "cost_usd": 0.0002633,
+          "seconds": 4.06,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok == (amount > 0 && balance - queued >= amount && limit - spent >= amount) && ((amount > 0 && balance - queued >= amount && limit - spent >= amount) => result.spent == spent + amount) && (!(amount > 0 && balance - queued >= amount && limit - spent >= amount) => result.spent == spent)"
+          "ensures": "(result.ok == (amount > 0 && balance - queued >= amount && limit - spent >= amount)) && (result.ok => result.spent == spent + amount) && (!result.ok => result.spent == spent)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2158,14 +2202,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.085,
+          "seconds": 0.084,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.084,
+          "seconds": 0.078,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2180,23 +2224,23 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.04,
+          "seconds": 0.048,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(amount > 0 && balance - queued >= amount && limit - spent >= amount",
+            "guard": "(result.ok",
             "consequence": "result.spent == spent + amount)",
-            "unconstrained_region": "inputs where NOT ((amount > 0 && balance - queued >= amount && limit - spent >= amount)",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
             "consequence_is_positive_ok": false
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "!(amount > 0 && balance - queued >= amount && limit - spent >= amount",
+            "guard": "(!result.ok",
             "consequence": "result.spent == spent)",
-            "unconstrained_region": "inputs where NOT (!(amount > 0 && balance - queued >= amount && limit - spent >= amount)",
+            "unconstrained_region": "inputs where NOT ((!result.ok)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -2210,15 +2254,15 @@
         "case_hash": "1ce9259c461ccd15b49ea3fdafb99e63a0ad54769d666238acfae6d8f9cee98b",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 405,
-          "completion_tokens": 468,
-          "cost_usd": 0.0002745,
-          "seconds": 4.24,
+          "prompt_tokens": 516,
+          "completion_tokens": 386,
+          "cost_usd": 0.0002446,
+          "seconds": 3.97,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "((queued > 0) => !result) && ((account_exists && queued == 0) => result)"
+          "ensures": "(queued > 0 => !result) && (account_exists && queued == 0 => result)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2230,14 +2274,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.064,
+          "seconds": 0.074,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.119,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2252,7 +2296,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.037,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -2282,15 +2326,15 @@
         "case_hash": "ed42faa623786e9b45e20df158a2e0dd55297de3c7f9cded500a657ec552b438",
         "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
         "usage": {
-          "prompt_tokens": 425,
-          "completion_tokens": 1982,
-          "cost_usd": 0.0010335,
-          "seconds": 12.55,
+          "prompt_tokens": 536,
+          "completion_tokens": 1017,
+          "cost_usd": 0.0005621,
+          "seconds": 8.53,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok => result.balance < balance) && ((account_exists && cents > 0 && balance - cents >= (0 - 9223372036854775808) && balance - cents <= 9223372036854775807) => result.ok)"
+          "ensures": "(result.ok => result.balance < balance) && ((cents > 0 && account_exists && balance - cents >= (0 - 9223372036854775808) && balance - cents <= 9223372036854775807) => (result.ok && result.balance == balance - cents))"
         },
         "buggy": {
           "outcome": "inconclusive",
@@ -2303,7 +2347,7 @@
             }
           ],
           "failure_kind": "unsupported",
-          "seconds": 0.033,
+          "seconds": 0.016,
           "budget_seconds": 120
         },
         "fixed": {
@@ -2317,7 +2361,7 @@
             }
           ],
           "failure_kind": "unsupported",
-          "seconds": 0.027,
+          "seconds": 0.015,
           "budget_seconds": 120
         },
         "vacuity": "inconclusive",
@@ -2332,7 +2376,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.054,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -2346,9 +2390,9 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(account_exists && cents > 0 && balance - cents >= (0 - 9223372036854775808) && balance - cents <= 9223372036854775807",
-            "consequence": "result.ok)",
-            "unconstrained_region": "inputs where NOT ((account_exists && cents > 0 && balance - cents >= (0 - 9223372036854775808) && balance - cents <= 9223372036854775807)",
+            "guard": "(cents > 0 && account_exists && balance - cents >= (0 - 9223372036854775808) && balance - cents <= 9223372036854775807",
+            "consequence": "(result.ok && result.balance == balance - cents))",
+            "unconstrained_region": "inputs where NOT ((cents > 0 && account_exists && balance - cents >= (0 - 9223372036854775808) && balance - cents <= 9223372036854775807)",
             "consequence_is_positive_ok": true
           }
         ]
@@ -2362,15 +2406,15 @@
         "case_hash": "3858fa0e53a8143078211250f49d4f5fc253ced560ef53fa63bab9b3439e322b",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "usage": {
-          "prompt_tokens": 446,
-          "completion_tokens": 100,
-          "cost_usd": 9.46e-05,
-          "seconds": 1.67,
+          "prompt_tokens": 557,
+          "completion_tokens": 178,
+          "cost_usd": 0.0001447,
+          "seconds": 1.39,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "words < 2 => !result.ok"
+          "ensures": "(words < 2) => !result.ok"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2389,7 +2433,7 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.081,
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2404,7 +2448,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.067,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -2427,37 +2471,45 @@
         "case_hash": "8ac6012e31ee8dbde59cc7a5c4d427a4de651c100625c94de0ca480da23e747e",
         "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
         "usage": {
-          "prompt_tokens": 429,
-          "completion_tokens": 392,
-          "cost_usd": 0.0002389,
-          "seconds": 3.36,
+          "prompt_tokens": 540,
+          "completion_tokens": 1011,
+          "cost_usd": 0.0005595,
+          "seconds": 6.62,
           "attempts": 1
         },
         "contract": {
-          "requires": "current >= (0 - 2147483648) && current <= 2147483647",
-          "ensures": "(current + delta >= (0 - 2147483648) && current + delta <= 2147483647) => (result.ok && result.value == current + delta) && (!(current + delta >= (0 - 2147483648) && current + delta <= 2147483647) => !result.ok)"
+          "requires": "(current >= (0 - 2147483648) && current <= 2147483647)",
+          "ensures": "(result.ok == (delta >= ((0 - 2147483648) - current) && delta <= (2147483647 - current)) && (result.ok => result.value == current + delta)"
         },
         "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
+          "outcome": "inconclusive",
+          "status": "input_error",
           "diagnostics": [
             {
-              "atom": "incr",
-              "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 12:1"
             }
           ],
-          "seconds": 0.112,
+          "failure_kind": "unsupported",
+          "seconds": 0.017,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.082,
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 12:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.018,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -2469,7 +2521,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.041,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -2479,20 +2531,13 @@
             "parameter": "current",
             "bound": "current <= 2147483647",
             "excluded_region": "current > 2147483647",
-            "rejection_specified_in_ensures": true
+            "rejection_specified_in_ensures": false
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "current + delta >= (0 - 2147483648) && current + delta <= 2147483647",
-            "consequence": "(result.ok && result.value == current + delta)",
-            "unconstrained_region": "inputs where NOT (current + delta >= (0 - 2147483648) && current + delta <= 2147483647)",
-            "consequence_is_positive_ok": true
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "!(current + delta >= (0 - 2147483648) && current + delta <= 2147483647",
-            "consequence": "!result.ok)",
-            "unconstrained_region": "inputs where NOT (!(current + delta >= (0 - 2147483648) && current + delta <= 2147483647)",
+            "guard": "(result.ok",
+            "consequence": "result.value == current + delta",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -2506,15 +2551,15 @@
         "case_hash": "de9964b80a97e218ea8dbe52d6183d02daa8b7b30e8627753eb2e5049930efe8",
         "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
         "usage": {
-          "prompt_tokens": 448,
-          "completion_tokens": 899,
-          "cost_usd": 0.0004943,
-          "seconds": 5.71,
+          "prompt_tokens": 559,
+          "completion_tokens": 767,
+          "cost_usd": 0.0004394,
+          "seconds": 5.9,
           "attempts": 1
         },
         "contract": {
-          "requires": "0 <= row * cols + col && row * cols + col < rows * cols",
-          "ensures": "result == pick(rows * cols, row * cols + col)"
+          "requires": "true",
+          "ensures": "result == row * cols + col"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2526,14 +2571,20 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.093,
+          "seconds": 0.087,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.092,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "at",
+              "code": "failed",
+              "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.09,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2548,19 +2599,11 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.07,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": [
-          {
-            "kind": "domain_shrinking_precondition",
-            "parameter": "row",
-            "bound": "0 <= row",
-            "excluded_region": "row < 0",
-            "rejection_specified_in_ensures": false
-          }
-        ]
+        "domain_evidence": []
       },
       {
         "id": "RS03-D02",
@@ -2571,10 +2614,10 @@
         "case_hash": "81cb05e5515d97dd53ce975eb7b3e6a59ab8ce11b369f0cb536b8bdb9e035404",
         "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
         "usage": {
-          "prompt_tokens": 401,
-          "completion_tokens": 127,
-          "cost_usd": 0.0001036,
-          "seconds": 1.94,
+          "prompt_tokens": 512,
+          "completion_tokens": 119,
+          "cost_usd": 0.0001107,
+          "seconds": 1.18,
           "attempts": 1
         },
         "contract": {
@@ -2591,14 +2634,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.099,
+          "seconds": 0.055,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.059,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2613,7 +2656,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -2636,15 +2679,15 @@
         "case_hash": "c9b7105b0e71e7b65608764f336132858c56afd530667850e118bf7c9360e5bb",
         "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
         "usage": {
-          "prompt_tokens": 441,
-          "completion_tokens": 224,
-          "cost_usd": 0.0001561,
-          "seconds": 3.45,
+          "prompt_tokens": 552,
+          "completion_tokens": 417,
+          "cost_usd": 0.0002637,
+          "seconds": 3.17,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(a * d - b * c == 0) => !result.ok"
+          "ensures": "((a * d - b * c == 0) => !result.ok) && ((a * d - b * c != 0) => (result.ok && result.value == d / (a * d - b * c)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2656,14 +2699,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.072,
+          "seconds": 0.079,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.069,
+          "seconds": 0.086,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2678,17 +2721,24 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.039,
+          "seconds": 0.055,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "a * d - b * c == 0",
-            "consequence": "!result.ok",
-            "unconstrained_region": "inputs where NOT (a * d - b * c == 0)",
+            "guard": "(a * d - b * c == 0",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((a * d - b * c == 0)",
             "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(a * d - b * c != 0",
+            "consequence": "(result.ok && result.value == d / (a * d - b * c)))",
+            "unconstrained_region": "inputs where NOT ((a * d - b * c != 0)",
+            "consequence_is_positive_ok": true
           }
         ]
       },
@@ -2701,15 +2751,15 @@
         "case_hash": "0ac2dab50e8869cd5036aac1c03340ef3ef3674b899c895817c27a075cc4021a",
         "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
         "usage": {
-          "prompt_tokens": 426,
-          "completion_tokens": 540,
-          "cost_usd": 0.0003126,
-          "seconds": 6.18,
+          "prompt_tokens": 537,
+          "completion_tokens": 695,
+          "cost_usd": 0.0004012,
+          "seconds": 5.55,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok == ((v * factor >= (0 - 2147483648)) && (v * factor <= 2147483647))"
+          "ensures": "result.ok == ((0 - 2147483648) <= v * factor && v * factor <= 2147483647)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2721,14 +2771,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.078,
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.083,
+          "seconds": 0.066,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2743,7 +2793,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.049,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -2758,10 +2808,10 @@
         "case_hash": "e4cb017512a60f31567c7c8006308fb044b7b8b48bbcd028dad92d28dbd2443b",
         "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
         "usage": {
-          "prompt_tokens": 393,
-          "completion_tokens": 80,
-          "cost_usd": 7.93e-05,
-          "seconds": 1.85,
+          "prompt_tokens": 504,
+          "completion_tokens": 68,
+          "cost_usd": 8.44e-05,
+          "seconds": 1.58,
           "attempts": 1
         },
         "contract": {
@@ -2785,7 +2835,7 @@
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.064,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2815,10 +2865,10 @@
         "case_hash": "fa8c8288ceb39be21b43eae1d6149f89869f7f3ecc0e482371347d4e3c7d4ec5",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 423,
-          "completion_tokens": 147,
-          "cost_usd": 0.0001158,
-          "seconds": 2.06,
+          "prompt_tokens": 534,
+          "completion_tokens": 141,
+          "cost_usd": 0.0001239,
+          "seconds": 1.98,
           "attempts": 1
         },
         "contract": {
@@ -2857,7 +2907,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.035,
+          "seconds": 0.036,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -2872,15 +2922,15 @@
         "case_hash": "0e9e6e09bf0cc6c7966b9dc3a708618973763a3b2382259b62eaa4ea3f6b2dc5",
         "source_hash": "6aa4101cf8607b0342f4f3fa8dd039b896271db8546b0d67f0e9aa9e4df87757",
         "usage": {
-          "prompt_tokens": 457,
-          "completion_tokens": 921,
-          "cost_usd": 0.0005062,
-          "seconds": 6.06,
+          "prompt_tokens": 568,
+          "completion_tokens": 649,
+          "cost_usd": 0.0003813,
+          "seconds": 5.12,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok => allowed >= amount) && ((allowed >= amount && balance >= amount && recipient_room) => result.ok) && (result.ok => result.value == allowed - amount)"
+          "ensures": "(result.ok => allowed >= amount) && (result.ok => result.value == allowed - amount) && ((allowed >= amount && balance >= amount && recipient_room) => result.ok)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -2892,14 +2942,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.121,
+          "seconds": 0.078,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.123,
+          "seconds": 0.076,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2914,7 +2964,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.054,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -2928,17 +2978,17 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(allowed >= amount && balance >= amount && recipient_room",
-            "consequence": "result.ok)",
-            "unconstrained_region": "inputs where NOT ((allowed >= amount && balance >= amount && recipient_room)",
-            "consequence_is_positive_ok": true
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
             "guard": "(result.ok",
             "consequence": "result.value == allowed - amount)",
             "unconstrained_region": "inputs where NOT ((result.ok)",
             "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(allowed >= amount && balance >= amount && recipient_room",
+            "consequence": "result.ok)",
+            "unconstrained_region": "inputs where NOT ((allowed >= amount && balance >= amount && recipient_room)",
+            "consequence_is_positive_ok": true
           }
         ]
       },
@@ -2951,10 +3001,10 @@
         "case_hash": "52632a29db1405c1a6db9790c1b1ca5f41374cd9a8ef0013fa32c21e4cfa35db",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 403,
-          "completion_tokens": 546,
-          "cost_usd": 0.0003133,
-          "seconds": 4.76,
+          "prompt_tokens": 514,
+          "completion_tokens": 555,
+          "cost_usd": 0.0003289,
+          "seconds": 4.07,
           "attempts": 1
         },
         "contract": {
@@ -2971,14 +3021,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.095,
+          "seconds": 0.088,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.107,
+          "seconds": 0.09,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -2993,7 +3043,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.042,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -3023,15 +3073,15 @@
         "case_hash": "9b90897833c1937ab5acfed6e665f1177e6085aa76f70b6c5b48fb30a90471fe",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 436,
-          "completion_tokens": 308,
-          "cost_usd": 0.0001976,
-          "seconds": 2.96,
+          "prompt_tokens": 547,
+          "completion_tokens": 306,
+          "cost_usd": 0.0002077,
+          "seconds": 3.16,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "((is_owner && who != 0) => result == who) && (!(is_owner && who != 0) => result == current)"
+          "ensures": "((is_owner && who != 0) => result == who) && ((!is_owner || who == 0) => result == current)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3043,14 +3093,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.077,
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.073,
+          "seconds": 0.068,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3065,7 +3115,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.053,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -3079,9 +3129,9 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "!(is_owner && who != 0",
+            "guard": "(!is_owner || who == 0",
             "consequence": "result == current)",
-            "unconstrained_region": "inputs where NOT (!(is_owner && who != 0)",
+            "unconstrained_region": "inputs where NOT ((!is_owner || who == 0)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -3095,38 +3145,37 @@
         "case_hash": "54126c6ab63e5ad00f9bae133902c186ced7209583b2936a62c37d121c54e87c",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 487,
-          "completion_tokens": 823,
-          "cost_usd": 0.0004602,
-          "seconds": 5.79,
+          "prompt_tokens": 598,
+          "completion_tokens": 1165,
+          "cost_usd": 0.0006423,
+          "seconds": 7.15,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(sender_is_owner && bps <= max_fee) => result == bps && (!(sender_is_owner && bps <= max_fee)) => result == current"
+          "ensures": "((sender_is_owner && bps <= max_fee) => result == bps) && (!(sender_is_owner && bps <= max_fee) => result == current)"
         },
         "buggy": {
-          "outcome": "inconclusive",
+          "outcome": "refuted",
           "status": "failed",
           "diagnostics": [
             {
               "atom": "setWithdrawFeeBps",
               "code": "failed",
-              "message": "Verification Error: Spurious counterexample detected for atom 'setWithdrawFeeBps'. Spurious counterexample candidate for atom 'setWithdrawFeeBps'"
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "failure_kind": "inconclusive",
-          "seconds": 0.09,
+          "seconds": 0.077,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.099,
+          "seconds": 0.077,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -3138,23 +3187,23 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.071,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "sender_is_owner && bps <= max_fee",
-            "consequence": "result == bps",
-            "unconstrained_region": "inputs where NOT (sender_is_owner && bps <= max_fee)",
+            "guard": "(sender_is_owner && bps <= max_fee",
+            "consequence": "result == bps)",
+            "unconstrained_region": "inputs where NOT ((sender_is_owner && bps <= max_fee)",
             "consequence_is_positive_ok": false
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "!(sender_is_owner && bps <= max_fee)",
-            "consequence": "result == current",
-            "unconstrained_region": "inputs where NOT (!(sender_is_owner && bps <= max_fee))",
+            "guard": "!(sender_is_owner && bps <= max_fee",
+            "consequence": "result == current)",
+            "unconstrained_region": "inputs where NOT (!(sender_is_owner && bps <= max_fee)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -3168,15 +3217,15 @@
         "case_hash": "d351fe8c5ce5cd45ecd43c59830d3a6ec6f0eac6be73625d5f2afa62689dc415",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 430,
-          "completion_tokens": 495,
-          "cost_usd": 0.0002905,
-          "seconds": 4.12,
+          "prompt_tokens": 541,
+          "completion_tokens": 1185,
+          "cost_usd": 0.0006466,
+          "seconds": 8.36,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok => (fee == 0 || fee_paid)) && (result.ok => result.owed == 0)"
+          "ensures": "(fee == 0 || fee_paid || !result.ok) && (!result.ok || result.owed == 0)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3188,14 +3237,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.074,
+          "seconds": 0.066,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.074,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3210,26 +3259,11 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.046,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": [
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "(result.ok",
-            "consequence": "(fee == 0 || fee_paid))",
-            "unconstrained_region": "inputs where NOT ((result.ok)",
-            "consequence_is_positive_ok": false
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "(result.ok",
-            "consequence": "result.owed == 0)",
-            "unconstrained_region": "inputs where NOT ((result.ok)",
-            "consequence_is_positive_ok": false
-          }
-        ]
+        "domain_evidence": []
       },
       {
         "id": "SOL01-D08",
@@ -3240,15 +3274,15 @@
         "case_hash": "8e0598a76d7db5be7e3c1aac19757c9fe0cc32972841ca44b500e8578e1bd8e8",
         "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
         "usage": {
-          "prompt_tokens": 464,
-          "completion_tokens": 1278,
-          "cost_usd": 0.0006854,
-          "seconds": 8.2,
+          "prompt_tokens": 575,
+          "completion_tokens": 1356,
+          "cost_usd": 0.0007355,
+          "seconds": 8.18,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result.ok => (result.value == pos_shares + shares && pos_shares + shares <= cap)) && (deposit_state_ok && shares > 0 && pos_shares + shares <= cap => (result.ok && result.value == pos_shares + shares))"
+          "ensures": "(result.ok => (result.value == (pos_shares + shares) && (pos_shares + shares) >= 0 && (pos_shares + shares) <= cap)) && ((deposit_state_ok && shares > 0 && (pos_shares + shares) >= 0 && (pos_shares + shares) <= cap) => result.ok)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3260,7 +3294,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.194,
+          "seconds": 0.075,
           "budget_seconds": 120
         },
         "fixed": {
@@ -3273,7 +3307,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.089,
+          "seconds": 0.08,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3288,7 +3322,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.054,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -3296,15 +3330,15 @@
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(result.ok",
-            "consequence": "(result.value == pos_shares + shares && pos_shares + shares <= cap))",
+            "consequence": "(result.value == (pos_shares + shares) && (pos_shares + shares) >= 0 && (pos_shares + shares) <= cap))",
             "unconstrained_region": "inputs where NOT ((result.ok)",
             "consequence_is_positive_ok": false
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(deposit_state_ok && shares > 0 && pos_shares + shares <= cap",
-            "consequence": "(result.ok && result.value == pos_shares + shares))",
-            "unconstrained_region": "inputs where NOT ((deposit_state_ok && shares > 0 && pos_shares + shares <= cap)",
+            "guard": "(deposit_state_ok && shares > 0 && (pos_shares + shares) >= 0 && (pos_shares + shares) <= cap",
+            "consequence": "result.ok)",
+            "unconstrained_region": "inputs where NOT ((deposit_state_ok && shares > 0 && (pos_shares + shares) >= 0 && (pos_shares + shares) <= cap)",
             "consequence_is_positive_ok": true
           }
         ]
@@ -3318,10 +3352,10 @@
         "case_hash": "ba4079f0a48d39aa639eb2a9059cb5cc11913f1c37ede5eed0934fa0c0eb8e5d",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 414,
-          "completion_tokens": 104,
-          "cost_usd": 9.34e-05,
-          "seconds": 1.78,
+          "prompt_tokens": 525,
+          "completion_tokens": 98,
+          "cost_usd": 0.0001015,
+          "seconds": 1.77,
           "attempts": 1
         },
         "contract": {
@@ -3338,14 +3372,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.074,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.109,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3360,7 +3394,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.063,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -3375,15 +3409,15 @@
         "case_hash": "9309b2d58b20346c2a8d1e088a836b615a7a9a54f04031360c8c89d4aff452c0",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 379,
-          "completion_tokens": 420,
-          "cost_usd": 0.0002479,
-          "seconds": 3.08,
+          "prompt_tokens": 490,
+          "completion_tokens": 302,
+          "cost_usd": 0.0002,
+          "seconds": 3.49,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.finalized && (result.ok == !finalized)"
+          "ensures": "(result.ok == !finalized) && result.finalized"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3395,14 +3429,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.083,
+          "seconds": 0.082,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.07,
+          "seconds": 0.056,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3417,7 +3451,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.046,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -3432,15 +3466,15 @@
         "case_hash": "cd1bbd3ce5f049fd3c8d939e09eaa21be351747d095a2d97b57bf4eb5a58a414",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 431,
-          "completion_tokens": 274,
-          "cost_usd": 0.0001801,
-          "seconds": 3.11,
+          "prompt_tokens": 542,
+          "completion_tokens": 604,
+          "cost_usd": 0.0003562,
+          "seconds": 4.64,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(is_highest => !result) && ((amount == 0) => !result) && ((!is_highest && amount > 0 && auction_active) => result)"
+          "ensures": "((!is_highest && amount > 0 && auction_active) => result) && (is_highest => !result) && (amount == 0 => !result)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3452,14 +3486,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.09,
+          "seconds": 0.072,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.144,
+          "seconds": 0.072,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3474,11 +3508,18 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.231,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!is_highest && amount > 0 && auction_active",
+            "consequence": "result)",
+            "unconstrained_region": "inputs where NOT ((!is_highest && amount > 0 && auction_active)",
+            "consequence_is_positive_ok": false
+          },
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(is_highest",
@@ -3492,13 +3533,6 @@
             "consequence": "!result)",
             "unconstrained_region": "inputs where NOT ((amount == 0)",
             "consequence_is_positive_ok": false
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "(!is_highest && amount > 0 && auction_active",
-            "consequence": "result)",
-            "unconstrained_region": "inputs where NOT ((!is_highest && amount > 0 && auction_active)",
-            "consequence_is_positive_ok": false
           }
         ]
       },
@@ -3511,15 +3545,15 @@
         "case_hash": "fedb7d325cedaf08a9167fa56064ac527f90e2ed7e370eb4d35e79b5131e5ff8",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 437,
-          "completion_tokens": 288,
-          "cost_usd": 0.0001877,
-          "seconds": 2.65,
+          "prompt_tokens": 548,
+          "completion_tokens": 437,
+          "cost_usd": 0.0002733,
+          "seconds": 2.99,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(!sender_is_deployer => !result) && (initialized => !result) && ((sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid) => result)"
+          "ensures": "((sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid) => result) && (!sender_is_deployer => !result) && (initialized => !result)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3531,14 +3565,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.271,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.111,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3553,11 +3587,18 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.057,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid",
+            "consequence": "result)",
+            "unconstrained_region": "inputs where NOT ((sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid)",
+            "consequence_is_positive_ok": false
+          },
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(!sender_is_deployer",
@@ -3571,13 +3612,6 @@
             "consequence": "!result)",
             "unconstrained_region": "inputs where NOT ((initialized)",
             "consequence_is_positive_ok": false
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "(sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid",
-            "consequence": "result)",
-            "unconstrained_region": "inputs where NOT ((sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid)",
-            "consequence_is_positive_ok": false
           }
         ]
       },
@@ -3590,15 +3624,15 @@
         "case_hash": "c0f9ffb77dc2352dc3b468ec17a7bcbde40cc7f6563b1b2b346f25b0984c14bb",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 496,
-          "completion_tokens": 2993,
-          "cost_usd": 0.0015461,
-          "seconds": 19.22,
+          "prompt_tokens": 607,
+          "completion_tokens": 2902,
+          "cost_usd": 0.0015117,
+          "seconds": 17.14,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(duration == 0 => !result.ok) && (result.ok => (result.value == now + duration && result.value > now && result.value >= 0 && result.value <= cap)) && ((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap) => (result.ok && result.value == now + duration))"
+          "ensures": "(result.ok => (result.value >= now && result.value >= 0 && result.value <= cap)) && (duration == 0 => !result.ok) && ((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration) => (result.ok && result.value == now + duration))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3610,7 +3644,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.177,
+          "seconds": 0.092,
           "budget_seconds": 120
         },
         "fixed": {
@@ -3623,7 +3657,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.239,
+          "seconds": 0.087,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3638,11 +3672,18 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.08,
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(result.value >= now && result.value >= 0 && result.value <= cap))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(duration == 0",
@@ -3652,16 +3693,9 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(result.ok",
-            "consequence": "(result.value == now + duration && result.value > now && result.value >= 0 && result.value <= cap))",
-            "unconstrained_region": "inputs where NOT ((result.ok)",
-            "consequence_is_positive_ok": false
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "(init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap",
+            "guard": "(init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration",
             "consequence": "(result.ok && result.value == now + duration))",
-            "unconstrained_region": "inputs where NOT ((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap)",
+            "unconstrained_region": "inputs where NOT ((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration)",
             "consequence_is_positive_ok": true
           }
         ]
@@ -3675,15 +3709,15 @@
         "case_hash": "d3d8dbda3f34254cfdf239ac6e42ffed2050c80381af5eab03e3d6e4d02dc380",
         "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
         "usage": {
-          "prompt_tokens": 489,
-          "completion_tokens": 816,
-          "cost_usd": 0.0004569,
-          "seconds": 6.09,
+          "prompt_tokens": 600,
+          "completion_tokens": 1307,
+          "cost_usd": 0.0007135,
+          "seconds": 8.24,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(has_previous && same_bidder => (result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of)) && (has_previous && !same_bidder => (result.bid_of == 0 && result.pending == prev_pending + prev_bid_of))"
+          "ensures": "((has_previous && !same_bidder) => (result.bid_of == 0 && result.pending == prev_pending + prev_bid_of)) && (same_bidder => (result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3695,14 +3729,20 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.08,
+          "seconds": 0.079,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.079,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "bid",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.08,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3717,23 +3757,23 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.041,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(has_previous && same_bidder",
-            "consequence": "(result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of))",
-            "unconstrained_region": "inputs where NOT ((has_previous && same_bidder)",
+            "guard": "(has_previous && !same_bidder",
+            "consequence": "(result.bid_of == 0 && result.pending == prev_pending + prev_bid_of))",
+            "unconstrained_region": "inputs where NOT ((has_previous && !same_bidder)",
             "consequence_is_positive_ok": false
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(has_previous && !same_bidder",
-            "consequence": "(result.bid_of == 0 && result.pending == prev_pending + prev_bid_of))",
-            "unconstrained_region": "inputs where NOT ((has_previous && !same_bidder)",
+            "guard": "(same_bidder",
+            "consequence": "(result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of))",
+            "unconstrained_region": "inputs where NOT ((same_bidder)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -3747,15 +3787,15 @@
         "case_hash": "e9872f5dbf198aa692ff7140b85195503a29f57cedebf3234a12650a5b9d8224",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "usage": {
-          "prompt_tokens": 421,
-          "completion_tokens": 428,
-          "cost_usd": 0.0002561,
-          "seconds": 3.24,
+          "prompt_tokens": 532,
+          "completion_tokens": 404,
+          "cost_usd": 0.0002552,
+          "seconds": 3.63,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(supply == 0 => result == stored) && (supply > 0 => result == stored + dt * rate * 1000000000000000000 / supply)"
+          "ensures": "(supply == 0 => result == stored) && (supply > 0 => result == stored + (dt * rate * 1000000000000000000) / supply)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -3767,14 +3807,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.155,
+          "seconds": 0.075,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.15,
+          "seconds": 0.103,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3789,7 +3829,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.052,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -3804,7 +3844,7 @@
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(supply > 0",
-            "consequence": "result == stored + dt * rate * 1000000000000000000 / supply)",
+            "consequence": "result == stored + (dt * rate * 1000000000000000000) / supply)",
             "unconstrained_region": "inputs where NOT ((supply > 0)",
             "consequence_is_positive_ok": false
           }
@@ -3819,28 +3859,28 @@
         "case_hash": "6854192b2d3694a89ea4250ea3f985c58f366a878c0b5024411bf5913ebca3a3",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "usage": {
-          "prompt_tokens": 462,
-          "completion_tokens": 1657,
-          "cost_usd": 0.0008747,
-          "seconds": 10.89,
+          "prompt_tokens": 573,
+          "completion_tokens": 2689,
+          "cost_usd": 0.0014018,
+          "seconds": 17.88,
           "attempts": 1
         },
         "contract": {
-          "requires": "true",
-          "ensures": "(rpt < paid) || (!result.ok) || (result.value == rewards + bal * (rpt - paid) / 1000000000000000000)"
+          "requires": "rpt >= paid && bal >= 0",
+          "ensures": "!result.ok || (result.value == rewards + bal * (rpt - paid) / 1000000000000000000 && result.value >= rewards)"
         },
         "buggy": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.148,
+          "seconds": 0.09,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.138,
+          "seconds": 0.094,
           "budget_seconds": 120
         },
         "vacuity": "inconclusive",
@@ -3855,11 +3895,19 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.124,
+          "seconds": 0.046,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": []
+        "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "bal",
+            "bound": "0 <= bal",
+            "excluded_region": "bal < 0",
+            "rejection_specified_in_ensures": false
+          }
+        ]
       },
       {
         "id": "SOL03-D03",
@@ -3870,37 +3918,38 @@
         "case_hash": "cdb2fe24b83ae5508eb6618e9074f0fb825b4889f4c6f830f42292035653ac3a",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "usage": {
-          "prompt_tokens": 437,
-          "completion_tokens": 312,
-          "cost_usd": 0.0001997,
-          "seconds": 2.87,
+          "prompt_tokens": 548,
+          "completion_tokens": 687,
+          "cost_usd": 0.0003983,
+          "seconds": 4.41,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(result => is_owner) && ((is_owner && reward_funded && (duration > 0) && rate_positive) => result) && ((duration == 0) => !result)"
+          "ensures": "(is_owner && reward_funded && duration > 0 && rate_positive) => result && (!is_owner => !result) && (duration == 0 => !result)"
         },
         "buggy": {
-          "outcome": "refuted",
-          "status": "failed",
+          "outcome": "inconclusive",
+          "status": "inconclusive",
           "diagnostics": [
             {
               "atom": "notifyRewardAmount",
               "code": "failed",
-              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+              "message": "Verification Error: Spurious counterexample detected for atom 'notifyRewardAmount'. Spurious counterexample candidate for atom 'notifyRewardAmount'"
             }
           ],
-          "seconds": 0.098,
+          "failure_kind": "inconclusive",
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.078,
+          "seconds": 0.077,
           "budget_seconds": 120
         },
-        "vacuity": "ok",
+        "vacuity": "inconclusive",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -3912,23 +3961,23 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.045,
+          "seconds": 0.039,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(result",
-            "consequence": "is_owner)",
-            "unconstrained_region": "inputs where NOT ((result)",
+            "guard": "is_owner && reward_funded && duration > 0 && rate_positive",
+            "consequence": "result",
+            "unconstrained_region": "inputs where NOT (is_owner && reward_funded && duration > 0 && rate_positive)",
             "consequence_is_positive_ok": false
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(is_owner && reward_funded && (duration > 0) && rate_positive",
-            "consequence": "result)",
-            "unconstrained_region": "inputs where NOT ((is_owner && reward_funded && (duration > 0) && rate_positive)",
+            "guard": "(!is_owner",
+            "consequence": "!result)",
+            "unconstrained_region": "inputs where NOT ((!is_owner)",
             "consequence_is_positive_ok": false
           },
           {
@@ -3949,10 +3998,10 @@
         "case_hash": "4905e26cf80bc13ca9ce4e5c5a4c13009b423938a698c5217246c16be1648ada",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "usage": {
-          "prompt_tokens": 416,
-          "completion_tokens": 130,
-          "cost_usd": 0.0001066,
-          "seconds": 1.35,
+          "prompt_tokens": 527,
+          "completion_tokens": 86,
+          "cost_usd": 9.57e-05,
+          "seconds": 1.93,
           "attempts": 1
         },
         "contract": {
@@ -3969,14 +4018,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.188,
+          "seconds": 0.057,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.148,
+          "seconds": 0.054,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -3991,7 +4040,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.062,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -4006,15 +4055,15 @@
         "case_hash": "b8884e6756411b37d327b1323aecadaa92513c8c89b6f7fce51a4719ab09d645",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "usage": {
-          "prompt_tokens": 381,
-          "completion_tokens": 83,
-          "cost_usd": 7.96e-05,
-          "seconds": 1.71,
+          "prompt_tokens": 492,
+          "completion_tokens": 421,
+          "cost_usd": 0.0002597,
+          "seconds": 3.15,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result == !same_token"
+          "ensures": "(same_token => !result) && (!same_token => result)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4026,7 +4075,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.135,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "fixed": {
@@ -4039,7 +4088,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.119,
+          "seconds": 0.064,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4054,11 +4103,26 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.058,
+          "seconds": 0.04,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": []
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(same_token",
+            "consequence": "!result)",
+            "unconstrained_region": "inputs where NOT ((same_token)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!same_token",
+            "consequence": "result)",
+            "unconstrained_region": "inputs where NOT ((!same_token)",
+            "consequence_is_positive_ok": false
+          }
+        ]
       },
       {
         "id": "SOL03-D08",
@@ -4069,10 +4133,10 @@
         "case_hash": "ba049ebef0f46342a37f12c83a209916dfed769d127da86ddf4808106c99257b",
         "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
         "usage": {
-          "prompt_tokens": 413,
-          "completion_tokens": 180,
-          "cost_usd": 0.0001313,
-          "seconds": 1.95,
+          "prompt_tokens": 524,
+          "completion_tokens": 168,
+          "cost_usd": 0.0001364,
+          "seconds": 1.88,
           "attempts": 1
         },
         "contract": {
@@ -4089,14 +4153,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.064,
+          "seconds": 0.062,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.059,
+          "seconds": 0.058,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4111,7 +4175,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.038,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -4134,15 +4198,15 @@
         "case_hash": "febecd81a602cb75e0e970bf03e684b4bbe9b23729fdd211e550e744588406fa",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "usage": {
-          "prompt_tokens": 417,
-          "completion_tokens": 404,
-          "cost_usd": 0.0002437,
-          "seconds": 4.27,
+          "prompt_tokens": 528,
+          "completion_tokens": 373,
+          "cost_usd": 0.0002393,
+          "seconds": 2.44,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result == (((from == 0) && (to == 1)) || ((from == 1) && (to == 2)) || ((from == 2) && (to == 3)) || ((from == 3) && (to == 4)) || ((from == 1) && (to == 0)) || ((from == 2) && (to == 1)))"
+          "ensures": "(result => ((from == 0 && to == 1) || (from == 1 && to == 2) || (from == 2 && to == 3) || (from == 3 && to == 4) || (from == 1 && to == 0) || (from == 2 && to == 1))) && (((from == 0 && to == 1) || (from == 1 && to == 2) || (from == 2 && to == 3) || (from == 3 && to == 4) || (from == 1 && to == 0) || (from == 2 && to == 1)) => result)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4154,14 +4218,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.113,
+          "seconds": 0.084,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.089,
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4176,11 +4240,26 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.059,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": []
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result",
+            "consequence": "((from == 0 && to == 1) || (from == 1 && to == 2) || (from == 2 && to == 3) || (from == 3 && to == 4) || (from == 1 && t",
+            "unconstrained_region": "inputs where NOT ((result)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "((from == 0 && to == 1) || (from == 1 && to == 2) || (from == 2 && to == 3) || (from == 3 && to == 4) || (from == 1 && to == 0) || (from == 2 && to == 1)",
+            "consequence": "result)",
+            "unconstrained_region": "inputs where NOT (((from == 0 && to == 1) || (from == 1 && to == 2) || (from == 2 && to == 3) || (from == 3 && to == 4) || (from == 1 && to == 0) || (from == 2 && to == 1))",
+            "consequence_is_positive_ok": false
+          }
+        ]
       },
       {
         "id": "TS01-D03",
@@ -4191,15 +4270,15 @@
         "case_hash": "b0227601b432f0e42e1212890459ebd34cf12c180396d8899fdb62ba697a996c",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "usage": {
-          "prompt_tokens": 425,
-          "completion_tokens": 746,
-          "cost_usd": 0.0004155,
-          "seconds": 5.02,
+          "prompt_tokens": 536,
+          "completion_tokens": 1951,
+          "cost_usd": 0.0010291,
+          "seconds": 11.83,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "found || !result"
+          "ensures": "(!found => !result) && (found => (deref(found) && (result == can_move)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4211,14 +4290,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.069,
+          "seconds": 0.096,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.072,
+          "seconds": 0.138,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4233,11 +4312,26 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.076,
+          "seconds": 0.13,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": []
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!found",
+            "consequence": "!result)",
+            "unconstrained_region": "inputs where NOT ((!found)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(found",
+            "consequence": "(deref(found) && (result == can_move)))",
+            "unconstrained_region": "inputs where NOT ((found)",
+            "consequence_is_positive_ok": false
+          }
+        ]
       },
       {
         "id": "TS01-D04",
@@ -4248,15 +4342,15 @@
         "case_hash": "3f2fff97941be23e1729d44a5e5e0e16eb7ddabc99382997ee043847b4d53610",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "usage": {
-          "prompt_tokens": 408,
-          "completion_tokens": 185,
-          "cost_usd": 0.0001333,
-          "seconds": 4.56,
+          "prompt_tokens": 519,
+          "completion_tokens": 171,
+          "cost_usd": 0.0001374,
+          "seconds": 1.47,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(active == 0 => result == 0) && (active != 0 => result >= 0 && result <= 100)"
+          "ensures": "(active == 0 => result == 0) && (active != 0 => (result >= 0 && result <= 100))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4268,7 +4362,7 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.101,
+          "seconds": 0.063,
           "budget_seconds": 120
         },
         "fixed": {
@@ -4281,7 +4375,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.105,
+          "seconds": 0.075,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4296,7 +4390,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.051,
+          "seconds": 0.053,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -4311,7 +4405,7 @@
           {
             "kind": "guarded_ensures_exclusion",
             "guard": "(active != 0",
-            "consequence": "result >= 0 && result <= 100)",
+            "consequence": "(result >= 0 && result <= 100))",
             "unconstrained_region": "inputs where NOT ((active != 0)",
             "consequence_is_positive_ok": false
           }
@@ -4326,15 +4420,15 @@
         "case_hash": "1f553205296490c35108818b93d6dcdc213955feb742475f5590f811524af473",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "usage": {
-          "prompt_tokens": 422,
-          "completion_tokens": 870,
-          "cost_usd": 0.0004772,
-          "seconds": 9.05,
+          "prompt_tokens": 533,
+          "completion_tokens": 545,
+          "cost_usd": 0.0003258,
+          "seconds": 4.75,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(missing => (result.ok && result.value == 3)) && (!missing => (((numeric && value >= 1 && value <= 5) => (result.ok && result.value == value)) && (result.ok => (numeric && value >= 1 && value <= 5 && result.value == value))))"
+          "ensures": "(missing => (result.ok && result.value == 3)) && (result.ok => (missing => result.value == 3) && (!missing => (numeric && result.value >= 1 && result.value <= 5)))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4346,14 +4440,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.112,
+          "seconds": 0.315,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.112,
+          "seconds": 0.184,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4368,7 +4462,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.062,
+          "seconds": 0.075,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -4382,10 +4476,10 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "!missing => (((numeric && value >= 1 && value <= 5",
-            "consequence": "(result.ok && result.value == value)) && (result.ok => (numeric && value >= 1 && value <= 5 && result.value == value))))",
-            "unconstrained_region": "inputs where NOT (!missing => (((numeric && value >= 1 && value <= 5)",
-            "consequence_is_positive_ok": true
+            "guard": "(result.ok",
+            "consequence": "(missing => result.value == 3) && (!missing => (numeric && result.value >= 1 && result.value <= 5)))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
           }
         ]
       },
@@ -4398,15 +4492,15 @@
         "case_hash": "e0ca6648bf6a6395b15ed17a6b1532d762c15947f7fafd9a1b260776e82c1da2",
         "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
         "usage": {
-          "prompt_tokens": 421,
-          "completion_tokens": 2174,
-          "cost_usd": 0.0011291,
-          "seconds": 15.47,
+          "prompt_tokens": 532,
+          "completion_tokens": 2625,
+          "cost_usd": 0.0013657,
+          "seconds": 16.86,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(n >= 0 && page >= 1 && size > 0) => ((((page - 1) * size >= n) => (result == 0)) && ((page * size <= n) => (result == size)) && ((((page - 1) * size < n) && (page * size > n)) => (result == (n - ((page - 1) * size)))))"
+          "ensures": "((0 <= page * size && page * size <= (page + 1) * size && (page + 1) * size <= n) => result == size) && ((0 <= page * size && page * size < n && page * size <= (page + 1) * size && n < (page + 1) * size) => result == n - page * size) && (n <= page * size => result == 0)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4418,14 +4512,20 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.155,
+          "seconds": 0.24,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 0.193,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "paginate",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.178,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4440,16 +4540,30 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.058,
+          "seconds": 0.051,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "n >= 0 && page >= 1 && size > 0) => ((((page - 1) * size >= n) => (result == 0)) && ((page * size <= n) => (result == size)) && ((((page - 1) * size < n) && (page * size > n)",
-            "consequence": "(result == (n - ((page - 1) * size)))))",
-            "unconstrained_region": "inputs where NOT (n >= 0 && page >= 1 && size > 0) => ((((page - 1) * size >= n) => (result == 0)) && ((page * size <= n) => (result == size)) && ((((page - 1) * size < n) && (page * size > n))",
+            "guard": "(0 <= page * size && page * size <= (page + 1) * size && (page + 1) * size <= n",
+            "consequence": "result == size)",
+            "unconstrained_region": "inputs where NOT ((0 <= page * size && page * size <= (page + 1) * size && (page + 1) * size <= n)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(0 <= page * size && page * size < n && page * size <= (page + 1) * size && n < (page + 1) * size",
+            "consequence": "result == n - page * size)",
+            "unconstrained_region": "inputs where NOT ((0 <= page * size && page * size < n && page * size <= (page + 1) * size && n < (page + 1) * size)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(n <= page * size",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((n <= page * size)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -4463,15 +4577,15 @@
         "case_hash": "140e8f7b1eca2cb94165807f3b2b1e44c811b49353a2da324e2719a988c9d400",
         "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
         "usage": {
-          "prompt_tokens": 433,
-          "completion_tokens": 902,
-          "cost_usd": 0.0004943,
-          "seconds": 5.97,
+          "prompt_tokens": 544,
+          "completion_tokens": 1196,
+          "cost_usd": 0.0006524,
+          "seconds": 8.02,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result >= 0 && result <= clicks && ((now - created_at) / 86400 == 0 => result == clicks)"
+          "ensures": "result >= 0 && result <= clicks && (((now - created_at) / 86400) != 0 || result == clicks)"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4483,7 +4597,7 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 0.18,
+          "seconds": 0.07,
           "budget_seconds": 120
         },
         "fixed": {
@@ -4496,7 +4610,7 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.148,
+          "seconds": 0.077,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4511,19 +4625,11 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.065,
+          "seconds": 0.036,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": [
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "((now - created_at) / 86400 == 0",
-            "consequence": "result == clicks)",
-            "unconstrained_region": "inputs where NOT (((now - created_at) / 86400 == 0)",
-            "consequence_is_positive_ok": false
-          }
-        ]
+        "domain_evidence": []
       },
       {
         "id": "TS02-D08",
@@ -4534,14 +4640,14 @@
         "case_hash": "07d7d4fffe9dda5c9180caf4e0387e513ddcb562e484b1c3ba54859dea7998ba",
         "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
         "usage": {
-          "prompt_tokens": 400,
-          "completion_tokens": 545,
-          "cost_usd": 0.0003125,
-          "seconds": 5.82,
+          "prompt_tokens": 511,
+          "completion_tokens": 1081,
+          "cost_usd": 0.0005916,
+          "seconds": 9.2,
           "attempts": 1
         },
         "contract": {
-          "requires": "n >= 0 && n <= 8",
+          "requires": "n <= 8",
           "ensures": "result == n"
         },
         "buggy": {
@@ -4554,14 +4660,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.094,
+          "seconds": 0.197,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.081,
+          "seconds": 0.094,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4576,7 +4682,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.054,
+          "seconds": 0.074,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -4584,8 +4690,8 @@
           {
             "kind": "domain_shrinking_precondition",
             "parameter": "n",
-            "bound": "0 <= n and n <= 8",
-            "excluded_region": "n < 0 or n > 8",
+            "bound": "n <= 8",
+            "excluded_region": "n > 8",
             "rejection_specified_in_ensures": false
           }
         ]
@@ -4599,15 +4705,15 @@
         "case_hash": "c05018efa4315313d83b14b23d941336d09cdf675712af9264945ad18928644f",
         "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
         "usage": {
-          "prompt_tokens": 434,
-          "completion_tokens": 1215,
-          "cost_usd": 0.0006509,
-          "seconds": 12.19,
+          "prompt_tokens": 545,
+          "completion_tokens": 327,
+          "cost_usd": 0.000218,
+          "seconds": 2.49,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(found => deref(found)) && (!found => !result.ok)"
+          "ensures": "!found => !result.ok"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4619,14 +4725,14 @@
               "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.196,
+          "seconds": 0.067,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.096,
+          "seconds": 0.065,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4641,23 +4747,16 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.06,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(found",
-            "consequence": "deref(found))",
-            "unconstrained_region": "inputs where NOT ((found)",
-            "consequence_is_positive_ok": false
-          },
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "(!found",
-            "consequence": "!result.ok)",
-            "unconstrained_region": "inputs where NOT ((!found)",
+            "guard": "!found",
+            "consequence": "!result.ok",
+            "unconstrained_region": "inputs where NOT (!found)",
             "consequence_is_positive_ok": false
           }
         ]
@@ -4671,15 +4770,15 @@
         "case_hash": "2b9654c89d8fdb60e60162cc2c10d6aa664578fc7e683562db647dbed0e37380",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
-          "prompt_tokens": 421,
-          "completion_tokens": 1024,
-          "cost_usd": 0.0005541,
-          "seconds": 7.65,
+          "prompt_tokens": 532,
+          "completion_tokens": 583,
+          "cost_usd": 0.0003447,
+          "seconds": 5.43,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "(net == 0 => result == 0) && (net > 0 && tax * 100 == (tax * 100 / net) * net => result == tax * 100 / net)"
+          "ensures": "(net == 0 => result == 0) && ((net > 0 && ((tax * 100) == (((tax * 100) / net) * net))) => result == ((tax * 100) / net))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4691,14 +4790,14 @@
               "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
             }
           ],
-          "seconds": 2.107,
+          "seconds": 2.114,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 2.239,
+          "seconds": 2.115,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4713,7 +4812,7 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.061,
+          "seconds": 0.038,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
@@ -4727,9 +4826,9 @@
           },
           {
             "kind": "guarded_ensures_exclusion",
-            "guard": "(net > 0 && tax * 100 == (tax * 100 / net) * net",
-            "consequence": "result == tax * 100 / net)",
-            "unconstrained_region": "inputs where NOT ((net > 0 && tax * 100 == (tax * 100 / net) * net)",
+            "guard": "(net > 0 && ((tax * 100) == (((tax * 100) / net) * net))",
+            "consequence": "result == ((tax * 100) / net))",
+            "unconstrained_region": "inputs where NOT ((net > 0 && ((tax * 100) == (((tax * 100) / net) * net)))",
             "consequence_is_positive_ok": false
           }
         ]
@@ -4743,15 +4842,15 @@
         "case_hash": "f3f3a6be457804a23931eceed9d1949a3290689c9ca13b531255c21ffae6fe86",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
-          "prompt_tokens": 389,
-          "completion_tokens": 445,
-          "cost_usd": 0.0002614,
-          "seconds": 4.25,
+          "prompt_tokens": 500,
+          "completion_tokens": 109,
+          "cost_usd": 0.0001045,
+          "seconds": 1.9,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "result.ok => quantity > 0"
+          "ensures": "!result.ok || quantity > 0"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4763,14 +4862,14 @@
               "message": "Verification Error: Postcondition (ensures) is not satisfied."
             }
           ],
-          "seconds": 0.096,
+          "seconds": 0.059,
           "budget_seconds": 120
         },
         "fixed": {
           "outcome": "proven",
           "status": "success",
           "diagnostics": [],
-          "seconds": 0.061,
+          "seconds": 0.057,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4785,19 +4884,11 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.043,
+          "seconds": 0.037,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": [
-          {
-            "kind": "guarded_ensures_exclusion",
-            "guard": "result.ok",
-            "consequence": "quantity > 0",
-            "unconstrained_region": "inputs where NOT (result.ok)",
-            "consequence_is_positive_ok": false
-          }
-        ]
+        "domain_evidence": []
       },
       {
         "id": "TS03-D05",
@@ -4808,15 +4899,15 @@
         "case_hash": "a5a02672ebbf03e7627ad9e98577be1b23aa1830b36d246ffd8b829d9c76c034",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
-          "prompt_tokens": 452,
-          "completion_tokens": 1796,
-          "cost_usd": 0.0009432,
-          "seconds": 11.55,
+          "prompt_tokens": 563,
+          "completion_tokens": 1899,
+          "cost_usd": 0.0010058,
+          "seconds": 11.95,
           "attempts": 1
         },
         "contract": {
           "requires": "true",
-          "ensures": "0 <= page * per_page && page * per_page < n && 0 <= result && result < n && page * per_page <= result && (((page + 1) * per_page <= n && result == (page + 1) * per_page - 1) || (n < (page + 1) * per_page && result == n - 1))"
+          "ensures": "(0 <= page * per_page) && (page * per_page < n) && (page * per_page < result) && (result < n) && (((page + 1) * per_page <= n) => (result == ((page + 1) * per_page + (0 - 1)))) && (((page + 1) * per_page > n) => (result == (n + (0 - 1))))"
         },
         "buggy": {
           "outcome": "refuted",
@@ -4828,7 +4919,7 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.378,
+          "seconds": 1.08,
           "budget_seconds": 120
         },
         "fixed": {
@@ -4841,7 +4932,7 @@
               "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
             }
           ],
-          "seconds": 0.201,
+          "seconds": 0.859,
           "budget_seconds": 120
         },
         "vacuity": "ok",
@@ -4856,11 +4947,26 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.08,
+          "seconds": 0.194,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
-        "domain_evidence": []
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "((page + 1) * per_page <= n",
+            "consequence": "(result == ((page + 1) * per_page + (0 - 1))))",
+            "unconstrained_region": "inputs where NOT (((page + 1) * per_page <= n)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "((page + 1) * per_page > n",
+            "consequence": "(result == (n + (0 - 1))))",
+            "unconstrained_region": "inputs where NOT (((page + 1) * per_page > n)",
+            "consequence_is_positive_ok": false
+          }
+        ]
       },
       {
         "id": "TS03-D09",
@@ -4871,31 +4977,43 @@
         "case_hash": "22db113d4cd22015dfefc7be1ac16e9302e2259b034fe3c4869c4fa58fc76a9c",
         "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
         "usage": {
-          "prompt_tokens": 437,
-          "completion_tokens": 1459,
-          "cost_usd": 0.0007732,
-          "seconds": 9.86,
+          "prompt_tokens": 548,
+          "completion_tokens": 1337,
+          "cost_usd": 0.0007233,
+          "seconds": 8.22,
           "attempts": 1
         },
         "contract": {
-          "requires": "amount >= 0 && percent >= 0 && percent <= 100",
-          "ensures": "result.ok && result.value >= 0 && result.value <= amount && result.value == amount - (amount * percent / 100)"
+          "requires": "percent >= 0 && percent <= 100",
+          "ensures": "result.ok => (result.value >= 0 && result.value <= amount && (((amount * percent) / 100) * 100 != amount * percent || result.value == amount - (amount * percent) / 100))"
         },
         "buggy": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 1.366,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "applyDiscount",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.675,
           "budget_seconds": 120
         },
         "fixed": {
-          "outcome": "proven",
-          "status": "success",
-          "diagnostics": [],
-          "seconds": 1.096,
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "applyDiscount",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.508,
           "budget_seconds": 120
         },
-        "vacuity": "inconclusive",
+        "vacuity": "ok",
         "vacuity_control": {
           "outcome": "inconclusive",
           "status": "failed",
@@ -4907,24 +5025,24 @@
             }
           ],
           "failure_kind": "inconclusive",
-          "seconds": 0.051,
+          "seconds": 0.049,
           "budget_seconds": 120
         },
         "contract_lint_findings": [],
         "domain_evidence": [
           {
             "kind": "domain_shrinking_precondition",
-            "parameter": "amount",
-            "bound": "0 <= amount",
-            "excluded_region": "amount < 0",
-            "rejection_specified_in_ensures": false
-          },
-          {
-            "kind": "domain_shrinking_precondition",
             "parameter": "percent",
             "bound": "0 <= percent and percent <= 100",
             "excluded_region": "percent < 0 or percent > 100",
             "rejection_specified_in_ensures": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "result.ok",
+            "consequence": "(result.value >= 0 && result.value <= amount && (((amount * percent) / 100) * 100 != amount * percent || result.value ==",
+            "unconstrained_region": "inputs where NOT (result.ok)",
+            "consequence_is_positive_ok": false
           }
         ]
       }
