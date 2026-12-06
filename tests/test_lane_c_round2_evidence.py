@@ -146,3 +146,17 @@ def test_evidence_has_no_checkout_paths_or_key_material():
             data = p.read_bytes()
             assert b"/home/" not in data, p
             assert b"sk-or-" not in data, p
+
+
+@pytest.mark.parametrize("merge", ["a57014edec7791ea7cb393cdeb7daeb23e4acaa8",
+                                   "d6667a2081919719922fe70da21c9ff02fae5f88"])
+def test_report_patch_digest_matches_merge(merge):
+    import subprocess
+    try:
+        diff = subprocess.run(["git", "-C", str(REPO_ROOT), "diff", "--binary", "--full-index",
+                               f"{merge}^1", merge], capture_output=True, check=True).stdout
+    except subprocess.CalledProcessError:
+        pytest.skip(f"{merge} not in this clone (shallow checkout)")
+    text = REPORT.read_text(encoding="utf-8")
+    assert hashlib.sha256(diff).hexdigest() in text
+    assert f"{len(diff)} bytes" in text

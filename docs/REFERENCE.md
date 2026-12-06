@@ -184,6 +184,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/generate_iteration2_freeze_plan.py` | 8 | iteration-2 v2 freeze plan generator machinery |
 | `scripts/replay_requires_witness.py` | 3 | Pinned replay-witness evaluator — requires-region non-emptiness scaffolding only |
 | `scripts/reconstruct_replay_sidecar.py` | 6 | Consumer-side replay sidecar reconstruction and closure validation |
+| `scripts/assemble_execution_log_chain.py` | 3 | Assemble additive execution-log chain artifact for iteration-2 rounds |
 | `scripts/evaluate_baseline_witness_retention.py` | 5 | independent pinned baseline defect witness retention evaluator |
 | `scripts/check_test_lane_registration.py` | 2 | Fail-closed CI lane registration gate for top-level pytest files. |
 | `scripts/generate_decision_packets.py` | 2 | Deterministic human decision packet generation for open real-migration rows. Prepares review; never manufactures approval. See docs/analysis/2026-12-04-human-decision-packets.md. |
@@ -921,6 +922,16 @@ Consumer-side replay sidecar reconstruction and closure validation
 | `--report` | `<REPORT>` | yes | — | output report JSON path |
 | `--rows` | `<ROWS>...` | no | `` | restrict replay to row ids (e.g. GO03-D06/run1) |
 | `--timeout` | `<TIMEOUT>` | no | `120` | — |
+
+### `scripts/assemble_execution_log_chain.py`
+
+Assemble additive execution-log chain artifact for iteration-2 rounds
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--round` | `<ROUND>` | yes | — | evidence/iteration2/roundN directory |
+| `--out` | `<OUT>` | yes | — | — |
+| `--verify-bytes` | — | no | `false` | — |
 
 ### `scripts/evaluate_baseline_witness_retention.py`
 
