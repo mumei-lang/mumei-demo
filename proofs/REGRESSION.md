@@ -29,8 +29,8 @@ Model and verifier measurements are totals over the recorded runs. Model time su
 
 | Gate | Model | Model time | Verification time | Verification budget |
 |---|---|---:|---:|---:|
-| mumei (hand-written ports) | — | — | 33.4s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
-| mumei + LLM port | openai/gpt-6-luna | 2349.4s | 156.4s / 1166 of 1166 calls | 139920.0s / 1166 of 1166 calls |
+| mumei (hand-written ports) | — | — | 52.7s / 213 of 213 calls | 25560.0s / 213 of 213 calls |
+| mumei + LLM port | openai/gpt-6-luna | 2349.4s | 153.5s / 1166 of 1166 calls | 139920.0s / 1166 of 1166 calls |
 | LLM review | openai/gpt-6-luna | 2194.6s | — | — |
 
 How to read it:
