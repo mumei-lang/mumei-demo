@@ -107,3 +107,23 @@ Resolution, both deterministic and LLM-free:
 This makes all arms consistent on verifier 0.7.3 `fb5b4652`. The mumei-llm arm
 numbers now reflect the current verifier against previously-recorded ports;
 that is a verifier-consistency artifact, not new generation evidence.
+
+## Raw artifact digest pins (added 2026-12-06, follow-up)
+
+Consumer re-verification flagged the missing doc-to-artifact digest binding as
+an evidence-chain gap (`not_established`); this section closes it. sha256 of
+the raw artifacts exactly as committed at the merge of this measurement:
+
+- `proofs/results/llm-contract-openai__gpt-6-luna.json`:
+  `4a1ab7f39ea0e8632dc61d8da00d24af6eb6296dca34f6be2d1b8654355fbd50`
+- `proofs/results/mumei.json` (reference arm, re-verified same window):
+  `b7bb9a402c493eb080c6f2525b33e6608641e7ac5b57306645e6c0ad4e2a4294`
+- `proofs/results/mumei-llm-openai__gpt-6-luna.json` (reverify, no regeneration):
+  `9e85c372c6f0ebcc78b9e24248f1bfe30c7eb773714b9f3dbaaf211806da04ac`
+- `proofs/mutation-survival/defect-directed-sensitivity.json`:
+  `88faf727ad6e1cfc1e27d04e0d488b9204061796462e3f0307123cae88a7fd58`
+- `proofs/mutation-survival/llm-contract-survival.json` (supplementary slice):
+  `0d4eed5550e2e1f8ccc411c1d8d56f689a8cadbc32a35272ad2b1e51d781e6b4`
+
+All numbers in this document derive only from these artifacts; a consumer can
+recompute every figure without any producer cooperation.

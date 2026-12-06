@@ -23,6 +23,15 @@ Known gotchas:
 - Reports regenerate under `reports/<scenario>/latest/`; keep generated output out of diffs.
 - `LLVM_SYS_170_PREFIX=/usr/lib/llvm-17` may be needed when the mumei binary is rebuilt locally.
 
+
+## Measurement evidence reports
+
+Every measurement report in `docs/analysis/` must pin the sha256 of each raw
+result artifact it derives numbers from, in a dedicated digest-pin section.
+Consumer re-verification recomputes figures from those bytes without producer
+cooperation; a report without raw artifact digest pins leaves the
+doc-to-artifact binding `not_established` and is incomplete evidence.
+
 ## Secrets and sensitive data
 
 - Never write a secret value to any output — CLI text, logs, reports, artifacts, error messages, test snapshots, PR descriptions or commit messages. Report only whether the secret is set.
