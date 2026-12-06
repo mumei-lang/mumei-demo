@@ -117,6 +117,21 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.baseline-defect-witnesses/v0": "docs/schemas/baseline-defect-witnesses-v0.md",
     "mumei-demo.baseline-witness-retention-evaluation/v0": "docs/schemas/baseline-witness-retention-evaluation-v0.md",
     "mumei-demo.iteration2-evaluation-plan/v1": "docs/schemas/iteration2-evaluation-plan-v2.md",
+    "mumei-demo.easter3-evidence-pack/v0": "docs/schemas/lane-evidence-pack-family-v0.md",
+    "mumei-demo.payment-ledger-evidence-pack/v0": "docs/schemas/lane-evidence-pack-family-v0.md",
+    "mumei-demo.iteration2-replay-sidecar/v0": "docs/schemas/iteration2-replay-sidecar-v0.md",
+}
+
+
+# Artifact-resident literals: schema strings that live in committed artifact
+# bytes (scenario evidence packs, frozen iteration-2 evidence) rather than in
+# any producer script, so the script scan cannot discover them. Registration
+# is declarative with the owning artifact paths recorded as owners. Discovery
+# limitation documented honestly — never silently absent from the inventory.
+ARTIFACT_RESIDENT_SCHEMAS = {
+    "mumei-demo.easter3-evidence-pack/v0": ["scenarios/real_migration_easter3/evidence/pack.json"],
+    "mumei-demo.payment-ledger-evidence-pack/v0": ["scenarios/real_migration_payment_ledger/evidence/pack.json"],
+    "mumei-demo.iteration2-replay-sidecar/v0": ["evidence/iteration2/round3/replay_sidecar_manifest.json"],
 }
 
 
@@ -126,6 +141,8 @@ def scan_schemas():
         text = path.read_text()
         for m in sorted(set(SCHEMA_RE.findall(text))):
             owners.setdefault(m, set()).add(f"scripts/{path.name}")
+    for literal, paths in ARTIFACT_RESIDENT_SCHEMAS.items():
+        owners.setdefault(literal, set()).update(paths)
     return owners
 
 
