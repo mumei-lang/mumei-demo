@@ -62,6 +62,11 @@ def test_archive_covers_pack_and_binds_every_members_bytes(archive_bytes, manife
                 assert pins[entry["path"]]["sha256"] == entry["sha256"]
 
 
+def test_packager_rejects_crlf_converted_manifest(manifest_bytes):
+    with pytest.raises(ValueError, match="bundle manifest must use LF line endings"):
+        bundle.build_bundle(bundle.ROOT, manifest_bytes.replace(b"\n", b"\r\n"))
+
+
 def test_extracted_bundle_can_be_rechecked_offline(archive_bytes, tmp_path):
     with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
         archive.extractall(tmp_path)

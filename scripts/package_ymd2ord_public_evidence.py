@@ -58,6 +58,8 @@ def source_blobs(root: Path, source: str) -> dict[str, str]:
 
 
 def build_bundle(root: Path, manifest_bytes: bytes) -> bytes:
+    if b"\r" in manifest_bytes:
+        raise ValueError("bundle manifest must use LF line endings")
     manifest = json.loads(manifest_bytes)
     if (not isinstance(manifest, dict) or set(manifest) != {"source_commit", "files"}
             or not isinstance(manifest["source_commit"], str)
