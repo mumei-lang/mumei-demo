@@ -1,0 +1,63 @@
+{
+  "schema": "machine-tv-instruction-stream/v0",
+  "version": "pilot-2",
+  "object_digest": "7f1f5136a6124573dd12188518f72f21af5eef8a57bc0e4d3568739ab76e61c0",
+  "byte_window": {
+    "section": ".text",
+    "start_offset": 0,
+    "byte_count": 13,
+    "encoding": "x86-64 machine code, objdump decimal-offset transcription"
+  },
+  "isa_profile": "x86-64 scalar subset \u2014 lifter-deferred areas (x87/mxcsr/i128/loops/calls) absent by construction of the pilot source",
+  "instructions": [
+    {
+      "offset": 0,
+      "byte_count": 3,
+      "bytes_hex": "4889f8",
+      "mnemonic": "mov",
+      "operands_text": "%rdi,%rax"
+    },
+    {
+      "offset": 3,
+      "byte_count": 3,
+      "bytes_hex": "4839f7",
+      "mnemonic": "cmp",
+      "operands_text": "%rsi,%rdi"
+    },
+    {
+      "offset": 6,
+      "byte_count": 2,
+      "bytes_hex": "7e01",
+      "mnemonic": "jle",
+      "operands_text": "9 <pilot_max+0x9>"
+    },
+    {
+      "offset": 8,
+      "byte_count": 1,
+      "bytes_hex": "c3",
+      "mnemonic": "ret",
+      "operands_text": ""
+    },
+    {
+      "offset": 9,
+      "byte_count": 3,
+      "bytes_hex": "4889f0",
+      "mnemonic": "mov",
+      "operands_text": "%rsi,%rax"
+    },
+    {
+      "offset": 12,
+      "byte_count": 1,
+      "bytes_hex": "c3",
+      "mnemonic": "ret",
+      "operands_text": ""
+    }
+  ],
+  "outside_profile_reasons": [],
+  "symbol_identity": {
+    "function": "pilot_max",
+    "toolchain": "mumei build --emit llvm-ir + llc -filetype=obj + objdump -d",
+    "object_artifact": "objects/7f1f5136a6124573dd12188518f72f21af5eef8a57bc0e4d3568739ab76e61c0.o"
+  },
+  "boundary": "byte-level objdump transcription of a real compiled object only \u2014 never translation correctness, hardware equivalence, semantic equivalence, ISA correctness, adequacy, approval, defect absence, build provenance beyond the recorded toolchain identity, or outcome-quality evidence. comparison against any model is outside scope here and belongs to the consumer's independent validation"
+}
