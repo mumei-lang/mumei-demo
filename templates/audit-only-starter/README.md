@@ -38,6 +38,11 @@ children of the `evidence` directory. Run from the consumer root:
 python3 verify_audit_artifact.py evidence
 ```
 
+If no supported source matched `code-file` and `language`, the checker
+reports `no_sources_audited` for the well-formed error artifacts, not
+`validated`. The audit job still fails because no source was audited.
+Correct the target or language before relying on the audit.
+
 SARIF **file generation** is independent of uploading to GitHub code
 scanning. The starter defaults to `upload-sarif: "false"` and requests no
 `security-events: write` permission, so it does not require GitHub

@@ -6,6 +6,7 @@ from pathlib import Path
 
 FINDING_COUNTS = {"code", "confirmed", "spec", "model_limitations", "errors"}
 VERIFICATION_STATUSES = ("verified", "refuted", "unverifiable")
+NO_SOURCE_ERROR = "no supported source-code files found in directory: "
 
 
 def unique_object(pairs):
@@ -33,11 +34,26 @@ def read_object(root: Path, name: str) -> dict:
     return value
 
 
+def no_sources_audited(audit: dict) -> bool:
+    errors = audit.get("errors")
+    return (
+        "verification_status" in audit
+        and audit["verification_status"] is None
+        and audit.get("success") is False
+        and type(audit.get("total_files")) is int
+        and audit["total_files"] == 0
+        and audit.get("file_results") == []
+        and isinstance(errors, list)
+        and any(isinstance(error, str) and error.startswith(NO_SOURCE_ERROR) for error in errors)
+    )
+
+
 def verify(root: Path) -> dict:
     if root.is_symlink() or not root.is_dir():
         raise ValueError("missing regular artifact directory")
     audit = read_object(root, "audit.json")
-    if audit.get("verification_status") not in VERIFICATION_STATUSES:
+    no_sources = no_sources_audited(audit)
+    if not no_sources and audit.get("verification_status") not in VERIFICATION_STATUSES:
         raise ValueError("audit.json has invalid verification_status")
     counts = audit.get("finding_counts")
     if not isinstance(counts, dict) or not FINDING_COUNTS <= counts.keys() or any(
@@ -49,6 +65,7 @@ def verify(root: Path) -> dict:
     if sarif.get("version") != "2.1.0" or not isinstance(runs, list) or not runs:
         raise ValueError("audit.sarif is not a SARIF 2.1.0 report with runs")
     result_count = 0
+    has_audit_error = False
     for run in runs:
         tool = run.get("tool") if isinstance(run, dict) else None
         driver = tool.get("driver") if isinstance(tool, dict) else None
@@ -63,7 +80,14 @@ def verify(root: Path) -> dict:
         ):
             raise ValueError("audit.sarif run has invalid results")
         result_count += len(results)
-    return {"status": "validated", "sarif_runs": len(runs), "sarif_results": result_count}
+        has_audit_error |= any(
+            row["ruleId"] == "mumei.audit/audit-error" and row.get("level") == "error"
+            for row in results
+        )
+    if no_sources and (not counts["errors"] or not has_audit_error):
+        raise ValueError("no-sources audit is missing its operational error evidence")
+    status = "no_sources_audited" if no_sources else "validated"
+    return {"status": status, "sarif_runs": len(runs), "sarif_results": result_count}
 
 
 if __name__ == "__main__":

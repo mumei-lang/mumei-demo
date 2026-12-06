@@ -66,6 +66,33 @@ def test_envelope_validation_does_not_depend_on_a_passing_audit(tmp_path):
     assert VERIFY(tmp_path)["status"] == "validated"
 
 
+@pytest.mark.parametrize("change", [None, "missing_status", "different_error", "missing_sarif_error"])
+def test_no_matching_sources_is_a_distinct_error_artifact_outcome(tmp_path, change):
+    audit = load("audit.json")
+    audit.update(
+        success=False, verification_status=None, total_files=0, file_results=[],
+        errors=["no supported source-code files found in directory: input"],
+    )
+    audit["finding_counts"]["errors"] = 1
+    sarif = load("audit.sarif")
+    sarif["runs"][0]["results"] = [{"ruleId": "mumei.audit/audit-error", "level": "error"}]
+    if change == "missing_status":
+        del audit["verification_status"]
+    elif change == "different_error":
+        audit["errors"] = ["audit failed for another reason"]
+    elif change == "missing_sarif_error":
+        sarif["runs"][0]["results"] = []
+    (tmp_path / "audit.json").write_text(json.dumps(audit))
+    (tmp_path / "audit.sarif").write_text(json.dumps(sarif))
+    if change is None:
+        assert VERIFY(tmp_path) == {
+            "status": "no_sources_audited", "sarif_runs": 1, "sarif_results": 1,
+        }
+    else:
+        with pytest.raises(ValueError, match="invalid verification_status|missing its operational error evidence"):
+            VERIFY(tmp_path)
+
+
 @pytest.mark.parametrize(
     ("name", "replacement", "error"),
     [
