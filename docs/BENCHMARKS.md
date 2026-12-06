@@ -186,6 +186,18 @@ not acceptance or proof promotion. The 95.1% figure is a projection of
 current benchmark evidence over the coverage-reachable denominator, not a
 claim about arbitrary programs.
 
+**Wave 4 closure.** Per roadmap [mumei#1651](https://github.com/mumei-lang/mumei/issues/1651)
+Phase 0, the Machine-TV wave-4 quantitative targets (fixed acceptance ≥75%,
+outside profile ≤5%, run-to-run variance stable, zero false acceptance) are
+met on current develop as measured above, and wave 4 is closed as a
+coverage-expansion effort. The remaining non-accepted cases are **not** a
+coverage chase: 10 are correct fail-closed machine-boundary refutations
+(contracts genuinely violated under wrapping-i64 semantics — accepting them
+would be a soundness bug), 2 are outside the native profile by design or by
+a cost/risk decision documented above, and 1 is research-grade solver-hard.
+Further work on Machine-TV is classified as *assurance depth* (independent
+ISA semantics trust, per roadmap Phase 4), not acceptance-count improvement.
+
 ## Reproduce the live runs (A and B)
 
 From the demo root with a built Linux x86-64 Mumei CLI and a C linker:
