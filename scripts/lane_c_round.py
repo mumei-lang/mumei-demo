@@ -90,6 +90,19 @@ def failure_signature(stderr: str) -> str | None:
     return lines[-1][:500] if lines else None
 
 
+def audits_without_llm_calls(out_dir: Path) -> list[str]:
+    """Audit reports under `out_dir` that record no LLM call. mumei-agent
+    falls back to its deterministic path when every LLM request fails (for
+    example a provider spend limit) and still exits 0, so such an audit is not
+    an LLM-mode measurement."""
+    missing = []
+    for path in sorted(out_dir.rglob("audit.json")):
+        usage = json.loads(path.read_text(encoding="utf-8")).get("llm_usage") or {}
+        if not usage.get("calls"):
+            missing.append(path.relative_to(out_dir).as_posix())
+    return missing
+
+
 def default_invoke(cmd: list[str], cwd: Path, timeout: int) -> tuple[int, str, str]:
     try:
         proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
@@ -160,6 +173,10 @@ def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
         err_path.write_text(stderr, encoding="utf-8")
         coverage = out_dir / "coverage.json"
         success = rc == 0 and coverage.is_file()
+        signature = None if success else (failure_signature(stderr) or f"exit {rc}")
+        if success and (no_llm := audits_without_llm_calls(out_dir)):
+            success = False
+            signature = f"no LLM calls recorded in {', '.join(no_llm)}"
         row = {
             "specimen": rel,
             "attempt": n,
@@ -168,7 +185,7 @@ def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
             "seconds": seconds,
             "exit_code": rc,
             "outcome": "success" if success else "failed",
-            "failure_signature": None if success else (failure_signature(stderr) or f"exit {rc}"),
+            "failure_signature": signature,
             "stdout_sha256": sha256_bytes(stdout.encode()),
             "stderr_sha256": sha256_bytes(stderr.encode()),
         }
