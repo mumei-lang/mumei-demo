@@ -1,0 +1,26 @@
+## No-.mm 監査レポート
+
+- ステータス: **要レビュー**
+- コード: `<workspace>/tiny_ledger.py`
+- 言語: `python`
+- verification_status: `refuted`
+- finding_counts: `code=1, confirmed=0, spec=0, model_limitations=0, errors=0`
+
+### 次の手順 (V1-E-1)
+1. **[V1-E-1:重要]** migrate-suggest で .mm スケルトンを生成
+   ```bash
+   mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm
+   ```
+2. **[V1-E-1:通常]** underspecified な意図を明文化（推測で補完しない）: split_cents.ensures
+   ```bash
+   mumei-agent validate-spec --input <spec> --format human
+   ```
+3. **[V1-E-1:情報]** underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 1件 / unknown 0件
+
+### 人手レビュー入口
+- `next_steps` が human review の最初の入口です。
+- `verification_violations`: ["Python function `split_cents` can divide by `recipients` without a non-zero contract (Z3 counterexample: recipients=0)"]
+
+### 検出事項
+- `verification_violations`
+  - Python function `split_cents` can divide by `recipients` without a non-zero contract (Z3 counterexample: recipients=0)

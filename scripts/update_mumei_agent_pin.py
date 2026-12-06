@@ -24,6 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 PIN_SURFACES = (
     ".github/workflows/audit-action-consumer.yml",
+    "templates/audit-only-starter/.github/workflows/mumei-audit.yml",
     "templates/payment-ledger-starter/.github/workflows/mumei-audit.yml",
     "templates/payment-ledger-starter/README.md",
     "docs/CI_REFERENCE.md",
@@ -59,6 +60,7 @@ def load_surface(root: Path, relative: str) -> str:
 
 WORKFLOW_SURFACES = (
     ".github/workflows/audit-action-consumer.yml",
+    "templates/audit-only-starter/.github/workflows/mumei-audit.yml",
     "templates/payment-ledger-starter/.github/workflows/mumei-audit.yml",
 )
 
