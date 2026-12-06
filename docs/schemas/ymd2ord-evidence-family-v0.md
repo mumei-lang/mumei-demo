@@ -1,0 +1,37 @@
+# Canonical layout spec — ymd2ord evidence family v0
+
+Status: canonical. Registry-bound in `schemas/registry.json`. One document
+binding `mumei-demo.ymd2ord-consumer-recheck/v0`,
+`mumei-demo.ymd2ord-evidence-pack/v0`,
+`mumei-demo.ymd2ord-agent-spec-quality/v0`,
+`mumei-demo.ymd2ord-mutation-controls/v0`,
+`mumei-demo.easter3-mutation-controls/v0`.
+
+## 1. Artifact identities
+
+- `ymd2ord-consumer-recheck/v0` — consumer-side independent recheck, written
+  by `scripts/verify_ymd2ord_evidence.py` (SCHEMA constant at line 21)
+- `ymd2ord-evidence-pack/v0` — the lane evidence pack the recheck consumes
+- `ymd2ord-agent-spec-quality/v0` — agent specification-quality evidence,
+  written by `scripts/agent_spec_quality_ymd2ord.py`; when the sibling
+  mumei-agent checkout, the verifier binary, or the fidelity modules are
+  unavailable the artifact degrades honestly: `status` exactly
+  `not_established` with a machine-readable `reason` and the verbatim
+  boundary "agent specification-quality evidence is unavailable in this
+  environment; its absence must not be read as evidence for or against the
+  contract" — absence is never fabricated evidence
+- `ymd2ord-mutation-controls/v0` / `easter3-mutation-controls/v0` —
+  mutation-control artifacts consumed by the migration readiness report
+  (`scripts/generate_migration_readiness_report.py`, required input
+  `mutation_controls`)
+
+## 2. Binding and versioning notes
+
+Curated traceability fixtures carry explicit curated provenance; their
+absence degrades to needs_review, never fabrication. Degraded artifacts are
+first-class honest evidence states — consumers must read `not_established`
+as unavailability, never as evidence for or against.
+
+## 3. Changelog
+
+- v0 (2026-12-06): initial binding — schema registry batch D.
