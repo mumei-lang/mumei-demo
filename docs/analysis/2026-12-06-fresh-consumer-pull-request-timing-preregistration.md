@@ -154,8 +154,9 @@ The PR command uses the GitHub REST equivalent of `gh pr create`, which
 is unavailable in the configured shell. It uses the same preflighted
 GitHub CLI identity. Use repository-level workflow discovery: the workflow
 is introduced by the PR and is not present on the default branch. Poll every two seconds for
-up to 120 queries. Require exactly one matching event, workflow path,
-branch and head commit; zero matches before the cap are pending, and
+up to 120 queries. Require exactly one matching event, workflow path
+(ignoring any GitHub-added `@ref` suffix), branch and head commit;
+zero matches before the cap are pending, and
 multiple matches are an ambiguous observation, not permission to pick
 the fastest run. Use the run's first attempt only. Wait up to 1,800 seconds
 for that run to finish; neither cap changes the 600-second target.
@@ -169,7 +170,8 @@ find_run() {
       -F per_page=100 > "$OUT/run-search.json" || return
     matches=$(jq -c --arg sha "$head_sha" --arg branch "$branch" '
       [.workflow_runs[] | select(.event == "pull_request" and .head_sha == $sha
-        and .head_branch == $branch and .path == ".github/workflows/mumei-audit.yml")]
+        and .head_branch == $branch
+        and ((.path // "") | split("@")[0]) == ".github/workflows/mumei-audit.yml")]
     ' "$OUT/run-search.json") || return
     case "$(jq length <<< "$matches")" in
       0) sleep 2 ;;

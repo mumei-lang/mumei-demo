@@ -1,6 +1,7 @@
 """Check the consumer timing preregistration without touching its sandbox."""
 
 import hashlib
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -46,3 +47,26 @@ def test_timed_commands_use_pr_event_and_local_validation():
     assert "no_sources_audited" in doc and "not_reached" in doc
     for filename in ("timeline.json", "pr.json", "run.json", "jobs.log", "artifact.zip", "checker.json"):
         assert f"$OUT/{filename}" in setup + measure + capture
+
+
+def test_run_filter_matches_plain_and_ref_qualified_workflow_paths():
+    doc = PROTOCOL.read_text()
+    jq_filter = re.search(
+        r"""matches=\$\(jq -c --arg sha "\$head_sha" --arg branch "\$branch" '(.*?)' "\$OUT/run-search.json"\)""",
+        doc,
+        re.S,
+    ).group(1)
+    workflow = ".github/workflows/mumei-audit.yml"
+    head = {"event": "pull_request", "head_sha": "a" * 40, "head_branch": "consumer-audit"}
+    runs = [
+        dict(head, id=1, path=workflow),
+        dict(head, id=2, path=f"{workflow}@refs/pull/1/merge"),
+        dict(head, id=3, path=".github/workflows/other.yml@refs/pull/1/merge"),
+        dict(head, id=4, path=None),
+    ]
+    matches = subprocess.check_output(
+        ["jq", "-c", "--arg", "sha", head["head_sha"], "--arg", "branch", head["head_branch"], jq_filter],
+        input=json.dumps({"workflow_runs": runs}),
+        text=True,
+    )
+    assert [run["id"] for run in json.loads(matches)] == [1, 2]
