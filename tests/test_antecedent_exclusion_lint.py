@@ -120,3 +120,24 @@ def test_known_residual_fa_detection_pattern():
     assert r3["SOL03-D02"]["verdict"] == "total_exclusion"
     r5 = {c["case_id"]: c for c in artifact["artifacts"]["replication/round5-armB"]["cases"]}
     assert r5["PY03-D05"]["verdict"] == "total_exclusion"
+
+
+def test_per_case_matrix_artifact_pin_and_corrected_stats():
+    """Correction-1 regression pins: the consumer-recheck-corrected statistics
+    (mumei-audit-consumer-pilot#349) must match the matrix artifact."""
+    import hashlib
+    matrix_path = REPO_ROOT / "docs/analysis/evidence/antecedent-exclusion-lint-per-case-matrix.json"
+    raw = matrix_path.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == "77613aea58b4f29b4c730939cf704d6f3d058aa10239068f4755d1a7e7f23dde"
+    matrix = json.loads(raw)
+    cases = matrix["cases"]
+    for target, fa_total, fa_det in (("SOL03-D02", 14, 9), ("PY03-D05", 19, 3), ("PY04-D10", 12, 12)):
+        rows = [v for v in cases[target].values() if v["label"] == "false_acceptance"]
+        det = [v for v in rows if v["verdict"] == "total_exclusion"]
+        assert len(rows) == fa_total, target
+        assert len(det) == fa_det, target
+    # corrected fire-rate range pins
+    artifact = json.loads((REPO_ROOT / "docs/analysis/evidence/antecedent-exclusion-lint-evaluation.json").read_text(encoding="utf-8"))
+    rates = [100 * len(s["both_right_fired"]) / s["both_right_total"] for s in artifact["summary"].values()]
+    assert 20.0 <= min(rates) < 21.0
+    assert 31.0 <= max(rates) < 32.0
