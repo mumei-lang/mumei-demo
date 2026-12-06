@@ -152,12 +152,52 @@ def test_resume_counts_recorded_failures_toward_cap(tmp_path):
     assert res["attempts"] == 3 and inv.calls == 1
 
 
-def test_secret_in_log_fails_closed_and_removes_file(tmp_path):
+def test_secret_in_log_fails_closed_and_writes_nothing(tmp_path):
     with pytest.raises(SystemExit) as exc:
         run_one(tmp_path, FakeInvoke(["fail"], leak=True))
     assert SECRET not in str(exc.value)
-    files = list((tmp_path / "round").rglob("attempt-01.stdout"))
-    assert files == []
+    assert list((tmp_path / "round").rglob("attempt-01.std*")) == []
+    assert not (tmp_path / "round" / "invocations" / REL / "attempts.jsonl").exists()
+
+
+def test_secret_in_both_streams_writes_neither(tmp_path):
+    inv = FakeInvoke(["fail"], leak=True, stderr="err " + SECRET)
+    with pytest.raises(SystemExit):
+        run_one(tmp_path, inv)
+    for p in (tmp_path / "round").rglob("*"):
+        if p.is_file():
+            assert SECRET.encode() not in p.read_bytes()
+
+
+def test_secret_in_artifact_removes_artifact_dir(tmp_path):
+    def inv(cmd, cwd, timeout):
+        rc, out, err = FakeInvoke(["ok"])(cmd, cwd, timeout)
+        (Path(cwd) / REL / "audit" / "with-llm" / "audit.md").write_text("k=" + SECRET)
+        return rc, out, err
+    with pytest.raises(SystemExit) as exc:
+        run_one(tmp_path, inv)
+    assert SECRET not in str(exc.value)
+    assert not (tmp_path / "round" / "artifacts" / REL).exists()
+
+
+def test_interrupted_attempt_counts_toward_cap(tmp_path):
+    wt = make_worktree(tmp_path)
+    rd = tmp_path / "round"
+    log_dir = rd / "invocations" / REL
+    log_dir.mkdir(parents=True)
+    (log_dir / "attempt-01.started").write_text("2026-12-06T00:00:00Z\n")
+    inv = FakeInvoke(["fail"])
+    res = lcr.measure_specimen(REL, rd, wt, ["py", REL], 2, 10, {}, [SECRET], inv)
+    assert res == {"specimen": REL, "status": "not_measured", "attempts": 2}
+    rows = lcr.load_attempts(log_dir / "attempts.jsonl")
+    assert rows[0]["failure_signature"].startswith("interrupted") and rows[0]["exit_code"] is None
+    assert inv.calls == 1
+    assert list(log_dir.glob("*.started")) == []
+
+
+def test_completed_attempt_leaves_no_marker(tmp_path):
+    _, rd, _ = run_one(tmp_path, FakeInvoke(["fail", "ok"]))
+    assert list((rd / "invocations" / REL).glob("*.started")) == []
 
 
 def test_paths_redacted_in_logs_and_artifacts(tmp_path):
@@ -362,6 +402,46 @@ def test_cmd_run_end_to_end_with_fake_invoke(tmp_path, monkeypatch, capsys):
     assert SECRET not in (tmp_path / "r" / "run.json").read_text()
     assert str(tmp_path) not in run_doc["protocol"]["command"]
     assert "measured after 2 attempt(s)" in capsys.readouterr().out
+
+
+def test_cmd_run_pin_change_requires_new_round(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.setenv("LLM_MODEL", "model-a")
+    wt = make_worktree(tmp_path)
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke(["ok"]))
+    monkeypatch.setenv("LLM_MODEL", "model-b")
+    with pytest.raises(SystemExit, match="pins differ.*llm_model"):
+        lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke([]))
+
+
+def test_cmd_run_resume_same_pins_records_resume(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    wt = make_worktree(tmp_path)
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke(["ok"]))
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke([]))
+    doc = json.loads((tmp_path / "r" / "run.json").read_text())
+    assert len(doc["resumed_at"]) == 1
+
+
+def test_normalize_specimen_variants_and_duplicates(tmp_path, monkeypatch):
+    wt = make_worktree(tmp_path)
+    assert lcr.normalize_specimen(wt, "./" + REL) == REL
+    assert lcr.normalize_specimen(wt, str(wt / REL) + "/") == REL
+    with pytest.raises(SystemExit, match="not inside"):
+        lcr.normalize_specimen(wt, str(tmp_path))
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    args = lcr.build_parser().parse_args([REL, "./" + REL, "--round-dir", str(tmp_path / "r"),
+                                          "--worktree", str(wt)])
+    args.mumei_agent_repo, args.mumei_repo = str(tmp_path), str(tmp_path)
+    with pytest.raises(SystemExit, match="duplicate"):
+        lcr.cmd_run(args)
+
+
+def test_build_summary_rejects_unresolvable_rev(tmp_path):
+    repo, other = _summary_repo(tmp_path)
+    rd = _round(tmp_path, [other], [["ok"]])
+    with pytest.raises(SystemExit, match="does not resolve"):
+        lcr.build_summary(rd, repo, "HEAD~5", "HEAD", "r1agent")
 
 
 def test_cmd_run_protocol_change_requires_new_round(tmp_path, monkeypatch):
