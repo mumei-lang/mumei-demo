@@ -63,6 +63,10 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.ci-evidence-pack/v2": "docs/schemas/ci-evidence-pack-v2.md",
     "mumei-demo.port-fidelity-gate/v18": "docs/schemas/port-fidelity-gate-v18.md",
     "mumei-demo.contract-fidelity-gate/v1": "docs/schemas/contract-fidelity-gate-v1.md",
+    "mumei-demo.sigsum-witness/v1": "docs/schemas/sigsum-witness-v1.md",
+    "mumei-demo.tsa-witness/v1": "docs/schemas/tsa-witness-v1.md",
+    "mumei-demo.sigsum-monitor/v1": "docs/schemas/sigsum-monitor-v1.md",
+    "mumei-demo.sigsum-policy/v1": "docs/schemas/sigsum-policy-v1.md",
 
     "mumei-demo.iteration2-copy-tier-measurement/v0": "docs/schemas/iteration2-copy-tier-measurement-v0.md",
     "mumei-demo.iteration2-round6-corpus-authoring/v0": "docs/schemas/iteration2-round6-corpus-authoring-v0.md",
