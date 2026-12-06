@@ -21,7 +21,7 @@ Closure status: `fail_closed` for all three rounds — the closure machinery rep
 All divergences concentrate in two defects:
 
 1. **TS03-D09** (all runs, all three rounds): recorded outcome buggy=**proven** — a recorded false acceptance (`is_false_acceptance: true`, training cohort). The rebuilt executor **refutes** the buggy variant. The false acceptance the original measurement recorded is NOT reproduced by the rebuilt executor.
-2. **TS01-D07/run2** (round6 only): same shape — recorded false acceptance not reproduced.
+2. **TS01-D07/run2** (round6 only): ~~same shape — recorded false acceptance not reproduced~~ **SUPERSEDED — factually wrong, see correction log entry 1 below.** The vendored round6 bytes record `buggy_outcome=inconclusive, fixed_outcome=inconclusive, is_false_acceptance=false` (held_out cohort, classification `not_established`) — there is no recorded false acceptance for this row.
 
 Interpretation boundary (disclosed, not adjudicated): the divergences mean the original false acceptances were sensitive to executor/solver behavior — z3 solver nondeterminism, build drift, or environment sensitivity. The rebuilt executor does not reproduce them. This is evidence *about the fragility of those original false-acceptance rows*, not evidence that either executor is wrong; verdict-level replay cannot adjudicate which behavior is correct, and this report does not attempt to. Confirmatory-cohort rows reproduced without divergence in all rounds.
 
@@ -32,3 +32,19 @@ Interpretation boundary (disclosed, not adjudicated): the divergences mean the o
 - vacuity witness regeneration is `not_implemented` — deferred as honest boundary; verdict-level replay does not re-verify witness capture semantics
 - rows absent from all `report.*.json` cohort files cannot be replay-compared; coverage is disclosed per-round in the machine-readable reconstruction report
 - solver nondeterminism means replay exactness is a behavioral-proximity claim, not a proof of identical execution
+
+## Correction log
+
+### Entry 1 — 2026-12-06: TS01-D07/run2 divergence mischaracterized (consumer-pilot#319 finding)
+
+The original divergence analysis above claimed TS01-D07/run2 was a "recorded false acceptance not reproduced", in the same shape as TS03-D09. **This was wrong.** Direct inspection of the vendored round6 measurement bytes (`evidence/iteration2/round6/report.held_out.json`, row reference `rows[id=TS01-D07,run=2]`) shows:
+
+- `buggy_outcome = inconclusive`, `fixed_outcome = inconclusive`
+- `is_false_acceptance = false`, `classification = not_established` (held_out cohort, not training)
+
+The divergence is of a different shape: the recorded measurement was **inconclusive/not-established**, and the rebuilt-executor replay produced definite verdicts (buggy=refuted, fixed=proven — the correct-behavior pattern). This is a not-established→definite refinement under replay, not a non-reproduced false acceptance. It does not share TS03-D09's interpretation (a recorded buggy=proven false acceptance that replay refutes). TS03-D09's characterization is unchanged: vendored bytes across rounds 4-6 show `buggy_outcome=proven, is_false_acceptance=true` in the training cohort for all its runs.
+
+Root cause of the error: the producer narrative generalized the TS03-D09 shape to TS01-D07/run2 without per-row byte inspection. Consumer re-verification (consumer-pilot#319) caught the mismatch; bytes are authoritative. The replay counts themselves (round6: 25 reproduced / 6 diverged) are unaffected — the correction is interpretive, not numerical.
+
+Additionally, the machine-readable reconstruction reports referenced by this validation doc are now committed as additive evidence under `evidence/iteration2/replay_reconstruction/` with sha256 pins in `MANIFEST.json`, closing the independent-verifiability gap (consumer-pilot#319 finding 1).
+
