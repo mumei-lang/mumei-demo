@@ -881,7 +881,8 @@ def pct(n: int, d: int) -> str:
 
 def _dotenv_values(path: Path) -> dict[str, str]:
     """Minimal .env parser: KEY=VALUE lines, optional `export ` prefix,
-    `#` comments, surrounding single/double quotes stripped."""
+    `#` comment lines and inline comments, surrounding single/double quotes
+    stripped."""
     values: dict[str, str] = {}
     if not path.is_file():
         return values
@@ -895,8 +896,15 @@ def _dotenv_values(path: Path) -> dict[str, str]:
             continue
         key, _, value = line.partition("=")
         key, value = key.strip(), value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
+        quote = value[:1]
+        end = value.find(quote, 1) if quote in ("\"", "'") else -1
+        if end > 0:
+            # Quoted: the value ends at the closing quote; a trailing
+            # `# comment` after it is ignored, as python-dotenv does.
+            value = value[1:end]
+        else:
+            # Unquoted: whitespace followed by `#` starts a comment.
+            value = re.split(r"\s+#", value, maxsplit=1)[0]
         values[key] = value
     return values
 

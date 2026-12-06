@@ -2361,3 +2361,32 @@ def test_extract_adjudication_worksheet_mode_specific_default_and_custom_root(tm
     out = outside.read_text()
     assert "[buggy source](../corpus%20copy/python/py-01-x/app.py)" in out
     assert "[fixed patch](../corpus%20copy/python/py-01-x/fixed.patch)" in out
+
+
+@pytest.mark.parametrize(
+    "line,expected",
+    [
+        ('LLM_BASE_URL="https://openrouter.ai/api/v1"  # pinned', "https://openrouter.ai/api/v1"),
+        ("LLM_BASE_URL='https://openrouter.ai/api/v1' # pinned", "https://openrouter.ai/api/v1"),
+        ("LLM_BASE_URL=https://openrouter.ai/api/v1 # pinned", "https://openrouter.ai/api/v1"),
+        ("LLM_BASE_URL=https://openrouter.ai/api/v1#frag", "https://openrouter.ai/api/v1#frag"),
+        ('LLM_BASE_URL="https://x.example/a#b"', "https://x.example/a#b"),
+        ('LLM_BASE_URL="unterminated', '"unterminated'),
+        ('LLM_BASE_URL=""', ""),
+    ],
+)
+def test_dotenv_values_inline_comments(tmp_path, line, expected):
+    (tmp_path / ".env").write_text(line + "\n", encoding="utf-8")
+    assert rsa._dotenv_values(tmp_path / ".env") == {"LLM_BASE_URL": expected}
+
+
+def test_llm_settings_quoted_url_with_comment(tmp_path, monkeypatch):
+    for name in ("LLM_BASE_URL", "LLM_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    (tmp_path / ".env").write_text(
+        'LLM_MODEL="openai/gpt-6-luna" # round model\n'
+        'LLM_BASE_URL="https://openrouter.ai/api/v1" # pinned\n',
+        encoding="utf-8",
+    )
+    assert rsa.llm_settings(tmp_path) == {"llm_model": "openai/gpt-6-luna",
+                                          "llm_endpoint": "openrouter.ai"}
