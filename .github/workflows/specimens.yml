@@ -16,6 +16,8 @@ on:
       - "scripts/run_llm_only.py"
       - "tests/test_compare_arms.py"
       - "scripts/compare_arms.py"
+      - "scripts/lane_c_round.py"
+      - "tests/test_lane_c_round.py"
       - "README.md"
       - "proofs/**"
       - "scripts/run_contract_bench.py"
@@ -79,6 +81,8 @@ jobs:
         run: python3 -m pytest tests/test_run_llm_only.py -q
       - name: Run comparison tests
         run: python3 -m pytest tests/test_compare_arms.py -q
+      - name: Run Lane C round-driver tests
+        run: python3 -m pytest tests/test_lane_c_round.py -q
       - name: Check the committed comparison is up to date
         run: python3 scripts/compare_arms.py --model openai/gpt-6-luna --check
       - name: Run contract-benchmark tests
