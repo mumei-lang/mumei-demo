@@ -1,0 +1,596 @@
+{
+  "specimen": "go-03-auth-gateway",
+  "language": "go",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "unverifiable",
+  "files_audited": 3,
+  "files_with_issues": 3,
+  "counts": {
+    "total": 11,
+    "detected": 4,
+    "function_flagged": 7,
+    "missed": 0
+  },
+  "defects": [
+    {
+      "id": "GO03-D01",
+      "file": "handlers.go",
+      "function": "loginHandler",
+      "category": "insecure-randomness",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go function `loginHandler` generates credential material from a timestamp at line 34"
+      ]
+    },
+    {
+      "id": "GO03-D02",
+      "file": "auth.go",
+      "function": "tokenMatches",
+      "category": "timing-side-channel",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go function `tokenMatches` uses non-constant-time credential comparison that may expose a timing side channel"
+      ]
+    },
+    {
+      "id": "GO03-D03",
+      "file": "handlers.go",
+      "function": "proxyHandler",
+      "category": "ssrf",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: proxyHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `proxyHandler`"
+      ]
+    },
+    {
+      "id": "GO03-D04",
+      "file": "handlers.go",
+      "function": "profileHandler",
+      "category": "idor",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: profileHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ]
+    },
+    {
+      "id": "GO03-D05",
+      "file": "handlers.go",
+      "function": "profileHandler",
+      "category": "weak-crypto",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: profileHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ]
+    },
+    {
+      "id": "GO03-D06",
+      "file": "handlers.go",
+      "function": "rotateHandler",
+      "category": "invalid-state-transition",
+      "class": "design",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: rotateHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `rotateHandler`"
+      ]
+    },
+    {
+      "id": "GO03-D07",
+      "file": "handlers.go",
+      "function": "loginHandler",
+      "category": "null-dereference",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go function `loginHandler` can dereference nil from a missing pointer-valued map lookup"
+      ]
+    },
+    {
+      "id": "GO03-D08",
+      "file": "auth.go",
+      "function": "allowAttempt",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `allowAttempt`"
+      ]
+    },
+    {
+      "id": "GO03-D09",
+      "file": "main.go",
+      "function": "main",
+      "category": "hardcoded-secret",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go hardcoded credential constant `adminPassword` in package main is stored directly in source"
+      ]
+    },
+    {
+      "id": "GO03-D10",
+      "file": "handlers.go",
+      "function": "healthHandler",
+      "category": "information-exposure",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: healthHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `healthHandler`"
+      ]
+    },
+    {
+      "id": "GO03-D11",
+      "file": "handlers.go",
+      "function": "loginHandler",
+      "category": "open-redirect",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "Go function `loginHandler` can dereference nil from a missing pointer-valued map lookup",
+        "Go function `loginHandler` generates credential material from a timestamp at line 34",
+        "contradiction: loginHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `loginHandler`"
+      ]
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "auth.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: sessionUser: unknown_type: unknown type annotation 'Array<String>' on param 'session_tokens': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "auth.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: bearerUser: unknown_type: unknown type annotation 'HttpRequest' on param 'request': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "auth.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec stronger than implementation: bearerUser"
+    },
+    {
+      "file": "auth.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `sessionUser`"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: writeJSON: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `writeJSON`"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated."
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+    }
+  ],
+  "findings": [
+    {
+      "file": "auth.go",
+      "kind": "verification_violations",
+      "text": "Go function `tokenMatches` uses non-constant-time credential comparison that may expose a timing side channel",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "auth.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: sessionUser: unknown_type: unknown type annotation 'Array<String>' on param 'session_tokens': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "auth.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: bearerUser: unknown_type: unknown type annotation 'HttpRequest' on param 'request': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "auth.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec stronger than implementation: bearerUser",
+      "status": "unreviewed"
+    },
+    {
+      "file": "auth.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `sessionUser`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "auth.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `allowAttempt`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "auth.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): tokenMatches.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering tokenMatches; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "auth.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): tokenMatches.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering tokenMatches; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "verification_violations",
+      "text": "Go function `loginHandler` can dereference nil from a missing pointer-valued map lookup",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "verification_violations",
+      "text": "Go function `loginHandler` generates credential material from a timestamp at line 34",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: loginHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: profileHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: proxyHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: rotateHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: healthHandler: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: writeJSON: unknown_type: unknown type annotation 'HandlerResult' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `loginHandler`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `proxyHandler`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `rotateHandler`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `healthHandler`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `writeJSON`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "verification_violations",
+      "text": "Go hardcoded credential constant `adminPassword` in package main is stored directly in source",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 24,
+    "defect_evidence": 4,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 20
+  },
+  "reviews_used": [],
+  "source_hash": "a7f22803f92f10a530668fdb2e95355a4ad0869e0f8ea6c9418121ac5cba70a5",
+  "provenance_version": 2,
+  "input_hash": "8be73dfe4b93dc8f1f6c5445678d8948d4a85983549f29863a49977ca9b362f5",
+  "defect_catalog_hash": "f101e28875189233ed40b10c7a958c021846dff8ed8e77bf86f30429869550a2",
+  "meta": {
+    "mumei_agent_commit": "f971acceda5001676d0084606ad6fd69eb337786",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T13:51:24Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 11,
+    "still_reported": [],
+    "still_function_flagged": [
+      "GO03-D01",
+      "GO03-D02",
+      "GO03-D03",
+      "GO03-D04",
+      "GO03-D05",
+      "GO03-D06",
+      "GO03-D07",
+      "GO03-D08",
+      "GO03-D10",
+      "GO03-D11"
+    ],
+    "false_alarms": 33,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "spec_health_issues": 15,
+      "cross_validation_gaps": 18
+    },
+    "findings": [
+      {
+        "file": "auth.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: randomHex: unknown_type: unknown type annotation 'string' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: newUser: unknown_type: unknown type annotation 'string' on param 'name': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: hashPassword: unknown_type: unknown type annotation 'bytes' on param 'password': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: passwordMatches: unknown_type: unknown type annotation 'Account' on param 'account': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: tokenMatches: unknown_type: unknown type annotation 'string' on param 'presented': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: sessionUser: unknown_type: unknown type annotation 'SessionMap' on param 'sessions': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: bearerUser: unknown_type: unknown type annotation 'HttpRequest' on param 'request': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: allowAttempt: unknown_type: unknown type annotation 'RateLimitState' on param 'limits': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `newUser`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `hashPassword`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `passwordMatches`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `tokenMatches`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `sessionUser`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `allowAttempt`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): seedUsers.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering seedUsers; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "auth.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): seedUsers.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering seedUsers; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "not-extracted: loginHandler ensures: garbled comparison operators '==>', '==>', '==>', '==>', '==>', '==>', '==>', '==>'; clause omitted from verification input",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "not-extracted: profileHandler ensures: garbled comparison operators '==>', '==>', '==>', '==>', '==>', '==>'; clause omitted from verification input",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "not-extracted: proxyHandler ensures: garbled comparison operators '==>', '==>', '==>', '==>', '==>', '==>'; clause omitted from verification input",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "not-extracted: rotateHandler ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "not-extracted: publicAddress ensures: garbled comparison operators '==>', '==>', '==>'; clause omitted from verification input",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: writeJSON: unknown_type: unknown type annotation 'JsonValue' on param 'value': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: publicAddress: unknown_type: unknown type annotation 'IpAddress' on param 'ip': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `loginHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `profileHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `proxyHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `rotateHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `healthHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `writeJSON`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `publicAddress`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `localPath`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 33,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 33
+    },
+    "reviews_used": []
+  }
+}
