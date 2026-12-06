@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T07:09:35Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T05:00:20Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "60ce8ed5cc7ccc1d64f82fc8a6ee6484e0a5839c56fb72fccb1973aa973ed22c",
+      "proof_hash": "ccfb42b6b713a8d875eea7443e7ec8ed852c824d7ce28b673acf55e527a47346",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -37,6 +37,7 @@
       "body_expr": "{ if percent >= 0 && percent <= 100 { let discounted = amount - amount * percent / 100; Parsed { ok: true, value: discounted } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ if percent >= 0 && percent <= 100 { let discounted = amount - amount * percent / 100; Parsed { ok: true, value: discounted } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
       "logic_fragment_tags": [
@@ -48,7 +49,7 @@
         "percent": "percent",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -107,10 +108,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T07:09:35Z"
+        "process_end_time": "2026-12-06T05:00:20Z"
       }
     }
   ],
-  "certificate_hash": "e0e40d7369a54f575d1fb8b1d6cd5d9a59e747ff89999f254aa6194bb5d41068",
-  "all_verified": true
+  "certificate_hash": "0f8beeb19a4b8eb4e1cf2b794e0c218f5dba03e1bb63e439c7d32468cafdb38a",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T09:06:20Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T05:00:15Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "64844422fb9d07946efb3e3bc49c7b8f3ac8a7d1132c7e4f750940f5331484b3",
+      "proof_hash": "dff1032d6a23177a0b9c83fcf392b6ee5f10aca08cae6eb50c7ad2a5344c23c6",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -37,6 +37,7 @@
       "body_expr": "{ let valid = init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration; if valid { Parsed { ok: true, value: now + duration } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ let valid = init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration; if valid { Parsed { ok: true, value: now + duration } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -50,7 +51,7 @@
         "now": "now",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -135,10 +136,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T09:06:20Z"
+        "process_end_time": "2026-12-06T05:00:15Z"
       }
     }
   ],
-  "certificate_hash": "6dd8ff2002643427146198c59ab248cb8e8ba930c403bac1f2fd59db80626566",
-  "all_verified": true
+  "certificate_hash": "540ca3fd887133d3899f6e5af4c3f5783491323012c883f91f51f47586404443",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

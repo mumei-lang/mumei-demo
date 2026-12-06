@@ -88,3 +88,22 @@ score does not contradict the same case appearing in false acceptance.
   worth its own investigation, not noise to be silently dropped
 - cost: the run consumed OpenRouter budget shared with the parallel Lane C
   measurement; exact per-arm cost is not separately metered by the harness
+
+## Cross-arm consistency (amendment, same measurement window)
+
+The harness `--check` enforces that `llm-contract` and `mumei-llm` results are
+verified with the same build as the `mumei` reference arm. The reference arm
+was still pinned at mumei 0.7.1 (`f3f4721`), so after the llm-contract
+re-measurement on 0.7.3 the check failed closed — by design, not a defect.
+Resolution, both deterministic and LLM-free:
+
+- `--arm mumei` re-verified on the current build: **71/71 buggy refuted AND
+  fixed proven, 0 false acceptance, 0 inconclusive** — the reference contract
+  corpus is perfect on 0.7.3, as it was on 0.7.1
+- `--reverify --arm mumei-llm` re-verified 213 recorded rows (the recorded
+  LLM-generated ports are inputs, not regenerated — no new LLM sampling) with
+  mumei 0.7.3; `--check` then reports **71 cases, 0 problems**
+
+This makes all arms consistent on verifier 0.7.3 `fb5b4652`. The mumei-llm arm
+numbers now reflect the current verifier against previously-recorded ports;
+that is a verifier-consistency artifact, not new generation evidence.

@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T07:07:33Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:58:50Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 0,
         "diagnostics": []
       },
-      "proof_hash": "d86c121c41174dd47bb0224d39f257fdc79de704603b2e6d8e68728f77f7d0b1",
+      "proof_hash": "071d4f4546e051f2853e3b4fe4f17c6147938ebc3802db7af5b1b2664ae42097",
       "dependencies": [],
       "dependency_hashes": {},
       "effects": [],
@@ -35,6 +35,7 @@
       "body_expr": "{ i }",
       "body_summary": "{ i }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -43,7 +44,7 @@
         "n": "n",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -93,7 +94,7 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T07:07:33Z"
+        "process_end_time": "2026-12-06T04:58:50Z"
       }
     },
     {
@@ -116,7 +117,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "91d0a2e46c4cf8fdd95bbd157fcbe98df66a05ec426418d68428b2ce6c2eec11",
+      "proof_hash": "fb41ffc2ee6328339aa24cee5b4ab9d17c916e1b59faf7623ad31330bab964b7",
       "dependencies": [
         "pick"
       ],
@@ -130,6 +131,7 @@
       "body_expr": "{ if n == 0 { 0 } else if pct == 0 { pick(n, 0) } else { let q = n / 100; let r = n % 100; let base = q * pct; let rem =(r * pct + 99) / 100; pick(n, base + rem - 1) } }",
       "body_summary": "{ if n == 0 { 0 } else if pct == 0 { pick(n, 0) } else { let q = n / 100; let r = n % 100; let base = q * pct; let rem =(r * pct + 99) / 100; pick(n, base + rem - 1) } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
       "logic_fragment_tags": [
@@ -141,7 +143,7 @@
         "pct": "pct",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -200,10 +202,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T07:07:33Z"
+        "process_end_time": "2026-12-06T04:58:50Z"
       }
     }
   ],
-  "certificate_hash": "25e5101137a8afc135c3adcfcdce4dd2bf330debbea0304a6d002e2b5d2a8d41",
-  "all_verified": true
+  "certificate_hash": "1b3aae25ff0a9b9ba59018069d7e95273643cab4dd5249161961fac982ad9d78",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

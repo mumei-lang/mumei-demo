@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:11Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:59:23Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 0,
         "diagnostics": []
       },
-      "proof_hash": "658264879d8c256e40df43e12b9ede4c4dc40f2686801e9436eb9ef20bca31e4",
+      "proof_hash": "6b85e9b305c3710542704c89c5d923808865779145e70de5867605e8b65b9ede",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -37,6 +37,7 @@
       "body_expr": "{ true }",
       "body_summary": "{ true }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -44,7 +45,7 @@
         "present": "present",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -87,7 +88,7 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:11Z"
+        "process_end_time": "2026-12-06T04:59:23Z"
       }
     },
     {
@@ -110,7 +111,7 @@
         "ensures_implication_checks": 0,
         "diagnostics": []
       },
-      "proof_hash": "7f66251c99e5c56fd8a11137a3ba1d68a61cdac6335942b88385b2f0a17eb3f1",
+      "proof_hash": "116061250be5830ba62b0cd6788c01a7b801ae5519d0f857073eba5846026d15",
       "dependencies": [
         "deref"
       ],
@@ -125,6 +126,7 @@
       "body_expr": "{ if found { let code = deref(found); Parsed { ok: true, value: clicks } } else { Parsed { ok: false, value: 0 } } }",
       "body_summary": "{ if found { let code = deref(found); Parsed { ok: true, value: clicks } } else { Parsed { ok: false, value: 0 } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -133,7 +135,7 @@
         "found": "found",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -183,10 +185,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:11Z"
+        "process_end_time": "2026-12-06T04:59:23Z"
       }
     }
   ],
-  "certificate_hash": "2e564ae393a1dbbe4b992cf0f2fec9f71afc0e089baecc907c755d092536928c",
-  "all_verified": true
+  "certificate_hash": "6df0f7132901d6392ba3affe93c713159fb39429152264d700994bcc328a66dd",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

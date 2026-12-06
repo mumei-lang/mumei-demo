@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-29T22:08:07Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:59:14Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 0,
         "diagnostics": []
       },
-      "proof_hash": "0525e033cc18bf6efdad195138ab7f47f3aae73687f277f339307b11f215014a",
+      "proof_hash": "590e0d27d694f56c3305e97d2b88e2d237da981a0a81cbbf01bd6eee2f8ebd3e",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Parsed": "760bfe15eac123e9f7469f6bde44aa781fbc0dc5bee45a7d90f65c5d19133b3e"
@@ -37,6 +37,7 @@
       "body_expr": "{ if cells == 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: sum / cells } } }",
       "body_summary": "{ if cells == 0 { Parsed { ok: false, value: 0 } } else { Parsed { ok: true, value: sum / cells } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "escalation_reason": "nonlinear_arithmetic",
       "logic_fragment_tag": "nonlinear_arithmetic",
       "logic_fragment_tags": [
@@ -48,7 +49,7 @@
         "result": "result",
         "sum": "sum"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -107,10 +108,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-29T22:08:07Z"
+        "process_end_time": "2026-12-06T04:59:14Z"
       }
     }
   ],
-  "certificate_hash": "bdf9eba423b08d71da0175d6b91da11d56c12a31fd76d53d3232ecc982092f7f",
-  "all_verified": true
+  "certificate_hash": "542c9aaea6bed83ba2bddca0d15d0a954d038c579824536fd8ff6459af0e861f",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

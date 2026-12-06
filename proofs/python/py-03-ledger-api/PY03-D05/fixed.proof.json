@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T04:51:55Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:57:37Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -25,7 +25,7 @@
         "ensures_implication_checks": 2,
         "diagnostics": []
       },
-      "proof_hash": "d06a84751dcd3c56e3cda78ee4bbfdeb4490ed65a72d1598f1e07764607f3266",
+      "proof_hash": "3500201d100bcc467718eaf1d3dd97705ec9f3c7a8fc592666c4015061636b8f",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Window": "fe315ddea235f241378f9a0b2ad41fddb189138d4851feaf3053337a0ec92b25"
@@ -37,6 +37,7 @@
       "body_expr": "{ if offset < 0 || limit < 0 { Window { ok: false, start: 0 } } else { Window { ok: true, start:(if offset > n { n } else { offset }) } } }",
       "body_summary": "{ if offset < 0 || limit < 0 { Window { ok: false, start: 0 } } else { Window { ok: true, start:(if offset > n { n } else { offset }) } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -46,7 +47,7 @@
         "offset": "offset",
         "result": "result"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -103,10 +104,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T04:51:55Z"
+        "process_end_time": "2026-12-06T04:57:37Z"
       }
     }
   ],
-  "certificate_hash": "20f5093ce92797393cbe6795c9ebedb9970ca4888b96f2699f7aea2fbabab85a",
-  "all_verified": true
+  "certificate_hash": "eeac7eb265f9b0b3dfac7f3f33b3d8e39726e083d0e096b69336eb1e3b55e7be",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }

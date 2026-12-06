@@ -58,7 +58,7 @@ Each of 71 specimen defects gets one contract; the buggy and the fixed function 
 
 <!-- contract-bench:start -->
 
-Evidence snapshot: recorded 2026-11-30 and 2026-12-06; verifier provenance is mixed or incomplete across mumei-checked rows.
+Evidence snapshot: recorded 2026-11-30 and 2026-12-06; verifier for mumei-checked rows `mumei 0.7.3` (`fb5b465`).
 
 | Arm | Model | Both right | False acceptance | False positive | Cost |
 |---|---|---:|---:|---:|---:|

@@ -1,7 +1,7 @@
 {
   "version": "1.1",
-  "timestamp": "2026-11-30T04:51:54Z",
-  "mumei_version": "0.7.1",
+  "timestamp": "2026-12-06T04:57:35Z",
+  "mumei_version": "0.7.3",
   "z3_version": "4.14.1",
   "file": "fixed.mm",
   "atoms": [
@@ -27,7 +27,7 @@
           "ensures clause 2 implies clause 1 under requires"
         ]
       },
-      "proof_hash": "235ea0faa54e3eb0cd27c37782b25eb20128a831e944f6c62b359576df652db6",
+      "proof_hash": "ff6c66f01f7582b121f08a33af164e0ee8e6123678ed488e9daa808e942fe594",
       "dependencies": [],
       "dependency_hashes": {
         "struct:Transfer": "bede0af9a0ef596dbb77aef6b997ad9d5ffebff34661b9f16ee70bc170df587b"
@@ -39,6 +39,7 @@
       "body_expr": "{ if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if ! dst_exists || ! distinct_open { Transfer { ok: false, src: src, dst: dst, house: house } } else { if !(src >= amount + 25) { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } } } }",
       "body_summary": "{ if amount <= 0 { Transfer { ok: false, src: src, dst: dst, house: house } } else { if ! dst_exists || ! distinct_open { Transfer { ok: false, src: src, dst: dst, house: house } } else { if !(src >= amount + 25) { Transfer { ok: false, src: src, dst: dst, house: house } } else { Transfer { ok: true, src: src - amount - 25, dst: dst + amount, house: house + 25 } } } } }",
       "z3_result_class": "unsat",
+      "encoding": "int",
       "logic_fragment_tag": "linear_arithmetic",
       "logic_fragment_tags": [],
       "translator_version": "mumei-lean-translator-ir-v2",
@@ -51,7 +52,7 @@
         "result": "result",
         "src": "src"
       },
-      "bridge_lemma_hash": "5716cfdd945d68b4a0d75d75c5ade1934cbd76e0dfe16734a8f3dd723cfdd8e9",
+      "bridge_lemma_hash": "849a80d4e0bbf5ffaa418b0bb2252d8adaee550d84f707ebacb251883de56136",
       "translator_ir": {
         "sort": "contract_obligation",
         "binders": [
@@ -129,10 +130,11 @@
         "timeout_ms": 10000,
         "cancel_reason": null,
         "process_start_time": "",
-        "process_end_time": "2026-11-30T04:51:54Z"
+        "process_end_time": "2026-12-06T04:57:35Z"
       }
     }
   ],
-  "certificate_hash": "946aa3ef20f9a0d82f414b3adf0f8698d8b213d5f3eb1a6c23ced19706053ceb",
-  "all_verified": true
+  "certificate_hash": "f5ccac416190a1215be2876e5fbe438d1626267c87dd9af77ad391d565eeb82b",
+  "all_verified": true,
+  "verifier_policy_version": 66
 }
