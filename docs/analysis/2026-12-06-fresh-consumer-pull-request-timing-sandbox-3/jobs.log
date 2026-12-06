@@ -1,0 +1,870 @@
+audit	Set up job	﻿2026-12-06T12:43:18.4880771Z Current runner version: '2.338.2'
+audit	Set up job	2026-12-06T12:43:18.4912408Z ##[group]Runner Image Provisioner
+audit	Set up job	2026-12-06T12:43:18.4913630Z Hosted Compute Agent
+audit	Set up job	2026-12-06T12:43:18.4914365Z Version: 20261111.635
+audit	Set up job	2026-12-06T12:43:18.4915431Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+audit	Set up job	2026-12-06T12:43:18.4916332Z Build Date: 2026-11-11T01:49:01Z
+audit	Set up job	2026-12-06T12:43:18.4917131Z Worker ID: {b365ce10-26cb-4cf4-8df0-5151cd13afe1}
+audit	Set up job	2026-12-06T12:43:18.4918086Z Region: westus2
+audit	Set up job	2026-12-06T12:43:18.4918785Z Cloud: Azure
+audit	Set up job	2026-12-06T12:43:18.4919445Z ##[endgroup]
+audit	Set up job	2026-12-06T12:43:18.4921465Z ##[group]Operating System
+audit	Set up job	2026-12-06T12:43:18.4922275Z Ubuntu
+audit	Set up job	2026-12-06T12:43:18.4923011Z 26.04.1
+audit	Set up job	2026-12-06T12:43:18.4923669Z LTS
+audit	Set up job	2026-12-06T12:43:18.4924338Z ##[endgroup]
+audit	Set up job	2026-12-06T12:43:18.4925007Z ##[group]Runner Image
+audit	Set up job	2026-12-06T12:43:18.4925916Z Image: ubuntu-26.04
+audit	Set up job	2026-12-06T12:43:18.4926666Z Version: 20261129.15.1
+audit	Set up job	2026-12-06T12:43:18.4927994Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+audit	Set up job	2026-12-06T12:43:18.4930261Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+audit	Set up job	2026-12-06T12:43:18.4931438Z ##[endgroup]
+audit	Set up job	2026-12-06T12:43:18.4932907Z ##[group]GITHUB_TOKEN Permissions
+audit	Set up job	2026-12-06T12:43:18.4934969Z Contents: read
+audit	Set up job	2026-12-06T12:43:18.4935902Z Metadata: read
+audit	Set up job	2026-12-06T12:43:18.4936392Z ##[endgroup]
+audit	Set up job	2026-12-06T12:43:18.4938136Z Secret source: Actions
+audit	Set up job	2026-12-06T12:43:18.4939023Z Cache mode: write
+audit	Set up job	2026-12-06T12:43:18.4939568Z Prepare workflow directory
+audit	Set up job	2026-12-06T12:43:18.5205026Z Prepare all required actions
+audit	Set up job	2026-12-06T12:43:18.5263508Z Getting action download info
+audit	Set up job	2026-12-06T12:43:18.8676676Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+audit	Set up job	2026-12-06T12:43:19.3268332Z Download action repository 'mumei-lang/mumei-agent@e9cae9ae4f00a9b6148bf13923f382add295361e' (SHA:e9cae9ae4f00a9b6148bf13923f382add295361e)
+audit	Set up job	2026-12-06T12:43:21.3450043Z Getting action download info
+audit	Set up job	2026-12-06T12:43:21.5202934Z Download action repository 'actions/setup-python@v7' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+audit	Set up job	2026-12-06T12:43:21.5936912Z Download action repository 'astral-sh/setup-uv@v5' (SHA:d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86)
+audit	Set up job	2026-12-06T12:43:21.9346681Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+audit	Set up job	2026-12-06T12:43:22.1416361Z Download action repository 'github/codeql-action@v4' (SHA:915412ff23e8b7659517e607487dbeae018f2934)
+audit	Set up job	2026-12-06T12:43:22.5303993Z Complete job name: audit
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	﻿2026-12-06T12:43:22.5953653Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5954241Z with:
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5954462Z   persist-credentials: false
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5954764Z   repository: mumei-lang/mumei-fresh-consumer-sandbox-3
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5957146Z   token: ***
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5957374Z   ssh-strict: true
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5957593Z   ssh-user: git
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5957843Z   clean: true
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5958067Z   sparse-checkout-cone-mode: true
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5958342Z   fetch-depth: 1
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5958550Z   fetch-tags: false
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5958763Z   show-progress: true
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5958979Z   lfs: false
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5959174Z   submodules: false
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5959395Z   set-safe-directory: true
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:22.5959835Z ##[endgroup]
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.3467999Z Syncing repository: mumei-lang/mumei-fresh-consumer-sandbox-3
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.3469107Z ##[group]Getting Git version info
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.3469541Z Working directory is '<runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3'
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.3470179Z [command]/usr/bin/git version
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5264321Z git version 2.56.1
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5280231Z ##[endgroup]
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5292939Z Temporarily overriding HOME='<runner-home>/work/_temp/2a2cd17b-6b56-4e57-aa8d-f476e88a07ea' before making global git config changes
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5294314Z Adding repository directory to the temporary git global config as a safe directory
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5298342Z [command]/usr/bin/git config --global --add safe.directory <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5355597Z Deleting the contents of '<runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3'
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5358679Z ##[group]Initializing the repository
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5363657Z [command]/usr/bin/git init <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5453543Z hint: Using 'master' as the name for the initial branch. This default branch name
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5455919Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5456533Z hint: to use in all of your new repositories, which will suppress this warning,
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5457178Z hint: call:
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5457676Z hint:
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5458102Z hint: 	git config --global init.defaultBranch <name>
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5458564Z hint:
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5458913Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5459524Z hint: 'development'. The just-created branch can be renamed via this command:
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5459975Z hint:
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5460273Z hint: 	git branch -m <name>
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5460551Z hint:
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5460938Z hint: Disable this message with "git config set advice.defaultBranchName false"
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5468536Z Initialized empty Git repository in <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3/.git/
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5480762Z [command]/usr/bin/git remote add origin https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5536785Z ##[endgroup]
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5537728Z ##[group]Disabling automatic garbage collection
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5540260Z [command]/usr/bin/git config --local gc.auto 0
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5599462Z ##[endgroup]
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5600129Z ##[group]Setting up auth
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5602719Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.5659667Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.7364921Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.7397450Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.7646270Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.7682753Z ##[endgroup]
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.7683258Z ##[group]Fetching the repository
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:23.7691209Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +206b4108b60b01a54d464927fef2a244a27210ea:refs/remotes/pull/1/merge
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1850272Z From https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1850826Z  * [new ref]         206b4108b60b01a54d464927fef2a244a27210ea -> pull/1/merge
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1853971Z ##[endgroup]
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1854451Z ##[group]Determining the checkout info
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1856952Z ##[endgroup]
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1863027Z [command]/usr/bin/git sparse-checkout disable
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1915928Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1941118Z ##[group]Checking out the ref
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1946011Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/1/merge
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1991734Z Note: switching to 'refs/remotes/pull/1/merge'.
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1992136Z 
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1992640Z You are in 'detached HEAD' state. You can look around, make experimental
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1993080Z changes and commit them, and you can discard any commits you make in this
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1993494Z state without impacting any branches by switching back to a branch.
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1993756Z 
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1994159Z If you want to create a new branch to retain commits you create, you may
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1994677Z do so (now or later) by using -c with the switch command. Example:
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1994991Z 
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1995131Z   git switch -c <new-branch-name>
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1995495Z 
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1995617Z Or undo this operation with:
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1995816Z 
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1995919Z   git switch -
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1996084Z 
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1996347Z Turn off this advice by setting config variable advice.detachedHead to false
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1996712Z 
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.1997131Z HEAD is now at 206b410 Merge a22d49bbbd14f271064b3f81fbe1aa8e44621123 into 850378c1aa84643a64763b036f5285f2a1a77c5c
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2000460Z ##[endgroup]
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2040079Z [command]/usr/bin/git log -1 --format=%H
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2061543Z 206b4108b60b01a54d464927fef2a244a27210ea
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2069143Z ##[group]Removing auth
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2071823Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2096895Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2333612Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2354555Z http.https://github.com/.extraheader
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2361680Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2391753Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+audit	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:24.2624214Z ##[endgroup]
+audit	Run deterministic Mumei audit	﻿2026-12-06T12:43:24.3062751Z ##[group]Run mumei-lang/mumei-agent/.github/actions/mumei-audit@e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3063165Z with:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3063351Z   code-file: src/example.py
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3063557Z   language: python
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3063733Z   mumei-version: v0.7.1
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3063933Z   audit-args: --fail-on high-confidence
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3064178Z   artifact-name: mumei-audit-evidence
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3064412Z   upload-sarif: false
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3064595Z   python-version: 3.11
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3064786Z   audit-output: .mumei-audit/audit.json
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3065017Z   sarif-output: .mumei-audit/audit.sarif
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3065457Z   upload-sarif-required: false
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3065650Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3065822Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3065989Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3066156Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3117224Z ##[start-action display=Start timing;id=__mumei-lang_mumei-agent.__run]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3147450Z ##[group]Run ACTION_STATE="$(mktemp -d "$RUNNER_TEMP/mumei-audit.XXXXXX")"
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3147914Z [36;1mACTION_STATE="$(mktemp -d "$RUNNER_TEMP/mumei-audit.XXXXXX")"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3148241Z [36;1mmkdir -p "$ACTION_STATE/timing"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3148495Z [36;1mdate +%s > "$ACTION_STATE/timing/start"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3148773Z [36;1mecho "ACTION_STATE=$ACTION_STATE" >> "$GITHUB_ENV"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3181240Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3181529Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3181702Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3181881Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3182052Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3345808Z ##[end-action id=__mumei-lang_mumei-agent.__run;outcome=success;conclusion=success;duration_ms=22]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3348173Z ##[start-action display=Locate bundled mumei-agent source;id=__mumei-lang_mumei-agent.__run_2]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3380135Z ##[group]Run AGENT_ROOT="$(cd "<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/.github/actions/mumei-audit/../../.." && pwd)"
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3381054Z [36;1mAGENT_ROOT="$(cd "<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/.github/actions/mumei-audit/../../.." && pwd)"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3381628Z [36;1mtest -f "$AGENT_ROOT/pyproject.toml"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3381879Z [36;1mtest -f "$AGENT_ROOT/uv.lock"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3382135Z [36;1mecho "AGENT_ROOT=$AGENT_ROOT" >> "$GITHUB_ENV"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3409141Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3409420Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3409642Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3409902Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3410075Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3410249Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3462808Z ##[end-action id=__mumei-lang_mumei-agent.__run_2;outcome=success;conclusion=success;duration_ms=11]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3465632Z ##[start-action display=Capture action revision for evidence verifier pinning;id=__mumei-lang_mumei-agent.capture_ref]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3480501Z ##[group]Run if printf '%s' "$ACTION_REF" | grep -qE '^[0-9a-f]{40}$'; then
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3480900Z [36;1mif printf '%s' "$ACTION_REF" | grep -qE '^[0-9a-f]{40}$'; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3481257Z [36;1m  echo "evidence_verifier_ref=$ACTION_REF" >> "$GITHUB_OUTPUT"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3481532Z [36;1melse[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3481741Z [36;1m  echo "evidence_verifier_ref=" >> "$GITHUB_OUTPUT"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3482199Z [36;1m  echo "::notice::mumei-audit action ref is not an immutable 40-hex commit SHA; evidence_verifier_ref output is empty."[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3482607Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3507663Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3507928Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3508142Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3508746Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3509111Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3509293Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3509500Z   ACTION_REF: e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3509737Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3583671Z ##[end-action id=__mumei-lang_mumei-agent.capture_ref;outcome=success;conclusion=success;duration_ms=11]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3587745Z ##[start-action display=Set up Python;id=__mumei-lang_mumei-agent.__actions_setup-python]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3653655Z ##[group]Run actions/setup-python@v7
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3653898Z with:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3654073Z   python-version: 3.11
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3654267Z   check-latest: false
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3656170Z   token: ***
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3656433Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3656759Z   update-environment: true
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3656992Z   allow-prereleases: false
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3657191Z   freethreaded: false
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3657371Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3657574Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3657991Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3658366Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3658537Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.3658709Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4611783Z ##[group]Installed versions
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4695494Z Successfully set up CPython (3.11.18)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4696214Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4769664Z ##[end-action id=__mumei-lang_mumei-agent.__actions_setup-python;outcome=success;conclusion=success;duration_ms=118]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4772177Z ##[start-action display=Set up uv with dependency cache;id=__mumei-lang_mumei-agent.__astral-sh_setup-uv]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4830094Z ##[group]Run astral-sh/setup-uv@v5
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4830336Z with:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4830525Z   enable-cache: true
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4830942Z   cache-dependency-glob: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/uv.lock
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4832918Z   github-token: ***
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4833109Z   prune-cache: true
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4833297Z   ignore-nothing-to-cache: false
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4833520Z   ignore-empty-workdir: false
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4833724Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4833931Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4834361Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4834794Z   pythonLocation: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4835149Z   PKG_CONFIG_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib/pkgconfig
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4835724Z   Python_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4836028Z   Python2_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4836327Z   Python3_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4836622Z   LD_LIBRARY_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4836880Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4837049Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.4837223Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.6408589Z (node:2247) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.6409222Z (Use `node --trace-deprecation ...` to show where the warning was created)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:24.9417767Z Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.1661316Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C <runner-home>/work/_temp/84c840c8-aa60-4214-bc82-706925a09ce0 -f <runner-home>/work/_temp/1acd12f7-766f-4951-9e8b-783dad7e6d7e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.5416785Z Added <runner-home>/.local/bin to the path
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.5419034Z Added <hosted-tool-cache>/uv/0.13.13/x86_64 to the path
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.5427548Z Set UV_CACHE_DIR to <runner-home>/work/_temp/setup-uv-cache
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.5428012Z Successfully installed uv version 0.13.13
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.5428826Z Searching files using cache dependency glob: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/uv.lock
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.5458825Z <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/uv.lock
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.5479424Z Found 1 files to hash.
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.6501930Z Trying to restore uv cache from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-3.11.18-0cd1bfacdad11ec5cb786a60bb84b5a05238adbf5e55d31e98f7def622981d71
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.8886084Z No GitHub Actions cache found for key: setup-uv-1-x86_64-unknown-linux-gnu-3.11.18-0cd1bfacdad11ec5cb786a60bb84b5a05238adbf5e55d31e98f7def622981d71
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9002233Z ##[end-action id=__mumei-lang_mumei-agent.__astral-sh_setup-uv;outcome=success;conclusion=success;duration_ms=1422]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9006665Z ##[start-action display=Install mumei;id=__mumei-lang_mumei-agent.__run_3]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9024581Z ##[group]Run if [ "$VERSION" = "latest" ]; then
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9024882Z [36;1mif [ "$VERSION" = "latest" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9025411Z [36;1m  curl -fsSL https://mumei-lang.github.io/mumei/install.sh | bash[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9025714Z [36;1melse[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9026030Z [36;1m  curl -fsSL https://mumei-lang.github.io/mumei/install.sh | bash -s -- --version "$VERSION"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9026395Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9026583Z [36;1mecho "$HOME/.mumei/bin" >> "$GITHUB_PATH"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9027051Z [36;1mecho "MUMEI_STD_PATH=$HOME/.mumei/std" >> "$GITHUB_ENV"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9057943Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9058337Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9058642Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9059170Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9059634Z   pythonLocation: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9060150Z   PKG_CONFIG_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib/pkgconfig
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9060589Z   Python_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9060894Z   Python2_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9061480Z   Python3_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9061890Z   LD_LIBRARY_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9062183Z   UV_CACHE_DIR: <runner-home>/work/_temp/setup-uv-cache
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9062434Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9062858Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9063102Z   VERSION: v0.7.1
+audit	Run deterministic Mumei audit	2026-12-06T12:43:25.9063307Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:26.0607053Z [0;36m[mumei][0m Detecting platform...
+audit	Run deterministic Mumei audit	2026-12-06T12:43:26.0679144Z [0;36m[mumei][0m Platform: mumei-x86_64-unknown-linux-musl
+audit	Run deterministic Mumei audit	2026-12-06T12:43:26.0679570Z [0;36m[mumei][0m Fetching version...
+audit	Run deterministic Mumei audit	2026-12-06T12:43:26.0683872Z [0;36m[mumei][0m Version: v0.7.1
+audit	Run deterministic Mumei audit	2026-12-06T12:43:26.0710470Z [0;36m[mumei][0m Downloading https://github.com/mumei-lang/mumei/releases/download/v0.7.1/mumei-x86_64-unknown-linux-musl.tar.gz...
+audit	Run deterministic Mumei audit	2026-12-06T12:43:26.6917626Z [0;36m[mumei][0m Installing to <runner-home>/.mumei...
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.1808616Z [0;32m[mumei][0m Mumei v0.7.1 installed successfully!
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.1809035Z 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.1809462Z [1;33m[mumei][0m Add the following to your shell profile (~/.bashrc, ~/.zshrc, etc.):
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.1810031Z 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.1810237Z   export PATH="<runner-home>/.mumei/bin:$PATH"
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.1810511Z   export MUMEI_STD_PATH="<runner-home>/.mumei/std"
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.1810677Z 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.1923756Z [0;36m[mumei][0m Running smoke test...
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2017548Z [0;32m[mumei][0m Smoke test passed: mumei 0.7.1
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2017940Z [0;32m[mumei][0m Run 'mumei --help' to get started.
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2030232Z ##[end-action id=__mumei-lang_mumei-agent.__run_3;outcome=success;conclusion=success;duration_ms=1302]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2033319Z ##[start-action display=Install mumei-agent dependencies;id=__mumei-lang_mumei-agent.__run_4]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2058416Z ##[group]Run cd "$AGENT_ROOT"
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2058778Z [36;1mcd "$AGENT_ROOT"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2059069Z [36;1muv sync --frozen[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2059513Z [36;1muv run python -c 'import agent; print("mumei-agent dependencies ready")'[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2102447Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2102898Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2103231Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2103945Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2104656Z   pythonLocation: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2105352Z   PKG_CONFIG_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib/pkgconfig
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2105882Z   Python_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2106367Z   Python2_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2106842Z   Python3_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2107326Z   LD_LIBRARY_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2107804Z   UV_CACHE_DIR: <runner-home>/work/_temp/setup-uv-cache
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2108224Z   MUMEI_STD_PATH: <runner-home>/.mumei/std
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2108556Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2109050Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2109309Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2649243Z Using CPython 3.11.18 interpreter at: <hosted-tool-cache>/Python/3.11.18/x64/bin/python3
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2649808Z Creating virtual environment at: .venv
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.2721814Z    Building mumei-agent @ file://<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.3454132Z Downloading cryptography (4.5MiB)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.3460849Z Downloading pydantic-core (2.0MiB)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.3462826Z Downloading chardet (1.6MiB)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.3464914Z Downloading numpy (16.1MiB)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.3466996Z Downloading openai (1.3MiB)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.3545586Z Downloading z3-solver (30.3MiB)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.5831441Z  Downloaded openai
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.5944271Z  Downloaded chardet
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.6044050Z  Downloaded pydantic-core
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.6626351Z  Downloaded cryptography
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.7729592Z  Downloaded numpy
+audit	Run deterministic Mumei audit	2026-12-06T12:43:27.8153747Z  Downloaded z3-solver
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3669704Z       Built mumei-agent @ file://<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3679702Z Prepared 29 packages in 1.10s
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3934511Z Installed 29 packages in 25ms
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3934903Z  + annotated-types==0.7.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3935309Z  + anyio==4.16.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3935560Z  + certifi==2026.11.20
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3935904Z  + cffi==2.0.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3936309Z  + chardet==7.7.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3936641Z  + cryptography==50.0.2
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3936974Z  + distro==1.9.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3937321Z  + h11==0.16.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3937663Z  + httpcore==1.0.9
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3938015Z  + httpx==0.28.1
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3938364Z  + idna==3.18
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3938589Z  + jiter==0.15.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3939405Z  + mumei-agent==0.1.0 (from file://<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3940095Z  + numpy==2.4.6
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3940334Z  + openai==2.41.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3940568Z  + pycparser==3.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3940801Z  + pydantic==2.13.4
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3941047Z  + pydantic-core==2.46.4
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3941561Z  + python-dotenv==1.2.2
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3941812Z  + sniffio==1.3.1
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3942044Z  + tqdm==4.68.1
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3942276Z  + tree-sitter==0.26.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3942538Z  + tree-sitter-go==0.25.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3942823Z  + tree-sitter-rust==0.24.2
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3943111Z  + tree-sitter-solidity==1.2.13
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3943433Z  + tree-sitter-typescript==0.23.2
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3943750Z  + typing-extensions==4.16.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3944067Z  + typing-inspection==0.4.2
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.3944424Z  + z3-solver==4.16.0.0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4777531Z mumei-agent dependencies ready
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4830430Z ##[end-action id=__mumei-lang_mumei-agent.__run_4;outcome=success;conclusion=success;duration_ms=1279]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4832997Z ##[start-action display=Finish setup timing;id=__mumei-lang_mumei-agent.__run_5]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4849258Z ##[group]Run date +%s > "$ACTION_STATE/timing/setup_end"
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4849601Z [36;1mdate +%s > "$ACTION_STATE/timing/setup_end"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4879647Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4879921Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4880143Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4880569Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4880990Z   pythonLocation: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4881322Z   PKG_CONFIG_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib/pkgconfig
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4881650Z   Python_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4881949Z   Python2_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4882412Z   Python3_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4882704Z   LD_LIBRARY_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4882995Z   UV_CACHE_DIR: <runner-home>/work/_temp/setup-uv-cache
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4883264Z   MUMEI_STD_PATH: <runner-home>/.mumei/std
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4883477Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4883644Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4883817Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4972128Z ##[end-action id=__mumei-lang_mumei-agent.__run_5;outcome=success;conclusion=success;duration_ms=13]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4976127Z ##[start-action display=Run mumei-agent audit;id=__mumei-lang_mumei-agent.audit]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4993138Z ##[group]Run case "$CODE_FILE" in
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4994198Z [36;1mcase "$CODE_FILE" in[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4994413Z [36;1m  /*) TARGET="$CODE_FILE" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4994662Z [36;1m  *) TARGET="$GITHUB_WORKSPACE/$CODE_FILE" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4994907Z [36;1mesac[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4995096Z [36;1mcase "$AUDIT_OUTPUT" in[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4995546Z [36;1m  /*) AUDIT_JSON="$AUDIT_OUTPUT" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4995809Z [36;1m  *) AUDIT_JSON="$GITHUB_WORKSPACE/$AUDIT_OUTPUT" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4996066Z [36;1mesac[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4996230Z [36;1mcase "$SARIF_OUTPUT" in[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4996436Z [36;1m  /*) SARIF_FILE="$SARIF_OUTPUT" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4996692Z [36;1m  *) SARIF_FILE="$GITHUB_WORKSPACE/$SARIF_OUTPUT" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4996940Z [36;1mesac[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4997108Z [36;1mprepare_output_path() {[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4997677Z [36;1m  python "<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/.github/actions/mumei-audit/scripts/prepare_output_path.py" "$1"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4998269Z [36;1m}[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4998449Z [36;1mprepare_output_path "$AUDIT_JSON"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4998683Z [36;1mprepare_output_path "$SARIF_FILE"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4998908Z [36;1mMIGRATION_JSON=""[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4999117Z [36;1mMIGRATION_CLI_SUPPORTED=false[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4999342Z [36;1mMIGRATION_PRECHECK_ERROR=""[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.4999593Z [36;1mif [ -n "$MIGRATION_EXECUTION_OUTPUT" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5000622Z [36;1m  if ! MIGRATION_JSON="$(python "<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/.github/actions/mumei-audit/scripts/prepare_workspace_output_path.py" "$GITHUB_WORKSPACE" "$MIGRATION_EXECUTION_OUTPUT" 2>/dev/null)"; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5001608Z [36;1m    MIGRATION_PRECHECK_ERROR="migration execution output path escapes the caller workspace or is invalid"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5002002Z [36;1m    MIGRATION_JSON=""[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5002263Z [36;1m  elif [ -e "$MIGRATION_JSON" ] || [ -L "$MIGRATION_JSON" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5002704Z [36;1m    MIGRATION_PRECHECK_ERROR="migration execution output path already exists; choose a fresh output path"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5003141Z [36;1m  elif ! prepare_output_path "$MIGRATION_JSON"; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5003493Z [36;1m    MIGRATION_PRECHECK_ERROR="migration execution output path is unsafe"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5003798Z [36;1m  fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5003991Z [36;1m  if [ -n "$MIGRATION_PRECHECK_ERROR" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5004261Z [36;1m    echo "audit_exit_code=2" >> "$GITHUB_OUTPUT"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5004860Z [36;1m    python "<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/.github/actions/mumei-audit/scripts/collect_migration_execution.py" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5005630Z [36;1m      --requested true \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5005852Z [36;1m      --cli-supported false \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5006088Z [36;1m      --migration-json "" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5006317Z [36;1m      --workspace "$GITHUB_WORKSPACE" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5006563Z [36;1m      --state-dir "$ACTION_STATE" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5006929Z [36;1m      --github-output "$GITHUB_OUTPUT" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5007211Z [36;1m      --precheck-error "$MIGRATION_PRECHECK_ERROR" || true[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5007506Z [36;1m    echo "::error::$MIGRATION_PRECHECK_ERROR"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5007741Z [36;1m    exit 2[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5007915Z [36;1m  fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5008078Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5008407Z [36;1mARGS=(audit --code-file "$TARGET" --format json --output "$AUDIT_JSON" --sarif-output "$SARIF_FILE")[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5008774Z [36;1mEXTRA_ARGS=()[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5008964Z [36;1mif [ -n "$LANGUAGE" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5009186Z [36;1m  ARGS+=(--language "$LANGUAGE")[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5009398Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5009561Z [36;1mexpand_argument_path() {[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5009764Z [36;1m  case "$1" in[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5009955Z [36;1m    /*) printf '%s\n' "$1" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5010176Z [36;1m    ~) printf '%s\n' "$HOME" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5010418Z [36;1m    ~/*) printf '%s/%s\n' "$HOME" "${1#~/}" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5010683Z [36;1m    *) printf '%s/%s\n' "$GITHUB_WORKSPACE" "$1" ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5010919Z [36;1m  esac[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5011080Z [36;1m}[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5011249Z [36;1mWRITE_BASELINE_PATH=""[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5011453Z [36;1mBASELINE_PATH=""[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5011648Z [36;1mif [ -n "$AUDIT_ARGS" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5011882Z [36;1m  read -r -a EXTRA_ARGS <<< "$AUDIT_ARGS"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5012121Z [36;1m  ARGS+=("${EXTRA_ARGS[@]}")[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5012357Z [36;1m  for ((i = 0; i < ${#EXTRA_ARGS[@]}; i++)); do[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5012603Z [36;1m    token="${EXTRA_ARGS[i]}"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5012805Z [36;1m    value=""[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5012978Z [36;1m    kind=""[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5013254Z [36;1m    if [ "$token" = "--write-baseline" ] && [ $((i + 1)) -lt ${#EXTRA_ARGS[@]} ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5013579Z [36;1m      value="${EXTRA_ARGS[i + 1]}"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5013799Z [36;1m      kind=write[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5014013Z [36;1m    elif [[ "$token" == --write-baseline=* ]]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5014398Z [36;1m      value="${token#--write-baseline=}"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5014628Z [36;1m      kind=write[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5014886Z [36;1m    elif [ "$token" = "--baseline" ] && [ $((i + 1)) -lt ${#EXTRA_ARGS[@]} ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5015279Z [36;1m      value="${EXTRA_ARGS[i + 1]}"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5015496Z [36;1m      kind=read[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5015781Z [36;1m    elif [[ "$token" == --baseline=* ]]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5016022Z [36;1m      value="${token#--baseline=}"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5016232Z [36;1m      kind=read[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5016404Z [36;1m    fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5016571Z [36;1m    if [ -n "$value" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5016811Z [36;1m      expanded="$(expand_argument_path "$value")"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5017060Z [36;1m      if [ "$kind" = write ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5017286Z [36;1m        WRITE_BASELINE_PATH="$expanded"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5017514Z [36;1m      else[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5017729Z [36;1m        BASELINE_PATH="$expanded"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5017953Z [36;1m      fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5018110Z [36;1m    fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5018272Z [36;1m  done[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5018457Z [36;1m  if [ -n "$WRITE_BASELINE_PATH" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5018926Z [36;1m    if [ -n "$BASELINE_PATH" ] && [ "$BASELINE_PATH" = "$WRITE_BASELINE_PATH" ] && [ -L "$WRITE_BASELINE_PATH" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5019537Z [36;1m      echo "::error::--baseline and --write-baseline cannot share a symlink path; use a regular baseline file or separate output."[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5019969Z [36;1m      exit 2[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5020146Z [36;1m    fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5020352Z [36;1m    prepare_output_path "$WRITE_BASELINE_PATH"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5020792Z [36;1m    if [ -e "$WRITE_BASELINE_PATH" ] || [ -L "$WRITE_BASELINE_PATH" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5021345Z [36;1m      WRITE_BASELINE_BEFORE="$(python -c 'import os,sys; print(os.stat(sys.argv[1]).st_mtime_ns)' "$WRITE_BASELINE_PATH" 2>/dev/null || echo unreadable)"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5021803Z [36;1m    else[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5021979Z [36;1m      WRITE_BASELINE_BEFORE=absent[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5022189Z [36;1m    fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5022346Z [36;1m  fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5022508Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5022681Z [36;1mif [ -n "$MIGRATION_JSON" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5023045Z [36;1m  AUDIT_HELP="$(UV_PROJECT="$AGENT_ROOT" uv run python -I -m agent audit --help 2>/dev/null || true)"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5023483Z [36;1m  if grep -q -- '--migration-execution-output' <<< "$AUDIT_HELP"; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5023787Z [36;1m    MIGRATION_CLI_SUPPORTED=true[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5024011Z [36;1m    AUTO_MIGRATE_PRESENT=false[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5024250Z [36;1m    for token in "${EXTRA_ARGS[@]}"; do[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5024500Z [36;1m      if [ "$token" = "--auto-migrate" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5024742Z [36;1m        AUTO_MIGRATE_PRESENT=true[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5024960Z [36;1m      fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5025116Z [36;1m    done[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5025487Z [36;1m    if [ "$AUTO_MIGRATE_PRESENT" = false ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5025735Z [36;1m      ARGS+=(--auto-migrate)[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5026000Z [36;1m      echo added > "$ACTION_STATE/migration-auto-migrate"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5026253Z [36;1m    else[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5026480Z [36;1m      echo requested > "$ACTION_STATE/migration-auto-migrate"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5026742Z [36;1m    fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5026964Z [36;1m    ARGS+=(--migration-execution-output "$MIGRATION_JSON")[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5027237Z [36;1m  else[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5027454Z [36;1m    echo unsupported > "$ACTION_STATE/migration-cli-support"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5027725Z [36;1m  fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5027880Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5028065Z [36;1mdate +%s > "$ACTION_STATE/timing/audit_start"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5028420Z [36;1mset +e[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5028659Z [36;1mUV_PROJECT="$AGENT_ROOT" uv run python -I -m agent "${ARGS[@]}" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5029030Z [36;1m  > "$ACTION_STATE/audit.stdout.log" 2> "$ACTION_STATE/audit.stderr.log"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5029342Z [36;1mEXIT_CODE=$?[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5029521Z [36;1mset -e[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5029714Z [36;1mdate +%s > "$ACTION_STATE/timing/audit_end"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5029995Z [36;1mif [ -f "$AUDIT_JSON" ] && [ ! -L "$AUDIT_JSON" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5030277Z [36;1m  cp "$AUDIT_JSON" "$ACTION_STATE/audit.json"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5030504Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5030699Z [36;1mif [ -f "$SARIF_FILE" ] && [ ! -L "$SARIF_FILE" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5030969Z [36;1m  cp "$SARIF_FILE" "$ACTION_STATE/audit.sarif"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5031197Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5031496Z [36;1mif [ -n "$WRITE_BASELINE_PATH" ] && [ -f "$WRITE_BASELINE_PATH" ] && [ ! -L "$WRITE_BASELINE_PATH" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5032150Z [36;1m  WRITE_BASELINE_AFTER="$(python -c 'import os,sys; print(os.stat(sys.argv[1]).st_mtime_ns)' "$WRITE_BASELINE_PATH" 2>/dev/null || echo unreadable)"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5032749Z [36;1m  if [ "$WRITE_BASELINE_BEFORE" = absent ] || [ "$WRITE_BASELINE_AFTER" != "$WRITE_BASELINE_BEFORE" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5033186Z [36;1m    cp "$WRITE_BASELINE_PATH" "$ACTION_STATE/generated-baseline.json"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5033469Z [36;1m  fi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5033630Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5033838Z [36;1mecho "audit_exit_code=$EXIT_CODE" >> "$GITHUB_OUTPUT"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5034106Z [36;1mMIGRATION_COLLECTOR_EXIT=0[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5034319Z [36;1mset +e[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5034854Z [36;1mpython "<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/.github/actions/mumei-audit/scripts/collect_migration_execution.py" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5035745Z [36;1m  --requested "$(if [ -n "$MIGRATION_JSON" ]; then echo true; else echo false; fi)" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5036108Z [36;1m  --cli-supported "$MIGRATION_CLI_SUPPORTED" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5036373Z [36;1m  --migration-json "$MIGRATION_JSON" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5036624Z [36;1m  --workspace "$GITHUB_WORKSPACE" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5036856Z [36;1m  --state-dir "$ACTION_STATE" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5037099Z [36;1m  --github-output "$GITHUB_OUTPUT"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5037337Z [36;1mMIGRATION_COLLECTOR_EXIT=$?[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5037544Z [36;1mset -e[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5037741Z [36;1mif [ "$MIGRATION_COLLECTOR_EXIT" -eq 3 ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5038347Z [36;1m  echo "::error::migration execution evidence contains candidate operational_error; inspect migration-execution/status.json and migration_execution.json in the evidence artifact."[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5038925Z [36;1m  exit 2[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5039129Z [36;1melif [ "$MIGRATION_COLLECTOR_EXIT" -ne 0 ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5039615Z [36;1m  echo "::error::migration execution evidence collection failed; inspect migration-execution/status.json in the evidence artifact."[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5040059Z [36;1m  exit 2[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5040218Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5067102Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5067389Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5067610Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5068162Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5068821Z   pythonLocation: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5069162Z   PKG_CONFIG_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib/pkgconfig
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5069501Z   Python_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5069798Z   Python2_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5070088Z   Python3_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5070598Z   LD_LIBRARY_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5070898Z   UV_CACHE_DIR: <runner-home>/work/_temp/setup-uv-cache
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5071244Z   MUMEI_STD_PATH: <runner-home>/.mumei/std
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5071475Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5071651Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5071908Z   CODE_FILE: src/example.py
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5072101Z   LANGUAGE: python
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5072285Z   AUDIT_ARGS: --fail-on high-confidence
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5072514Z   AUDIT_OUTPUT: .mumei-audit/audit.json
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5072836Z   SARIF_OUTPUT: .mumei-audit/audit.sarif
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5073060Z   MIGRATION_EXECUTION_OUTPUT: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:28.5073259Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4166613Z ##[end-action id=__mumei-lang_mumei-agent.audit;outcome=success;conclusion=success;duration_ms=1918]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4171298Z ##[start-action display=Check SARIF artifact;id=__mumei-lang_mumei-agent.sarif]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4385670Z ##[group]Run case "${UPLOAD_SARIF,,}" in
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4386073Z [36;1mcase "${UPLOAD_SARIF,,}" in[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4386480Z [36;1m  true|1|yes) WANT_UPLOAD=true ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4386808Z [36;1m  *) WANT_UPLOAD=false ;;[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4387129Z [36;1mesac[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4387505Z [36;1mif [ "$WANT_UPLOAD" = true ] && [ -s "$ACTION_STATE/audit.sarif" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4401302Z [36;1m  echo "present=true" >> "$GITHUB_OUTPUT"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4401681Z [36;1melse[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4401920Z [36;1m  echo "present=false" >> "$GITHUB_OUTPUT"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4402188Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4432478Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4432917Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4433129Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4433543Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4434000Z   pythonLocation: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4434330Z   PKG_CONFIG_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib/pkgconfig
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4434647Z   Python_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4434939Z   Python2_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4435444Z   Python3_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4435741Z   LD_LIBRARY_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4436030Z   UV_CACHE_DIR: <runner-home>/work/_temp/setup-uv-cache
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4436282Z   MUMEI_STD_PATH: <runner-home>/.mumei/std
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4436496Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4436673Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4436856Z   UPLOAD_SARIF: false
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4437026Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4489847Z ##[end-action id=__mumei-lang_mumei-agent.sarif;outcome=success;conclusion=success;duration_ms=31]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4492483Z ##[start-action display=Write step summary and timing outputs;id=__mumei-lang_mumei-agent.timing]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4507294Z ##[group]Run if [ -z "$AUDIT_EXIT_CODE" ]; then
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4507573Z [36;1mif [ -z "$AUDIT_EXIT_CODE" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4507810Z [36;1m  AUDIT_EXIT_CODE=2[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4507997Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4508493Z [36;1mpython "<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/.github/actions/mumei-audit/scripts/summarize_audit.py" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4509090Z [36;1m  --audit-json "$ACTION_STATE/audit.json" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4509365Z [36;1m  --exit-code "$AUDIT_EXIT_CODE" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4509606Z [36;1m  --timing-dir "$ACTION_STATE/timing" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4509866Z [36;1m  --github-output "$GITHUB_OUTPUT" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4510197Z [36;1m  --migration-status-json "$ACTION_STATE/migration-execution/status.json"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4535681Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4536098Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4536312Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4536731Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4537167Z   pythonLocation: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4537504Z   PKG_CONFIG_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib/pkgconfig
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4537840Z   Python_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4538132Z   Python2_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4538421Z   Python3_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4538724Z   LD_LIBRARY_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4539015Z   UV_CACHE_DIR: <runner-home>/work/_temp/setup-uv-cache
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4539271Z   MUMEI_STD_PATH: <runner-home>/.mumei/std
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4539491Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4539666Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4539835Z   AUDIT_EXIT_CODE: 0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4540011Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4895375Z ##[end-action id=__mumei-lang_mumei-agent.timing;outcome=success;conclusion=success;duration_ms=40]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4897516Z ##[start-action display=Emit annotations for active findings;id=__mumei-lang_mumei-agent.__run_6]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4912763Z ##[group]Run if [ -f "$ACTION_STATE/audit.json" ]; then
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4913067Z [36;1mif [ -f "$ACTION_STATE/audit.json" ]; then[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4913637Z [36;1m  python "<runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e/.github/actions/mumei-audit/scripts/annotate_audit.py" \[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4914396Z [36;1m    --audit-json "$ACTION_STATE/audit.json"[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4914630Z [36;1mfi[0m
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4942025Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4942311Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4942532Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4942965Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4943386Z   pythonLocation: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4943719Z   PKG_CONFIG_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib/pkgconfig
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4944052Z   Python_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4944350Z   Python2_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4944653Z   Python3_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4944948Z   LD_LIBRARY_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4945404Z   UV_CACHE_DIR: <runner-home>/work/_temp/setup-uv-cache
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4945703Z   MUMEI_STD_PATH: <runner-home>/.mumei/std
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4945918Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4946089Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.4946268Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5287874Z ##[end-action id=__mumei-lang_mumei-agent.__run_6;outcome=success;conclusion=success;duration_ms=38]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5289983Z ##[start-action display=Upload audit evidence artifact;id=__mumei-lang_mumei-agent.__actions_upload-artifact]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5319963Z ##[group]Run actions/upload-artifact@v4
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5320190Z with:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5320364Z   name: mumei-audit-evidence
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5320596Z   path: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5320856Z   if-no-files-found: warn
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5321056Z   include-hidden-files: true
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5321257Z   compression-level: 6
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5321437Z   overwrite: false
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5321618Z env:
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5321824Z   ACTION_STATE: <runner-home>/work/_temp/mumei-audit.zIJiHG
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5322242Z   AGENT_ROOT: <runner-home>/work/_actions/mumei-lang/mumei-agent/e9cae9ae4f00a9b6148bf13923f382add295361e
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5322835Z   pythonLocation: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5323168Z   PKG_CONFIG_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib/pkgconfig
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5323514Z   Python_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5323811Z   Python2_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5324099Z   Python3_ROOT_DIR: <hosted-tool-cache>/Python/3.11.18/x64
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5324393Z   LD_LIBRARY_PATH: <hosted-tool-cache>/Python/3.11.18/x64/lib
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5324683Z   UV_CACHE_DIR: <runner-home>/work/_temp/setup-uv-cache
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5324937Z   MUMEI_STD_PATH: <runner-home>/.mumei/std
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5325153Z   LLM_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5325551Z   OPENAI_API_KEY: 
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.5325717Z ##[endgroup]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.6683300Z (node:2396) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.6683952Z (Use `node --trace-deprecation ...` to show where the warning was created)
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.6756501Z With the provided path, there will be 8 files uploaded
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.6757623Z Artifact name is valid!
+audit	Run deterministic Mumei audit	2026-12-06T12:43:30.6758454Z Root directory input is valid!
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.0518568Z Beginning upload of artifact content to blob storage
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.0762789Z (node:2396) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.3359310Z Uploaded bytes 2597
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.4080333Z Finished uploading artifact content to blob storage!
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.4081084Z SHA256 digest of uploaded artifact zip is 4d9acf2fb15c9cb5d54459bc90d875f0a318f873fc93c08ff7e79275b7fdead0
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.4082632Z Finalizing artifact upload
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.7801682Z Artifact mumei-audit-evidence.zip successfully finalized. Artifact ID 15988795086
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.7802855Z Artifact mumei-audit-evidence has been successfully uploaded! Final size is 2597 bytes. Artifact ID is 15988795086
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.7808324Z Artifact download URL: https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3/actions/runs/47650851940/artifacts/15988795086
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.8701691Z ##[end-action id=__mumei-lang_mumei-agent.__actions_upload-artifact;outcome=success;conclusion=success;duration_ms=1341]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.8704038Z ##[start-action display=Upload SARIF to code scanning;id=__mumei-lang_mumei-agent.upload-code-scanning]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.8710420Z ##[end-action id=__mumei-lang_mumei-agent.upload-code-scanning;outcome=skipped;conclusion=skipped;duration_ms=0]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.8712759Z ##[start-action display=Evaluate SARIF upload outcome;id=__mumei-lang_mumei-agent.__run_7]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.8718735Z ##[end-action id=__mumei-lang_mumei-agent.__run_7;outcome=skipped;conclusion=skipped;duration_ms=0]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.8720292Z ##[start-action display=Enforce audit result;id=__mumei-lang_mumei-agent.__run_8]
+audit	Run deterministic Mumei audit	2026-12-06T12:43:31.8724722Z ##[end-action id=__mumei-lang_mumei-agent.__run_8;outcome=skipped;conclusion=skipped;duration_ms=0]
+audit	Post Run deterministic Mumei audit	﻿2026-12-06T12:43:31.9125479Z Post job cleanup.
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:31.9130205Z ##[start-action display=Set up uv with dependency cache;id=__7e2b9095-0690-4c65-869e-5663dbc9036f.__astral-sh_setup-uv]
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:31.9286520Z Post job cleanup.
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:32.0311632Z Pruning cache...
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:32.0321026Z (node:2409) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:32.0321587Z (Use `node --trace-deprecation ...` to show where the warning was created)
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:32.1102719Z Saving cache path: <runner-home>/work/_temp/setup-uv-cache
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:32.1267958Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3 --files-from manifest.txt --use-compress-program zstdmt
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:32.3892702Z (node:2409) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:32.8377087Z Sent 186222 of 186222 (100.0%), 0.4 MBs/sec
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:33.0189852Z cache saved with the key: setup-uv-1-x86_64-unknown-linux-gnu-3.11.18-0cd1bfacdad11ec5cb786a60bb84b5a05238adbf5e55d31e98f7def622981d71
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:33.0262176Z ##[end-action id=__7e2b9095-0690-4c65-869e-5663dbc9036f.__astral-sh_setup-uv;outcome=success;conclusion=success;duration_ms=1113]
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:33.0265516Z ##[start-action display=Set up Python;id=__7e2b9095-0690-4c65-869e-5663dbc9036f.__actions_setup-python]
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:33.0309227Z Post job cleanup.
+audit	Post Run deterministic Mumei audit	2026-12-06T12:43:33.1256840Z ##[end-action id=__7e2b9095-0690-4c65-869e-5663dbc9036f.__actions_setup-python;outcome=success;conclusion=success;duration_ms=99]
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	﻿2026-12-06T12:43:33.1315704Z Post job cleanup.
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:33.2057248Z [command]/usr/bin/git version
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:33.2127138Z git version 2.56.1
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:33.2161181Z Temporarily overriding HOME='<runner-home>/work/_temp/f07d5313-5d1a-4bf4-a5c7-bed4aaf57d96' before making global git config changes
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:33.2162178Z Adding repository directory to the temporary git global config as a safe directory
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:33.2176165Z [command]/usr/bin/git config --global --add safe.directory <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:33.2200879Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:33.2233064Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:33.2501763Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+audit	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:33.2539748Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+audit	Complete job	﻿2026-12-06T12:43:33.2954359Z Cleaning up orphan processes
+audit	Complete job	2026-12-06T12:43:33.3275087Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@v4, astral-sh/setup-uv@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+verify-downloaded-evidence	Set up job	﻿2026-12-06T12:43:39.5576924Z Current runner version: '2.338.2'
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5603054Z ##[group]Runner Image Provisioner
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5603993Z Hosted Compute Agent
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5604910Z Version: 20261111.635
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5605583Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5606330Z Build Date: 2026-11-11T01:49:01Z
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5607112Z Worker ID: {4c127ab6-e643-4cda-919a-b8d0dafd236b}
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5607891Z Region: westus
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5608527Z Cloud: Azure
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5609091Z ##[endgroup]
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5610876Z ##[group]Operating System
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5611706Z Ubuntu
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5612251Z 26.04.1
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5612821Z LTS
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5613365Z ##[endgroup]
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5613941Z ##[group]Runner Image
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5614788Z Image: ubuntu-26.04
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5615415Z Version: 20261129.15.1
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5616557Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5618321Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5619358Z ##[endgroup]
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5620511Z ##[group]GITHUB_TOKEN Permissions
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5622448Z Contents: read
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5623095Z Metadata: read
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5623739Z ##[endgroup]
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5626272Z Secret source: Actions
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5627240Z Cache mode: write
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5628096Z Prepare workflow directory
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.5960930Z Prepare all required actions
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.6055657Z Getting action download info
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:39.9673841Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:40.1388499Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+verify-downloaded-evidence	Set up job	2026-12-06T12:43:40.5874862Z Complete job name: verify-downloaded-evidence
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	﻿2026-12-06T12:43:40.6768187Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6769281Z with:
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6769768Z   persist-credentials: false
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6770416Z   repository: mumei-lang/mumei-fresh-consumer-sandbox-3
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6774354Z   token: ***
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6774836Z   ssh-strict: true
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6775306Z   ssh-user: git
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6775748Z   clean: true
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6776211Z   sparse-checkout-cone-mode: true
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6776756Z   fetch-depth: 1
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6777213Z   fetch-tags: false
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6777695Z   show-progress: true
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6778191Z   lfs: false
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6778635Z   submodules: false
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6779111Z   set-safe-directory: true
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:40.6779890Z ##[endgroup]
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1626668Z Syncing repository: mumei-lang/mumei-fresh-consumer-sandbox-3
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1629326Z ##[group]Getting Git version info
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1630521Z Working directory is '<runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3'
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1632343Z [command]/usr/bin/git version
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1847236Z git version 2.56.1
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1882406Z ##[endgroup]
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1890087Z Temporarily overriding HOME='<runner-home>/work/_temp/9db63a2b-1af6-41a0-bfeb-7951189bd6f6' before making global git config changes
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1892954Z Adding repository directory to the temporary git global config as a safe directory
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1896296Z [command]/usr/bin/git config --global --add safe.directory <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1962834Z Deleting the contents of '<runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3'
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1968298Z ##[group]Initializing the repository
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.1976943Z [command]/usr/bin/git init <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2088956Z hint: Using 'master' as the name for the initial branch. This default branch name
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2091441Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2093759Z hint: to use in all of your new repositories, which will suppress this warning,
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2095861Z hint: call:
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2097133Z hint:
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2098506Z hint: 	git config --global init.defaultBranch <name>
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2100023Z hint:
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2101626Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2103884Z hint: 'development'. The just-created branch can be renamed via this command:
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2106076Z hint:
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2107321Z hint: 	git branch -m <name>
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2108738Z hint:
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2110415Z hint: Disable this message with "git config set advice.defaultBranchName false"
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2113257Z Initialized empty Git repository in <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3/.git/
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2118116Z [command]/usr/bin/git remote add origin https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2326611Z ##[endgroup]
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2327761Z ##[group]Disabling automatic garbage collection
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2331323Z [command]/usr/bin/git config --local gc.auto 0
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2369727Z ##[endgroup]
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2371723Z ##[group]Setting up auth
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2377718Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.2422710Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.3090768Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.3125844Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.3404638Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.3446007Z ##[endgroup]
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.3455187Z ##[group]Fetching the repository
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.3457005Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +206b4108b60b01a54d464927fef2a244a27210ea:refs/remotes/pull/1/merge
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.6925299Z From https://github.com/mumei-lang/mumei-fresh-consumer-sandbox-3
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.6927087Z  * [new ref]         206b4108b60b01a54d464927fef2a244a27210ea -> pull/1/merge
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.6932209Z ##[endgroup]
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.6934571Z ##[group]Determining the checkout info
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.6936508Z ##[endgroup]
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.6940152Z [command]/usr/bin/git sparse-checkout disable
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.6993034Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7024795Z ##[group]Checking out the ref
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7027623Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/1/merge
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7077699Z Note: switching to 'refs/remotes/pull/1/merge'.
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7078580Z 
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7079469Z You are in 'detached HEAD' state. You can look around, make experimental
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7081505Z changes and commit them, and you can discard any commits you make in this
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7083548Z state without impacting any branches by switching back to a branch.
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7085061Z 
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7086001Z If you want to create a new branch to retain commits you create, you may
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7089057Z do so (now or later) by using -c with the switch command. Example:
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7091286Z 
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7091927Z   git switch -c <new-branch-name>
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7092854Z 
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7093524Z Or undo this operation with:
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7095254Z 
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7096055Z   git switch -
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7097005Z 
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7098577Z Turn off this advice by setting config variable advice.detachedHead to false
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7100501Z 
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7102592Z HEAD is now at 206b410 Merge a22d49bbbd14f271064b3f81fbe1aa8e44621123 into 850378c1aa84643a64763b036f5285f2a1a77c5c
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7108878Z ##[endgroup]
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7141423Z [command]/usr/bin/git log -1 --format=%H
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7167119Z 206b4108b60b01a54d464927fef2a244a27210ea
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7178602Z ##[group]Removing auth
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7182872Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7217567Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7491078Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7514680Z http.https://github.com/.extraheader
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7525521Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7562081Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-downloaded-evidence	Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:41.7821302Z ##[endgroup]
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	﻿2026-12-06T12:43:41.8151177Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:41.8153054Z with:
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:41.8153992Z   name: mumei-audit-evidence
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:41.8155315Z   path: evidence
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:41.8156316Z   merge-multiple: false
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:41.8157605Z   repository: mumei-lang/mumei-fresh-consumer-sandbox-3
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:41.8159098Z   run-id: 47650851940
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:41.8160070Z ##[endgroup]
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.0091989Z Downloading single artifact
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.0355361Z (node:2405) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.0360394Z (Use `node --trace-deprecation ...` to show where the warning was created)
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.3775953Z Preparing to download the following artifacts:
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.3780551Z - mumei-audit-evidence (ID: 15988795086, Size: 2597, Expected Digest: sha256:4d9acf2fb15c9cb5d54459bc90d875f0a318f873fc93c08ff7e79275b7fdead0)
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.6713676Z Redirecting to blob download url: <artifact-storage-url>
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.6720733Z Starting download of artifact to: <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3/evidence
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.9791727Z (node:2405) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.9886190Z SHA256 digest of downloaded artifact is 4d9acf2fb15c9cb5d54459bc90d875f0a318f873fc93c08ff7e79275b7fdead0
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.9887596Z Artifact download completed successfully.
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.9888127Z Total of 1 artifact(s) downloaded
+verify-downloaded-evidence	Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093	2026-12-06T12:43:42.9891941Z Download artifact has finished successfully
+verify-downloaded-evidence	Check audit evidence files independently of the audit verdict	﻿2026-12-06T12:43:43.0050589Z ##[group]Run python3 verify_audit_artifact.py evidence
+verify-downloaded-evidence	Check audit evidence files independently of the audit verdict	2026-12-06T12:43:43.0051169Z [36;1mpython3 verify_audit_artifact.py evidence[0m
+verify-downloaded-evidence	Check audit evidence files independently of the audit verdict	2026-12-06T12:43:43.0088706Z shell: /usr/bin/bash -e {0}
+verify-downloaded-evidence	Check audit evidence files independently of the audit verdict	2026-12-06T12:43:43.0089077Z ##[endgroup]
+verify-downloaded-evidence	Check audit evidence files independently of the audit verdict	2026-12-06T12:43:43.0373104Z {"sarif_results": 0, "sarif_runs": 1, "status": "validated"}
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	﻿2026-12-06T12:43:43.0556702Z Post job cleanup.
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:43.1415747Z [command]/usr/bin/git version
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:43.1460951Z git version 2.56.1
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:43.1533621Z Temporarily overriding HOME='<runner-home>/work/_temp/ed4883d5-38d7-47fd-b0a1-67190b4b7532' before making global git config changes
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:43.1535974Z Adding repository directory to the temporary git global config as a safe directory
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:43.1539834Z [command]/usr/bin/git config --global --add safe.directory <runner-home>/work/mumei-fresh-consumer-sandbox-3/mumei-fresh-consumer-sandbox-3
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:43.1581326Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:43.1620561Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:43.1952890Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-downloaded-evidence	Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	2026-12-06T12:43:43.2002790Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-downloaded-evidence	Complete job	﻿2026-12-06T12:43:43.2462768Z Cleaning up orphan processes
+verify-downloaded-evidence	Complete job	2026-12-06T12:43:43.3079163Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
