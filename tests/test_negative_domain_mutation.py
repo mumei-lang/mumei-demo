@@ -108,3 +108,75 @@ def test_report_shape_fail_closed_on_malformed(tmp_path):
     report = nd.build_report(bad, [], "mumei", 1, 1)
     assert report["status"] == "not_established"
     assert "malformed" in report["reason"]
+
+
+def _body(inner: str) -> str:
+    return ("atom f(percent: int) -> int\n"
+            "  requires: percent >= 0\n"
+            "  ensures: result >= 0\n"
+            "  body: {\n" + inner + "\n  }")
+
+
+def test_negated_acceptance_form_widens_in_weakening_direction():
+    mutants = nd.negative_domain_mutants(_body(
+        "    if !(percent >= 0 && percent <= 100) {\n"
+        "      return {ok: false}\n"
+        "    } else {\n"
+        "      return {ok: true, value: percent}\n"
+        "    }"))
+    widens = [m for m in mutants if m["op"] == "widen-bound"]
+    shifts = {(m["at"], m["replacement"]) for m in widens}
+    replacements = sorted(m["replacement"] for m in widens)
+    assert replacements == ["-1", "101"], replacements
+    drops = {m["op"] for m in mutants if m["op"].startswith("drop-")}
+    assert "drop-lower-bound" in drops and "drop-upper-bound" in drops
+    lower = [m for m in mutants if m["op"] == "drop-lower-bound"]
+    assert any("percent >= 0" in m["description"] for m in lower)
+
+
+def test_else_side_rejection_is_measured_structure():
+    mutants = nd.negative_domain_mutants(_body(
+        "    if percent >= 1 && percent <= 100 {\n"
+        "      return {ok: true, value: percent}\n"
+        "    } else {\n"
+        "      return {ok: false}\n"
+        "    }"))
+    assert mutants, "else-side rejection must not be invisible"
+    paths = [m for m in mutants if m["op"] == "drop-rejection-path"]
+    assert paths and "ok: true" in paths[0]["replacement"], (
+        "acceptance-form fall-through must keep the then (happy) payload, not the rejection")
+
+
+def test_rejection_form_fallthrough_keeps_else_payload():
+    mutants = nd.negative_domain_mutants(_body(
+        "    if percent < 0 {\n"
+        "      return {ok: false}\n"
+        "    } else {\n"
+        "      return {ok: true, value: percent}\n"
+        "    }"))
+    paths = [m for m in mutants if m["op"] == "drop-rejection-path"]
+    assert paths and "ok: true" in paths[0]["replacement"]
+
+
+def test_mutant_workdirs_are_index_keyed(tmp_path, monkeypatch):
+    # two clauses of one condition share operator+position; run_one must not collide
+    import measure_negative_domain_mutation as m
+    written = []
+    real_verify = m.dd.verify_text_correct
+
+    def spy(bin_, spec, timeout, wdir):
+        written.append(str(wdir))
+        return {"outcome": "killed", "reason": None}
+
+    monkeypatch.setattr(m.dd, "verify_text_correct", spy)
+    case_bench = {"id": "X", "atom": "f", "prelude": "",
+                  "ports": {"fixed": "atom f(hours: int) -> int\n  requires: hours >= 0\n  ensures: result >= 0\n  body: {\n    if hours < 0 || minutes < 0 {\n      return {ok: false}\n    } else {\n      return {ok: true, value: hours}\n    }\n  }"}}
+    outcome = {"id": "X", "contract": {"requires": "hours >= 0", "ensures": "result >= 0"},
+               "buggy": {}, "fixed": {}}
+    monkeypatch.setattr(m.cb, "split_port", lambda port, atom: ("", "", port.split("body: {\n", 1)[1].rsplit("}", 1)[0] if "body:" in port else port))
+    monkeypatch.setattr(m.cb, "contract_header", lambda cb_, r, e: "")
+    monkeypatch.setattr(m.first_order, "outcome_bucket", lambda oc: "false_acceptance")
+    monkeypatch.setattr(m.port_fidelity, "domain_shrinking_evidence", lambda r, e: [])
+    entry = m.measure_case(case_bench, outcome, "mumei", 5, 24, tmp_path)
+    assert len(set(written)) == len(written), written
+    assert entry["status"] == "measured"

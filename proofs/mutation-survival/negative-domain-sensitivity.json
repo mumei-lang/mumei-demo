@@ -43,16 +43,16 @@
       "cases": 10,
       "measured": 4,
       "inapplicable": 6,
-      "killed": 11,
+      "killed": 13,
       "survived": 4,
-      "invalid": 2,
+      "invalid": 0,
       "mean_mutation_score": 0.6875
     },
     "false_positive": {
       "cases": 5,
-      "measured": 3,
-      "inapplicable": 2,
-      "killed": 12,
+      "measured": 4,
+      "inapplicable": 1,
+      "killed": 13,
       "survived": 0,
       "invalid": 0,
       "mean_mutation_score": 1.0
@@ -63,23 +63,23 @@
       "inapplicable": 1,
       "killed": 0,
       "survived": 0,
-      "invalid": 0,
+      "invalid": 3,
       "mean_mutation_score": null
     },
     "false_acceptance": {
       "cases": 4,
       "measured": 3,
       "inapplicable": 1,
-      "killed": 2,
-      "survived": 7,
+      "killed": 1,
+      "survived": 10,
       "invalid": 0,
-      "mean_mutation_score": 0.2222222222222222
+      "mean_mutation_score": 0.06666666666666667
     }
   },
   "hypothesis_evaluation": {
     "with_domain_shrinking_rows": {
-      "measured_cases": 10,
-      "mean_mutation_score": 0.6416666666666667
+      "measured_cases": 11,
+      "mean_mutation_score": 0.6318181818181818
     },
     "without_domain_shrinking_rows": {
       "measured_cases": 0,
@@ -93,16 +93,16 @@
       "domain_shrinking_rows": 6,
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 5,
+      "killed": 7,
       "survived": 0,
-      "invalid": 2,
+      "invalid": 0,
       "timeouts": 0,
       "mutation_score": 1.0,
       "per_operator": {
         "drop-lower-bound": {
-          "killed": 0,
+          "killed": 2,
           "survived": 0,
-          "invalid": 2
+          "invalid": 0
         },
         "widen-bound": {
           "killed": 3,
@@ -119,14 +119,14 @@
         {
           "op": "drop-lower-bound",
           "mutant": "drop-lower-bound: drop clause 'packs <= 0' from validation condition",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
+          "outcome": "killed",
+          "reason": null
         },
         {
           "op": "drop-lower-bound",
           "mutant": "drop-lower-bound: drop clause 'per_pack <= 0' from validation condition",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
+          "outcome": "killed",
+          "reason": null
         },
         {
           "op": "widen-bound",
@@ -599,8 +599,28 @@
       "id": "SOL01-D02",
       "outcome_bucket": "false_positive",
       "domain_shrinking_rows": 4,
-      "status": "inapplicable",
-      "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
+      "vacuity_control": "inconclusive",
+      "status": "measured",
+      "killed": 1,
+      "survived": 0,
+      "invalid": 0,
+      "timeouts": 0,
+      "mutation_score": 1.0,
+      "per_operator": {
+        "drop-rejection-path": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0
+        }
+      },
+      "rows": [
+        {
+          "op": "drop-rejection-path",
+          "mutant": "drop-rejection-path: validation branch 'allowed >= amount' removed \u2014 falls through to happy path",
+          "outcome": "killed",
+          "reason": null
+        }
+      ]
     },
     {
       "id": "SOL01-D06",
@@ -682,40 +702,62 @@
       "domain_shrinking_rows": 2,
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 2,
-      "survived": 1,
+      "killed": 1,
+      "survived": 4,
       "invalid": 0,
       "timeouts": 0,
-      "mutation_score": 0.6666666666666666,
+      "mutation_score": 0.2,
       "per_operator": {
+        "drop-lower-bound": {
+          "killed": 0,
+          "survived": 1,
+          "invalid": 0
+        },
+        "drop-upper-bound": {
+          "killed": 0,
+          "survived": 1,
+          "invalid": 0
+        },
         "widen-bound": {
-          "killed": 2,
-          "survived": 0,
+          "killed": 0,
+          "survived": 2,
           "invalid": 0
         },
         "drop-rejection-path": {
-          "killed": 0,
-          "survived": 1,
+          "killed": 1,
+          "survived": 0,
           "invalid": 0
         }
       },
       "rows": [
         {
-          "op": "widen-bound",
-          "mutant": "widen-bound: constant 0 -> 1 (weaker rejection)",
-          "outcome": "killed",
+          "op": "drop-lower-bound",
+          "mutant": "drop-lower-bound: drop clause 'percent >= 0' from validation condition",
+          "outcome": "survived",
+          "reason": null
+        },
+        {
+          "op": "drop-upper-bound",
+          "mutant": "drop-upper-bound: drop clause 'percent <= 100' from validation condition",
+          "outcome": "survived",
           "reason": null
         },
         {
           "op": "widen-bound",
-          "mutant": "widen-bound: constant 100 -> 99 (weaker rejection)",
-          "outcome": "killed",
+          "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
+          "outcome": "survived",
+          "reason": null
+        },
+        {
+          "op": "widen-bound",
+          "mutant": "widen-bound: constant 100 -> 101 (weaker rejection)",
+          "outcome": "survived",
           "reason": null
         },
         {
           "op": "drop-rejection-path",
-          "mutant": "drop-rejection-path: validation branch '!(percent >= 0 && percent <= 100)' removed \u2014 falls through to happy path",
-          "outcome": "survived",
+          "mutant": "drop-rejection-path: validation branch 'percent >= 0 && percent <= 100' removed \u2014 falls through to happy path",
+          "outcome": "killed",
           "reason": null
         }
       ]

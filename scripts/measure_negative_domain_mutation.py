@@ -93,12 +93,43 @@ def scan_if_else(body: str, start: int) -> dict | None:
 
 
 def validation_branches(body: str) -> list[dict]:
-    """If/else branches whose then-payload is a rejection (`ok: false`)."""
+    """If/else branches that reject out-of-domain input. Two shapes exist in
+    the reference ports: rejection in the then-payload (`if bad { ok: false }`)
+    where the condition is written in rejection form, and rejection in the
+    else-payload (`if good { happy } else { ok: false }`) where the condition
+    is written in acceptance form — exactly the semantics of an explicit
+    leading negation `!(...)`. `polarity` records which form the clauses are
+    in: acceptance-form clauses enforce flipped bounds and widen in the
+    flipped direction."""
     out = []
     for m in re.finditer(r"\bif\s", body):
         r = scan_if_else(body, m.start())
-        if r and r["else"] is not None and "ok: false" in (r["then"] or ""):
-            out.append(r)
+        if not r or r["else"] is None:
+            continue
+        if "ok: false" in (r["then"] or ""):
+            polarity = "rejection"
+        elif "ok: false" in (r["else"] or ""):
+            polarity = "acceptance"
+        else:
+            continue
+        cond = r["cond"]
+        inner_start, inner_end = r["cond_start"], r["cond_end"]
+        neg = re.match(r"!\s*\(", cond)
+        if neg and cond.rstrip().endswith(")"):
+            # strip the negation wrapper: clause positions shift into the
+            # inner text, and the form flips (negated acceptance is
+            # rejection semantics over acceptance-form clauses)
+            open_at = cond.index("(", neg.start())
+            inner = cond[open_at + 1:cond.rindex(")")]
+            lead = len(inner) - len(inner.lstrip())
+            trail = len(inner.rstrip())
+            inner_start = r["cond_start"] + open_at + 1 + lead
+            inner_end = r["cond_start"] + open_at + 1 + trail
+            r["cond"] = inner.strip()
+            polarity = "acceptance" if polarity == "rejection" else "rejection"
+        r["polarity"] = polarity
+        r["clause_start"], r["clause_end"] = inner_start, inner_end
+        out.append(r)
     return out
 
 
@@ -135,10 +166,22 @@ def negative_domain_mutants(body: str) -> list[dict]:
 
     for br in validation_branches(body):
         cond = br["cond"]
+        cond_start, cond_end = br["clause_start"], br["clause_end"]
+        acceptance = br["polarity"] == "acceptance"
         clauses = CONN.split(cond)
         comparisons = [c for c in clauses if CLAUSE.fullmatch(c.strip())]
-        enforced = {c.strip(): clause_enforcement(c) for c in comparisons}
+        enforced = {}
+        for c in comparisons:
+            kind = clause_enforcement(c)
+            if kind is not None and acceptance:
+                kind = "upper" if kind == "lower" else "lower"
+            enforced[c.strip()] = kind
 
+        # fall-through target depends on polarity: rejection-form branches keep
+        # the else (happy) payload; acceptance-form branches keep the then
+        # (happy) payload — substituting the wrong side would make rejection
+        # unconditional rather than removing it
+        happy = br["else"] if br["polarity"] == "rejection" else br["then"]
         # drop-lower-bound / drop-upper-bound: remove one enforcing clause.
         # Multi-clause conditions drop the clause plus one connective; a
         # single-clause condition degenerates to whole-branch removal —
@@ -156,10 +199,10 @@ def negative_domain_mutants(body: str) -> list[dict]:
                     continue
                 if not new_cond.strip():
                     continue
-                add(op_name, br["cond_start"], br["cond_end"], " " + new_cond.strip() + " ",
+                add(op_name, cond_start, cond_end, " " + new_cond.strip() + " ",
                     f"{op_name}: drop clause '{clause}' from validation condition")
             else:
-                replacement = br["else"]
+                replacement = happy
                 add(op_name, br["if_start"], br["end"], replacement,
                     f"{op_name}: single-clause validation branch '{clause}' removed — falls through to happy path")
 
@@ -170,15 +213,18 @@ def negative_domain_mutants(body: str) -> list[dict]:
             if kind is None:
                 continue
             value = int(cm.group("const"))
-            shifted = value - 1 if cm.group("op") in ("<=", "<") else value + 1
-            abs_start = br["cond_start"] + cm.start("const")
-            abs_end = br["cond_start"] + cm.end("const")
+            down = cm.group("op") in ("<=", "<")
+            if acceptance:
+                down = not down
+            shifted = value - 1 if down else value + 1
+            abs_start = cond_start + cm.start("const")
+            abs_end = cond_start + cm.end("const")
             add("widen-bound", abs_start, abs_end, str(shifted),
                 f"widen-bound: constant {value} -> {shifted} (weaker rejection)")
 
         # drop-rejection-path: remove the entire validation branch — execution
         # falls through to the happy path for out-of-domain input.
-        add("drop-rejection-path", br["if_start"], br["end"], br["else"],
+        add("drop-rejection-path", br["if_start"], br["end"], happy,
             f"drop-rejection-path: validation branch '{cond[:40]}' removed — falls through to happy path")
     return out
 
@@ -208,8 +254,12 @@ def measure_case(case_bench: dict, outcome_case: dict, mumei_bin: str, timeout: 
         return {**base, "status": "inapplicable",
                 "reason": "no negative-domain validation structure in reference body — inapplicable, never a kill"}
 
-    def run_one(mutant: dict) -> dict:
-        wdir = workdir_root / f"{case_id}-{mutant['op']}-{mutant['at']}"
+    def run_one(indexed) -> dict:
+        index, mutant = indexed
+        # index-keyed workdir: distinct clauses of one condition share both the
+        # operator name and the replacement span start, so position-keyed dirs
+        # collide and parallel verifies overwrite each other's mutant file
+        wdir = workdir_root / f"{case_id}-{index}"
         wdir.mkdir(parents=True, exist_ok=True)
         mutated = body[: mutant["at"]] + mutant["replacement"] + body[mutant["end"]:]
         spec = case_bench["prelude"] + header + mutated
@@ -218,7 +268,7 @@ def measure_case(case_bench: dict, outcome_case: dict, mumei_bin: str, timeout: 
                 "outcome": verdict["outcome"], "reason": verdict.get("reason")}
 
     with ThreadPoolExecutor(max_workers=8) as pool:
-        rows = list(pool.map(run_one, mutants))
+        rows = list(pool.map(run_one, enumerate(mutants)))
 
     killed = sum(1 for r in rows if r["outcome"] == "killed")
     survived = sum(1 for r in rows if r["outcome"] == "survived")
@@ -283,11 +333,12 @@ def build_report(results_path: Path, cases: list[dict], mumei_bin: str, timeout:
         agg["cases"] += 1
         if entry.get("status") == "inapplicable":
             agg["inapplicable"] += 1
-        if entry.get("status") == "measured":
-            agg["measured"] += 1
+        if entry.get("rows"):
             agg["killed"] += entry["killed"]
             agg["survived"] += entry["survived"]
             agg["invalid"] += entry["invalid"]
+        if entry.get("status") == "measured":
+            agg["measured"] += 1
             agg["scores"].append(entry["mutation_score"])
     separation = {}
     for bucket, agg in buckets.items():
