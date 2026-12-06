@@ -505,6 +505,115 @@ def lint_contract(requires: str, ensures: str) -> list[dict]:
     return findings
 
 
+def _numeric_param_bounds(requires: str) -> dict[str, dict]:
+    """Numeric parameter bounds extracted from top-level requires conjuncts.
+
+    Syntactic and conservative: only simple `param <op> integer` comparisons in
+    top-level conjuncts count. Anything more complex is invisible to this
+    evidence extractor — absence of a row is never evidence of absence."""
+    integer = r"(?:\d+|\(0\s*-\s*\d+\))"
+    bounds: dict[str, dict] = {}
+    flipped = {">": "<", "<": ">", ">=": "<=", "<=": ">="}
+    for conjunct in _top_level_conjuncts(requires):
+        reversed_matches = [
+            (m.group(3), flipped[m.group(2)], m.group(1))
+            for m in re.finditer(rf"\b({integer})\s*(>=|>|<=|<)\s*([A-Za-z_]\w*)\b", conjunct)
+        ]
+        forward = [(m.group(1), m.group(2), m.group(3))
+                   for m in re.finditer(rf"\b([A-Za-z_]\w*)\s*(>=|>|<=|<)\s*({integer})\b", conjunct)]
+        for name, op, raw in forward + reversed_matches:
+            negative = re.match(r"\(0\s*-\s*(\d+)\)", raw)
+            value = -int(negative.group(1)) if negative else int(raw)
+            entry = bounds.setdefault(name, {"lower": None, "upper": None})
+            if op in (">", ">="):
+                if entry["lower"] is None or value > entry["lower"][0]:
+                    entry["lower"] = (value, op == ">")
+            else:
+                if entry["upper"] is None or value < entry["upper"][0]:
+                    entry["upper"] = (value, op == "<")
+    return bounds
+
+
+def domain_shrinking_evidence(requires: str, ensures: str) -> list[dict]:
+    """Consumer-visible evidence rows for domain-shrinking contract structures.
+
+    Never a gate finding: these rows state facts a consumer can independently
+    re-derive from the same contract bytes. Two evidence kinds:
+
+    - ``domain_shrinking_precondition``: the requires clause numerically bounds
+      a parameter, excluding part of its input domain from verification
+      coverage. ``excluded_region`` is the complement of the bound: inputs
+      there are simply unverified. ``rejection_specified_in_ensures`` records
+      whether the ensures clause syntactically specifies rejection behavior
+      involving that parameter.
+    - ``guarded_ensures_exclusion``: an ensures conjunct of the shape
+      ``(guard) => consequence`` constrains outcomes only inside the guard;
+      the complement region is unconstrained even when requires is ``true``.
+
+    Both checks are conservative syntactic approximations — false negatives
+    are possible and honest; the extractor never claims specification it
+    cannot see.
+    """
+    requires_text = scrub(requires, "mumei")
+    ensures_text = scrub(ensures, "mumei")
+    rows = []
+    if not _trivial_clause(requires_text):
+        # Rejection specification means an implication whose consequence is the
+        # rejection itself: `guard => !result.ok`. A leading `!result.ok || …`
+        # disjunction is partial correctness (`result.ok => …`), never a
+        # rejection specification, and must not count.
+        rejection_implications = []
+        for conjunct in _top_level_conjuncts(ensures_text):
+            impl = (re.match(r"^\((.*)\)\s*=>\s*(.*)$", conjunct)
+                    or re.match(r"^(.*?)\s*=>\s*(.*)$", conjunct))
+            if not impl:
+                continue
+            consequence = impl.group(2).strip()
+            if (re.match(r"^\(?\s*!\s*result\.ok\s*\)?$", consequence)
+                    or re.match(r"^\(?\s*result\.ok\s*==\s*false\s*\)?$", consequence)):
+                rejection_implications.append(impl.group(1))
+        for name, entry in sorted(_numeric_param_bounds(requires_text).items()):
+            lower, upper = entry["lower"], entry["upper"]
+            if lower is None and upper is None:
+                continue
+            excluded_parts = []
+            bound_parts = []
+            if lower is not None:
+                value, strict = lower
+                bound_parts.append(f"{value} {'<' if strict else '<='} {name}")
+                excluded_parts.append(f"{name} <= {value}" if strict else f"{name} < {value}")
+            if upper is not None:
+                value, strict = upper
+                bound_parts.append(f"{name} {'<' if strict else '<='} {value}")
+                excluded_parts.append(f"{name} >= {value}" if strict else f"{name} > {value}")
+            refers = any(re.search(rf"\b{re.escape(name)}\b", guard) for guard in rejection_implications)
+            rows.append({
+                "kind": "domain_shrinking_precondition",
+                "parameter": name,
+                "bound": " and ".join(bound_parts),
+                "excluded_region": " or ".join(excluded_parts),
+                "rejection_specified_in_ensures": bool(refers),
+            })
+    for conjunct in _top_level_conjuncts(ensures_text):
+        match = (re.match(r"^\((.*)\)\s*=>\s*(.*)$", conjunct)
+                 or re.match(r"^(.*?)\s*=>\s*(.*)$", conjunct))
+        if not match:
+            continue
+        guard, consequence = match.group(1).strip(), match.group(2).strip()
+        if not guard or _trivial_clause(guard):
+            continue
+        positive = (re.search(r"\bresult\.ok\b", consequence) is not None
+                    and not re.search(r"!\s*\(?\s*result\.ok|result\.ok\s*==\s*false", consequence))
+        rows.append({
+            "kind": "guarded_ensures_exclusion",
+            "guard": guard,
+            "consequence": consequence[:120],
+            "unconstrained_region": f"inputs where NOT ({guard})",
+            "consequence_is_positive_ok": bool(positive),
+        })
+    return rows
+
+
 def lint_findings(case: dict, body: str, variant: str = "buggy") -> list[dict]:
     """Structured fidelity warnings for an accepted LLM port of one source variant.
 

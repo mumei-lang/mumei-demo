@@ -2046,3 +2046,71 @@ def test_fidelity_problems_accepts_boundary_only_output_over_lint():
 
     assert not any("accepted despite blocking fidelity evidence" in problem
                    for problem in cb.fidelity_problems([doc]))
+
+
+class TestDomainShrinkingEvidence:
+    """Consumer-visible domain evidence rows (never gate findings)."""
+
+    def _rows(self, requires, ensures):
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        import port_fidelity
+        return port_fidelity.domain_shrinking_evidence(requires, ensures)
+
+    def test_requires_bound_produces_excluded_region_row(self):
+        rows = self._rows("percent >= 0 && percent <= 100", "result.ok")
+        pre = [r for r in rows if r["kind"] == "domain_shrinking_precondition" and r["parameter"] == "percent"]
+        assert pre and "percent > 100" in pre[0]["excluded_region"]
+        assert pre[0]["rejection_specified_in_ensures"] is False
+
+    def test_reversed_comparison_is_seen(self):
+        rows = self._rows("0 < per_page", "result.ok")
+        assert any(r.get("parameter") == "per_page" for r in rows)
+
+    def test_requires_true_produces_no_precondition_rows(self):
+        rows = self._rows("true", "result.ok")
+        assert not [r for r in rows if r["kind"] == "domain_shrinking_precondition"]
+
+    def test_partial_correctness_disjunction_is_not_rejection(self):
+        rows = self._rows("percent >= 0 && percent <= 100", "!result.ok || (result.value >= 0)")
+        pre = [r for r in rows if r.get("parameter") == "percent"]
+        assert pre and pre[0]["rejection_specified_in_ensures"] is False
+
+    def test_implication_rejection_counts(self):
+        rows = self._rows("cents > 0", "result.ok && (cents <= 0) => !result.ok")
+        pre = [r for r in rows if r.get("parameter") == "cents"]
+        assert pre and pre[0]["rejection_specified_in_ensures"] is True
+
+    def test_guarded_ensures_positive_ok_row(self):
+        rows = self._rows("true", "(ttl_seconds > 0) => result.ok")
+        guarded = [r for r in rows if r["kind"] == "guarded_ensures_exclusion"]
+        assert guarded and guarded[0]["consequence_is_positive_ok"] is True
+        assert guarded[0]["guard"] == "ttl_seconds > 0"
+
+    def test_negative_control_pinned_false_acceptance_rows_all_flag(self):
+        """Negative control: every buggy-proven row of the six dominant cases in
+        the pinned outcomes must be flagged by the evidence rows. This confirms
+        mechanism capture on the measurement the extractor was designed against —
+        predictive power on future generation samples is a separate question."""
+        results = REPO_ROOT / "proofs/results/llm-contract-openai__gpt-6-luna.json"
+        if not results.exists():
+            pytest.skip("pinned benchmark outcomes not present")
+        import json as _json
+        doc = _json.loads(results.read_text())
+        dominant = {"TS03-D09", "PY03-D05", "PY04-D10", "SOL03-D02", "TS03-D05", "RS01-D12"}
+        seen = set()
+        for run in doc["runs"]:
+            for rec in run:
+                if rec["id"] not in dominant:
+                    continue
+                buggy = rec.get("buggy", {})
+                if (buggy.get("verifier_outcome") or buggy.get("outcome")) != "proven":
+                    continue
+                contract = rec.get("contract") or {}
+                rows = self._rows(contract.get("requires", ""), contract.get("ensures", ""))
+                flagged = any(
+                    (r["kind"] == "domain_shrinking_precondition" and not r["rejection_specified_in_ensures"])
+                    or (r["kind"] == "guarded_ensures_exclusion" and r["consequence_is_positive_ok"])
+                    for r in rows)
+                assert flagged, f"{rec['id']} buggy-proven row not flagged by domain evidence"
+                seen.add(rec["id"])
+        assert seen == dominant

@@ -1517,6 +1517,9 @@ def apply_contract_fidelity_gate(out: dict) -> dict:
         return out
     linted = fidelity.lint_contract(contract["requires"], contract["ensures"])
     out["contract_lint_findings"] = linted
+    # Consumer-visible evidence rows, never gate inputs: the fidelity gate below
+    # keys only on linted/vacuity exactly as before — these rows change nothing.
+    out["domain_evidence"] = fidelity.domain_shrinking_evidence(contract["requires"], contract["ensures"])
     reasons = []
     if linted:
         reasons.append("lint:" + ",".join(sorted({finding["kind"] for finding in linted})))
