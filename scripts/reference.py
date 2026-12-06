@@ -39,6 +39,7 @@ CLI_SCRIPTS = (
     ("scripts/generate_refinement_candidates.py", "generate_refinement_candidates"),
     ("scripts/generate_payment_readiness_report.py", "generate_payment_readiness_report"),
     ("scripts/measure_defect_directed_mutation.py", "measure_defect_directed_mutation"),
+    ("scripts/measure_negative_domain_mutation.py", "measure_negative_domain_mutation"),
     ("scripts/extract_guarddrop_audit_input.py", "extract_guarddrop_audit_input"),
     ("scripts/validate_decision_record.py", "validate_decision_record"),
     ("scripts/run_decision_rehearsal.py", "run_decision_rehearsal"),
