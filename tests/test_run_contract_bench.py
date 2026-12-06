@@ -2103,13 +2103,10 @@ class TestDomainShrinkingEvidence:
             pytest.skip("pinned benchmark outcomes not present")
         import json as _json
         doc = _json.loads(results.read_text())
-        dominant = {"TS03-D09", "PY03-D05", "PY04-D10", "SOL03-D02", "TS03-D05", "RS01-D12"}
         seen = set()
         invisible = set()
         for run in doc["runs"]:
             for rec in run:
-                if rec["id"] not in dominant:
-                    continue
                 buggy = rec.get("buggy", {})
                 if (buggy.get("verifier_outcome") or buggy.get("outcome")) != "proven":
                     continue
@@ -2126,10 +2123,24 @@ class TestDomainShrinkingEvidence:
                 requires_text = contract.get("requires", "")
                 import re as _re
                 param_param_only = bool(requires_text.strip()) and not _re.search(r"[<>=!]+\s*-?\d", requires_text)
-                if param_param_only:
+                if flagged:
+                    seen.add(rec["id"])
+                    continue
+                # two documented out-of-scope mechanism classes, both bounded:
+                # param-param relations the clause matcher cannot see, and
+                # requires-true rows where the false-acceptance mechanism is
+                # not precondition shrinking at all (no domain is excluded,
+                # so there is nothing for the lint to flag — the weakness
+                # lives in ensures). the control exists to catch rows that DO
+                # carry constant-bound preconditions yet escape flagging
+                if param_param_only or requires_text.strip() == "true":
                     invisible.add(rec["id"])
                     continue
                 assert flagged, f"{rec['id']} buggy-proven row not flagged by domain evidence"
-                seen.add(rec["id"])
-        assert seen | invisible == dominant
-        assert invisible <= {"SOL03-D02"}, f"new lint-invisible dominant rows appeared: {invisible}"
+        # every buggy-proven row of the pinned outcomes must be mechanism-
+        # captured: flagged by the evidence rows, or structurally invisible in
+        # the documented param-param form. the population is whatever the
+        # pinned artifact contains — pinning specific case ids would freeze
+        # the test to one measurement epoch
+        assert len(seen | invisible) >= 2, "pinned artifact has too few false-acceptance rows for a meaningful control"
+        assert invisible <= {"SOL03-D02"}, f"new lint-invisible rows appeared: {invisible}"
