@@ -2,13 +2,14 @@
   "schema": "mumei-demo.negative-domain-mutation-sensitivity/v0",
   "status": "measured",
   "report_only": true,
-  "benchmark_digest": "1321682b1d80bda23b58b4efefe302c9af5425289716ac093700d5008de67e3d",
+  "benchmark_digest": "c6c4cc80361a9298ffd1785b780a495d8bc257d027c908ef425e8a9dc71b02c6",
   "preregistration": "docs/analysis/2026-12-06-negative-domain-mutation-operators-preregistration.md",
   "operators": [
     "drop-lower-bound",
     "drop-upper-bound",
     "widen-bound",
-    "drop-rejection-path"
+    "drop-rejection-path",
+    "antecedent-vacuity"
   ],
   "limits": {
     "max_mutants_per_case": 24,
@@ -17,23 +18,23 @@
   },
   "cohort_coverage": {
     "both_right": {
-      "bucket_total": 51,
+      "bucket_total": 49,
       "selected": 10,
-      "coverage_note": "sampled 10 of 51 by sorted id \u2014 incomplete coverage is explicit"
+      "coverage_note": "sampled 10 of 49 by sorted id \u2014 incomplete coverage is explicit"
     },
     "false_acceptance": {
-      "bucket_total": 4,
-      "selected": 4,
+      "bucket_total": 2,
+      "selected": 2,
       "coverage_note": null
     },
     "false_positive": {
-      "bucket_total": 12,
+      "bucket_total": 14,
       "selected": 5,
-      "coverage_note": "sampled 5 of 12 by sorted id \u2014 incomplete coverage is explicit"
+      "coverage_note": "sampled 5 of 14 by sorted id \u2014 incomplete coverage is explicit"
     },
     "inconclusive": {
-      "bucket_total": 4,
-      "selected": 4,
+      "bucket_total": 6,
+      "selected": 6,
       "coverage_note": null
     }
   },
@@ -41,67 +42,72 @@
   "bucket_separation": {
     "both_right": {
       "cases": 10,
-      "measured": 1,
-      "inapplicable": 9,
-      "killed": 7,
-      "survived": 0,
+      "measured": 4,
+      "inapplicable": 6,
+      "killed": 30,
+      "survived": 3,
       "invalid": 0,
-      "mean_mutation_score": 1.0
+      "mean_mutation_score": 0.9022727272727273
     },
     "inconclusive": {
-      "cases": 4,
+      "cases": 6,
       "measured": 0,
-      "inapplicable": 2,
+      "inapplicable": 3,
       "killed": 0,
       "survived": 0,
-      "invalid": 7,
+      "invalid": 12,
       "mean_mutation_score": null
     },
     "false_positive": {
       "cases": 5,
-      "measured": 4,
-      "inapplicable": 1,
-      "killed": 16,
+      "measured": 3,
+      "inapplicable": 2,
+      "killed": 13,
       "survived": 0,
-      "invalid": 0,
+      "invalid": 2,
       "mean_mutation_score": 1.0
     },
     "false_acceptance": {
-      "cases": 4,
-      "measured": 4,
+      "cases": 2,
+      "measured": 2,
       "inapplicable": 0,
       "killed": 0,
-      "survived": 14,
+      "survived": 5,
       "invalid": 0,
       "mean_mutation_score": 0.0
     }
   },
   "hypothesis_evaluation": {
     "with_domain_shrinking_rows": {
-      "measured_cases": 8,
-      "mean_mutation_score": 0.625
+      "measured_cases": 9,
+      "mean_mutation_score": 0.7343434343434344
     },
     "without_domain_shrinking_rows": {
-      "measured_cases": 1,
-      "mean_mutation_score": 0.0
+      "measured_cases": 0,
+      "mean_mutation_score": null
     }
   },
   "cases": [
     {
       "id": "GO01-D02",
       "outcome_bucket": "both_right",
-      "domain_shrinking_rows": 6,
+      "domain_shrinking_rows": 5,
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 7,
-      "survived": 0,
+      "killed": 10,
+      "survived": 1,
       "invalid": 0,
       "timeouts": 0,
-      "mutation_score": 1.0,
+      "mutation_score": 0.9090909090909091,
       "per_operator": {
         "drop-lower-bound": {
           "killed": 2,
           "survived": 0,
+          "invalid": 0
+        },
+        "antecedent-vacuity": {
+          "killed": 3,
+          "survived": 1,
           "invalid": 0
         },
         "widen-bound": {
@@ -123,20 +129,44 @@
           "reason": null
         },
         {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'request_valid && item_exists && packs > ' is false",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
           "op": "drop-lower-bound",
           "mutant": "drop-lower-bound: drop clause 'per_pack <= 0' from validation condition",
           "outcome": "killed",
           "reason": null
         },
         {
-          "op": "widen-bound",
-          "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'packs == 0 || per_pack == 0' is false",
           "outcome": "killed",
           "reason": null
         },
         {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'request_valid && item_exists && packs > ' is false",
+          "outcome": "survived",
+          "reason": null
+        },
+        {
+          "op": "widen-bound",
+          "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'packs == 0 || per_pack == 0' is false",
           "outcome": "killed",
           "reason": null
         },
@@ -162,59 +192,99 @@
     },
     {
       "id": "GO01-D03",
-      "outcome_bucket": "inconclusive",
-      "domain_shrinking_rows": 3,
+      "outcome_bucket": "both_right",
+      "domain_shrinking_rows": 4,
       "vacuity_control": "inconclusive",
-      "status": "not_established",
-      "killed": 0,
-      "survived": 0,
-      "invalid": 4,
+      "status": "measured",
+      "killed": 9,
+      "survived": 1,
+      "invalid": 0,
       "timeouts": 0,
-      "mutation_score": null,
+      "mutation_score": 0.9,
       "per_operator": {
         "drop-lower-bound": {
-          "killed": 0,
+          "killed": 1,
           "survived": 0,
-          "invalid": 1
+          "invalid": 0
+        },
+        "antecedent-vacuity": {
+          "killed": 5,
+          "survived": 1,
+          "invalid": 0
         },
         "widen-bound": {
-          "killed": 0,
+          "killed": 1,
           "survived": 0,
-          "invalid": 1
+          "invalid": 0
         },
         "drop-rejection-path": {
-          "killed": 0,
+          "killed": 2,
           "survived": 0,
-          "invalid": 2
+          "invalid": 0
         }
       },
       "rows": [
         {
           "op": "drop-lower-bound",
           "mutant": "drop-lower-bound: single-clause validation branch 'qty <= 0' removed \u2014 falls through to happy path",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'qty == 0' is false",
+          "outcome": "killed",
+          "reason": null
         },
         {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'qty <= reserved' is false",
+          "outcome": "killed",
+          "reason": null
         },
         {
           "op": "drop-rejection-path",
           "mutant": "drop-rejection-path: validation branch 'qty <= 0' removed \u2014 falls through to happy path",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'stock + qty <= 2147483647' is false",
+          "outcome": "killed",
+          "reason": null
         },
         {
           "op": "drop-rejection-path",
           "mutant": "drop-rejection-path: validation branch 'reserved < qty' removed \u2014 falls through to happy path",
-          "outcome": "invalid",
-          "reason": "unrecognized verifier status 'input_error'"
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'qty == 0' is false",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'qty <= reserved' is false",
+          "outcome": "survived",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'stock + qty <= 2147483647' is false",
+          "outcome": "killed",
+          "reason": null
         }
-      ],
-      "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
+      ]
     },
     {
       "id": "GO01-D04",
@@ -239,11 +309,11 @@
     },
     {
       "id": "GO01-D07",
-      "outcome_bucket": "false_positive",
-      "domain_shrinking_rows": 3,
+      "outcome_bucket": "both_right",
+      "domain_shrinking_rows": 5,
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 3,
+      "killed": 7,
       "survived": 0,
       "invalid": 0,
       "timeouts": 0,
@@ -251,6 +321,11 @@
       "per_operator": {
         "drop-lower-bound": {
           "killed": 1,
+          "survived": 0,
+          "invalid": 0
+        },
+        "antecedent-vacuity": {
+          "killed": 4,
           "survived": 0,
           "invalid": 0
         },
@@ -273,8 +348,20 @@
           "reason": null
         },
         {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'limit < 0' is false",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard '!has_limit' is false",
           "outcome": "killed",
           "reason": null
         },
@@ -283,38 +370,55 @@
           "mutant": "drop-rejection-path: validation branch 'has_limit && limit < 0' removed \u2014 falls through to happy path",
           "outcome": "killed",
           "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'limit <= n' is false",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'n < limit' is false",
+          "outcome": "killed",
+          "reason": null
         }
       ]
     },
     {
       "id": "GO02-D01",
-      "outcome_bucket": "both_right",
+      "outcome_bucket": "inconclusive",
       "domain_shrinking_rows": 2,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
       "id": "GO02-D02",
-      "outcome_bucket": "false_positive",
-      "domain_shrinking_rows": 2,
+      "outcome_bucket": "both_right",
+      "domain_shrinking_rows": 1,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
       "id": "GO02-D03",
-      "outcome_bucket": "false_positive",
-      "domain_shrinking_rows": 2,
+      "outcome_bucket": "both_right",
+      "domain_shrinking_rows": 3,
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 3,
-      "survived": 0,
+      "killed": 4,
+      "survived": 1,
       "invalid": 0,
       "timeouts": 0,
-      "mutation_score": 1.0,
+      "mutation_score": 0.8,
       "per_operator": {
         "drop-lower-bound": {
           "killed": 1,
           "survived": 0,
+          "invalid": 0
+        },
+        "antecedent-vacuity": {
+          "killed": 1,
+          "survived": 1,
           "invalid": 0
         },
         "widen-bound": {
@@ -336,9 +440,21 @@
           "reason": null
         },
         {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'top < 0' is false",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
           "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'top >= 0' is false",
+          "outcome": "survived",
           "reason": null
         },
         {
@@ -359,27 +475,13 @@
     {
       "id": "GO03-D07",
       "outcome_bucket": "both_right",
-      "domain_shrinking_rows": 0,
+      "domain_shrinking_rows": 1,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
       "id": "PY01-D03",
-      "outcome_bucket": "both_right",
-      "domain_shrinking_rows": 2,
-      "status": "inapplicable",
-      "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
-    },
-    {
-      "id": "PY01-D05",
-      "outcome_bucket": "both_right",
-      "domain_shrinking_rows": 0,
-      "status": "inapplicable",
-      "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
-    },
-    {
-      "id": "PY01-D08",
-      "outcome_bucket": "both_right",
+      "outcome_bucket": "false_positive",
       "domain_shrinking_rows": 2,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
@@ -392,7 +494,7 @@
       "status": "measured",
       "killed": 3,
       "survived": 0,
-      "invalid": 0,
+      "invalid": 2,
       "timeouts": 0,
       "mutation_score": 1.0,
       "per_operator": {
@@ -400,6 +502,11 @@
           "killed": 1,
           "survived": 0,
           "invalid": 0
+        },
+        "antecedent-vacuity": {
+          "killed": 0,
+          "survived": 0,
+          "invalid": 2
         },
         "widen-bound": {
           "killed": 1,
@@ -420,10 +527,22 @@
           "reason": null
         },
         {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'row) < 4' is false",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        },
+        {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 4 -> 3 (weaker rejection)",
           "outcome": "killed",
           "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'row) >= 4' is false",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "drop-rejection-path",
@@ -436,7 +555,7 @@
     {
       "id": "PY02-D05",
       "outcome_bucket": "inconclusive",
-      "domain_shrinking_rows": 0,
+      "domain_shrinking_rows": 2,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
@@ -515,64 +634,76 @@
     },
     {
       "id": "PY03-D05",
-      "outcome_bucket": "false_acceptance",
+      "outcome_bucket": "inconclusive",
       "domain_shrinking_rows": 2,
       "vacuity_control": "inconclusive",
-      "status": "measured",
+      "status": "not_established",
       "killed": 0,
-      "survived": 5,
-      "invalid": 0,
+      "survived": 0,
+      "invalid": 6,
       "timeouts": 0,
-      "mutation_score": 0.0,
+      "mutation_score": null,
       "per_operator": {
         "drop-lower-bound": {
           "killed": 0,
-          "survived": 2,
-          "invalid": 0
+          "survived": 0,
+          "invalid": 2
+        },
+        "antecedent-vacuity": {
+          "killed": 0,
+          "survived": 0,
+          "invalid": 1
         },
         "widen-bound": {
           "killed": 0,
-          "survived": 2,
-          "invalid": 0
+          "survived": 0,
+          "invalid": 2
         },
         "drop-rejection-path": {
           "killed": 0,
-          "survived": 1,
-          "invalid": 0
+          "survived": 0,
+          "invalid": 1
         }
       },
       "rows": [
         {
           "op": "drop-lower-bound",
           "mutant": "drop-lower-bound: drop clause 'offset < 0' from validation condition",
-          "outcome": "survived",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'offset >= 0 && limit >= 0' is false",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "drop-lower-bound",
           "mutant": "drop-lower-bound: drop clause 'limit < 0' from validation condition",
-          "outcome": "survived",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
-          "outcome": "survived",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
-          "outcome": "survived",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         },
         {
           "op": "drop-rejection-path",
           "mutant": "drop-rejection-path: validation branch 'offset < 0 || limit < 0' removed \u2014 falls through to happy path",
-          "outcome": "survived",
-          "reason": null
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
         }
-      ]
+      ],
+      "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
     },
     {
       "id": "PY04-D10",
@@ -581,12 +712,17 @@
       "vacuity_control": "inconclusive",
       "status": "measured",
       "killed": 0,
-      "survived": 3,
+      "survived": 4,
       "invalid": 0,
       "timeouts": 0,
       "mutation_score": 0.0,
       "per_operator": {
         "drop-lower-bound": {
+          "killed": 0,
+          "survived": 1,
+          "invalid": 0
+        },
+        "antecedent-vacuity": {
           "killed": 0,
           "survived": 1,
           "invalid": 0
@@ -610,6 +746,12 @@
           "reason": null
         },
         {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'ttl_seconds > 0' is false",
+          "outcome": "survived",
+          "reason": null
+        },
+        {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
           "outcome": "survived",
@@ -624,6 +766,50 @@
       ]
     },
     {
+      "id": "RS01-D05",
+      "outcome_bucket": "false_positive",
+      "domain_shrinking_rows": 2,
+      "vacuity_control": "inconclusive",
+      "status": "measured",
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "timeouts": 0,
+      "mutation_score": 1.0,
+      "per_operator": {
+        "drop-rejection-path": {
+          "killed": 1,
+          "survived": 0,
+          "invalid": 0
+        },
+        "antecedent-vacuity": {
+          "killed": 2,
+          "survived": 0,
+          "invalid": 0
+        }
+      },
+      "rows": [
+        {
+          "op": "drop-rejection-path",
+          "mutant": "drop-rejection-path: validation branch 'index < accounts' removed \u2014 falls through to happy path",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'index >= accounts' is false",
+          "outcome": "killed",
+          "reason": null
+        },
+        {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard '0 <= index && index < accounts' is false",
+          "outcome": "killed",
+          "reason": null
+        }
+      ]
+    },
+    {
       "id": "RS01-D12",
       "outcome_bucket": "inconclusive",
       "domain_shrinking_rows": 2,
@@ -631,11 +817,16 @@
       "status": "not_established",
       "killed": 0,
       "survived": 0,
-      "invalid": 3,
+      "invalid": 4,
       "timeouts": 0,
       "mutation_score": null,
       "per_operator": {
         "drop-lower-bound": {
+          "killed": 0,
+          "survived": 0,
+          "invalid": 1
+        },
+        "antecedent-vacuity": {
           "killed": 0,
           "survived": 0,
           "invalid": 1
@@ -659,6 +850,12 @@
           "reason": "unrecognized verifier status 'input_error'"
         },
         {
+          "op": "antecedent-vacuity",
+          "mutant": "antecedent-vacuity: corrupt happy payload where guard 'cents > 0 && account_exists && balance -' is false",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        },
+        {
           "op": "widen-bound",
           "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
           "outcome": "invalid",
@@ -674,16 +871,55 @@
       "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
     },
     {
-      "id": "SOL01-D06",
+      "id": "RS02-D05",
       "outcome_bucket": "inconclusive",
       "domain_shrinking_rows": 2,
+      "vacuity_control": "inconclusive",
+      "status": "not_established",
+      "killed": 0,
+      "survived": 0,
+      "invalid": 2,
+      "timeouts": 0,
+      "mutation_score": null,
+      "per_operator": {
+        "widen-bound": {
+          "killed": 0,
+          "survived": 0,
+          "invalid": 1
+        },
+        "drop-rejection-path": {
+          "killed": 0,
+          "survived": 0,
+          "invalid": 1
+        }
+      },
+      "rows": [
+        {
+          "op": "widen-bound",
+          "mutant": "widen-bound: constant 2147483647 -> 2147483648 (weaker rejection)",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        },
+        {
+          "op": "drop-rejection-path",
+          "mutant": "drop-rejection-path: validation branch 'current + delta > 2147483647 || current ' removed \u2014 falls through to happy path",
+          "outcome": "invalid",
+          "reason": "unrecognized verifier status 'input_error'"
+        }
+      ],
+      "reason": "no valid mutants \u2014 all invalid/timeout; incomplete evidence is explicit not_established"
+    },
+    {
+      "id": "RS03-D01",
+      "outcome_bucket": "false_positive",
+      "domain_shrinking_rows": 0,
       "status": "inapplicable",
       "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     },
     {
       "id": "SOL03-D02",
       "outcome_bucket": "false_acceptance",
-      "domain_shrinking_rows": 0,
+      "domain_shrinking_rows": 1,
       "vacuity_control": "inconclusive",
       "status": "measured",
       "killed": 0,
@@ -708,70 +944,11 @@
       ]
     },
     {
-      "id": "TS03-D09",
-      "outcome_bucket": "false_acceptance",
-      "domain_shrinking_rows": 2,
-      "vacuity_control": "inconclusive",
-      "status": "measured",
-      "killed": 0,
-      "survived": 5,
-      "invalid": 0,
-      "timeouts": 0,
-      "mutation_score": 0.0,
-      "per_operator": {
-        "drop-lower-bound": {
-          "killed": 0,
-          "survived": 1,
-          "invalid": 0
-        },
-        "drop-upper-bound": {
-          "killed": 0,
-          "survived": 1,
-          "invalid": 0
-        },
-        "widen-bound": {
-          "killed": 0,
-          "survived": 2,
-          "invalid": 0
-        },
-        "drop-rejection-path": {
-          "killed": 0,
-          "survived": 1,
-          "invalid": 0
-        }
-      },
-      "rows": [
-        {
-          "op": "drop-lower-bound",
-          "mutant": "drop-lower-bound: drop clause 'percent >= 0' from validation condition",
-          "outcome": "survived",
-          "reason": null
-        },
-        {
-          "op": "drop-upper-bound",
-          "mutant": "drop-upper-bound: drop clause 'percent <= 100' from validation condition",
-          "outcome": "survived",
-          "reason": null
-        },
-        {
-          "op": "widen-bound",
-          "mutant": "widen-bound: constant 0 -> -1 (weaker rejection)",
-          "outcome": "survived",
-          "reason": null
-        },
-        {
-          "op": "widen-bound",
-          "mutant": "widen-bound: constant 100 -> 101 (weaker rejection)",
-          "outcome": "survived",
-          "reason": null
-        },
-        {
-          "op": "drop-rejection-path",
-          "mutant": "drop-rejection-path: validation branch 'percent >= 0 && percent <= 100' removed \u2014 falls through to happy path",
-          "outcome": "survived",
-          "reason": null
-        }
-      ]
+      "id": "SOL03-D03",
+      "outcome_bucket": "inconclusive",
+      "domain_shrinking_rows": 3,
+      "status": "inapplicable",
+      "reason": "no negative-domain validation structure in reference body \u2014 inapplicable, never a kill"
     }
   ]
 }
