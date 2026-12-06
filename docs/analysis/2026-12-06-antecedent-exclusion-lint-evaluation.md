@@ -140,3 +140,61 @@ python3 scripts/evaluate_antecedent_exclusion_lint.py --repo . --out <out.json>
 regenerates the evaluation artifact deterministically except the
 `generated_at` timestamp. 16 lint tests + reproduction pin in
 `tests/test_antecedent_exclusion_lint.py`.
+
+## Correction log
+
+### Correction 1 (2026-12-06, triggered by independent consumer recheck mumei-audit-consumer-pilot#349)
+
+The evaluation artifact, lint logic, and detection machinery are unchanged
+— the errors are confined to narrative claims in this document. The
+per-case matrix below is the authoritative reference.
+
+New raw artifact (derived from the pinned evaluation artifact, no new
+measurement):
+- `docs/analysis/evidence/antecedent-exclusion-lint-per-case-matrix.json`
+  sha256 `77613aea58b4f29b4c730939cf704d6f3d058aa10239068f4755d1a7e7f23dde`
+  (165250 bytes) — per-case label/verdict across all 20 artifacts.
+
+**C1. SOL03-D02 detection claim.** The original text above claims SOL03-D02
+is "detected as `total_exclusion` in every round where the false acceptance
+itself was recorded (… r3/r4/r5)". This is wrong — and it contradicts this
+document's own replication-armB table, which already shows `r4:fa/clean`.
+Corrected statement, verified against the pinned evaluation artifact:
+across all 20 artifacts SOL03-D02 has 14 false_acceptance rows, of which 9
+are detected as `total_exclusion` (initial round2-armA, round3-armB,
+round4-armB; replication round1-armA, round2-armA, round3-armA,
+round3-armB, round5-armA, round5-armB) and 5 are `clean` (initial
+round1-armA, round1-armB, round4-armA; replication round4-armA,
+round4-armB). Within replication armB specifically, detection occurs in
+false-acceptance rounds r3/r5 but NOT r4. The detection claim for
+PY04-D10 within replication armB (r3/r5) is unchanged and correct, and
+across all artifacts PY04-D10 is detected in 12/12 false-acceptance rows.
+
+**C2. PY03-D05 detection rounds.** The original text claims "Detection
+succeeds only in rounds 3/5 where the exclusion takes implication form".
+Wrong on both counts: detection never occurs in round 3 in any artifact,
+and the initial-run detections were missed entirely. Corrected statement:
+across all 20 artifacts PY03-D05 has 19 false_acceptance rows, of which
+only 3 are detected — initial round1-armB, initial round5-armB,
+replication round5-armB (16/19 escape, including replication round1-armB
+through round4-armB where the label was false acceptance but the verdict
+is `clean`). The structural-blindness reading (disjunctive case-split
+forms carry no implication antecedent) remains the documented mechanism
+for the escapes, but the corrected counts make the blindness dominant for
+this case rather than occasional.
+
+**C3. both_right fire-rate range.** The original text says the both_right
+fire rate is "roughly a quarter to a third" per round (and the guardrail
+section says a gate "would reject roughly a quarter to a third of
+correctly-verifying rows"). Corrected: the per-artifact range across all
+20 artifacts is 20.4% (initial round2-armB, 10/49) to 31.4% (initial
+round1-armA, 16/51); most artifacts sit in the 24-31% band.
+
+**Verdict impact.** The exploratory verdict is unchanged, and the
+corrected numbers strengthen it: detection of residual false acceptance is
+weaker than originally narrated for two of the three cases (SOL03-D02
+9/14 fa rows overall, PY03-D05 3/19) while the both_right cost
+(20.4-31.4% rejection per round) still dwarfs the pre-registered
+regression budget (mean ≤ 2) by an order of magnitude. The lint remains
+not viable as a generation-time gate in purely syntactic form and viable
+only as a report-only secondary metric, exactly as originally concluded.
