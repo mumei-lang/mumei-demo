@@ -147,6 +147,45 @@ carry the formal validation.
 These remain unresolved evidence. Nothing here changes false-acceptance,
 proof-promotion, or verification-status vocabulary boundaries.
 
+## Lane B: wave-4 remeasurements (2026-12-02)
+
+Two full-corpus wave-4 measurements on current develop, each three
+consecutive runs of all 71 cases × both ports with Z3 4.14.1
+([analysis](../docs/analysis/2026-12-02-wave4-machine-tv-remeasurement.md),
+[head re-measurement](../docs/analysis/2026-12-02-wave4-machine-tv-head-remeasurement.md)):
+
+| metric | wave-4 measurement | head re-measurement (post-SIB) |
+| --- | --- | --- |
+| Core revision | [`faa57266`](https://github.com/mumei-lang/mumei/commit/faa57266) (policy 66) | [`b28b8e4b`](https://github.com/mumei-lang/mumei/commit/b28b8e4b) (mumei 0.7.3 develop HEAD, includes SIB lifter support mumei#1644) |
+| fixed accepted | **58/71 (81.7%)** — identical across 3 runs | **58/71** — identical across 3 concurrent runs, and identical per-case to the pre-SIB baseline |
+| buggy false acceptance | **0** (all runs) | **0** (all runs) |
+| run-to-run variance | **0 verdict diffs across 3 runs** | **0 verdict diffs across 3 concurrent runs** under deliberate resource pressure |
+| outside profile | 4/142 (2.8%) — the array-signature/conditional-call machine-profile classes no longer occur; only source-lane outside-profile remains | unchanged |
+
+The coverage-reachable denominator is 71 − 10 correct machine-boundary
+refutations = 61, so acceptance over reachable cases is **58/61 = 95.1%**.
+The non-acceptance decomposition is: **10** `source_recheck_refuted` (correct
+fail-closed machine-boundary detections — contracts genuinely violated under
+wrapping-i64 semantics for requires-admitted inputs; not fixable in the
+tool), **2** `source_outside_profile` (`PY01-D08` string semantics outside
+the pure-i64 native profile by design; `PY02-D05` array-parameter
+memory-shaped input-domain gap — the only fixable-in-principle gap left),
+**1** inconclusive (`GO02-D01`, nonlinear magic-division arithmetic,
+research-grade).
+
+Notable conversions since the coverage-extension measurement: `TS02-D05`
+(division-chain), `PY02-D08` and `RS03-D03` (nonlinear machine-TV
+inconclusive) are now accepted. The acceptance map is unchanged by the SIB
+lifter improvement because `PY02-D05` is gated at the admission stage
+(`sum`-quantifier contract rejection at `build`) before the lifter is
+reached — the lifter capability is real but latent in bench numbers
+([gap analysis](../docs/analysis/2026-12-02-wave4-machine-tv-head-remeasurement.md)).
+
+Unsupported and inconclusive outcomes remain unresolved evidence and are
+not acceptance or proof promotion. The 95.1% figure is a projection of
+current benchmark evidence over the coverage-reachable denominator, not a
+claim about arbitrary programs.
+
 ## Reproduce the live runs (A and B)
 
 From the demo root with a built Linux x86-64 Mumei CLI and a C linker:
@@ -259,6 +298,30 @@ human-review worksheet in that checkout with
 `openai/gpt-6-luna` via OpenRouter, which was unavailable for this rerun. The
 local `qwen2.5-coder:1.5b` pilot timed out after 120 seconds on the first
 specimen's JSON audit; it did not yield a comparable score.
+
+## Lane C: wave-0/1 remeasurement, no LLM (2026-11-29)
+
+Full-corpus no-LLM specimen audit re-measured on Core
+[`9a1ab6b4`](https://github.com/mumei-lang/mumei/commit/9a1ab6b4) / Agent
+[`d659fb1b`](https://github.com/mumei-lang/mumei-agent/commit/d659fb1b)
+([analysis](../docs/analysis/2026-11-29-wave01-quantitative-remeasurement.md)):
+
+| metric | P0 remeasurement | wave-0/1 re-measured 2026-11-29 |
+| --- | --- | --- |
+| detected | 11/171 (6.4%) | **37/171 (21.6%)** |
+| precision | — | **85%–92%** (4 findings unreviewed) |
+| fixed-specimen false alarms | 9/16 specimens, 28 alarms | **5 alarms** (1 cross-validation row, 4 spec-health rows); **0 code-evidence false alarms** |
+
+The detection gain is a 3.4x increase over the P0 remeasurement, from the
+2026-11-28/29 fix series (silent-corruption elimination, unit literal /
+string type emission fixes, clause provenance, diagnostics compression).
+The 4 additional fixed-specimen spec-health rows are `encoding-gap`
+spec-lowering failures — `model_limitation` rows about the extraction
+tooling, not code evidence — machine-classified non-actionable under the
+compression projection; they are still emission noise in raw output.
+Lane C with LLM remains **not remeasured** — no comparable LLM run exists
+against the current revisions; the pre-P0 LLM numbers above are the only
+LLM measurement and must not be read as current.
 
 ## Roadmap snapshot
 
