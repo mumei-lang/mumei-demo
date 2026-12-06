@@ -7,14 +7,14 @@ evidence, or record a new human review.
 
 ## Evidence index
 
-- **Input and scope.** The [requirements](../../../scenarios/real_migration_ymd2ord/requirements.json)
+- **Input and scope.** The [requirements](https://github.com/mumei-lang/mumei-demo/blob/a60a4b7c0ed1b9e2fe5afccb32163e199b43064d/scenarios/real_migration_ymd2ord/requirements.json)
   identify [the upstream dateutil source](https://github.com/dateutil/dateutil/blob/a78cbd81d5d03b5f126eb36edb92bca78972c804/src/dateutil/tz/_tzfile.py)
   and preserve finite host observations and domain decisions. The
-  [Mumei contract](../../../scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm)
+  [Mumei contract](https://github.com/mumei-lang/mumei-demo/blob/a60a4b7c0ed1b9e2fe5afccb32163e199b43064d/scenarios/real_migration_ymd2ord/mumei/ymd2ord.mm)
   models years 1970–9999 and valid Gregorian month/day inputs under its
   stated preconditions, not every host input.
 - **Formal and finite checks.** The existing
-  [pack](../../../scenarios/real_migration_ymd2ord/evidence/pack.json)
+  [pack](https://github.com/mumei-lang/mumei-demo/blob/a60a4b7c0ed1b9e2fe5afccb32163e199b43064d/scenarios/real_migration_ymd2ord/evidence/pack.json)
   indexes the proof certificate, vacuity witnesses, mutation controls,
   traceability, and readiness report. The proof is about the Mumei model;
   the host observations are finite. The re-check compares those retained

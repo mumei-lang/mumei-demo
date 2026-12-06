@@ -42,6 +42,13 @@ def test_bundle_is_reproducible_and_matches_public_pin(archive_bytes, manifest_b
     assert f"| `ymd2ord.zip` | `{sha256(archive_bytes)}` | {len(archive_bytes)} | `{blob_sha(archive_bytes)}` |" in index
 
 
+def test_public_index_links_to_the_manifest_revision(manifest_bytes):
+    source = json.loads(manifest_bytes)["source_commit"]
+    index = (bundle.ROOT / bundle.MANIFEST).with_name("README.md").read_text()
+    for entry in (PACK, f"{FIXTURE}/requirements.json", f"{FIXTURE}/mumei/ymd2ord.mm"):
+        assert f"https://github.com/mumei-lang/mumei-demo/blob/{source}/{entry})" in index
+
+
 def test_archive_covers_pack_and_binds_every_members_bytes(archive_bytes, manifest_bytes):
     manifest = json.loads(manifest_bytes)
     pins = {entry["path"]: entry for entry in manifest["files"]}
