@@ -1,0 +1,1578 @@
+{
+  "success": true,
+  "source_dir": "specimens/rust/rs-01-bank-core",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: accrue_interest.requires+ensures, remaining_daily_allowance.requires+ensures, split_payment.requires+ensures, add_cents.requires+ensures, find_index.requires+ensures, get_mut.requires+ensures, account_at.requires+ensures, open_account.requires+ensures, deposit.requires+ensures, request_transfer.requires+ensures 他7グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "accrue_interest.requires",
+            "accrue_interest.ensures",
+            "remaining_daily_allowance.requires",
+            "remaining_daily_allowance.ensures",
+            "split_payment.requires",
+            "split_payment.ensures",
+            "add_cents.requires",
+            "add_cents.ensures",
+            "find_index.requires",
+            "find_index.ensures",
+            "get_mut.requires",
+            "get_mut.ensures",
+            "account_at.requires",
+            "account_at.ensures",
+            "open_account.requires",
+            "open_account.ensures",
+            "deposit.requires",
+            "deposit.ensures",
+            "request_transfer.requires",
+            "request_transfer.ensures",
+            "settle.requires",
+            "settle.ensures",
+            "close_account.requires",
+            "close_account.ensures",
+            "charge_fee.requires",
+            "charge_fee.ensures",
+            "apply_interest.requires",
+            "apply_interest.ensures",
+            "adjust.requires",
+            "adjust.ensures",
+            "record_audit.requires",
+            "record_audit.ensures",
+            "recent_audit.requires",
+            "recent_audit.ensures"
+          ],
+          "subject_count": 34,
+          "subject_groups": [
+            {
+              "function": "accrue_interest",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "accrue_interest.requires",
+                "accrue_interest.ensures"
+              ],
+              "display": "accrue_interest.requires+ensures"
+            },
+            {
+              "function": "remaining_daily_allowance",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "remaining_daily_allowance.requires",
+                "remaining_daily_allowance.ensures"
+              ],
+              "display": "remaining_daily_allowance.requires+ensures"
+            },
+            {
+              "function": "split_payment",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "split_payment.requires",
+                "split_payment.ensures"
+              ],
+              "display": "split_payment.requires+ensures"
+            },
+            {
+              "function": "add_cents",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "add_cents.requires",
+                "add_cents.ensures"
+              ],
+              "display": "add_cents.requires+ensures"
+            },
+            {
+              "function": "find_index",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "find_index.requires",
+                "find_index.ensures"
+              ],
+              "display": "find_index.requires+ensures"
+            },
+            {
+              "function": "get_mut",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "get_mut.requires",
+                "get_mut.ensures"
+              ],
+              "display": "get_mut.requires+ensures"
+            },
+            {
+              "function": "account_at",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "account_at.requires",
+                "account_at.ensures"
+              ],
+              "display": "account_at.requires+ensures"
+            },
+            {
+              "function": "open_account",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "open_account.requires",
+                "open_account.ensures"
+              ],
+              "display": "open_account.requires+ensures"
+            },
+            {
+              "function": "deposit",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "deposit.requires",
+                "deposit.ensures"
+              ],
+              "display": "deposit.requires+ensures"
+            },
+            {
+              "function": "request_transfer",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "request_transfer.requires",
+                "request_transfer.ensures"
+              ],
+              "display": "request_transfer.requires+ensures"
+            },
+            {
+              "function": "settle",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "settle.requires",
+                "settle.ensures"
+              ],
+              "display": "settle.requires+ensures"
+            },
+            {
+              "function": "close_account",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "close_account.requires",
+                "close_account.ensures"
+              ],
+              "display": "close_account.requires+ensures"
+            },
+            {
+              "function": "charge_fee",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "charge_fee.requires",
+                "charge_fee.ensures"
+              ],
+              "display": "charge_fee.requires+ensures"
+            },
+            {
+              "function": "apply_interest",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "apply_interest.requires",
+                "apply_interest.ensures"
+              ],
+              "display": "apply_interest.requires+ensures"
+            },
+            {
+              "function": "adjust",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "adjust.requires",
+                "adjust.ensures"
+              ],
+              "display": "adjust.requires+ensures"
+            },
+            {
+              "function": "record_audit",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "record_audit.requires",
+                "record_audit.ensures"
+              ],
+              "display": "record_audit.requires+ensures"
+            },
+            {
+              "function": "recent_audit",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "recent_audit.requires",
+                "recent_audit.ensures"
+              ],
+              "display": "recent_audit.requires+ensures"
+            }
+          ],
+          "subject_group_count": 17,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "accrue_interest.requires",
+              "accrue_interest.ensures",
+              "remaining_daily_allowance.requires",
+              "remaining_daily_allowance.ensures",
+              "split_payment.requires",
+              "split_payment.ensures",
+              "add_cents.requires",
+              "add_cents.ensures",
+              "find_index.requires",
+              "find_index.ensures",
+              "get_mut.requires",
+              "get_mut.ensures",
+              "account_at.requires",
+              "account_at.ensures",
+              "open_account.requires",
+              "open_account.ensures",
+              "deposit.requires",
+              "deposit.ensures",
+              "request_transfer.requires",
+              "request_transfer.ensures",
+              "settle.requires",
+              "settle.ensures",
+              "close_account.requires",
+              "close_account.ensures",
+              "charge_fee.requires",
+              "charge_fee.ensures",
+              "apply_interest.requires",
+              "apply_interest.ensures",
+              "adjust.requires",
+              "adjust.ensures",
+              "record_audit.requires",
+              "record_audit.ensures",
+              "recent_audit.requires",
+              "recent_audit.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 34
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/rust/rs-01-bank-core/src/bank.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "accrue_interest": "unverifiable",
+        "remaining_daily_allowance": "unverifiable",
+        "split_payment": "unverifiable",
+        "add_cents": "unverifiable",
+        "find_index": "unverifiable",
+        "get_mut": "unverifiable",
+        "account_at": "unverifiable",
+        "open_account": "unverifiable",
+        "deposit": "unverifiable",
+        "request_transfer": "unverifiable",
+        "settle": "unverifiable",
+        "close_account": "unverifiable",
+        "charge_fee": "unverifiable",
+        "apply_interest": "unverifiable",
+        "adjust": "unverifiable",
+        "record_audit": "unverifiable",
+        "recent_audit": "unverifiable"
+      },
+      "spec_provenance": {
+        "accrue_interest": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "remaining_daily_allowance": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "split_payment": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "add_cents": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "find_index": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get_mut": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "account_at": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "open_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "deposit": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "request_transfer": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "settle": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "close_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "charge_fee": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "apply_interest": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "adjust": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "record_audit": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "recent_audit": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/rust/rs-01-bank-core/src/bank.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: accrue_interest.requires+ensures, remaining_daily_allowance.requires+ensures, split_payment.requires+ensures, add_cents.requires+ensures, find_index.requires+ensures, get_mut.requires+ensures, account_at.requires+ensures, open_account.requires+ensures, deposit.requires+ensures, request_transfer.requires+ensures 他7グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: parse_cents.requires+ensures, parse_limit.requires+ensures, parse_index.requires+ensures, operator_token.requires+ensures, report_file_name.requires+ensures, balance_of.requires+ensures, print_balance.requires+ensures, write_statement.requires+ensures, usage.requires+ensures, run_line.requires 他1グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "parse_cents.requires",
+            "parse_cents.ensures",
+            "parse_limit.requires",
+            "parse_limit.ensures",
+            "parse_index.requires",
+            "parse_index.ensures",
+            "operator_token.requires",
+            "operator_token.ensures",
+            "report_file_name.requires",
+            "report_file_name.ensures",
+            "balance_of.requires",
+            "balance_of.ensures",
+            "print_balance.requires",
+            "print_balance.ensures",
+            "write_statement.requires",
+            "write_statement.ensures",
+            "usage.requires",
+            "usage.ensures",
+            "run_line.requires",
+            "main.requires",
+            "main.ensures"
+          ],
+          "subject_count": 21,
+          "subject_groups": [
+            {
+              "function": "parse_cents",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "parse_cents.requires",
+                "parse_cents.ensures"
+              ],
+              "display": "parse_cents.requires+ensures"
+            },
+            {
+              "function": "parse_limit",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "parse_limit.requires",
+                "parse_limit.ensures"
+              ],
+              "display": "parse_limit.requires+ensures"
+            },
+            {
+              "function": "parse_index",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "parse_index.requires",
+                "parse_index.ensures"
+              ],
+              "display": "parse_index.requires+ensures"
+            },
+            {
+              "function": "operator_token",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "operator_token.requires",
+                "operator_token.ensures"
+              ],
+              "display": "operator_token.requires+ensures"
+            },
+            {
+              "function": "report_file_name",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "report_file_name.requires",
+                "report_file_name.ensures"
+              ],
+              "display": "report_file_name.requires+ensures"
+            },
+            {
+              "function": "balance_of",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "balance_of.requires",
+                "balance_of.ensures"
+              ],
+              "display": "balance_of.requires+ensures"
+            },
+            {
+              "function": "print_balance",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "print_balance.requires",
+                "print_balance.ensures"
+              ],
+              "display": "print_balance.requires+ensures"
+            },
+            {
+              "function": "write_statement",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "write_statement.requires",
+                "write_statement.ensures"
+              ],
+              "display": "write_statement.requires+ensures"
+            },
+            {
+              "function": "usage",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "usage.requires",
+                "usage.ensures"
+              ],
+              "display": "usage.requires+ensures"
+            },
+            {
+              "function": "run_line",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "run_line.requires"
+              ],
+              "display": "run_line.requires"
+            },
+            {
+              "function": "main",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "main.requires",
+                "main.ensures"
+              ],
+              "display": "main.requires+ensures"
+            }
+          ],
+          "subject_group_count": 11,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "parse_cents.requires",
+              "parse_cents.ensures",
+              "parse_limit.requires",
+              "parse_limit.ensures",
+              "parse_index.requires",
+              "parse_index.ensures",
+              "operator_token.requires",
+              "operator_token.ensures",
+              "report_file_name.requires",
+              "report_file_name.ensures",
+              "balance_of.requires",
+              "balance_of.ensures",
+              "print_balance.requires",
+              "print_balance.ensures",
+              "write_statement.requires",
+              "write_statement.ensures",
+              "usage.requires",
+              "usage.ensures",
+              "run_line.requires",
+              "main.requires",
+              "main.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 21
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/rust/rs-01-bank-core/src/main.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "parse_cents": "unverifiable",
+        "parse_limit": "unverifiable",
+        "parse_index": "unverifiable",
+        "operator_token": "unverifiable",
+        "report_file_name": "unverifiable",
+        "balance_of": "unverifiable",
+        "print_balance": "unverifiable",
+        "write_statement": "unverifiable",
+        "usage": "unverifiable",
+        "run_line": "unverifiable",
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "parse_cents": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parse_limit": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parse_index": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "operator_token": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "report_file_name": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "balance_of": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "print_balance": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "write_statement": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "usage": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "run_line": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == \"open\", \"deposit\", \"transfer\", \"fee\", \"adjust\", \"close\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/rust/rs-01-bank-core/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_cents.requires+ensures, parse_limit.requires+ensures, parse_index.requires+ensures, operator_token.requires+ensures, report_file_name.requires+ensures, balance_of.requires+ensures, print_balance.requires+ensures, write_statement.requires+ensures, usage.requires+ensures, run_line.requires 他1グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: load.requires+ensures, save.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "load.requires",
+            "load.ensures",
+            "save.requires",
+            "save.ensures"
+          ],
+          "subject_count": 4,
+          "subject_groups": [
+            {
+              "function": "load",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "load.requires",
+                "load.ensures"
+              ],
+              "display": "load.requires+ensures"
+            },
+            {
+              "function": "save",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "save.requires",
+                "save.ensures"
+              ],
+              "display": "save.requires+ensures"
+            }
+          ],
+          "subject_group_count": 2,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "load.requires",
+              "load.ensures",
+              "save.requires",
+              "save.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 4
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/rust/rs-01-bank-core/src/store.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "load": "unverifiable",
+        "save": "unverifiable"
+      },
+      "spec_provenance": {
+        "load": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "save": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/rust/rs-01-bank-core/src/store.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: load.requires+ensures, save.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/rust/rs-01-bank-core\n  src/bank.rs: 0 violations, 0 gaps\n  src/main.rs: 0 violations, 0 gaps\n  src/store.rs: 0 violations, 0 gaps\nSummary: 3 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=0, verified=3, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 59件（30グループ） / 3ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 3,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 0,
+  "verification_status": "verified",
+  "spec_health_issues": [],
+  "verification_violations": [],
+  "cross_validation_gaps": [],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 59件（30グループ） / 3ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 0,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "specimens/rust/rs-01-bank-core/src/main.rs",
+      "specimens/rust/rs-01-bank-core/src/store.rs"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 3,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 0,
+    "actionable": 0,
+    "non_actionable": 0,
+    "by_bucket": {},
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 0,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "src/bank.rs": {
+      "accrue_interest": "unverifiable",
+      "remaining_daily_allowance": "unverifiable",
+      "split_payment": "unverifiable",
+      "add_cents": "unverifiable",
+      "find_index": "unverifiable",
+      "get_mut": "unverifiable",
+      "account_at": "unverifiable",
+      "open_account": "unverifiable",
+      "deposit": "unverifiable",
+      "request_transfer": "unverifiable",
+      "settle": "unverifiable",
+      "close_account": "unverifiable",
+      "charge_fee": "unverifiable",
+      "apply_interest": "unverifiable",
+      "adjust": "unverifiable",
+      "record_audit": "unverifiable",
+      "recent_audit": "unverifiable"
+    },
+    "src/main.rs": {
+      "parse_cents": "unverifiable",
+      "parse_limit": "unverifiable",
+      "parse_index": "unverifiable",
+      "operator_token": "unverifiable",
+      "report_file_name": "unverifiable",
+      "balance_of": "unverifiable",
+      "print_balance": "unverifiable",
+      "write_statement": "unverifiable",
+      "usage": "unverifiable",
+      "run_line": "unverifiable",
+      "main": "unverifiable"
+    },
+    "src/store.rs": {
+      "load": "unverifiable",
+      "save": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 3,
+    "full_count": 3,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "specimens/rust/rs-01-bank-core/src/main.rs",
+      "specimens/rust/rs-01-bank-core/src/store.rs"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

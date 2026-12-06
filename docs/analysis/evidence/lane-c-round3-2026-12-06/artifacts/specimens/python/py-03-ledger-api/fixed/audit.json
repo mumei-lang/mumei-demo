@@ -1,0 +1,1621 @@
+{
+  "success": true,
+  "source_dir": "specimens/python/py-03-ledger-api",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: log_message.requires+ensures, do_GET.requires+ensures, do_POST.requires+ensures, create_account.requires+ensures, show_account.requires+ensures, do_transfer.requires+ensures, do_close.requires+ensures, statement.requires+ensures, statement_html.requires+ensures, main.requires+ensures 他6グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "log_message.requires",
+            "log_message.ensures",
+            "do_GET.requires",
+            "do_GET.ensures",
+            "do_POST.requires",
+            "do_POST.ensures",
+            "create_account.requires",
+            "create_account.ensures",
+            "show_account.requires",
+            "show_account.ensures",
+            "do_transfer.requires",
+            "do_transfer.ensures",
+            "do_close.requires",
+            "do_close.ensures",
+            "statement.requires",
+            "statement.ensures",
+            "statement_html.requires",
+            "statement_html.ensures",
+            "main.requires",
+            "main.ensures",
+            "_read_json.requires",
+            "_read_json.ensures",
+            "_respond.requires",
+            "_respond.ensures",
+            "_respond_html.requires",
+            "_respond_html.ensures",
+            "_dispatch.requires",
+            "_dispatch.ensures",
+            "_route.requires",
+            "_route.ensures",
+            "_owned.requires",
+            "_owned.ensures"
+          ],
+          "subject_count": 32,
+          "subject_groups": [
+            {
+              "function": "log_message",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "log_message.requires",
+                "log_message.ensures"
+              ],
+              "display": "log_message.requires+ensures"
+            },
+            {
+              "function": "do_GET",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "do_GET.requires",
+                "do_GET.ensures"
+              ],
+              "display": "do_GET.requires+ensures"
+            },
+            {
+              "function": "do_POST",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "do_POST.requires",
+                "do_POST.ensures"
+              ],
+              "display": "do_POST.requires+ensures"
+            },
+            {
+              "function": "create_account",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "create_account.requires",
+                "create_account.ensures"
+              ],
+              "display": "create_account.requires+ensures"
+            },
+            {
+              "function": "show_account",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "show_account.requires",
+                "show_account.ensures"
+              ],
+              "display": "show_account.requires+ensures"
+            },
+            {
+              "function": "do_transfer",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "do_transfer.requires",
+                "do_transfer.ensures"
+              ],
+              "display": "do_transfer.requires+ensures"
+            },
+            {
+              "function": "do_close",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "do_close.requires",
+                "do_close.ensures"
+              ],
+              "display": "do_close.requires+ensures"
+            },
+            {
+              "function": "statement",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "statement.requires",
+                "statement.ensures"
+              ],
+              "display": "statement.requires+ensures"
+            },
+            {
+              "function": "statement_html",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "statement_html.requires",
+                "statement_html.ensures"
+              ],
+              "display": "statement_html.requires+ensures"
+            },
+            {
+              "function": "main",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "main.requires",
+                "main.ensures"
+              ],
+              "display": "main.requires+ensures"
+            },
+            {
+              "function": "_read_json",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_read_json.requires",
+                "_read_json.ensures"
+              ],
+              "display": "_read_json.requires+ensures"
+            },
+            {
+              "function": "_respond",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_respond.requires",
+                "_respond.ensures"
+              ],
+              "display": "_respond.requires+ensures"
+            },
+            {
+              "function": "_respond_html",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_respond_html.requires",
+                "_respond_html.ensures"
+              ],
+              "display": "_respond_html.requires+ensures"
+            },
+            {
+              "function": "_dispatch",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_dispatch.requires",
+                "_dispatch.ensures"
+              ],
+              "display": "_dispatch.requires+ensures"
+            },
+            {
+              "function": "_route",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_route.requires",
+                "_route.ensures"
+              ],
+              "display": "_route.requires+ensures"
+            },
+            {
+              "function": "_owned",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_owned.requires",
+                "_owned.ensures"
+              ],
+              "display": "_owned.requires+ensures"
+            }
+          ],
+          "subject_group_count": 16,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "log_message.requires",
+              "log_message.ensures",
+              "_read_json.requires",
+              "_read_json.ensures",
+              "_respond.requires",
+              "_respond.ensures",
+              "_respond_html.requires",
+              "_respond_html.ensures",
+              "_dispatch.requires",
+              "_dispatch.ensures",
+              "_route.requires",
+              "_route.ensures",
+              "do_GET.requires",
+              "do_GET.ensures",
+              "do_POST.requires",
+              "do_POST.ensures",
+              "create_account.requires",
+              "create_account.ensures",
+              "_owned.requires",
+              "_owned.ensures",
+              "show_account.requires",
+              "show_account.ensures",
+              "do_transfer.requires",
+              "do_transfer.ensures",
+              "do_close.requires",
+              "do_close.ensures",
+              "statement.requires",
+              "statement.ensures",
+              "statement_html.requires",
+              "statement_html.ensures",
+              "main.requires",
+              "main.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 32,
+              "unknown": 0
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 32件 / unknown 0件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "log_message.requires",
+              "log_message.ensures",
+              "_read_json.requires",
+              "_read_json.ensures",
+              "_respond.requires",
+              "_respond.ensures",
+              "_respond_html.requires",
+              "_respond_html.ensures",
+              "_dispatch.requires",
+              "_dispatch.ensures",
+              "_route.requires",
+              "_route.ensures",
+              "do_GET.requires",
+              "do_GET.ensures",
+              "do_POST.requires",
+              "do_POST.ensures",
+              "create_account.requires",
+              "create_account.ensures",
+              "_owned.requires",
+              "_owned.ensures",
+              "show_account.requires",
+              "show_account.ensures",
+              "do_transfer.requires",
+              "do_transfer.ensures",
+              "do_close.requires",
+              "do_close.ensures",
+              "statement.requires",
+              "statement.ensures",
+              "statement_html.requires",
+              "statement_html.ensures",
+              "main.requires",
+              "main.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 32,
+              "unknown": 0
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": 51,
+          "triage_bucket": "informational",
+          "fingerprint": "2335b08f8b72ce51653adcf1e0477a9810256adfbef2e5864d812187c1bfc1cf"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_negative_index_slicing): slice with negative bound — wraparound indexing is deliberately narrowed",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": 83,
+          "triage_bucket": "informational",
+          "fingerprint": "13f38bec00ecf095cdefac7e93ec4ca586c7bf5840cc64c78b78d38acfc0f516"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 51,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_negative_index_slicing",
+          "classification": "deliberate_domain_narrowing",
+          "evidence_class": "finite_static_observation",
+          "line": 83,
+          "detail": "slice with negative bound — wraparound indexing is deliberately narrowed",
+          "not_established": "literal/slice wraparound behavior is not_established — an off-by-one defect that only appears through those forms is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/python/py-03-ledger-api/app.py"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "main": "unverifiable",
+        "log_message": "unverifiable",
+        "_read_json": "unverifiable",
+        "_respond": "unverifiable",
+        "_respond_html": "unverifiable",
+        "_dispatch": "unverifiable",
+        "_route": "unverifiable",
+        "do_GET": "unverifiable",
+        "do_POST": "unverifiable",
+        "create_account": "unverifiable",
+        "_owned": "unverifiable",
+        "show_account": "unverifiable",
+        "do_transfer": "unverifiable",
+        "do_close": "unverifiable",
+        "statement": "unverifiable",
+        "statement_html": "unverifiable"
+      },
+      "spec_provenance": {
+        "log_message": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_read_json": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_dispatch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_route": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_GET": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_POST": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "create_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_owned": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "show_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_transfer": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_close": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "statement": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "statement_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 2,
+        "actionable": 0,
+        "non_actionable": 2,
+        "by_bucket": {
+          "informational": 2
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 2,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/python/py-03-ledger-api/app.py\nlanguage: python\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: unsupported_extraction=2\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: log_message.requires+ensures, do_GET.requires+ensures, do_POST.requires+ensures, create_account.requires+ensures, show_account.requires+ensures, do_transfer.requires+ensures, do_close.requires+ensures, statement.requires+ensures, statement_html.requires+ensures, main.requires+ensures 他6グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 32件 / unknown 0件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: can_cover.requires, page.requires+ensures, closing_entry.requires+ensures, to_dict.requires+ensures, get.requires+ensures, create_account.requires+ensures, transfer.requires+ensures, close_account.requires+ensures, statement.requires+ensures, __init__.requires+ensures 他2グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "can_cover.requires",
+            "page.requires",
+            "page.ensures",
+            "closing_entry.requires",
+            "closing_entry.ensures",
+            "to_dict.requires",
+            "to_dict.ensures",
+            "get.requires",
+            "get.ensures",
+            "create_account.requires",
+            "create_account.ensures",
+            "transfer.requires",
+            "transfer.ensures",
+            "close_account.requires",
+            "close_account.ensures",
+            "statement.requires",
+            "statement.ensures",
+            "__init__.requires",
+            "__init__.ensures",
+            "_account.requires",
+            "_account.ensures",
+            "_persist_journal.requires",
+            "_persist_journal.ensures"
+          ],
+          "subject_count": 23,
+          "subject_groups": [
+            {
+              "function": "can_cover",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "can_cover.requires"
+              ],
+              "display": "can_cover.requires"
+            },
+            {
+              "function": "page",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "page.requires",
+                "page.ensures"
+              ],
+              "display": "page.requires+ensures"
+            },
+            {
+              "function": "closing_entry",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "closing_entry.requires",
+                "closing_entry.ensures"
+              ],
+              "display": "closing_entry.requires+ensures"
+            },
+            {
+              "function": "to_dict",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "to_dict.requires",
+                "to_dict.ensures"
+              ],
+              "display": "to_dict.requires+ensures"
+            },
+            {
+              "function": "get",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "get.requires",
+                "get.ensures"
+              ],
+              "display": "get.requires+ensures"
+            },
+            {
+              "function": "create_account",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "create_account.requires",
+                "create_account.ensures"
+              ],
+              "display": "create_account.requires+ensures"
+            },
+            {
+              "function": "transfer",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "transfer.requires",
+                "transfer.ensures"
+              ],
+              "display": "transfer.requires+ensures"
+            },
+            {
+              "function": "close_account",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "close_account.requires",
+                "close_account.ensures"
+              ],
+              "display": "close_account.requires+ensures"
+            },
+            {
+              "function": "statement",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "statement.requires",
+                "statement.ensures"
+              ],
+              "display": "statement.requires+ensures"
+            },
+            {
+              "function": "__init__",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "__init__.requires",
+                "__init__.ensures"
+              ],
+              "display": "__init__.requires+ensures"
+            },
+            {
+              "function": "_account",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_account.requires",
+                "_account.ensures"
+              ],
+              "display": "_account.requires+ensures"
+            },
+            {
+              "function": "_persist_journal",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_persist_journal.requires",
+                "_persist_journal.ensures"
+              ],
+              "display": "_persist_journal.requires+ensures"
+            }
+          ],
+          "subject_group_count": 12,
+          "provenance_density": {
+            "docstring_present": [
+              "can_cover.requires",
+              "page.requires",
+              "page.ensures"
+            ],
+            "source_mention_only": [
+              "closing_entry.requires",
+              "closing_entry.ensures",
+              "__init__.requires",
+              "__init__.ensures",
+              "to_dict.requires",
+              "to_dict.ensures",
+              "get.requires",
+              "get.ensures",
+              "_account.requires",
+              "_account.ensures",
+              "create_account.requires",
+              "create_account.ensures",
+              "transfer.requires",
+              "transfer.ensures",
+              "close_account.requires",
+              "close_account.ensures",
+              "statement.requires",
+              "statement.ensures",
+              "_persist_journal.requires",
+              "_persist_journal.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 3,
+              "source_mention_only": 20,
+              "unknown": 0
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 3件 / source-mention-only 20件 / unknown 0件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [
+              "can_cover.requires",
+              "page.requires",
+              "page.ensures"
+            ],
+            "source_mention_only": [
+              "closing_entry.requires",
+              "closing_entry.ensures",
+              "__init__.requires",
+              "__init__.ensures",
+              "to_dict.requires",
+              "to_dict.ensures",
+              "get.requires",
+              "get.ensures",
+              "_account.requires",
+              "_account.ensures",
+              "create_account.requires",
+              "create_account.ensures",
+              "transfer.requires",
+              "transfer.ensures",
+              "close_account.requires",
+              "close_account.ensures",
+              "statement.requires",
+              "statement.ensures",
+              "_persist_journal.requires",
+              "_persist_journal.ensures"
+            ],
+            "unknown": [],
+            "counts": {
+              "docstring_present": 3,
+              "source_mention_only": 20,
+              "unknown": 0
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": 78,
+          "triage_bucket": "informational",
+          "fingerprint": "002316f65ddbddbb085929e75bdfa881743aa25eb9d8ecdd7fca46306b404a4f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": 94,
+          "triage_bucket": "informational",
+          "fingerprint": "4c615ab2272ed1b7da5d467c67b0a3d5a6bd3dba4775c8795502134f794d741a"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 78,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 94,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/python/py-03-ledger-api/ledger.py"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "can_cover": "unverifiable",
+        "page": "unverifiable",
+        "closing_entry": "unverifiable",
+        "__init__": "unverifiable",
+        "to_dict": "unverifiable",
+        "get": "unverifiable",
+        "_account": "unverifiable",
+        "create_account": "unverifiable",
+        "transfer": "unverifiable",
+        "close_account": "unverifiable",
+        "statement": "unverifiable",
+        "_persist_journal": "unverifiable"
+      },
+      "spec_provenance": {
+        "can_cover": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (balance_cents >= amount_cents)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "page": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "closing_entry": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__init__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "to_dict": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "create_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transfer": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "close_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "statement": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_persist_journal": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 2,
+        "actionable": 0,
+        "non_actionable": 2,
+        "by_bucket": {
+          "informational": 2
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 2,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/python/py-03-ledger-api/ledger.py\nlanguage: python\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: unsupported_extraction=2\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: can_cover.requires, page.requires+ensures, closing_entry.requires+ensures, to_dict.requires+ensures, get.requires+ensures, create_account.requires+ensures, transfer.requires+ensures, close_account.requires+ensures, statement.requires+ensures, __init__.requires+ensures 他2グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 3件 / source-mention-only 20件 / unknown 0件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/python/py-03-ledger-api\n  app.py: 0 violations, 0 gaps\n  ledger.py: 0 violations, 0 gaps\nSummary: 2 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: unsupported_extraction=4\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=0, verified=2, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 55件（28グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 2,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 0,
+  "verification_status": "verified",
+  "spec_health_issues": [],
+  "verification_violations": [],
+  "cross_validation_gaps": [],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 55件（28グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 0,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": 51,
+      "triage_bucket": "informational",
+      "fingerprint": "2335b08f8b72ce51653adcf1e0477a9810256adfbef2e5864d812187c1bfc1cf"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_negative_index_slicing): slice with negative bound — wraparound indexing is deliberately narrowed",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": 83,
+      "triage_bucket": "informational",
+      "fingerprint": "13f38bec00ecf095cdefac7e93ec4ca586c7bf5840cc64c78b78d38acfc0f516"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": 78,
+      "triage_bucket": "informational",
+      "fingerprint": "002316f65ddbddbb085929e75bdfa881743aa25eb9d8ecdd7fca46306b404a4f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": 94,
+      "triage_bucket": "informational",
+      "fingerprint": "4c615ab2272ed1b7da5d467c67b0a3d5a6bd3dba4775c8795502134f794d741a"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "specimens/python/py-03-ledger-api/app.py",
+      "specimens/python/py-03-ledger-api/ledger.py"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 2,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 4,
+    "actionable": 0,
+    "non_actionable": 4,
+    "by_bucket": {
+      "informational": 4
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 0,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 4,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "app.py": {
+      "main": "unverifiable",
+      "log_message": "unverifiable",
+      "_read_json": "unverifiable",
+      "_respond": "unverifiable",
+      "_respond_html": "unverifiable",
+      "_dispatch": "unverifiable",
+      "_route": "unverifiable",
+      "do_GET": "unverifiable",
+      "do_POST": "unverifiable",
+      "create_account": "unverifiable",
+      "_owned": "unverifiable",
+      "show_account": "unverifiable",
+      "do_transfer": "unverifiable",
+      "do_close": "unverifiable",
+      "statement": "unverifiable",
+      "statement_html": "unverifiable"
+    },
+    "ledger.py": {
+      "can_cover": "unverifiable",
+      "page": "unverifiable",
+      "closing_entry": "unverifiable",
+      "__init__": "unverifiable",
+      "to_dict": "unverifiable",
+      "get": "unverifiable",
+      "_account": "unverifiable",
+      "create_account": "unverifiable",
+      "transfer": "unverifiable",
+      "close_account": "unverifiable",
+      "statement": "unverifiable",
+      "_persist_journal": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 2,
+    "full_count": 2,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/python/py-03-ledger-api/app.py",
+      "specimens/python/py-03-ledger-api/ledger.py"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

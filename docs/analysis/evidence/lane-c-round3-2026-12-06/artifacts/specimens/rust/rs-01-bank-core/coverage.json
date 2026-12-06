@@ -1,0 +1,204 @@
+{
+  "specimen": "rs-01-bank-core",
+  "language": "rust",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "refuted",
+  "files_audited": 3,
+  "files_with_issues": 1,
+  "counts": {
+    "total": 12,
+    "detected": 3,
+    "function_flagged": 0,
+    "missed": 9
+  },
+  "defects": [
+    {
+      "id": "RS01-D01",
+      "file": "src/bank.rs",
+      "function": "accrue_interest",
+      "category": "float-money",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D02",
+      "file": "src/bank.rs",
+      "function": "remaining_daily_allowance",
+      "category": "integer-underflow",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D03",
+      "file": "src/bank.rs",
+      "function": "request_transfer",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D04",
+      "file": "src/bank.rs",
+      "function": "split_payment",
+      "category": "division-by-zero",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Rust function `split_payment` can divide by `recipients.len()` without a non-zero contract (Z3 counterexample: recipients.len()=0)"
+      ]
+    },
+    {
+      "id": "RS01-D05",
+      "file": "src/bank.rs",
+      "function": "account_at",
+      "category": "out-of-bounds",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D06",
+      "file": "src/bank.rs",
+      "function": "request_transfer",
+      "category": "invariant-violation",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D07",
+      "file": "src/bank.rs",
+      "function": "close_account",
+      "category": "invalid-state-transition",
+      "class": "design",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D08",
+      "file": "src/bank.rs",
+      "function": "record_audit",
+      "category": "unbounded-resource",
+      "class": "design",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D09",
+      "file": "src/main.rs",
+      "function": "parse_cents",
+      "category": "error-handling",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D10",
+      "file": "src/bank.rs",
+      "function": "OPERATOR_TOKEN",
+      "category": "hardcoded-secret",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source"
+      ]
+    },
+    {
+      "id": "RS01-D11",
+      "file": "src/main.rs",
+      "function": "write_statement",
+      "category": "path-traversal",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "RS01-D12",
+      "file": "src/bank.rs",
+      "function": "charge_fee",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)"
+      ]
+    }
+  ],
+  "unmatched_findings": [],
+  "findings": [
+    {
+      "file": "src/bank.rs",
+      "kind": "verification_violations",
+      "text": "Rust function `split_payment` can divide by `recipients.len()` without a non-zero contract (Z3 counterexample: recipients.len()=0)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "verification_violations",
+      "text": "Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/bank.rs",
+      "kind": "verification_violations",
+      "text": "Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source",
+      "status": "defect_evidence"
+    }
+  ],
+  "finding_counts": {
+    "total": 3,
+    "defect_evidence": 3,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 0
+  },
+  "reviews_used": [],
+  "source_hash": "fe7137004e570167dbad85442a6d6deb6c8a7fdb794407c883a6cd6806dd519a",
+  "provenance_version": 2,
+  "input_hash": "dd9520db0a56cb88cae1c05ff6516215a1a56aa08818a4c9829bc04e2c47f21a",
+  "defect_catalog_hash": "34e750cc71fcd6f46e4b7f20c4ec95197597c5972d6138c9ec12a575ee507af8",
+  "meta": {
+    "mumei_agent_commit": "f971acceda5001676d0084606ad6fd69eb337786",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T11:13:39Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 12,
+    "still_reported": [],
+    "still_function_flagged": [],
+    "false_alarms": 0,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {},
+    "findings": [],
+    "finding_counts": {
+      "total": 0,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 0
+    },
+    "reviews_used": []
+  }
+}

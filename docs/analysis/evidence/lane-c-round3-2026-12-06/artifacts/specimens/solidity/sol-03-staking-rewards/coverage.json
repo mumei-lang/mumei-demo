@@ -1,0 +1,214 @@
+{
+  "specimen": "sol-03-staking-rewards",
+  "language": "solidity",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "refuted",
+  "files_audited": 4,
+  "files_with_issues": 1,
+  "counts": {
+    "total": 10,
+    "detected": 5,
+    "function_flagged": 0,
+    "missed": 5
+  },
+  "defects": [
+    {
+      "id": "SOL03-D01",
+      "file": "src/StakingRewards.sol",
+      "function": "rewardPerToken",
+      "category": "division-by-zero",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "SOL03-D02",
+      "file": "src/StakingRewards.sol",
+      "function": "earned",
+      "category": "integer-underflow",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `earned` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+      ]
+    },
+    {
+      "id": "SOL03-D03",
+      "file": "src/StakingRewards.sol",
+      "function": "notifyRewardAmount",
+      "category": "access-control",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `notifyRewardAmount` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless"
+      ]
+    },
+    {
+      "id": "SOL03-D04",
+      "file": "src/StakingRewards.sol",
+      "function": "stake",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "SOL03-D05",
+      "file": "src/StakingRewards.sol",
+      "function": "emergencyWithdraw",
+      "category": "reentrancy",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `emergencyWithdraw` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+        "counterexample for `emergencyWithdraw`: {\"guard\": \"absent\", \"reentrancy_trace\": [\"externalCall: stakingToken.transfer(msg.sender, amount),\", \"stateWrite: balances[msg.sender]\"]}"
+      ]
+    },
+    {
+      "id": "SOL03-D06",
+      "file": "src/StakingRewards.sol",
+      "function": "rewardPerToken",
+      "category": "rounding-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "SOL03-D07",
+      "file": "src/StakingRewards.sol",
+      "function": "constructor",
+      "category": "invariant-violation",
+      "class": "design",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "SOL03-D08",
+      "file": "src/StakingRewards.sol",
+      "function": "getReward",
+      "category": "unchecked-call",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Solidity function `getReward` discards the boolean return of an ERC20-like token transfer at line 139"
+      ]
+    },
+    {
+      "id": "SOL03-D09",
+      "file": "src/StakingRewards.sol",
+      "function": "claimFor",
+      "category": "missing-authorization",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "detected",
+      "findings": [
+        "Solidity function `claimFor` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless"
+      ]
+    },
+    {
+      "id": "SOL03-D10",
+      "file": "src/StakingRewards.sol",
+      "function": "claimBonus",
+      "category": "signature-replay",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    }
+  ],
+  "unmatched_findings": [],
+  "findings": [
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `earned` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `earned` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+      "status": "false_positive",
+      "reason": "earned is a `view` function, so it is not state-mutating and needs no access control."
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `emergencyWithdraw` may be vulnerable to reentrancy: verified guard-state-machine trace shows an external call reachable in the Unlocked state before a later state write (Checks-Effects-Interactions violation; move state updates before external calls or add a reentrancy guard)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `claimFor` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `notifyRewardAmount` is an externally callable state-mutating function with no access-control guard (no `onlyOwner`-style modifier or `require(msg.sender == ...)`); confirm this is intentionally permissionless",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "src/StakingRewards.sol",
+      "kind": "verification_violations",
+      "text": "Solidity function `getReward` discards the boolean return of an ERC20-like token transfer at line 139",
+      "status": "defect_evidence"
+    }
+  ],
+  "finding_counts": {
+    "total": 6,
+    "defect_evidence": 5,
+    "real": 0,
+    "false_positive": 1,
+    "unreviewed": 0
+  },
+  "reviews_used": [
+    [
+      "sol-03-staking-rewards",
+      "src/StakingRewards.sol",
+      "Solidity function `earned` is an externally callable state-mutating function with no access-control guard"
+    ]
+  ],
+  "source_hash": "43cf94281eb7b1fc324c24c7529726d100f9f62e5b24741bdc3284eee4d494ff",
+  "provenance_version": 2,
+  "input_hash": "692e5affba65d07c1763a91b17166b7fdffce8d003babf9a0f540a1595f15bba",
+  "defect_catalog_hash": "5bbc6a25d852f0df77622de32f3cb185c77d8da3bde5dc0d1d3f50eab4166436",
+  "meta": {
+    "mumei_agent_commit": "f971acceda5001676d0084606ad6fd69eb337786",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T11:13:52Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 10,
+    "still_reported": [],
+    "still_function_flagged": [],
+    "false_alarms": 0,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {},
+    "findings": [],
+    "finding_counts": {
+      "total": 0,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 0
+    },
+    "reviews_used": []
+  }
+}

@@ -1,0 +1,1235 @@
+{
+  "success": true,
+  "source_dir": "specimens/typescript/ts-01-task-board",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/typescript/ts-01-task-board/board.ts",
+      "language": "typescript",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: isStatus.requires+ensures, canMove.requires+ensures, parsePriority.requires+ensures, newTask.requires+ensures, applyPatch.requires+ensures, moveTask.requires+ensures, columnOrder.requires+ensures, completionPercent.requires+ensures, summarizeBoard.requires+ensures, searchTasks.requires+ensures 他3グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "isStatus.requires",
+            "isStatus.ensures",
+            "canMove.requires",
+            "canMove.ensures",
+            "parsePriority.requires",
+            "parsePriority.ensures",
+            "newTask.requires",
+            "newTask.ensures",
+            "applyPatch.requires",
+            "applyPatch.ensures",
+            "moveTask.requires",
+            "moveTask.ensures",
+            "columnOrder.requires",
+            "columnOrder.ensures",
+            "completionPercent.requires",
+            "completionPercent.ensures",
+            "summarizeBoard.requires",
+            "summarizeBoard.ensures",
+            "searchTasks.requires",
+            "searchTasks.ensures",
+            "paginate.requires",
+            "paginate.ensures",
+            "escapeHtml.requires",
+            "escapeHtml.ensures",
+            "renderResults.requires",
+            "renderResults.ensures"
+          ],
+          "subject_count": 26,
+          "subject_groups": [
+            {
+              "function": "isStatus",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "isStatus.requires",
+                "isStatus.ensures"
+              ],
+              "display": "isStatus.requires+ensures"
+            },
+            {
+              "function": "canMove",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "canMove.requires",
+                "canMove.ensures"
+              ],
+              "display": "canMove.requires+ensures"
+            },
+            {
+              "function": "parsePriority",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "parsePriority.requires",
+                "parsePriority.ensures"
+              ],
+              "display": "parsePriority.requires+ensures"
+            },
+            {
+              "function": "newTask",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "newTask.requires",
+                "newTask.ensures"
+              ],
+              "display": "newTask.requires+ensures"
+            },
+            {
+              "function": "applyPatch",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "applyPatch.requires",
+                "applyPatch.ensures"
+              ],
+              "display": "applyPatch.requires+ensures"
+            },
+            {
+              "function": "moveTask",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "moveTask.requires",
+                "moveTask.ensures"
+              ],
+              "display": "moveTask.requires+ensures"
+            },
+            {
+              "function": "columnOrder",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "columnOrder.requires",
+                "columnOrder.ensures"
+              ],
+              "display": "columnOrder.requires+ensures"
+            },
+            {
+              "function": "completionPercent",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "completionPercent.requires",
+                "completionPercent.ensures"
+              ],
+              "display": "completionPercent.requires+ensures"
+            },
+            {
+              "function": "summarizeBoard",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "summarizeBoard.requires",
+                "summarizeBoard.ensures"
+              ],
+              "display": "summarizeBoard.requires+ensures"
+            },
+            {
+              "function": "searchTasks",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "searchTasks.requires",
+                "searchTasks.ensures"
+              ],
+              "display": "searchTasks.requires+ensures"
+            },
+            {
+              "function": "paginate",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "paginate.requires",
+                "paginate.ensures"
+              ],
+              "display": "paginate.requires+ensures"
+            },
+            {
+              "function": "escapeHtml",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "escapeHtml.requires",
+                "escapeHtml.ensures"
+              ],
+              "display": "escapeHtml.requires+ensures"
+            },
+            {
+              "function": "renderResults",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "renderResults.requires",
+                "renderResults.ensures"
+              ],
+              "display": "renderResults.requires+ensures"
+            }
+          ],
+          "subject_group_count": 13,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "isStatus.requires",
+              "isStatus.ensures",
+              "canMove.requires",
+              "canMove.ensures",
+              "parsePriority.requires",
+              "parsePriority.ensures",
+              "newTask.requires",
+              "newTask.ensures",
+              "applyPatch.requires",
+              "applyPatch.ensures",
+              "moveTask.requires",
+              "moveTask.ensures",
+              "columnOrder.requires",
+              "columnOrder.ensures",
+              "completionPercent.requires",
+              "completionPercent.ensures",
+              "summarizeBoard.requires",
+              "summarizeBoard.ensures",
+              "searchTasks.requires",
+              "searchTasks.ensures",
+              "paginate.requires",
+              "paginate.ensures",
+              "escapeHtml.requires",
+              "escapeHtml.ensures",
+              "renderResults.requires",
+              "renderResults.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 26
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/typescript/ts-01-task-board/board.ts"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "isStatus": "unverifiable",
+        "canMove": "unverifiable",
+        "parsePriority": "unverifiable",
+        "newTask": "unverifiable",
+        "applyPatch": "unverifiable",
+        "moveTask": "unverifiable",
+        "columnOrder": "unverifiable",
+        "completionPercent": "unverifiable",
+        "summarizeBoard": "unverifiable",
+        "searchTasks": "unverifiable",
+        "paginate": "unverifiable",
+        "escapeHtml": "unverifiable",
+        "renderResults": "unverifiable"
+      },
+      "spec_provenance": {
+        "isStatus": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "canMove": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parsePriority": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "newTask": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "applyPatch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "moveTask": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "columnOrder": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "completionPercent": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "summarizeBoard": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "searchTasks": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "paginate": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "escapeHtml": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "renderResults": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/typescript/ts-01-task-board/board.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: isStatus.requires+ensures, canMove.requires+ensures, parsePriority.requires+ensures, newTask.requires+ensures, applyPatch.requires+ensures, moveTask.requires+ensures, columnOrder.requires+ensures, completionPercent.requires+ensures, summarizeBoard.requires+ensures, searchTasks.requires+ensures 他3グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/typescript/ts-01-task-board/server.ts",
+      "language": "typescript",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: readBody.requires+ensures, readJson.requires+ensures, sendJson.requires+ensures, sendError.requires+ensures, currentUser.requires+ensures, withNext.requires+ensures, handleCreate.requires+ensures, handlePatch.requires+ensures, handleMove.requires+ensures, handleSearch.requires+ensures 他1グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "readBody.requires",
+            "readBody.ensures",
+            "readJson.requires",
+            "readJson.ensures",
+            "sendJson.requires",
+            "sendJson.ensures",
+            "sendError.requires",
+            "sendError.ensures",
+            "currentUser.requires",
+            "currentUser.ensures",
+            "withNext.requires",
+            "withNext.ensures",
+            "handleCreate.requires",
+            "handleCreate.ensures",
+            "handlePatch.requires",
+            "handlePatch.ensures",
+            "handleMove.requires",
+            "handleMove.ensures",
+            "handleSearch.requires",
+            "handleSearch.ensures",
+            "route.requires",
+            "route.ensures"
+          ],
+          "subject_count": 22,
+          "subject_groups": [
+            {
+              "function": "readBody",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "readBody.requires",
+                "readBody.ensures"
+              ],
+              "display": "readBody.requires+ensures"
+            },
+            {
+              "function": "readJson",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "readJson.requires",
+                "readJson.ensures"
+              ],
+              "display": "readJson.requires+ensures"
+            },
+            {
+              "function": "sendJson",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "sendJson.requires",
+                "sendJson.ensures"
+              ],
+              "display": "sendJson.requires+ensures"
+            },
+            {
+              "function": "sendError",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "sendError.requires",
+                "sendError.ensures"
+              ],
+              "display": "sendError.requires+ensures"
+            },
+            {
+              "function": "currentUser",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "currentUser.requires",
+                "currentUser.ensures"
+              ],
+              "display": "currentUser.requires+ensures"
+            },
+            {
+              "function": "withNext",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "withNext.requires",
+                "withNext.ensures"
+              ],
+              "display": "withNext.requires+ensures"
+            },
+            {
+              "function": "handleCreate",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "handleCreate.requires",
+                "handleCreate.ensures"
+              ],
+              "display": "handleCreate.requires+ensures"
+            },
+            {
+              "function": "handlePatch",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "handlePatch.requires",
+                "handlePatch.ensures"
+              ],
+              "display": "handlePatch.requires+ensures"
+            },
+            {
+              "function": "handleMove",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "handleMove.requires",
+                "handleMove.ensures"
+              ],
+              "display": "handleMove.requires+ensures"
+            },
+            {
+              "function": "handleSearch",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "handleSearch.requires",
+                "handleSearch.ensures"
+              ],
+              "display": "handleSearch.requires+ensures"
+            },
+            {
+              "function": "route",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "route.requires",
+                "route.ensures"
+              ],
+              "display": "route.requires+ensures"
+            }
+          ],
+          "subject_group_count": 11,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "readBody.requires",
+              "readBody.ensures",
+              "readJson.requires",
+              "readJson.ensures",
+              "sendJson.requires",
+              "sendJson.ensures",
+              "sendError.requires",
+              "sendError.ensures",
+              "currentUser.requires",
+              "currentUser.ensures",
+              "withNext.requires",
+              "withNext.ensures",
+              "handleCreate.requires",
+              "handleCreate.ensures",
+              "handlePatch.requires",
+              "handlePatch.ensures",
+              "handleMove.requires",
+              "handleMove.ensures",
+              "handleSearch.requires",
+              "handleSearch.ensures",
+              "route.requires",
+              "route.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 22
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/typescript/ts-01-task-board/server.ts"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "readBody": "unverifiable",
+        "readJson": "unverifiable",
+        "sendJson": "unverifiable",
+        "sendError": "unverifiable",
+        "currentUser": "unverifiable",
+        "withNext": "unverifiable",
+        "handleCreate": "unverifiable",
+        "handlePatch": "unverifiable",
+        "handleMove": "unverifiable",
+        "handleSearch": "unverifiable",
+        "route": "unverifiable"
+      },
+      "spec_provenance": {
+        "readBody": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "readJson": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sendJson": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sendError": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "currentUser": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "withNext": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleCreate": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handlePatch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleMove": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "handleSearch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "route": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: specimens/typescript/ts-01-task-board/server.ts\nlanguage: typescript\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: readBody.requires+ensures, readJson.requires+ensures, sendJson.requires+ensures, sendError.requires+ensures, currentUser.requires+ensures, withNext.requires+ensures, handleCreate.requires+ensures, handlePatch.requires+ensures, handleMove.requires+ensures, handleSearch.requires+ensures 他1グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/typescript/ts-01-task-board\n  board.ts: 0 violations, 0 gaps\n  server.ts: 0 violations, 0 gaps\nSummary: 2 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=0, verified=2, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 48件（24グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 2,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 0,
+  "verification_status": "verified",
+  "spec_health_issues": [],
+  "verification_violations": [],
+  "cross_validation_gaps": [],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 48件（24グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 0,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "specimens/typescript/ts-01-task-board/board.ts",
+      "specimens/typescript/ts-01-task-board/server.ts"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 2,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 0,
+    "actionable": 0,
+    "non_actionable": 0,
+    "by_bucket": {},
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 0,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "board.ts": {
+      "isStatus": "unverifiable",
+      "canMove": "unverifiable",
+      "parsePriority": "unverifiable",
+      "newTask": "unverifiable",
+      "applyPatch": "unverifiable",
+      "moveTask": "unverifiable",
+      "columnOrder": "unverifiable",
+      "completionPercent": "unverifiable",
+      "summarizeBoard": "unverifiable",
+      "searchTasks": "unverifiable",
+      "paginate": "unverifiable",
+      "escapeHtml": "unverifiable",
+      "renderResults": "unverifiable"
+    },
+    "server.ts": {
+      "readBody": "unverifiable",
+      "readJson": "unverifiable",
+      "sendJson": "unverifiable",
+      "sendError": "unverifiable",
+      "currentUser": "unverifiable",
+      "withNext": "unverifiable",
+      "handleCreate": "unverifiable",
+      "handlePatch": "unverifiable",
+      "handleMove": "unverifiable",
+      "handleSearch": "unverifiable",
+      "route": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 2,
+    "full_count": 2,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/typescript/ts-01-task-board/board.ts",
+      "specimens/typescript/ts-01-task-board/server.ts"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

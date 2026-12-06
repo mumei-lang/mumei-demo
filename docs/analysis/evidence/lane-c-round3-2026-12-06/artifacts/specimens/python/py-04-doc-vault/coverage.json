@@ -1,0 +1,244 @@
+{
+  "specimen": "py-04-doc-vault",
+  "language": "python",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "unverifiable",
+  "files_audited": 2,
+  "files_with_issues": 1,
+  "counts": {
+    "total": 11,
+    "detected": 2,
+    "function_flagged": 0,
+    "missed": 9
+  },
+  "defects": [
+    {
+      "id": "PY04-D01",
+      "file": "vault.py",
+      "function": "make_share_token",
+      "category": "insecure-randomness",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Python function `make_share_token` generates credential material with direct weak randomness at line 25"
+      ]
+    },
+    {
+      "id": "PY04-D02",
+      "file": "vault.py",
+      "function": "token_matches",
+      "category": "timing-side-channel",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Python function `token_matches` uses early-exit credential comparison that may expose a timing side channel"
+      ]
+    },
+    {
+      "id": "PY04-D03",
+      "file": "vault.py",
+      "function": "fetch_remote",
+      "category": "ssrf",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D04",
+      "file": "vault.py",
+      "function": "decode_body",
+      "category": "insecure-deserialization",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D05",
+      "file": "app.py",
+      "function": "purge",
+      "category": "missing-authentication",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D06",
+      "file": "vault.py",
+      "function": "save_upload",
+      "category": "toctou",
+      "class": "design",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D07",
+      "file": "app.py",
+      "function": "go",
+      "category": "open-redirect",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D08",
+      "file": "app.py",
+      "function": "docs_html",
+      "category": "xss",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D09",
+      "file": "vault.py",
+      "function": "save_upload",
+      "category": "unbounded-resource",
+      "class": "design",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D10",
+      "file": "vault.py",
+      "function": "share_expiry",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "PY04-D11",
+      "file": "vault.py",
+      "function": "can_read",
+      "category": "null-dereference",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "missed",
+      "findings": []
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated."
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated."
+    }
+  ],
+  "findings": [
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _dispatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering _dispatch; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): _dispatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering _dispatch; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "app.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "vault.py",
+      "kind": "verification_violations",
+      "text": "Python function `token_matches` uses early-exit credential comparison that may expose a timing side channel",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "vault.py",
+      "kind": "verification_violations",
+      "text": "Python function `make_share_token` generates credential material with direct weak randomness at line 25",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "vault.py",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `make_share_token`",
+      "status": "false_positive",
+      "reason": "Generated noise: `make_share_token` takes no arguments, so there is no caller-controlled input precondition to enforce; the genuine planted defect PY04-D01 (insecure randomness) is unrelated to any precondition and is separately evidenced."
+    }
+  ],
+  "finding_counts": {
+    "total": 7,
+    "defect_evidence": 2,
+    "real": 0,
+    "false_positive": 1,
+    "unreviewed": 4
+  },
+  "reviews_used": [
+    [
+      "py-04-doc-vault",
+      "vault.py",
+      "spec precondition assumed, not enforced, by `make_share_token`"
+    ]
+  ],
+  "source_hash": "72e439da48aa288e49aec62eec0bd658c64d3b6eeb98a6cebfc9acaf41568107",
+  "provenance_version": 2,
+  "input_hash": "ba907c51ab9799149df009df6dd1864d833a29f82085772a2e3c6c9c1cd7a69f",
+  "defect_catalog_hash": "aee0ede7043f21a2429f626ab0ef2239d3c4c44440bd8662fa92fd10b6e34f38",
+  "meta": {
+    "mumei_agent_commit": "f971acceda5001676d0084606ad6fd69eb337786",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T11:12:51Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 11,
+    "still_reported": [],
+    "still_function_flagged": [],
+    "false_alarms": 0,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {},
+    "findings": [],
+    "finding_counts": {
+      "total": 0,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 0
+    },
+    "reviews_used": []
+  }
+}
