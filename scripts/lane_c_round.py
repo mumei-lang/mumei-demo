@@ -27,11 +27,13 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.parse
 from pathlib import Path
 from typing import Callable
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+from run_specimen_audits import llm_settings  # noqa: E402
 
 # Pre-registered protocol constants. Changing any of them after a round's
 # first invocation is a protocol change and requires a new round.
@@ -133,6 +135,9 @@ def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
             with attempts_path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row, sort_keys=True) + "\n")
             attempts.append(row)
+            # The killed attempt may have left an unscanned artifact copy.
+            for stale in artifact_dirs(round_dir, rel):
+                shutil.rmtree(stale, ignore_errors=True)
         marker.unlink()
     if any(a["outcome"] == "success" for a in attempts):
         return {"specimen": rel, "status": "measured", "attempts": len(attempts)}
@@ -166,23 +171,42 @@ def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
             "stderr_sha256": sha256_bytes(stderr.encode()),
         }
         if success:
-            dest = round_dir / "artifacts" / rel
-            if dest.exists():
-                shutil.rmtree(dest)
-            shutil.copytree(out_dir, dest)
-            copied = sorted(p for p in dest.rglob("*") if p.is_file())
+            # Redact and scan in a staging directory, then rename: the
+            # manifest only covers artifacts/<rel>, never an unscanned copy.
+            dest, staging = artifact_dirs(round_dir, rel)
+            for d in (dest, staging):
+                if d.exists():
+                    shutil.rmtree(d)
+            shutil.copytree(out_dir, staging)
+            copied = sorted(p for p in staging.rglob("*") if p.is_file())
             texts = [redact_paths(p.read_text(encoding="utf-8"), replacements) for p in copied]
             if contains_secret(texts, secrets):
-                shutil.rmtree(dest)
+                shutil.rmtree(staging)
                 raise SystemExit(f"{rel} attempt {n}: an audit artifact contained a provider key value; removed")
             for p, text in zip(copied, texts):
                 p.write_text(text, encoding="utf-8")
+            staging.rename(dest)
         with attempts_path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(row, sort_keys=True) + "\n")
         marker.unlink()
         if success:
             return {"specimen": rel, "status": "measured", "attempts": n}
     return {"specimen": rel, "status": "not_measured", "attempts": max_attempts}
+
+
+def artifact_dirs(round_dir: Path, rel: str) -> tuple[Path, Path]:
+    dest = round_dir / "artifacts" / rel
+    return dest, dest.with_name(dest.name + ".staging")
+
+
+def resolve_bin(name: str) -> str:
+    """Absolute path of the binary the runner will execute (PATH lookup for
+    a bare name), so its hash pins the build actually used."""
+    if os.sep not in name:
+        found = shutil.which(name)
+        if found:
+            return str(Path(found).resolve())
+    return str(Path(name).resolve())
 
 
 def normalize_specimen(worktree: Path, raw: str) -> str:
@@ -210,7 +234,8 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
     worktree = Path(args.worktree).resolve()
     agent_repo = str(Path(args.mumei_agent_repo).resolve())
     mumei_repo = str(Path(args.mumei_repo).resolve())
-    mumei_bin = args.mumei_bin or os.environ.get("MUMEI_BIN") or str(Path(mumei_repo) / "target" / "debug" / "mumei")
+    mumei_bin = resolve_bin(args.mumei_bin or os.environ.get("MUMEI_BIN")
+                            or str(Path(mumei_repo) / "target" / "debug" / "mumei"))
     specimens = [normalize_specimen(worktree, s) for s in args.specimens] or discover_specimens(worktree)
     if len(set(specimens)) != len(specimens):
         raise SystemExit("duplicate specimen after path normalization")
@@ -231,14 +256,15 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
         "command": redact_paths(" ".join(runner_command("<specimen>", mumei_bin, agent_repo,
                                                         mumei_repo, args.timeout)), replacements),
     }
+    llm = llm_settings(Path(agent_repo))
     version = subprocess.run([mumei_bin, "--version"], capture_output=True, text=True).stdout.strip()
     pins = {
                 "mumei_demo_commit": git_rev(worktree),
                 "mumei_agent_commit": git_rev(Path(agent_repo)),
                 "mumei_commit": git_rev(Path(mumei_repo)),
                 "mumei_version": version,
-                "llm_model": os.environ.get("LLM_MODEL"),
-                "llm_base_url_host": urllib.parse.urlsplit(os.environ.get("LLM_BASE_URL") or "").hostname,
+                "llm_model": llm["llm_model"],
+                "llm_base_url_host": llm["llm_endpoint"],
                 "llm_key_set": True,
                 "openai_api_key_set": bool(os.environ.get("OPENAI_API_KEY")),
                 "mumei_bin_sha256": sha256_bytes(Path(mumei_bin).read_bytes()) if Path(mumei_bin).is_file() else None,

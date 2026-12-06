@@ -523,3 +523,52 @@ def test_build_summary_marks_absent_round1(tmp_path):
     assert row["round1_status"] == "absent" and row["baseline"] is None
     assert s["cohorts"]["round2_vs_baseline_symmetric"]["specimens"] == []
     assert s["round2_corpus"] == {"specimens": 1, "detected": 2, "total": 10}
+
+
+def test_interrupted_attempt_removes_unscanned_artifact_copy(tmp_path):
+    wt = make_worktree(tmp_path)
+    rd = tmp_path / "round"
+    log_dir = rd / "invocations" / REL
+    log_dir.mkdir(parents=True)
+    (log_dir / "attempt-01.started").write_text("2026-12-06T00:00:00Z\n")
+    dest, staging = lcr.artifact_dirs(rd, REL)
+    for d in (dest, staging):
+        d.mkdir(parents=True)
+        (d / "coverage.json").write_text(SECRET)
+    res = lcr.measure_specimen(REL, rd, wt, ["py", REL], 1, 10, {}, [SECRET], FakeInvoke([]))
+    assert res["status"] == "not_measured"
+    assert not dest.exists() and not staging.exists()
+    assert SECRET not in lcr.write_manifest(rd).read_text()
+
+
+def test_success_leaves_no_staging_dir(tmp_path):
+    _, rd, _ = run_one(tmp_path, FakeInvoke(["ok"]))
+    dest, staging = lcr.artifact_dirs(rd, REL)
+    assert dest.is_dir() and not staging.exists()
+
+
+def test_cmd_run_pins_model_from_agent_dotenv(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
+    wt = make_worktree(tmp_path)
+    env_file = tmp_path / ".env"
+    env_file.write_text("LLM_MODEL=model-a\nLLM_BASE_URL=https://openrouter.ai/api/v1\n")
+    lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke(["ok"]))
+    pins = json.loads((tmp_path / "r" / "run.json").read_text())["pins"]
+    assert pins["llm_model"] == "model-a" and pins["llm_base_url_host"] == "openrouter.ai"
+    env_file.write_text("LLM_MODEL=model-b\nLLM_BASE_URL=https://other.example/v1\n")
+    with pytest.raises(SystemExit, match="pins differ.*llm_base_url_host, llm_model"):
+        lcr.cmd_run(_run_args(tmp_path, wt), invoke=FakeInvoke([]))
+
+
+def test_resolve_bin_follows_path(tmp_path, monkeypatch):
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    exe = bindir / "mumei"
+    exe.write_text("#!/bin/sh\n")
+    exe.chmod(0o755)
+    monkeypatch.setenv("PATH", str(bindir))
+    monkeypatch.chdir(tmp_path)
+    assert lcr.resolve_bin("mumei") == str(exe.resolve())
+    assert lcr.resolve_bin("./bin/mumei") == str(exe.resolve())
