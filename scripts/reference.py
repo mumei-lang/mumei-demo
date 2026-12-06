@@ -154,6 +154,13 @@ ENVIRONMENT_VARIABLES = (
         "that `scripts/compare_arms.py` reads.",
     ),
     (
+        "LLM_TEMPERATURE",
+        "unset",
+        "Recorded by `scripts/lane_c_round.py` as the round's temperature pin (process environment, "
+        "then the mumei-agent `.env`); `--llm-temperature` sets it for every audit "
+        "(same name as mumei-agent).",
+    ),
+    (
         "MUMEI_DEMO_TSA_URL",
         "`http://timestamp.digicert.com`",
         "RFC 3161 timestamp authority queried for the chain-evidence strong witness; "

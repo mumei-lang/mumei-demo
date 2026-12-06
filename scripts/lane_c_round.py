@@ -22,6 +22,7 @@ import concurrent.futures
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -33,7 +34,7 @@ from typing import Callable
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from run_specimen_audits import llm_settings  # noqa: E402
+from run_specimen_audits import _agent_setting, llm_settings  # noqa: E402
 
 # Pre-registered protocol constants. Changing any of them after a round's
 # first invocation is a protocol change and requires a new round.
@@ -230,6 +231,13 @@ def git_rev(path: Path) -> str | None:
         return None
 
 
+def agent_supports_temperature(agent_repo: Path) -> bool:
+    """mumei-agent reads LLM_TEMPERATURE only from the commit that registered
+    it (mumei-agent#1679); an older checkout would silently ignore it."""
+    ref = agent_repo / "agent" / "env_reference.py"
+    return ref.is_file() and '"LLM_TEMPERATURE"' in ref.read_text(encoding="utf-8")
+
+
 def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
     round_dir = Path(args.round_dir).resolve()
     worktree = Path(args.worktree).resolve()
@@ -243,6 +251,15 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
     secrets = secret_values()
     if not secrets:
         raise SystemExit("no provider key set (LLM_API_KEY/OPENAI_API_KEY); refusing to start a with-LLM round")
+    if args.llm_temperature is not None:
+        if not (math.isfinite(args.llm_temperature) and args.llm_temperature >= 0):
+            raise SystemExit(f"--llm-temperature {args.llm_temperature}: expected a finite number >= 0")
+        if not agent_supports_temperature(Path(agent_repo)):
+            raise SystemExit(f"{agent_repo}: mumei-agent has no LLM_TEMPERATURE setting; "
+                             "--llm-temperature would be ignored")
+        # The runner passes os.environ to the audit, and an environment value
+        # takes precedence over the agent's .env (python-dotenv, no override).
+        os.environ["LLM_TEMPERATURE"] = format(args.llm_temperature, "g")
     round_dir.mkdir(parents=True, exist_ok=True)
     replacements = {str(worktree): "<worktree>", agent_repo: "<mumei-agent>", mumei_repo: "<mumei>",
                     mumei_bin: "<mumei-bin>", sys.executable: "<python>", str(Path.home()): "<home>"}
@@ -257,6 +274,8 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
         "command": redact_paths(" ".join(runner_command("<specimen>", mumei_bin, agent_repo,
                                                         mumei_repo, args.timeout)), replacements),
     }
+    if args.llm_temperature is not None:
+        protocol["llm_temperature"] = args.llm_temperature
     llm = llm_settings(Path(agent_repo))
     version = subprocess.run([mumei_bin, "--version"], capture_output=True, text=True).stdout.strip()
     pins = {
@@ -266,6 +285,7 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
                 "mumei_version": version,
                 "llm_model": llm["llm_model"],
                 "llm_base_url_host": llm["llm_endpoint"],
+                "llm_temperature": _agent_setting(Path(agent_repo), "LLM_TEMPERATURE") or None,
                 "llm_key_set": True,
                 "openai_api_key_set": bool(os.environ.get("OPENAI_API_KEY")),
                 "mumei_bin_sha256": sha256_bytes(Path(mumei_bin).read_bytes()) if Path(mumei_bin).is_file() else None,
@@ -354,9 +374,16 @@ def sum_cohort(rows: list[dict], left: str, right: str, member: Callable[[dict],
 
 
 def build_summary(round_dir: Path, repo: Path, baseline_rev: str, round1_rev: str,
-                  round1_agent_prefix: str) -> dict:
+                  round1_agent_prefix: str, label: str = "round2",
+                  prior_rounds: tuple[tuple[str, str, str], ...] = ()) -> dict:
+    """`label` names this round's counts; `prior_rounds` adds comparisons
+    against earlier rounds' evidence directories as (label, rev, repo-relative
+    round dir), reading `<dir>/artifacts/<specimen>/coverage.json` at rev."""
+    if label in {"baseline", "round1"} | {p[0] for p in prior_rounds}:
+        raise SystemExit(f"round label {label!r} collides with a comparison label")
     run_doc = json.loads((round_dir / "run.json").read_text(encoding="utf-8"))
     baseline_rev, round1_rev = resolve_commit(repo, baseline_rev), resolve_commit(repo, round1_rev)
+    prior_rounds = tuple((lbl, resolve_commit(repo, rev), d.strip("/")) for lbl, rev, d in prior_rounds)
     rows, inputs = [], []
     for rel in run_doc["protocol"]["specimens"]:
         attempts = load_attempts(round_dir / "invocations" / rel / "attempts.jsonl")
@@ -373,33 +400,44 @@ def build_summary(round_dir: Path, repo: Path, baseline_rev: str, round1_rev: st
         if success:
             row["status"] = "measured"
             row["success_attempt"] = success[0]["attempt"]
-            row["round2"] = coverage_counts(json.loads((art / "coverage.json").read_text(encoding="utf-8")))
+            row[label] = coverage_counts(json.loads((art / "coverage.json").read_text(encoding="utf-8")))
             row["extraction"] = extraction_profile(json.loads((art / "audit.json").read_text(encoding="utf-8")))
             fixed_audit = art / "fixed" / "audit.json"
             if fixed_audit.is_file():
                 row["extraction_fixed"] = extraction_profile(json.loads(fixed_audit.read_text(encoding="utf-8")))
         else:
             row["status"] = "not_measured" if len(attempts) >= run_doc["protocol"]["max_attempts"] else "incomplete"
-        for label, rev in (("baseline", baseline_rev), ("round1", round1_rev)):
+        for cmp_label, rev in (("baseline", baseline_rev), ("round1", round1_rev)):
             rel_cov = f"{rel}/{WITH_LLM.as_posix()}/coverage.json"
             got = git_blob(repo, rev, rel_cov)
             if got is None:
-                row[label] = None
-                if label == "round1":
+                row[cmp_label] = None
+                if cmp_label == "round1":
                     row["round1_status"] = "absent"
                 continue
             blob, data = got
             cov = json.loads(data)
-            inputs.append({"label": label, "rev": rev, "path": rel_cov, "git_blob": blob,
+            inputs.append({"label": cmp_label, "rev": rev, "path": rel_cov, "git_blob": blob,
                            "sha256": sha256_bytes(data), "bytes": len(data)})
             agent = (cov.get("meta") or {}).get("mumei_agent_commit") or ""
-            if label == "round1" and not agent.startswith(round1_agent_prefix):
-                row[label] = None
+            if cmp_label == "round1" and not agent.startswith(round1_agent_prefix):
+                row[cmp_label] = None
                 row["round1_status"] = "not_measured"
                 continue
-            row[label] = coverage_counts(cov)
-            if label == "round1":
+            row[cmp_label] = coverage_counts(cov)
+            if cmp_label == "round1":
                 row["round1_status"] = "measured"
+        for cmp_label, rev, prior_dir in prior_rounds:
+            # A prior round vendors artifacts only for its measured specimens.
+            rel_cov = f"{prior_dir}/artifacts/{rel}/coverage.json"
+            got = git_blob(repo, rev, rel_cov)
+            row[f"{cmp_label}_status"] = "measured" if got else "not_measured"
+            row[cmp_label] = None
+            if got:
+                blob, data = got
+                inputs.append({"label": cmp_label, "rev": rev, "path": rel_cov, "git_blob": blob,
+                               "sha256": sha256_bytes(data), "bytes": len(data)})
+                row[cmp_label] = coverage_counts(json.loads(data))
         rows.append(row)
     for rel in PRIOR_NOT_MEASURED:
         r = next((r for r in rows if r["specimen"] == rel), None)
@@ -407,28 +445,29 @@ def build_summary(round_dir: Path, repo: Path, baseline_rev: str, round1_rev: st
             raise SystemExit(f"{rel}: pre-registered prior not_measured specimen has round-1 coverage")
     measured = lambda r: r["status"] == "measured"  # noqa: E731
     cohorts = {
-        "round2_vs_baseline_symmetric": sum_cohort(
-            rows, "round2", "baseline", lambda r: measured(r) and r["baseline"] is not None),
-        "round2_vs_round1_symmetric": sum_cohort(
-            rows, "round2", "round1", lambda r: measured(r) and r["round1"] is not None),
-        "prior_not_measured_vs_baseline": sum_cohort(
-            rows, "round2", "baseline",
-            lambda r: measured(r) and r["prior_not_measured"] and r["baseline"] is not None),
+        f"{label}_vs_{cmp}_symmetric": sum_cohort(
+            rows, label, cmp, lambda r, cmp=cmp: measured(r) and r[cmp] is not None)
+        for cmp in ("baseline", "round1", *(p[0] for p in prior_rounds))
     }
+    cohorts["prior_not_measured_vs_baseline"] = sum_cohort(
+        rows, label, "baseline",
+        lambda r: measured(r) and r["prior_not_measured"] and r["baseline"] is not None)
     corpus = [r for r in rows if measured(r)]
     return {
         "schema": "mumei-demo/lane-c-round-summary/v1",
         "baseline_rev": baseline_rev,
         "round1_rev": round1_rev,
         "round1_agent_commit_prefix": round1_agent_prefix,
+        "round_label": label,
+        "prior_rounds": [{"label": lbl, "rev": rev, "round_dir": d} for lbl, rev, d in prior_rounds],
         "pins": run_doc["pins"],
         "protocol": run_doc["protocol"],
         "status_counts": {s: sum(1 for r in rows if r["status"] == s)
                           for s in ("measured", "not_measured", "incomplete")},
         "attempts_total": sum(r["attempts"] for r in rows),
-        "round2_corpus": {"specimens": len(corpus),
-                          "detected": sum(r["round2"]["detected"] for r in corpus),
-                          "total": sum(r["round2"]["total"] for r in corpus)},
+        f"{label}_corpus": {"specimens": len(corpus),
+                            "detected": sum(r[label]["detected"] for r in corpus),
+                            "total": sum(r[label]["total"] for r in corpus)},
         "cohorts": cohorts,
         "rows": rows,
         "inputs": inputs,
@@ -446,10 +485,19 @@ def write_manifest(round_dir: Path) -> Path:
     return out
 
 
+def parse_prior_round(spec: str) -> tuple[str, str, str]:
+    label, sep1, rest = spec.partition("=")
+    rev, sep2, round_dir = rest.partition(":")
+    if not (sep1 and sep2 and label and rev and round_dir):
+        raise SystemExit(f"--prior-round {spec!r}: expected LABEL=REV:ROUND_DIR")
+    return label, rev, round_dir
+
+
 def cmd_summarize(args: argparse.Namespace) -> int:
     round_dir = Path(args.round_dir).resolve()
     summary = build_summary(round_dir, REPO_ROOT, args.baseline_rev, args.round1_rev,
-                            args.round1_agent_prefix)
+                            args.round1_agent_prefix, label=args.round_label,
+                            prior_rounds=tuple(parse_prior_round(p) for p in args.prior_round))
     (round_dir / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n",
                                             encoding="utf-8")
     manifest = write_manifest(round_dir)
@@ -473,6 +521,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--jobs", type=int, default=DEFAULT_JOBS)
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="per-audit timeout passed to the runner")
     parser.add_argument("--invocation-timeout", type=int, default=4 * DEFAULT_TIMEOUT + 300)
+    parser.add_argument("--llm-temperature", type=float, default=None,
+                        help="run: sampling temperature set as LLM_TEMPERATURE for every audit "
+                             "(default: unset, provider default)")
+    parser.add_argument("--round-label", default="round2", help="summarize: key for this round's counts")
+    parser.add_argument("--prior-round", action="append", default=[], metavar="LABEL=REV:ROUND_DIR",
+                        help="summarize: also compare with an earlier round's evidence directory at REV")
     parser.add_argument("--baseline-rev", default=None, help="summarize: git revision of the baseline artifacts")
     parser.add_argument("--round1-rev", default=None, help="summarize: git revision of the previous round")
     parser.add_argument("--round1-agent-prefix", default=None,
