@@ -539,6 +539,17 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
     coverage_per_requirement = []
     coverage_by_status: dict[str, dict] = {}
     unlinked_open_or_unformalized: list[str] = []
+    # closed-vocabulary classification of zero-link rows — linkage edits are
+    # decision-machinery-gated (frozen epoch artifacts fail closed on undisclosed
+    # divergence), so unlinked rows are never silently left unexplained and never
+    # upgraded: each carries an explicit machine-readable reason class.
+    UNLINK_CLASSES = {
+        "rejected": "rejected_out_of_scope_by_design",
+        "assumed": "modeling_premise_no_clause_locus",
+        "needs_review": "open_decision_packet_governed",
+        "unformalized": "open_decision_packet_governed",
+        "formalized": "formalized_residual_linkage_gap",
+    }
     for tr in trace_rows:
         clauses = tr.get("linked_clauses") or []
         entry = {
@@ -550,6 +561,8 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
             ],
             "approval_state": (tr.get("approval") or {}).get("state"),
         }
+        if not clauses:
+            entry["unlink_classification"] = UNLINK_CLASSES.get(tr.get("status") or "", "unclassified_unlink_state")
         coverage_per_requirement.append(entry)
         bucket = coverage_by_status.setdefault(tr.get("status") or "unknown", {"count": 0, "linked": 0, "unlinked": 0})
         bucket["count"] += 1
@@ -568,6 +581,14 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
             "linked-clause coverage is a structural fact about the curated traceability mirror — "
             "zero linked clauses on an open or unformalized row means there is no clause-level evidence "
             "for that requirement; this is never approval, correctness, or adequacy evidence"
+        ),
+        "unlink_classification_note": (
+            "every zero-link row carries an explicit unlink_classification from a closed vocabulary: "
+            "rejected_out_of_scope_by_design (linkage meaningless for rejected rows), "
+            "modeling_premise_no_clause_locus (assumptions about the host domain are never contract clauses), "
+            "open_decision_packet_governed (open rows are governed by their decision packets), "
+            "formalized_residual_linkage_gap (a formalized row whose linkage curation is decision-machinery-gated "
+            "and not yet applied — a recorded residual gap, never hidden, never correctness evidence)"
         ),
     }
 
@@ -607,6 +628,69 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
         f"unclassified requirements present: {unclassified} — the bundle is not reviewer-ready"
     )
 
+    # --- golden-path slice evidence: digest-bind proof-certificate and vacuity
+    # witness artifacts when present in the lane. Presence here is digest-binding
+    # packaging only — the producer never re-verifies them; consumer re-check lives
+    # in the lane's verify_*_evidence.py. Absence is honest not_established, never
+    # a failure of the lane and never fabricated coverage.
+    slice_evidence: dict[str, dict] = {}
+    cert_paths = sorted((lane_dir / "mumei").glob("*.proof.json"))
+    if cert_paths:
+        slice_evidence["proof_certificate"] = {
+            "status": "present",
+            "artifacts": [
+                {"path": str(p.relative_to(ROOT)), "sha256": _sha256(p)} for p in cert_paths
+            ],
+            "note": "digest-binding packaging only — certificate verification is consumer re-check evidence, never producer re-verification or correctness",
+        }
+    else:
+        slice_evidence["proof_certificate"] = {
+            "status": "not_established",
+            "note": "no proof-certificate artifact in this lane — honest absence, never fabricated coverage",
+        }
+    vacuity_path = lane_dir / "vacuity_witnesses.json"
+    if vacuity_path.is_file():
+        slice_evidence["vacuity_witnesses"] = {
+            "status": "present",
+            "artifacts": [{"path": str(vacuity_path.relative_to(ROOT)), "sha256": _sha256(vacuity_path)}],
+            "note": "digest-binding packaging only — witness re-evaluation is consumer re-check evidence; finite non-vacuity indication, never correctness",
+        }
+    else:
+        slice_evidence["vacuity_witnesses"] = {
+            "status": "not_established",
+            "note": "no vacuity witness artifact in this lane — honest absence, never fabricated coverage",
+        }
+
+    # --- decision classification coverage: every requirement row must carry
+    # either a decision packet (open rows) or a closed-vocabulary status
+    # classification; vacuous coverage is prohibited and uncovered rows surface
+    # explicitly. This is coverage accounting only — never approval or adequacy.
+    packets_dir = lane_dir / "decision_packets"
+    packet_rows = {p.stem for p in packets_dir.glob("*.json")} if packets_dir.is_dir() else set()
+    packet_governed: list[str] = []
+    status_classified: list[str] = []
+    uncovered: list[str] = []
+    for req in requirements_doc.get("requirements") or []:
+        rid = req.get("id")
+        status = req.get("status")
+        if status in {"needs_review", "unformalized"} and rid in packet_rows:
+            packet_governed.append(rid)
+        elif status in VALID_CLASSIFICATIONS:
+            status_classified.append(rid)
+        else:
+            uncovered.append(rid)
+    decision_classification_coverage = {
+        "requirements_total": len(requirements_doc.get("requirements") or []),
+        "packet_governed_open_rows": sorted(packet_governed),
+        "closed_vocabulary_classified_rows": sorted(status_classified),
+        "uncovered_rows": sorted(uncovered),
+        "note": (
+            "every requirement carries either a decision packet (open rows) or a closed-vocabulary "
+            "status classification — vacuous classifications prohibited; uncovered rows are never hidden. "
+            "Coverage accounting only, never approval, correctness, or adequacy evidence"
+        ),
+    }
+
     report = {
         "schema": SCHEMA,
         "created_at": CREATED_AT,
@@ -621,6 +705,8 @@ def build_report(lane: str) -> tuple[dict, list[str]]:
         "evidence_separation": separation,
         "mutation_evidence": mutation_evidence,
         "traceability_coverage": traceability_coverage,
+        "decision_classification_coverage": decision_classification_coverage,
+        "slice_evidence": slice_evidence,
         "semantic_equivalence": "not_established — finite observations never upgrade to semantic equivalence",
         "approval": "none — no human review recorded; every approval_state is unreviewed mirrored metadata",
         "boundary": BOUNDARY,

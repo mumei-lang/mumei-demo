@@ -11,6 +11,26 @@
   ],
   "boundary": "readiness packaging only \u2014 ready_for_human_review means required evidence inputs resolve and every unresolved item is explicitly classified; it is never approval, correctness, production adequacy, business adequacy, or semantic equivalence. Open business decisions remain open and reviewer-visible. Finite host observations are bounded evidence, never host semantic equivalence.",
   "created_at": "2026-12-04",
+  "decision_classification_coverage": {
+    "closed_vocabulary_classified_rows": [
+      "R1",
+      "R11",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R8",
+      "R9"
+    ],
+    "note": "every requirement carries either a decision packet (open rows) or a closed-vocabulary status classification \u2014 vacuous classifications prohibited; uncovered rows are never hidden. Coverage accounting only, never approval, correctness, or adequacy evidence",
+    "packet_governed_open_rows": [
+      "R10",
+      "R7"
+    ],
+    "requirements_total": 11,
+    "uncovered_rows": []
+  },
   "evidence_separation": {
     "assumed_finite_observation": {
       "note": "finite host observations are bounded input-output evidence over enumerated cases \u2014 never host semantic equivalence, which remains unestablished",
@@ -167,6 +187,28 @@
   ],
   "schema": "mumei-demo.migration-readiness/v0",
   "semantic_equivalence": "not_established \u2014 finite observations never upgrade to semantic equivalence",
+  "slice_evidence": {
+    "proof_certificate": {
+      "artifacts": [
+        {
+          "path": "scenarios/real_migration_ymd2ord/mumei/ymd2ord.proof.json",
+          "sha256": "e191726ad442e1f20644c3e11d773650e04fc6225cbd48bd19b50195eb69ebdf"
+        }
+      ],
+      "note": "digest-binding packaging only \u2014 certificate verification is consumer re-check evidence, never producer re-verification or correctness",
+      "status": "present"
+    },
+    "vacuity_witnesses": {
+      "artifacts": [
+        {
+          "path": "scenarios/real_migration_ymd2ord/vacuity_witnesses.json",
+          "sha256": "5567536bf9ba2aec14fa8c721727b261a94721279b99d56121758656a0ab282f"
+        }
+      ],
+      "note": "digest-binding packaging only \u2014 witness re-evaluation is consumer re-check evidence; finite non-vacuity indication, never correctness",
+      "status": "present"
+    }
+  },
   "traceability_coverage": {
     "coverage_by_status": {
       "assumed": {
@@ -197,7 +239,8 @@
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R1",
-        "status": "assumed"
+        "status": "assumed",
+        "unlink_classification": "modeling_premise_no_clause_locus"
       },
       {
         "approval_state": "unreviewed",
@@ -264,37 +307,43 @@
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R7",
-        "status": "unformalized"
+        "status": "unformalized",
+        "unlink_classification": "open_decision_packet_governed"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R8",
-        "status": "formalized"
+        "status": "formalized",
+        "unlink_classification": "formalized_residual_linkage_gap"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R9",
-        "status": "rejected"
+        "status": "rejected",
+        "unlink_classification": "rejected_out_of_scope_by_design"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R10",
-        "status": "unformalized"
+        "status": "unformalized",
+        "unlink_classification": "open_decision_packet_governed"
       },
       {
         "approval_state": "unreviewed",
         "linked_clause_count": 0,
         "linked_clause_refs": [],
         "requirement_id": "REQ-R11",
-        "status": "formalized"
+        "status": "formalized",
+        "unlink_classification": "formalized_residual_linkage_gap"
       }
     ],
+    "unlink_classification_note": "every zero-link row carries an explicit unlink_classification from a closed vocabulary: rejected_out_of_scope_by_design (linkage meaningless for rejected rows), modeling_premise_no_clause_locus (assumptions about the host domain are never contract clauses), open_decision_packet_governed (open rows are governed by their decision packets), formalized_residual_linkage_gap (a formalized row whose linkage curation is decision-machinery-gated and not yet applied \u2014 a recorded residual gap, never hidden, never correctness evidence)",
     "unlinked_open_or_unformalized": [
       "REQ-R7",
       "REQ-R10"
