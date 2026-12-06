@@ -21,7 +21,7 @@ Inputs: vendored replication and first-run artifacts pinned in
 [the multi-round comparison](2026-12-06-multiround-prompt-comparison.md).
 Per-round per-case verdicts replayed offline; raw replay output vendored at
 `docs/analysis/evidence/callee-precondition-discharge-replay.json`, sha256
-`5e450a9e91222850c35bd073f4c3c6e9ff01f606705fa49ebc75f64a3a2ac12c` (173884 bytes).
+`c35bd073f4c3c6e9ff01f606705fa49ebc75f64a3a2ac12c` (173884 bytes).
 
 ### Results (identical across replication and first run — the check depends only on contract text and body, both stable in the relevant rows)
 
