@@ -1,0 +1,54 @@
+{
+  "ended_at": "2026-12-06T14:12:03Z",
+  "pins": {
+    "llm_base_url_host": "openrouter.ai",
+    "llm_key_set": true,
+    "llm_model": "openai/gpt-6-luna",
+    "llm_temperature": "0",
+    "mumei_agent_commit": "f971acceda5001676d0084606ad6fd69eb337786",
+    "mumei_bin_sha256": "0c211bf4745ef4f0bdaa75cf9132caf51d6947fcc1c0ec5e154f1e1a92b473e6",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_demo_commit": "abeeccb0c46b46d44e8569accb87493b3f6b926d",
+    "mumei_version": "mumei 0.7.3",
+    "openai_api_key_set": false
+  },
+  "protocol": {
+    "audit_timeout": 900,
+    "command": "<python> scripts/run_specimen_audits.py --with-llm --mumei-bin <mumei-bin> --mumei-agent-repo <mumei-agent> --mumei-repo <mumei> --timeout 900 <specimen>",
+    "invocation_timeout": 3900,
+    "jobs": 4,
+    "llm_temperature": 0.0,
+    "max_attempts": 10,
+    "prior_not_measured": [
+      "specimens/rust/rs-01-bank-core",
+      "specimens/solidity/sol-03-staking-rewards",
+      "specimens/go/go-01-inventory-api",
+      "specimens/go/go-03-auth-gateway",
+      "specimens/typescript/ts-03-invoice-cli"
+    ],
+    "specimens": [
+      "specimens/go/go-01-inventory-api",
+      "specimens/go/go-02-logscan-cli",
+      "specimens/go/go-03-auth-gateway",
+      "specimens/python/py-01-expense-tracker",
+      "specimens/python/py-02-report-cli",
+      "specimens/python/py-03-ledger-api",
+      "specimens/python/py-04-doc-vault",
+      "specimens/python/py-05-intutils",
+      "specimens/python/py-06-payment-posting",
+      "specimens/python/py-07-seq-posting",
+      "specimens/python/py-08-payout-split",
+      "specimens/rust/rs-01-bank-core",
+      "specimens/rust/rs-02-kv-server",
+      "specimens/rust/rs-03-matrix-tool",
+      "specimens/solidity/sol-01-token-vault",
+      "specimens/solidity/sol-02-auction",
+      "specimens/solidity/sol-03-staking-rewards",
+      "specimens/typescript/ts-01-task-board",
+      "specimens/typescript/ts-02-url-shortener",
+      "specimens/typescript/ts-03-invoice-cli",
+      "specimens/typescript/ts-04-invoice-discount"
+    ]
+  },
+  "started_at": "2026-12-06T13:51:24Z"
+}

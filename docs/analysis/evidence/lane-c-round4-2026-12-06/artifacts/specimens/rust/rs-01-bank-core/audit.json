@@ -1,0 +1,2710 @@
+{
+  "success": false,
+  "source_dir": "specimens/rust/rs-01-bank-core",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": false,
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "refuted",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Rust function `split_payment` can divide by `recipients.len()` without a non-zero contract (Z3 counterexample: recipients.len()=0)",
+        "Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)",
+        "Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source"
+      ],
+      "counterexample_values": [
+        {
+          "function_name": "split_payment",
+          "counterexample": {
+            "recipients.len()": 0
+          }
+        }
+      ],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `split_payment`",
+        "spec precondition assumed, not enforced, by `account_at`",
+        "spec precondition assumed, not enforced, by `deposit`",
+        "spec precondition assumed, not enforced, by `request_transfer`",
+        "spec precondition assumed, not enforced, by `settle`",
+        "spec precondition assumed, not enforced, by `charge_fee`",
+        "spec precondition assumed, not enforced, by `apply_interest`",
+        "spec precondition assumed, not enforced, by `adjust`",
+        "spec precondition assumed, not enforced, by `record_audit`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: accrue_interest.requires, remaining_daily_allowance.requires, find_index.requires, get_mut.requires, open_account.requires, close_account.requires, recent_audit.requires",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "accrue_interest.requires",
+            "remaining_daily_allowance.requires",
+            "find_index.requires",
+            "get_mut.requires",
+            "open_account.requires",
+            "close_account.requires",
+            "recent_audit.requires"
+          ],
+          "subject_count": 7,
+          "subject_groups": [
+            {
+              "function": "accrue_interest",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "accrue_interest.requires"
+              ],
+              "display": "accrue_interest.requires"
+            },
+            {
+              "function": "remaining_daily_allowance",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "remaining_daily_allowance.requires"
+              ],
+              "display": "remaining_daily_allowance.requires"
+            },
+            {
+              "function": "find_index",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "find_index.requires"
+              ],
+              "display": "find_index.requires"
+            },
+            {
+              "function": "get_mut",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "get_mut.requires"
+              ],
+              "display": "get_mut.requires"
+            },
+            {
+              "function": "open_account",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "open_account.requires"
+              ],
+              "display": "open_account.requires"
+            },
+            {
+              "function": "close_account",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "close_account.requires"
+              ],
+              "display": "close_account.requires"
+            },
+            {
+              "function": "recent_audit",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "recent_audit.requires"
+              ],
+              "display": "recent_audit.requires"
+            }
+          ],
+          "subject_group_count": 7,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "accrue_interest.requires",
+              "remaining_daily_allowance.requires",
+              "find_index.requires",
+              "get_mut.requires",
+              "open_account.requires",
+              "close_account.requires",
+              "recent_audit.requires"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 7
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 3,
+        "confirmed": 0,
+        "spec": 9,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "z3",
+          "evidence_tier": "llm_hypothesis",
+          "message": "Rust function `split_payment` can divide by `recipients.len()` without a non-zero contract (Z3 counterexample: recipients.len()=0)",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "f7c293ab25a1628e01c85a04c8ec7aae7f96dcf257b2d45203027c1742d24719"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "b9f72458428a7da71398fdc4a74af83c17e5bc4b77dd1087d4654a91cb04251a"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "7d1a62042f82cffda278c8eadcd6ac7548533a1f73340440eae465f1ff625ea3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `split_payment`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "88f250458b47eeb510321842246ca1d4f51afcfca3837cb611e0bf8901788720"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `account_at`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f7fc2b4b02c9af584238fb471cbad659886a482e7860638e90070acdd1d33ddd"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `deposit`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "29c933c9a408c52f0e29cdf82e42c63f602da2df8d20575269990a6ee8f64ae5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `request_transfer`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "0c20784bd713733eb11159886ed6af170867fe996beed9dd0f94fffbf578dafb"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `settle`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "125cc65ac4bdb1ac4fcfc51f7ebc525243ec72e14859336e22cf900d8ccc4407"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `charge_fee`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "9655df153912e42fba52e0ad022eddd7365aa43a6ed04ac48f1d2bb1227f5b1c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `apply_interest`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c22b3d3a904de1f4f4f45ba2dab1cecec8f770959010cc10e3de469a2029281f"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `adjust`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "187f644a0f614df6bbf75a724ba2191ee3efe8aba5e84744f87a6b00bce56979"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `record_audit`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5a4bf605c13092c8be8e6739bdeb15cd7797b556af779a60a38b20e3a2386b88"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "info",
+          "confidence": "medium",
+          "verification_basis": "refinement-counterexample",
+          "evidence_tier": "spec_refinement_candidate",
+          "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): split_payment",
+          "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "692323ae8c6f60c52a095c7f7f1470c9e53e50f708f6ddc5e69b2d9b9fce6ba7"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [
+          "specimens/rust/rs-01-bank-core/src/bank.rs"
+        ],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 1,
+          "verified": 0,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 8701,
+        "completion_tokens": 8632,
+        "total_tokens": 17333
+      },
+      "function_verification": {
+        "accrue_interest": "unverifiable",
+        "remaining_daily_allowance": "unverifiable",
+        "split_payment": "refuted",
+        "find_index": "unverifiable",
+        "get_mut": "unverifiable",
+        "account_at": "unverifiable",
+        "open_account": "unverifiable",
+        "deposit": "unverifiable",
+        "request_transfer": "unverifiable",
+        "settle": "unverifiable",
+        "close_account": "unverifiable",
+        "charge_fee": "unverifiable",
+        "apply_interest": "unverifiable",
+        "adjust": "unverifiable",
+        "record_audit": "unverifiable",
+        "recent_audit": "unverifiable"
+      },
+      "spec_provenance": {
+        "accrue_interest": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == rust_f64_to_i64_trunc_toward_zero(((balance as f64) * (rate_basis_points as f64)) / 10000.0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "remaining_daily_allowance": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == daily_limit.wrapping_sub(spent_today)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "split_payment": {
+          "requires": [
+            {
+              "clause": "recipient_count > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(recipient_count as i64) != 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!(amount == i64::MIN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(recipient_count as i64) == -1)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == amount / (recipient_count as i64)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "find_index": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == Some(i)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, ledger.accounts[j].name != name))) || (result == None",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(ledger.accounts), ledger.accounts[i].name != name))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get_mut": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result == Some(&mut ledger.accounts[i])",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, ledger.accounts[j].name != name))) || (result == None",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(ledger.accounts), ledger.accounts[i].name != name))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "account_at": {
+          "requires": [
+            {
+              "clause": "index < len(ledger.accounts)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == &ledger.accounts[index]",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "open_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "len(ledger.accounts) == old(len(ledger.accounts)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[old(len(ledger.accounts))].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[old(len(ledger.accounts))].balance == starting_balance",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[old(len(ledger.accounts))].closed == false",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[old(len(ledger.accounts))].daily_limit == daily_limit",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[old(len(ledger.accounts))].spent_today == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.audit) == old(len(ledger.audit)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit[old(len(ledger.audit))] == AuditEntry::Open(name, starting_balance)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "deposit": {
+          "requires": [
+            {
+              "clause": "!exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name) || (exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, ledger.accounts[j].name != name))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, name)].balance <= i64::MAX - amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, name)].balance >= i64::MIN - amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(result == Ok(())",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "exists(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, old(ledger.accounts)[j].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].balance == old(ledger.accounts)[i].balance + amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].name == old(ledger.accounts)[i].name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.audit) == old(len(ledger.audit)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit[old(len(ledger.audit))] == AuditEntry::Deposit(name, amount)) || (result == Err(_)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts == old(ledger.accounts)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit == old(ledger.audit))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "request_transfer": {
+          "requires": [
+            {
+              "clause": "(!exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == destination_name) || !exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == source_name) || (exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == source_name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, ledger.accounts[j].name != source_name))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, source_name)].balance >= amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(amount <= 0 || (amount as u64) <= remaining_daily_allowance(ledger.accounts[first_index(ledger.accounts, source_name)].daily_limit, ledger.accounts[first_index(ledger.accounts, source_name)].spent_today))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(amount <= 0 || ledger.accounts[first_index(ledger.accounts, source_name)].spent_today <= u64::MAX - (amount as u64))))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(result == Ok(())",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.pending_transfers) == old(len(ledger.pending_transfers)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.pending_transfers[old(len(ledger.pending_transfers))] == PendingTransfer(source_name, destination_name, amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.audit) == old(len(ledger.audit)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit[old(len(ledger.audit))] == AuditEntry::TransferQueued(source_name, destination_name, amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(amount <= 0 || ledger.accounts[first_index(ledger.accounts, source_name)].spent_today == old(ledger.accounts[first_index(old(ledger.accounts), source_name)].spent_today) + (amount as u64))) || (result == Err(_)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.pending_transfers) == old(len(ledger.pending_transfers))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit == old(ledger.audit)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "((amount > 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "exists(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name == source_name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, old(ledger.accounts)[j].name != source_name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(amount as u64) > remaining_daily_allowance(old(ledger.accounts)[i].daily_limit, old(ledger.accounts)[i].spent_today)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].spent_today == 0)) || (!exists(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name == destination_name) || !exists(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name == source_name) || (exists(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name == source_name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, old(ledger.accounts)[j].name != source_name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "old(ledger.accounts)[i].balance < amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts == old(ledger.accounts)))))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "settle": {
+          "requires": [
+            {
+              "clause": "forall(t, 0, len(ledger.pending_transfers), forall(i, 0, len(ledger.accounts), (ledger.accounts[i].name != ledger.pending_transfers[t].source_name || (ledger.accounts[i].balance >= i64::MIN + ledger.pending_transfers[t].amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].balance <= i64::MAX + ledger.pending_transfers[t].amount))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(ledger.accounts[i].name != ledger.pending_transfers[t].destination_name || (ledger.accounts[i].balance >= i64::MIN - ledger.pending_transfers[t].amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].balance <= i64::MAX - ledger.pending_transfers[t].amount))))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == len(old(ledger.pending_transfers))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.pending_transfers) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.audit) == old(len(ledger.audit)) + result",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(t, 0, result, ledger.audit[old(len(ledger.audit)) + t] == AuditEntry::TransferSettled(old(ledger.pending_transfers)[t].source_name, old(ledger.pending_transfers)[t].destination_name, old(ledger.pending_transfers)[t].amount))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts == apply_transfers_in_queue_order(old(ledger.accounts), old(ledger.pending_transfers))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "close_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(result == Ok(())",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "exists(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, old(ledger.accounts)[j].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].closed == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].balance == old(ledger.accounts)[i].balance)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.audit) == old(len(ledger.audit)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit[old(len(ledger.audit))] == AuditEntry::AccountClosed(name)) || (result == Err(_)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts == old(ledger.accounts)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit == old(ledger.audit))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "charge_fee": {
+          "requires": [
+            {
+              "clause": "!exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name) || (exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, ledger.accounts[j].name != name))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, name)].balance >= i64::MIN + amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, name)].balance <= i64::MAX + amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, name)].spent_today <= u64::MAX - (amount as u64))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(result == Ok(())",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "exists(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, old(ledger.accounts)[j].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].balance == old(ledger.accounts)[i].balance - amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].spent_today == old(ledger.accounts)[i].spent_today + (amount as u64))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.audit) == old(len(ledger.audit)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit[old(len(ledger.audit))] == AuditEntry::Fee(name, amount)) || (result == Err(_)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts == old(ledger.accounts)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit == old(ledger.audit))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "apply_interest": {
+          "requires": [
+            {
+              "clause": "!exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name) || (exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, ledger.accounts[j].name != name))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, name)].balance <= i64::MAX - accrue_interest(ledger.accounts[first_index(ledger.accounts, name)].balance, 500)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, name)].balance >= i64::MIN - accrue_interest(ledger.accounts[first_index(ledger.accounts, name)].balance, 500))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(result == Ok(accrue_interest(old(ledger.accounts)[first_index(old(ledger.accounts), name)].balance, 500))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "exists(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, old(ledger.accounts)[j].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].balance == old(ledger.accounts)[i].balance + accrue_interest(old(ledger.accounts)[i].balance, 500))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.audit) == old(len(ledger.audit)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit[old(len(ledger.audit))] == AuditEntry::Interest(name, accrue_interest(old(ledger.accounts)[first_index(old(ledger.accounts), name)].balance, 500))) || (result == Err(_)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts == old(ledger.accounts)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit == old(ledger.audit))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "adjust": {
+          "requires": [
+            {
+              "clause": "!exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name) || (exists(i, 0, len(ledger.accounts), ledger.accounts[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, ledger.accounts[j].name != name))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, name)].balance <= i64::MAX - adjustment",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[first_index(ledger.accounts, name)].balance >= i64::MIN - adjustment)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(result == Ok(())",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "exists(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name == name",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(j, 0, i, old(ledger.accounts)[j].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts[i].balance == old(ledger.accounts)[i].balance + adjustment)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "len(ledger.audit) == old(len(ledger.audit)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit[old(len(ledger.audit))] == AuditEntry::Adjustment(name, adjustment)) || (result == Err(_)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(old(ledger.accounts)), old(ledger.accounts)[i].name != name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.accounts == old(ledger.accounts)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit == old(ledger.audit))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "record_audit": {
+          "requires": [
+            {
+              "clause": "len(ledger.audit) < usize::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "len(ledger.audit) == old(len(ledger.audit)) + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit[old(len(ledger.audit))] == entry",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, old(len(ledger.audit)), ledger.audit[i] == old(ledger.audit)[i])",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "recent_audit": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "len(result) == min(20, len(ledger.audit))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "forall(i, 0, len(result), result[i] == &ledger.audit[len(ledger.audit) - 1 - i])",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger.audit == old(ledger.audit)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 13,
+        "actionable": 13,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 3,
+          "spec_review": 10
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 1,
+          "spec_quality": 9,
+          "spec_refinement_candidate": 1,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 2
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: specimens/rust/rs-01-bank-core/src/bank.rs\nlanguage: rust\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Rust function `split_payment` can divide by `recipients.len()` without a non-zero contract (Z3 counterexample: recipients.len()=0)', 'Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)', 'Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source']\ncounterexample_values: [{'function_name': 'split_payment', 'counterexample': {'recipients.len()': 0}}]\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `split_payment`', 'spec precondition assumed, not enforced, by `account_at`', 'spec precondition assumed, not enforced, by `deposit`', 'spec precondition assumed, not enforced, by `request_transfer`', 'spec precondition assumed, not enforced, by `settle`', 'spec precondition assumed, not enforced, by `charge_fee`', 'spec precondition assumed, not enforced, by `apply_interest`', 'spec precondition assumed, not enforced, by `adjust`', 'spec precondition assumed, not enforced, by `record_audit`']\nfinding_counts: code=3, confirmed=0, spec=9, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=9 spec_refinement_candidate=1 verified_defect_evidence=2\nevidence_lanes: verified_defect_evidence=2 llm_hypothesis=1 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: accrue_interest.requires, remaining_daily_allowance.requires, find_index.requires, get_mut.requires, open_account.requires, close_account.requires, recent_audit.requires\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [
+        "contradiction: balance_of: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: write_statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `balance_of`",
+        "spec precondition assumed, not enforced, by `write_statement`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: parse_cents.requires+ensures, operator_token.requires, print_balance.requires+ensures, usage.requires+ensures, run_line.requires, main.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "parse_cents.requires",
+            "parse_cents.ensures",
+            "operator_token.requires",
+            "print_balance.requires",
+            "print_balance.ensures",
+            "usage.requires",
+            "usage.ensures",
+            "run_line.requires",
+            "main.requires",
+            "main.ensures"
+          ],
+          "subject_count": 10,
+          "subject_groups": [
+            {
+              "function": "parse_cents",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "parse_cents.requires",
+                "parse_cents.ensures"
+              ],
+              "display": "parse_cents.requires+ensures"
+            },
+            {
+              "function": "operator_token",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "operator_token.requires"
+              ],
+              "display": "operator_token.requires"
+            },
+            {
+              "function": "print_balance",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "print_balance.requires",
+                "print_balance.ensures"
+              ],
+              "display": "print_balance.requires+ensures"
+            },
+            {
+              "function": "usage",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "usage.requires",
+                "usage.ensures"
+              ],
+              "display": "usage.requires+ensures"
+            },
+            {
+              "function": "run_line",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "run_line.requires"
+              ],
+              "display": "run_line.requires"
+            },
+            {
+              "function": "main",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "main.requires",
+                "main.ensures"
+              ],
+              "display": "main.requires+ensures"
+            }
+          ],
+          "subject_group_count": 6,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "parse_cents.requires",
+              "parse_cents.ensures",
+              "operator_token.requires",
+              "print_balance.requires",
+              "print_balance.ensures",
+              "usage.requires",
+              "usage.ensures",
+              "run_line.requires",
+              "main.requires",
+              "main.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 10
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 4,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: balance_of: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "efdb587cd1bf3d5a10f889d193d8f473ecf319a7c23dae8748f6d02f83d5652b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: write_statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "b2158cc9f5bf0163ddc25308a62a40d1fde5050dc0e190b69b37ffe9f32b56c3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `balance_of`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d8d4c26e5de203e52319ff61be1181713812cb2838768dcdb6f2315625dca0c7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `write_statement`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6a2e8cadef81de682c565057639c348bd8748602dfa3273c99d97d04e08fdf37"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "specimens/rust/rs-01-bank-core/src/main.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 15343,
+        "completion_tokens": 14703,
+        "total_tokens": 30046
+      },
+      "function_verification": {
+        "parse_cents": "unverifiable",
+        "operator_token": "unverifiable",
+        "balance_of": "unverifiable",
+        "print_balance": "unverifiable",
+        "write_statement": "unverifiable",
+        "usage": "unverifiable",
+        "run_line": "unverifiable",
+        "main": "unverifiable"
+      },
+      "spec_provenance": {
+        "parse_cents": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "operator_token": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (supplied_token == resolved_operator_token)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "balance_of": {
+          "requires": [
+            {
+              "clause": "ledger_loaded == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.exit_status == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.ledger_saved == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.printed_balance == (account_exists(ledger, account_name) ? account_balance(ledger, account_name) : 0)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "print_balance": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "write_statement": {
+          "requires": [
+            {
+              "clause": "account_exists(ledger, account_name)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(is_none(output_filename) || (reports_directory_creatable_or_writable",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "output_file_creatable_or_writable))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.exit_status == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.ledger_saved == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.statement_contains_name == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.statement_contains_balance == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.statement_contains_closed_status == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.statement_contains_remaining_daily_allowance == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.statement_contains_recent_audit_entries == true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(is_none(output_filename) ? result.statement_printed_to_stdout : result.statement_written_to_reports_path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "usage": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "run_line": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == \"open\", \"deposit\", \"transfer\", \"fee\", \"adjust\", \"close\"",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 4,
+        "actionable": 4,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 4
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 4,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 4 spec diagnostics to review: specimens/rust/rs-01-bank-core/src/main.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: [\"contradiction: balance_of: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: write_statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `balance_of`', 'spec precondition assumed, not enforced, by `write_statement`']\nfinding_counts: code=0, confirmed=0, spec=4, model_limitations=0, errors=0\nevidence_tiers: spec_quality=4\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: parse_cents.requires+ensures, operator_token.requires, print_balance.requires+ensures, usage.requires+ensures, run_line.requires, main.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "not-extracted: load ensures: garbled comparison operators '==>', '==>', '==>', '==>'; clause omitted from verification input",
+        "not-extracted: save ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+        "contradiction: load: unknown_type: unknown type annotation 'Result<Ledger, IOError>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: save: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `save`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 527-558, conditional at Position 1945-1962",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 527-558",
+            "conditional at Position 1945-1962"
+          ],
+          "subject_count": 2,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 527-558",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 527-558"
+              ],
+              "display": "conditional at Position 527-558"
+            },
+            {
+              "function": "conditional at Position 1945-1962",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 1945-1962"
+              ],
+              "display": "conditional at Position 1945-1962"
+            }
+          ],
+          "subject_group_count": 2,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "conditional at Position 527-558",
+              "conditional at Position 1945-1962"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 2
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 5,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: load ensures: garbled comparison operators '==>', '==>', '==>', '==>'; clause omitted from verification input",
+          "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6cad4302023b2ee037d8c3e6197a21a4fcf3bee3276c444be059faecd11c9740"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "not-extracted: save ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+          "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "238966af729d401e82e027bc7835f1673ea78db7a249ffc6639e5d62bbd7b8ca"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: load: unknown_type: unknown type annotation 'Result<Ledger, IOError>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "754a05c3c836622b771d6067de8a02b6444d16ab2286c647d65754058a16b6e8"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: save: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f7b4633fca1ff947ca2690687009f4dfe5a166f2f55afda5969307a8ed069ee9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `save`",
+          "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "783c48547e00fdead9a7c6a4c5aa3cadbe8dd45f17f200ef2f5b941d9e1c9c89"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/rust/rs-01-bank-core/src/store.rs"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 6,
+        "prompt_tokens": 19985,
+        "completion_tokens": 17560,
+        "total_tokens": 37545
+      },
+      "function_verification": {
+        "load": "unverifiable",
+        "save": "unverifiable"
+      },
+      "spec_provenance": {
+        "load": {
+          "requires": [
+            {
+              "clause": "path_is_valid_filesystem_path(path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!file_exists(path) || file_is_readable_as_utf8(path))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result_is_ok(result) ==> ((!file_exists(path) ==> ledger_is_empty(result.value))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(file_exists(path) ==> (ledger_contains_accounts_from_exactly_six_field_account_records(result.value, path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_numeric_parse_failures_are_zero(result.value, path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_is_closed_only_for_exact_field_value_one(result.value, path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger_contains_pending_transfers_from_exactly_four_field_records(result.value, path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "pending_transfer_invalid_amounts_are_zero(result.value, path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger_contains_audit_records_with_remaining_fields_joined_by_pipe(result.value, path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "unrecognized_record_shapes_are_ignored(result.value, path))))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(file_exists(path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "!file_is_readable_as_utf8(path) ==> result_is_err(result))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "filesystem_contents_unchanged(path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "save": {
+          "requires": [
+            {
+              "clause": "path_is_valid_filesystem_path(path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result_is_ok(result) ==> (file_text(path) == serialize_ledger_raw(ledger)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "serialized_records_are_ordered_accounts_then_pending_transfers_then_audits(path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "every_serialized_record_ends_with_newline(path)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "serialization_does_not_escape_pipe_or_newline_fields(ledger))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(result_is_err(result) ==> filesystem_write_failed(path))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "load",
+          "clause": "ensures",
+          "operators": [
+            "==>",
+            "==>",
+            "==>",
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        },
+        {
+          "schema": "mumei-agent.spec-extraction-gap/v0",
+          "kind": "garbled_comparison_operators",
+          "atom": "save",
+          "clause": "ensures",
+          "operators": [
+            "==>",
+            "==>"
+          ],
+          "action": "clause_not_extracted",
+          "boundary": "the original clause was omitted rather than normalized or interpreted; remaining clauses may still be checked, but this atom is not fully verified"
+        }
+      ],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 5,
+        "actionable": 5,
+        "non_actionable": 0,
+        "by_bucket": {
+          "spec_review": 5
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 5,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "partial",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 5 spec diagnostics to review: specimens/rust/rs-01-bank-core/src/store.rs\nlanguage: rust\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"not-extracted: load ensures: garbled comparison operators '==>', '==>', '==>', '==>'; clause omitted from verification input\", \"not-extracted: save ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input\", \"contradiction: load: unknown_type: unknown type annotation 'Result<Ledger, IOError>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: save: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `save`']\nfinding_counts: code=0, confirmed=0, spec=5, model_limitations=0, errors=0\nevidence_tiers: spec_quality=5\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 527-558, conditional at Position 1945-1962\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/rust/rs-01-bank-core\n  src/bank.rs: 3 violations, 9 gaps\n  src/main.rs: 0 violations, 2 gaps\n  src/store.rs: 0 violations, 1 gap\nSummary: 3 files, 1 file with issues, 3 files with spec diagnostics\nfinding_counts: code=3, confirmed=0, spec=18, model_limitations=0, errors=0\nevidence_tiers: llm_hypothesis=1 spec_quality=18 spec_refinement_candidate=1 verified_defect_evidence=2\nevidence_lanes: verified_defect_evidence=2 llm_hypothesis=1 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=1, verified=1, unverifiable=1\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 19件（15グループ） / 3ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 3,
+  "files_with_issues": 1,
+  "files_with_spec_diagnostics": 3,
+  "verification_status": "refuted",
+  "spec_health_issues": [
+    "src/main.rs: contradiction: balance_of: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/main.rs: contradiction: write_statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/store.rs: not-extracted: load ensures: garbled comparison operators '==>', '==>', '==>', '==>'; clause omitted from verification input",
+    "src/store.rs: not-extracted: save ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+    "src/store.rs: contradiction: load: unknown_type: unknown type annotation 'Result<Ledger, IOError>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "src/store.rs: contradiction: save: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [
+    "src/bank.rs: Rust function `split_payment` can divide by `recipients.len()` without a non-zero contract (Z3 counterexample: recipients.len()=0)",
+    "src/bank.rs: Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)",
+    "src/bank.rs: Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source"
+  ],
+  "cross_validation_gaps": [
+    "src/bank.rs: spec precondition assumed, not enforced, by `split_payment`",
+    "src/bank.rs: spec precondition assumed, not enforced, by `account_at`",
+    "src/bank.rs: spec precondition assumed, not enforced, by `deposit`",
+    "src/bank.rs: spec precondition assumed, not enforced, by `request_transfer`",
+    "src/bank.rs: spec precondition assumed, not enforced, by `settle`",
+    "src/bank.rs: spec precondition assumed, not enforced, by `charge_fee`",
+    "src/bank.rs: spec precondition assumed, not enforced, by `apply_interest`",
+    "src/bank.rs: spec precondition assumed, not enforced, by `adjust`",
+    "src/bank.rs: spec precondition assumed, not enforced, by `record_audit`",
+    "src/main.rs: spec precondition assumed, not enforced, by `balance_of`",
+    "src/main.rs: spec precondition assumed, not enforced, by `write_statement`",
+    "src/store.rs: spec precondition assumed, not enforced, by `save`"
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 19件（15グループ） / 3ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 3,
+    "confirmed": 0,
+    "spec": 18,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "evidence_tier": "llm_hypothesis",
+      "message": "Rust function `split_payment` can divide by `recipients.len()` without a non-zero contract (Z3 counterexample: recipients.len()=0)",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "f7c293ab25a1628e01c85a04c8ec7aae7f96dcf257b2d45203027c1742d24719"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Rust function `charge_fee` can truncate `cents` in cast to `u64` without a range contract (cents outside 0..=18446744073709551615 wraps)",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "b9f72458428a7da71398fdc4a74af83c17e5bc4b77dd1087d4654a91cb04251a"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Rust hardcoded credential constant `OPERATOR_TOKEN` is stored directly in source",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "7d1a62042f82cffda278c8eadcd6ac7548533a1f73340440eae465f1ff625ea3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `split_payment`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "88f250458b47eeb510321842246ca1d4f51afcfca3837cb611e0bf8901788720"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `account_at`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f7fc2b4b02c9af584238fb471cbad659886a482e7860638e90070acdd1d33ddd"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `deposit`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "29c933c9a408c52f0e29cdf82e42c63f602da2df8d20575269990a6ee8f64ae5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `request_transfer`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "0c20784bd713733eb11159886ed6af170867fe996beed9dd0f94fffbf578dafb"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `settle`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "125cc65ac4bdb1ac4fcfc51f7ebc525243ec72e14859336e22cf900d8ccc4407"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `charge_fee`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "9655df153912e42fba52e0ad022eddd7365aa43a6ed04ac48f1d2bb1227f5b1c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `apply_interest`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c22b3d3a904de1f4f4f45ba2dab1cecec8f770959010cc10e3de469a2029281f"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `adjust`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "187f644a0f614df6bbf75a724ba2191ee3efe8aba5e84744f87a6b00bce56979"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `record_audit`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5a4bf605c13092c8be8e6739bdeb15cd7797b556af779a60a38b20e3a2386b88"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "info",
+      "confidence": "medium",
+      "verification_basis": "refinement-counterexample",
+      "evidence_tier": "spec_refinement_candidate",
+      "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): split_payment",
+      "source_file": "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "692323ae8c6f60c52a095c7f7f1470c9e53e50f708f6ddc5e69b2d9b9fce6ba7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: balance_of: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "efdb587cd1bf3d5a10f889d193d8f473ecf319a7c23dae8748f6d02f83d5652b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: write_statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "b2158cc9f5bf0163ddc25308a62a40d1fde5050dc0e190b69b37ffe9f32b56c3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `balance_of`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d8d4c26e5de203e52319ff61be1181713812cb2838768dcdb6f2315625dca0c7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `write_statement`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/main.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6a2e8cadef81de682c565057639c348bd8748602dfa3273c99d97d04e08fdf37"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: load ensures: garbled comparison operators '==>', '==>', '==>', '==>'; clause omitted from verification input",
+      "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6cad4302023b2ee037d8c3e6197a21a4fcf3bee3276c444be059faecd11c9740"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "not-extracted: save ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+      "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "238966af729d401e82e027bc7835f1673ea78db7a249ffc6639e5d62bbd7b8ca"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: load: unknown_type: unknown type annotation 'Result<Ledger, IOError>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "754a05c3c836622b771d6067de8a02b6444d16ab2286c647d65754058a16b6e8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: save: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f7b4633fca1ff947ca2690687009f4dfe5a166f2f55afda5969307a8ed069ee9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `save`",
+      "source_file": "specimens/rust/rs-01-bank-core/src/store.rs",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "783c48547e00fdead9a7c6a4c5aa3cadbe8dd45f17f200ef2f5b941d9e1c9c89"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [
+      "specimens/rust/rs-01-bank-core/src/bank.rs"
+    ],
+    "verified": [
+      "specimens/rust/rs-01-bank-core/src/main.rs"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/rust/rs-01-bank-core/src/store.rs"
+      ]
+    },
+    "counts": {
+      "refuted": 1,
+      "verified": 1,
+      "unverifiable": 1,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 1
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 22,
+    "actionable": 22,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 3,
+      "spec_review": 19
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 1,
+      "spec_quality": 18,
+      "spec_refinement_candidate": 1,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 2
+    },
+    "not_established_files": 1,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 6,
+    "prompt_tokens": 19985,
+    "completion_tokens": 17560,
+    "total_tokens": 37545
+  },
+  "function_verification": {
+    "src/bank.rs": {
+      "accrue_interest": "unverifiable",
+      "remaining_daily_allowance": "unverifiable",
+      "split_payment": "refuted",
+      "find_index": "unverifiable",
+      "get_mut": "unverifiable",
+      "account_at": "unverifiable",
+      "open_account": "unverifiable",
+      "deposit": "unverifiable",
+      "request_transfer": "unverifiable",
+      "settle": "unverifiable",
+      "close_account": "unverifiable",
+      "charge_fee": "unverifiable",
+      "apply_interest": "unverifiable",
+      "adjust": "unverifiable",
+      "record_audit": "unverifiable",
+      "recent_audit": "unverifiable"
+    },
+    "src/main.rs": {
+      "parse_cents": "unverifiable",
+      "operator_token": "unverifiable",
+      "balance_of": "unverifiable",
+      "print_balance": "unverifiable",
+      "write_statement": "unverifiable",
+      "usage": "unverifiable",
+      "run_line": "unverifiable",
+      "main": "unverifiable"
+    },
+    "src/store.rs": {
+      "load": "unverifiable",
+      "save": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "partial",
+    "total_files": 3,
+    "full_count": 2,
+    "partial_count": 1,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/rust/rs-01-bank-core/src/bank.rs",
+      "specimens/rust/rs-01-bank-core/src/main.rs"
+    ],
+    "partial_files": [
+      "specimens/rust/rs-01-bank-core/src/store.rs"
+    ],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

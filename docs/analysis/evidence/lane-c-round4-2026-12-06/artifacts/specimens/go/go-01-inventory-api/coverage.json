@@ -1,0 +1,779 @@
+{
+  "specimen": "go-01-inventory-api",
+  "language": "go",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "refuted",
+  "files_audited": 4,
+  "files_with_issues": 3,
+  "counts": {
+    "total": 11,
+    "detected": 5,
+    "function_flagged": 6,
+    "missed": 0
+  },
+  "defects": [
+    {
+      "id": "GO01-D01",
+      "file": "handlers.go",
+      "function": "reserveHandler",
+      "category": "race-condition",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): reserveHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+        "spec ambiguity (missing_requirement): reserveHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering reserveHandler; none was stated."
+      ]
+    },
+    {
+      "id": "GO01-D02",
+      "file": "handlers.go",
+      "function": "restockHandler",
+      "category": "integer-overflow",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): restockHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering restockHandler; none was stated.",
+        "spec ambiguity (missing_requirement): restockHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering restockHandler; none was stated."
+      ]
+    },
+    {
+      "id": "GO01-D03",
+      "file": "handlers.go",
+      "function": "releaseHandler",
+      "category": "invariant-violation",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "spec ambiguity (missing_requirement): releaseHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering releaseHandler; none was stated."
+      ]
+    },
+    {
+      "id": "GO01-D04",
+      "file": "handlers.go",
+      "function": "itemHandler",
+      "category": "out-of-bounds",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard"
+      ]
+    },
+    {
+      "id": "GO01-D05",
+      "file": "calc.go",
+      "function": "reorderPoint",
+      "category": "division-by-zero",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)"
+      ]
+    },
+    {
+      "id": "GO01-D06",
+      "file": "handlers.go",
+      "function": "viewItem",
+      "category": "null-dereference",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go function `viewItem` can dereference nil through a pointer struct field chain"
+      ]
+    },
+    {
+      "id": "GO01-D07",
+      "file": "handlers.go",
+      "function": "reportHandler",
+      "category": "out-of-bounds",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): reportHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering reportHandler; none was stated.",
+        "spec ambiguity (missing_requirement): reportHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering reportHandler; none was stated."
+      ]
+    },
+    {
+      "id": "GO01-D08",
+      "file": "main.go",
+      "function": "auditRequests",
+      "category": "resource-leak",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: auditRequests: unknown_type: unknown type annotation 'string' on param 'method': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `auditRequests`"
+      ]
+    },
+    {
+      "id": "GO01-D09",
+      "file": "handlers.go",
+      "function": "createItem",
+      "category": "error-handling",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: createItem: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `createItem`"
+      ]
+    },
+    {
+      "id": "GO01-D10",
+      "file": "handlers.go",
+      "function": "searchHandler",
+      "category": "xss",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): searchHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering searchHandler; none was stated.",
+        "spec ambiguity (missing_requirement): searchHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering searchHandler; none was stated."
+      ]
+    },
+    {
+      "id": "GO01-D11",
+      "file": "main.go",
+      "function": "main",
+      "category": "hardcoded-secret",
+      "class": "vulnerability",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go hardcoded credential constant `adminToken` in package main is stored directly in source"
+      ]
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "calc.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: appendMovement: unknown_type: unknown type annotation 'Unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "calc.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `appendMovement`"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: resetHandler: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `resetHandler`"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): writeJSON.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeJSON; none was stated."
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): writeJSON.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering writeJSON; none was stated."
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated."
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "not-extracted: Put ensures: garbled comparison operators '==>', '==>', '==>'; clause omitted from verification input"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "not-extracted: Get ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: NewStore: unknown_type: unknown type annotation 'Store' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: Put: unknown_type: unknown type annotation 'Store' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: Get: unknown_type: unknown type annotation 'Store' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: All: unknown_type: unknown type annotation 'Store' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: Reset: unknown_type: unknown type annotation 'Store' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `NewStore`"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Put`"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Get`"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `All`"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Reset`"
+    }
+  ],
+  "findings": [
+    {
+      "file": "calc.go",
+      "kind": "verification_violations",
+      "text": "Go function `reorderPoint` can divide by `int32(len(locations))` without a non-zero contract (Z3 counterexample: int32(len(locations))=0)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "calc.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: reorderPoint: unknown_type: unknown type annotation 'Array<String>' on param 'locations': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "calc.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: appendMovement: unknown_type: unknown type annotation 'Unit' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "calc.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `reorderPoint`",
+      "status": "real",
+      "reason": "`reorderPoint` divides `total` by `int32(len(locations))` with no empty-slice guard, so empty locations panics; the unenforced precondition is exactly the planted division-by-zero defect GO01-D05."
+    },
+    {
+      "file": "calc.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `appendMovement`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "verification_violations",
+      "text": "Go function `viewItem` can dereference nil through a pointer struct field chain",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "verification_violations",
+      "text": "Go function `itemHandler` indexes a `strings.Split`/`strings.Fields` result with a positive literal index without a dominating length guard",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: itemHandler: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: createItem: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: viewItem: unknown_type: unknown type annotation 'Item' on param 'item': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: resetHandler: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `itemHandler`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `createItem`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `viewItem`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `resetHandler`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): reserveHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): reserveHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering reserveHandler; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): releaseHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): releaseHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering releaseHandler; none was stated.",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): restockHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering restockHandler; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): restockHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering restockHandler; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): reportHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering reportHandler; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): reportHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering reportHandler; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): searchHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering searchHandler; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): searchHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering searchHandler; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): writeJSON.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeJSON; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "handlers.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): writeJSON.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering writeJSON; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "verification_violations",
+      "text": "Go hardcoded credential constant `adminToken` in package main is stored directly in source",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "main.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: auditRequests: unknown_type: unknown type annotation 'string' on param 'method': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `auditRequests`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "not-extracted: Put ensures: garbled comparison operators '==>', '==>', '==>'; clause omitted from verification input",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "not-extracted: Get ensures: garbled comparison operators '==>', '==>'; clause omitted from verification input",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: NewStore: unknown_type: unknown type annotation 'Store' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: Put: unknown_type: unknown type annotation 'Store' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: Get: unknown_type: unknown type annotation 'Store' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: All: unknown_type: unknown type annotation 'Store' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "spec_health_issues",
+      "text": "contradiction: Reset: unknown_type: unknown type annotation 'Store' on param 'store': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `NewStore`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Put`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Get`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `All`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "store.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `Reset`",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 44,
+    "defect_evidence": 5,
+    "real": 1,
+    "false_positive": 0,
+    "unreviewed": 38
+  },
+  "reviews_used": [
+    [
+      "go-01-inventory-api",
+      "calc.go",
+      "spec precondition assumed, not enforced, by `reorderPoint`"
+    ]
+  ],
+  "source_hash": "5014fb7d871106c11847f9092f9e18758378b37f1e691a333b4b7ab14540faa5",
+  "provenance_version": 2,
+  "input_hash": "a8d85733bc0c55eaeb21c1758cd638df42831b94e34c338ed4886558434cba02",
+  "defect_catalog_hash": "92993f55869217a7006dbb11af4b3753f17d6076af46b95a8740965c117c8e05",
+  "meta": {
+    "mumei_agent_commit": "f971acceda5001676d0084606ad6fd69eb337786",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-06T13:51:24Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 11,
+    "still_reported": [
+      "GO01-D06"
+    ],
+    "still_function_flagged": [
+      "GO01-D01",
+      "GO01-D02",
+      "GO01-D03",
+      "GO01-D04",
+      "GO01-D05",
+      "GO01-D07",
+      "GO01-D08",
+      "GO01-D09",
+      "GO01-D10"
+    ],
+    "false_alarms": 30,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "spec_health_issues": 11,
+      "cross_validation_gaps": 20
+    },
+    "findings": [
+      {
+        "file": "calc.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: reorderPoint: unknown_type: unknown type annotation 'slice<i64>' on param 'locations': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "calc.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: appendMovement: unknown_type: unknown type annotation 'string' on param 'sku': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "calc.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `reorderPoint`",
+        "status": "real",
+        "reason": "`reorderPoint` divides `total` by `int32(len(locations))` with no empty-slice guard, so empty locations panics; the unenforced precondition is exactly the planted division-by-zero defect GO01-D05."
+      },
+      {
+        "file": "calc.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `appendMovement`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: itemHandler: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: createItem: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: reserveHandler: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: releaseHandler: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: reportHandler: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: searchHandler: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: resetHandler: unknown_type: unknown type annotation 'Inventory' on param 'inventory': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `itemHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `createItem`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `reserveHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `releaseHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `reportHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `searchHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `resetHandler`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): viewItem.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering viewItem; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): decodeMovement.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering decodeMovement; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): decodeMovement.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering decodeMovement; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): writeMovement.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeMovement; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): writeMovement.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering writeMovement; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): restockHandler.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering restockHandler; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): restockHandler.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering restockHandler; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): writeJSON.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering writeJSON; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "handlers.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): writeJSON.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering writeJSON; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: auditRequests: unknown_type: unknown type annotation 'HttpResponse' on param 'downstream_response': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): auditRequests.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering auditRequests; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "store.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: NewStore: unknown_type: unknown type annotation 'Store' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "store.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `NewStore`",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 31,
+      "defect_evidence": 0,
+      "real": 1,
+      "false_positive": 0,
+      "unreviewed": 30
+    },
+    "reviews_used": [
+      [
+        "go-01-inventory-api",
+        "calc.go",
+        "spec precondition assumed, not enforced, by `reorderPoint`"
+      ]
+    ]
+  }
+}
