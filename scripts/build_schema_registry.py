@@ -92,6 +92,10 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.lean-dual-check-recheck/v1": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.llm-contract-mutation-survival/v0": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.defect-directed-mutation-sensitivity/v0": "docs/schemas/measurement-machinery-family.md",
+    "mumei-demo.replay-witness-evaluation/v0": "docs/schemas/iteration2-machinery-family.md",
+    "mumei-demo.replay-witness-evaluation/v1": "docs/schemas/iteration2-machinery-family.md",
+    "mumei-demo.iteration2-candidate-admission/v1": "docs/schemas/iteration2-machinery-family.md",
+    "mumei-demo.iteration2-round7-corpus-authoring/v0": "docs/schemas/iteration2-machinery-family.md",
 
     "mumei-demo.iteration2-copy-tier-measurement/v0": "docs/schemas/iteration2-copy-tier-measurement-v0.md",
     "mumei-demo.iteration2-round6-corpus-authoring/v0": "docs/schemas/iteration2-round6-corpus-authoring-v0.md",
