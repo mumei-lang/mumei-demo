@@ -108,8 +108,10 @@ def validation_branches(body: str) -> list[dict]:
             continue
         if "ok: false" in (r["then"] or ""):
             polarity = "rejection"
+            r["happy"] = r["else"]
         elif "ok: false" in (r["else"] or ""):
             polarity = "acceptance"
+            r["happy"] = r["then"]
         else:
             continue
         cond = r["cond"]
@@ -177,11 +179,13 @@ def negative_domain_mutants(body: str) -> list[dict]:
                 kind = "upper" if kind == "lower" else "lower"
             enforced[c.strip()] = kind
 
-        # fall-through target depends on polarity: rejection-form branches keep
-        # the else (happy) payload; acceptance-form branches keep the then
-        # (happy) payload — substituting the wrong side would make rejection
-        # unconditional rather than removing it
-        happy = br["else"] if br["polarity"] == "rejection" else br["then"]
+        # fall-through target is whichever payload is NOT the rejection —
+        # tracked at branch detection, independent of clause polarity: a
+        # negated acceptance condition (`!(good) { reject }`) flips clause
+        # semantics but the happy payload still sits in the else arm;
+        # keying the substitution off clause polarity would make the mutant
+        # reject every input rather than none
+        happy = br["happy"]
         # drop-lower-bound / drop-upper-bound: remove one enforcing clause.
         # Multi-clause conditions drop the clause plus one connective; a
         # single-clause condition degenerates to whole-branch removal —

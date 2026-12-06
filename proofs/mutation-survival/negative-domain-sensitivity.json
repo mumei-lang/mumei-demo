@@ -70,16 +70,16 @@
       "cases": 4,
       "measured": 3,
       "inapplicable": 1,
-      "killed": 1,
-      "survived": 10,
+      "killed": 0,
+      "survived": 11,
       "invalid": 0,
-      "mean_mutation_score": 0.06666666666666667
+      "mean_mutation_score": 0.0
     }
   },
   "hypothesis_evaluation": {
     "with_domain_shrinking_rows": {
       "measured_cases": 11,
-      "mean_mutation_score": 0.6318181818181818
+      "mean_mutation_score": 0.6136363636363636
     },
     "without_domain_shrinking_rows": {
       "measured_cases": 0,
@@ -702,11 +702,11 @@
       "domain_shrinking_rows": 2,
       "vacuity_control": "inconclusive",
       "status": "measured",
-      "killed": 1,
-      "survived": 4,
+      "killed": 0,
+      "survived": 5,
       "invalid": 0,
       "timeouts": 0,
-      "mutation_score": 0.2,
+      "mutation_score": 0.0,
       "per_operator": {
         "drop-lower-bound": {
           "killed": 0,
@@ -724,8 +724,8 @@
           "invalid": 0
         },
         "drop-rejection-path": {
-          "killed": 1,
-          "survived": 0,
+          "killed": 0,
+          "survived": 1,
           "invalid": 0
         }
       },
@@ -757,7 +757,7 @@
         {
           "op": "drop-rejection-path",
           "mutant": "drop-rejection-path: validation branch 'percent >= 0 && percent <= 100' removed \u2014 falls through to happy path",
-          "outcome": "killed",
+          "outcome": "survived",
           "reason": null
         }
       ]

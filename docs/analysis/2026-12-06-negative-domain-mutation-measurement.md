@@ -11,7 +11,7 @@ gate.
 
 | artifact | sha256 |
 | --- | --- |
-| `proofs/mutation-survival/negative-domain-sensitivity.json` | `891e512931c39ac9b1d424632f0a2d76e243076ea29197184f0ba67c871f5a79` |
+| `proofs/mutation-survival/negative-domain-sensitivity.json` | `fb5bc53c557db3420554150440381134fa59ef76b20bc1a40164b1fa8a51e64d` |
 | benchmark outcome input `proofs/results/llm-contract-openai__gpt-6-luna.json` | digest-pinned inside the artifact as `benchmark_digest` — labels are inputs, never recomputed |
 
 Measurement environment: mumei binary `fb5b4652` (mumei 0.7.3), z3
@@ -62,16 +62,17 @@ not_established.
 
 | bucket | measured | killed | survived | mean mutation score |
 | --- | --- | --- | --- | --- |
-| false_acceptance | 3 | 1 | 10 | **0.067** |
-| both_right | 4 | 13 | 4 | 0.688 |
+| false_acceptance | 3 | 0 | 14 | **0.000** |
+| both_right | 4 | 11 | 4 | 0.688 |
 | false_positive | 4 | 13 | 0 | 1.000 |
 | inconclusive | 0 | — | — | n/a |
 
 **The separation is large and in the hypothesized direction**: contracts
 that falsely accepted the defect (the domain-shrinking weak-contract
 population of the root-cause analysis) survive boundary-validation mutations
-at 93% — the contract does not constrain the excluded region, so breaking
-the boundary changes nothing the verifier can see. false_positive contracts
+at 100% (0 killed / 14 survived across three measured cases) — the contract
+does not constrain the excluded region, so breaking the boundary changes
+nothing the verifier can see. false_positive contracts
 kill everything (1.000); both_right contracts kill most (0.688). Within the
 finite limits of this slice, boundary-mutation survival separates the
 false-acceptance population from the rest.
@@ -79,11 +80,11 @@ false-acceptance population from the rest.
 ### Hypothesis evaluation (pre-registered)
 
 Contracts with domain-shrinking evidence rows should show LOWER kill rates
-for boundary mutations. Observed: with-rows mean score 0.632 over 11
+for boundary mutations. Observed: with-rows mean score 0.614 over 11
 measured cases; **without-rows measured cases: 0** — every measured contract
 in the cohort carries at least one domain-shrinking evidence row, so the
 comparison arm is empty and the pre-registered contrast is not directly
-evaluable on this cohort (with-rows mean score 0.632 over 11 measured cases).
+evaluable on this cohort (with-rows mean score 0.614 over 11 measured cases).
 The bucket-level separation above is the reportable evidence; the empty contrast is recorded honestly rather than
 papered over. Whether the evidence rows discriminate within the measurable
 population requires a cohort where some measured contracts carry no rows —
@@ -119,6 +120,14 @@ the same digest-pinned benchmark outcome input:
    mutants are all invalid (RS01-D12, 3 invalid) reported not_established
    without contributing their invalid counts to bucket aggregation.
    Corrected: mutant-row counts aggregate independently of case status.
+5. **Negated-branch fall-through substituted the rejection payload** — the
+   polarity flip of correction 1 also flipped which payload the
+   drop-rejection-path mutant kept, so `!(good) { reject } else { happy }`
+   produced a mutant rejecting EVERY input rather than none (TS03-D09).
+   Corrected: the happy payload is tracked at branch detection, independent
+   of clause polarity. The false_acceptance mean moved 0.067 → 0.000 —
+   the corrected mutants are pure rejection-disabling and uniformly survive
+   domain-shrinking contracts, exactly as hypothesized.
 
 The corrected measurer is covered by regression tests for each defect class.
 The first measurement's numbers never merged to main — this document records

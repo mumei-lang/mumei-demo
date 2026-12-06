@@ -180,3 +180,18 @@ def test_mutant_workdirs_are_index_keyed(tmp_path, monkeypatch):
     entry = m.measure_case(case_bench, outcome, "mumei", 5, 24, tmp_path)
     assert len(set(written)) == len(written), written
     assert entry["status"] == "measured"
+
+
+def test_negated_rejection_branch_fallthrough_keeps_else_payload():
+    # !(good) { reject } else { happy }: clause polarity flips to acceptance,
+    # but the happy payload remains the else arm — the mutant must disable
+    # rejection, not make it unconditional
+    mutants = nd.negative_domain_mutants(_body(
+        "    if !(percent >= 0 && percent <= 100) {\n"
+        "      return {ok: false}\n"
+        "    } else {\n"
+        "      return {ok: true, value: percent}\n"
+        "    }"))
+    paths = [m for m in mutants if m["op"] == "drop-rejection-path"]
+    assert paths, "negated validation must yield drop-rejection-path"
+    assert "ok: true" in paths[0]["replacement"] and "ok: false" not in paths[0]["replacement"]
