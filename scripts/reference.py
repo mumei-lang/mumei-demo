@@ -32,6 +32,7 @@ CLI_SCRIPTS = (
     ("scripts/build_trust_report.py", "build_trust_report"),
     ("scripts/build_migration_trust_report.py", "build_migration_trust_report"),
     ("scripts/check_ymd2ord_golden_path.py", "check_ymd2ord_golden_path"),
+    ("scripts/package_ymd2ord_public_evidence.py", "package_ymd2ord_public_evidence"),
     ("scripts/check_easter3_golden_path.py", "check_easter3_golden_path"),
     ("scripts/check_payment_ledger_golden_path.py", "check_payment_ledger_golden_path"),
     ("scripts/evidence_completeness_matrix.py", "evidence_completeness_matrix"),
