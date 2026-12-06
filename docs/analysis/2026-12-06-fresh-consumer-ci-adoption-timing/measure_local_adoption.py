@@ -56,7 +56,10 @@ def measure(run: Path, source: Path, python: Path, mumei: Path, std: Path):
     subprocess.run(["git", "init", "-q", "--initial-branch=main", str(consumer)], check=True, env=env)
     shutil.copytree(TEMPLATE, consumer, dirs_exist_ok=True)
     workflow = yaml.safe_load((consumer / ".github/workflows/mumei-audit.yml").read_text())
-    audit_step = next(step for step in workflow["jobs"]["audit"]["steps"] if "with" in step)
+    audit_step = next(
+        step for step in workflow["jobs"]["audit"]["steps"]
+        if step.get("uses", "").startswith(f"mumei-lang/mumei-agent/{ACTION.as_posix()}@")
+    )
     pin = audit_step["uses"].split("@", 1)[1]
     if not re.fullmatch(r"[0-9a-f]{40}", pin):
         raise ValueError("the action must be pinned to a full commit SHA")

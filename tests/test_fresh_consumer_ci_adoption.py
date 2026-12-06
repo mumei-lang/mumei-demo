@@ -28,6 +28,13 @@ def test_starter_copies_as_a_private_repo_safe_audit_only_workflow(tmp_path):
     shutil.copytree(STARTER, consumer)
     workflow = (consumer / WORKFLOW).read_text()
     assert re.search(r"mumei-lang/mumei-agent/\.github/actions/mumei-audit@[0-9a-f]{40}$", workflow, re.M)
+    assert re.findall(r"uses: actions/(checkout|download-artifact)@[0-9a-f]{40}\s+# ", workflow) == [
+        "checkout", "checkout", "download-artifact"
+    ]
+    assert workflow.count("persist-credentials: false") == 2
+    assert "permissions:\n  contents: read\n" in workflow
+    assert workflow.count("permissions:") == 1
+    assert "${{ secrets." not in workflow
     assert 'upload-sarif: "false"' in workflow
     assert "security-events:" not in workflow
     assert 'LLM_API_KEY: ""' in workflow and 'OPENAI_API_KEY: ""' in workflow
@@ -50,14 +57,40 @@ def test_starter_copies_as_a_private_repo_safe_audit_only_workflow(tmp_path):
     assert result.stdout == (CAPTURE / "artifact-check.json").read_bytes()
 
 
+def test_envelope_validation_does_not_depend_on_a_passing_audit(tmp_path):
+    audit = load("audit.json")
+    audit["verification_status"] = "refuted"
+    audit["finding_counts"]["code"] = 1
+    (tmp_path / "audit.json").write_text(json.dumps(audit))
+    shutil.copyfile(CAPTURE / "audit.sarif", tmp_path / "audit.sarif")
+    assert VERIFY(tmp_path)["status"] == "validated"
+
+
 @pytest.mark.parametrize(
     ("name", "replacement", "error"),
     [
         ("audit.json", None, "missing regular file"),
-        ("audit.json", b'{"verification_status":"verified","finding_counts":{"code":true}}',
+        (
+            "audit.json",
+            b'{"verification_status":"verified","finding_counts":'
+            b'{"code":true,"confirmed":0,"spec":0,"model_limitations":0,"errors":0}}',
+            "invalid finding_counts",
+        ),
+        ("audit.json", b'{"verification_status":"unknown"}', "invalid verification_status"),
+        ("audit.json", b'{"verification_status":"verified","finding_counts":{"unrelated":0}}',
          "invalid finding_counts"),
+        ("audit.json", b'{"verification_status":"refuted","verification_status":"verified"}',
+         "duplicate JSON object key"),
+        ("audit.json", b'{"extra":NaN}', "non-finite JSON number"),
+        ("audit.json", b"{", "Expecting property name"),
         ("audit.sarif", b"{}", "not a SARIF 2.1.0 report"),
         ("audit.sarif", b'{"version":"2.1.0","runs":[{"results":[]}]}', "missing the Mumei audit driver"),
+        (
+            "audit.sarif",
+            b'{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"mumei-agent audit"}},'
+            b'"results":[{"ruleId":" "}]}]}',
+            "invalid results",
+        ),
     ],
 )
 def test_envelope_checker_rejects_missing_and_corrupt_artifacts(tmp_path, name, replacement, error):
@@ -73,6 +106,18 @@ def test_envelope_checker_does_not_follow_artifact_symlinks(tmp_path):
     (tmp_path / "audit.json").symlink_to(CAPTURE / "audit.json")
     with pytest.raises(ValueError, match="missing regular file"):
         VERIFY(tmp_path)
+
+
+def test_checker_cli_fails_closed_on_missing_sarif(tmp_path):
+    shutil.copyfile(CAPTURE / "audit.json", tmp_path / "audit.json")
+    result = subprocess.run(
+        [sys.executable, str(STARTER / "verify_audit_artifact.py"), str(tmp_path)],
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert result.stdout == b""
+    assert b"missing regular file: audit.sarif" in result.stderr
 
 
 def test_report_recomputes_timing_result_and_capture_pins():

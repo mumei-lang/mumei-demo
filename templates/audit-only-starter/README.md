@@ -1,25 +1,38 @@
 # Audit-only starter
 
-Copy this directory's **contents**, including the hidden workflow, into
-your consumer repository root:
+For a new, empty consumer repository, copy this directory's
+**contents**, including the hidden workflow, into its root. Run this from
+the `mumei-demo` checkout:
 
 ```sh
 cp -a templates/audit-only-starter/. /path/to/consumer-repo/
 ```
 
-The sample audits `src/example.py`. Point `code-file` and `language` in
-`.github/workflows/mumei-audit.yml` at your source, review the immutable
-action pin and Mumei version, then open a pull request or dispatch the
-workflow. The hosted runner installs the toolchain; neither local builds
-nor LLM secrets are needed. This starter intentionally does not adopt a
-baseline, request migration evidence, or verify a generated proof.
+For an existing repository, copy only `.github/workflows/mumei-audit.yml`
+and `verify_audit_artifact.py` to the corresponding locations. Review
+any existing files at those paths rather than overwriting them, and
+merge the output ignore rules into your existing `.gitignore`.
+The sample audits `src/example.py`; point `code-file` and `language`
+at your own source when you skip the sample.
+
+Review the action commit pins and Mumei version, commit and push the
+files, and confirm GitHub Actions is enabled and allows the referenced
+actions. Open a pull request, or use **Actions → Mumei audit → Run
+workflow** once the workflow is on the default branch. The hosted runner
+installs the toolchain; neither local builds nor LLM secrets are needed.
+The workflow's direct action references are commit-pinned. The pinned
+Mumei composite manages its own nested dependencies. This starter does
+not adopt a baseline, request migration evidence, or verify a proof.
 
 The `audit` job enforces `--fail-on high-confidence`. The
 `verify-downloaded-evidence` job independently downloads
 `mumei-audit-evidence` and checks the audit JSON and SARIF envelope even
 when the audit fails (unless it is cancelled). The checker validates file
 presence and basic format; it is not a proof, a digest/signature check,
-or a substitute for the audit verdict. To re-check a downloaded folder:
+or a substitute for the audit verdict. To re-check manually, download
+`mumei-audit-evidence` from the workflow run's **Artifacts** section and
+extract it so `evidence/audit.json` and `evidence/audit.sarif` are direct
+children of the `evidence` directory. Run from the consumer root:
 
 ```sh
 python3 verify_audit_artifact.py evidence

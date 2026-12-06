@@ -55,6 +55,13 @@ before timing. The copied workflow used action commit
 audited with Python 3.11.18, uv 0.13.10 and Mumei 0.7.1 from a
 pre-existing build (binary SHA-256 prefix `61c61d097d0bd516`).
 
+For a historical replay, use the starter and harness from preregistration
+commit `2d3b33ba55e8c77ed0c5312ec07b5d56531d39f7`, not the current
+starter. The post-run review pinned the hosted helper actions, reduced
+token exposure and tightened the artifact checker. The first
+attempt was not rerun; no capture, audit input, or timing figure was
+updated. The current checker still accepts the published capture.
+
 | Milestone | Elapsed seconds from start |
 |---|---:|
 | Fresh repo initialized and template copied | 0.007 |
@@ -73,8 +80,8 @@ their setup/audit/total seconds are not the consumer wall clock.
 The rehearsal used a prebuilt local toolchain and existing package caches.
 It excludes cold runner provisioning and human review. It does not show
 that GitHub Actions permissions, hosted dispatch, artifact transfer, or
-code scanning work in a fresh repository. The copied workflow exercises
-the same envelope checker locally, not the hosted artifact transport.
+code scanning work in a fresh repository. The local run exercised the
+then-current envelope checker, not the hosted artifact transport.
 An audit exit of zero and a well-formed envelope do not establish
 program correctness, provenance or proof acceptance.
 
