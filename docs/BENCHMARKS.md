@@ -323,6 +323,27 @@ Lane C with LLM remains **not remeasured** — no comparable LLM run exists
 against the current revisions; the pre-P0 LLM numbers above are the only
 LLM measurement and must not be read as current.
 
+### Lane C: canonical recorded run (2026-11-29, later same day)
+
+The committed audit record [`specimens/AUDIT_SUMMARY.md`](../specimens/AUDIT_SUMMARY.md)
+was regenerated at 2026-11-29T22:51Z on newer pins — Core
+[`7e9b9545`](https://github.com/mumei-lang/mumei/commit/7e9b9545fa78a2e2dea9bc0196bcc418e486f2c3)
+/ Agent
+[`bb49e10c`](https://github.com/mumei-lang/mumei-agent/commit/bb49e10cdef06550c8a1fefef070178f46d742a0)
+— and is the canonical current lane-C evidence (this is the run the
+repository README cites):
+
+| metric | canonical recorded run |
+| --- | --- |
+| detected | **37/171 (22%)**; target categories 36/83 (43%); detected-or-function-flagged 50/171 |
+| precision | **93%** of 45 findings (defect evidence 37, real 5, false positive 3, unreviewed 0) |
+| fixed-specimen false alarms | **0 legacy false alarms on fixed code** (0 code-evidence false alarms; 0 non-code findings; 16/16 specimens) |
+
+The spec-health noise rows present in the earlier same-day measurement no
+longer appear in the recorded run. Detected count is unchanged; the
+precision and false-alarm figures supersede the wave-0/1 analysis row above
+for current reference.
+
 ## Roadmap snapshot
 
 This is the before/after measurement for
