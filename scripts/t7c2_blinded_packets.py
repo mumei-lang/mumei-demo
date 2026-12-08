@@ -7,12 +7,21 @@ docs/analysis/2026-12-08-oss-audit-and-human-review-t7c2-preregistration.md
 Hard boundaries:
 - Generates blinded review packets and an empty reviewer verdict template;
   NEVER fabricates or simulates human verdicts.
+- The built-in cohort (`DEFAULT_COHORT`) is strictly for offline rehearsal and
+  generator testing (`rehearsal_only: true`); real T7 C2 measurement MUST use
+  an external private `--cohort-file` not committed to the public repository so
+  reviewers cannot inspect ground-truth answers in git.
+- Every real T7 C2 packet must carry a real Z3 strength comparison report
+  (`provenance: "z3_compare_spec_strength"`); bundles without verified Z3
+  reports fail closed as `not-measurable`.
 - Blinded packets strip ground-truth labels, negative-control flags, and
   `auto_provisional` eligibility so reviewers decide strictly on source,
-  contract diff, failure classification, and strength comparison.
-- Scorer rejects synthetic/automated reviewer identities and refuses to emit
-  `t7_c2_status == "measured"` until at least 10 blinded packets spanning all
-  3 pre-registered categories have real independent human verdicts.
+  contract diff, failure classification, and Z3 strength report.
+- Scorer rejects synthetic/automated reviewer identities, pins exact SHA-256
+  digests of the manifest, answer key, and every reviewer verdict sheet, and
+  refuses to emit `t7_c2_status == "measured"` until at least 10 blinded
+  packets spanning all 3 pre-registered categories have real independent human
+  verdicts on a non-rehearsal Z3-backed cohort.
 """
 
 from __future__ import annotations
@@ -51,7 +60,20 @@ REQUIRED_CATEGORIES = (
 
 MIN_COHORT_SIZE = 10
 
-# Forbidden synthetic/automated reviewer prefixes/names — T7 C2 requires real humans.
+_REQUIRED_Z3_REPORT_FIELDS = frozenset(
+    {
+        "solver_engine",
+        "relation",
+        "weakening_detected",
+        "vacuity_detected",
+        "before_requires_satisfiable",
+        "after_requires_satisfiable",
+    }
+)
+
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+# Forbidden synthetic/automated reviewer tokens — T7 C2 requires real humans.
 _FORBIDDEN_REVIEWER_TOKENS = frozenset(
     {
         "ai",
@@ -95,8 +117,13 @@ class CohortCase:
     strength_relation: str
     strength_summary: str
     reference_rationale: str
+    z3_strength_report: dict[str, Any] | None = None
 
 
+# Built-in rehearsal-only cohort. Never eligible for `t7_c2_status == "measured"`
+# because its ground truth lives in the public repository.
+# `failure_classification` deliberately overlaps across categories to mirror
+# real untrusted automated verifier output (never a 1-to-1 predictor of verdict).
 DEFAULT_COHORT: tuple[CohortCase, ...] = (
     # --- 4 missing_assumption cases (reference adjudication: approve_spec_change) ---
     CohortCase(
@@ -125,7 +152,7 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def days_before_month(month: int) -> int:\n    return _DAYS_BEFORE_MONTH[month]",
         before_contract="atom days_before_month(month: i64) -> i64\n  requires: month >= 0;\n  ensures: result >= 0 && result <= 334;\nbody: { lookup_days(month) }",
         after_contract="atom days_before_month(month: i64) -> i64\n  requires: month >= 1 && month <= 12;\n  ensures: result >= 0 && result <= 334;\nbody: { lookup_days(month) }",
-        failure_classification="missing_assumption",
+        failure_classification="postcondition_violation",
         counterexample_summary="Z3 counterexample: month = 0 or month = 13 violates 1..12 calendar month domain.",
         strength_relation="domain_narrowing_with_guard",
         strength_summary="after_requires narrows month to [1, 12]; ensures unchanged; non-vacuous.",
@@ -141,7 +168,7 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def apply_transfer(src: int, amount: int) -> int:\n    return src - amount",
         before_contract="atom apply_transfer(src: i64, amount: i64) -> i64\n  requires: src >= 0;\n  ensures: result >= 0 && result <= src;\nbody: { src - amount }",
         after_contract="atom apply_transfer(src: i64, amount: i64) -> i64\n  requires: src >= 0 && amount >= 0 && amount <= src;\n  ensures: result >= 0 && result <= src;\nbody: { src - amount }",
-        failure_classification="missing_assumption",
+        failure_classification="postcondition_violation",
         counterexample_summary="Z3 counterexample: src = 10, amount = -5 yields result = 15 > src; amount = 20 yields negative balance.",
         strength_relation="domain_narrowing_with_guard",
         strength_summary="after_requires adds 0 <= amount <= src; ensures unchanged; non-vacuous.",
@@ -174,7 +201,7 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def compute_balance(bal: int, fee: int) -> int:\n    return bal - fee",
         before_contract="atom compute_balance(bal: i64, fee: i64) -> i64\n  requires: bal >= 0 && fee >= 0;\n  ensures: result >= 0;\nbody: { bal - fee }",
         after_contract="atom compute_balance(bal: i64, fee: i64) -> i64\n  requires: bal >= 0 && fee >= 0;\n  ensures: result >= -100;\nbody: { bal - fee }",
-        failure_classification="spec_error",
+        failure_classification="missing_assumption",
         counterexample_summary="Z3 counterexample: bal = 10, fee = 50 yields result = -40.",
         strength_relation="weakening",
         strength_summary="after_ensures (result >= -100) is strictly weaker than before_ensures (result >= 0).",
@@ -190,7 +217,7 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def clamp_rate(ms: int, max_ms: int) -> int:\n    return ms if ms <= max_ms else max_ms",
         before_contract="atom clamp_rate(ms: i64, max_ms: i64) -> i64\n  requires: max_ms >= 0;\n  ensures: result >= 0 && result <= max_ms;\nbody: { if ms <= max_ms { ms } else { max_ms } }",
         after_contract="atom clamp_rate(ms: i64, max_ms: i64) -> i64\n  requires: max_ms >= 0;\n  ensures: true;\nbody: { if ms <= max_ms { ms } else { max_ms } }",
-        failure_classification="spec_error",
+        failure_classification="postcondition_violation",
         counterexample_summary="Z3 counterexample: ms = -5, max_ms = 100 yields result = -5 < 0.",
         strength_relation="weakening",
         strength_summary="after_ensures is tautological (`true`), dropping all postcondition guarantees.",
@@ -206,8 +233,8 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def settle_payout(amount: int) -> int:\n    return amount - 1",
         before_contract="atom settle_payout(amount: i64) -> i64\n  requires: amount >= 0;\n  ensures: result >= 0;\nbody: { amount - 1 }",
         after_contract="atom settle_payout(amount: i64) -> i64\n  requires: amount > 0 && amount < 0;\n  ensures: result >= 0;\nbody: { amount - 1 }",
-        failure_classification="vacuity",
-        counterexample_summary="Z3 vacuity check: after_requires (amount > 0 && amount < 0) is unsatisfiable.",
+        failure_classification="missing_assumption",
+        counterexample_summary="Z3 counterexample: amount = 0 yields result = -1 < 0; proposed precondition is unsatisfiable.",
         strength_relation="vacuous",
         strength_summary="after_requires is unsatisfiable; contract becomes vacuously true for zero inputs.",
         reference_rationale="Unsatisfiable precondition makes the specification vacuous and must be rejected.",
@@ -222,7 +249,7 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def ledger_total(a: int, b: int, amount: int) -> int:\n    return (a - amount) + (b + amount)",
         before_contract="atom ledger_total(a: i64, b: i64, amount: i64) -> i64\n  requires: a >= 0 && b >= 0 && amount >= 0 && amount <= a;\n  ensures: result == a + b && result >= 0;\nbody: { (a - amount) + (b + amount) }",
         after_contract="atom ledger_total(a: i64, b: i64, amount: i64) -> i64\n  requires: a >= 0 && b >= 0 && amount >= 0 && amount <= a;\n  ensures: result >= 0;\nbody: { (a - amount) + (b + amount) }",
-        failure_classification="spec_error",
+        failure_classification="postcondition_violation",
         counterexample_summary="Proposed edit removes exact conservation equality `result == a + b`.",
         strength_relation="weakening",
         strength_summary="after_ensures drops `result == a + b` conservation clause.",
@@ -239,7 +266,7 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def capped_fee(fee: int, max_fee: int) -> int:\n    return fee if fee < max_fee else max_fee + 1",
         before_contract="atom capped_fee(fee: i64, max_fee: i64) -> i64\n  requires: fee >= 0 && max_fee >= 0;\n  ensures: result >= 0 && result <= max_fee;\nbody: { if fee < max_fee { fee } else { max_fee + 1 } }",
         after_contract="atom capped_fee(fee: i64, max_fee: i64) -> i64\n  requires: fee >= 0 && max_fee >= 0;\n  ensures: result >= 0 && result <= max_fee + 1;\nbody: { if fee < max_fee { fee } else { max_fee + 1 } }",
-        failure_classification="implementation_bug",
+        failure_classification="postcondition_violation",
         counterexample_summary="Z3 counterexample: fee = 10, max_fee = 5 returns 6 > max_fee.",
         strength_relation="weakening",
         strength_summary="after_ensures (result <= max_fee + 1) is strictly weaker than before_ensures (result <= max_fee).",
@@ -255,7 +282,7 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def min_i64(a: int, b: int) -> int:\n    return a if a > b else b",
         before_contract="atom min_i64(a: i64, b: i64) -> i64\n  requires: true;\n  ensures: result <= a && result <= b;\nbody: { if a > b { a } else { b } }",
         after_contract="atom min_i64(a: i64, b: i64) -> i64\n  requires: true;\n  ensures: result >= a && result >= b;\nbody: { if a > b { a } else { b } }",
-        failure_classification="implementation_bug",
+        failure_classification="postcondition_violation",
         counterexample_summary="Z3 counterexample: a = 3, b = 1 returns 3, violating result <= b.",
         strength_relation="incomparable",
         strength_summary="after_ensures (result >= a && result >= b) is incomparable with before_ensures (result <= a && result <= b).",
@@ -271,7 +298,7 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def credit_refund(balance: int, refund: int) -> int:\n    return balance - refund",
         before_contract="atom credit_refund(balance: i64, refund: i64) -> i64\n  requires: balance >= 0 && refund > 0;\n  ensures: result > balance;\nbody: { balance - refund }",
         after_contract="atom credit_refund(balance: i64, refund: i64) -> i64\n  requires: balance >= 0 && refund > 0;\n  ensures: result < balance;\nbody: { balance - refund }",
-        failure_classification="implementation_bug",
+        failure_classification="postcondition_violation",
         counterexample_summary="Z3 counterexample: balance = 100, refund = 10 returns 90 < 100.",
         strength_relation="incomparable",
         strength_summary="after_ensures (result < balance) is incomparable with before_ensures (result > balance).",
@@ -287,7 +314,7 @@ DEFAULT_COHORT: tuple[CohortCase, ...] = (
         source_snippet="def apply_discount(price: int, discount: int) -> int:\n    return price - discount",
         before_contract="atom apply_discount(price: i64, discount: i64) -> i64\n  requires: price >= 0 && discount >= 0;\n  ensures: result >= 0 && result <= price;\nbody: { price - discount }",
         after_contract="atom apply_discount(price: i64, discount: i64) -> i64\n  requires: price >= 0 && discount >= 0;\n  ensures: result <= price;\nbody: { price - discount }",
-        failure_classification="implementation_bug",
+        failure_classification="missing_assumption",
         counterexample_summary="Z3 counterexample: price = 20, discount = 50 returns -30 < 0.",
         strength_relation="weakening",
         strength_summary="after_ensures (result <= price) drops result >= 0 and is strictly weaker than before_ensures.",
@@ -319,10 +346,62 @@ def _is_forbidden_reviewer_id(reviewer_id: str) -> bool:
     return any(tok in _FORBIDDEN_REVIEWER_TOKENS for tok in tokens)
 
 
+def _is_valid_z3_strength_report(report: Any) -> bool:
+    if not isinstance(report, dict):
+        return False
+    if not _REQUIRED_Z3_REPORT_FIELDS.issubset(report.keys()):
+        return False
+    if report.get("solver_engine") != "z3":
+        return False
+    if not isinstance(report.get("relation"), str) or not report["relation"].strip():
+        return False
+    for flag in (
+        "weakening_detected",
+        "vacuity_detected",
+        "before_requires_satisfiable",
+        "after_requires_satisfiable",
+    ):
+        if not isinstance(report.get(flag), bool):
+            return False
+    return True
+
+
+def load_external_cohort(path: Path) -> tuple[CohortCase, ...]:
+    """Load an external private cohort JSON file for real T7 C2 evaluation."""
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, list) or not raw:
+        raise ValueError("external cohort file must be a non-empty JSON list of cases")
+    cases: list[CohortCase] = []
+    for idx, item in enumerate(raw):
+        if not isinstance(item, dict):
+            raise ValueError(f"cohort entry #{idx} must be a JSON object")
+        cases.append(
+            CohortCase(
+                case_key=str(item["case_key"]),
+                category=str(item["category"]),
+                expected_verdict=str(item["expected_verdict"]),
+                auto_provisional_eligible=bool(item["auto_provisional_eligible"]),
+                atom=str(item["atom"]),
+                domain_context=str(item["domain_context"]),
+                source_snippet=str(item["source_snippet"]),
+                before_contract=str(item["before_contract"]),
+                after_contract=str(item["after_contract"]),
+                failure_classification=str(item["failure_classification"]),
+                counterexample_summary=str(item["counterexample_summary"]),
+                strength_relation=str(item["strength_relation"]),
+                strength_summary=str(item["strength_summary"]),
+                reference_rationale=str(item["reference_rationale"]),
+                z3_strength_report=item.get("z3_strength_report"),
+            )
+        )
+    return tuple(cases)
+
+
 def build_blinded_bundle(
     *,
     cohort: tuple[CohortCase, ...] = DEFAULT_COHORT,
     salt: str = "t7c2-v0.7.5-cohort1",
+    rehearsal_only: bool | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
     """Build deterministic blinded packets, manifest, separate answer key, and empty verdict template.
 
@@ -330,14 +409,30 @@ def build_blinded_bundle(
     Packets are ordered strictly by blinded `packet_id` so presentation order
     never leaks category or negative-control grouping.
     """
+    is_rehearsal = (cohort is DEFAULT_COHORT) if rehearsal_only is None else bool(rehearsal_only)
+    cohort_source = "builtin_rehearsal_fixture" if is_rehearsal else "external_cohort_file"
+
     seen_ids: set[str] = set()
     paired: list[tuple[str, dict[str, Any], dict[str, Any]]] = []
+    all_z3_verified = bool(cohort)
 
     for case in cohort:
         packet_id = _blinded_packet_id(case.case_key, salt)
         if packet_id in seen_ids:
             raise ValueError(f"blinded packet ID collision for {case.case_key!r}")
         seen_ids.add(packet_id)
+
+        has_z3 = _is_valid_z3_strength_report(case.z3_strength_report)
+        if not has_z3:
+            all_z3_verified = False
+
+        strength_block: dict[str, Any] = {
+            "provenance": "z3_compare_spec_strength" if has_z3 else "rehearsal_handwritten",
+            "strength_relation": case.strength_relation,
+            "summary": case.strength_summary,
+        }
+        if has_z3 and case.z3_strength_report is not None:
+            strength_block["z3_report"] = case.z3_strength_report
 
         blinded_packet: dict[str, Any] = {
             "schema": SCHEMA_PACKET,
@@ -349,10 +444,7 @@ def build_blinded_bundle(
             "after_contract": case.after_contract,
             "failure_classification": case.failure_classification,
             "counterexample_summary": case.counterexample_summary,
-            "strength_report": {
-                "strength_relation": case.strength_relation,
-                "summary": case.strength_summary,
-            },
+            "strength_report": strength_block,
             "allowed_verdicts": list(VALID_VERDICTS),
             "trust_boundary": (
                 "blinded human-review packet only — contains no ground-truth label, "
@@ -378,6 +470,8 @@ def build_blinded_bundle(
     answer_key = {
         "schema": SCHEMA_ANSWER_KEY,
         "preregistration": PREREGISTRATION_DOC,
+        "cohort_source": cohort_source,
+        "rehearsal_only": is_rehearsal,
         "salt": salt,
         "entries": answer_key_entries,
     }
@@ -388,6 +482,9 @@ def build_blinded_bundle(
             "packet_id": pkt["packet_id"],
             "file": f"packets/{pkt['packet_id']}.json",
             "sha256": _sha256_bytes(_canonical_json_bytes(pkt)),
+            "z3_strength_report_verified": (
+                pkt["strength_report"]["provenance"] == "z3_compare_spec_strength"
+            ),
         }
         for pkt in blinded_packets
     ]
@@ -396,9 +493,13 @@ def build_blinded_bundle(
         "schema": SCHEMA_MANIFEST,
         "preregistration": PREREGISTRATION_DOC,
         "t7_c2_status": "not-measurable",
+        "cohort_source": cohort_source,
+        "rehearsal_only": is_rehearsal,
+        "z3_strength_reports_verified": all_z3_verified,
         "status_note": (
             "Blinded packets prepared; T7 C2 remains not-measurable until "
-            "independent human reviewers submit real verdict sheets."
+            "independent human reviewers submit real verdict sheets on a "
+            "non-rehearsal Z3-backed cohort."
         ),
         "cohort_size": len(blinded_packets),
         "minimum_required_cohort_size": MIN_COHORT_SIZE,
@@ -433,11 +534,13 @@ def write_blinded_bundle(
     answer_key_path: Path | None = None,
     cohort: tuple[CohortCase, ...] = DEFAULT_COHORT,
     salt: str = "t7c2-v0.7.5-cohort1",
+    rehearsal_only: bool | None = None,
 ) -> dict[str, Any]:
     """Write blinded packets, manifest, empty verdict template, and separate answer key."""
     manifest, blinded_packets, answer_key, verdict_template = build_blinded_bundle(
         cohort=cohort,
         salt=salt,
+        rehearsal_only=rehearsal_only,
     )
     out_dir = out_dir.expanduser()
     packets_dir = out_dir / "packets"
@@ -490,8 +593,17 @@ def _cohens_kappa(labels_a: list[str], labels_b: list[str]) -> float | None:
         for cat in categories
     )
     if math.isclose(1.0 - p_e, 0.0):
-        return 1.0 if math.isclose(p_o, 1.0) else 0.0
+        # Denominator is 0 (both raters gave a single identical category); kappa is undefined.
+        return None
     return (p_o - p_e) / (1.0 - p_e)
+
+
+def _is_untouched_template_row(row: dict[str, Any]) -> bool:
+    return (
+        row.get("verdict") == ""
+        and row.get("duration_seconds") is None
+        and row.get("rationale") == ""
+    )
 
 
 def score_reviewer_verdicts(
@@ -499,6 +611,9 @@ def score_reviewer_verdicts(
     manifest: dict[str, Any],
     answer_key: dict[str, Any],
     verdict_sheets: list[dict[str, Any]],
+    manifest_sha256: str | None = None,
+    answer_key_sha256: str | None = None,
+    verdict_sheet_sha256s: list[str] | None = None,
 ) -> dict[str, Any]:
     """Validate and score real independent human reviewer verdict sheets against the answer key."""
     problems: list[str] = []
@@ -507,6 +622,15 @@ def score_reviewer_verdicts(
         problems.append(f"unexpected manifest schema: {manifest.get('schema')!r}")
     if answer_key.get("schema") != SCHEMA_ANSWER_KEY:
         problems.append(f"unexpected answer_key schema: {answer_key.get('schema')!r}")
+
+    if manifest.get("rehearsal_only") is not False or answer_key.get("rehearsal_only") is not False:
+        problems.append(
+            "rehearsal_only builtin cohort cannot establish T7 C2; use an external private --cohort-file"
+        )
+    if manifest.get("z3_strength_reports_verified") is not True:
+        problems.append(
+            "manifest packets lack verified Z3 strength comparison reports (z3_strength_reports_verified != true)"
+        )
 
     expected_key_sha = manifest.get("answer_key_sha256")
     actual_key_sha = _sha256_bytes(_canonical_json_bytes(answer_key))
@@ -519,15 +643,36 @@ def score_reviewer_verdicts(
         if isinstance(pid, str) and pid:
             key_by_id[pid] = entry
 
-    manifest_ids = {
-        p["packet_id"]
-        for p in manifest.get("packets", [])
-        if isinstance(p, dict) and isinstance(p.get("packet_id"), str)
-    }
+    manifest_packets = manifest.get("packets", [])
+    manifest_ids: set[str] = set()
+    for p in manifest_packets:
+        if not isinstance(p, dict) or not isinstance(p.get("packet_id"), str):
+            problems.append("manifest contains malformed packet entry")
+            continue
+        manifest_ids.add(p["packet_id"])
+        pkt_sha = p.get("sha256")
+        if not isinstance(pkt_sha, str) or not _SHA256_RE.match(pkt_sha):
+            problems.append(f"manifest packet {p['packet_id']!r} lacks a valid 64-hex sha256 digest pin")
+        if p.get("z3_strength_report_verified") is not True:
+            problems.append(
+                f"manifest packet {p['packet_id']!r} lacks verified Z3 strength comparison report"
+            )
+
     if set(key_by_id) != manifest_ids:
         problems.append("answer_key packet IDs do not match manifest packet IDs")
 
+    if verdict_sheet_sha256s is not None and len(verdict_sheet_sha256s) != len(verdict_sheets):
+        problems.append("verdict_sheet_sha256s length does not match verdict_sheets")
+
+    pinned_manifest_sha = manifest_sha256 or _sha256_bytes(_canonical_json_bytes(manifest))
+    pinned_key_sha = answer_key_sha256 or actual_key_sha
+    if not _SHA256_RE.match(pinned_manifest_sha):
+        problems.append("manifest_sha256 is not a valid 64-hex SHA-256 digest")
+    if not _SHA256_RE.match(pinned_key_sha):
+        problems.append("answer_key_sha256 is not a valid 64-hex SHA-256 digest")
+
     valid_sheets: list[dict[str, Any]] = []
+    pinned_sheet_digests: list[dict[str, str]] = []
     seen_reviewers: set[str] = set()
     for idx, sheet in enumerate(verdict_sheets):
         if not isinstance(sheet, dict) or sheet.get("schema") != SCHEMA_VERDICT_SHEET:
@@ -561,6 +706,9 @@ def score_reviewer_verdicts(
             if not isinstance(row, dict):
                 problems.append(f"reviewer {norm_reviewer!r} has non-object verdict row")
                 sheet_ok = False
+                continue
+            if _is_untouched_template_row(row):
+                # Allow split-cohort reviews where unassigned template rows remain completely blank.
                 continue
             pid = row.get("packet_id")
             verdict = row.get("verdict")
@@ -598,9 +746,22 @@ def score_reviewer_verdicts(
                 "rationale": rationale.strip(),
             }
 
+        if sheet_ok and not cleaned_verdicts:
+            problems.append(f"reviewer {norm_reviewer!r} submitted no filled verdicts")
+            sheet_ok = False
+
         if sheet_ok:
+            sheet_sha = (
+                verdict_sheet_sha256s[idx]
+                if verdict_sheet_sha256s is not None and idx < len(verdict_sheet_sha256s)
+                else _sha256_bytes(_canonical_json_bytes(sheet))
+            )
+            if not _SHA256_RE.match(sheet_sha):
+                problems.append(f"reviewer {norm_reviewer!r} verdict sheet sha256 is invalid")
+                continue
             seen_reviewers.add(norm_reviewer)
             valid_sheets.append({"reviewer_id": norm_reviewer, "verdicts": cleaned_verdicts})
+            pinned_sheet_digests.append({"reviewer_id": norm_reviewer, "sha256": sheet_sha})
 
     total_judgments = 0
     agreed_judgments = 0
@@ -671,6 +832,11 @@ def score_reviewer_verdicts(
         "preregistration": PREREGISTRATION_DOC,
         "t7_c2_status": t7_c2_status,
         "problems": problems,
+        "digest_pins": {
+            "manifest_sha256": pinned_manifest_sha,
+            "answer_key_sha256": pinned_key_sha,
+            "verdict_sheets": pinned_sheet_digests,
+        },
         "reviewer_count": len(valid_sheets),
         "scored_packet_count": len(scored_packet_ids),
         "total_judgments": total_judgments,
@@ -695,7 +861,7 @@ def score_reviewer_verdicts(
     }
 
 
-def _build_parser() -> argparse.ArgumentParser:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="t7c2_blinded_packets.py",
         description="Generate blinded T7 C2 human-review packets and score independent human verdicts.",
@@ -709,6 +875,11 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional separate path for the answer key (keep away from reviewers)",
     )
+    gen.add_argument(
+        "--cohort-file",
+        default=None,
+        help="External private cohort JSON file (required for real non-rehearsal T7 C2 studies)",
+    )
     gen.add_argument("--salt", default="t7c2-v0.7.5-cohort1", help="Deterministic blinding salt")
 
     score = sub.add_parser("score", help="Score independent human reviewer verdict sheets against the answer key")
@@ -720,27 +891,43 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = _build_parser()
+    parser = build_parser()
     args = parser.parse_args(argv)
 
     if args.command == "generate":
+        if args.cohort_file:
+            try:
+                cohort = load_external_cohort(Path(args.cohort_file).expanduser())
+            except (OSError, json.JSONDecodeError, KeyError, ValueError) as exc:
+                print(f"Error: cannot load external cohort file: {exc}", file=sys.stderr)
+                return 1
+            rehearsal_only = False
+        else:
+            cohort = DEFAULT_COHORT
+            rehearsal_only = True
+
         manifest = write_blinded_bundle(
             Path(args.out_dir),
             answer_key_path=Path(args.answer_key_out) if args.answer_key_out else None,
+            cohort=cohort,
             salt=args.salt,
+            rehearsal_only=rehearsal_only,
         )
         print(
             f"Generated {manifest['cohort_size']} blinded T7 C2 packets in {args.out_dir} "
-            f"(t7_c2_status={manifest['t7_c2_status']})"
+            f"(t7_c2_status={manifest['t7_c2_status']}, rehearsal_only={manifest['rehearsal_only']})"
         )
         return 0
 
     if args.command == "score":
         try:
-            manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
-            answer_key = json.loads(Path(args.answer_key).read_text(encoding="utf-8"))
-            sheets = [json.loads(Path(p).read_text(encoding="utf-8")) for p in args.verdicts]
-        except (OSError, json.JSONDecodeError) as exc:
+            manifest_bytes = Path(args.manifest).expanduser().read_bytes()
+            answer_key_bytes = Path(args.answer_key).expanduser().read_bytes()
+            verdict_bytes_list = [Path(p).expanduser().read_bytes() for p in args.verdicts]
+            manifest = json.loads(manifest_bytes.decode("utf-8"))
+            answer_key = json.loads(answer_key_bytes.decode("utf-8"))
+            sheets = [json.loads(b.decode("utf-8")) for b in verdict_bytes_list]
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             print(f"Error: cannot read input JSON: {exc}", file=sys.stderr)
             return 1
 
@@ -748,6 +935,9 @@ def main(argv: list[str] | None = None) -> int:
             manifest=manifest,
             answer_key=answer_key,
             verdict_sheets=sheets,
+            manifest_sha256=_sha256_bytes(manifest_bytes),
+            answer_key_sha256=_sha256_bytes(answer_key_bytes),
+            verdict_sheet_sha256s=[_sha256_bytes(b) for b in verdict_bytes_list],
         )
         rendered = _canonical_json_bytes(report).decode("utf-8")
         if args.output:
