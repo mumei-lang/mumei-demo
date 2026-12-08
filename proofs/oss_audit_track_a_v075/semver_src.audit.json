@@ -1,0 +1,3321 @@
+{
+  "success": true,
+  "source_dir": "/tmp/track_a_oss_corpus/semver/src",
+  "language": "rust",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/semver/src/display.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: fmt.requires+ensures, pad.requires+ensures, digits.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "fmt.requires",
+            "fmt.ensures",
+            "pad.requires",
+            "pad.ensures",
+            "digits.requires",
+            "digits.ensures"
+          ],
+          "subject_count": 6,
+          "subject_groups": [
+            {
+              "function": "fmt",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "fmt.requires",
+                "fmt.ensures"
+              ],
+              "display": "fmt.requires+ensures"
+            },
+            {
+              "function": "pad",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "pad.requires",
+                "pad.ensures"
+              ],
+              "display": "pad.requires+ensures"
+            },
+            {
+              "function": "digits",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "digits.requires",
+                "digits.ensures"
+              ],
+              "display": "digits.requires+ensures"
+            }
+          ],
+          "subject_group_count": 3,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "fmt.requires",
+              "fmt.ensures",
+              "pad.requires",
+              "pad.ensures",
+              "digits.requires",
+              "digits.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 6
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/semver/src/display.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "fmt": "unverifiable",
+        "pad": "unverifiable",
+        "digits": "unverifiable"
+      },
+      "spec_provenance": {
+        "fmt": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "pad": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "digits": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/semver/src/display.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: fmt.requires+ensures, pad.requires+ensures, digits.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/semver/src/error.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: fmt.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "fmt.requires",
+            "fmt.ensures"
+          ],
+          "subject_count": 2,
+          "subject_groups": [
+            {
+              "function": "fmt",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "fmt.requires",
+                "fmt.ensures"
+              ],
+              "display": "fmt.requires+ensures"
+            }
+          ],
+          "subject_group_count": 1,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "fmt.requires",
+              "fmt.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 2
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/semver/src/error.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "fmt": "verified"
+      },
+      "spec_provenance": {
+        "fmt": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/semver/src/error.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: fmt.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/semver/src/eval.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: matches_req.requires, matches_comparator.requires+ensures, matches_impl.requires+ensures, matches_exact.requires+ensures, matches_greater.requires+ensures, matches_less.requires+ensures, matches_tilde.requires+ensures, matches_caret.requires+ensures, pre_is_compatible.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "matches_req.requires",
+            "matches_comparator.requires",
+            "matches_comparator.ensures",
+            "matches_impl.requires",
+            "matches_impl.ensures",
+            "matches_exact.requires",
+            "matches_exact.ensures",
+            "matches_greater.requires",
+            "matches_greater.ensures",
+            "matches_less.requires",
+            "matches_less.ensures",
+            "matches_tilde.requires",
+            "matches_tilde.ensures",
+            "matches_caret.requires",
+            "matches_caret.ensures",
+            "pre_is_compatible.requires",
+            "pre_is_compatible.ensures"
+          ],
+          "subject_count": 17,
+          "subject_groups": [
+            {
+              "function": "matches_req",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "matches_req.requires"
+              ],
+              "display": "matches_req.requires"
+            },
+            {
+              "function": "matches_comparator",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "matches_comparator.requires",
+                "matches_comparator.ensures"
+              ],
+              "display": "matches_comparator.requires+ensures"
+            },
+            {
+              "function": "matches_impl",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "matches_impl.requires",
+                "matches_impl.ensures"
+              ],
+              "display": "matches_impl.requires+ensures"
+            },
+            {
+              "function": "matches_exact",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "matches_exact.requires",
+                "matches_exact.ensures"
+              ],
+              "display": "matches_exact.requires+ensures"
+            },
+            {
+              "function": "matches_greater",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "matches_greater.requires",
+                "matches_greater.ensures"
+              ],
+              "display": "matches_greater.requires+ensures"
+            },
+            {
+              "function": "matches_less",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "matches_less.requires",
+                "matches_less.ensures"
+              ],
+              "display": "matches_less.requires+ensures"
+            },
+            {
+              "function": "matches_tilde",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "matches_tilde.requires",
+                "matches_tilde.ensures"
+              ],
+              "display": "matches_tilde.requires+ensures"
+            },
+            {
+              "function": "matches_caret",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "matches_caret.requires",
+                "matches_caret.ensures"
+              ],
+              "display": "matches_caret.requires+ensures"
+            },
+            {
+              "function": "pre_is_compatible",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "pre_is_compatible.requires",
+                "pre_is_compatible.ensures"
+              ],
+              "display": "pre_is_compatible.requires+ensures"
+            }
+          ],
+          "subject_group_count": 9,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "matches_req.requires",
+              "matches_comparator.requires",
+              "matches_comparator.ensures",
+              "matches_impl.requires",
+              "matches_impl.ensures",
+              "matches_exact.requires",
+              "matches_exact.ensures",
+              "matches_greater.requires",
+              "matches_greater.ensures",
+              "matches_less.requires",
+              "matches_less.ensures",
+              "matches_tilde.requires",
+              "matches_tilde.ensures",
+              "matches_caret.requires",
+              "matches_caret.ensures",
+              "pre_is_compatible.requires",
+              "pre_is_compatible.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 17
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/semver/src/eval.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "matches_req": "unverifiable",
+        "matches_comparator": "unverifiable",
+        "matches_impl": "unverifiable",
+        "matches_exact": "unverifiable",
+        "matches_greater": "unverifiable",
+        "matches_less": "unverifiable",
+        "matches_tilde": "unverifiable",
+        "matches_caret": "unverifiable",
+        "pre_is_compatible": "unverifiable"
+      },
+      "spec_provenance": {
+        "matches_req": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == false",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "matches_comparator": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "matches_impl": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "matches_exact": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "matches_greater": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "matches_less": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "matches_tilde": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "matches_caret": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "pre_is_compatible": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/semver/src/eval.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: matches_req.requires, matches_comparator.requires+ensures, matches_impl.requires+ensures, matches_exact.requires+ensures, matches_greater.requires+ensures, matches_less.requires+ensures, matches_tilde.requires+ensures, matches_caret.requires+ensures, pre_is_compatible.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/semver/src/identifier.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: empty.requires+ensures, new_unchecked.requires+ensures, is_empty.requires+ensures, is_inline.requires+ensures, is_empty_or_inline.requires+ensures, as_str.requires+ensures, ptr_eq.requires+ensures, clone.requires+ensures, drop.requires+ensures, eq.requires+ensures 他9グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "empty.requires",
+            "empty.ensures",
+            "new_unchecked.requires",
+            "new_unchecked.ensures",
+            "is_empty.requires",
+            "is_empty.ensures",
+            "is_inline.requires",
+            "is_inline.ensures",
+            "is_empty_or_inline.requires",
+            "is_empty_or_inline.ensures",
+            "as_str.requires",
+            "as_str.ensures",
+            "ptr_eq.requires",
+            "ptr_eq.ensures",
+            "clone.requires",
+            "clone.ensures",
+            "drop.requires",
+            "drop.ensures",
+            "eq.requires",
+            "eq.ensures",
+            "ptr_to_repr.requires",
+            "ptr_to_repr.ensures",
+            "repr_to_ptr.requires",
+            "repr_to_ptr.ensures",
+            "repr_to_ptr_mut.requires",
+            "repr_to_ptr_mut.ensures",
+            "inline_len.requires",
+            "inline_len.ensures",
+            "inline_as_str.requires",
+            "inline_as_str.ensures",
+            "decode_len.requires",
+            "decode_len.ensures",
+            "decode_len_cold.requires",
+            "decode_len_cold.ensures",
+            "ptr_as_str.requires",
+            "ptr_as_str.ensures",
+            "bytes_for_varint.requires",
+            "bytes_for_varint.ensures"
+          ],
+          "subject_count": 38,
+          "subject_groups": [
+            {
+              "function": "empty",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "empty.requires",
+                "empty.ensures"
+              ],
+              "display": "empty.requires+ensures"
+            },
+            {
+              "function": "new_unchecked",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "new_unchecked.requires",
+                "new_unchecked.ensures"
+              ],
+              "display": "new_unchecked.requires+ensures"
+            },
+            {
+              "function": "is_empty",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "is_empty.requires",
+                "is_empty.ensures"
+              ],
+              "display": "is_empty.requires+ensures"
+            },
+            {
+              "function": "is_inline",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "is_inline.requires",
+                "is_inline.ensures"
+              ],
+              "display": "is_inline.requires+ensures"
+            },
+            {
+              "function": "is_empty_or_inline",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "is_empty_or_inline.requires",
+                "is_empty_or_inline.ensures"
+              ],
+              "display": "is_empty_or_inline.requires+ensures"
+            },
+            {
+              "function": "as_str",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "as_str.requires",
+                "as_str.ensures"
+              ],
+              "display": "as_str.requires+ensures"
+            },
+            {
+              "function": "ptr_eq",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "ptr_eq.requires",
+                "ptr_eq.ensures"
+              ],
+              "display": "ptr_eq.requires+ensures"
+            },
+            {
+              "function": "clone",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "clone.requires",
+                "clone.ensures"
+              ],
+              "display": "clone.requires+ensures"
+            },
+            {
+              "function": "drop",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "drop.requires",
+                "drop.ensures"
+              ],
+              "display": "drop.requires+ensures"
+            },
+            {
+              "function": "eq",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "eq.requires",
+                "eq.ensures"
+              ],
+              "display": "eq.requires+ensures"
+            },
+            {
+              "function": "ptr_to_repr",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "ptr_to_repr.requires",
+                "ptr_to_repr.ensures"
+              ],
+              "display": "ptr_to_repr.requires+ensures"
+            },
+            {
+              "function": "repr_to_ptr",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "repr_to_ptr.requires",
+                "repr_to_ptr.ensures"
+              ],
+              "display": "repr_to_ptr.requires+ensures"
+            },
+            {
+              "function": "repr_to_ptr_mut",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "repr_to_ptr_mut.requires",
+                "repr_to_ptr_mut.ensures"
+              ],
+              "display": "repr_to_ptr_mut.requires+ensures"
+            },
+            {
+              "function": "inline_len",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "inline_len.requires",
+                "inline_len.ensures"
+              ],
+              "display": "inline_len.requires+ensures"
+            },
+            {
+              "function": "inline_as_str",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "inline_as_str.requires",
+                "inline_as_str.ensures"
+              ],
+              "display": "inline_as_str.requires+ensures"
+            },
+            {
+              "function": "decode_len",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "decode_len.requires",
+                "decode_len.ensures"
+              ],
+              "display": "decode_len.requires+ensures"
+            },
+            {
+              "function": "decode_len_cold",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "decode_len_cold.requires",
+                "decode_len_cold.ensures"
+              ],
+              "display": "decode_len_cold.requires+ensures"
+            },
+            {
+              "function": "ptr_as_str",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "ptr_as_str.requires",
+                "ptr_as_str.ensures"
+              ],
+              "display": "ptr_as_str.requires+ensures"
+            },
+            {
+              "function": "bytes_for_varint",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "bytes_for_varint.requires",
+                "bytes_for_varint.ensures"
+              ],
+              "display": "bytes_for_varint.requires+ensures"
+            }
+          ],
+          "subject_group_count": 19,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "empty.requires",
+              "empty.ensures",
+              "new_unchecked.requires",
+              "new_unchecked.ensures",
+              "is_empty.requires",
+              "is_empty.ensures",
+              "is_inline.requires",
+              "is_inline.ensures",
+              "is_empty_or_inline.requires",
+              "is_empty_or_inline.ensures",
+              "as_str.requires",
+              "as_str.ensures",
+              "ptr_eq.requires",
+              "ptr_eq.ensures",
+              "clone.requires",
+              "clone.ensures",
+              "drop.requires",
+              "drop.ensures",
+              "eq.requires",
+              "eq.ensures",
+              "ptr_to_repr.requires",
+              "ptr_to_repr.ensures",
+              "repr_to_ptr.requires",
+              "repr_to_ptr.ensures",
+              "repr_to_ptr_mut.requires",
+              "repr_to_ptr_mut.ensures",
+              "inline_len.requires",
+              "inline_len.ensures",
+              "inline_as_str.requires",
+              "inline_as_str.ensures",
+              "decode_len.requires",
+              "decode_len.ensures",
+              "decode_len_cold.requires",
+              "decode_len_cold.ensures",
+              "ptr_as_str.requires",
+              "ptr_as_str.ensures",
+              "bytes_for_varint.requires",
+              "bytes_for_varint.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 38
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/semver/src/identifier.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "empty": "unverifiable",
+        "new_unchecked": "unverifiable",
+        "is_empty": "unverifiable",
+        "is_inline": "unverifiable",
+        "is_empty_or_inline": "unverifiable",
+        "as_str": "unverifiable",
+        "ptr_eq": "unverifiable",
+        "clone": "unverifiable",
+        "drop": "unverifiable",
+        "eq": "unverifiable",
+        "ptr_to_repr": "unverifiable",
+        "repr_to_ptr": "unverifiable",
+        "repr_to_ptr_mut": "unverifiable",
+        "inline_len": "unverifiable",
+        "inline_as_str": "unverifiable",
+        "decode_len": "unverifiable",
+        "decode_len_cold": "unverifiable",
+        "ptr_as_str": "unverifiable",
+        "bytes_for_varint": "unverifiable"
+      },
+      "spec_provenance": {
+        "empty": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "new_unchecked": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "is_empty": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "is_inline": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "is_empty_or_inline": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "as_str": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "ptr_eq": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "clone": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "drop": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "eq": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "ptr_to_repr": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "repr_to_ptr": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "repr_to_ptr_mut": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "inline_len": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "inline_as_str": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "decode_len": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "decode_len_cold": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "ptr_as_str": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "bytes_for_varint": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/semver/src/identifier.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: empty.requires+ensures, new_unchecked.requires+ensures, is_empty.requires+ensures, is_inline.requires+ensures, is_empty_or_inline.requires+ensures, as_str.requires+ensures, ptr_eq.requires+ensures, clone.requires+ensures, drop.requires+ensures, eq.requires+ensures 他9グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/semver/src/impls.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: default.requires+ensures, hash.requires+ensures, deref.requires+ensures, partial_cmp.requires+ensures, cmp.requires+ensures, from_iter.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "default.requires",
+            "default.ensures",
+            "hash.requires",
+            "hash.ensures",
+            "deref.requires",
+            "deref.ensures",
+            "partial_cmp.requires",
+            "partial_cmp.ensures",
+            "cmp.requires",
+            "cmp.ensures",
+            "from_iter.requires",
+            "from_iter.ensures"
+          ],
+          "subject_count": 12,
+          "subject_groups": [
+            {
+              "function": "default",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "default.requires",
+                "default.ensures"
+              ],
+              "display": "default.requires+ensures"
+            },
+            {
+              "function": "hash",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "hash.requires",
+                "hash.ensures"
+              ],
+              "display": "hash.requires+ensures"
+            },
+            {
+              "function": "deref",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "deref.requires",
+                "deref.ensures"
+              ],
+              "display": "deref.requires+ensures"
+            },
+            {
+              "function": "partial_cmp",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "partial_cmp.requires",
+                "partial_cmp.ensures"
+              ],
+              "display": "partial_cmp.requires+ensures"
+            },
+            {
+              "function": "cmp",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "cmp.requires",
+                "cmp.ensures"
+              ],
+              "display": "cmp.requires+ensures"
+            },
+            {
+              "function": "from_iter",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "from_iter.requires",
+                "from_iter.ensures"
+              ],
+              "display": "from_iter.requires+ensures"
+            }
+          ],
+          "subject_group_count": 6,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "default.requires",
+              "default.ensures",
+              "hash.requires",
+              "hash.ensures",
+              "deref.requires",
+              "deref.ensures",
+              "partial_cmp.requires",
+              "partial_cmp.ensures",
+              "cmp.requires",
+              "cmp.ensures",
+              "from_iter.requires",
+              "from_iter.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 12
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/semver/src/impls.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "default": "unverifiable",
+        "hash": "unverifiable",
+        "deref": "unverifiable",
+        "partial_cmp": "unverifiable",
+        "cmp": "unverifiable",
+        "from_iter": "unverifiable"
+      },
+      "spec_provenance": {
+        "default": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "hash": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "deref": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "partial_cmp": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "cmp": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "from_iter": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/semver/src/impls.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: default.requires+ensures, hash.requires+ensures, deref.requires+ensures, partial_cmp.requires+ensures, cmp.requires+ensures, from_iter.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/semver/src/lib.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: new.requires+ensures, parse.requires+ensures, cmp_precedence.requires+ensures, matches.requires+ensures, default.requires+ensures, as_str.requires+ensures, is_empty.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "new.requires",
+            "new.ensures",
+            "parse.requires",
+            "parse.ensures",
+            "cmp_precedence.requires",
+            "cmp_precedence.ensures",
+            "matches.requires",
+            "matches.ensures",
+            "default.requires",
+            "default.ensures",
+            "as_str.requires",
+            "as_str.ensures",
+            "is_empty.requires",
+            "is_empty.ensures"
+          ],
+          "subject_count": 14,
+          "subject_groups": [
+            {
+              "function": "new",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "new.requires",
+                "new.ensures"
+              ],
+              "display": "new.requires+ensures"
+            },
+            {
+              "function": "parse",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "parse.requires",
+                "parse.ensures"
+              ],
+              "display": "parse.requires+ensures"
+            },
+            {
+              "function": "cmp_precedence",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "cmp_precedence.requires",
+                "cmp_precedence.ensures"
+              ],
+              "display": "cmp_precedence.requires+ensures"
+            },
+            {
+              "function": "matches",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "matches.requires",
+                "matches.ensures"
+              ],
+              "display": "matches.requires+ensures"
+            },
+            {
+              "function": "default",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "default.requires",
+                "default.ensures"
+              ],
+              "display": "default.requires+ensures"
+            },
+            {
+              "function": "as_str",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "as_str.requires",
+                "as_str.ensures"
+              ],
+              "display": "as_str.requires+ensures"
+            },
+            {
+              "function": "is_empty",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "is_empty.requires",
+                "is_empty.ensures"
+              ],
+              "display": "is_empty.requires+ensures"
+            }
+          ],
+          "subject_group_count": 7,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "new.requires",
+              "new.ensures",
+              "parse.requires",
+              "parse.ensures",
+              "cmp_precedence.requires",
+              "cmp_precedence.ensures",
+              "matches.requires",
+              "matches.ensures",
+              "default.requires",
+              "default.ensures",
+              "as_str.requires",
+              "as_str.ensures",
+              "is_empty.requires",
+              "is_empty.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 14
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/semver/src/lib.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "new": "verified",
+        "parse": "verified",
+        "cmp_precedence": "verified",
+        "matches": "verified",
+        "default": "verified",
+        "as_str": "verified",
+        "is_empty": "verified"
+      },
+      "spec_provenance": {
+        "new": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parse": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "cmp_precedence": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "matches": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "default": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "as_str": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "is_empty": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/semver/src/lib.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: new.requires+ensures, parse.requires+ensures, cmp_precedence.requires+ensures, matches.requires+ensures, default.requires+ensures, as_str.requires+ensures, is_empty.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/semver/src/parse.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: from_str.requires+ensures, new.requires+ensures, numeric_identifier.requires+ensures, wildcard.requires+ensures, dot.requires+ensures, prerelease_identifier.requires+ensures, build_identifier.requires+ensures, identifier.requires+ensures, op.requires+ensures, comparator.requires+ensures 他1グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "from_str.requires",
+            "from_str.ensures",
+            "new.requires",
+            "new.ensures",
+            "numeric_identifier.requires",
+            "numeric_identifier.ensures",
+            "wildcard.requires",
+            "wildcard.ensures",
+            "dot.requires",
+            "dot.ensures",
+            "prerelease_identifier.requires",
+            "prerelease_identifier.ensures",
+            "build_identifier.requires",
+            "build_identifier.ensures",
+            "identifier.requires",
+            "identifier.ensures",
+            "op.requires",
+            "op.ensures",
+            "comparator.requires",
+            "comparator.ensures",
+            "version_req.requires",
+            "version_req.ensures"
+          ],
+          "subject_count": 22,
+          "subject_groups": [
+            {
+              "function": "from_str",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "from_str.requires",
+                "from_str.ensures"
+              ],
+              "display": "from_str.requires+ensures"
+            },
+            {
+              "function": "new",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "new.requires",
+                "new.ensures"
+              ],
+              "display": "new.requires+ensures"
+            },
+            {
+              "function": "numeric_identifier",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "numeric_identifier.requires",
+                "numeric_identifier.ensures"
+              ],
+              "display": "numeric_identifier.requires+ensures"
+            },
+            {
+              "function": "wildcard",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "wildcard.requires",
+                "wildcard.ensures"
+              ],
+              "display": "wildcard.requires+ensures"
+            },
+            {
+              "function": "dot",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "dot.requires",
+                "dot.ensures"
+              ],
+              "display": "dot.requires+ensures"
+            },
+            {
+              "function": "prerelease_identifier",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "prerelease_identifier.requires",
+                "prerelease_identifier.ensures"
+              ],
+              "display": "prerelease_identifier.requires+ensures"
+            },
+            {
+              "function": "build_identifier",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "build_identifier.requires",
+                "build_identifier.ensures"
+              ],
+              "display": "build_identifier.requires+ensures"
+            },
+            {
+              "function": "identifier",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "identifier.requires",
+                "identifier.ensures"
+              ],
+              "display": "identifier.requires+ensures"
+            },
+            {
+              "function": "op",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "op.requires",
+                "op.ensures"
+              ],
+              "display": "op.requires+ensures"
+            },
+            {
+              "function": "comparator",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "comparator.requires",
+                "comparator.ensures"
+              ],
+              "display": "comparator.requires+ensures"
+            },
+            {
+              "function": "version_req",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "version_req.requires",
+                "version_req.ensures"
+              ],
+              "display": "version_req.requires+ensures"
+            }
+          ],
+          "subject_group_count": 11,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "from_str.requires",
+              "from_str.ensures",
+              "new.requires",
+              "new.ensures",
+              "numeric_identifier.requires",
+              "numeric_identifier.ensures",
+              "wildcard.requires",
+              "wildcard.ensures",
+              "dot.requires",
+              "dot.ensures",
+              "prerelease_identifier.requires",
+              "prerelease_identifier.ensures",
+              "build_identifier.requires",
+              "build_identifier.ensures",
+              "identifier.requires",
+              "identifier.ensures",
+              "op.requires",
+              "op.ensures",
+              "comparator.requires",
+              "comparator.ensures",
+              "version_req.requires",
+              "version_req.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 22
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/semver/src/parse.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "from_str": "unverifiable",
+        "new": "unverifiable",
+        "numeric_identifier": "unverifiable",
+        "wildcard": "unverifiable",
+        "dot": "unverifiable",
+        "prerelease_identifier": "unverifiable",
+        "build_identifier": "unverifiable",
+        "identifier": "unverifiable",
+        "op": "unverifiable",
+        "comparator": "unverifiable",
+        "version_req": "unverifiable"
+      },
+      "spec_provenance": {
+        "from_str": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "new": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "numeric_identifier": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "wildcard": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "dot": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "prerelease_identifier": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "build_identifier": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "identifier": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "op": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "comparator": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "version_req": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/semver/src/parse.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: from_str.requires+ensures, new.requires+ensures, numeric_identifier.requires+ensures, wildcard.requires+ensures, dot.requires+ensures, prerelease_identifier.requires+ensures, build_identifier.requires+ensures, identifier.requires+ensures, op.requires+ensures, comparator.requires+ensures 他1グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/semver/src/serde.rs",
+      "language": "rust",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: serialize.requires+ensures, deserialize.requires+ensures, expecting.requires+ensures, visit_str.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "serialize.requires",
+            "serialize.ensures",
+            "deserialize.requires",
+            "deserialize.ensures",
+            "expecting.requires",
+            "expecting.ensures",
+            "visit_str.requires",
+            "visit_str.ensures"
+          ],
+          "subject_count": 8,
+          "subject_groups": [
+            {
+              "function": "serialize",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "serialize.requires",
+                "serialize.ensures"
+              ],
+              "display": "serialize.requires+ensures"
+            },
+            {
+              "function": "deserialize",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "deserialize.requires",
+                "deserialize.ensures"
+              ],
+              "display": "deserialize.requires+ensures"
+            },
+            {
+              "function": "expecting",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "expecting.requires",
+                "expecting.ensures"
+              ],
+              "display": "expecting.requires+ensures"
+            },
+            {
+              "function": "visit_str",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "visit_str.requires",
+                "visit_str.ensures"
+              ],
+              "display": "visit_str.requires+ensures"
+            }
+          ],
+          "subject_group_count": 4,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "serialize.requires",
+              "serialize.ensures",
+              "deserialize.requires",
+              "deserialize.ensures",
+              "expecting.requires",
+              "expecting.ensures",
+              "visit_str.requires",
+              "visit_str.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 8
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/semver/src/serde.rs"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "serialize": "verified",
+        "deserialize": "verified",
+        "expecting": "verified",
+        "visit_str": "verified"
+      },
+      "spec_provenance": {
+        "serialize": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "deserialize": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "expecting": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "visit_str": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/semver/src/serde.rs\nlanguage: rust\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: serialize.requires+ensures, deserialize.requires+ensures, expecting.requires+ensures, visit_str.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: /tmp/track_a_oss_corpus/semver/src\n  display.rs: 0 violations, 0 gaps\n  error.rs: 0 violations, 0 gaps\n  eval.rs: 0 violations, 0 gaps\n  identifier.rs: 0 violations, 0 gaps\n  impls.rs: 0 violations, 0 gaps\n  lib.rs: 0 violations, 0 gaps\n  parse.rs: 0 violations, 0 gaps\n  serde.rs: 0 violations, 0 gaps\nSummary: 8 files, 0 files with issues, 0 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=0, verified=8, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 119件（60グループ） / 8ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 8,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 0,
+  "verification_status": "verified",
+  "spec_health_issues": [],
+  "verification_violations": [],
+  "cross_validation_gaps": [],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 119件（60グループ） / 8ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 0,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "/tmp/track_a_oss_corpus/semver/src/display.rs",
+      "/tmp/track_a_oss_corpus/semver/src/error.rs",
+      "/tmp/track_a_oss_corpus/semver/src/eval.rs",
+      "/tmp/track_a_oss_corpus/semver/src/identifier.rs",
+      "/tmp/track_a_oss_corpus/semver/src/impls.rs",
+      "/tmp/track_a_oss_corpus/semver/src/lib.rs",
+      "/tmp/track_a_oss_corpus/semver/src/parse.rs",
+      "/tmp/track_a_oss_corpus/semver/src/serde.rs"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 8,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 0,
+    "actionable": 0,
+    "non_actionable": 0,
+    "by_bucket": {},
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 0,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "display.rs": {
+      "fmt": "unverifiable",
+      "pad": "unverifiable",
+      "digits": "unverifiable"
+    },
+    "error.rs": {
+      "fmt": "verified"
+    },
+    "eval.rs": {
+      "matches_req": "unverifiable",
+      "matches_comparator": "unverifiable",
+      "matches_impl": "unverifiable",
+      "matches_exact": "unverifiable",
+      "matches_greater": "unverifiable",
+      "matches_less": "unverifiable",
+      "matches_tilde": "unverifiable",
+      "matches_caret": "unverifiable",
+      "pre_is_compatible": "unverifiable"
+    },
+    "identifier.rs": {
+      "empty": "unverifiable",
+      "new_unchecked": "unverifiable",
+      "is_empty": "unverifiable",
+      "is_inline": "unverifiable",
+      "is_empty_or_inline": "unverifiable",
+      "as_str": "unverifiable",
+      "ptr_eq": "unverifiable",
+      "clone": "unverifiable",
+      "drop": "unverifiable",
+      "eq": "unverifiable",
+      "ptr_to_repr": "unverifiable",
+      "repr_to_ptr": "unverifiable",
+      "repr_to_ptr_mut": "unverifiable",
+      "inline_len": "unverifiable",
+      "inline_as_str": "unverifiable",
+      "decode_len": "unverifiable",
+      "decode_len_cold": "unverifiable",
+      "ptr_as_str": "unverifiable",
+      "bytes_for_varint": "unverifiable"
+    },
+    "impls.rs": {
+      "default": "unverifiable",
+      "hash": "unverifiable",
+      "deref": "unverifiable",
+      "partial_cmp": "unverifiable",
+      "cmp": "unverifiable",
+      "from_iter": "unverifiable"
+    },
+    "lib.rs": {
+      "new": "verified",
+      "parse": "verified",
+      "cmp_precedence": "verified",
+      "matches": "verified",
+      "default": "verified",
+      "as_str": "verified",
+      "is_empty": "verified"
+    },
+    "parse.rs": {
+      "from_str": "unverifiable",
+      "new": "unverifiable",
+      "numeric_identifier": "unverifiable",
+      "wildcard": "unverifiable",
+      "dot": "unverifiable",
+      "prerelease_identifier": "unverifiable",
+      "build_identifier": "unverifiable",
+      "identifier": "unverifiable",
+      "op": "unverifiable",
+      "comparator": "unverifiable",
+      "version_req": "unverifiable"
+    },
+    "serde.rs": {
+      "serialize": "verified",
+      "deserialize": "verified",
+      "expecting": "verified",
+      "visit_str": "verified"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 8,
+    "full_count": 8,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "/tmp/track_a_oss_corpus/semver/src/display.rs",
+      "/tmp/track_a_oss_corpus/semver/src/error.rs",
+      "/tmp/track_a_oss_corpus/semver/src/eval.rs",
+      "/tmp/track_a_oss_corpus/semver/src/identifier.rs",
+      "/tmp/track_a_oss_corpus/semver/src/impls.rs",
+      "/tmp/track_a_oss_corpus/semver/src/lib.rs",
+      "/tmp/track_a_oss_corpus/semver/src/parse.rs",
+      "/tmp/track_a_oss_corpus/semver/src/serde.rs"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

@@ -1,0 +1,683 @@
+{
+  "success": false,
+  "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol",
+  "language": "solidity",
+  "spec_extracted": true,
+  "verification_status": "verified",
+  "spec_health_issues": [],
+  "verification_violations": [
+    "Solidity function `update` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Solidity function `spendAllowance` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+  ],
+  "counterexample_values": [],
+  "cross_validation_gaps": [],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: name.requires+ensures, symbol.requires+ensures, decimals.requires, totalSupply.requires, balanceOf.requires+ensures, transfer.requires+ensures, allowance.requires+ensures, approve.requires+ensures, transferFrom.requires, setName.requires+ensures 他5グループ（subjects/subject_groupsキーに全件）",
+      "command": "mumei-agent validate-spec --input <spec> --format human",
+      "subjects": [
+        "name.requires",
+        "name.ensures",
+        "symbol.requires",
+        "symbol.ensures",
+        "decimals.requires",
+        "totalSupply.requires",
+        "balanceOf.requires",
+        "balanceOf.ensures",
+        "transfer.requires",
+        "allowance.requires",
+        "allowance.ensures",
+        "approve.requires",
+        "transferFrom.requires",
+        "setName.requires",
+        "setName.ensures",
+        "setSymbol.requires",
+        "setSymbol.ensures",
+        "transfer.ensures",
+        "update.requires",
+        "update.ensures",
+        "mint.requires",
+        "mint.ensures",
+        "burn.requires",
+        "burn.ensures",
+        "approve.ensures",
+        "spendAllowance.requires",
+        "spendAllowance.ensures"
+      ],
+      "subject_count": 27,
+      "subject_groups": [
+        {
+          "function": "name",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "name.requires",
+            "name.ensures"
+          ],
+          "display": "name.requires+ensures"
+        },
+        {
+          "function": "symbol",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "symbol.requires",
+            "symbol.ensures"
+          ],
+          "display": "symbol.requires+ensures"
+        },
+        {
+          "function": "decimals",
+          "clauses": [
+            "requires"
+          ],
+          "subjects": [
+            "decimals.requires"
+          ],
+          "display": "decimals.requires"
+        },
+        {
+          "function": "totalSupply",
+          "clauses": [
+            "requires"
+          ],
+          "subjects": [
+            "totalSupply.requires"
+          ],
+          "display": "totalSupply.requires"
+        },
+        {
+          "function": "balanceOf",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "balanceOf.requires",
+            "balanceOf.ensures"
+          ],
+          "display": "balanceOf.requires+ensures"
+        },
+        {
+          "function": "transfer",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "transfer.requires",
+            "transfer.ensures"
+          ],
+          "display": "transfer.requires+ensures"
+        },
+        {
+          "function": "allowance",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "allowance.requires",
+            "allowance.ensures"
+          ],
+          "display": "allowance.requires+ensures"
+        },
+        {
+          "function": "approve",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "approve.requires",
+            "approve.ensures"
+          ],
+          "display": "approve.requires+ensures"
+        },
+        {
+          "function": "transferFrom",
+          "clauses": [
+            "requires"
+          ],
+          "subjects": [
+            "transferFrom.requires"
+          ],
+          "display": "transferFrom.requires"
+        },
+        {
+          "function": "setName",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "setName.requires",
+            "setName.ensures"
+          ],
+          "display": "setName.requires+ensures"
+        },
+        {
+          "function": "setSymbol",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "setSymbol.requires",
+            "setSymbol.ensures"
+          ],
+          "display": "setSymbol.requires+ensures"
+        },
+        {
+          "function": "update",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "update.requires",
+            "update.ensures"
+          ],
+          "display": "update.requires+ensures"
+        },
+        {
+          "function": "mint",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "mint.requires",
+            "mint.ensures"
+          ],
+          "display": "mint.requires+ensures"
+        },
+        {
+          "function": "burn",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "burn.requires",
+            "burn.ensures"
+          ],
+          "display": "burn.requires+ensures"
+        },
+        {
+          "function": "spendAllowance",
+          "clauses": [
+            "requires",
+            "ensures"
+          ],
+          "subjects": [
+            "spendAllowance.requires",
+            "spendAllowance.ensures"
+          ],
+          "display": "spendAllowance.requires+ensures"
+        }
+      ],
+      "subject_group_count": 15,
+      "provenance_density": {
+        "docstring_present": [],
+        "source_mention_only": [],
+        "unknown": [
+          "name.requires",
+          "name.ensures",
+          "symbol.requires",
+          "symbol.ensures",
+          "decimals.requires",
+          "totalSupply.requires",
+          "balanceOf.requires",
+          "balanceOf.ensures",
+          "transfer.requires",
+          "allowance.requires",
+          "allowance.ensures",
+          "approve.requires",
+          "transferFrom.requires",
+          "setName.requires",
+          "setName.ensures",
+          "setSymbol.requires",
+          "setSymbol.ensures",
+          "transfer.ensures",
+          "update.requires",
+          "update.ensures",
+          "mint.requires",
+          "mint.ensures",
+          "burn.requires",
+          "burn.ensures",
+          "approve.ensures",
+          "spendAllowance.requires",
+          "spendAllowance.ensures"
+        ],
+        "counts": {
+          "docstring_present": 0,
+          "source_mention_only": 0,
+          "unknown": 27
+        }
+      }
+    }
+  ],
+  "body_ports": [],
+  "native_replays": [],
+  "scheduled_verification": null,
+  "scheduled_verification_check": null,
+  "finding_counts": {
+    "code": 2,
+    "confirmed": 0,
+    "spec": 0,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `update` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "a91a8d069e4598127f2ecec2f7175937cd0a65e5c05e1f5aea1de3f6bbc0d695"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `spendAllowance` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "6c2936f48e8fade993fd382aa9dc7c0d372895018cc2f517abf911c55c5f03f8"
+    }
+  ],
+  "coverage_limitations": [],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 1,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "name": "unverifiable",
+    "symbol": "unverifiable",
+    "decimals": "unverifiable",
+    "totalSupply": "unverifiable",
+    "balanceOf": "unverifiable",
+    "transfer": "unverifiable",
+    "allowance": "unverifiable",
+    "approve": "unverifiable",
+    "transferFrom": "unverifiable",
+    "setName": "unverifiable",
+    "setSymbol": "unverifiable",
+    "update": "unverifiable",
+    "mint": "unverifiable",
+    "burn": "unverifiable",
+    "spendAllowance": "unverifiable"
+  },
+  "spec_provenance": {
+    "name": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "symbol": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "decimals": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "result == 18",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "totalSupply": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "result == _totalSupply",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "balanceOf": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "transfer": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "allowance": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "approve": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "transferFrom": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "result == true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "setName": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "setSymbol": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "update": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "mint": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "burn": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    },
+    "spendAllowance": {
+      "requires": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ],
+      "ensures": [
+        {
+          "clause": "true",
+          "source": "none",
+          "quote": null,
+          "line": null
+        }
+      ]
+    }
+  },
+  "spec_extraction_gaps": [],
+  "spec_extraction_transformations": [],
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 2,
+    "actionable": 2,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 2
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 0,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 2
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "spec_extraction_llm": false,
+  "extraction_status": "full",
+  "proof_certificate": {
+    "version": "1.0",
+    "timestamp": "2026-12-08T21:07:40.800427Z",
+    "mumei_version": "agent",
+    "z3_version": "Z3 version 5.4.1",
+    "file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol",
+    "atoms": [],
+    "package_name": "ERC20",
+    "package_version": "0",
+    "certificate_hash": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+    "all_verified": false
+  },
+  "lean_bridge": null,
+  "report": "Audit found issues: /tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Solidity function `update` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `spendAllowance` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant']\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=2, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: verified_defect_evidence=2\nevidence_lanes: verified_defect_evidence=2 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: name.requires+ensures, symbol.requires+ensures, decimals.requires, totalSupply.requires, balanceOf.requires+ensures, transfer.requires+ensures, allowance.requires+ensures, approve.requires+ensures, transferFrom.requires, setName.requires+ensures 他5グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "errors": [],
+  "skipped_rate_limited": false
+}

@@ -1,0 +1,786 @@
+{
+  "c13_totals": {
+    "environment_or_budget_failure": 0,
+    "false_positive": 85,
+    "llm_hypothesis_unconfirmed": 0,
+    "true_positive_static_warning": 0,
+    "true_positive_verified": 0,
+    "unsupported_or_inconclusive": 1
+  },
+  "corpus_manifest_sha256": "436555035d5a38155a0f604f1e0172bb7bcfddd4212cdc4811b35f641dc9da5a",
+  "preregistration": "docs/analysis/2026-12-08-oss-audit-and-human-review-t7c2-preregistration.md",
+  "root_cause_buckets": {
+    "intentional_error_discard_documented_inline": 1,
+    "solidity_custom_error_if_revert_guard_not_recognized": 65,
+    "solidity_intentional_unchecked_wrapping_arithmetic": 2,
+    "solidity_unchecked_block_blanket_alarm": 17
+  },
+  "schema": "mumei-demo.track-a-oss-triage/v0",
+  "verdicts": [
+    {
+      "c13_category": "false_positive",
+      "finding_text": "client.go: Go function `DefaultRetryPolicy` discards the error return of `baseRetryPolicy` (`shouldRetry, _ := …`) — bind it to `err` and check it",
+      "index": 0,
+      "rationale": "client.go:478 explicitly documents '// don't propagate other errors' for DefaultRetryPolicy; discarding baseRetryPolicy error is intentional design.",
+      "repo": "hashicorp/go-retryablehttp",
+      "root_cause_bucket": "intentional_error_discard_documented_inline",
+      "run_id": "go_retryablehttp"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `tryAdd` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 0,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `trySub` can underflow `a - b` on unsigned operands without a `a >= b` contract (Z3 counterexample: a=0, b=1)",
+      "index": 1,
+      "rationale": "Math.trySub and SignedMath.abs intentionally use wrapping two's-complement arithmetic inside unchecked blocks to detect underflow or compute |n| branchlessly.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_intentional_unchecked_wrapping_arithmetic",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `tryMul` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 2,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 3,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `average` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 4,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `ceilDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 5,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `mulDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 6,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `mulShr` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 7,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `invMod` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 8,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `invModPrime` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 9,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `sqrt` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 10,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `log2` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 11,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `log10` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 12,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `log256` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 13,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint248` can truncate `value` in cast to `uint248` without a range contract (value outside 0..=452312848583266388373324160190187140051835877600158453279131187530910662655 wraps)",
+      "index": 14,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint240` can truncate `value` in cast to `uint240` without a range contract (value outside 0..=1766847064778384329583297500742918515827483896875618958121606201292619775 wraps)",
+      "index": 15,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint232` can truncate `value` in cast to `uint232` without a range contract (value outside 0..=6901746346790563787434755862277025452451108972170386555162524223799295 wraps)",
+      "index": 16,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint224` can truncate `value` in cast to `uint224` without a range contract (value outside 0..=26959946667150639794667015087019630673637144422540572481103610249215 wraps)",
+      "index": 17,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint216` can truncate `value` in cast to `uint216` without a range contract (value outside 0..=105312291668557186697918027683670432318895095400549111254310977535 wraps)",
+      "index": 18,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint208` can truncate `value` in cast to `uint208` without a range contract (value outside 0..=411376139330301510538742295639337626245683966408394965837152255 wraps)",
+      "index": 19,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint200` can truncate `value` in cast to `uint200` without a range contract (value outside 0..=1606938044258990275541962092341162602522202993782792835301375 wraps)",
+      "index": 20,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint192` can truncate `value` in cast to `uint192` without a range contract (value outside 0..=6277101735386680763835789423207666416102355444464034512895 wraps)",
+      "index": 21,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint184` can truncate `value` in cast to `uint184` without a range contract (value outside 0..=24519928653854221733733552434404946937899825954937634815 wraps)",
+      "index": 22,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint176` can truncate `value` in cast to `uint176` without a range contract (value outside 0..=95780971304118053647396689196894323976171195136475135 wraps)",
+      "index": 23,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint168` can truncate `value` in cast to `uint168` without a range contract (value outside 0..=374144419156711147060143317175368453031918731001855 wraps)",
+      "index": 24,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint160` can truncate `value` in cast to `uint160` without a range contract (value outside 0..=1461501637330902918203684832716283019655932542975 wraps)",
+      "index": 25,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint152` can truncate `value` in cast to `uint152` without a range contract (value outside 0..=5708990770823839524233143877797980545530986495 wraps)",
+      "index": 26,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint144` can truncate `value` in cast to `uint144` without a range contract (value outside 0..=22300745198530623141535718272648361505980415 wraps)",
+      "index": 27,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint136` can truncate `value` in cast to `uint136` without a range contract (value outside 0..=87112285931760246646623899502532662132735 wraps)",
+      "index": 28,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint128` can truncate `value` in cast to `uint128` without a range contract (value outside 0..=340282366920938463463374607431768211455 wraps)",
+      "index": 29,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint120` can truncate `value` in cast to `uint120` without a range contract (value outside 0..=1329227995784915872903807060280344575 wraps)",
+      "index": 30,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint112` can truncate `value` in cast to `uint112` without a range contract (value outside 0..=5192296858534827628530496329220095 wraps)",
+      "index": 31,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint104` can truncate `value` in cast to `uint104` without a range contract (value outside 0..=20282409603651670423947251286015 wraps)",
+      "index": 32,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint96` can truncate `value` in cast to `uint96` without a range contract (value outside 0..=79228162514264337593543950335 wraps)",
+      "index": 33,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint88` can truncate `value` in cast to `uint88` without a range contract (value outside 0..=309485009821345068724781055 wraps)",
+      "index": 34,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint80` can truncate `value` in cast to `uint80` without a range contract (value outside 0..=1208925819614629174706175 wraps)",
+      "index": 35,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint72` can truncate `value` in cast to `uint72` without a range contract (value outside 0..=4722366482869645213695 wraps)",
+      "index": 36,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint64` can truncate `value` in cast to `uint64` without a range contract (value outside 0..=18446744073709551615 wraps)",
+      "index": 37,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint56` can truncate `value` in cast to `uint56` without a range contract (value outside 0..=72057594037927935 wraps)",
+      "index": 38,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint48` can truncate `value` in cast to `uint48` without a range contract (value outside 0..=281474976710655 wraps)",
+      "index": 39,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint40` can truncate `value` in cast to `uint40` without a range contract (value outside 0..=1099511627775 wraps)",
+      "index": 40,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint32` can truncate `value` in cast to `uint32` without a range contract (value outside 0..=4294967295 wraps)",
+      "index": 41,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint24` can truncate `value` in cast to `uint24` without a range contract (value outside 0..=16777215 wraps)",
+      "index": 42,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint16` can truncate `value` in cast to `uint16` without a range contract (value outside 0..=65535 wraps)",
+      "index": 43,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint8` can truncate `value` in cast to `uint8` without a range contract (value outside 0..=255 wraps)",
+      "index": 44,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toUint256` can truncate `value` in cast to `uint256` without a range contract (value outside 0..=115792089237316195423570985008687907853269984665640564039457584007913129639935 wraps)",
+      "index": 45,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt248` can truncate `value` in cast to `int248` without a range contract (value outside -226156424291633194186662080095093570025917938800079226639565593765455331328..=226156424291633194186662080095093570025917938800079226639565593765455331327 wraps)",
+      "index": 46,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt240` can truncate `value` in cast to `int240` without a range contract (value outside -883423532389192164791648750371459257913741948437809479060803100646309888..=883423532389192164791648750371459257913741948437809479060803100646309887 wraps)",
+      "index": 47,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt232` can truncate `value` in cast to `int232` without a range contract (value outside -3450873173395281893717377931138512726225554486085193277581262111899648..=3450873173395281893717377931138512726225554486085193277581262111899647 wraps)",
+      "index": 48,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt224` can truncate `value` in cast to `int224` without a range contract (value outside -13479973333575319897333507543509815336818572211270286240551805124608..=13479973333575319897333507543509815336818572211270286240551805124607 wraps)",
+      "index": 49,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt216` can truncate `value` in cast to `int216` without a range contract (value outside -52656145834278593348959013841835216159447547700274555627155488768..=52656145834278593348959013841835216159447547700274555627155488767 wraps)",
+      "index": 50,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt208` can truncate `value` in cast to `int208` without a range contract (value outside -205688069665150755269371147819668813122841983204197482918576128..=205688069665150755269371147819668813122841983204197482918576127 wraps)",
+      "index": 51,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt200` can truncate `value` in cast to `int200` without a range contract (value outside -803469022129495137770981046170581301261101496891396417650688..=803469022129495137770981046170581301261101496891396417650687 wraps)",
+      "index": 52,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt192` can truncate `value` in cast to `int192` without a range contract (value outside -3138550867693340381917894711603833208051177722232017256448..=3138550867693340381917894711603833208051177722232017256447 wraps)",
+      "index": 53,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt184` can truncate `value` in cast to `int184` without a range contract (value outside -12259964326927110866866776217202473468949912977468817408..=12259964326927110866866776217202473468949912977468817407 wraps)",
+      "index": 54,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt176` can truncate `value` in cast to `int176` without a range contract (value outside -47890485652059026823698344598447161988085597568237568..=47890485652059026823698344598447161988085597568237567 wraps)",
+      "index": 55,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt168` can truncate `value` in cast to `int168` without a range contract (value outside -187072209578355573530071658587684226515959365500928..=187072209578355573530071658587684226515959365500927 wraps)",
+      "index": 56,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt160` can truncate `value` in cast to `int160` without a range contract (value outside -730750818665451459101842416358141509827966271488..=730750818665451459101842416358141509827966271487 wraps)",
+      "index": 57,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt152` can truncate `value` in cast to `int152` without a range contract (value outside -2854495385411919762116571938898990272765493248..=2854495385411919762116571938898990272765493247 wraps)",
+      "index": 58,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt144` can truncate `value` in cast to `int144` without a range contract (value outside -11150372599265311570767859136324180752990208..=11150372599265311570767859136324180752990207 wraps)",
+      "index": 59,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt136` can truncate `value` in cast to `int136` without a range contract (value outside -43556142965880123323311949751266331066368..=43556142965880123323311949751266331066367 wraps)",
+      "index": 60,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt128` can truncate `value` in cast to `int128` without a range contract (value outside -170141183460469231731687303715884105728..=170141183460469231731687303715884105727 wraps)",
+      "index": 61,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt120` can truncate `value` in cast to `int120` without a range contract (value outside -664613997892457936451903530140172288..=664613997892457936451903530140172287 wraps)",
+      "index": 62,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt112` can truncate `value` in cast to `int112` without a range contract (value outside -2596148429267413814265248164610048..=2596148429267413814265248164610047 wraps)",
+      "index": 63,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt104` can truncate `value` in cast to `int104` without a range contract (value outside -10141204801825835211973625643008..=10141204801825835211973625643007 wraps)",
+      "index": 64,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt96` can truncate `value` in cast to `int96` without a range contract (value outside -39614081257132168796771975168..=39614081257132168796771975167 wraps)",
+      "index": 65,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt88` can truncate `value` in cast to `int88` without a range contract (value outside -154742504910672534362390528..=154742504910672534362390527 wraps)",
+      "index": 66,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt80` can truncate `value` in cast to `int80` without a range contract (value outside -604462909807314587353088..=604462909807314587353087 wraps)",
+      "index": 67,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt72` can truncate `value` in cast to `int72` without a range contract (value outside -2361183241434822606848..=2361183241434822606847 wraps)",
+      "index": 68,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt64` can truncate `value` in cast to `int64` without a range contract (value outside -9223372036854775808..=9223372036854775807 wraps)",
+      "index": 69,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt56` can truncate `value` in cast to `int56` without a range contract (value outside -36028797018963968..=36028797018963967 wraps)",
+      "index": 70,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt48` can truncate `value` in cast to `int48` without a range contract (value outside -140737488355328..=140737488355327 wraps)",
+      "index": 71,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt40` can truncate `value` in cast to `int40` without a range contract (value outside -549755813888..=549755813887 wraps)",
+      "index": 72,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt32` can truncate `value` in cast to `int32` without a range contract (value outside -2147483648..=2147483647 wraps)",
+      "index": 73,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt24` can truncate `value` in cast to `int24` without a range contract (value outside -8388608..=8388607 wraps)",
+      "index": 74,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt16` can truncate `value` in cast to `int16` without a range contract (value outside -32768..=32767 wraps)",
+      "index": 75,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt8` can truncate `value` in cast to `int8` without a range contract (value outside -128..=127 wraps)",
+      "index": 76,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Solidity function `toInt256` can truncate `value` in cast to `int256` without a range contract (value outside -57896044618658097711785492504343953926634992332820282019728792003956564819968..=57896044618658097711785492504343953926634992332820282019728792003956564819967 wraps)",
+      "index": 77,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SafeCast.sol: Z3 Counter-example: value=452312848583266388373324160190187140051835877600158453279131187530910662656",
+      "index": 78,
+      "rationale": "SafeCast.sol guards every downcast with 'if (value > type(...).max) revert SafeCastOverflowed...'; extractor only recognized require(...) preconditions.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_custom_error_if_revert_guard_not_recognized",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SignedMath.sol: Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 79,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SignedMath.sol: Solidity function `abs` can overflow `n + mask` without a uint256 bounds contract (Z3 counterexample: n=115792089237316195423570985008687907853269984665640564039457584007913129639935, mask=1)",
+      "index": 80,
+      "rationale": "Math.trySub and SignedMath.abs intentionally use wrapping two's-complement arithmetic inside unchecked blocks to detect underflow or compute |n| branchlessly.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_intentional_unchecked_wrapping_arithmetic",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SignedMath.sol: Solidity function `abs` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 81,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Solidity function `update` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 0,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_erc20"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Solidity function `spendAllowance` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 1,
+      "rationale": "Arithmetic inside unchecked block is guarded by prior custom-error revert checks (e.g. ERC20._spendAllowance) or proven mathematical identities (Math/SignedMath).",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_block_blanket_alarm",
+      "run_id": "openzeppelin_erc20"
+    }
+  ]
+}

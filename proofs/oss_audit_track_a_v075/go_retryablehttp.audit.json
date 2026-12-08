@@ -1,0 +1,1818 @@
+{
+  "success": false,
+  "source_dir": "/tmp/track_a_oss_corpus/go-retryablehttp",
+  "language": "go",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go119.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: isCertError.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "isCertError.requires",
+            "isCertError.ensures"
+          ],
+          "subject_count": 2,
+          "subject_groups": [
+            {
+              "function": "isCertError",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "isCertError.requires",
+                "isCertError.ensures"
+              ],
+              "display": "isCertError.requires+ensures"
+            }
+          ],
+          "subject_group_count": 1,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "isCertError.requires",
+              "isCertError.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 2
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go119.go"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "isCertError": "unverifiable"
+      },
+      "spec_provenance": {
+        "isCertError": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go119.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: isCertError.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go120.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: isCertError.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "isCertError.requires",
+            "isCertError.ensures"
+          ],
+          "subject_count": 2,
+          "subject_groups": [
+            {
+              "function": "isCertError",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "isCertError.requires",
+                "isCertError.ensures"
+              ],
+              "display": "isCertError.requires+ensures"
+            }
+          ],
+          "subject_group_count": 1,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "isCertError.requires",
+              "isCertError.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 2
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go120.go"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "isCertError": "unverifiable"
+      },
+      "spec_provenance": {
+        "isCertError": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go120.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: isCertError.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "/tmp/track_a_oss_corpus/go-retryablehttp/client.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Go function `DefaultRetryPolicy` discards the error return of `baseRetryPolicy` (`shouldRetry, _ := …`) — bind it to `err` and check it"
+      ],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: WithContext.ensures, SetResponseHandler.requires+ensures, BodyBytes.requires+ensures, SetBody.requires+ensures, WriteTo.requires+ensures, getBodyReaderAndContentLength.requires+ensures, FromRequest.requires+ensures, NewRequest.requires+ensures, NewRequestWithContext.requires+ensures, Printf.requires+ensures 他18グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "WithContext.ensures",
+            "SetResponseHandler.requires",
+            "SetResponseHandler.ensures",
+            "BodyBytes.requires",
+            "BodyBytes.ensures",
+            "SetBody.requires",
+            "SetBody.ensures",
+            "WriteTo.requires",
+            "WriteTo.ensures",
+            "getBodyReaderAndContentLength.requires",
+            "getBodyReaderAndContentLength.ensures",
+            "FromRequest.requires",
+            "FromRequest.ensures",
+            "NewRequest.requires",
+            "NewRequest.ensures",
+            "NewRequestWithContext.requires",
+            "NewRequestWithContext.ensures",
+            "Printf.requires",
+            "Printf.ensures",
+            "NewClient.requires",
+            "NewClient.ensures",
+            "logger.ensures",
+            "DefaultRetryPolicy.requires",
+            "DefaultRetryPolicy.ensures",
+            "ErrorPropagatedRetryPolicy.requires",
+            "ErrorPropagatedRetryPolicy.ensures",
+            "baseRetryPolicy.requires",
+            "baseRetryPolicy.ensures",
+            "DefaultBackoff.requires",
+            "DefaultBackoff.ensures",
+            "parseRetryAfterHeader.requires",
+            "parseRetryAfterHeader.ensures",
+            "LinearJitterBackoff.requires",
+            "LinearJitterBackoff.ensures",
+            "RateLimitLinearJitterBackoff.requires",
+            "RateLimitLinearJitterBackoff.ensures",
+            "PassthroughErrorHandler.requires",
+            "PassthroughErrorHandler.ensures",
+            "Do.ensures",
+            "drainBody.requires",
+            "drainBody.ensures",
+            "Get.requires",
+            "Get.ensures",
+            "Head.requires",
+            "Head.ensures",
+            "Post.requires",
+            "Post.ensures",
+            "PostForm.requires",
+            "PostForm.ensures",
+            "StandardClient.requires",
+            "StandardClient.ensures",
+            "redactURL.requires",
+            "redactURL.ensures"
+          ],
+          "subject_count": 53,
+          "subject_groups": [
+            {
+              "function": "WithContext",
+              "clauses": [
+                "ensures"
+              ],
+              "subjects": [
+                "WithContext.ensures"
+              ],
+              "display": "WithContext.ensures"
+            },
+            {
+              "function": "SetResponseHandler",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "SetResponseHandler.requires",
+                "SetResponseHandler.ensures"
+              ],
+              "display": "SetResponseHandler.requires+ensures"
+            },
+            {
+              "function": "BodyBytes",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "BodyBytes.requires",
+                "BodyBytes.ensures"
+              ],
+              "display": "BodyBytes.requires+ensures"
+            },
+            {
+              "function": "SetBody",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "SetBody.requires",
+                "SetBody.ensures"
+              ],
+              "display": "SetBody.requires+ensures"
+            },
+            {
+              "function": "WriteTo",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "WriteTo.requires",
+                "WriteTo.ensures"
+              ],
+              "display": "WriteTo.requires+ensures"
+            },
+            {
+              "function": "getBodyReaderAndContentLength",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "getBodyReaderAndContentLength.requires",
+                "getBodyReaderAndContentLength.ensures"
+              ],
+              "display": "getBodyReaderAndContentLength.requires+ensures"
+            },
+            {
+              "function": "FromRequest",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "FromRequest.requires",
+                "FromRequest.ensures"
+              ],
+              "display": "FromRequest.requires+ensures"
+            },
+            {
+              "function": "NewRequest",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "NewRequest.requires",
+                "NewRequest.ensures"
+              ],
+              "display": "NewRequest.requires+ensures"
+            },
+            {
+              "function": "NewRequestWithContext",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "NewRequestWithContext.requires",
+                "NewRequestWithContext.ensures"
+              ],
+              "display": "NewRequestWithContext.requires+ensures"
+            },
+            {
+              "function": "Printf",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "Printf.requires",
+                "Printf.ensures"
+              ],
+              "display": "Printf.requires+ensures"
+            },
+            {
+              "function": "NewClient",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "NewClient.requires",
+                "NewClient.ensures"
+              ],
+              "display": "NewClient.requires+ensures"
+            },
+            {
+              "function": "logger",
+              "clauses": [
+                "ensures"
+              ],
+              "subjects": [
+                "logger.ensures"
+              ],
+              "display": "logger.ensures"
+            },
+            {
+              "function": "DefaultRetryPolicy",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "DefaultRetryPolicy.requires",
+                "DefaultRetryPolicy.ensures"
+              ],
+              "display": "DefaultRetryPolicy.requires+ensures"
+            },
+            {
+              "function": "ErrorPropagatedRetryPolicy",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "ErrorPropagatedRetryPolicy.requires",
+                "ErrorPropagatedRetryPolicy.ensures"
+              ],
+              "display": "ErrorPropagatedRetryPolicy.requires+ensures"
+            },
+            {
+              "function": "baseRetryPolicy",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "baseRetryPolicy.requires",
+                "baseRetryPolicy.ensures"
+              ],
+              "display": "baseRetryPolicy.requires+ensures"
+            },
+            {
+              "function": "DefaultBackoff",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "DefaultBackoff.requires",
+                "DefaultBackoff.ensures"
+              ],
+              "display": "DefaultBackoff.requires+ensures"
+            },
+            {
+              "function": "parseRetryAfterHeader",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "parseRetryAfterHeader.requires",
+                "parseRetryAfterHeader.ensures"
+              ],
+              "display": "parseRetryAfterHeader.requires+ensures"
+            },
+            {
+              "function": "LinearJitterBackoff",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "LinearJitterBackoff.requires",
+                "LinearJitterBackoff.ensures"
+              ],
+              "display": "LinearJitterBackoff.requires+ensures"
+            },
+            {
+              "function": "RateLimitLinearJitterBackoff",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "RateLimitLinearJitterBackoff.requires",
+                "RateLimitLinearJitterBackoff.ensures"
+              ],
+              "display": "RateLimitLinearJitterBackoff.requires+ensures"
+            },
+            {
+              "function": "PassthroughErrorHandler",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "PassthroughErrorHandler.requires",
+                "PassthroughErrorHandler.ensures"
+              ],
+              "display": "PassthroughErrorHandler.requires+ensures"
+            },
+            {
+              "function": "Do",
+              "clauses": [
+                "ensures"
+              ],
+              "subjects": [
+                "Do.ensures"
+              ],
+              "display": "Do.ensures"
+            },
+            {
+              "function": "drainBody",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "drainBody.requires",
+                "drainBody.ensures"
+              ],
+              "display": "drainBody.requires+ensures"
+            },
+            {
+              "function": "Get",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "Get.requires",
+                "Get.ensures"
+              ],
+              "display": "Get.requires+ensures"
+            },
+            {
+              "function": "Head",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "Head.requires",
+                "Head.ensures"
+              ],
+              "display": "Head.requires+ensures"
+            },
+            {
+              "function": "Post",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "Post.requires",
+                "Post.ensures"
+              ],
+              "display": "Post.requires+ensures"
+            },
+            {
+              "function": "PostForm",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "PostForm.requires",
+                "PostForm.ensures"
+              ],
+              "display": "PostForm.requires+ensures"
+            },
+            {
+              "function": "StandardClient",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "StandardClient.requires",
+                "StandardClient.ensures"
+              ],
+              "display": "StandardClient.requires+ensures"
+            },
+            {
+              "function": "redactURL",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "redactURL.requires",
+                "redactURL.ensures"
+              ],
+              "display": "redactURL.requires+ensures"
+            }
+          ],
+          "subject_group_count": 28,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "WithContext.ensures",
+              "SetResponseHandler.requires",
+              "SetResponseHandler.ensures",
+              "BodyBytes.requires",
+              "BodyBytes.ensures",
+              "SetBody.requires",
+              "SetBody.ensures",
+              "WriteTo.requires",
+              "WriteTo.ensures",
+              "getBodyReaderAndContentLength.requires",
+              "getBodyReaderAndContentLength.ensures",
+              "FromRequest.requires",
+              "FromRequest.ensures",
+              "NewRequest.requires",
+              "NewRequest.ensures",
+              "NewRequestWithContext.requires",
+              "NewRequestWithContext.ensures",
+              "Printf.requires",
+              "Printf.ensures",
+              "NewClient.requires",
+              "NewClient.ensures",
+              "logger.ensures",
+              "DefaultRetryPolicy.requires",
+              "DefaultRetryPolicy.ensures",
+              "ErrorPropagatedRetryPolicy.requires",
+              "ErrorPropagatedRetryPolicy.ensures",
+              "baseRetryPolicy.requires",
+              "baseRetryPolicy.ensures",
+              "DefaultBackoff.requires",
+              "DefaultBackoff.ensures",
+              "parseRetryAfterHeader.requires",
+              "parseRetryAfterHeader.ensures",
+              "LinearJitterBackoff.requires",
+              "LinearJitterBackoff.ensures",
+              "RateLimitLinearJitterBackoff.requires",
+              "RateLimitLinearJitterBackoff.ensures",
+              "PassthroughErrorHandler.requires",
+              "PassthroughErrorHandler.ensures",
+              "Do.ensures",
+              "drainBody.requires",
+              "drainBody.ensures",
+              "Get.requires",
+              "Get.ensures",
+              "Head.requires",
+              "Head.ensures",
+              "Post.requires",
+              "Post.ensures",
+              "PostForm.requires",
+              "PostForm.ensures",
+              "StandardClient.requires",
+              "StandardClient.ensures",
+              "redactURL.requires",
+              "redactURL.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 53
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 1,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Go function `DefaultRetryPolicy` discards the error return of `baseRetryPolicy` (`shouldRetry, _ := …`) — bind it to `err` and check it",
+          "source_file": "/tmp/track_a_oss_corpus/go-retryablehttp/client.go",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "291bb38743f4e09c5673b4715aa168e1607a1f4e167c3bd64e4d75bad31dc86e"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/go-retryablehttp/client.go"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "WithContext": "unverifiable",
+        "SetResponseHandler": "unverifiable",
+        "BodyBytes": "unverifiable",
+        "SetBody": "unverifiable",
+        "WriteTo": "unverifiable",
+        "getBodyReaderAndContentLength": "unverifiable",
+        "FromRequest": "unverifiable",
+        "NewRequest": "unverifiable",
+        "NewRequestWithContext": "unverifiable",
+        "Printf": "unverifiable",
+        "NewClient": "unverifiable",
+        "logger": "unverifiable",
+        "DefaultRetryPolicy": "unverifiable",
+        "ErrorPropagatedRetryPolicy": "unverifiable",
+        "baseRetryPolicy": "unverifiable",
+        "DefaultBackoff": "unverifiable",
+        "parseRetryAfterHeader": "unverifiable",
+        "LinearJitterBackoff": "unverifiable",
+        "RateLimitLinearJitterBackoff": "unverifiable",
+        "PassthroughErrorHandler": "unverifiable",
+        "Do": "unverifiable",
+        "drainBody": "unverifiable",
+        "Get": "unverifiable",
+        "Head": "unverifiable",
+        "Post": "unverifiable",
+        "PostForm": "unverifiable",
+        "StandardClient": "unverifiable",
+        "redactURL": "unverifiable"
+      },
+      "spec_provenance": {
+        "WithContext": {
+          "requires": [
+            {
+              "clause": "r != nil",
+              "source": "inference",
+              "quote": "body:            r.body,",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "SetResponseHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "BodyBytes": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "SetBody": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "WriteTo": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "getBodyReaderAndContentLength": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "FromRequest": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "NewRequest": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "NewRequestWithContext": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Printf": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "NewClient": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "logger": {
+          "requires": [
+            {
+              "clause": "c != nil",
+              "source": "inference",
+              "quote": "c.loggerInit.Do(func() {",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "DefaultRetryPolicy": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "ErrorPropagatedRetryPolicy": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "baseRetryPolicy": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "DefaultBackoff": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "parseRetryAfterHeader": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "LinearJitterBackoff": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "RateLimitLinearJitterBackoff": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "PassthroughErrorHandler": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Do": {
+          "requires": [
+            {
+              "clause": "c != nil",
+              "source": "inference",
+              "quote": "c.clientInit.Do(func() {",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "drainBody": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Get": {
+          "requires": [
+            {
+              "clause": "c != nil",
+              "source": "inference",
+              "quote": "return c.Do(req)",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Head": {
+          "requires": [
+            {
+              "clause": "c != nil",
+              "source": "inference",
+              "quote": "return c.Do(req)",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "Post": {
+          "requires": [
+            {
+              "clause": "c != nil",
+              "source": "inference",
+              "quote": "return c.Do(req)",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "PostForm": {
+          "requires": [
+            {
+              "clause": "c != nil",
+              "source": "inference",
+              "quote": "return c.Post(url, \"application/x-www-form-urlencoded\", strings.NewReader(data.Encode()))",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "StandardClient": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "redactURL": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 1,
+        "actionable": 1,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 1
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 1
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit found issues: /tmp/track_a_oss_corpus/go-retryablehttp/client.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: ['Go function `DefaultRetryPolicy` discards the error return of `baseRetryPolicy` (`shouldRetry, _ := …`) — bind it to `err` and check it']\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: verified_defect_evidence=1\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: WithContext.ensures, SetResponseHandler.requires+ensures, BodyBytes.requires+ensures, SetBody.requires+ensures, WriteTo.requires+ensures, getBodyReaderAndContentLength.requires+ensures, FromRequest.requires+ensures, NewRequest.requires+ensures, NewRequestWithContext.requires+ensures, Printf.requires+ensures 他18グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/go-retryablehttp/roundtripper.go",
+      "language": "go",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: init.requires+ensures, RoundTrip.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "init.requires",
+            "init.ensures",
+            "RoundTrip.requires",
+            "RoundTrip.ensures"
+          ],
+          "subject_count": 4,
+          "subject_groups": [
+            {
+              "function": "init",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "init.requires",
+                "init.ensures"
+              ],
+              "display": "init.requires+ensures"
+            },
+            {
+              "function": "RoundTrip",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "RoundTrip.requires",
+                "RoundTrip.ensures"
+              ],
+              "display": "RoundTrip.requires+ensures"
+            }
+          ],
+          "subject_group_count": 2,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "init.requires",
+              "init.ensures",
+              "RoundTrip.requires",
+              "RoundTrip.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 4
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/go-retryablehttp/roundtripper.go"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "init": "unverifiable",
+        "RoundTrip": "unverifiable"
+      },
+      "spec_provenance": {
+        "init": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "RoundTrip": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/go-retryablehttp/roundtripper.go\nlanguage: go\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: init.requires+ensures, RoundTrip.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: /tmp/track_a_oss_corpus/go-retryablehttp\n  cert_error_go119.go: 0 violations, 0 gaps\n  cert_error_go120.go: 0 violations, 0 gaps\n  client.go: 1 violation, 0 gaps\n  roundtripper.go: 0 violations, 0 gaps\nSummary: 4 files, 1 file with issues, 0 files with spec diagnostics\nfinding_counts: code=1, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: verified_defect_evidence=1\nevidence_lanes: verified_defect_evidence=1 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=0, verified=4, unverifiable=0\nnext_steps:\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 61件（32グループ） / 4ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm",
+  "total_files": 4,
+  "files_with_issues": 1,
+  "files_with_spec_diagnostics": 0,
+  "verification_status": "verified",
+  "spec_health_issues": [],
+  "verification_violations": [
+    "client.go: Go function `DefaultRetryPolicy` discards the error return of `baseRetryPolicy` (`shouldRetry, _ := …`) — bind it to `err` and check it"
+  ],
+  "cross_validation_gaps": [],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 61件（32グループ） / 4ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    }
+  ],
+  "finding_counts": {
+    "code": 1,
+    "confirmed": 0,
+    "spec": 0,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Go function `DefaultRetryPolicy` discards the error return of `baseRetryPolicy` (`shouldRetry, _ := …`) — bind it to `err` and check it",
+      "source_file": "/tmp/track_a_oss_corpus/go-retryablehttp/client.go",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "291bb38743f4e09c5673b4715aa168e1607a1f4e167c3bd64e4d75bad31dc86e"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [
+      "/tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go119.go",
+      "/tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go120.go",
+      "/tmp/track_a_oss_corpus/go-retryablehttp/client.go",
+      "/tmp/track_a_oss_corpus/go-retryablehttp/roundtripper.go"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 4,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 1,
+    "actionable": 1,
+    "non_actionable": 0,
+    "by_bucket": {
+      "code_review": 1
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 0,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 0,
+      "verified_defect_evidence": 1
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "cert_error_go119.go": {
+      "isCertError": "unverifiable"
+    },
+    "cert_error_go120.go": {
+      "isCertError": "unverifiable"
+    },
+    "client.go": {
+      "WithContext": "unverifiable",
+      "SetResponseHandler": "unverifiable",
+      "BodyBytes": "unverifiable",
+      "SetBody": "unverifiable",
+      "WriteTo": "unverifiable",
+      "getBodyReaderAndContentLength": "unverifiable",
+      "FromRequest": "unverifiable",
+      "NewRequest": "unverifiable",
+      "NewRequestWithContext": "unverifiable",
+      "Printf": "unverifiable",
+      "NewClient": "unverifiable",
+      "logger": "unverifiable",
+      "DefaultRetryPolicy": "unverifiable",
+      "ErrorPropagatedRetryPolicy": "unverifiable",
+      "baseRetryPolicy": "unverifiable",
+      "DefaultBackoff": "unverifiable",
+      "parseRetryAfterHeader": "unverifiable",
+      "LinearJitterBackoff": "unverifiable",
+      "RateLimitLinearJitterBackoff": "unverifiable",
+      "PassthroughErrorHandler": "unverifiable",
+      "Do": "unverifiable",
+      "drainBody": "unverifiable",
+      "Get": "unverifiable",
+      "Head": "unverifiable",
+      "Post": "unverifiable",
+      "PostForm": "unverifiable",
+      "StandardClient": "unverifiable",
+      "redactURL": "unverifiable"
+    },
+    "roundtripper.go": {
+      "init": "unverifiable",
+      "RoundTrip": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 4,
+    "full_count": 4,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "/tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go119.go",
+      "/tmp/track_a_oss_corpus/go-retryablehttp/cert_error_go120.go",
+      "/tmp/track_a_oss_corpus/go-retryablehttp/client.go",
+      "/tmp/track_a_oss_corpus/go-retryablehttp/roundtripper.go"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

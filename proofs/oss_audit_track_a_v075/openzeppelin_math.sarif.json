@@ -1,0 +1,1926 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "properties": {
+        "mumei:evidence_tier_counts": {
+          "spec_quality": 1,
+          "unsupported_extraction": 1,
+          "verified_defect_evidence": 82
+        }
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `tryAdd` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "df4af3e292450bae79573ba933226c332b8455f2be9e8af750a24255dc403a6d"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `trySub` can underflow `a - b` on unsigned operands without a `a >= b` contract (Z3 counterexample: a=0, b=1)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "0acff47809ed0338b2de4ba9e25018fd108bae06d344232cc906e425cd154312"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `tryMul` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "646da8e974e91f7ef3a9a6b89ada2ce1798cd09417b3913a2d6db2a0100c7bd6"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "2bc1e1ca10452a60eb6e7b3824bbf6e709aa17ee478edaafd6969ec21e82c765"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `average` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "f9967f168919086c4027c9262d08aaae3a9b9142a21d56fe46c5e69206c01f49"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `ceilDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "54b069bd64702a3d7a73606d263c09c064184133f46ed33894ecfb7afb26d81a"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `mulDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "ee416683a56cc90eed04c43e5ba6776e88b7a8f588a89628438cfd8206400cf3"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `mulShr` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "588d539aae677917a79385ce6ad2b5b65a8938416ba8997fea45292f9884a9fb"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `invMod` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "4f2300cccf292b30999e5ff0006081c241b2fd75d194c01481cb5e0a8699cf76"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `invModPrime` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "bf3d36a188bd515bd7be0770829ccec39b895986d0fe65b61acb4d954e0bfb24"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `sqrt` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "e1059dff9a34c5bbf5280f902dbc13391a467fffdf6eae034619add22be30e48"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `log2` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "6a172ebcc69433f0e63e141fbd536a0294f2321d4f9e1bdc08a7765d6f15ef9d"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `log10` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "c985fd85b99e63b662201ce6ae4e0dbb3b6bf29d8d618e9a2c40c73846e444da"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `log256` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "5578d06f4b8592262625ef71501bf18faca6d7f9c4bc682c8124dd6268fdb35e"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/580ef38fe3685854"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "encoding-gap: average: spec_lowering_failed: failed to lower ensures clause 'result ==(a & b) +(a ^ b) / 2': Type Error: Cannot mix a u64 operand with a declared non-u64 integer operand (constraints: [\"result ==(a & b) +(a ^ b) / 2\"])"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "8e7e7563b46a99b76f4679f55bbe2d2f7cc21a554c501ab3e59238c491741079"
+          },
+          "properties": {
+            "mumei:evidence_tier": "unsupported_extraction"
+          },
+          "ruleId": "mumei.audit/spec-health"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint248` can truncate `value` in cast to `uint248` without a range contract (value outside 0..=452312848583266388373324160190187140051835877600158453279131187530910662655 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "7d06ab0dae967661b0cdc2ddeed7ea3d9adec732b4a8f5cc5e9e014ef49c0e1a"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint240` can truncate `value` in cast to `uint240` without a range contract (value outside 0..=1766847064778384329583297500742918515827483896875618958121606201292619775 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "6da54aa33e004654a9189533e22e71579e552452d9e9fd8c33f2fac121f0e9e9"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint232` can truncate `value` in cast to `uint232` without a range contract (value outside 0..=6901746346790563787434755862277025452451108972170386555162524223799295 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "72ca2607241fb19c94a0092f9a4c60ca17001a2091ea4856cfdf46b2a09bb1c7"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint224` can truncate `value` in cast to `uint224` without a range contract (value outside 0..=26959946667150639794667015087019630673637144422540572481103610249215 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "5d741449376db0a9147abe75c9ff3f67c5d73170a59fdfa8d09d83398e08afd7"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint216` can truncate `value` in cast to `uint216` without a range contract (value outside 0..=105312291668557186697918027683670432318895095400549111254310977535 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "373b39486a79ee1978788ccf08b61700a7a8964891f56065923907cb96822bca"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint208` can truncate `value` in cast to `uint208` without a range contract (value outside 0..=411376139330301510538742295639337626245683966408394965837152255 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "2ea0bcf4947839996a56ad28aae21987f37bd2ed3fbcbc671dc185eec2e6c364"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint200` can truncate `value` in cast to `uint200` without a range contract (value outside 0..=1606938044258990275541962092341162602522202993782792835301375 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "6a4c724288ca840b79a5ef287651ab729130c7d5587c601a0ec5ded76907ecb6"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint192` can truncate `value` in cast to `uint192` without a range contract (value outside 0..=6277101735386680763835789423207666416102355444464034512895 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "0dba7dc29cf5c4749f45b5231704576fbd04a27252fe028f69c695048aa28f3a"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint184` can truncate `value` in cast to `uint184` without a range contract (value outside 0..=24519928653854221733733552434404946937899825954937634815 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "3836f049867cf5bcac6508b9f1b52f8f6ebdcf3cc0efb8cc376b31e6d333b71b"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint176` can truncate `value` in cast to `uint176` without a range contract (value outside 0..=95780971304118053647396689196894323976171195136475135 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "c4fa3580b08970a3fd5facca7b6f07ce3e4fddf8d1fa72269bbcb6044cff4642"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint168` can truncate `value` in cast to `uint168` without a range contract (value outside 0..=374144419156711147060143317175368453031918731001855 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "081db6bdfa45e0d4c17d041bc1bfdd6b8e4efd1d993f73362a0025ed7311946e"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint160` can truncate `value` in cast to `uint160` without a range contract (value outside 0..=1461501637330902918203684832716283019655932542975 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "907168573bc556d86ba0cf2af9768b7eb591c64eea9c8b97544080a04519a8e9"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint152` can truncate `value` in cast to `uint152` without a range contract (value outside 0..=5708990770823839524233143877797980545530986495 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "a94558f5fa550e0f910f5845e7bbb4a20a1c7711ffbbfb129d837fc5a146976d"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint144` can truncate `value` in cast to `uint144` without a range contract (value outside 0..=22300745198530623141535718272648361505980415 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "0fcabfcd06eda23d779cedf271973cfaa33feb8dacbcdc77efbc239336c05747"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint136` can truncate `value` in cast to `uint136` without a range contract (value outside 0..=87112285931760246646623899502532662132735 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "b90bd872f551f48f0339b3118c56c2fd0c1c99954be49ccd4323d547977ad48c"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint128` can truncate `value` in cast to `uint128` without a range contract (value outside 0..=340282366920938463463374607431768211455 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "2879afdcd8c74ad65aa6ea294b738aecfcc6ce7c92f3686321e8cf4f02ba504b"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint120` can truncate `value` in cast to `uint120` without a range contract (value outside 0..=1329227995784915872903807060280344575 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "fae07ce7681c43993661e1cf3f38f36aca0e72841c84a9b65685e4770c4e969d"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint112` can truncate `value` in cast to `uint112` without a range contract (value outside 0..=5192296858534827628530496329220095 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "4a0181e0430f6c8bb2d8759590d183066de96cb676b35b4e50a35fc4ff0ebc2f"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint104` can truncate `value` in cast to `uint104` without a range contract (value outside 0..=20282409603651670423947251286015 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "a3f99afed59a16f9495357d2d0390db84235b7deb297eade4095e820b2f7233f"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint96` can truncate `value` in cast to `uint96` without a range contract (value outside 0..=79228162514264337593543950335 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "05d83d2ed8659fa10614f06092810dcc8da940373b8731da80b30738c9e21dde"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint88` can truncate `value` in cast to `uint88` without a range contract (value outside 0..=309485009821345068724781055 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "d92047a0a988418fe6bb86af7b3dac34573386fe36a47856a1134483e5152824"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint80` can truncate `value` in cast to `uint80` without a range contract (value outside 0..=1208925819614629174706175 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "34e766683cd750b86647f886eff29c04ac29d8d2a07512380da13695c29fc801"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint72` can truncate `value` in cast to `uint72` without a range contract (value outside 0..=4722366482869645213695 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "a684705825c05dd7095db460c364269f407c350c06f17db5300d88f2d87da9a9"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint64` can truncate `value` in cast to `uint64` without a range contract (value outside 0..=18446744073709551615 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "41d58a16089834c07665dab964d92e4da12c59ec8ba2c81d827b66c10dc77f5b"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint56` can truncate `value` in cast to `uint56` without a range contract (value outside 0..=72057594037927935 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "4359b06a844661951cfba79c8c8f9fd9456a2100c169ec5e288049ded90ceaab"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint48` can truncate `value` in cast to `uint48` without a range contract (value outside 0..=281474976710655 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "51d39c7a014201aa8db59f2fe733485f1099b9e99574bc9d9859e3c418c8b980"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint40` can truncate `value` in cast to `uint40` without a range contract (value outside 0..=1099511627775 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "3281b7ff339a9d96c01b142937315bbb28291c1d62553be7ddf8cb0218f2564c"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint32` can truncate `value` in cast to `uint32` without a range contract (value outside 0..=4294967295 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "6b485cf4bbddce1b2e254d293e5a47efca9473095840737532245443c24f4d37"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint24` can truncate `value` in cast to `uint24` without a range contract (value outside 0..=16777215 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "dfb78e8d0fdcd6a03b4c6e78ef47d6251b00882d06dfd2d57c36bdcee6b3c38c"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint16` can truncate `value` in cast to `uint16` without a range contract (value outside 0..=65535 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "2c0629479f73200ba8b6b0ab010c20a26c8d4ac6d56e6e95683ad29b9d381366"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint8` can truncate `value` in cast to `uint8` without a range contract (value outside 0..=255 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "973549be5cb2c52b82b729e73774af36368f398e03bcf56f7e795fb07a03f77c"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toUint256` can truncate `value` in cast to `uint256` without a range contract (value outside 0..=115792089237316195423570985008687907853269984665640564039457584007913129639935 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "b79fc837849312198215d1f1aaf87ae33a176e7773a516217a70ff81b085b69d"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt248` can truncate `value` in cast to `int248` without a range contract (value outside -226156424291633194186662080095093570025917938800079226639565593765455331328..=226156424291633194186662080095093570025917938800079226639565593765455331327 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "98240b629f1b24eb14fe1fa75af382e5b5833bc31c1e47c3e444e0bc93a508dd"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt240` can truncate `value` in cast to `int240` without a range contract (value outside -883423532389192164791648750371459257913741948437809479060803100646309888..=883423532389192164791648750371459257913741948437809479060803100646309887 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "3ef774c16711513e5581075bfd9d6bcd68861337d6350cf1a73da80440ee72c8"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt232` can truncate `value` in cast to `int232` without a range contract (value outside -3450873173395281893717377931138512726225554486085193277581262111899648..=3450873173395281893717377931138512726225554486085193277581262111899647 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "d663f1700d8905403886a7b199cc79b33a89ed485154c70ceddc5ad917eeabf5"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt224` can truncate `value` in cast to `int224` without a range contract (value outside -13479973333575319897333507543509815336818572211270286240551805124608..=13479973333575319897333507543509815336818572211270286240551805124607 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "1b0d7a896cfa468d182fc05380bee596af90dc92545d14a9ccba5251ed6b7cdd"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt216` can truncate `value` in cast to `int216` without a range contract (value outside -52656145834278593348959013841835216159447547700274555627155488768..=52656145834278593348959013841835216159447547700274555627155488767 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "1c077dfc5553529bea4d7908cb6fd8949834269837cb602f2eb7a677d6212ad1"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt208` can truncate `value` in cast to `int208` without a range contract (value outside -205688069665150755269371147819668813122841983204197482918576128..=205688069665150755269371147819668813122841983204197482918576127 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "68853a6db0daa879c3523e77123b382129da0fe848bf4f83b95377362a042346"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt200` can truncate `value` in cast to `int200` without a range contract (value outside -803469022129495137770981046170581301261101496891396417650688..=803469022129495137770981046170581301261101496891396417650687 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "8c36a9f47f810b87ac0ee506ab033d5e24b22f9f92524cc9908f673f736bfc76"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt192` can truncate `value` in cast to `int192` without a range contract (value outside -3138550867693340381917894711603833208051177722232017256448..=3138550867693340381917894711603833208051177722232017256447 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "285777a30159b94adba1e32a009985c9f64254c92dfc86365f21b9abc27f2745"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt184` can truncate `value` in cast to `int184` without a range contract (value outside -12259964326927110866866776217202473468949912977468817408..=12259964326927110866866776217202473468949912977468817407 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "368682244f6a895e74c6054c0f1b43ab5c7224192f901710d5f0e3a1a7bb6b4a"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt176` can truncate `value` in cast to `int176` without a range contract (value outside -47890485652059026823698344598447161988085597568237568..=47890485652059026823698344598447161988085597568237567 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "974232992db279caef60a5ea2128b79dbda55e9c92c6c43bc1a46d270f6de385"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt168` can truncate `value` in cast to `int168` without a range contract (value outside -187072209578355573530071658587684226515959365500928..=187072209578355573530071658587684226515959365500927 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "4467dd0c6641d94fc419e9b89fe75efcf77c967ed5d53203f7e82f71de935989"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt160` can truncate `value` in cast to `int160` without a range contract (value outside -730750818665451459101842416358141509827966271488..=730750818665451459101842416358141509827966271487 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "b794b1a0e0fd9e9a4068b20bbf9c252875770b0f7e43ba65e3d29a2701e4fd36"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt152` can truncate `value` in cast to `int152` without a range contract (value outside -2854495385411919762116571938898990272765493248..=2854495385411919762116571938898990272765493247 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "8d12358d301ba17c214f4f281c2549a36ca65c72f1557387136ac3dc88ad452b"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt144` can truncate `value` in cast to `int144` without a range contract (value outside -11150372599265311570767859136324180752990208..=11150372599265311570767859136324180752990207 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "f39d6e9aeaf290cccabfd573c156ae0fc61c107705cdf47b3b11208cc63beb2e"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt136` can truncate `value` in cast to `int136` without a range contract (value outside -43556142965880123323311949751266331066368..=43556142965880123323311949751266331066367 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "f49ef4c72b6293b7642fdd375559c3498c91d50fae36652b2f77e2bb5001a331"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt128` can truncate `value` in cast to `int128` without a range contract (value outside -170141183460469231731687303715884105728..=170141183460469231731687303715884105727 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "6243c081d56c2c2fcdcbd2123de868122d9675edb1114e5c3e213445f6cd8bac"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt120` can truncate `value` in cast to `int120` without a range contract (value outside -664613997892457936451903530140172288..=664613997892457936451903530140172287 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "eaf69af6295fb7464bd445744fceec1f048e6890d265f6d17ce9d9aa22b816a6"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt112` can truncate `value` in cast to `int112` without a range contract (value outside -2596148429267413814265248164610048..=2596148429267413814265248164610047 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "8dcb7fcb2f707f91fdee4d89926b91e7b85e3ae2a9ddc44dc6e95908aab2afd1"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt104` can truncate `value` in cast to `int104` without a range contract (value outside -10141204801825835211973625643008..=10141204801825835211973625643007 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "5919a37e26b0b48e85d91812854cb80af88260e3de4cabbf8357fac82d7b0dcc"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt96` can truncate `value` in cast to `int96` without a range contract (value outside -39614081257132168796771975168..=39614081257132168796771975167 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "67b69e7e049f6159bdc541796ac633863d24501f33538d96b058d9ef599eeceb"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt88` can truncate `value` in cast to `int88` without a range contract (value outside -154742504910672534362390528..=154742504910672534362390527 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "489cece7476df4a8ad21202ba125150f91a1afa41187ee079b25e01fcd2f891c"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt80` can truncate `value` in cast to `int80` without a range contract (value outside -604462909807314587353088..=604462909807314587353087 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "d195e889963b7b505fae93cbaf50f08e019efaceacf4ce76f465a16a698b5226"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt72` can truncate `value` in cast to `int72` without a range contract (value outside -2361183241434822606848..=2361183241434822606847 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "9848cba3b9d2902b17fbb1196fbed802b01430349fda4f68d951247be3ebac63"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt64` can truncate `value` in cast to `int64` without a range contract (value outside -9223372036854775808..=9223372036854775807 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "777fd935a8eda8f9e2d5aa3249ca7ca0f1f66029cfc246acf0a718be82cea2c1"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt56` can truncate `value` in cast to `int56` without a range contract (value outside -36028797018963968..=36028797018963967 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "4a495a96385122fa5bf20e3a477e99360c44bd6632098f255f6483d6216381fe"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt48` can truncate `value` in cast to `int48` without a range contract (value outside -140737488355328..=140737488355327 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "3f1d1394d4f15a6f8e3d5f84754df61db0ce8942f28d1034e36f08ba0a68aecb"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt40` can truncate `value` in cast to `int40` without a range contract (value outside -549755813888..=549755813887 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "8a2907a906cf1cf6c8561fb2834b6dfedc3ccbb71201c2100ba2c5952a147e90"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt32` can truncate `value` in cast to `int32` without a range contract (value outside -2147483648..=2147483647 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "201044d53c7210d4e7508a21ba633ac07728ab8173131a311ede445c906a7ee9"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt24` can truncate `value` in cast to `int24` without a range contract (value outside -8388608..=8388607 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "64f231cc301027855323ed445521f916b41c60aaca633154d2de9d85333bf5b4"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt16` can truncate `value` in cast to `int16` without a range contract (value outside -32768..=32767 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "ea8046512105d53a33cb5e7a3ace170db130020e65012f4124dc0abdb144b21d"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt8` can truncate `value` in cast to `int8` without a range contract (value outside -128..=127 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "41db2181ba019851c94aeb5a7f002c8375bfe0ffbdf8e055d553dd81898c01e2"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `toInt256` can truncate `value` in cast to `int256` without a range contract (value outside -57896044618658097711785492504343953926634992332820282019728792003956564819968..=57896044618658097711785492504343953926634992332820282019728792003956564819967 wraps)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "1d08db0faccd848d993920417b062560c988adcd587a0381d53cec18960242d1"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/907e124d168ef2e7"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Z3 Counter-example: value=452312848583266388373324160190187140051835877600158453279131187530910662656"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "ed29336bf48432e2434bd405f7b22ea370412c2dfb97dd22168a8d99fd373a71"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/67b6d828cf1817f6"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "98fc6d21a41f729fba294930aedc74b3282b4222b438df5afc7f61729ab08517"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/67b6d828cf1817f6"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `abs` can overflow `n + mask` without a uint256 bounds contract (Z3 counterexample: n=115792089237316195423570985008687907853269984665640564039457584007913129639935, mask=1)"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "f0996b79f143a8f04c5ec0825d0733f3738d3905184cfb6e6c6e1e651163d886"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/67b6d828cf1817f6"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Solidity function `abs` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "80427b1c99086f4c2146d2abe66c8c7f645477d3ccddd9c16b36558be5fe7ff8"
+          },
+          "properties": {
+            "mumei:evidence_tier": "verified_defect_evidence"
+          },
+          "ruleId": "mumei.audit/verification-violation"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "external/67b6d828cf1817f6"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "spec precondition assumed, not enforced, by `abs`"
+          },
+          "partialFingerprints": {
+            "mumeiAuditFinding/v1": "701b9ae7ea7ec4f1576e5ba8a8d14e66e6ce24bc179a826649324dc4e7f344c4"
+          },
+          "properties": {
+            "mumei:evidence_tier": "spec_quality"
+          },
+          "ruleId": "mumei.audit/cross-validation-gap"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/mumei-lang/mumei-agent",
+          "name": "mumei-agent audit",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "mumei.audit/verification-violation",
+              "name": "VerificationViolation",
+              "properties": {
+                "mumei:tier_note": "per-result evidence tier varies by extraction lane"
+              },
+              "shortDescription": {
+                "text": "Evidence against the audited code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "mumei.audit/spec-health",
+              "name": "SpecHealthDiagnostic",
+              "shortDescription": {
+                "text": "Evidence against the extracted specification"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "mumei.audit/cross-validation-gap",
+              "name": "CrossValidationGap",
+              "shortDescription": {
+                "text": "Spec/code cross-validation gap requiring review"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "mumei.audit/trusted-atom",
+              "name": "TrustedAtom",
+              "shortDescription": {
+                "text": "Trusted atom bypasses Z3 verification"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "mumei.audit/audit-error",
+              "name": "AuditError",
+              "shortDescription": {
+                "text": "Audit could not complete normally"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}
