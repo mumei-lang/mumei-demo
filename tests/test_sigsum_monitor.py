@@ -741,3 +741,25 @@ def test_malformed_hex_leaf_for_our_key_stays_integrity_alert(our_key, monkeypat
     report = sigsum_monitor.scan_for_key_usage("http://example.invalid", _raw(our_key), set())
     assert report["status"] == "alert"
     assert any("malformed hex" in p for p in report["integrity_problems"])
+
+
+def test_malformed_inclusion_proof_does_not_suppress_unexpected_leaf_alert(our_key, our_message, monkeypatch):
+    line = _leaf_line(our_message, our_key)
+    responses = {
+        "/get-tree-head": f"size=1\nroot_hash={'00' * 32}\nsignature={'00' * 64}\n",
+        "/get-leaves/0/1": line + "\n",
+    }
+
+    def fake_get(url: str, timeout: float = 20.0) -> str:
+        for suffix, body in responses.items():
+            if url.endswith(suffix):
+                return body
+        if "/get-inclusion-proof/" in url:
+            return "leaf_index=0\nnode_hash=zzzz\n"
+        raise AssertionError(f"unexpected URL {url}")
+
+    monkeypatch.setattr(sigsum_monitor, "_get", fake_get)
+    report = sigsum_monitor.scan_for_key_usage("http://example.invalid", _raw(our_key), set())
+    assert report["status"] == "alert"
+    assert len(report["unexpected"]) == 1
+    assert any("inclusion proof" in p for p in report["integrity_problems"])

@@ -265,7 +265,7 @@ def scan_for_key_usage(
                 )
             else:
                 report["inclusion_verified"] += 1
-        except sigsum_verify.SigsumVerifyError as exc:
+        except (sigsum_verify.SigsumVerifyError, SigsumMonitorError) as exc:
             report["integrity_problems"].append(f"inclusion proof for leaf {entry['checksum'][:16]}… failed: {exc}")
         except ValueError:
             report["integrity_problems"].append(
