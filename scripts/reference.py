@@ -105,6 +105,7 @@ CLI_SCRIPTS = (
     ("scripts/publish_execution_chain_head.py", "publish_execution_chain_head"),
     ("scripts/check_execution_chain_continuity.py", "check_execution_chain_continuity"),
     ("scripts/sigsum_monitor.py", "sigsum_monitor"),
+    ("scripts/t7c2_blinded_packets.py", "t7c2_blinded_packets"),
     ("dashboard/cli_report.py", "cli_report"),
 )
 ENVIRONMENT_VARIABLES = (
