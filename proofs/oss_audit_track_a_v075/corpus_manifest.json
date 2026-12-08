@@ -1,0 +1,119 @@
+{
+  "lane": "deterministic_static_lane_no_llm",
+  "llm_calls_permitted": false,
+  "preregistration": "docs/analysis/2026-12-08-oss-audit-and-human-review-t7c2-preregistration.md",
+  "runs": [
+    {
+      "audit_json": "go_retryablehttp.audit.json",
+      "audit_json_sha256": "da8e60081dd30011ea1ebe6ece2178ebf8b4d2b0ace6e0d22489aedb5039a602",
+      "commit_sha": "7e8e6f42169e7dc20bf5af008698a6a06997b6e4",
+      "file_count": 4,
+      "files": [
+        "cert_error_go119.go",
+        "cert_error_go120.go",
+        "client.go",
+        "roundtripper.go"
+      ],
+      "language": "go",
+      "repo": "hashicorp/go-retryablehttp",
+      "run_id": "go_retryablehttp",
+      "sarif_json": "go_retryablehttp.sarif.json",
+      "sarif_json_sha256": "691b20b5fb76eaa8624dab03f1809ae95b9f9794a2e697fbd7f517e4f0947128",
+      "target_glob": "*.go (excluding *_test.go)",
+      "url": "https://github.com/hashicorp/go-retryablehttp"
+    },
+    {
+      "audit_json": "urllib3_util.audit.json",
+      "audit_json_sha256": "acc1cdbf1830baaad391aff720b676c36959f60449755eaf6c7c8e085f5224ef",
+      "commit_sha": "90afd7d87cb348c16094cc24493971324be928a0",
+      "file_count": 13,
+      "files": [
+        "src/urllib3/util/__init__.py",
+        "src/urllib3/util/connection.py",
+        "src/urllib3/util/proxy.py",
+        "src/urllib3/util/request.py",
+        "src/urllib3/util/response.py",
+        "src/urllib3/util/retry.py",
+        "src/urllib3/util/ssl_.py",
+        "src/urllib3/util/ssl_match_hostname.py",
+        "src/urllib3/util/ssltransport.py",
+        "src/urllib3/util/timeout.py",
+        "src/urllib3/util/url.py",
+        "src/urllib3/util/util.py",
+        "src/urllib3/util/wait.py"
+      ],
+      "language": "python",
+      "repo": "urllib3/urllib3",
+      "run_id": "urllib3_util",
+      "sarif_json": "urllib3_util.sarif.json",
+      "sarif_json_sha256": "9b6d4e2578953601c6c35fef8fec43fd3377eb328120cef94d075245523472a6",
+      "target_glob": "src/urllib3/util/*.py",
+      "url": "https://github.com/urllib3/urllib3"
+    },
+    {
+      "audit_json": "semver_src.audit.json",
+      "audit_json_sha256": "afbf65d19400bbe9e165ab0f5b476be9f201ca4a5e10e85ba90c28c95484cfd3",
+      "commit_sha": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
+      "file_count": 8,
+      "files": [
+        "src/display.rs",
+        "src/error.rs",
+        "src/eval.rs",
+        "src/identifier.rs",
+        "src/impls.rs",
+        "src/lib.rs",
+        "src/parse.rs",
+        "src/serde.rs"
+      ],
+      "language": "rust",
+      "repo": "dtolnay/semver",
+      "run_id": "semver_src",
+      "sarif_json": "semver_src.sarif.json",
+      "sarif_json_sha256": "9b6d4e2578953601c6c35fef8fec43fd3377eb328120cef94d075245523472a6",
+      "target_glob": "src/*.rs",
+      "url": "https://github.com/dtolnay/semver"
+    },
+    {
+      "audit_json": "openzeppelin_math.audit.json",
+      "audit_json_sha256": "a59edc5b03403c7cb0ebf691e58b6b7b017ab8a1951e7f979b6c8fbb434fd562",
+      "commit_sha": "22300bec6ae0c8d514f7728afb3fd3a0e381e668",
+      "file_count": 3,
+      "files": [
+        "contracts/utils/math/Math.sol",
+        "contracts/utils/math/SafeCast.sol",
+        "contracts/utils/math/SignedMath.sol"
+      ],
+      "language": "solidity",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "run_id": "openzeppelin_math",
+      "sarif_json": "openzeppelin_math.sarif.json",
+      "sarif_json_sha256": "ed797e9eedd4bad8a0436446e29e57eb124c9c57f35ff683ab5ddb5200c6b996",
+      "target_glob": "contracts/utils/math/*.sol",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts"
+    },
+    {
+      "audit_json": "openzeppelin_erc20.audit.json",
+      "audit_json_sha256": "04f17f2012e29c685bc36ee45abe2bcc08527ec4ff1fbf953e2c2d7001ee45ec",
+      "commit_sha": "22300bec6ae0c8d514f7728afb3fd3a0e381e668",
+      "file_count": 1,
+      "files": [
+        "contracts/token/ERC20/ERC20.sol"
+      ],
+      "language": "solidity",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "run_id": "openzeppelin_erc20",
+      "sarif_json": "openzeppelin_erc20.sarif.json",
+      "sarif_json_sha256": "f0edf371a08e43a40bc6d56dcf3983ac69a4574a29258ed1f2ed56f834816b46",
+      "target_glob": "contracts/token/ERC20/ERC20.sol",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts"
+    }
+  ],
+  "schema": "mumei-demo.track-a-oss-corpus-manifest/v0",
+  "target_code_executed": false,
+  "toolchain": {
+    "mumei_agent_commit_sha": "e331b37081d1aea4a75c3d7b4715d6c3c6380ec5",
+    "mumei_commit_sha": "d0b53e8962b94f8f660a8ac9be4ff349b62043e5"
+  },
+  "total_files": 29,
+  "total_repositories": 4
+}
