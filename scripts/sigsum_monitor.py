@@ -49,6 +49,10 @@ class SigsumMonitorError(Exception):
     """The monitor could not complete its scan (operational failure)."""
 
 
+class SigsumConfigError(Exception):
+    """Invalid monitor CLI configuration (must fail CI, not skip)."""
+
+
 def _get(url: str, timeout: float = 20.0) -> str:
     request = urllib.request.Request(url, method="GET")
     try:
@@ -315,21 +319,30 @@ def main(argv: list[str] | None = None) -> int:
         try:
             public_key = bytes.fromhex(args.public_key_hex)
         except ValueError as exc:
-            raise SigsumMonitorError(f"invalid --public-key-hex: {exc}") from exc
+            raise SigsumConfigError(f"invalid --public-key-hex: {exc}") from exc
         if len(public_key) != 32:
-            raise SigsumMonitorError("public key must be 32 bytes")
+            raise SigsumConfigError("public key must be 32 bytes")
         try:
             expected = load_expected_digests(args.expected_digests)
         except OSError as exc:
-            raise SigsumMonitorError(f"could not read --expected-digests: {exc}") from exc
+            raise SigsumConfigError(f"could not read --expected-digests: {exc}") from exc
         log_public_key = None
         if args.log_public_key_hex:
             try:
                 log_public_key = bytes.fromhex(args.log_public_key_hex)
             except ValueError as exc:
-                raise SigsumMonitorError(f"invalid --log-public-key-hex: {exc}") from exc
+                raise SigsumConfigError(f"invalid --log-public-key-hex: {exc}") from exc
             if len(log_public_key) != 32:
-                raise SigsumMonitorError("log public key must be 32 bytes")
+                raise SigsumConfigError("log public key must be 32 bytes")
+        if args.start_index < 0:
+            raise SigsumConfigError("--start-index must be >= 0")
+        if args.batch_size < 1:
+            raise SigsumConfigError("--batch-size must be >= 1")
+    except SigsumConfigError as exc:
+        print(f"sigsum monitor configuration error: {exc}", file=sys.stderr)
+        return 3
+
+    try:
         report = scan_for_key_usage(
             args.log_url,
             public_key,

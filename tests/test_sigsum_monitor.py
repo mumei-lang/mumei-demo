@@ -441,7 +441,7 @@ def test_direct_script_invocation_alert_writes_report_and_exits_1(our_key, our_m
         ["--public-key-hex", "aa" * 32, "--expected-digests", "{registry}", "--batch-size", "0"],
     ],
 )
-def test_cli_operational_and_input_errors_exit_2_without_report(tmp_path, extra_args):
+def test_cli_config_errors_exit_3_without_report(tmp_path, extra_args):
     registry = tmp_path / "expected.txt"
     registry.write_text("# empty\n", encoding="utf-8")
     out = tmp_path / "report.json"
@@ -452,8 +452,18 @@ def test_cli_operational_and_input_errors_exit_2_without_report(tmp_path, extra_
     rc = sigsum_monitor.main(
         ["--log-url", "http://127.0.0.1:1", "--output", str(out), *formatted]
     )
-    assert rc == 2
+    assert rc == 3
     assert not out.exists()
+
+
+def test_workflow_misconfigured_public_key_fails_ci_without_filing_alert(tmp_path):
+    proc, gh_calls = _run_workflow_scan_step(
+        tmp_path,
+        public_key_hex="not-hex",
+    )
+    assert proc.returncode == 3
+    assert "::error::" in proc.stdout
+    assert gh_calls == []
 
 
 @pytest.mark.parametrize(
