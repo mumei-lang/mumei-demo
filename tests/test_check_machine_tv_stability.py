@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 
 from scripts import check_machine_tv_stability as stability
 
@@ -402,3 +403,147 @@ def test_committed_pins_file_is_valid_and_complete():
         "source_outside_profile": 2, "source_refuted": 69,
     }
     assert pins["aggregate"]["false_acceptance"] == 0
+
+
+def _extract_cross_machine_compare_script() -> str:
+    workflow = (stability.REPO_ROOT / ".github/workflows/machine-tv-cross-machine.yml").read_text(encoding="utf-8")
+    lines = workflow.splitlines()
+    step_idx = next(
+        i for i, line in enumerate(lines)
+        if line.strip() == "- name: Compare outcome tuples across machines"
+    )
+    run_idx = next(
+        i for i in range(step_idx + 1, len(lines))
+        if lines[i].lstrip().startswith("run: |")
+    )
+    run_indent = len(lines[run_idx]) - len(lines[run_idx].lstrip())
+    body: list[str] = []
+    content_indent: int | None = None
+    for line in lines[run_idx + 1:]:
+        if not line.strip():
+            body.append("")
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent <= run_indent:
+            break
+        if content_indent is None:
+            content_indent = indent
+        body.append(line[content_indent:])
+    return "\n".join(body) + "\n"
+
+
+def test_cross_machine_workflow_scopes_rust_cache_by_matrix_os():
+    workflow = (stability.REPO_ROOT / ".github/workflows/machine-tv-cross-machine.yml").read_text(encoding="utf-8")
+    assert "uses: Swatinem/rust-cache@v2" in workflow
+    assert "shared-key: release-z3-4.14.1-${{ matrix.os }}" in workflow
+
+
+def test_cross_machine_compare_succeeds_for_two_matching_legs(tmp_path):
+    for os_name, glibc in (("ubuntu-22.04", "2.35"), ("ubuntu-24.04", "2.39")):
+        leg = tmp_path / "legs" / f"machine-tv-stability-{os_name}"
+        leg.mkdir(parents=True)
+        (leg / "machine_tv_base.json").write_text(json.dumps(report()), encoding="utf-8")
+        (leg / "machine-metadata.json").write_text(
+            json.dumps({"matrix_os": os_name, "glibc": glibc}), encoding="utf-8"
+        )
+    proc = subprocess.run(
+        ["bash", "-e", "-c", _extract_cross_machine_compare_script()],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    evidence_path = tmp_path / "cross-machine-evidence.json"
+    assert evidence_path.is_file()
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    assert evidence["cases_compared"] == 1
+    assert evidence["cross_machine_disagreements"] == []
+    assert set(evidence["legs"]) == {
+        "machine-tv-stability-ubuntu-22.04",
+        "machine-tv-stability-ubuntu-24.04",
+    }
+    assert evidence["legs"]["machine-tv-stability-ubuntu-22.04"]["glibc"] == "2.35"
+    assert evidence["legs"]["machine-tv-stability-ubuntu-24.04"]["glibc"] == "2.39"
+
+
+def test_cross_machine_compare_fails_on_outcome_disagreement(tmp_path):
+    leg22 = tmp_path / "legs" / "machine-tv-stability-ubuntu-22.04"
+    leg24 = tmp_path / "legs" / "machine-tv-stability-ubuntu-24.04"
+    leg22.mkdir(parents=True)
+    leg24.mkdir(parents=True)
+    (leg22 / "machine_tv_base.json").write_text(json.dumps(report(False)), encoding="utf-8")
+    (leg24 / "machine_tv_base.json").write_text(json.dumps(report(True)), encoding="utf-8")
+    proc = subprocess.run(
+        ["bash", "-e", "-c", _extract_cross_machine_compare_script()],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "disagreement" in proc.stderr
+    evidence = json.loads((tmp_path / "cross-machine-evidence.json").read_text(encoding="utf-8"))
+    assert len(evidence["cross_machine_disagreements"]) == 1
+    assert "SOL01-D01" in evidence["cross_machine_disagreements"][0]
+
+
+def test_cross_machine_compare_reports_single_flat_artifact_as_found_1(tmp_path):
+    legs = tmp_path / "legs"
+    legs.mkdir()
+    (legs / "machine_tv_base.json").write_text(json.dumps(report()), encoding="utf-8")
+    (legs / "machine-metadata.json").write_text(
+        json.dumps({"matrix_os": "ubuntu-24.04", "glibc": "2.39"}), encoding="utf-8"
+    )
+    proc = subprocess.run(
+        ["bash", "-e", "-c", _extract_cross_machine_compare_script()],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "found 1 (ubuntu-24.04)" in proc.stderr
+    assert not (tmp_path / "cross-machine-evidence.json").exists()
+
+
+def test_cross_machine_compare_handles_missing_legs_dir_cleanly(tmp_path):
+    proc = subprocess.run(
+        ["bash", "-e", "-c", _extract_cross_machine_compare_script()],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "found 0" in proc.stderr
+    assert "Traceback" not in proc.stderr
+
+
+def test_cross_machine_compare_rejects_empty_cases_and_missing_base_file(tmp_path):
+    leg22 = tmp_path / "legs" / "machine-tv-stability-ubuntu-22.04"
+    leg24 = tmp_path / "legs" / "machine-tv-stability-ubuntu-24.04"
+    leg22.mkdir(parents=True)
+    leg24.mkdir(parents=True)
+    (leg22 / "machine_tv_base.json").write_text(json.dumps({"cases": []}), encoding="utf-8")
+    (leg24 / "machine_tv_base.json").write_text(json.dumps(report()), encoding="utf-8")
+    proc = subprocess.run(
+        ["bash", "-e", "-c", _extract_cross_machine_compare_script()],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "contains no cases" in proc.stderr
+
+    (leg22 / "machine_tv_base.json").unlink()
+    proc2 = subprocess.run(
+        ["bash", "-e", "-c", _extract_cross_machine_compare_script()],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc2.returncode == 1
+    assert "machine_tv_base.json missing from artifact" in proc2.stderr

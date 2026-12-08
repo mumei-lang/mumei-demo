@@ -82,7 +82,10 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: mumei
-          shared-key: release-z3-4.14.1
+          # Scope cache key by matrix.os so Ubuntu 24.04 (glibc 2.39) C/native
+          # build artifacts (e.g. aws-lc-sys referencing __isoc23_sscanf/strtol)
+          # are never restored on Ubuntu 22.04 (glibc 2.35).
+          shared-key: release-z3-4.14.1-${{ matrix.os }}
       - name: Build mumei
         id: build-mumei
         run: cargo build --release --locked
@@ -143,9 +146,27 @@ jobs:
           import sys
           from pathlib import Path
 
-          leg_dirs = sorted(p for p in Path("legs").iterdir() if p.is_dir())
+          legs_root = Path("legs")
+          leg_dirs = sorted(p for p in legs_root.iterdir() if p.is_dir()) if legs_root.is_dir() else []
+          if not leg_dirs and (legs_root / "machine_tv_base.json").is_file():
+              # actions/download-artifact extracts a single matching artifact flat
+              # into `legs/` rather than creating a per-artifact subdirectory.
+              leg_dirs = [legs_root]
           if len(leg_dirs) < 2:
-              print(f"cross-machine comparison needs both legs, found {len(leg_dirs)}", file=sys.stderr)
+              found = []
+              for leg in leg_dirs:
+                  meta_file = leg / "machine-metadata.json"
+                  label = leg.name
+                  if meta_file.is_file():
+                      try:
+                          meta = json.loads(meta_file.read_text(encoding="utf-8"))
+                          if isinstance(meta, dict) and meta.get("matrix_os"):
+                              label = str(meta["matrix_os"])
+                      except ValueError:
+                          pass
+                  found.append(label)
+              suffix = f" ({', '.join(found)})" if found else ""
+              print(f"cross-machine comparison needs both legs, found {len(leg_dirs)}{suffix}", file=sys.stderr)
               sys.exit(1)
 
           def outcome_tuples(report: dict) -> dict:
@@ -153,11 +174,14 @@ jobs:
               for case in report.get("cases", []):
                   if not isinstance(case, dict):
                       continue
+                  case_id = case.get("id")
+                  if not isinstance(case_id, str) or not case_id:
+                      continue
                   entry = {}
                   for variant in ("buggy", "fixed"):
                       slot = case.get(variant, {})
                       entry[variant] = [slot.get("z3", {}).get("outcome"), slot.get("native", {}).get("outcome")]
-                  tuples[case.get("id")] = entry
+                  tuples[case_id] = entry
               return tuples
 
           legs = {}
@@ -171,8 +195,12 @@ jobs:
               metadata = {}
               if metadata_file.is_file():
                   metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
+              tuples = outcome_tuples(base_report)
+              if not tuples:
+                  print(f"{leg.name}: machine_tv_base.json contains no cases", file=sys.stderr)
+                  sys.exit(1)
               legs[leg.name] = {
-                  "tuples": outcome_tuples(base_report),
+                  "tuples": tuples,
                   "metadata": metadata,
               }
 
