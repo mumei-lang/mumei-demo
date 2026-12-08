@@ -418,3 +418,61 @@ def test_cli_generate_external_cohort_and_score_roundtrip(tmp_path: Path) -> Non
     assert score_data["digest_pins"]["manifest_sha256"] == hashlib.sha256(
         (out_dir / "packets_manifest.json").read_bytes()
     ).hexdigest()
+
+
+def test_invalid_expected_verdict_or_category_fails_closed(tmp_path: Path) -> None:
+    bad_cases = [dataclasses.asdict(c) for c in _z3_backed_external_cohort()]
+    bad_cases[0]["expected_verdict"] = "approve_spec_chagne"
+    bad_file = tmp_path / "typo_cohort.json"
+    bad_file.write_text(json.dumps(bad_cases, indent=2), encoding="utf-8")
+
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "scripts/t7c2_blinded_packets.py",
+            "generate",
+            "--cohort-file",
+            str(bad_file),
+            "--out-dir",
+            str(tmp_path / "out"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "invalid expected_verdict" in proc.stderr
+
+    # Also fail closed in score_reviewer_verdicts if an answer_key entry has a typo.
+    cohort = _z3_backed_external_cohort()
+    manifest, _packets, answer_key, _template = build_blinded_bundle(
+        cohort=cohort,
+        rehearsal_only=False,
+    )
+    answer_key["entries"][0]["expected_verdict"] = "approve_spec_chagne"
+    manifest["answer_key_sha256"] = hashlib.sha256(
+        (json.dumps(answer_key, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
+    ).hexdigest()
+    sheet = {
+        "schema": SCHEMA_VERDICT_SHEET,
+        "reviewer_id": "human-alice",
+        "reviewer_is_independent_human": True,
+        "not_packet_author_attestation": True,
+        "verdicts": [
+            {
+                "packet_id": e["packet_id"],
+                "verdict": "approve_spec_change",
+                "duration_seconds": 30.0,
+                "rationale": "Checked.",
+            }
+            for e in answer_key["entries"]
+        ],
+    }
+    report = score_reviewer_verdicts(
+        manifest=manifest,
+        answer_key=answer_key,
+        verdict_sheets=[sheet],
+    )
+    assert report["t7_c2_status"] == "not-measurable"
+    assert any("invalid expected_verdict" in p for p in report["problems"])
+

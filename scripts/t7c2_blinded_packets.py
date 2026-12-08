@@ -45,10 +45,14 @@ SCHEMA_SCORE_REPORT = "mumei-demo.t7c2-score-report/v0"
 
 PREREGISTRATION_DOC = "docs/analysis/2026-12-08-oss-audit-and-human-review-t7c2-preregistration.md"
 
-VALID_VERDICTS = (
+VALID_EXPECTED_VERDICTS = (
     "approve_spec_change",
     "reject_spec_change",
     "fix_implementation",
+)
+
+VALID_VERDICTS = (
+    *VALID_EXPECTED_VERDICTS,
     "needs_more_context",
 )
 
@@ -375,11 +379,19 @@ def load_external_cohort(path: Path) -> tuple[CohortCase, ...]:
     for idx, item in enumerate(raw):
         if not isinstance(item, dict):
             raise ValueError(f"cohort entry #{idx} must be a JSON object")
+        category = str(item["category"])
+        expected_verdict = str(item["expected_verdict"])
+        if category not in REQUIRED_CATEGORIES:
+            raise ValueError(f"cohort entry #{idx} has invalid category {category!r}")
+        if expected_verdict not in VALID_EXPECTED_VERDICTS:
+            raise ValueError(
+                f"cohort entry #{idx} has invalid expected_verdict {expected_verdict!r}"
+            )
         cases.append(
             CohortCase(
                 case_key=str(item["case_key"]),
-                category=str(item["category"]),
-                expected_verdict=str(item["expected_verdict"]),
+                category=category,
+                expected_verdict=expected_verdict,
                 auto_provisional_eligible=bool(item["auto_provisional_eligible"]),
                 atom=str(item["atom"]),
                 domain_context=str(item["domain_context"]),
@@ -641,6 +653,12 @@ def score_reviewer_verdicts(
     for entry in answer_key.get("entries", []):
         pid = entry.get("packet_id")
         if isinstance(pid, str) and pid:
+            if entry.get("category") not in REQUIRED_CATEGORIES:
+                problems.append(f"answer_key entry {pid!r} has invalid category {entry.get('category')!r}")
+            if entry.get("expected_verdict") not in VALID_EXPECTED_VERDICTS:
+                problems.append(
+                    f"answer_key entry {pid!r} has invalid expected_verdict {entry.get('expected_verdict')!r}"
+                )
             key_by_id[pid] = entry
 
     manifest_packets = manifest.get("packets", [])
