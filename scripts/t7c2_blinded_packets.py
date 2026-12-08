@@ -379,14 +379,16 @@ def load_external_cohort(path: Path) -> tuple[CohortCase, ...]:
     for idx, item in enumerate(raw):
         if not isinstance(item, dict):
             raise ValueError(f"cohort entry #{idx} must be a JSON object")
-        category = str(item["category"]).strip()
-        expected_verdict = str(item["expected_verdict"]).strip()
-        if not category:
-            raise ValueError(f"cohort entry #{idx} has empty category")
-        if expected_verdict not in VALID_EXPECTED_VERDICTS:
+        raw_category = item.get("category")
+        if not isinstance(raw_category, str) or not raw_category.strip():
+            raise ValueError(f"cohort entry #{idx} must have a non-empty string category")
+        category = raw_category.strip()
+        raw_expected_verdict = item.get("expected_verdict")
+        if not isinstance(raw_expected_verdict, str) or raw_expected_verdict.strip() not in VALID_EXPECTED_VERDICTS:
             raise ValueError(
-                f"cohort entry #{idx} has invalid expected_verdict {expected_verdict!r}"
+                f"cohort entry #{idx} has invalid expected_verdict {raw_expected_verdict!r}"
             )
+        expected_verdict = raw_expected_verdict.strip()
         cases.append(
             CohortCase(
                 case_key=str(item["case_key"]),

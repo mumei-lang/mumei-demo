@@ -443,6 +443,28 @@ def test_invalid_expected_verdict_or_category_fails_closed(tmp_path: Path) -> No
     assert proc.returncode == 1
     assert "invalid expected_verdict" in proc.stderr
 
+    # Null category must be rejected rather than coerced to "None".
+    null_cat_cases = [dataclasses.asdict(c) for c in _z3_backed_external_cohort()]
+    null_cat_cases[0]["category"] = None
+    null_cat_file = tmp_path / "null_cat_cohort.json"
+    null_cat_file.write_text(json.dumps(null_cat_cases, indent=2), encoding="utf-8")
+    proc_null = subprocess.run(
+        [
+            sys.executable,
+            "scripts/t7c2_blinded_packets.py",
+            "generate",
+            "--cohort-file",
+            str(null_cat_file),
+            "--out-dir",
+            str(tmp_path / "out_null"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_null.returncode == 1
+    assert "non-empty string category" in proc_null.stderr
+
     # Also fail closed in score_reviewer_verdicts if an answer_key entry has a typo.
     cohort = _z3_backed_external_cohort()
     manifest, _packets, answer_key, _template = build_blinded_bundle(
