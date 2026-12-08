@@ -379,10 +379,10 @@ def load_external_cohort(path: Path) -> tuple[CohortCase, ...]:
     for idx, item in enumerate(raw):
         if not isinstance(item, dict):
             raise ValueError(f"cohort entry #{idx} must be a JSON object")
-        category = str(item["category"])
-        expected_verdict = str(item["expected_verdict"])
-        if category not in REQUIRED_CATEGORIES:
-            raise ValueError(f"cohort entry #{idx} has invalid category {category!r}")
+        category = str(item["category"]).strip()
+        expected_verdict = str(item["expected_verdict"]).strip()
+        if not category:
+            raise ValueError(f"cohort entry #{idx} has empty category")
         if expected_verdict not in VALID_EXPECTED_VERDICTS:
             raise ValueError(
                 f"cohort entry #{idx} has invalid expected_verdict {expected_verdict!r}"
@@ -653,8 +653,9 @@ def score_reviewer_verdicts(
     for entry in answer_key.get("entries", []):
         pid = entry.get("packet_id")
         if isinstance(pid, str) and pid:
-            if entry.get("category") not in REQUIRED_CATEGORIES:
-                problems.append(f"answer_key entry {pid!r} has invalid category {entry.get('category')!r}")
+            cat = entry.get("category")
+            if not isinstance(cat, str) or not cat.strip():
+                problems.append(f"answer_key entry {pid!r} has empty or non-string category {cat!r}")
             if entry.get("expected_verdict") not in VALID_EXPECTED_VERDICTS:
                 problems.append(
                     f"answer_key entry {pid!r} has invalid expected_verdict {entry.get('expected_verdict')!r}"

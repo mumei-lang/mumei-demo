@@ -476,3 +476,41 @@ def test_invalid_expected_verdict_or_category_fails_closed(tmp_path: Path) -> No
     assert report["t7_c2_status"] == "not-measurable"
     assert any("invalid expected_verdict" in p for p in report["problems"])
 
+
+def test_additional_category_beyond_required_three_is_allowed() -> None:
+    base = list(_z3_backed_external_cohort())
+    extra = dataclasses.replace(
+        base[0],
+        case_key="mb_01_migration_backlog_p6",
+        category="migration_decision_backlog",
+    )
+    cohort = tuple(base + [extra])
+    manifest, _packets, answer_key, _template = build_blinded_bundle(
+        cohort=cohort,
+        rehearsal_only=False,
+    )
+    sheet = {
+        "schema": SCHEMA_VERDICT_SHEET,
+        "reviewer_id": "human-alice",
+        "reviewer_is_independent_human": True,
+        "not_packet_author_attestation": True,
+        "verdicts": [
+            {
+                "packet_id": e["packet_id"],
+                "verdict": e["expected_verdict"],
+                "duration_seconds": 35.0,
+                "rationale": "Checked.",
+            }
+            for e in answer_key["entries"]
+        ],
+    }
+    report = score_reviewer_verdicts(
+        manifest=manifest,
+        answer_key=answer_key,
+        verdict_sheets=[sheet],
+    )
+    assert report["t7_c2_status"] == "measured"
+    assert "migration_decision_backlog" in report["per_category"]
+    assert report["per_category"]["migration_decision_backlog"]["total"] == 1
+
+
