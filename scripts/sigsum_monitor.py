@@ -49,6 +49,10 @@ class SigsumMonitorError(Exception):
     """The monitor could not complete its scan (operational failure)."""
 
 
+class SigsumTransportError(SigsumMonitorError):
+    """Transient HTTP/network failure talking to the Sigsum log."""
+
+
 class SigsumConfigError(Exception):
     """Invalid monitor CLI configuration (must fail CI, not skip)."""
 
@@ -59,7 +63,7 @@ def _get(url: str, timeout: float = 20.0) -> str:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.read().decode("utf-8")
     except (urllib.error.URLError, OSError, UnicodeDecodeError) as exc:
-        raise SigsumMonitorError(f"GET {url} failed: {exc}") from exc
+        raise SigsumTransportError(f"GET {url} failed: {exc}") from exc
 
 
 def fetch_tree_size(log_url: str) -> int:
@@ -269,6 +273,10 @@ def scan_for_key_usage(
                 )
             else:
                 report["inclusion_verified"] += 1
+        except SigsumTransportError as exc:
+            if not report["unexpected"]:
+                raise
+            report["integrity_problems"].append(f"inclusion proof for leaf {entry['checksum'][:16]}… failed: {exc}")
         except (sigsum_verify.SigsumVerifyError, SigsumMonitorError) as exc:
             report["integrity_problems"].append(f"inclusion proof for leaf {entry['checksum'][:16]}… failed: {exc}")
         except ValueError:
