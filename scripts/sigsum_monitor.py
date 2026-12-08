@@ -34,8 +34,12 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from scripts import sigsum_verify
-from scripts.sigsum_verify import key_hash
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts import sigsum_verify  # noqa: E402
+from scripts.sigsum_verify import key_hash  # noqa: E402
 
 MONITOR_SCHEMA = "mumei-demo.sigsum-monitor/v1"
 DEFAULT_BATCH_SIZE = 256
@@ -45,20 +49,31 @@ class SigsumMonitorError(Exception):
     """The monitor could not complete its scan (operational failure)."""
 
 
+class SigsumTransportError(SigsumMonitorError):
+    """Transient HTTP/network failure talking to the Sigsum log."""
+
+
+class SigsumConfigError(Exception):
+    """Invalid monitor CLI configuration (must fail CI, not skip)."""
+
+
 def _get(url: str, timeout: float = 20.0) -> str:
     request = urllib.request.Request(url, method="GET")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.read().decode()
-    except (urllib.error.URLError, OSError) as exc:
-        raise SigsumMonitorError(f"GET {url} failed: {exc}") from exc
+            return response.read().decode("utf-8")
+    except (urllib.error.URLError, OSError, UnicodeDecodeError) as exc:
+        raise SigsumTransportError(f"GET {url} failed: {exc}") from exc
 
 
 def fetch_tree_size(log_url: str) -> int:
     body = _get(f"{log_url.rstrip('/')}/get-tree-head")
     for line in body.splitlines():
         if line.startswith("size="):
-            return int(line.split("=", 1)[1])
+            try:
+                return int(line.split("=", 1)[1])
+            except ValueError as exc:
+                raise SigsumMonitorError(f"get-tree-head invalid size line: {line!r}") from exc
     raise SigsumMonitorError("get-tree-head response missing size line")
 
 
@@ -73,7 +88,10 @@ def fetch_tree_head(log_url: str) -> dict:
     head: dict[str, str | int] = {}
     for line in body.splitlines():
         if line.startswith("size="):
-            head["size"] = int(line.split("=", 1)[1])
+            try:
+                head["size"] = int(line.split("=", 1)[1])
+            except ValueError as exc:
+                raise SigsumMonitorError(f"get-tree-head invalid size line: {line!r}") from exc
         elif line.startswith("root_hash="):
             head["root_hash"] = line.split("=", 1)[1]
         elif line.startswith("signature="):
@@ -107,9 +125,15 @@ def fetch_inclusion_proof(log_url: str, tree_size: int, leaf_hash_hex: str) -> t
     node_hashes: list[bytes] = []
     for line in body.splitlines():
         if line.startswith("leaf_index="):
-            leaf_index = int(line.split("=", 1)[1])
+            try:
+                leaf_index = int(line.split("=", 1)[1])
+            except ValueError as exc:
+                raise SigsumMonitorError(f"inclusion proof invalid leaf_index line: {line!r}") from exc
         elif line.startswith("node_hash="):
-            node_hashes.append(bytes.fromhex(line.split("=", 1)[1]))
+            try:
+                node_hashes.append(bytes.fromhex(line.split("=", 1)[1]))
+            except ValueError as exc:
+                raise SigsumMonitorError(f"inclusion proof invalid node_hash line: {line!r}") from exc
     if leaf_index is None:
         raise SigsumMonitorError("inclusion proof response missing leaf_index line")
     return leaf_index, node_hashes
@@ -149,11 +173,18 @@ def scan_for_key_usage(
     they mean the evidence substrate itself is untrustworthy, which an
     operator must investigate — never a silent skip.
     """
+    if start_index < 0:
+        raise SigsumMonitorError("start_index must be >= 0")
+    if batch_size < 1:
+        raise SigsumMonitorError("batch_size must be >= 1")
     our_keyhash = key_hash(public_key).hex()
     head = fetch_tree_head(log_url)
     tree_size = int(head["size"])
-    root_hash = bytes.fromhex(str(head["root_hash"]))
-    tree_signature = bytes.fromhex(str(head["signature"]))
+    try:
+        root_hash = bytes.fromhex(str(head["root_hash"]))
+        tree_signature = bytes.fromhex(str(head["signature"]))
+    except ValueError as exc:
+        raise SigsumMonitorError(f"get-tree-head response has invalid hex fields: {exc}") from exc
     report = {
         "schema": MONITOR_SCHEMA,
         "log_url": log_url,
@@ -242,8 +273,16 @@ def scan_for_key_usage(
                 )
             else:
                 report["inclusion_verified"] += 1
-        except sigsum_verify.SigsumVerifyError as exc:
+        except SigsumTransportError as exc:
+            if not report["unexpected"]:
+                raise
             report["integrity_problems"].append(f"inclusion proof for leaf {entry['checksum'][:16]}… failed: {exc}")
+        except (sigsum_verify.SigsumVerifyError, SigsumMonitorError) as exc:
+            report["integrity_problems"].append(f"inclusion proof for leaf {entry['checksum'][:16]}… failed: {exc}")
+        except ValueError:
+            report["integrity_problems"].append(
+                f"inclusion proof skipped for leaf at index {entry['leaf_index']} due to malformed hex fields"
+            )
 
     if report["unexpected"] or report["integrity_problems"]:
         report["status"] = "alert"
@@ -285,15 +324,33 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
 
     try:
-        public_key = bytes.fromhex(args.public_key_hex)
+        try:
+            public_key = bytes.fromhex(args.public_key_hex)
+        except ValueError as exc:
+            raise SigsumConfigError(f"invalid --public-key-hex: {exc}") from exc
         if len(public_key) != 32:
-            raise SigsumMonitorError("public key must be 32 bytes")
-        expected = load_expected_digests(args.expected_digests)
+            raise SigsumConfigError("public key must be 32 bytes")
+        try:
+            expected = load_expected_digests(args.expected_digests)
+        except OSError as exc:
+            raise SigsumConfigError(f"could not read --expected-digests: {exc}") from exc
         log_public_key = None
         if args.log_public_key_hex:
-            log_public_key = bytes.fromhex(args.log_public_key_hex)
+            try:
+                log_public_key = bytes.fromhex(args.log_public_key_hex)
+            except ValueError as exc:
+                raise SigsumConfigError(f"invalid --log-public-key-hex: {exc}") from exc
             if len(log_public_key) != 32:
-                raise SigsumMonitorError("log public key must be 32 bytes")
+                raise SigsumConfigError("log public key must be 32 bytes")
+        if args.start_index < 0:
+            raise SigsumConfigError("--start-index must be >= 0")
+        if args.batch_size < 1:
+            raise SigsumConfigError("--batch-size must be >= 1")
+    except SigsumConfigError as exc:
+        print(f"sigsum monitor configuration error: {exc}", file=sys.stderr)
+        return 3
+
+    try:
         report = scan_for_key_usage(
             args.log_url,
             public_key,
