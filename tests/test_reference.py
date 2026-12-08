@@ -387,6 +387,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/run_golden_path_live_llm.py": ["--scenario-dir", "--atom", "--mumei-bin", "--output-dir", "--with-llm", "--model", "--include-full-text"],
         "scripts/package_iteration2_bundle.py": ["--plan", "--executor-output", "--candidate-dir", "--iteration1-artifact", "--candidate-manifest", "--output-dir", "--producer-merge-commit", "--synthetic", "--generation-workspace", "--generation-evidence", "--producer-note"],
         "scripts/generate_iteration2_freeze_plan.py": ["--iteration1-report", "--artifact-reference", "--candidate-manifest", "--candidate-manifest-document", "--generation-freeze-handoff", "--executor-identity", "--lane", "--output"],
+        "scripts/t7c2_blinded_packets.py": [],
     }
     for script_path, parser in capture_parsers():
         option_strings = [
