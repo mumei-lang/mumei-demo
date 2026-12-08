@@ -722,3 +722,22 @@ def test_workflow_integrity_problem_alert_files_issue(our_key, our_message, tmp_
         mock.stop()
     assert proc.returncode == 1
     assert any(call.startswith("issue create ") for call in gh_calls), gh_calls
+
+
+def test_malformed_hex_leaf_for_our_key_stays_integrity_alert(our_key, monkeypatch):
+    our_kh = key_hash(_raw(our_key)).hex()
+    responses = {
+        "/get-tree-head": f"size=1\nroot_hash={'00' * 32}\nsignature={'00' * 64}\n",
+        "/get-leaves/0/1": f"leaf=nothex nothex {our_kh}\n",
+    }
+
+    def fake_get(url: str, timeout: float = 20.0) -> str:
+        for suffix, body in responses.items():
+            if url.endswith(suffix):
+                return body
+        raise AssertionError(f"unexpected URL {url}")
+
+    monkeypatch.setattr(sigsum_monitor, "_get", fake_get)
+    report = sigsum_monitor.scan_for_key_usage("http://example.invalid", _raw(our_key), set())
+    assert report["status"] == "alert"
+    assert any("malformed hex" in p for p in report["integrity_problems"])

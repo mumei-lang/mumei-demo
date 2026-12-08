@@ -53,8 +53,8 @@ def _get(url: str, timeout: float = 20.0) -> str:
     request = urllib.request.Request(url, method="GET")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.read().decode()
-    except (urllib.error.URLError, OSError) as exc:
+            return response.read().decode("utf-8")
+    except (urllib.error.URLError, OSError, UnicodeDecodeError) as exc:
         raise SigsumMonitorError(f"GET {url} failed: {exc}") from exc
 
 
@@ -267,6 +267,10 @@ def scan_for_key_usage(
                 report["inclusion_verified"] += 1
         except sigsum_verify.SigsumVerifyError as exc:
             report["integrity_problems"].append(f"inclusion proof for leaf {entry['checksum'][:16]}… failed: {exc}")
+        except ValueError:
+            report["integrity_problems"].append(
+                f"inclusion proof skipped for leaf at index {entry['leaf_index']} due to malformed hex fields"
+            )
 
     if report["unexpected"] or report["integrity_problems"]:
         report["status"] = "alert"
@@ -308,13 +312,22 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
 
     try:
-        public_key = bytes.fromhex(args.public_key_hex)
+        try:
+            public_key = bytes.fromhex(args.public_key_hex)
+        except ValueError as exc:
+            raise SigsumMonitorError(f"invalid --public-key-hex: {exc}") from exc
         if len(public_key) != 32:
             raise SigsumMonitorError("public key must be 32 bytes")
-        expected = load_expected_digests(args.expected_digests)
+        try:
+            expected = load_expected_digests(args.expected_digests)
+        except OSError as exc:
+            raise SigsumMonitorError(f"could not read --expected-digests: {exc}") from exc
         log_public_key = None
         if args.log_public_key_hex:
-            log_public_key = bytes.fromhex(args.log_public_key_hex)
+            try:
+                log_public_key = bytes.fromhex(args.log_public_key_hex)
+            except ValueError as exc:
+                raise SigsumMonitorError(f"invalid --log-public-key-hex: {exc}") from exc
             if len(log_public_key) != 32:
                 raise SigsumMonitorError("log public key must be 32 bytes")
         report = scan_for_key_usage(
@@ -325,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
             batch_size=args.batch_size,
             log_public_key=log_public_key,
         )
-    except (SigsumMonitorError, ValueError, OSError) as exc:
+    except SigsumMonitorError as exc:
         print(f"sigsum monitor operational error: {exc}", file=sys.stderr)
         return 2
 
