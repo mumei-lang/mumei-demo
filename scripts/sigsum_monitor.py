@@ -34,8 +34,12 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from scripts import sigsum_verify
-from scripts.sigsum_verify import key_hash
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts import sigsum_verify  # noqa: E402
+from scripts.sigsum_verify import key_hash  # noqa: E402
 
 MONITOR_SCHEMA = "mumei-demo.sigsum-monitor/v1"
 DEFAULT_BATCH_SIZE = 256
@@ -58,7 +62,10 @@ def fetch_tree_size(log_url: str) -> int:
     body = _get(f"{log_url.rstrip('/')}/get-tree-head")
     for line in body.splitlines():
         if line.startswith("size="):
-            return int(line.split("=", 1)[1])
+            try:
+                return int(line.split("=", 1)[1])
+            except ValueError as exc:
+                raise SigsumMonitorError(f"get-tree-head invalid size line: {line!r}") from exc
     raise SigsumMonitorError("get-tree-head response missing size line")
 
 
@@ -73,7 +80,10 @@ def fetch_tree_head(log_url: str) -> dict:
     head: dict[str, str | int] = {}
     for line in body.splitlines():
         if line.startswith("size="):
-            head["size"] = int(line.split("=", 1)[1])
+            try:
+                head["size"] = int(line.split("=", 1)[1])
+            except ValueError as exc:
+                raise SigsumMonitorError(f"get-tree-head invalid size line: {line!r}") from exc
         elif line.startswith("root_hash="):
             head["root_hash"] = line.split("=", 1)[1]
         elif line.startswith("signature="):
@@ -107,9 +117,15 @@ def fetch_inclusion_proof(log_url: str, tree_size: int, leaf_hash_hex: str) -> t
     node_hashes: list[bytes] = []
     for line in body.splitlines():
         if line.startswith("leaf_index="):
-            leaf_index = int(line.split("=", 1)[1])
+            try:
+                leaf_index = int(line.split("=", 1)[1])
+            except ValueError as exc:
+                raise SigsumMonitorError(f"inclusion proof invalid leaf_index line: {line!r}") from exc
         elif line.startswith("node_hash="):
-            node_hashes.append(bytes.fromhex(line.split("=", 1)[1]))
+            try:
+                node_hashes.append(bytes.fromhex(line.split("=", 1)[1]))
+            except ValueError as exc:
+                raise SigsumMonitorError(f"inclusion proof invalid node_hash line: {line!r}") from exc
     if leaf_index is None:
         raise SigsumMonitorError("inclusion proof response missing leaf_index line")
     return leaf_index, node_hashes
@@ -149,11 +165,18 @@ def scan_for_key_usage(
     they mean the evidence substrate itself is untrustworthy, which an
     operator must investigate — never a silent skip.
     """
+    if start_index < 0:
+        raise SigsumMonitorError("start_index must be >= 0")
+    if batch_size < 1:
+        raise SigsumMonitorError("batch_size must be >= 1")
     our_keyhash = key_hash(public_key).hex()
     head = fetch_tree_head(log_url)
     tree_size = int(head["size"])
-    root_hash = bytes.fromhex(str(head["root_hash"]))
-    tree_signature = bytes.fromhex(str(head["signature"]))
+    try:
+        root_hash = bytes.fromhex(str(head["root_hash"]))
+        tree_signature = bytes.fromhex(str(head["signature"]))
+    except ValueError as exc:
+        raise SigsumMonitorError(f"get-tree-head response has invalid hex fields: {exc}") from exc
     report = {
         "schema": MONITOR_SCHEMA,
         "log_url": log_url,
@@ -302,7 +325,7 @@ def main(argv: list[str] | None = None) -> int:
             batch_size=args.batch_size,
             log_public_key=log_public_key,
         )
-    except SigsumMonitorError as exc:
+    except (SigsumMonitorError, ValueError, OSError) as exc:
         print(f"sigsum monitor operational error: {exc}", file=sys.stderr)
         return 2
 

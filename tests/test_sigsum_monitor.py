@@ -1,14 +1,23 @@
 """Tests for scripts/sigsum_monitor.py against an in-process mock log."""
 from __future__ import annotations
 
+import json
+import os
+import stat
+import subprocess
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from scripts import sigsum_monitor
 from scripts.sigsum_verify import key_hash, sha256
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW_PATH = REPO_ROOT / ".github" / "workflows" / "sigsum-monitor.yml"
 
 
 def _key():
@@ -339,3 +348,377 @@ def test_inclusion_index_disagreement_detected(our_key, our_message):
     # honest mock: index agrees, verified
     assert report["inclusion_verified"] == 1
     assert report["integrity_problems"] == []
+
+
+def _clean_python_env() -> dict[str, str]:
+    env = dict(os.environ)
+    env.pop("PYTHONPATH", None)
+    return env
+
+
+def test_direct_script_invocation_without_pythonpath_succeeds(our_key, our_message, tmp_path):
+    """CI invokes ``python3 scripts/sigsum_monitor.py`` without PYTHONPATH.
+
+    Direct execution must resolve ``scripts.sigsum_verify`` cleanly from both
+    the repository root and an arbitrary working directory.
+    """
+    line = _leaf_line(our_message, our_key)
+    mock = MockMonitorLog([line])
+    registry = tmp_path / "expected.txt"
+    registry.write_text(sha256(our_message).hex() + "\n", encoding="utf-8")
+    out_repo = tmp_path / "report-repo.json"
+    out_other = tmp_path / "report-other.json"
+    try:
+        for cwd, out_path, script_arg in (
+            (REPO_ROOT, out_repo, "scripts/sigsum_monitor.py"),
+            (tmp_path, out_other, str(REPO_ROOT / "scripts" / "sigsum_monitor.py")),
+        ):
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    script_arg,
+                    "--log-url", mock.url,
+                    "--public-key-hex", _raw(our_key).hex(),
+                    "--expected-digests", str(registry),
+                    "--log-public-key-hex", _raw(mock.log_key).hex(),
+                    "--start-index", "0",
+                    "--output", str(out_path),
+                ],
+                cwd=cwd,
+                env=_clean_python_env(),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            assert proc.returncode == 0, proc.stderr
+            report = json.loads(out_path.read_text(encoding="utf-8"))
+            assert report["schema"] == sigsum_monitor.MONITOR_SCHEMA
+            assert report["status"] == "ok"
+            assert report["tree_head_verified"] == "verified"
+    finally:
+        mock.stop()
+
+
+def test_direct_script_invocation_alert_writes_report_and_exits_1(our_key, our_message, tmp_path):
+    line = _leaf_line(our_message, our_key)
+    mock = MockMonitorLog([line])
+    registry = tmp_path / "expected.txt"
+    registry.write_text("# empty registry\n", encoding="utf-8")
+    out = tmp_path / "report.json"
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "scripts/sigsum_monitor.py",
+                "--log-url", mock.url,
+                "--public-key-hex", _raw(our_key).hex(),
+                "--expected-digests", str(registry),
+                "--log-public-key-hex", _raw(mock.log_key).hex(),
+                "--output", str(out),
+            ],
+            cwd=REPO_ROOT,
+            env=_clean_python_env(),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    finally:
+        mock.stop()
+    assert proc.returncode == 1
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["status"] == "alert"
+    assert len(report["unexpected"]) == 1
+
+
+@pytest.mark.parametrize(
+    "extra_args",
+    [
+        ["--public-key-hex", "not-hex", "--expected-digests", "{registry}"],
+        ["--public-key-hex", "aa" * 16, "--expected-digests", "{registry}"],
+        ["--public-key-hex", "aa" * 32, "--expected-digests", "{missing}"],
+        ["--public-key-hex", "aa" * 32, "--expected-digests", "{registry}", "--log-public-key-hex", "not-hex"],
+        ["--public-key-hex", "aa" * 32, "--expected-digests", "{registry}", "--start-index", "-1"],
+        ["--public-key-hex", "aa" * 32, "--expected-digests", "{registry}", "--batch-size", "0"],
+    ],
+)
+def test_cli_operational_and_input_errors_exit_2_without_report(tmp_path, extra_args):
+    registry = tmp_path / "expected.txt"
+    registry.write_text("# empty\n", encoding="utf-8")
+    out = tmp_path / "report.json"
+    formatted = [
+        arg.format(registry=str(registry), missing=str(tmp_path / "missing.txt"))
+        for arg in extra_args
+    ]
+    rc = sigsum_monitor.main(
+        ["--log-url", "http://127.0.0.1:1", "--output", str(out), *formatted]
+    )
+    assert rc == 2
+    assert not out.exists()
+
+
+@pytest.mark.parametrize(
+    "tree_head_body",
+    [
+        "size=notanint\nroot_hash=" + ("00" * 32) + "\nsignature=" + ("00" * 64) + "\n",
+        "size=1\nroot_hash=zzzz\nsignature=" + ("00" * 64) + "\n",
+        "size=1\nroot_hash=" + ("00" * 32) + "\nsignature=zzzz\n",
+    ],
+)
+def test_malformed_tree_head_fields_raise_operational_error(our_key, monkeypatch, tree_head_body):
+    monkeypatch.setattr(sigsum_monitor, "_get", lambda url, timeout=20.0: tree_head_body)
+    with pytest.raises(sigsum_monitor.SigsumMonitorError):
+        sigsum_monitor.scan_for_key_usage("http://example.invalid", _raw(our_key), set())
+
+
+@pytest.mark.parametrize(
+    "proof_body",
+    [
+        "leaf_index=notanint\n",
+        "leaf_index=0\nnode_hash=zzzz\n",
+    ],
+)
+def test_malformed_inclusion_proof_fields_raise_operational_error(monkeypatch, proof_body):
+    monkeypatch.setattr(sigsum_monitor, "_get", lambda url, timeout=20.0: proof_body)
+    with pytest.raises(sigsum_monitor.SigsumMonitorError):
+        sigsum_monitor.fetch_inclusion_proof("http://example.invalid", 1, "00" * 32)
+
+
+def _extract_workflow_scan_script() -> str:
+    """Extract the exact bash script of the 'Scan log for unexpected key usage' step."""
+    lines = WORKFLOW_PATH.read_text(encoding="utf-8").splitlines()
+    step_idx = next(
+        i for i, line in enumerate(lines)
+        if line.strip() == "- name: Scan log for unexpected key usage"
+    )
+    run_idx = next(
+        i for i in range(step_idx + 1, len(lines))
+        if lines[i].lstrip().startswith("run: |")
+    )
+    run_indent = len(lines[run_idx]) - len(lines[run_idx].lstrip())
+    body: list[str] = []
+    content_indent: int | None = None
+    for line in lines[run_idx + 1:]:
+        if not line.strip():
+            body.append("")
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent <= run_indent:
+            break
+        if content_indent is None:
+            content_indent = indent
+        body.append(line[content_indent:])
+    return "\n".join(body) + "\n"
+
+
+def _run_workflow_scan_step(
+    tmp_path: Path,
+    *,
+    monitor_script_text: str | None = None,
+    log_url: str = "http://127.0.0.1:1",
+    public_key_hex: str = "aa" * 32,
+    log_key_hex: str = "",
+    existing_issue_number: str = "",
+    registry_text: str | None = None,
+    stale_report_text: str | None = None,
+) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+    """Run the exact workflow step script in an isolated workspace with stubbed ``gh``."""
+    work = tmp_path / "workspace"
+    (work / "scripts").mkdir(parents=True)
+    if monitor_script_text is None:
+        (work / "scripts" / "sigsum_monitor.py").symlink_to(REPO_ROOT / "scripts" / "sigsum_monitor.py")
+        (work / "scripts" / "sigsum_verify.py").symlink_to(REPO_ROOT / "scripts" / "sigsum_verify.py")
+        init_src = REPO_ROOT / "scripts" / "__init__.py"
+        if init_src.exists():
+            (work / "scripts" / "__init__.py").symlink_to(init_src)
+    else:
+        (work / "scripts" / "sigsum_monitor.py").write_text(monitor_script_text, encoding="utf-8")
+
+    if registry_text is not None:
+        (work / "sigsum-expected-digests.txt").write_text(registry_text, encoding="utf-8")
+    if stale_report_text is not None:
+        (work / "sigsum-monitor-report.json").write_text(stale_report_text, encoding="utf-8")
+
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    gh_log = tmp_path / "gh.log"
+    gh_stub = bin_dir / "gh"
+    gh_stub.write_text(
+        f"""#!/usr/bin/env bash
+printf '%s\\n' "$*" >> {str(gh_log)!r}
+if [ "$1" = "issue" ] && [ "$2" = "list" ]; then
+  printf '%s' {existing_issue_number!r}
+fi
+exit 0
+""",
+        encoding="utf-8",
+    )
+    gh_stub.chmod(gh_stub.stat().st_mode | stat.S_IXUSR)
+
+    # Ensure python3 on PATH resolves to the active test interpreter (which has cryptography).
+    py_stub = bin_dir / "python3"
+    py_stub.symlink_to(sys.executable)
+
+    env = _clean_python_env()
+    env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
+    env["GH_TOKEN"] = "dummy-token"
+    env["GITHUB_REPOSITORY"] = "mumei-lang/mumei-demo"
+    env["GITHUB_SERVER_URL"] = "https://github.com"
+    env["GITHUB_RUN_ID"] = "123456789"
+    env["SIGSUM_LOG_URL"] = log_url
+    env["SIGSUM_PUBLIC_KEY"] = public_key_hex
+    env["SIGSUM_LOG_KEY"] = log_key_hex
+
+    script = _extract_workflow_scan_script()
+    proc = subprocess.run(
+        ["bash", "-e", "-c", script],
+        cwd=work,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    gh_calls = gh_log.read_text(encoding="utf-8").splitlines() if gh_log.exists() else []
+    return proc, gh_calls
+
+
+def test_workflow_startup_module_not_found_does_not_file_alert_issue(tmp_path):
+    """Reproduce run 47791658616: ModuleNotFoundError exits 1 without a report
+    and must fail the job without filing a key-misuse issue."""
+    proc, gh_calls = _run_workflow_scan_step(
+        tmp_path,
+        monitor_script_text="import nonexistent_module_for_regression_test\n",
+    )
+    assert proc.returncode == 1
+    assert "ModuleNotFoundError" in proc.stderr
+    assert "::error::" in proc.stdout
+    assert gh_calls == []
+
+
+def test_workflow_stale_alert_report_is_cleared_before_startup_crash(tmp_path):
+    stale = json.dumps(
+        {
+            "schema": sigsum_monitor.MONITOR_SCHEMA,
+            "status": "alert",
+            "unexpected": [{"checksum": "00" * 32, "leaf_index": 0}],
+            "integrity_problems": [],
+        }
+    )
+    proc, gh_calls = _run_workflow_scan_step(
+        tmp_path,
+        monitor_script_text="raise RuntimeError('startup boom')\n",
+        stale_report_text=stale,
+    )
+    assert proc.returncode == 1
+    assert "::error::" in proc.stdout
+    assert gh_calls == []
+
+
+@pytest.mark.parametrize(
+    "fake_report",
+    [
+        "{not valid json",
+        json.dumps({"schema": "wrong/v0", "status": "alert", "unexpected": [{"x": 1}], "integrity_problems": []}),
+        json.dumps({"schema": sigsum_monitor.MONITOR_SCHEMA, "status": "ok", "unexpected": [], "integrity_problems": []}),
+        json.dumps({"schema": sigsum_monitor.MONITOR_SCHEMA, "status": "alert", "unexpected": [], "integrity_problems": []}),
+    ],
+)
+def test_workflow_exit_1_with_non_alert_or_corrupt_report_does_not_file_issue(tmp_path, fake_report):
+    script = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        f"Path('sigsum-monitor-report.json').write_text({fake_report!r}, encoding='utf-8')\n"
+        "sys.exit(1)\n"
+    )
+    proc, gh_calls = _run_workflow_scan_step(tmp_path, monitor_script_text=script)
+    assert proc.returncode == 1
+    assert "::error::" in proc.stdout
+    assert gh_calls == []
+
+
+def test_workflow_unexpected_nonzero_exit_code_fails_without_filing_issue(tmp_path):
+    proc, gh_calls = _run_workflow_scan_step(
+        tmp_path,
+        monitor_script_text="import sys\nsys.exit(3)\n",
+    )
+    assert proc.returncode == 3
+    assert "::error::" in proc.stdout
+    assert gh_calls == []
+
+
+def test_workflow_operational_failure_exit_2_warns_and_skips(tmp_path):
+    proc, gh_calls = _run_workflow_scan_step(
+        tmp_path,
+        log_url="http://127.0.0.1:1",
+    )
+    assert proc.returncode == 0
+    assert "::warning::" in proc.stdout
+    assert gh_calls == []
+
+
+def test_workflow_clean_scan_succeeds_without_filing_issue(our_key, our_message, tmp_path):
+    line = _leaf_line(our_message, our_key)
+    mock = MockMonitorLog([line])
+    try:
+        proc, gh_calls = _run_workflow_scan_step(
+            tmp_path,
+            log_url=mock.url,
+            public_key_hex=_raw(our_key).hex(),
+            log_key_hex=_raw(mock.log_key).hex(),
+            registry_text=sha256(our_message).hex() + "\n",
+        )
+    finally:
+        mock.stop()
+    assert proc.returncode == 0, proc.stderr
+    assert gh_calls == []
+
+
+def test_workflow_genuine_unexpected_leaf_files_issue(our_key, our_message, tmp_path):
+    line = _leaf_line(our_message, our_key)
+    mock = MockMonitorLog([line])
+    try:
+        proc, gh_calls = _run_workflow_scan_step(
+            tmp_path,
+            log_url=mock.url,
+            public_key_hex=_raw(our_key).hex(),
+            log_key_hex=_raw(mock.log_key).hex(),
+        )
+    finally:
+        mock.stop()
+    assert proc.returncode == 1
+    assert any(call.startswith("issue create ") for call in gh_calls), gh_calls
+    assert not any(call.startswith("issue comment ") for call in gh_calls), gh_calls
+
+
+def test_workflow_genuine_alert_comments_on_existing_issue(our_key, our_message, tmp_path):
+    line = _leaf_line(our_message, our_key)
+    mock = MockMonitorLog([line])
+    try:
+        proc, gh_calls = _run_workflow_scan_step(
+            tmp_path,
+            log_url=mock.url,
+            public_key_hex=_raw(our_key).hex(),
+            log_key_hex=_raw(mock.log_key).hex(),
+            existing_issue_number="795",
+        )
+    finally:
+        mock.stop()
+    assert proc.returncode == 1
+    assert any(call.startswith("issue comment 795 ") for call in gh_calls), gh_calls
+    assert not any(call.startswith("issue create ") for call in gh_calls), gh_calls
+
+
+def test_workflow_integrity_problem_alert_files_issue(our_key, our_message, tmp_path):
+    line = _leaf_line(our_message, our_key)
+    mock = MockMonitorLog([line], sign_tree_head=False)
+    try:
+        proc, gh_calls = _run_workflow_scan_step(
+            tmp_path,
+            log_url=mock.url,
+            public_key_hex=_raw(our_key).hex(),
+            log_key_hex=_raw(mock.log_key).hex(),
+            registry_text=sha256(our_message).hex() + "\n",
+        )
+    finally:
+        mock.stop()
+    assert proc.returncode == 1
+    assert any(call.startswith("issue create ") for call in gh_calls), gh_calls

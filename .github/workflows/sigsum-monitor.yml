@@ -58,8 +58,13 @@ jobs:
       - name: Scan log for unexpected key usage
         env:
           GH_TOKEN: ${{ github.token }}
+          SIGSUM_LOG_URL: ${{ steps.params.outputs.log_url }}
+          SIGSUM_PUBLIC_KEY: ${{ steps.params.outputs.public_key }}
+          SIGSUM_LOG_KEY: ${{ steps.params.outputs.log_key }}
         run: |
           registry=sigsum-expected-digests.txt
+          report=sigsum-monitor-report.json
+          rm -f "$report"
           if [ ! -f "$registry" ]; then
             # No submissions have ever been recorded: the expected set is
             # empty, which is correct — any leaf with our key is then
@@ -74,15 +79,15 @@ jobs:
           # grows at the log's natural rate.
           set +e
           log_key_args=()
-          if [ -n "${{ steps.params.outputs.log_key }}" ]; then
-            log_key_args+=(--log-public-key-hex "${{ steps.params.outputs.log_key }}")
+          if [ -n "$SIGSUM_LOG_KEY" ]; then
+            log_key_args+=(--log-public-key-hex "$SIGSUM_LOG_KEY")
           fi
           python3 scripts/sigsum_monitor.py \
-            --log-url "${{ steps.params.outputs.log_url }}" \
-            --public-key-hex "${{ steps.params.outputs.public_key }}" \
+            --log-url "$SIGSUM_LOG_URL" \
+            --public-key-hex "$SIGSUM_PUBLIC_KEY" \
             --expected-digests "$registry" \
             --start-index 0 \
-            --output sigsum-monitor-report.json \
+            --output "$report" \
             "${log_key_args[@]}"
           rc=$?
           set -e
@@ -90,7 +95,38 @@ jobs:
             echo "::warning::sigsum monitor operational failure (log unreachable or malformed); skipping this week"
             exit 0
           fi
-          if [ $rc -eq 1 ]; then
+          if [ $rc -eq 0 ]; then
+            exit 0
+          fi
+          # Only file a key-usage alert issue when the monitor exited 1 AND wrote
+          # a valid alert report with unexpected leaves or integrity problems.
+          # Uncaught startup/runtime exceptions (e.g. ModuleNotFoundError) also
+          # exit 1 without producing a valid alert report and must fail the job
+          # without filing a false-positive key-misuse issue.
+          if [ $rc -eq 1 ] && python3 - "$report" <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          path = Path(sys.argv[1])
+          if not path.is_file():
+              sys.exit(1)
+          try:
+              doc = json.loads(path.read_text(encoding="utf-8"))
+          except (OSError, ValueError):
+              sys.exit(1)
+          if not isinstance(doc, dict):
+              sys.exit(1)
+          if doc.get("schema") != "mumei-demo.sigsum-monitor/v1":
+              sys.exit(1)
+          if doc.get("status") != "alert":
+              sys.exit(1)
+          unexpected = doc.get("unexpected")
+          integrity = doc.get("integrity_problems")
+          has_unexpected = isinstance(unexpected, list) and len(unexpected) > 0
+          has_integrity = isinstance(integrity, list) and len(integrity) > 0
+          sys.exit(0 if (has_unexpected or has_integrity) else 1)
+          PY
+          then
             title="[sigsum-monitor] unexpected key usage detected"
             existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
               --search "in:title \"$title\"" --json number --jq '.[0].number' 2>/dev/null || true)
@@ -102,6 +138,8 @@ jobs:
             fi
             exit 1
           fi
+          echo "::error::sigsum monitor exited with code $rc without a verified alert report; not filing a key-usage alert"
+          exit "$rc"
 
       - name: Upload monitor report
         if: always()
