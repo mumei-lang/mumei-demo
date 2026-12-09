@@ -49,6 +49,7 @@ def test_real_defer_applications_l3_l5_r7_digest_pins() -> None:
         ("payment-ledger-l3", "real_migration_payment_ledger", "L3"),
         ("payment-ledger-l5", "real_migration_payment_ledger", "L5"),
         ("ymd2ord-r7", "real_migration_ymd2ord", "R7"),
+        ("ymd2ord-r10", "real_migration_ymd2ord", "R10"),
     )
     for slug, expected_lane, expected_row in cases:
         app_dir = REPO_ROOT / "proofs" / "human-decision-application" / slug

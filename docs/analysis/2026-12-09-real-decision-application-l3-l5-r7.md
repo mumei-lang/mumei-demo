@@ -5,15 +5,16 @@
 - **Authorized actor**: `AkiraTamai` (validated offline against `mumei-demo.decision-actor-policy/v0`)
 - **Boundary**: Each recorded `defer` is a business/domain decision record only — never approval, correctness, adequacy, or semantic-equivalence evidence. By design, a `defer` makes zero lane-byte mutations and retains each decision packet open for future decisions.
 
-## 1. Applied Real Human Decisions (3 Rows)
+## 1. Applied Real Human Decisions (4 Rows)
 
 | Lane | Row | Decision | Public Event | `defer.established` | Re-validation | Lane Mutation |
 |---|---|---|---|---|---|---|
 | `real_migration_payment_ledger` | `L3` | `defer` | `mumei-demo#808#issuecomment-7548587446` | `true` | `measured` | 0 bytes (packet retained open) |
 | `real_migration_payment_ledger` | `L5` | `defer` | `mumei-demo#809#issuecomment-7548611385` | `true` | `measured` | 0 bytes (packet retained open) |
 | `real_migration_ymd2ord` | `R7` | `defer` | `mumei-demo#810#issuecomment-7548625281` | `true` | `measured` | 0 bytes (packet retained open) |
+| `real_migration_ymd2ord` | `R10` | `defer` | `mumei-demo#811#issuecomment-7550148296` | `true` | `measured` | 0 bytes (packet retained open) |
 
-Note on `ymd2ord` `R10` (`mumei-demo#811#issuecomment-7548637713`): `apply_ingested_decision.py` correctly failed closed (`narrowing.status = "not_established"`) because a `narrow_domain` command requires `mumei-demo.human-decision-command/v1` with an explicit human-typed `domain_restriction` object (narrowing content is never invented by automation). `R10` therefore remains pending a follow-up `defer` (`v0`) or `narrow_domain` (`v1`) comment.
+Note on `ymd2ord` `R10`: an initial `narrow_domain` comment (`mumei-demo#811#issuecomment-7548637713`) correctly failed closed (`narrowing.status = "not_established"`) because Python `bool` exclusion cannot be written as an `.mm` `i64` `domain_restriction`; the authorized actor subsequently posted `defer` (`mumei-demo#811#issuecomment-7550148296`), completing public structured decision coverage across all `#565` rows (with deferred rows remaining explicitly open/unformalized per `#565`).
 
 ## 2. Digest Pins
 
@@ -28,3 +29,6 @@ Note on `ymd2ord` `R10` (`mumei-demo#811#issuecomment-7548637713`): `apply_inges
 | `proofs/human-decision-application/ymd2ord-r7/application.json` | `41794c79d49b27141f0f9f2f95ff445b85b008516e89f46ebfe7a5b51d00f10d` |
 | `proofs/human-decision-application/ymd2ord-r7/external-event.retrieval-recorded.json` | `f959e0429b84e0f4017cd519f683fe4d8afb32e55f8ea28d8446eaddae6a8a01` |
 | `proofs/human-decision-application/ymd2ord-r7/requirements.after.json` | `929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6` |
+| `proofs/human-decision-application/ymd2ord-r10/application.json` | `140408dfeb516a54eec08c94168aefc29bba5010a0132944600e06d6fc113238` |
+| `proofs/human-decision-application/ymd2ord-r10/external-event.retrieval-recorded.json` | `4db272f1d9a2bdfd03505b09e9d8716a9192f2e28f8eb863e36152bee6f79d7d` |
+| `proofs/human-decision-application/ymd2ord-r10/requirements.after.json` | `929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6` |
