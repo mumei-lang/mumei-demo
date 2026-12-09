@@ -42,21 +42,22 @@ To settle an open row, a human reviewer posts **only** the raw JSON object below
    ```bash
    python3 scripts/t7c2_blinded_packets.py generate \
      --cohort-file /private/path/t7c2_cohort.json \
-     --output-dir /private/path/t7c2_bundle \
-     --cohort-id v075-external-cohort-1
+     --out-dir /private/path/t7c2_bundle \
+     --answer-key-out /private/path/t7c2_answer_key.json \
+     --salt v075-external-cohort-1
    ```
 
 2. **Distribute ONLY reviewer-safe files** to each independent human reviewer (minimum 2 reviewers, never synthetic/AI identifiers):
    - Send: `packets/*.json` + a fresh copy of `verdict_sheet_template.json` (one per reviewer, renamed e.g. `verdicts_reviewer_a.json`, `verdicts_reviewer_b.json`).
-   - **Sequester (NEVER send to reviewers)**: `answer_key.json` and `/private/path/t7c2_cohort.json`.
+   - **Sequester (NEVER send to reviewers)**: `/private/path/t7c2_answer_key.json` and `/private/path/t7c2_cohort.json`.
    - Allowed reviewer verdicts per packet: `approve_spec_change`, `reject_spec_change`, `fix_implementation`, `needs_more_context`.
 
 3. **Coordinator scores completed human verdict sheets independently** (fail-closed on manifest/answer-key digest mismatch, synthetic reviewer IDs, or rehearsal cohorts):
 
    ```bash
    python3 scripts/t7c2_blinded_packets.py score \
-     --manifest /private/path/t7c2_bundle/manifest.json \
-     --answer-key /private/path/t7c2_bundle/answer_key.json \
+     --manifest /private/path/t7c2_bundle/packets_manifest.json \
+     --answer-key /private/path/t7c2_answer_key.json \
      --verdicts /private/path/verdicts_reviewer_a.json \
                 /private/path/verdicts_reviewer_b.json \
      --output /private/path/t7c2_score_report.json
