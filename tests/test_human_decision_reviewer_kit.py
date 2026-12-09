@@ -69,3 +69,54 @@ def test_real_defer_applications_l3_l5_r7_digest_pins() -> None:
             rel = str(fpath.relative_to(REPO_ROOT))
             assert rel in report_text
             assert _sha256(fpath) in report_text
+
+
+def test_t7c2_reviewer_kit_cli_flags_match_parser() -> None:
+    import sys
+
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import t7c2_blinded_packets
+
+    kit_text = KIT_DOC.read_text(encoding="utf-8")
+    parser = t7c2_blinded_packets.build_parser()
+
+    # Validate the documented generate & score flag shapes directly against argparse.
+    gen_args = parser.parse_args(
+        [
+            "generate",
+            "--cohort-file",
+            "/private/path/t7c2_cohort.json",
+            "--out-dir",
+            "/private/path/t7c2_bundle",
+            "--answer-key-out",
+            "/private/path/t7c2_answer_key.json",
+            "--salt",
+            "v075-external-cohort-1",
+        ]
+    )
+    assert gen_args.command == "generate"
+    assert gen_args.out_dir == "/private/path/t7c2_bundle"
+
+    score_args = parser.parse_args(
+        [
+            "score",
+            "--manifest",
+            "/private/path/t7c2_bundle/packets_manifest.json",
+            "--answer-key",
+            "/private/path/t7c2_answer_key.json",
+            "--verdicts",
+            "/private/path/verdicts_reviewer_a.json",
+            "/private/path/verdicts_reviewer_b.json",
+            "--output",
+            "/private/path/t7c2_score_report.json",
+        ]
+    )
+    assert score_args.command == "score"
+    assert len(score_args.verdicts) == 2
+
+    assert "--out-dir" in kit_text
+    assert "--answer-key-out" in kit_text
+    assert "--salt" in kit_text
+    assert "packets_manifest.json" in kit_text
+    assert "--output-dir" not in kit_text
+    assert "--cohort-id" not in kit_text
