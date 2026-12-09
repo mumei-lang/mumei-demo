@@ -39,3 +39,32 @@ def test_human_decision_reviewer_kit_packet_digests_are_current() -> None:
         digest = _sha256(full_path)
         assert rel_path in kit_text
         assert digest in kit_text
+
+
+def test_real_defer_applications_l3_l5_r7_digest_pins() -> None:
+    report_path = REPO_ROOT / "docs" / "analysis" / "2026-12-09-real-decision-application-l3-l5-r7.md"
+    report_text = report_path.read_text(encoding="utf-8")
+
+    cases = (
+        ("payment-ledger-l3", "real_migration_payment_ledger", "L3"),
+        ("payment-ledger-l5", "real_migration_payment_ledger", "L5"),
+        ("ymd2ord-r7", "real_migration_ymd2ord", "R7"),
+    )
+    for slug, expected_lane, expected_row in cases:
+        app_dir = REPO_ROOT / "proofs" / "human-decision-application" / slug
+        app = json.loads((app_dir / "application.json").read_text(encoding="utf-8"))
+        assert app["lane"] == expected_lane
+        assert app["row"] == expected_row
+        assert app["decision"] == "defer"
+        assert app["status"] == "applied_to_copy"
+        assert app["real_lane_untouched"] is True
+        assert app["defer"]["established"] is True
+        assert app["defer"]["packet_disposition"] == "retained_open"
+        assert app["revalidation"]["status"] == "measured"
+        assert app["event_record_provenance"]["kind"] == "retrieval-recorded"
+
+        for fname in ("application.json", "external-event.retrieval-recorded.json", "requirements.after.json"):
+            fpath = app_dir / fname
+            rel = str(fpath.relative_to(REPO_ROOT))
+            assert rel in report_text
+            assert _sha256(fpath) in report_text

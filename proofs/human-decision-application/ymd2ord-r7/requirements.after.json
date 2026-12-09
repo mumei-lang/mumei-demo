@@ -1,0 +1,373 @@
+{
+  "schema": "mumei-demo.requirement-traceability-slice/v0",
+  "candidate": "dateutil.tz._tzfile._CalendarOffset._ymd2ord",
+  "source": {
+    "repository": "dateutil/dateutil",
+    "commit": "a78cbd81d5d03b5f126eb36edb92bca78972c804",
+    "path": "src/dateutil/tz/_tzfile.py",
+    "sha256": "110e22545b66375a8c15365f7a388cefd69a1d3a89322926d3fd52adfe52ba7c"
+  },
+  "evidence_boundary": "The agent-drafted .mm is verified contract evidence. Host correspondence rows are finite observations, not host semantic-equivalence proof.",
+  "requirements": [
+    {
+      "id": "R1",
+      "status": "assumed",
+      "requirement": "year, month, and day are integer-like values in the intended host domain",
+      "rationale": "The host signature is unannotated; the contract maps them to bounded i64 values."
+    },
+    {
+      "id": "R2",
+      "status": "formalized",
+      "requirement": "month is in 1..12",
+      "rationale": "Formalized as a caller precondition. The host constructor enforces it for normal construction, but the private classmethod does not enforce it locally."
+    },
+    {
+      "id": "R3",
+      "status": "formalized",
+      "requirement": "day is valid in the given year and month",
+      "rationale": "Formalized as a caller precondition, including leap-day rules. This is a deliberate domain refinement, not observed local host enforcement."
+    },
+    {
+      "id": "R4",
+      "status": "formalized",
+      "requirement": "output is the zero-based epoch-day ordinal for valid Gregorian dates",
+      "rationale": "The .mm ensures clause gives the exact ordinal arithmetic."
+    },
+    {
+      "id": "R5",
+      "status": "formalized",
+      "requirement": "leap years follow divisibility by 4, except century years unless divisible by 400",
+      "rationale": "The .mm leap-year helper and ordinal contract encode the Gregorian rule."
+    },
+    {
+      "id": "R6",
+      "status": "formalized",
+      "requirement": "February 29 contributes only when month > 2 in a leap year",
+      "rationale": "The ordinal contract includes the conditional leap-day correction."
+    },
+    {
+      "id": "R7",
+      "status": "unformalized",
+      "requirement": "adjacent valid dates differ by one epoch day",
+      "rationale": "The current single-output contract does not express a two-input relational property; covered as finite host/model observations in this slice."
+    },
+    {
+      "id": "R8",
+      "status": "formalized",
+      "requirement": "the function is pure within the intended model",
+      "rationale": "The .mm slice contains arithmetic only and no I/O, mutation, clock dependence, or hidden state."
+    },
+    {
+      "id": "R9",
+      "status": "rejected",
+      "requirement": "behavior for invalid month/day combinations is specified",
+      "rationale": "Rejected for the first contract domain: invalid dates are outside the explicit precondition rather than given host-like extrapolated meaning."
+    },
+    {
+      "id": "R10",
+      "status": "unformalized",
+      "requirement": "boolean inputs are excluded or intentionally accepted as integers",
+      "rationale": "Python bool is an int subclass; the bounded i64 model does not represent that host-language edge."
+    },
+    {
+      "id": "R11",
+      "status": "formalized",
+      "requirement": "negative years and years outside datetime range are either supported epoch arithmetic or outside the contract",
+      "rationale": "The first slice deliberately bounds years to 1970..9999. Pre-epoch dates inside that range are covered; years before 1970 are outside the contract pending domain review."
+    }
+  ],
+  "host_observations": [
+    {
+      "input": [
+        1970,
+        1,
+        1
+      ],
+      "output": 0,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1970,
+        1,
+        2
+      ],
+      "output": 1,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1970,
+        2,
+        1
+      ],
+      "output": 31,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1970,
+        3,
+        1
+      ],
+      "output": 59,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1972,
+        2,
+        29
+      ],
+      "output": 789,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1972,
+        3,
+        1
+      ],
+      "output": 790,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1969,
+        12,
+        31
+      ],
+      "output": -1,
+      "edge": "finite_observation_outside_contract_domain"
+    },
+    {
+      "input": [
+        1971,
+        2,
+        28
+      ],
+      "output": 423,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1971,
+        3,
+        1
+      ],
+      "output": 424,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        2000,
+        2,
+        29
+      ],
+      "output": 11016,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        2000,
+        3,
+        1
+      ],
+      "output": 11017,
+      "edge": "finite_observation"
+    },
+    {
+      "input": [
+        1900,
+        2,
+        28
+      ],
+      "output": -25509,
+      "edge": "finite_observation_outside_contract_domain"
+    },
+    {
+      "input": [
+        1900,
+        3,
+        1
+      ],
+      "output": -25508,
+      "edge": "finite_observation_outside_contract_domain"
+    }
+  ],
+  "domain_decisions": [
+    {
+      "requirement_id": "R2",
+      "constraint": "month in 1..12",
+      "contract_treatment": "caller_assumption",
+      "host_evidence": "host constructor enforces month during normal construction, but the private classmethod does not enforce it locally",
+      "rationale": "The contract intentionally asks callers to establish the normal constructor invariant instead of extrapolating private-method behavior."
+    },
+    {
+      "requirement_id": "R3",
+      "constraint": "day valid for the given year and month",
+      "contract_treatment": "caller_assumption",
+      "refinement": "deliberate_refinement",
+      "host_evidence": "no local enforcement observed in _ymd2ord",
+      "rationale": "The first slice bounds the domain to valid Gregorian dates rather than assigning meaning to invalid host inputs."
+    },
+    {
+      "requirement_id": "R11",
+      "constraint": "year in 1970..9999",
+      "contract_treatment": "caller_assumption",
+      "refinement": "deliberate_refinement",
+      "host_evidence": "host arithmetic can represent earlier dates",
+      "rationale": "The first slice narrows the contract domain so truncating integer division matches the intended nonnegative arithmetic; earlier years remain needs_review."
+    }
+  ],
+  "boundary_checks": [
+    {
+      "category": "epoch",
+      "observations": [
+        [
+          1970,
+          1,
+          1
+        ]
+      ],
+      "coverage": "epoch zero"
+    },
+    {
+      "category": "pre_epoch",
+      "observations": [
+        [
+          1969,
+          12,
+          31
+        ]
+      ],
+      "coverage": "pre-epoch finite observation outside the contract year domain"
+    },
+    {
+      "category": "month_rollover",
+      "observations": [
+        [
+          1970,
+          2,
+          1
+        ],
+        [
+          1970,
+          3,
+          1
+        ]
+      ],
+      "coverage": "month boundaries"
+    },
+    {
+      "category": "non_leap_year",
+      "observations": [
+        [
+          1971,
+          2,
+          28
+        ],
+        [
+          1971,
+          3,
+          1
+        ]
+      ],
+      "coverage": "non-leap February to March rollover"
+    },
+    {
+      "category": "leap_year",
+      "observations": [
+        [
+          1972,
+          2,
+          29
+        ],
+        [
+          1972,
+          3,
+          1
+        ]
+      ],
+      "coverage": "leap February to March rollover"
+    },
+    {
+      "category": "century_leap",
+      "observations": [
+        [
+          2000,
+          2,
+          29
+        ],
+        [
+          2000,
+          3,
+          1
+        ]
+      ],
+      "coverage": "year divisible by 400 remains leap"
+    },
+    {
+      "category": "century_non_leap",
+      "observations": [
+        [
+          1900,
+          2,
+          28
+        ],
+        [
+          1900,
+          3,
+          1
+        ]
+      ],
+      "coverage": "century non-leap finite observation outside the contract year domain"
+    },
+    {
+      "category": "adjacent_monotonicity",
+      "observations": [
+        [
+          1970,
+          1,
+          1
+        ],
+        [
+          1970,
+          1,
+          2
+        ],
+        [
+          1971,
+          2,
+          28
+        ],
+        [
+          1971,
+          3,
+          1
+        ],
+        [
+          1972,
+          2,
+          29
+        ],
+        [
+          1972,
+          3,
+          1
+        ],
+        [
+          2000,
+          2,
+          29
+        ],
+        [
+          2000,
+          3,
+          1
+        ]
+      ],
+      "coverage": "adjacent finite observations differ by one epoch day"
+    }
+  ]
+}
