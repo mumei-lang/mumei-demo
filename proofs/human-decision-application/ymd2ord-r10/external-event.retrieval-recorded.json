@@ -1,0 +1,20 @@
+{
+  "schema": "mumei-demo.external-decision-event/v0",
+  "record_provenance": {
+    "kind": "retrieval-recorded",
+    "note": "retrieval-recorded evidence: at retrieval time the GitHub API returned these bytes for this endpoint. This is producer-declared evidence about an external event \u2014 it never proves external truth or authority, and offline ingestion continues to classify it honestly"
+  },
+  "event": {
+    "kind": "github_issue_comment",
+    "url": "https://github.com/mumei-lang/mumei-demo/issues/811#issuecomment-7550148296",
+    "actor": "AkiraTamai",
+    "body": "{\n  \"schema\": \"mumei-demo.human-decision-command/v0\",\n  \"lane\": \"real_migration_ymd2ord\",\n  \"requirement_id\": \"R10\",\n  \"decision\": \"defer\",\n  \"affected_rows\": [],\n  \"rationale\": \"Python bool exclusion is a host-language type boundary that cannot be expressed as an i64 arithmetic requires clause in .mm; deferring keeps R10 honestly unformalized until host-boundary type narrowing is supported.\"\n}",
+    "body_sha256": "5f9ee097f3eb85303cd5b9afb9d4d3e202ab84e2fd613a8f5b72a982b7ad64e6"
+  },
+  "retrieval": {
+    "api_endpoint": "repos/mumei-lang/mumei-demo/issues/comments/7550148296",
+    "response_sha256": "f41013ca45caff61a6ab3a28a700830dcee4082bf4eaf7b788769372cbd15d89",
+    "retrieved_at": "2026-12-09T11:55:06Z",
+    "transport": "github-api-read-only"
+  }
+}

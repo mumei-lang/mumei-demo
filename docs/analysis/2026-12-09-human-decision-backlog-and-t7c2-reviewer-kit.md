@@ -18,7 +18,7 @@ The **5 remaining open rows** on disk are pinned below (stale packet digests fai
 | `real_migration_payment_ledger` | `L3` | `unformalized` | `defer` (applied) | `mumei-demo#808` | `scenarios/real_migration_payment_ledger/decision_packets/L3.json` | `20ab15eeb2b73a7214bb0241109f97f6d2b6384aee25d4fc2e22c986443ec0ad` |
 | `real_migration_payment_ledger` | `L5` | `unformalized` | `defer` (applied) | `mumei-demo#809` | `scenarios/real_migration_payment_ledger/decision_packets/L5.json` | `976a2190d7caaade5ffb3a6f423ff676f37c5c316374bd3898e224c4d3500eff` |
 | `real_migration_ymd2ord` | `R7` | `unformalized` | `defer` (applied) | `mumei-demo#810` | `scenarios/real_migration_ymd2ord/decision_packets/R7.json` | `ba7a91403613298ce4cd5a6ba02d1f05e2f8e574774e118f189c09f29e32839e` |
-| `real_migration_ymd2ord` | `R10` | `unformalized` | `narrow_domain` / `defer` | `mumei-demo#811` | `scenarios/real_migration_ymd2ord/decision_packets/R10.json` | `1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252` |
+| `real_migration_ymd2ord` | `R10` | `unformalized` | `defer` (applied) | `mumei-demo#811` | `scenarios/real_migration_ymd2ord/decision_packets/R10.json` | `1afedf740a260665bd7f6430df83de3ad64a5dce9e201ca1b64c8091ac196252` |
 
 ### Blank Structured Decision Template (for Human Posting)
 
