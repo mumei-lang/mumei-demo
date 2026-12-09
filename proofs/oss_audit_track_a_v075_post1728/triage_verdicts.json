@@ -1,0 +1,192 @@
+{
+  "baseline_triage_sha256": "a092c8a21dd7d339ed2d84c6fdb727f6780fd7ce440a166cf71a16936c3fdcad",
+  "c13_totals": {
+    "environment_or_budget_failure": 0,
+    "false_positive": 19,
+    "llm_hypothesis_unconfirmed": 0,
+    "true_positive_static_warning": 0,
+    "true_positive_verified": 0,
+    "unsupported_or_inconclusive": 1
+  },
+  "corpus_manifest_sha256": "0c5e42041ccac776ccf555c8134de5fd48a94b84da0e558a82a97db5f974ff1d",
+  "preregistration": "docs/analysis/2026-12-08-oss-audit-and-human-review-t7c2-preregistration.md",
+  "root_cause_buckets": {
+    "intentional_error_discard_documented_inline": 1,
+    "solidity_intentional_unchecked_wrapping_arithmetic": 2,
+    "solidity_unchecked_global_or_math_invariant": 16
+  },
+  "schema": "mumei-demo.track-a-oss-triage/v0",
+  "verdicts": [
+    {
+      "c13_category": "false_positive",
+      "finding_text": "client.go: Go function `DefaultRetryPolicy` discards the error return of `baseRetryPolicy` (`shouldRetry, _ := …`) — bind it to `err` and check it",
+      "index": 0,
+      "rationale": "client.go:478 explicitly documents '// don't propagate other errors' for DefaultRetryPolicy.",
+      "repo": "hashicorp/go-retryablehttp",
+      "root_cause_bucket": "intentional_error_discard_documented_inline",
+      "run_id": "go_retryablehttp"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `tryAdd` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 0,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `trySub` can underflow `a - b` on unsigned operands without a `a >= b` contract (Z3 counterexample: a=0, b=1)",
+      "index": 1,
+      "rationale": "Math.trySub and SignedMath.abs intentionally use wrapping two's-complement arithmetic inside unchecked blocks.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_intentional_unchecked_wrapping_arithmetic",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `tryMul` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 2,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 3,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `average` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 4,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `ceilDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 5,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `mulDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 6,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `mulShr` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 7,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `invMod` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 8,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `invModPrime` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 9,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `sqrt` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 10,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `log2` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 11,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `log10` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 12,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Math.sol: Solidity function `log256` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 13,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SignedMath.sol: Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 14,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SignedMath.sol: Solidity function `abs` can overflow `n + mask` without a uint256 bounds contract (Z3 counterexample: n=115792089237316195423570985008687907853269984665640564039457584007913129639935, mask=1)",
+      "index": 15,
+      "rationale": "Math.trySub and SignedMath.abs intentionally use wrapping two's-complement arithmetic inside unchecked blocks.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_intentional_unchecked_wrapping_arithmetic",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "SignedMath.sol: Solidity function `abs` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 16,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_math"
+    },
+    {
+      "c13_category": "false_positive",
+      "finding_text": "Solidity function `update` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "index": 0,
+      "rationale": "Relies on global storage invariant (ERC20._update sum(balances)==totalSupply) or mathematical identity inside unchecked block; honest medium-confidence review witness.",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "root_cause_bucket": "solidity_unchecked_global_or_math_invariant",
+      "run_id": "openzeppelin_erc20"
+    }
+  ]
+}

@@ -1,0 +1,4699 @@
+{
+  "success": false,
+  "source_dir": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math",
+  "language": "solidity",
+  "file_results": [
+    {
+      "success": false,
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "language": "solidity",
+      "spec_extracted": true,
+      "verification_status": "refuted",
+      "spec_health_issues": [
+        "encoding-gap: average: spec_lowering_failed: failed to lower ensures clause 'result ==(a & b) +(a ^ b) / 2': Type Error: Cannot mix a u64 operand with a declared non-u64 integer operand (constraints: [\"result ==(a & b) +(a ^ b) / 2\"])"
+      ],
+      "verification_violations": [
+        "Solidity function `tryAdd` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `trySub` can underflow `a - b` on unsigned operands without a `a >= b` contract (Z3 counterexample: a=0, b=1)",
+        "Solidity function `tryMul` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `average` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `ceilDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `mulDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `mulShr` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `invMod` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `invModPrime` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `sqrt` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `log2` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `log10` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `log256` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+      ],
+      "counterexample_values": [
+        {
+          "function_name": "trySub",
+          "counterexample": {
+            "a": 0,
+            "b": 1
+          }
+        }
+      ],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: add512.requires+ensures, mul512.requires+ensures, tryAdd.requires+ensures, trySub.requires+ensures, tryMul.requires+ensures, tryDiv.requires+ensures, tryMod.requires+ensures, saturatingAdd.requires+ensures, saturatingSub.requires, saturatingMul.requires+ensures 他18グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "add512.requires",
+            "add512.ensures",
+            "mul512.requires",
+            "mul512.ensures",
+            "tryAdd.requires",
+            "tryAdd.ensures",
+            "trySub.requires",
+            "trySub.ensures",
+            "tryMul.requires",
+            "tryMul.ensures",
+            "tryDiv.requires",
+            "tryDiv.ensures",
+            "tryMod.requires",
+            "tryMod.ensures",
+            "saturatingAdd.requires",
+            "saturatingAdd.ensures",
+            "saturatingSub.requires",
+            "saturatingMul.requires",
+            "saturatingMul.ensures",
+            "ternary.requires",
+            "ternary.ensures",
+            "max.requires",
+            "max.ensures",
+            "min.requires",
+            "min.ensures",
+            "average.requires",
+            "ceilDiv.ensures",
+            "mulDiv.requires",
+            "mulDiv.ensures",
+            "mulShr.requires",
+            "mulShr.ensures",
+            "invMod.requires",
+            "invMod.ensures",
+            "invModPrime.requires",
+            "invModPrime.ensures",
+            "modExp.requires",
+            "tryModExp.requires",
+            "tryModExp.ensures",
+            "zeroBytes.requires",
+            "zeroBytes.ensures",
+            "sqrt.requires",
+            "sqrt.ensures",
+            "clz.requires",
+            "clz.ensures",
+            "log2.requires",
+            "log2.ensures",
+            "log10.requires",
+            "log10.ensures",
+            "log256.requires",
+            "log256.ensures",
+            "unsignedRoundsUp.requires",
+            "unsignedRoundsUp.ensures"
+          ],
+          "subject_count": 52,
+          "subject_groups": [
+            {
+              "function": "add512",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "add512.requires",
+                "add512.ensures"
+              ],
+              "display": "add512.requires+ensures"
+            },
+            {
+              "function": "mul512",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "mul512.requires",
+                "mul512.ensures"
+              ],
+              "display": "mul512.requires+ensures"
+            },
+            {
+              "function": "tryAdd",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "tryAdd.requires",
+                "tryAdd.ensures"
+              ],
+              "display": "tryAdd.requires+ensures"
+            },
+            {
+              "function": "trySub",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "trySub.requires",
+                "trySub.ensures"
+              ],
+              "display": "trySub.requires+ensures"
+            },
+            {
+              "function": "tryMul",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "tryMul.requires",
+                "tryMul.ensures"
+              ],
+              "display": "tryMul.requires+ensures"
+            },
+            {
+              "function": "tryDiv",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "tryDiv.requires",
+                "tryDiv.ensures"
+              ],
+              "display": "tryDiv.requires+ensures"
+            },
+            {
+              "function": "tryMod",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "tryMod.requires",
+                "tryMod.ensures"
+              ],
+              "display": "tryMod.requires+ensures"
+            },
+            {
+              "function": "saturatingAdd",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "saturatingAdd.requires",
+                "saturatingAdd.ensures"
+              ],
+              "display": "saturatingAdd.requires+ensures"
+            },
+            {
+              "function": "saturatingSub",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "saturatingSub.requires"
+              ],
+              "display": "saturatingSub.requires"
+            },
+            {
+              "function": "saturatingMul",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "saturatingMul.requires",
+                "saturatingMul.ensures"
+              ],
+              "display": "saturatingMul.requires+ensures"
+            },
+            {
+              "function": "ternary",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "ternary.requires",
+                "ternary.ensures"
+              ],
+              "display": "ternary.requires+ensures"
+            },
+            {
+              "function": "max",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "max.requires",
+                "max.ensures"
+              ],
+              "display": "max.requires+ensures"
+            },
+            {
+              "function": "min",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "min.requires",
+                "min.ensures"
+              ],
+              "display": "min.requires+ensures"
+            },
+            {
+              "function": "average",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "average.requires"
+              ],
+              "display": "average.requires"
+            },
+            {
+              "function": "ceilDiv",
+              "clauses": [
+                "ensures"
+              ],
+              "subjects": [
+                "ceilDiv.ensures"
+              ],
+              "display": "ceilDiv.ensures"
+            },
+            {
+              "function": "mulDiv",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "mulDiv.requires",
+                "mulDiv.ensures"
+              ],
+              "display": "mulDiv.requires+ensures"
+            },
+            {
+              "function": "mulShr",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "mulShr.requires",
+                "mulShr.ensures"
+              ],
+              "display": "mulShr.requires+ensures"
+            },
+            {
+              "function": "invMod",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "invMod.requires",
+                "invMod.ensures"
+              ],
+              "display": "invMod.requires+ensures"
+            },
+            {
+              "function": "invModPrime",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "invModPrime.requires",
+                "invModPrime.ensures"
+              ],
+              "display": "invModPrime.requires+ensures"
+            },
+            {
+              "function": "modExp",
+              "clauses": [
+                "requires"
+              ],
+              "subjects": [
+                "modExp.requires"
+              ],
+              "display": "modExp.requires"
+            },
+            {
+              "function": "tryModExp",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "tryModExp.requires",
+                "tryModExp.ensures"
+              ],
+              "display": "tryModExp.requires+ensures"
+            },
+            {
+              "function": "zeroBytes",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "zeroBytes.requires",
+                "zeroBytes.ensures"
+              ],
+              "display": "zeroBytes.requires+ensures"
+            },
+            {
+              "function": "sqrt",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "sqrt.requires",
+                "sqrt.ensures"
+              ],
+              "display": "sqrt.requires+ensures"
+            },
+            {
+              "function": "clz",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "clz.requires",
+                "clz.ensures"
+              ],
+              "display": "clz.requires+ensures"
+            },
+            {
+              "function": "log2",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "log2.requires",
+                "log2.ensures"
+              ],
+              "display": "log2.requires+ensures"
+            },
+            {
+              "function": "log10",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "log10.requires",
+                "log10.ensures"
+              ],
+              "display": "log10.requires+ensures"
+            },
+            {
+              "function": "log256",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "log256.requires",
+                "log256.ensures"
+              ],
+              "display": "log256.requires+ensures"
+            },
+            {
+              "function": "unsignedRoundsUp",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "unsignedRoundsUp.requires",
+                "unsignedRoundsUp.ensures"
+              ],
+              "display": "unsignedRoundsUp.requires+ensures"
+            }
+          ],
+          "subject_group_count": 28,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "add512.requires",
+              "add512.ensures",
+              "mul512.requires",
+              "mul512.ensures",
+              "tryAdd.requires",
+              "tryAdd.ensures",
+              "trySub.requires",
+              "trySub.ensures",
+              "tryMul.requires",
+              "tryMul.ensures",
+              "tryDiv.requires",
+              "tryDiv.ensures",
+              "tryMod.requires",
+              "tryMod.ensures",
+              "saturatingAdd.requires",
+              "saturatingAdd.ensures",
+              "saturatingSub.requires",
+              "saturatingMul.requires",
+              "saturatingMul.ensures",
+              "ternary.requires",
+              "ternary.ensures",
+              "max.requires",
+              "max.ensures",
+              "min.requires",
+              "min.ensures",
+              "average.requires",
+              "ceilDiv.ensures",
+              "mulDiv.requires",
+              "mulDiv.ensures",
+              "mulShr.requires",
+              "mulShr.ensures",
+              "invMod.requires",
+              "invMod.ensures",
+              "invModPrime.requires",
+              "invModPrime.ensures",
+              "modExp.requires",
+              "tryModExp.requires",
+              "tryModExp.ensures",
+              "zeroBytes.requires",
+              "zeroBytes.ensures",
+              "sqrt.requires",
+              "sqrt.ensures",
+              "clz.requires",
+              "clz.ensures",
+              "log2.requires",
+              "log2.ensures",
+              "log10.requires",
+              "log10.ensures",
+              "log256.requires",
+              "log256.ensures",
+              "unsignedRoundsUp.requires",
+              "unsignedRoundsUp.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 52
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 14,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 1,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `tryAdd` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "022a87ddee3854dc738360cf74b86398aa1e583f3a1b85bc434e1698efe3b8d9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "z3",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `trySub` can underflow `a - b` on unsigned operands without a `a >= b` contract (Z3 counterexample: a=0, b=1)",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "115fa5a4a60560a0363c7d7202f054c0a77b6848fc4b3cc66b34459edb2855ed"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `tryMul` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "11a7b4947c4c408ce0b39178769b851f091039d71eb46f24c7a47ea194faf65c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "92b44f460081f251a59bb7c6a8bef556ad92fbe259034b0c88def998a942ecd9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `average` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "f9c3f9b8f0e94ecffdac6e5c6e1267ce2647c029b75d1d180a5fa44d920bd642"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `ceilDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "7816c59e4383a6dddd23f4768ffb56c39bdd6e3dc271d84052a3c973d87bc057"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `mulDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "1f644761cde45a18ad1c2b19561c049d4957092f82eae2b11ec0769587bd5699"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `mulShr` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "9b5da7d94f4431bcf1599be64921b67f4e04414bdecd2745ade4bac317c473a3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `invMod` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "383de5ffa854578ed38d3bea88e6b4f97ede044d37374ac968d1582bfc52a4b4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `invModPrime` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "a6d186798f965ebe02fe023921d2a569ae6f1f7277b1492eddf17ead56b367ed"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `sqrt` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "3fd7f77cdbef968a884ca1e1bad2f36045b6d6593d05ce1a82a021d5e8722c18"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `log2` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "00367f0259d6dba7f8e31b7fb1b731ddc050af35ed411aaa995ed739973b32f4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `log10` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "5309f03457f00a1bc3b540295e2573ce32b402be99ca287a916537b44ccb050b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `log256` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "2ffc0b10fa0fd59ee47d34df8998baef00e80701e64abbd755545bb4433a2cec"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "model_limitation",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "mumei-encoding",
+          "evidence_tier": "unsupported_extraction",
+          "message": "encoding-gap: average: spec_lowering_failed: failed to lower ensures clause 'result ==(a & b) +(a ^ b) / 2': Type Error: Cannot mix a u64 operand with a declared non-u64 integer operand (constraints: [\"result ==(a & b) +(a ^ b) / 2\"])",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "model_limitation",
+          "fingerprint": "5ad1db1df85d5470af3569109166e23ffe6606f5589f8c9b3a239efdea1743ad"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "info",
+          "confidence": "medium",
+          "verification_basis": "refinement-counterexample",
+          "evidence_tier": "spec_refinement_candidate",
+          "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): trySub",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "53f72e076590f501ab609348050a5f817cbd4bec51606ffb784250dab989a4e2"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [
+          "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol"
+        ],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 1,
+          "verified": 0,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "add512": "unverifiable",
+        "mul512": "unverifiable",
+        "tryAdd": "unverifiable",
+        "trySub": "refuted",
+        "tryMul": "unverifiable",
+        "tryDiv": "unverifiable",
+        "tryMod": "unverifiable",
+        "saturatingAdd": "unverifiable",
+        "saturatingSub": "unverifiable",
+        "saturatingMul": "unverifiable",
+        "ternary": "unverifiable",
+        "max": "unverifiable",
+        "min": "unverifiable",
+        "average": "unverifiable",
+        "ceilDiv": "unverifiable",
+        "mulDiv": "unverifiable",
+        "mulShr": "unverifiable",
+        "invMod": "unverifiable",
+        "invModPrime": "unverifiable",
+        "modExp": "unverifiable",
+        "tryModExp": "unverifiable",
+        "zeroBytes": "unverifiable",
+        "sqrt": "unverifiable",
+        "clz": "unverifiable",
+        "log2": "unverifiable",
+        "log10": "unverifiable",
+        "log256": "unverifiable",
+        "unsignedRoundsUp": "unverifiable"
+      },
+      "spec_provenance": {
+        "add512": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "mul512": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "tryAdd": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "trySub": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "tryMul": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "tryDiv": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "tryMod": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "saturatingAdd": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "saturatingSub": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == result",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "saturatingMul": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "ternary": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "max": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "min": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "average": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == (a & b) + (a ^ b) / 2",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "ceilDiv": {
+          "requires": [
+            {
+              "clause": "b != 0",
+              "source": "inference",
+              "quote": "// b ^ (a ^ b) == a",
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "mulDiv": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "mulShr": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "invMod": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "invModPrime": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "modExp": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == result",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "tryModExp": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "zeroBytes": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "sqrt": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "clz": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "log2": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "log10": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "log256": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "unsignedRoundsUp": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 16,
+        "actionable": 15,
+        "non_actionable": 1,
+        "by_bucket": {
+          "code_review": 14,
+          "model_limitation": 1,
+          "spec_review": 1
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 1,
+          "unsupported_extraction": 1,
+          "verified_defect_evidence": 14
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": {
+        "version": "1.0",
+        "timestamp": "2026-12-09T07:06:48.126130Z",
+        "mumei_version": "agent",
+        "z3_version": "Z3 version 5.4.1",
+        "file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+        "atoms": [],
+        "package_name": "Math",
+        "package_version": "0",
+        "certificate_hash": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "all_verified": false
+      },
+      "lean_bridge": null,
+      "report": "Audit found issues: /tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: ['encoding-gap: average: spec_lowering_failed: failed to lower ensures clause \\'result ==(a & b) +(a ^ b) / 2\\': Type Error: Cannot mix a u64 operand with a declared non-u64 integer operand (constraints: [\"result ==(a & b) +(a ^ b) / 2\"])']\nverification_violations: ['Solidity function `tryAdd` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `trySub` can underflow `a - b` on unsigned operands without a `a >= b` contract (Z3 counterexample: a=0, b=1)', 'Solidity function `tryMul` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `average` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `ceilDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `mulDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `mulShr` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `invMod` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `invModPrime` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `sqrt` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `log2` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `log10` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `log256` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant']\ncounterexample_values: [{'function_name': 'trySub', 'counterexample': {'a': 0, 'b': 1}}]\ncross_validation_gaps: []\nfinding_counts: code=14, confirmed=0, spec=0, model_limitations=1, errors=0\nevidence_tiers: spec_refinement_candidate=1 unsupported_extraction=1 verified_defect_evidence=14\nevidence_lanes: verified_defect_evidence=14 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: add512.requires+ensures, mul512.requires+ensures, tryAdd.requires+ensures, trySub.requires+ensures, tryMul.requires+ensures, tryDiv.requires+ensures, tryMod.requires+ensures, saturatingAdd.requires+ensures, saturatingSub.requires, saturatingMul.requires+ensures 他18グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SafeCast.sol",
+      "language": "solidity",
+      "spec_extracted": true,
+      "verification_status": "verified",
+      "spec_health_issues": [],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "info",
+          "action": "監査完了。追加の .mm 移行は不要",
+          "command": ""
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: toUint248.requires+ensures, toUint240.requires+ensures, toUint232.requires+ensures, toUint224.requires+ensures, toUint216.requires+ensures, toUint208.requires+ensures, toUint200.requires+ensures, toUint192.requires+ensures, toUint184.requires+ensures, toUint176.requires+ensures 他55グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "toUint248.requires",
+            "toUint248.ensures",
+            "toUint240.requires",
+            "toUint240.ensures",
+            "toUint232.requires",
+            "toUint232.ensures",
+            "toUint224.requires",
+            "toUint224.ensures",
+            "toUint216.requires",
+            "toUint216.ensures",
+            "toUint208.requires",
+            "toUint208.ensures",
+            "toUint200.requires",
+            "toUint200.ensures",
+            "toUint192.requires",
+            "toUint192.ensures",
+            "toUint184.requires",
+            "toUint184.ensures",
+            "toUint176.requires",
+            "toUint176.ensures",
+            "toUint168.requires",
+            "toUint168.ensures",
+            "toUint160.requires",
+            "toUint160.ensures",
+            "toUint152.requires",
+            "toUint152.ensures",
+            "toUint144.requires",
+            "toUint144.ensures",
+            "toUint136.requires",
+            "toUint136.ensures",
+            "toUint128.requires",
+            "toUint128.ensures",
+            "toUint120.requires",
+            "toUint120.ensures",
+            "toUint112.requires",
+            "toUint112.ensures",
+            "toUint104.requires",
+            "toUint104.ensures",
+            "toUint96.requires",
+            "toUint96.ensures",
+            "toUint88.requires",
+            "toUint88.ensures",
+            "toUint80.requires",
+            "toUint80.ensures",
+            "toUint72.requires",
+            "toUint72.ensures",
+            "toUint64.requires",
+            "toUint64.ensures",
+            "toUint56.requires",
+            "toUint56.ensures",
+            "toUint48.requires",
+            "toUint48.ensures",
+            "toUint40.requires",
+            "toUint40.ensures",
+            "toUint32.requires",
+            "toUint32.ensures",
+            "toUint24.requires",
+            "toUint24.ensures",
+            "toUint16.requires",
+            "toUint16.ensures",
+            "toUint8.requires",
+            "toUint8.ensures",
+            "toUint256.requires",
+            "toUint256.ensures",
+            "toInt248.requires",
+            "toInt248.ensures",
+            "toInt240.requires",
+            "toInt240.ensures",
+            "toInt232.requires",
+            "toInt232.ensures",
+            "toInt224.requires",
+            "toInt224.ensures",
+            "toInt216.requires",
+            "toInt216.ensures",
+            "toInt208.requires",
+            "toInt208.ensures",
+            "toInt200.requires",
+            "toInt200.ensures",
+            "toInt192.requires",
+            "toInt192.ensures",
+            "toInt184.requires",
+            "toInt184.ensures",
+            "toInt176.requires",
+            "toInt176.ensures",
+            "toInt168.requires",
+            "toInt168.ensures",
+            "toInt160.requires",
+            "toInt160.ensures",
+            "toInt152.requires",
+            "toInt152.ensures",
+            "toInt144.requires",
+            "toInt144.ensures",
+            "toInt136.requires",
+            "toInt136.ensures",
+            "toInt128.requires",
+            "toInt128.ensures",
+            "toInt120.requires",
+            "toInt120.ensures",
+            "toInt112.requires",
+            "toInt112.ensures",
+            "toInt104.requires",
+            "toInt104.ensures",
+            "toInt96.requires",
+            "toInt96.ensures",
+            "toInt88.requires",
+            "toInt88.ensures",
+            "toInt80.requires",
+            "toInt80.ensures",
+            "toInt72.requires",
+            "toInt72.ensures",
+            "toInt64.requires",
+            "toInt64.ensures",
+            "toInt56.requires",
+            "toInt56.ensures",
+            "toInt48.requires",
+            "toInt48.ensures",
+            "toInt40.requires",
+            "toInt40.ensures",
+            "toInt32.requires",
+            "toInt32.ensures",
+            "toInt24.requires",
+            "toInt24.ensures",
+            "toInt16.requires",
+            "toInt16.ensures",
+            "toInt8.requires",
+            "toInt8.ensures",
+            "toInt256.requires",
+            "toInt256.ensures",
+            "toUint.requires",
+            "toUint.ensures"
+          ],
+          "subject_count": 130,
+          "subject_groups": [
+            {
+              "function": "toUint248",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint248.requires",
+                "toUint248.ensures"
+              ],
+              "display": "toUint248.requires+ensures"
+            },
+            {
+              "function": "toUint240",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint240.requires",
+                "toUint240.ensures"
+              ],
+              "display": "toUint240.requires+ensures"
+            },
+            {
+              "function": "toUint232",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint232.requires",
+                "toUint232.ensures"
+              ],
+              "display": "toUint232.requires+ensures"
+            },
+            {
+              "function": "toUint224",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint224.requires",
+                "toUint224.ensures"
+              ],
+              "display": "toUint224.requires+ensures"
+            },
+            {
+              "function": "toUint216",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint216.requires",
+                "toUint216.ensures"
+              ],
+              "display": "toUint216.requires+ensures"
+            },
+            {
+              "function": "toUint208",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint208.requires",
+                "toUint208.ensures"
+              ],
+              "display": "toUint208.requires+ensures"
+            },
+            {
+              "function": "toUint200",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint200.requires",
+                "toUint200.ensures"
+              ],
+              "display": "toUint200.requires+ensures"
+            },
+            {
+              "function": "toUint192",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint192.requires",
+                "toUint192.ensures"
+              ],
+              "display": "toUint192.requires+ensures"
+            },
+            {
+              "function": "toUint184",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint184.requires",
+                "toUint184.ensures"
+              ],
+              "display": "toUint184.requires+ensures"
+            },
+            {
+              "function": "toUint176",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint176.requires",
+                "toUint176.ensures"
+              ],
+              "display": "toUint176.requires+ensures"
+            },
+            {
+              "function": "toUint168",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint168.requires",
+                "toUint168.ensures"
+              ],
+              "display": "toUint168.requires+ensures"
+            },
+            {
+              "function": "toUint160",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint160.requires",
+                "toUint160.ensures"
+              ],
+              "display": "toUint160.requires+ensures"
+            },
+            {
+              "function": "toUint152",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint152.requires",
+                "toUint152.ensures"
+              ],
+              "display": "toUint152.requires+ensures"
+            },
+            {
+              "function": "toUint144",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint144.requires",
+                "toUint144.ensures"
+              ],
+              "display": "toUint144.requires+ensures"
+            },
+            {
+              "function": "toUint136",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint136.requires",
+                "toUint136.ensures"
+              ],
+              "display": "toUint136.requires+ensures"
+            },
+            {
+              "function": "toUint128",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint128.requires",
+                "toUint128.ensures"
+              ],
+              "display": "toUint128.requires+ensures"
+            },
+            {
+              "function": "toUint120",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint120.requires",
+                "toUint120.ensures"
+              ],
+              "display": "toUint120.requires+ensures"
+            },
+            {
+              "function": "toUint112",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint112.requires",
+                "toUint112.ensures"
+              ],
+              "display": "toUint112.requires+ensures"
+            },
+            {
+              "function": "toUint104",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint104.requires",
+                "toUint104.ensures"
+              ],
+              "display": "toUint104.requires+ensures"
+            },
+            {
+              "function": "toUint96",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint96.requires",
+                "toUint96.ensures"
+              ],
+              "display": "toUint96.requires+ensures"
+            },
+            {
+              "function": "toUint88",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint88.requires",
+                "toUint88.ensures"
+              ],
+              "display": "toUint88.requires+ensures"
+            },
+            {
+              "function": "toUint80",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint80.requires",
+                "toUint80.ensures"
+              ],
+              "display": "toUint80.requires+ensures"
+            },
+            {
+              "function": "toUint72",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint72.requires",
+                "toUint72.ensures"
+              ],
+              "display": "toUint72.requires+ensures"
+            },
+            {
+              "function": "toUint64",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint64.requires",
+                "toUint64.ensures"
+              ],
+              "display": "toUint64.requires+ensures"
+            },
+            {
+              "function": "toUint56",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint56.requires",
+                "toUint56.ensures"
+              ],
+              "display": "toUint56.requires+ensures"
+            },
+            {
+              "function": "toUint48",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint48.requires",
+                "toUint48.ensures"
+              ],
+              "display": "toUint48.requires+ensures"
+            },
+            {
+              "function": "toUint40",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint40.requires",
+                "toUint40.ensures"
+              ],
+              "display": "toUint40.requires+ensures"
+            },
+            {
+              "function": "toUint32",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint32.requires",
+                "toUint32.ensures"
+              ],
+              "display": "toUint32.requires+ensures"
+            },
+            {
+              "function": "toUint24",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint24.requires",
+                "toUint24.ensures"
+              ],
+              "display": "toUint24.requires+ensures"
+            },
+            {
+              "function": "toUint16",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint16.requires",
+                "toUint16.ensures"
+              ],
+              "display": "toUint16.requires+ensures"
+            },
+            {
+              "function": "toUint8",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint8.requires",
+                "toUint8.ensures"
+              ],
+              "display": "toUint8.requires+ensures"
+            },
+            {
+              "function": "toUint256",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint256.requires",
+                "toUint256.ensures"
+              ],
+              "display": "toUint256.requires+ensures"
+            },
+            {
+              "function": "toInt248",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt248.requires",
+                "toInt248.ensures"
+              ],
+              "display": "toInt248.requires+ensures"
+            },
+            {
+              "function": "toInt240",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt240.requires",
+                "toInt240.ensures"
+              ],
+              "display": "toInt240.requires+ensures"
+            },
+            {
+              "function": "toInt232",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt232.requires",
+                "toInt232.ensures"
+              ],
+              "display": "toInt232.requires+ensures"
+            },
+            {
+              "function": "toInt224",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt224.requires",
+                "toInt224.ensures"
+              ],
+              "display": "toInt224.requires+ensures"
+            },
+            {
+              "function": "toInt216",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt216.requires",
+                "toInt216.ensures"
+              ],
+              "display": "toInt216.requires+ensures"
+            },
+            {
+              "function": "toInt208",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt208.requires",
+                "toInt208.ensures"
+              ],
+              "display": "toInt208.requires+ensures"
+            },
+            {
+              "function": "toInt200",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt200.requires",
+                "toInt200.ensures"
+              ],
+              "display": "toInt200.requires+ensures"
+            },
+            {
+              "function": "toInt192",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt192.requires",
+                "toInt192.ensures"
+              ],
+              "display": "toInt192.requires+ensures"
+            },
+            {
+              "function": "toInt184",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt184.requires",
+                "toInt184.ensures"
+              ],
+              "display": "toInt184.requires+ensures"
+            },
+            {
+              "function": "toInt176",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt176.requires",
+                "toInt176.ensures"
+              ],
+              "display": "toInt176.requires+ensures"
+            },
+            {
+              "function": "toInt168",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt168.requires",
+                "toInt168.ensures"
+              ],
+              "display": "toInt168.requires+ensures"
+            },
+            {
+              "function": "toInt160",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt160.requires",
+                "toInt160.ensures"
+              ],
+              "display": "toInt160.requires+ensures"
+            },
+            {
+              "function": "toInt152",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt152.requires",
+                "toInt152.ensures"
+              ],
+              "display": "toInt152.requires+ensures"
+            },
+            {
+              "function": "toInt144",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt144.requires",
+                "toInt144.ensures"
+              ],
+              "display": "toInt144.requires+ensures"
+            },
+            {
+              "function": "toInt136",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt136.requires",
+                "toInt136.ensures"
+              ],
+              "display": "toInt136.requires+ensures"
+            },
+            {
+              "function": "toInt128",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt128.requires",
+                "toInt128.ensures"
+              ],
+              "display": "toInt128.requires+ensures"
+            },
+            {
+              "function": "toInt120",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt120.requires",
+                "toInt120.ensures"
+              ],
+              "display": "toInt120.requires+ensures"
+            },
+            {
+              "function": "toInt112",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt112.requires",
+                "toInt112.ensures"
+              ],
+              "display": "toInt112.requires+ensures"
+            },
+            {
+              "function": "toInt104",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt104.requires",
+                "toInt104.ensures"
+              ],
+              "display": "toInt104.requires+ensures"
+            },
+            {
+              "function": "toInt96",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt96.requires",
+                "toInt96.ensures"
+              ],
+              "display": "toInt96.requires+ensures"
+            },
+            {
+              "function": "toInt88",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt88.requires",
+                "toInt88.ensures"
+              ],
+              "display": "toInt88.requires+ensures"
+            },
+            {
+              "function": "toInt80",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt80.requires",
+                "toInt80.ensures"
+              ],
+              "display": "toInt80.requires+ensures"
+            },
+            {
+              "function": "toInt72",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt72.requires",
+                "toInt72.ensures"
+              ],
+              "display": "toInt72.requires+ensures"
+            },
+            {
+              "function": "toInt64",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt64.requires",
+                "toInt64.ensures"
+              ],
+              "display": "toInt64.requires+ensures"
+            },
+            {
+              "function": "toInt56",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt56.requires",
+                "toInt56.ensures"
+              ],
+              "display": "toInt56.requires+ensures"
+            },
+            {
+              "function": "toInt48",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt48.requires",
+                "toInt48.ensures"
+              ],
+              "display": "toInt48.requires+ensures"
+            },
+            {
+              "function": "toInt40",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt40.requires",
+                "toInt40.ensures"
+              ],
+              "display": "toInt40.requires+ensures"
+            },
+            {
+              "function": "toInt32",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt32.requires",
+                "toInt32.ensures"
+              ],
+              "display": "toInt32.requires+ensures"
+            },
+            {
+              "function": "toInt24",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt24.requires",
+                "toInt24.ensures"
+              ],
+              "display": "toInt24.requires+ensures"
+            },
+            {
+              "function": "toInt16",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt16.requires",
+                "toInt16.ensures"
+              ],
+              "display": "toInt16.requires+ensures"
+            },
+            {
+              "function": "toInt8",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt8.requires",
+                "toInt8.ensures"
+              ],
+              "display": "toInt8.requires+ensures"
+            },
+            {
+              "function": "toInt256",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toInt256.requires",
+                "toInt256.ensures"
+              ],
+              "display": "toInt256.requires+ensures"
+            },
+            {
+              "function": "toUint",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "toUint.requires",
+                "toUint.ensures"
+              ],
+              "display": "toUint.requires+ensures"
+            }
+          ],
+          "subject_group_count": 65,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "toUint248.requires",
+              "toUint248.ensures",
+              "toUint240.requires",
+              "toUint240.ensures",
+              "toUint232.requires",
+              "toUint232.ensures",
+              "toUint224.requires",
+              "toUint224.ensures",
+              "toUint216.requires",
+              "toUint216.ensures",
+              "toUint208.requires",
+              "toUint208.ensures",
+              "toUint200.requires",
+              "toUint200.ensures",
+              "toUint192.requires",
+              "toUint192.ensures",
+              "toUint184.requires",
+              "toUint184.ensures",
+              "toUint176.requires",
+              "toUint176.ensures",
+              "toUint168.requires",
+              "toUint168.ensures",
+              "toUint160.requires",
+              "toUint160.ensures",
+              "toUint152.requires",
+              "toUint152.ensures",
+              "toUint144.requires",
+              "toUint144.ensures",
+              "toUint136.requires",
+              "toUint136.ensures",
+              "toUint128.requires",
+              "toUint128.ensures",
+              "toUint120.requires",
+              "toUint120.ensures",
+              "toUint112.requires",
+              "toUint112.ensures",
+              "toUint104.requires",
+              "toUint104.ensures",
+              "toUint96.requires",
+              "toUint96.ensures",
+              "toUint88.requires",
+              "toUint88.ensures",
+              "toUint80.requires",
+              "toUint80.ensures",
+              "toUint72.requires",
+              "toUint72.ensures",
+              "toUint64.requires",
+              "toUint64.ensures",
+              "toUint56.requires",
+              "toUint56.ensures",
+              "toUint48.requires",
+              "toUint48.ensures",
+              "toUint40.requires",
+              "toUint40.ensures",
+              "toUint32.requires",
+              "toUint32.ensures",
+              "toUint24.requires",
+              "toUint24.ensures",
+              "toUint16.requires",
+              "toUint16.ensures",
+              "toUint8.requires",
+              "toUint8.ensures",
+              "toUint256.requires",
+              "toUint256.ensures",
+              "toInt248.requires",
+              "toInt248.ensures",
+              "toInt240.requires",
+              "toInt240.ensures",
+              "toInt232.requires",
+              "toInt232.ensures",
+              "toInt224.requires",
+              "toInt224.ensures",
+              "toInt216.requires",
+              "toInt216.ensures",
+              "toInt208.requires",
+              "toInt208.ensures",
+              "toInt200.requires",
+              "toInt200.ensures",
+              "toInt192.requires",
+              "toInt192.ensures",
+              "toInt184.requires",
+              "toInt184.ensures",
+              "toInt176.requires",
+              "toInt176.ensures",
+              "toInt168.requires",
+              "toInt168.ensures",
+              "toInt160.requires",
+              "toInt160.ensures",
+              "toInt152.requires",
+              "toInt152.ensures",
+              "toInt144.requires",
+              "toInt144.ensures",
+              "toInt136.requires",
+              "toInt136.ensures",
+              "toInt128.requires",
+              "toInt128.ensures",
+              "toInt120.requires",
+              "toInt120.ensures",
+              "toInt112.requires",
+              "toInt112.ensures",
+              "toInt104.requires",
+              "toInt104.ensures",
+              "toInt96.requires",
+              "toInt96.ensures",
+              "toInt88.requires",
+              "toInt88.ensures",
+              "toInt80.requires",
+              "toInt80.ensures",
+              "toInt72.requires",
+              "toInt72.ensures",
+              "toInt64.requires",
+              "toInt64.ensures",
+              "toInt56.requires",
+              "toInt56.ensures",
+              "toInt48.requires",
+              "toInt48.ensures",
+              "toInt40.requires",
+              "toInt40.ensures",
+              "toInt32.requires",
+              "toInt32.ensures",
+              "toInt24.requires",
+              "toInt24.ensures",
+              "toInt16.requires",
+              "toInt16.ensures",
+              "toInt8.requires",
+              "toInt8.ensures",
+              "toInt256.requires",
+              "toInt256.ensures",
+              "toUint.requires",
+              "toUint.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 130
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 0,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [
+          "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SafeCast.sol"
+        ],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 1,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "toUint248": "unverifiable",
+        "toUint240": "unverifiable",
+        "toUint232": "unverifiable",
+        "toUint224": "unverifiable",
+        "toUint216": "unverifiable",
+        "toUint208": "unverifiable",
+        "toUint200": "unverifiable",
+        "toUint192": "unverifiable",
+        "toUint184": "unverifiable",
+        "toUint176": "unverifiable",
+        "toUint168": "unverifiable",
+        "toUint160": "unverifiable",
+        "toUint152": "unverifiable",
+        "toUint144": "unverifiable",
+        "toUint136": "unverifiable",
+        "toUint128": "unverifiable",
+        "toUint120": "unverifiable",
+        "toUint112": "unverifiable",
+        "toUint104": "unverifiable",
+        "toUint96": "unverifiable",
+        "toUint88": "unverifiable",
+        "toUint80": "unverifiable",
+        "toUint72": "unverifiable",
+        "toUint64": "unverifiable",
+        "toUint56": "unverifiable",
+        "toUint48": "unverifiable",
+        "toUint40": "unverifiable",
+        "toUint32": "unverifiable",
+        "toUint24": "unverifiable",
+        "toUint16": "unverifiable",
+        "toUint8": "unverifiable",
+        "toUint256": "unverifiable",
+        "toInt248": "unverifiable",
+        "toInt240": "unverifiable",
+        "toInt232": "unverifiable",
+        "toInt224": "unverifiable",
+        "toInt216": "unverifiable",
+        "toInt208": "unverifiable",
+        "toInt200": "unverifiable",
+        "toInt192": "unverifiable",
+        "toInt184": "unverifiable",
+        "toInt176": "unverifiable",
+        "toInt168": "unverifiable",
+        "toInt160": "unverifiable",
+        "toInt152": "unverifiable",
+        "toInt144": "unverifiable",
+        "toInt136": "unverifiable",
+        "toInt128": "unverifiable",
+        "toInt120": "unverifiable",
+        "toInt112": "unverifiable",
+        "toInt104": "unverifiable",
+        "toInt96": "unverifiable",
+        "toInt88": "unverifiable",
+        "toInt80": "unverifiable",
+        "toInt72": "unverifiable",
+        "toInt64": "unverifiable",
+        "toInt56": "unverifiable",
+        "toInt48": "unverifiable",
+        "toInt40": "unverifiable",
+        "toInt32": "unverifiable",
+        "toInt24": "unverifiable",
+        "toInt16": "unverifiable",
+        "toInt8": "unverifiable",
+        "toInt256": "unverifiable",
+        "toUint": "unverifiable"
+      },
+      "spec_provenance": {
+        "toUint248": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint240": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint232": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint224": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint216": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint208": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint200": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint192": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint184": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint176": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint168": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint160": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint152": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint144": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint136": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint128": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint120": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint112": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint104": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint96": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint88": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint80": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint72": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint64": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint56": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint48": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint40": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint32": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint24": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint16": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint8": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint256": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt248": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt240": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt232": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt224": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt216": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt208": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt200": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt192": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt184": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt176": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt168": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt160": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt152": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt144": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt136": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt128": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt120": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt112": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt104": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt96": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt88": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt80": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt72": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt64": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt56": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt48": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt40": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt32": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt24": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt16": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt8": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toInt256": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "toUint": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 0,
+        "actionable": 0,
+        "non_actionable": 0,
+        "by_bucket": {},
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 0,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": {
+        "version": "1.0",
+        "timestamp": "2026-12-09T07:06:48.966934Z",
+        "mumei_version": "agent",
+        "z3_version": "Z3 version 5.4.1",
+        "file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SafeCast.sol",
+        "atoms": [],
+        "package_name": "SafeCast",
+        "package_version": "0",
+        "certificate_hash": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "all_verified": false
+      },
+      "lean_bridge": null,
+      "report": "Audit passed: /tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SafeCast.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: verified\nspec_health_issues: []\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: []\nfinding_counts: code=0, confirmed=0, spec=0, model_limitations=0, errors=0\nevidence_tiers: \nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: info\n    action: 監査完了。追加の .mm 移行は不要\n    command: \n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: toUint248.requires+ensures, toUint240.requires+ensures, toUint232.requires+ensures, toUint224.requires+ensures, toUint216.requires+ensures, toUint208.requires+ensures, toUint200.requires+ensures, toUint192.requires+ensures, toUint184.requires+ensures, toUint176.requires+ensures 他55グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": false,
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+      "language": "solidity",
+      "spec_extracted": true,
+      "verification_status": "refuted",
+      "spec_health_issues": [],
+      "verification_violations": [
+        "Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+        "Solidity function `abs` can overflow `n + mask` without a uint256 bounds contract (Z3 counterexample: n=115792089237316195423570985008687907853269984665640564039457584007913129639935, mask=1)",
+        "Solidity function `abs` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+      ],
+      "counterexample_values": [
+        {
+          "function_name": "abs",
+          "counterexample": {
+            "n": 115792089237316195423570985008687907853269984665640564039457584007913129639935,
+            "mask": 1
+          }
+        }
+      ],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `abs`"
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "migrate-suggest で .mm スケルトンを生成",
+          "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+        },
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: ternary.requires+ensures, max.requires+ensures, min.requires+ensures, average.requires+ensures, abs.ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "ternary.requires",
+            "ternary.ensures",
+            "max.requires",
+            "max.ensures",
+            "min.requires",
+            "min.ensures",
+            "average.requires",
+            "average.ensures",
+            "abs.ensures"
+          ],
+          "subject_count": 9,
+          "subject_groups": [
+            {
+              "function": "ternary",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "ternary.requires",
+                "ternary.ensures"
+              ],
+              "display": "ternary.requires+ensures"
+            },
+            {
+              "function": "max",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "max.requires",
+                "max.ensures"
+              ],
+              "display": "max.requires+ensures"
+            },
+            {
+              "function": "min",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "min.requires",
+                "min.ensures"
+              ],
+              "display": "min.requires+ensures"
+            },
+            {
+              "function": "average",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "average.requires",
+                "average.ensures"
+              ],
+              "display": "average.requires+ensures"
+            },
+            {
+              "function": "abs",
+              "clauses": [
+                "ensures"
+              ],
+              "subjects": [
+                "abs.ensures"
+              ],
+              "display": "abs.ensures"
+            }
+          ],
+          "subject_group_count": 5,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [],
+            "unknown": [
+              "ternary.requires",
+              "ternary.ensures",
+              "max.requires",
+              "max.ensures",
+              "min.requires",
+              "min.ensures",
+              "average.requires",
+              "average.ensures",
+              "abs.ensures"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 0,
+              "unknown": 9
+            }
+          }
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 3,
+        "confirmed": 0,
+        "spec": 1,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "8ba299ff0f865af3ac42e00d4279097a326d5b3e4771a82919b4eba531da8219"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "high",
+          "verification_basis": "z3",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `abs` can overflow `n + mask` without a uint256 bounds contract (Z3 counterexample: n=115792089237316195423570985008687907853269984665640564039457584007913129639935, mask=1)",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "54d1554852cc5d7763b8df02e4cb0dca709cc6e3848c02ee1b21c4024b38470c"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "code",
+          "severity": "error",
+          "confidence": "medium",
+          "verification_basis": "deterministic-static-analysis",
+          "evidence_tier": "verified_defect_evidence",
+          "message": "Solidity function `abs` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+          "line": null,
+          "triage_bucket": "code_review",
+          "fingerprint": "98a51ead29c228dfd3e9e64a9694f445f484eea4e2303bedfe2b4999fe6759ce"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `abs`",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "75ae63d61802696b876680b13378053cda23a3cff056445bb315ad98d2053e25"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "info",
+          "confidence": "medium",
+          "verification_basis": "refinement-counterexample",
+          "evidence_tier": "spec_refinement_candidate",
+          "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): abs",
+          "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "d540b4c4decc935995b3636ebf9aadbd1d80f70bbbc0a993eaafba106cf230ef"
+        }
+      ],
+      "coverage_limitations": [],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [
+          "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol"
+        ],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": []
+        },
+        "counts": {
+          "refuted": 1,
+          "verified": 0,
+          "unverifiable": 0,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 0
+          }
+        }
+      },
+      "llm_usage": null,
+      "function_verification": {
+        "ternary": "unverifiable",
+        "max": "unverifiable",
+        "min": "unverifiable",
+        "average": "unverifiable",
+        "abs": "refuted"
+      },
+      "spec_provenance": {
+        "ternary": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "max": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "min": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "average": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "abs": {
+          "requires": [
+            {
+              "clause": "n + mask <= 57896044618658097711785492504343953926634992332820282019728792003956564819967",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "n + mask >= -57896044618658097711785492504343953926634992332820282019728792003956564819968",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 5,
+        "actionable": 5,
+        "non_actionable": 0,
+        "by_bucket": {
+          "code_review": 3,
+          "spec_review": 2
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 1,
+          "spec_refinement_candidate": 1,
+          "unsupported_extraction": 0,
+          "verified_defect_evidence": 3
+        },
+        "not_established_files": 0,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": false,
+      "extraction_status": "full",
+      "proof_certificate": {
+        "version": "1.0",
+        "timestamp": "2026-12-09T07:06:49.804972Z",
+        "mumei_version": "agent",
+        "z3_version": "Z3 version 5.4.1",
+        "file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+        "atoms": [],
+        "package_name": "SignedMath",
+        "package_version": "0",
+        "certificate_hash": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05",
+        "all_verified": false
+      },
+      "lean_bridge": null,
+      "report": "Audit found issues: /tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol\nlanguage: solidity\nspec_extracted: True\nverification_status: refuted\nspec_health_issues: []\nverification_violations: ['Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant', 'Solidity function `abs` can overflow `n + mask` without a uint256 bounds contract (Z3 counterexample: n=115792089237316195423570985008687907853269984665640564039457584007913129639935, mask=1)', 'Solidity function `abs` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant']\ncounterexample_values: [{'function_name': 'abs', 'counterexample': {'n': 115792089237316195423570985008687907853269984665640564039457584007913129639935, 'mask': 1}}]\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `abs`']\nfinding_counts: code=3, confirmed=0, spec=1, model_limitations=0, errors=0\nevidence_tiers: spec_quality=1 spec_refinement_candidate=1 verified_defect_evidence=3\nevidence_lanes: verified_defect_evidence=3 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: ternary.requires+ensures, max.requires+ensures, min.requires+ensures, average.requires+ensures, abs.ensures\n    command: mumei-agent validate-spec --input <spec> --format human",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: /tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math\n  Math.sol: 14 violations, 0 gaps\n  SafeCast.sol: 0 violations, 0 gaps\n  SignedMath.sol: 3 violations, 1 gap\nSummary: 3 files, 2 files with issues, 2 files with spec diagnostics\nfinding_counts: code=17, confirmed=0, spec=1, model_limitations=1, errors=0\nevidence_tiers: spec_quality=1 spec_refinement_candidate=2 unsupported_extraction=1 verified_defect_evidence=17\nevidence_lanes: verified_defect_evidence=17 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=2, verified=1, unverifiable=0\nnext_steps:\n  - priority: high\n    action: migrate-suggest で .mm スケルトンを生成\n    command: mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 191件（98グループ） / 3ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human",
+  "total_files": 3,
+  "files_with_issues": 2,
+  "files_with_spec_diagnostics": 2,
+  "verification_status": "refuted",
+  "spec_health_issues": [
+    "Math.sol: encoding-gap: average: spec_lowering_failed: failed to lower ensures clause 'result ==(a & b) +(a ^ b) / 2': Type Error: Cannot mix a u64 operand with a declared non-u64 integer operand (constraints: [\"result ==(a & b) +(a ^ b) / 2\"])"
+  ],
+  "verification_violations": [
+    "Math.sol: Solidity function `tryAdd` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `trySub` can underflow `a - b` on unsigned operands without a `a >= b` contract (Z3 counterexample: a=0, b=1)",
+    "Math.sol: Solidity function `tryMul` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `average` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `ceilDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `mulDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `mulShr` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `invMod` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `invModPrime` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `sqrt` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `log2` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `log10` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "Math.sol: Solidity function `log256` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "SignedMath.sol: Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+    "SignedMath.sol: Solidity function `abs` can overflow `n + mask` without a uint256 bounds contract (Z3 counterexample: n=115792089237316195423570985008687907853269984665640564039457584007913129639935, mask=1)",
+    "SignedMath.sol: Solidity function `abs` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant"
+  ],
+  "cross_validation_gaps": [
+    "SignedMath.sol: spec precondition assumed, not enforced, by `abs`"
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "migrate-suggest で .mm スケルトンを生成",
+      "command": "mumei-agent migrate-suggest --code-file <file> --language <lang> --output generated/mm"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 191件（98グループ） / 3ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 17,
+    "confirmed": 0,
+    "spec": 1,
+    "model_limitations": 1,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `tryAdd` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "022a87ddee3854dc738360cf74b86398aa1e583f3a1b85bc434e1698efe3b8d9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `trySub` can underflow `a - b` on unsigned operands without a `a >= b` contract (Z3 counterexample: a=0, b=1)",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "115fa5a4a60560a0363c7d7202f054c0a77b6848fc4b3cc66b34459edb2855ed"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `tryMul` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "11a7b4947c4c408ce0b39178769b851f091039d71eb46f24c7a47ea194faf65c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "92b44f460081f251a59bb7c6a8bef556ad92fbe259034b0c88def998a942ecd9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `average` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "f9c3f9b8f0e94ecffdac6e5c6e1267ce2647c029b75d1d180a5fa44d920bd642"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `ceilDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "7816c59e4383a6dddd23f4768ffb56c39bdd6e3dc271d84052a3c973d87bc057"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `mulDiv` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "1f644761cde45a18ad1c2b19561c049d4957092f82eae2b11ec0769587bd5699"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `mulShr` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "9b5da7d94f4431bcf1599be64921b67f4e04414bdecd2745ade4bac317c473a3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `invMod` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "383de5ffa854578ed38d3bea88e6b4f97ede044d37374ac968d1582bfc52a4b4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `invModPrime` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "a6d186798f965ebe02fe023921d2a569ae6f1f7277b1492eddf17ead56b367ed"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `sqrt` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "3fd7f77cdbef968a884ca1e1bad2f36045b6d6593d05ce1a82a021d5e8722c18"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `log2` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "00367f0259d6dba7f8e31b7fb1b731ddc050af35ed411aaa995ed739973b32f4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `log10` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "5309f03457f00a1bc3b540295e2573ce32b402be99ca287a916537b44ccb050b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `log256` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "2ffc0b10fa0fd59ee47d34df8998baef00e80701e64abbd755545bb4433a2cec"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "model_limitation",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "mumei-encoding",
+      "evidence_tier": "unsupported_extraction",
+      "message": "encoding-gap: average: spec_lowering_failed: failed to lower ensures clause 'result ==(a & b) +(a ^ b) / 2': Type Error: Cannot mix a u64 operand with a declared non-u64 integer operand (constraints: [\"result ==(a & b) +(a ^ b) / 2\"])",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "model_limitation",
+      "fingerprint": "5ad1db1df85d5470af3569109166e23ffe6606f5589f8c9b3a239efdea1743ad"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "info",
+      "confidence": "medium",
+      "verification_basis": "refinement-counterexample",
+      "evidence_tier": "spec_refinement_candidate",
+      "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): trySub",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "53f72e076590f501ab609348050a5f817cbd4bec51606ffb784250dab989a4e2"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `ternary` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "8ba299ff0f865af3ac42e00d4279097a326d5b3e4771a82919b4eba531da8219"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "high",
+      "verification_basis": "z3",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `abs` can overflow `n + mask` without a uint256 bounds contract (Z3 counterexample: n=115792089237316195423570985008687907853269984665640564039457584007913129639935, mask=1)",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "54d1554852cc5d7763b8df02e4cb0dca709cc6e3848c02ee1b21c4024b38470c"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "code",
+      "severity": "error",
+      "confidence": "medium",
+      "verification_basis": "deterministic-static-analysis",
+      "evidence_tier": "verified_defect_evidence",
+      "message": "Solidity function `abs` performs arithmetic inside an `unchecked` block that relies on an unchecked arithmetic bounds invariant",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+      "line": null,
+      "triage_bucket": "code_review",
+      "fingerprint": "98a51ead29c228dfd3e9e64a9694f445f484eea4e2303bedfe2b4999fe6759ce"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `abs`",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "75ae63d61802696b876680b13378053cda23a3cff056445bb315ad98d2053e25"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "info",
+      "confidence": "medium",
+      "verification_basis": "refinement-counterexample",
+      "evidence_tier": "spec_refinement_candidate",
+      "message": "spec refinement candidate (human_decision_required; counterexample does not distinguish implementation defect from specification defect; unreviewed proposal only, never proof): abs",
+      "source_file": "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "d540b4c4decc935995b3636ebf9aadbd1d80f70bbbc0a993eaafba106cf230ef"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [
+      "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol"
+    ],
+    "verified": [
+      "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SafeCast.sol"
+    ],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": []
+    },
+    "counts": {
+      "refuted": 2,
+      "verified": 1,
+      "unverifiable": 0,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 0
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 21,
+    "actionable": 20,
+    "non_actionable": 1,
+    "by_bucket": {
+      "code_review": 17,
+      "model_limitation": 1,
+      "spec_review": 3
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 1,
+      "spec_refinement_candidate": 2,
+      "unsupported_extraction": 1,
+      "verified_defect_evidence": 17
+    },
+    "not_established_files": 0,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": null,
+  "function_verification": {
+    "Math.sol": {
+      "add512": "unverifiable",
+      "mul512": "unverifiable",
+      "tryAdd": "unverifiable",
+      "trySub": "refuted",
+      "tryMul": "unverifiable",
+      "tryDiv": "unverifiable",
+      "tryMod": "unverifiable",
+      "saturatingAdd": "unverifiable",
+      "saturatingSub": "unverifiable",
+      "saturatingMul": "unverifiable",
+      "ternary": "unverifiable",
+      "max": "unverifiable",
+      "min": "unverifiable",
+      "average": "unverifiable",
+      "ceilDiv": "unverifiable",
+      "mulDiv": "unverifiable",
+      "mulShr": "unverifiable",
+      "invMod": "unverifiable",
+      "invModPrime": "unverifiable",
+      "modExp": "unverifiable",
+      "tryModExp": "unverifiable",
+      "zeroBytes": "unverifiable",
+      "sqrt": "unverifiable",
+      "clz": "unverifiable",
+      "log2": "unverifiable",
+      "log10": "unverifiable",
+      "log256": "unverifiable",
+      "unsignedRoundsUp": "unverifiable"
+    },
+    "SafeCast.sol": {
+      "toUint248": "unverifiable",
+      "toUint240": "unverifiable",
+      "toUint232": "unverifiable",
+      "toUint224": "unverifiable",
+      "toUint216": "unverifiable",
+      "toUint208": "unverifiable",
+      "toUint200": "unverifiable",
+      "toUint192": "unverifiable",
+      "toUint184": "unverifiable",
+      "toUint176": "unverifiable",
+      "toUint168": "unverifiable",
+      "toUint160": "unverifiable",
+      "toUint152": "unverifiable",
+      "toUint144": "unverifiable",
+      "toUint136": "unverifiable",
+      "toUint128": "unverifiable",
+      "toUint120": "unverifiable",
+      "toUint112": "unverifiable",
+      "toUint104": "unverifiable",
+      "toUint96": "unverifiable",
+      "toUint88": "unverifiable",
+      "toUint80": "unverifiable",
+      "toUint72": "unverifiable",
+      "toUint64": "unverifiable",
+      "toUint56": "unverifiable",
+      "toUint48": "unverifiable",
+      "toUint40": "unverifiable",
+      "toUint32": "unverifiable",
+      "toUint24": "unverifiable",
+      "toUint16": "unverifiable",
+      "toUint8": "unverifiable",
+      "toUint256": "unverifiable",
+      "toInt248": "unverifiable",
+      "toInt240": "unverifiable",
+      "toInt232": "unverifiable",
+      "toInt224": "unverifiable",
+      "toInt216": "unverifiable",
+      "toInt208": "unverifiable",
+      "toInt200": "unverifiable",
+      "toInt192": "unverifiable",
+      "toInt184": "unverifiable",
+      "toInt176": "unverifiable",
+      "toInt168": "unverifiable",
+      "toInt160": "unverifiable",
+      "toInt152": "unverifiable",
+      "toInt144": "unverifiable",
+      "toInt136": "unverifiable",
+      "toInt128": "unverifiable",
+      "toInt120": "unverifiable",
+      "toInt112": "unverifiable",
+      "toInt104": "unverifiable",
+      "toInt96": "unverifiable",
+      "toInt88": "unverifiable",
+      "toInt80": "unverifiable",
+      "toInt72": "unverifiable",
+      "toInt64": "unverifiable",
+      "toInt56": "unverifiable",
+      "toInt48": "unverifiable",
+      "toInt40": "unverifiable",
+      "toInt32": "unverifiable",
+      "toInt24": "unverifiable",
+      "toInt16": "unverifiable",
+      "toInt8": "unverifiable",
+      "toInt256": "unverifiable",
+      "toUint": "unverifiable"
+    },
+    "SignedMath.sol": {
+      "ternary": "unverifiable",
+      "max": "unverifiable",
+      "min": "unverifiable",
+      "average": "unverifiable",
+      "abs": "refuted"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 3,
+    "full_count": 3,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/Math.sol",
+      "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SafeCast.sol",
+      "/tmp/track_a_oss_corpus/openzeppelin-contracts/contracts/utils/math/SignedMath.sol"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}
