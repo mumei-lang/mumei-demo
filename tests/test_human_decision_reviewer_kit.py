@@ -1,0 +1,41 @@
+"""Fail-closed digest verification for the #565 human-decision backlog & T7 C2 reviewer kit."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+KIT_DOC = REPO_ROOT / "docs" / "analysis" / "2026-12-09-human-decision-backlog-and-t7c2-reviewer-kit.md"
+
+OPEN_PACKET_PATHS = (
+    "scenarios/real_migration_payment_ledger/decision_packets/P6.json",
+    "scenarios/real_migration_payment_ledger/decision_packets/L3.json",
+    "scenarios/real_migration_payment_ledger/decision_packets/L5.json",
+    "scenarios/real_migration_ymd2ord/decision_packets/R7.json",
+    "scenarios/real_migration_ymd2ord/decision_packets/R10.json",
+)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_human_decision_reviewer_kit_packet_digests_are_current() -> None:
+    kit_text = KIT_DOC.read_text(encoding="utf-8")
+
+    # Every open packet on disk must be listed in the kit with its exact current SHA-256.
+    discovered = sorted(
+        str(p.relative_to(REPO_ROOT))
+        for p in REPO_ROOT.glob("scenarios/*/decision_packets/*.json")
+    )
+    assert discovered == sorted(OPEN_PACKET_PATHS)
+
+    for rel_path in OPEN_PACKET_PATHS:
+        full_path = REPO_ROOT / rel_path
+        data = json.loads(full_path.read_text(encoding="utf-8"))
+        assert data["schema"] == "mumei-demo.human-decision-packet/v0"
+        digest = _sha256(full_path)
+        assert rel_path in kit_text
+        assert digest in kit_text
