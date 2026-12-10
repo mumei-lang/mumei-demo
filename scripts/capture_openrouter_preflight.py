@@ -58,6 +58,31 @@ def _request_body(model: str, openrouter: bool) -> dict:
     return body
 
 
+def _error_param(raw: bytes) -> str:
+    try:
+        detail = json.loads(raw.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return ""
+    if not isinstance(detail, dict):
+        return ""
+    error = detail.get("error")
+    param = error.get("param") if isinstance(error, dict) else None
+    return param if isinstance(param, str) else ""
+
+
+def _adapt_compat(body: dict, raw: bytes, dropped: list[str]) -> bool:
+    param = _error_param(raw)
+    if param == "max_tokens" and "max_tokens" not in dropped and "max_tokens" in body:
+        body["max_completion_tokens"] = body.pop("max_tokens")
+        dropped.append("max_tokens")
+        return True
+    if param == "temperature" and "temperature" not in dropped and "temperature" in body:
+        body.pop("temperature", None)
+        dropped.append("temperature")
+        return True
+    return False
+
+
 def capture(
     output_dir: Path,
     *,
@@ -94,6 +119,8 @@ def capture(
         "llm_response_id": None,
         "llm_request_id": None,
         "response_headers": {},
+        "attempts": 0,
+        "compatibility_dropped": [],
         "error": None,
     }
     if not key:
@@ -101,25 +128,37 @@ def capture(
         _write_bytes_once(metadata_path, (json.dumps(meta, indent=2, sort_keys=True) + "\n").encode())
         return 2, meta
 
-    request = urllib.request.Request(
-        f"{base}/chat/completions",
-        data=json.dumps(_request_body(model, openrouter)).encode(),
-        method="POST",
-        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
-    )
+    body = _request_body(model, openrouter)
     raw = b""
     headers = {}
-    try:
-        with open_url(request, timeout=timeout) as response:
-            meta["status"] = getattr(response, "status", None)
-            headers = getattr(response, "headers", {}) or {}
-            raw = response.read()
-    except urllib.error.HTTPError as exc:
-        meta["status"] = exc.code
-        headers = exc.headers or {}
-        raw = exc.read()
-    except (OSError, TimeoutError) as exc:
-        meta["error"] = type(exc).__name__
+    compat_dropped: list[str] = []
+    transport_error = None
+    for _attempt in range(3):
+        request = urllib.request.Request(
+            f"{base}/chat/completions",
+            data=json.dumps(body).encode(),
+            method="POST",
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        )
+        meta["attempts"] += 1
+        try:
+            with open_url(request, timeout=timeout) as response:
+                meta["status"] = getattr(response, "status", None)
+                headers = getattr(response, "headers", {}) or {}
+                raw = response.read()
+        except urllib.error.HTTPError as exc:
+            meta["status"] = exc.code
+            headers = exc.headers or {}
+            raw = exc.read()
+            if key.encode() not in raw and exc.code == 400 and _adapt_compat(body, raw, compat_dropped):
+                continue
+        except (OSError, TimeoutError) as exc:
+            transport_error = type(exc).__name__
+        break
+
+    meta["compatibility_dropped"] = compat_dropped
+    if transport_error is not None:
+        meta["error"] = transport_error
         _write_bytes_once(metadata_path, (json.dumps(meta, indent=2, sort_keys=True) + "\n").encode())
         return 2, meta
 

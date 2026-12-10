@@ -33,6 +33,11 @@ echoed in the response body; this fail-closed event is recorded in metadata.
 - `llm_request_id` — response header `x-request-id` when present, else `null`
 - `response_headers` — object containing only these non-credential fields when
   present: `content-type`, `date`, `server`, `x-request-id`, `cf-ray`
+- `attempts` — number of HTTP attempts in the preflight, including at most the
+  initial request plus compatibility retries for `max_tokens` and `temperature`
+- `compatibility_dropped` — ordered list of legacy request fields dropped after
+  HTTP 400 parameter rejection (`max_tokens`, `temperature`), matching the
+  measurement harness compatibility behavior
 - `error` — short error classification, or `null`
 
 ## Confidentiality boundary

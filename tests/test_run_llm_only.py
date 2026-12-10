@@ -414,6 +414,43 @@ def test_preflight_capture_writes_exact_response_body_and_ids(tmp_path):
     assert SENTINEL_KEY not in request.data.decode()
 
 
+def _param_error(param):
+    payload = json.dumps({"error": {"param": param, "message": "unsupported"}}).encode()
+    return urllib.error.HTTPError(
+        "https://openrouter.ai/api/v1/chat/completions", 400, "bad request", {}, io.BytesIO(payload),
+    )
+
+
+def test_preflight_capture_adapts_max_tokens_like_measurement_harness(tmp_path):
+    payload = json.dumps({"id": "gen-adapted", "choices": [{"message": {"content": '{"ok": true}'}}]}).encode()
+    opener = Opener(_param_error("max_tokens"), FakeResponse(payload, headers={"x-request-id": "req-adapted"}))
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=opener,
+    )
+    assert code == 0 and meta["attempts"] == 2
+    assert meta["compatibility_dropped"] == ["max_tokens"]
+    second = json.loads(opener.requests[1].data.decode())
+    assert "max_tokens" not in second and second["max_completion_tokens"] == 32
+    assert second["temperature"] == 0
+    assert json.loads((out / "metadata.json").read_text())["llm_request_id"] == "req-adapted"
+
+
+def test_preflight_capture_adapts_temperature_after_max_tokens(tmp_path):
+    payload = json.dumps({"id": "gen-adapted-both", "choices": [{"message": {"content": '{"ok": true}'}}]}).encode()
+    opener = Opener(_param_error("max_tokens"), _param_error("temperature"), FakeResponse(payload))
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=opener,
+    )
+    assert code == 0 and meta["attempts"] == 3
+    assert meta["compatibility_dropped"] == ["max_tokens", "temperature"]
+    third = json.loads(opener.requests[2].data.decode())
+    assert "max_tokens" not in third and "temperature" not in third
+
+
 def test_preflight_capture_non_200_still_writes_body_bytes(tmp_path):
     payload = b'{"error":{"message":"expired"}}'
     error = urllib.error.HTTPError(
