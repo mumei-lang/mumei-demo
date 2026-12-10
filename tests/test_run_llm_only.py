@@ -2,6 +2,7 @@
 
 No model is called: the provider is a stub, and HTTP is faked at the opener."""
 
+import hashlib
 import importlib.util
 import io
 import json
@@ -20,6 +21,12 @@ rl = importlib.util.module_from_spec(spec)
 sys.modules["run_llm_only"] = rl
 spec.loader.exec_module(rl)
 rb, rsa = rl.rb, rl.rsa
+
+PREFLIGHT_SCRIPT = REPO_ROOT / "scripts" / "capture_openrouter_preflight.py"
+preflight_spec = importlib.util.spec_from_file_location("capture_openrouter_preflight", PREFLIGHT_SCRIPT)
+preflight = importlib.util.module_from_spec(preflight_spec)
+sys.modules["capture_openrouter_preflight"] = preflight
+preflight_spec.loader.exec_module(preflight)
 
 SENTINEL_KEY = "sk-test-sentinel-not-a-real-key"
 APP = "def list_expenses(user):\n    q = \"SELECT * WHERE user = '%s'\" % user\n    return q\n\n\ndef export(name):\n    return open(name).read()\n"
@@ -255,6 +262,11 @@ def test_validate_keeps_order_and_counts_each_invalid():
 # --- Provider -------------------------------------------------------------------
 
 class FakeResponse(io.BytesIO):
+    def __init__(self, payload, headers=None, status=200):
+        super().__init__(payload)
+        self.headers = headers or {}
+        self.status = status
+
     def __enter__(self):
         return self
 
@@ -262,11 +274,13 @@ class FakeResponse(io.BytesIO):
         return False
 
 
-def _reply(content='{"findings": []}', usage=None):
+def _reply(content='{"findings": []}', usage=None, headers=None, response_id=None):
     doc = {"choices": [{"message": {"content": content}}]}
     if usage is not None:
         doc["usage"] = usage
-    return FakeResponse(json.dumps(doc).encode())
+    if response_id is not None:
+        doc["id"] = response_id
+    return FakeResponse(json.dumps(doc).encode(), headers=headers)
 
 
 def _http_error(code):
@@ -314,10 +328,19 @@ def test_provider_complete_reads_usage_and_sends_key_only_in_header():
     assert text == '{"findings": []}' and sleeps == []
     assert usage["prompt_tokens"] == 10 and usage["completion_tokens"] == 4
     assert usage["cost_usd"] == 0.0021 and usage["attempts"] == 1
+    assert usage["llm_response_id"] is None and usage["llm_request_id"] is None
     req = opener.requests[0]
     assert req.full_url == "https://openrouter.ai/api/v1/chat/completions"
     assert req.get_header("Authorization") == f"Bearer {SENTINEL_KEY}"
     assert SENTINEL_KEY not in req.data.decode()
+
+
+def test_provider_complete_captures_response_and_request_ids():
+    opener = Opener(_reply(response_id="gen-test-1", headers={"x-request-id": "req-test-1"}))
+    p, _ = _provider(opener)
+    _, usage = p.complete([], seed=1)
+    assert usage["llm_response_id"] == "gen-test-1"
+    assert usage["llm_request_id"] == "req-test-1"
 
 
 @pytest.mark.parametrize("usage,cost", [(None, None), ({}, None), ({"cost": "1"}, None), ({"cost": 0}, 0.0)])
@@ -361,6 +384,154 @@ def test_provider_rejects_reply_without_content(doc):
 def test_provider_null_content_is_empty_text():
     p, _ = _provider(Opener(_reply(content=None)))
     assert p.complete([], seed=1)[0] == ""
+
+
+# --- OpenRouter preflight capture -------------------------------------------------
+
+def test_preflight_capture_writes_exact_response_body_and_ids(tmp_path):
+    payload = json.dumps({"id": "gen-preflight-1", "choices": [{"message": {"content": '{"ok": true}'}}]}).encode()
+    response = FakeResponse(payload, headers={
+        "x-request-id": "req-preflight-1", "content-type": "application/json",
+        "authorization": "must-not-be-captured", "set-cookie": "must-not-be-captured",
+    })
+    opener = Opener(response)
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=opener,
+    )
+    assert code == 0 and meta["ok"] is True and meta["status"] == 200
+    assert (out / "response-body.bin").read_bytes() == payload
+    written = json.loads((out / "metadata.json").read_text())
+    assert set(written) == {
+        "schema", "captured_at", "base_url_host", "model", "llm_api_key_set", "openai_api_key_set",
+        "status", "ok", "response_body_sha256", "response_body_bytes", "llm_response_id", "llm_request_id",
+        "response_headers", "attempts", "compatibility_dropped", "error",
+    }
+    assert written["schema"] == "mumei-demo.openrouter-preflight/v0"
+    assert written["response_body_sha256"] == hashlib.sha256(payload).hexdigest()
+    assert written["response_body_bytes"] == len(payload)
+    assert written["llm_response_id"] == "gen-preflight-1"
+    assert written["llm_request_id"] == "req-preflight-1"
+    assert written["response_headers"] == {"x-request-id": "req-preflight-1", "content-type": "application/json"}
+    assert SENTINEL_KEY not in (out / "metadata.json").read_text()
+    request = opener.requests[0]
+    assert request.get_header("Authorization") == f"Bearer {SENTINEL_KEY}"
+    assert SENTINEL_KEY not in request.data.decode()
+
+
+def _param_error(param):
+    payload = json.dumps({"error": {"param": param, "message": "unsupported"}}).encode()
+    return urllib.error.HTTPError(
+        "https://openrouter.ai/api/v1/chat/completions", 400, "bad request", {}, io.BytesIO(payload),
+    )
+
+
+def test_preflight_capture_adapts_max_tokens_like_measurement_harness(tmp_path):
+    payload = json.dumps({"id": "gen-adapted", "choices": [{"message": {"content": '{"ok": true}'}}]}).encode()
+    opener = Opener(_param_error("max_tokens"), FakeResponse(payload, headers={"x-request-id": "req-adapted"}))
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=opener,
+    )
+    assert code == 0 and meta["attempts"] == 2
+    assert meta["compatibility_dropped"] == ["max_tokens"]
+    second = json.loads(opener.requests[1].data.decode())
+    assert "max_tokens" not in second and second["max_completion_tokens"] == 32
+    assert second["temperature"] == 0
+    assert json.loads((out / "metadata.json").read_text())["llm_request_id"] == "req-adapted"
+
+
+def test_preflight_capture_adapts_temperature_after_max_tokens(tmp_path):
+    payload = json.dumps({"id": "gen-adapted-both", "choices": [{"message": {"content": '{"ok": true}'}}]}).encode()
+    opener = Opener(_param_error("max_tokens"), _param_error("temperature"), FakeResponse(payload))
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=opener,
+    )
+    assert code == 0 and meta["attempts"] == 3
+    assert meta["compatibility_dropped"] == ["max_tokens", "temperature"]
+    third = json.loads(opener.requests[2].data.decode())
+    assert "max_tokens" not in third and "temperature" not in third
+
+
+def test_preflight_capture_non_200_still_writes_body_bytes(tmp_path):
+    payload = b'{"error":{"message":"expired"}}'
+    error = urllib.error.HTTPError(
+        "https://openrouter.ai/api/v1/chat/completions", 401, "unauthorized",
+        {"x-request-id": "req-expired"}, io.BytesIO(payload),
+    )
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"OPENAI_API_KEY": SENTINEL_KEY}, opener=Opener(error),
+    )
+    assert code == 1 and meta["ok"] is False and meta["status"] == 401
+    assert (out / "response-body.bin").read_bytes() == payload
+    assert json.loads((out / "metadata.json").read_text())["llm_request_id"] == "req-expired"
+
+
+def test_preflight_capture_withholds_body_when_key_is_echoed(tmp_path):
+    payload = json.dumps({"id": "gen-leak", "echo": SENTINEL_KEY}).encode()
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=Opener(FakeResponse(payload)),
+    )
+    assert code == 2 and meta["ok"] is False
+    assert not (out / "response-body.bin").exists()
+    metadata = (out / "metadata.json").read_text()
+    assert SENTINEL_KEY not in metadata and "withheld" in metadata
+
+
+def test_preflight_capture_secret_echo_stops_compatibility_retry(tmp_path):
+    payload = json.dumps({"error": {"param": "max_tokens", "message": SENTINEL_KEY}}).encode()
+    error = urllib.error.HTTPError(
+        "https://openrouter.ai/api/v1/chat/completions", 400, "bad request", {}, io.BytesIO(payload),
+    )
+    opener = Opener(error, FakeResponse(b'{"id":"must-not-be-used"}'))
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=opener,
+    )
+    assert code == 2 and meta["attempts"] == 1 and len(opener.requests) == 1
+    assert meta["compatibility_dropped"] == []
+    assert not (out / "response-body.bin").exists()
+    assert SENTINEL_KEY not in (out / "metadata.json").read_text()
+
+
+def test_preflight_capture_transport_error_writes_metadata_without_body(tmp_path):
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=Opener(OSError("network down")),
+    )
+    assert code == 2 and meta["error"] == "OSError" and meta["attempts"] == 1
+    assert not (out / "response-body.bin").exists()
+    written = json.loads((out / "metadata.json").read_text())
+    assert written["response_body_sha256"] is None and written["response_body_bytes"] == 0
+
+
+def test_preflight_capture_without_key_and_existing_output_fail_closed(tmp_path):
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={}, opener=Opener(),
+    )
+    assert code == 2 and meta["error"] == "no provider key set"
+    assert not (out / "response-body.bin").exists()
+
+    occupied = tmp_path / "occupied"
+    occupied.mkdir()
+    (occupied / "metadata.json").write_text("{}")
+    with pytest.raises(FileExistsError):
+        preflight.capture(
+            occupied, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+            environ={"LLM_API_KEY": SENTINEL_KEY}, opener=Opener(),
+        )
 
 
 # --- review / run_specimen -------------------------------------------------------
