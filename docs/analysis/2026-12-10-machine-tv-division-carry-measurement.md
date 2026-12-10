@@ -5,7 +5,7 @@
 - **Implementation**: `mumei-lang/mumei#1727`
 - **Measured implementation commit**: `5ec4a6f0db12bbea1aca349f6bb5aa15a837bf10` (clean worktree). The later PR head `daed71fd` adds only documentation/test coverage; production sources are unchanged from the measured commit.
 - **Verifier**: `mumei 0.7.4`, binary SHA-256 `adce0767edbeebddf8261440a0410ee017a9eeb5ad387d82f5e030e45497cce9`
-- **Demo harness**: `mumei-demo` at `8e46181fc71a33723b460e06bcb75049e31ebfa8` (`scripts/run_machine_tv_bench.py`, `--jobs 8 --timeout 300`, 0 LLM calls)
+- **Demo harness**: `mumei-demo` at `3cfa0ce9f66a85562a8a2dfc2590a2d9cfc7fe44` (`scripts/run_machine_tv_bench.py`, `--jobs 8 --timeout 300`, 0 LLM calls)
 - **Toolchain**: `x86_64-pc-linux-gnu`, linked LLVM `17.0.6`, linked Z3 `4.14.1.0`, `cc 11.4.0`, `gnu-ld 2.38`
 - **Wall-clock runtime**: `107.996`s (full 71-case benchmark) + `215.855`s (58 × 2 independent-semantics rechecks; this run shared the VM with final validation work, so wall time is not a performance regression gate)
 - **Scope**: regression and hard-boundary evidence for the division/carry-chain implementation. This report does **not** make a Stage 4 final go/no-go decision, does not enable store lift, does not admit `PY02-D05`, and does not change the default `disabled` mode.
