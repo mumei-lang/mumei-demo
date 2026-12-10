@@ -31,7 +31,7 @@ responses.
 | input | pin |
 |---|---|
 | mumei-demo | merge commit of this pre-registration PR, checked out as a scratch worktree; the report records the exact commit |
-| specimen | exactly `specimens/python/py-05-intutils`; corpus tree `6ebe36c3635beb11acf69a4aceaf9dd73a084ea2`; `DEFECTS.json` git blob `4d2757876cc7f7a6701dc7559aa8f83f20c0fcd2` |
+| specimen | exactly `specimens/python/py-05-intutils`; `specimens` root tree `6ebe36c3635beb11acf69a4aceaf9dd73a084ea2`; individual specimen subtree `71cc7316e3bdf35a07ba47cb3c701a0a32a0e512`; `DEFECTS.json` git blob `4d2757876cc7f7a6701dc7559aa8f83f20c0fcd2` |
 | round driver | `scripts/lane_c_round.py` git blob `36efae5bb3ab53953ae92e2f77eccbd35156bb41` |
 | specimen runner | `scripts/run_specimen_audits.py` git blob `5e8880eeaec1682f3deeba338b3c4c2b6c9cf05c` |
 | preflight capture | `scripts/capture_openrouter_preflight.py` git blob `8edfcf3bfa12374ab9af3c1b4664790d18cf91d0` |
@@ -44,8 +44,9 @@ responses.
 | adjudication | none; findings are not analyzed |
 
 No specimen may be added or substituted. N is fixed at one specimen. If the
-specimen tree, either runner blob, the preflight blob, or the mumei-agent pin
-differs at execution time, the validation must not start.
+`specimens` root tree, the individual specimen subtree, either runner blob,
+the preflight blob, or the mumei-agent pin differs at execution time, the
+validation must not start.
 
 ## Cache policy
 
@@ -81,16 +82,29 @@ context only; it is not evidence about audit-call provenance.
 Run mode, from the scratch worktree:
 
 ```
-MUMEI_SPEC_CACHE_DIR= python3 scripts/lane_c_round.py \
+MUMEI_SPEC_CACHE_DIR= OPENAI_API_KEY= \
+  LLM_BASE_URL=https://openrouter.ai/api/v1 \
+  LLM_MODEL=openai/gpt-6-luna \
+  python3 scripts/lane_c_round.py \
   --round-dir <this repo>/docs/analysis/evidence/lane-c-provenance-live-2026-12-11 \
   --worktree <scratch worktree> \
   --mumei-agent-repo <mumei-agent at f939d7c355d072ac2da17d4380669636275639c5> \
   --mumei-repo <mumei at the pinned commit> \
   --mumei-bin <absolute trusted debug mumei binary built from that commit> \
   --max-attempts 2 --jobs 1 --timeout 900 --invocation-timeout 3900 \
-  --llm-temperature 0 \
+  --llm-temperature 0 --llm-provenance \
   specimens/python/py-05-intutils
 ```
+
+`LLM_API_KEY` is supplied only as a process environment value by the operator;
+it is never written into the command file, evidence, report, `.env`, or shell
+history. `OPENAI_API_KEY=` is an explicit empty override, not a credential. The
+same explicit non-secret `LLM_BASE_URL`/`LLM_MODEL` environment values are used
+for the preflight. Because they are exported process values, a checkout `.env`
+cannot replace them; even so, before the first specimen invocation the operator
+verifies that the pinned mumei-agent checkout contains no `.env` file and that
+the resolved non-secret settings are exactly the frozen model and endpoint host.
+Only the values `openai/gpt-6-luna` and `openrouter.ai` may be recorded.
 
 Pre-registered constants:
 
@@ -109,10 +123,13 @@ Pre-registered constants:
 
 Any explicit provider HTTP 4xx/5xx error recorded in an invocation log or audit
 artifact, any provider authentication/billing error, any provider-wide failure,
-or any `no LLM calls recorded` attempt voids the validation. A void validation
-is not resumed or selectively continued; its report is a void record and any
-later measurement requires a new pre-registration. Transport timeouts localized
-to the specimen consume attempts under the normal retry rule and are not
+or any `no LLM calls recorded` attempt voids the validation. For this N=1
+validation, `provider-wide` means an explicit provider-side error object/status
+or provider metadata in the response itself; a local timeout, local DNS failure,
+or subprocess failure is not relabeled as provider-wide. A void validation is
+not resumed or selectively continued; its report is a void record and any later
+measurement requires a new pre-registration. Transport timeouts localized to
+the specimen consume attempts under the normal retry rule and are not
 automatically provider-wide failures.
 
 Every invocation's exit code, timing, stdout and stderr is vendored under
@@ -135,20 +152,37 @@ JSONL bytes with the pinned mumei-agent validator and report:
 - whether each sidecar has exactly one `run_start`, exactly one `run_end`, and a
   matching `event_count`.
 
-The primary reading rule is descriptive and fixed in advance:
+The primary unit is fixed in advance as the JSON audit invocation sidecar
+`llm-provenance.jsonl` for `audit.json`, read per sidecar rather than pooled.
+Because `py-05-intutils` has no fixed variant, the successful artifact set must
+contain exactly two sidecars: `llm-provenance.jsonl` and
+`llm-provenance.markdown.jsonl`. Any additional, missing, or renamed sidecar is
+an artifact-shape failure, not a discretionary exclusion.
 
+For each sidecar independently, the reading rule is descriptive and fixed in
+advance:
+
+- success event count is zero: `no_success_events_observed`; this is outside the
+  observed/partial/unresolved classification and is not evidence that the
+  provider omitted identifiers;
 - all observed success events have non-null `response_id`: response-ID capture
-  is observed for the captured successful calls in this run;
+  is observed for the captured successful calls in that invocation;
 - some but not all observed success events have non-null `response_id`: partial
-  response-ID capture is observed;
-- no observed success event has non-null `response_id`: response-ID capture is
-  absent in the captured successful calls in this run;
-- the same three-way reading applies independently to `request_id`.
+  response-ID capture is observed in that invocation;
+- at least one success event is observed and none has non-null `response_id`:
+  `unresolved_provider_or_capture` for response-ID in that invocation;
+- the same four-way reading applies independently to `request_id`.
 
-Identifier absence is a measurement result, not automatically a capture defect:
-the provider may not emit that metadata. Conversely, identifier presence does not
-prove complete logical-call capture, wire-level completeness, correctness, or
-causal attribution.
+The primary endpoint is the reading of the JSON sidecar. The markdown sidecar is
+reported with the same per-sidecar rule as a secondary diagnostic only, because
+markdown has no machine-readable usage object and no per-invocation completeness
+proof. A pooled count of all events may be reported only as a secondary raw
+aggregate and must not be used to choose the primary classification.
+
+Identifier non-observation is a measurement result, not automatically a capture
+defect: the provider may not emit that metadata. Conversely, identifier presence
+does not prove complete logical-call capture, wire-level completeness,
+correctness, or causal attribution.
 
 ### Secondary endpoints: binding and consistency
 
@@ -181,8 +215,10 @@ The report is `docs/analysis/YYYY-MM-DD-lane-c-provenance-live-validation.md`
 with a dedicated digest-pin section covering `run.json`, preflight
 `metadata.json` and `response-body.bin`, `cache-policy.json`, every vendored
 `coverage.json`, `audit.json`, `audit.md`, provenance sidecar, invocation log and
-`attempts.jsonl`, plus the canonical patch digest of the evidence PR merge.
-Each pin records sha256 and byte length.
+`attempts.jsonl`. Each pin records sha256 and byte length. The canonical patch
+digest of the evidence PR merge cannot be known inside that same PR; it is added
+in a small post-merge digest amendment PR, in the same manner as the round-5
+follow-up, and until then the report marks that digest `pending_post_merge`.
 
 The report must state:
 
@@ -194,8 +230,9 @@ The report must state:
 - that temperature 0 is a fixed request parameter, not proof of deterministic
   provider behavior;
 - the exact mumei-demo, mumei-agent, mumei and binary pins;
-- whether OpenRouter emitted response IDs and/or request IDs in the captured
-  successful events in this run;
+- the per-sidecar response-ID/request-ID readings, using
+  `unresolved_provider_or_capture` rather than treating identifier absence as a
+  proven capture defect;
 - all capture-path limitations, including cache-hit, direct-client,
   out-of-factory, streaming, subprocess, logical-call attribution and
   transport-attempt limitations;
