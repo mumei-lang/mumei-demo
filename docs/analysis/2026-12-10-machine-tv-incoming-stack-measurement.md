@@ -3,7 +3,7 @@
 - **Date**: 2026-12-10
 - **Roadmap parent**: `mumei-lang/mumei#1713`; continuation after the division/carry-chain slice
 - **Implementation**: `mumei-lang/mumei#1728`
-- **Pre-registration**: `mumei/docs/analysis/2026-12-10-machine-tv-incoming-stack-argument-abi-boundary-preregistration.md` at the implementation commit
+- **Pre-registration**: [`mumei/docs/analysis/2026-12-10-machine-tv-incoming-stack-argument-abi-boundary-preregistration.md`](https://github.com/mumei-lang/mumei/blob/8c4f3f9e25b0f090c83f154ae4341edee372e29a/docs/analysis/2026-12-10-machine-tv-incoming-stack-argument-abi-boundary-preregistration.md) at the implementation commit
 - **Measured implementation commit**: `8c4f3f9e25b0f090c83f154ae4341edee372e29a` (clean worktree)
 - **Verifier**: `mumei 0.7.4`, binary SHA-256 `42065c84ab23de407d2814aee1ec0499ef1e836c9f0e3ed45e72a74505143cd6`
 - **Demo harness**: `mumei-demo` at `f4430d90093cd38d6a3db7f8f5f85b4cec71521f` (`scripts/run_machine_tv_bench.py`, `--jobs 8 --timeout 300`, 0 LLM calls)
@@ -41,7 +41,7 @@ The two `required` failures remain exactly `PY03-D01, PY03-D06`. Instruction tot
 
 ### 2.1 Change Against the Pre-registered Baseline
 
-| Metric | Division/carry baseline | This measurement | Delta |
+| Metric | [Division/carry baseline](2026-12-10-machine-tv-division-carry-measurement.md) | This measurement | Delta |
 |---|---:|---:|---:|
 | checked instructions | 1163 | **1165** | +2 |
 | unchecked instructions | 10 | **8** | -2 |
