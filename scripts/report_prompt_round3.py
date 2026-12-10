@@ -381,6 +381,9 @@ def measurement_completed_date(manifest: dict) -> str:
 def render_markdown(analysis: dict) -> str:
     primary = analysis["primary"]
     reading = analysis["reading_rule"]
+    mutation_verifier = analysis.get("mutation_verifier") or {}
+    mutation_z3 = mutation_verifier.get("z3") or {}
+    generation_call_count = primary["paired_rounds"] * analysis["configuration"]["case_count"] * 2
     lines = [
         f"# Prompt round 3 results ({analysis['measurement_completed_date']})",
         "",
@@ -398,6 +401,15 @@ def render_markdown(analysis: dict) -> str:
         f"- model: `{analysis['model']}`; endpoint host: `{analysis['endpoint_host']}`; temperature: {analysis['temperature']}",
         f"- prompt hashes: arm A `{analysis['expected_prompt_hashes']['A']}`, arm B `{analysis['expected_prompt_hashes']['B']}`",
         f"- verifier: `{analysis['verifier'].get('version')}`; binary sha256 `{analysis['verifier'].get('binary_sha256')}`",
+        "",
+        "## Provenance limitations",
+        "",
+        "- `temperature: 0` is established from the fixed runner request configuration and preflight evidence,",
+        f"  not from retained raw provider wire bytes for each of the {generation_call_count} generation calls. Per-generation",
+        "  rows carry `llm_response_id`; provider `x-request-id` headers were absent (`llm_request_id: null`).",
+        "- Offline mutation report bytes do not embed verifier/Z3 identity. Their execution-environment binding is",
+        f"  producer-generated `analysis.json` metadata: verifier binary sha256 `{mutation_verifier.get('binary_sha256')}`;",
+        f"  Z3 `{mutation_z3.get('version')}` at `{mutation_z3.get('path')}` with sha256 `{mutation_z3.get('sha256')}`.",
         "",
         "## Primary results",
         "",
@@ -421,6 +433,8 @@ def render_markdown(analysis: dict) -> str:
         "Antecedent-vacuity mutation outcomes are report-only mechanistic evidence. Invalid/timeout",
         "mutants are not kills and do not rescue or downgrade the primary result.",
         f"Mutation-report status: `{analysis['mutation_report']}`.",
+        "Mutation case selection is stratified and incomplete where a report's `cohort_coverage` marks a bucket",
+        "as sampled; the table is not exhaustive case or bucket coverage.",
         "",
         "| round | arm A survived/killed/invalid | arm B survived/killed/invalid |",
         "| --- | --- | --- |",
