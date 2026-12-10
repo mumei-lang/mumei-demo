@@ -1,0 +1,395 @@
+{
+  "specimen": "go-02-logscan-cli",
+  "language": "go",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "refuted",
+  "files_audited": 1,
+  "files_with_issues": 1,
+  "counts": {
+    "total": 10,
+    "detected": 4,
+    "function_flagged": 4,
+    "missed": 2
+  },
+  "defects": [
+    {
+      "id": "GO02-D01",
+      "file": "main.go",
+      "function": "percentileAt",
+      "category": "off-by-one",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): percentileAt.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering percentileAt; none was stated.",
+        "spec ambiguity (missing_requirement): percentileAt.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering percentileAt; none was stated."
+      ]
+    },
+    {
+      "id": "GO02-D02",
+      "file": "main.go",
+      "function": "formatSummary",
+      "category": "division-by-zero",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go function `formatSummary` can divide by `int64(len(records))` without an enforced non-zero precondition (Z3 counterexample: int64(len(records))=0)"
+      ]
+    },
+    {
+      "id": "GO02-D03",
+      "file": "main.go",
+      "function": "formatSummary",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "Go function `formatSummary` can divide by `int64(len(records))` without an enforced non-zero precondition (Z3 counterexample: int64(len(records))=0)",
+        "spec ambiguity (missing_requirement): formatSummary.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering formatSummary; none was stated."
+      ]
+    },
+    {
+      "id": "GO02-D04",
+      "file": "main.go",
+      "function": "parseFile",
+      "category": "error-handling",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "detected",
+      "findings": [
+        "Go function `parseFile` has an ignored error from parsing or decoding, so malformed input can be silently accepted or zero-valued"
+      ]
+    },
+    {
+      "id": "GO02-D05",
+      "file": "main.go",
+      "function": "run",
+      "category": "command-injection",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "GO02-D06",
+      "file": "main.go",
+      "function": "readFiles",
+      "category": "race-condition",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "Go function `readFiles` defers closing `file` inside a loop, so resources can accumulate until the loop owner returns and the resource can leak",
+        "spec ambiguity (missing_requirement): readFiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readFiles; none was stated.",
+        "spec ambiguity (missing_requirement): readFiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readFiles; none was stated."
+      ]
+    },
+    {
+      "id": "GO02-D07",
+      "file": "main.go",
+      "function": "readFiles",
+      "category": "resource-leak",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "detected",
+      "findings": [
+        "Go function `readFiles` defers closing `file` inside a loop, so resources can accumulate until the loop owner returns and the resource can leak"
+      ]
+    },
+    {
+      "id": "GO02-D08",
+      "file": "main.go",
+      "function": "parseFile",
+      "category": "unbounded-resource",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "Go function `parseFile` has an ignored error from parsing or decoding, so malformed input can be silently accepted or zero-valued",
+        "spec ambiguity (missing_requirement): parseFile.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseFile; none was stated.",
+        "spec ambiguity (missing_requirement): parseFile.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseFile; none was stated."
+      ]
+    },
+    {
+      "id": "GO02-D09",
+      "file": "main.go",
+      "function": "run",
+      "category": "information-exposure",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "missed",
+      "findings": []
+    },
+    {
+      "id": "GO02-D10",
+      "file": "main.go",
+      "function": "readFiles",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "Go function `readFiles` defers closing `file` inside a loop, so resources can accumulate until the loop owner returns and the resource can leak",
+        "spec ambiguity (missing_requirement): readFiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readFiles; none was stated.",
+        "spec ambiguity (missing_requirement): readFiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readFiles; none was stated."
+      ]
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated."
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parsePercentiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parsePercentiles; none was stated."
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parsePercentiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parsePercentiles; none was stated."
+    }
+  ],
+  "findings": [
+    {
+      "file": "main.go",
+      "kind": "verification_violations",
+      "text": "Go function `formatSummary` can divide by `int64(len(records))` without an enforced non-zero precondition (Z3 counterexample: int64(len(records))=0)",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "main.go",
+      "kind": "verification_violations",
+      "text": "Go function `parseFile` has an ignored error from parsing or decoding, so malformed input can be silently accepted or zero-valued",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "main.go",
+      "kind": "verification_violations",
+      "text": "Go function `readFiles` defers closing `file` inside a loop, so resources can accumulate until the loop owner returns and the resource can leak",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parsePercentiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parsePercentiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readFiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readFiles; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readFiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readFiles; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parseFile.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseFile; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): parseFile.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseFile; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): formatSummary.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering formatSummary; none was stated.",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): formatSummary.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering formatSummary; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): percentileAt.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering percentileAt; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "main.go",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): percentileAt.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering percentileAt; none was stated.",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 15,
+    "defect_evidence": 4,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 11
+  },
+  "reviews_used": [],
+  "source_hash": "a5a69d85c516d2f1ec294bb93e892cb8ddc816ff91da0bc6ddbe244a1df40f0d",
+  "provenance_version": 2,
+  "input_hash": "b839ad19aee72ec882852697cd7d87c0c1cb9e2585818a8bf068e9b286321a7f",
+  "defect_catalog_hash": "525bce42dab78eeb531ea9d442a17fa312e85a6bc7870eb7d86e65b92fe4e60d",
+  "meta": {
+    "mumei_agent_commit": "b07b553c15a84074b5dd133d2906139b833e3b7f",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-10T15:32:02Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 10,
+    "still_reported": [
+      "GO02-D03"
+    ],
+    "still_function_flagged": [
+      "GO02-D01",
+      "GO02-D02",
+      "GO02-D04",
+      "GO02-D05",
+      "GO02-D06",
+      "GO02-D07",
+      "GO02-D08",
+      "GO02-D09",
+      "GO02-D10"
+    ],
+    "false_alarms": 14,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "spec_health_issues": 1,
+      "cross_validation_gaps": 13
+    },
+    "findings": [
+      {
+        "file": "main.go",
+        "kind": "spec_health_issues",
+        "text": "contradiction: parsePercentiles: unknown_type: unknown type annotation 'Result<Vec<i64>>' on the return type: the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): run.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering run; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): run.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering run; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): parsePercentiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parsePercentiles; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): readFiles.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readFiles; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): readFiles.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readFiles; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): parseFile.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering parseFile; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): parseFile.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering parseFile; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): formatSummary.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering formatSummary; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): formatSummary.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering formatSummary; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): percentileAt.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering percentileAt; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "main.go",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): percentileAt.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering percentileAt; none was stated.",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 14,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 14
+    },
+    "reviews_used": []
+  }
+}

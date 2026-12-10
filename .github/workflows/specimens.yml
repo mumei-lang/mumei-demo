@@ -19,8 +19,11 @@ on:
       - "scripts/lane_c_round.py"
       - "tests/test_lane_c_round.py"
       - "tests/test_lane_c_round2_evidence.py"
+      - "tests/test_lane_c_round5_evidence.py"
       - "docs/analysis/evidence/lane-c-round2-2026-12-06/**"
+      - "docs/analysis/evidence/lane-c-round5-2026-12-10/**"
       - "docs/analysis/2026-12-06-lane-c-round2-remeasurement.md"
+      - "docs/analysis/2026-12-10-lane-c-round5-remeasurement.md"
       - "README.md"
       - "proofs/**"
       - "scripts/run_contract_bench.py"
@@ -88,6 +91,8 @@ jobs:
         run: python3 -m pytest tests/test_lane_c_round.py -q
       - name: Check the Lane C round-2 evidence
         run: python3 -m pytest tests/test_lane_c_round2_evidence.py -q
+      - name: Check the Lane C round-5 evidence
+        run: python3 -m pytest tests/test_lane_c_round5_evidence.py -q
       - name: Check the committed comparison is up to date
         run: python3 scripts/compare_arms.py --model openai/gpt-6-luna --check
       - name: Run contract-benchmark tests

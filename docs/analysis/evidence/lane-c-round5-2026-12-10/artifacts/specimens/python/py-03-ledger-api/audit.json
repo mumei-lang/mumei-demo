@@ -1,0 +1,2412 @@
+{
+  "success": true,
+  "source_dir": "specimens/python/py-03-ledger-api",
+  "language": "mixed",
+  "file_results": [
+    {
+      "success": true,
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "contradiction: create_account: unknown_type: unknown type annotation 'AccountData' on param 'account_data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `Handler.create_account`",
+        "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+        "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+        "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+        "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 728-781, log_message.requires+ensures, do_POST.requires+ensures, show_account.requires+ensures, do_transfer.requires+ensures, do_close.requires+ensures, statement.requires+ensures, statement_html.requires+ensures, _read_json.requires+ensures, _respond.requires+ensures 他3グループ（subjects/subject_groupsキーに全件）",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 728-781",
+            "log_message.requires",
+            "log_message.ensures",
+            "do_POST.requires",
+            "do_POST.ensures",
+            "show_account.requires",
+            "show_account.ensures",
+            "do_transfer.requires",
+            "do_transfer.ensures",
+            "do_close.requires",
+            "do_close.ensures",
+            "statement.requires",
+            "statement.ensures",
+            "statement_html.requires",
+            "statement_html.ensures",
+            "_read_json.requires",
+            "_read_json.ensures",
+            "_respond.requires",
+            "_respond.ensures",
+            "_respond_html.requires",
+            "_respond_html.ensures",
+            "_dispatch.requires",
+            "_dispatch.ensures",
+            "_route.requires",
+            "_route.ensures"
+          ],
+          "subject_count": 25,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 728-781",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 728-781"
+              ],
+              "display": "conditional at Position 728-781"
+            },
+            {
+              "function": "log_message",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "log_message.requires",
+                "log_message.ensures"
+              ],
+              "display": "log_message.requires+ensures"
+            },
+            {
+              "function": "do_POST",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "do_POST.requires",
+                "do_POST.ensures"
+              ],
+              "display": "do_POST.requires+ensures"
+            },
+            {
+              "function": "show_account",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "show_account.requires",
+                "show_account.ensures"
+              ],
+              "display": "show_account.requires+ensures"
+            },
+            {
+              "function": "do_transfer",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "do_transfer.requires",
+                "do_transfer.ensures"
+              ],
+              "display": "do_transfer.requires+ensures"
+            },
+            {
+              "function": "do_close",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "do_close.requires",
+                "do_close.ensures"
+              ],
+              "display": "do_close.requires+ensures"
+            },
+            {
+              "function": "statement",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "statement.requires",
+                "statement.ensures"
+              ],
+              "display": "statement.requires+ensures"
+            },
+            {
+              "function": "statement_html",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "statement_html.requires",
+                "statement_html.ensures"
+              ],
+              "display": "statement_html.requires+ensures"
+            },
+            {
+              "function": "_read_json",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_read_json.requires",
+                "_read_json.ensures"
+              ],
+              "display": "_read_json.requires+ensures"
+            },
+            {
+              "function": "_respond",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_respond.requires",
+                "_respond.ensures"
+              ],
+              "display": "_respond.requires+ensures"
+            },
+            {
+              "function": "_respond_html",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_respond_html.requires",
+                "_respond_html.ensures"
+              ],
+              "display": "_respond_html.requires+ensures"
+            },
+            {
+              "function": "_dispatch",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_dispatch.requires",
+                "_dispatch.ensures"
+              ],
+              "display": "_dispatch.requires+ensures"
+            },
+            {
+              "function": "_route",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_route.requires",
+                "_route.ensures"
+              ],
+              "display": "_route.requires+ensures"
+            }
+          ],
+          "subject_group_count": 13,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "log_message.requires",
+              "log_message.ensures",
+              "_read_json.requires",
+              "_read_json.ensures",
+              "_respond.requires",
+              "_respond.ensures",
+              "_respond_html.requires",
+              "_respond_html.ensures",
+              "_dispatch.requires",
+              "_dispatch.ensures",
+              "_route.requires",
+              "_route.ensures",
+              "do_POST.requires",
+              "do_POST.ensures",
+              "show_account.requires",
+              "show_account.ensures",
+              "do_transfer.requires",
+              "do_transfer.ensures",
+              "do_close.requires",
+              "do_close.ensures",
+              "statement.requires",
+              "statement.ensures",
+              "statement_html.requires",
+              "statement_html.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 728-781"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 24,
+              "unknown": 1
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 24件 / unknown 1件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "log_message.requires",
+              "log_message.ensures",
+              "_read_json.requires",
+              "_read_json.ensures",
+              "_respond.requires",
+              "_respond.ensures",
+              "_respond_html.requires",
+              "_respond_html.ensures",
+              "_dispatch.requires",
+              "_dispatch.ensures",
+              "_route.requires",
+              "_route.ensures",
+              "do_POST.requires",
+              "do_POST.ensures",
+              "show_account.requires",
+              "show_account.ensures",
+              "do_transfer.requires",
+              "do_transfer.ensures",
+              "do_close.requires",
+              "do_close.ensures",
+              "statement.requires",
+              "statement.ensures",
+              "statement_html.requires",
+              "statement_html.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 728-781"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 24,
+              "unknown": 1
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 6,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: create_account: unknown_type: unknown type annotation 'AccountData' on param 'account_data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6e18b51a822893cac000fc016590ef8a234f027db136afed5118da845c6470f0"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `Handler.create_account`",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "31ecaf115bf31f12f739de3db90c8c93fe4557059d62ab7d8575eb3d99910cc4"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "be812fa0fdafed440d3be91a601639e8e5df64573fc9c06f766389b594849944"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e549590ba114a84e94720c206f045709be5fd418b10b38e49508c4ef07525ae9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "ca38f29968373e2899fd2d21e7f8673caf1f80f434edad365c6a8f07bf9cdeb9"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "4ad084d9df714f05972b9abf78b1252750dff73a60eb126a9f0aa66d42de9542"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": 50,
+          "triage_bucket": "informational",
+          "fingerprint": "a604947d4b60286269b12a1df182013207e913fba7c6606de28f6084bf432a89"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_negative_index_slicing): slice with negative bound — wraparound indexing is deliberately narrowed",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": 76,
+          "triage_bucket": "informational",
+          "fingerprint": "42dfcdaf3213813c0bb67c16103b935233d61906ce230bfa1345885782ef7a74"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (html_text_injection_sink): Python function `statement_html` interpolates unescaped dynamic data into HTML text; possible XSS if the data is caller-controlled — exact HTML-text interpolation shape observed; caller-controlled reachability not established; reclassified as handled-pattern coverage evidence rather than a defect finding",
+          "source_file": "specimens/python/py-03-ledger-api/app.py",
+          "line": 122,
+          "triage_bucket": "informational",
+          "fingerprint": "98ca9725af6508bbf15fc94dc2d899f36f9b4516e95ef8e2608cedb7e52e6620"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_eafp_exception_flow",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 50,
+          "detail": "try/except used as control flow — exception paths are outside the contract model",
+          "not_established": "behavior on the exception path is not_established — defects that only manifest through exception control flow are outside the model and are never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_negative_index_slicing",
+          "classification": "deliberate_domain_narrowing",
+          "evidence_class": "finite_static_observation",
+          "line": 76,
+          "detail": "slice with negative bound — wraparound indexing is deliberately narrowed",
+          "not_established": "literal/slice wraparound behavior is not_established — an off-by-one defect that only appears through those forms is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "html_text_injection_sink",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 122,
+          "detail": "Python function `statement_html` interpolates unescaped dynamic data into HTML text; possible XSS if the data is caller-controlled — exact HTML-text interpolation shape observed; caller-controlled reachability not established; reclassified as handled-pattern coverage evidence rather than a defect finding",
+          "not_established": "caller-controlled reachability and exploitability are not_established — the row is never proof that XSS is present or absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-03-ledger-api/app.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 2,
+        "prompt_tokens": 5755,
+        "completion_tokens": 5141,
+        "total_tokens": 10896
+      },
+      "function_verification": {
+        "main": "unverifiable",
+        "log_message": "unverifiable",
+        "_read_json": "unverifiable",
+        "_respond": "unverifiable",
+        "_respond_html": "unverifiable",
+        "_dispatch": "unverifiable",
+        "_route": "unverifiable",
+        "do_GET": "unverifiable",
+        "do_POST": "unverifiable",
+        "create_account": "unverifiable",
+        "show_account": "unverifiable",
+        "do_transfer": "unverifiable",
+        "do_close": "unverifiable",
+        "statement": "unverifiable",
+        "statement_html": "unverifiable"
+      },
+      "spec_provenance": {
+        "log_message": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_read_json": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_respond_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_dispatch": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_route": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_GET": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_POST": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "create_account": {
+          "requires": [
+            {
+              "clause": "account_count_before >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_count_before < i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result.status == 201",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.body.account == created_account",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.body.account_count == account_count_before + 1",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "show_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_transfer": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "do_close": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "statement": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "statement_html": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "main": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 9,
+        "actionable": 6,
+        "non_actionable": 3,
+        "by_bucket": {
+          "informational": 3,
+          "spec_review": 6
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 6,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 3,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 6 spec diagnostics to review: specimens/python/py-03-ledger-api/app.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: create_account: unknown_type: unknown type annotation 'AccountData' on param 'account_data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `Handler.create_account`', 'spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.', 'spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.', 'spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.', 'spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=6, model_limitations=0, errors=0\nevidence_tiers: spec_quality=6 unsupported_extraction=3\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 728-781, log_message.requires+ensures, do_POST.requires+ensures, show_account.requires+ensures, do_transfer.requires+ensures, do_close.requires+ensures, statement.requires+ensures, statement_html.requires+ensures, _read_json.requires+ensures, _respond.requires+ensures 他3グループ（subjects/subject_groupsキーに全件）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 24件 / unknown 1件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    },
+    {
+      "success": true,
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "language": "python",
+      "spec_extracted": true,
+      "verification_status": "unverifiable",
+      "spec_health_issues": [
+        "contradiction: page: unknown_type: unknown type annotation 'List<Entry>' on param 'entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: closing_entry: unknown_type: unknown type annotation 'AccountId' on param 'account_id': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: create_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: close_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "contradiction: statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+      ],
+      "verification_violations": [],
+      "counterexample_values": [],
+      "cross_validation_gaps": [
+        "spec precondition assumed, not enforced, by `can_cover`",
+        "spec precondition assumed, not enforced, by `page`",
+        "spec precondition assumed, not enforced, by `closing_entry`",
+        "spec precondition assumed, not enforced, by `Ledger.create_account`",
+        "spec precondition assumed, not enforced, by `Ledger.transfer`",
+        "spec precondition assumed, not enforced, by `Ledger.close_account`",
+        "spec ambiguity (missing_requirement): to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering to_dict; none was stated.",
+        "spec ambiguity (missing_requirement): to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering to_dict; none was stated."
+      ],
+      "migration_hints": [],
+      "healed_files": [],
+      "heal_errors": [],
+      "trusted_atoms": [],
+      "next_steps": [
+        {
+          "priority": "high",
+          "action": "validate-spec-to-code で制約の対応を確認",
+          "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+        },
+        {
+          "priority": "high",
+          "action": "欠落要件を追記してから再監査（推測で補完しない）",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "validate-spec で仕様の矛盾を修正",
+          "command": "mumei-agent validate-spec --input <spec> --format human"
+        },
+        {
+          "priority": "medium",
+          "action": "underspecified な意図を明文化（推測で補完しない）: conditional at Position 3341-3378, conditional at Position 3776-3810, get.requires+ensures, __init__.requires+ensures, _account.requires+ensures, _persist_journal.requires+ensures",
+          "command": "mumei-agent validate-spec --input <spec> --format human",
+          "subjects": [
+            "conditional at Position 3341-3378",
+            "conditional at Position 3776-3810",
+            "get.requires",
+            "get.ensures",
+            "__init__.requires",
+            "__init__.ensures",
+            "_account.requires",
+            "_account.ensures",
+            "_persist_journal.requires",
+            "_persist_journal.ensures"
+          ],
+          "subject_count": 10,
+          "subject_groups": [
+            {
+              "function": "conditional at Position 3341-3378",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 3341-3378"
+              ],
+              "display": "conditional at Position 3341-3378"
+            },
+            {
+              "function": "conditional at Position 3776-3810",
+              "clauses": [
+                ""
+              ],
+              "subjects": [
+                "conditional at Position 3776-3810"
+              ],
+              "display": "conditional at Position 3776-3810"
+            },
+            {
+              "function": "get",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "get.requires",
+                "get.ensures"
+              ],
+              "display": "get.requires+ensures"
+            },
+            {
+              "function": "__init__",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "__init__.requires",
+                "__init__.ensures"
+              ],
+              "display": "__init__.requires+ensures"
+            },
+            {
+              "function": "_account",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_account.requires",
+                "_account.ensures"
+              ],
+              "display": "_account.requires+ensures"
+            },
+            {
+              "function": "_persist_journal",
+              "clauses": [
+                "requires",
+                "ensures"
+              ],
+              "subjects": [
+                "_persist_journal.requires",
+                "_persist_journal.ensures"
+              ],
+              "display": "_persist_journal.requires+ensures"
+            }
+          ],
+          "subject_group_count": 6,
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "__init__.requires",
+              "__init__.ensures",
+              "get.requires",
+              "get.ensures",
+              "_account.requires",
+              "_account.ensures",
+              "_persist_journal.requires",
+              "_persist_journal.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 3341-3378",
+              "conditional at Position 3776-3810"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 8,
+              "unknown": 2
+            }
+          }
+        },
+        {
+          "priority": "info",
+          "action": "underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 8件 / unknown 2件",
+          "command": "",
+          "provenance_density": {
+            "docstring_present": [],
+            "source_mention_only": [
+              "__init__.requires",
+              "__init__.ensures",
+              "get.requires",
+              "get.ensures",
+              "_account.requires",
+              "_account.ensures",
+              "_persist_journal.requires",
+              "_persist_journal.ensures"
+            ],
+            "unknown": [
+              "conditional at Position 3341-3378",
+              "conditional at Position 3776-3810"
+            ],
+            "counts": {
+              "docstring_present": 0,
+              "source_mention_only": 8,
+              "unknown": 2
+            }
+          },
+          "never": "provenance density never proves or disproves intent, never completes a clause, and never suppresses an underspecified-intent subject"
+        }
+      ],
+      "body_ports": [],
+      "native_replays": [],
+      "scheduled_verification": null,
+      "scheduled_verification_check": null,
+      "finding_counts": {
+        "code": 0,
+        "confirmed": 0,
+        "spec": 14,
+        "model_limitations": 0,
+        "errors": 0
+      },
+      "findings": [
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: page: unknown_type: unknown type annotation 'List<Entry>' on param 'entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "4fd394a0296649fbefc6496d734198810f5ac77d0db52a7d55e5a476946ba75b"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: closing_entry: unknown_type: unknown type annotation 'AccountId' on param 'account_id': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6f17ef275ec8c42aa7ed160ce8713f142f55f836e7a0eff4d9a471ade4ae25de"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: create_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "5a1a58bda23e25cc49f9921dcca9153e87949f6604fdb494c16bb10b8e452a94"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "326bff31ba63a06094f23bdd6a168f3c54243ac0401504cbdbe5e227c86c91a5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: close_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "231e6220f8d8cc67be6ad486cc1851d5c92eec9560e497dd50da33095f8cd0a3"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "high",
+          "verification_basis": "z3-spec-health",
+          "evidence_tier": "spec_quality",
+          "message": "contradiction: statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "f8e14ee3c386552b5d8adaa13edfd232ab04733395bc73d9b05fb929d3f957be"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `can_cover`",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "c45271e0f10f72204547dc19368064f4988f24d1036f1d13c99b066ea985dacf"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `page`",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "7a3fc0350c4455198d8deddd4998c99e04f42bf07a6ae872e0dddf9d60b25910"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `closing_entry`",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "35384f68d651e5f37132a9c5af5e4a336c6847bdedf40e94eab5e648b7cec7c7"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `Ledger.create_account`",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "196a32105d67105b058407d5b19fd9c4842ee43fcf6fe0b58f3e210e5371dd7d"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `Ledger.transfer`",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e8f092998840495d21bf2e17cf5a3b4894839f348189748c664796bb140757b5"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec precondition assumed, not enforced, by `Ledger.close_account`",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "6a71fb68966f78b65be0f8f4e371934265afc8761821fd3001167a60399cdc40"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering to_dict; none was stated.",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "e5348fa8f18facca946c8e66583b4c9b19664183fbefd60c049c5e0cf2bbf2cd"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "spec",
+          "severity": "warning",
+          "confidence": "medium",
+          "verification_basis": "cross-validation",
+          "evidence_tier": "spec_quality",
+          "message": "spec ambiguity (missing_requirement): to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering to_dict; none was stated.",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": null,
+          "triage_bucket": "spec_review",
+          "fingerprint": "9a03f598a0a4c3b5585107bb5612394d49f580d2ab553dd413a3fa6fdebb9f44"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": 76,
+          "triage_bucket": "informational",
+          "fingerprint": "9fd9401cbc1d728d3e8cee7bab65b0768332964e48092a15b52049c0a5ca40b8"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": 85,
+          "triage_bucket": "informational",
+          "fingerprint": "a7b3032f997f7e0d7cdcb66e776ffd861a3f7cb53f6852d3c10c299052f70025"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": 89,
+          "triage_bucket": "informational",
+          "fingerprint": "3e58ecb3bcfeeaa9c17ca52cf0c8771e82c325028d6ea67f6ce9d14e2e4253ed"
+        },
+        {
+          "schema": "mumei.audit-findings/v1",
+          "category": "coverage",
+          "severity": "info",
+          "confidence": "high",
+          "verification_basis": "finite-static-observation",
+          "evidence_tier": "unsupported_extraction",
+          "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+          "line": 101,
+          "triage_bucket": "informational",
+          "fingerprint": "394070b8a330f84a1241ec7a54b81a76fd67bd3820d609edf9967304c71b14b4"
+        }
+      ],
+      "coverage_limitations": [
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 76,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 85,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 89,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        },
+        {
+          "schema": "mumei-agent.adoption-coverage-limitation/v0",
+          "pattern": "python_mapping_dynamic_keys",
+          "classification": "coverage_limitation",
+          "evidence_class": "finite_static_observation",
+          "line": 101,
+          "detail": "subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+          "not_established": "key-dependent behavior is not_established — a wrong-key defect is never reported as absent",
+          "never": "this row is a coverage limitation, never a defect verdict, never acceptance, never zero coverage, and it suppresses no finding"
+        }
+      ],
+      "triage": {
+        "schema": "mumei.audit-triage/v1",
+        "refuted": [],
+        "verified": [],
+        "unverifiable": {
+          "skipped_rate_limited": [],
+          "timeout": [],
+          "encoding_gap": [],
+          "no_function_declarations": [],
+          "other": [
+            "specimens/python/py-03-ledger-api/ledger.py"
+          ]
+        },
+        "counts": {
+          "refuted": 0,
+          "verified": 0,
+          "unverifiable": 1,
+          "unverifiable_by_cause": {
+            "skipped_rate_limited": 0,
+            "timeout": 0,
+            "encoding_gap": 0,
+            "no_function_declarations": 0,
+            "other": 1
+          }
+        }
+      },
+      "llm_usage": {
+        "calls": 4,
+        "prompt_tokens": 12022,
+        "completion_tokens": 10676,
+        "total_tokens": 22698
+      },
+      "function_verification": {
+        "can_cover": "unverifiable",
+        "page": "unverifiable",
+        "closing_entry": "unverifiable",
+        "__init__": "unverifiable",
+        "to_dict": "unverifiable",
+        "get": "unverifiable",
+        "_account": "unverifiable",
+        "create_account": "unverifiable",
+        "transfer": "unverifiable",
+        "close_account": "unverifiable",
+        "statement": "unverifiable",
+        "_persist_journal": "unverifiable"
+      },
+      "spec_provenance": {
+        "can_cover": {
+          "requires": [
+            {
+              "clause": "balance >= i64::MIN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "amount >= i64::MIN",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "(result == true => balance >= amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(result == false => balance < amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "page": {
+          "requires": [
+            {
+              "clause": "list_length(entries) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == python_slice(entries, start, stop)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "list_length(result) >= 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "list_length(result) <= list_length(entries)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "closing_entry": {
+          "requires": [
+            {
+              "clause": "account_id_is_well_formed(account_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "entry_kind(result) == Close",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "entry_account_id(result) == account_id",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "entry_amount(result) == amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "__init__": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "to_dict": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "get": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_account": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "create_account": {
+          "requires": [
+            {
+              "clause": "mapping_like(data)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "integer_conversion_succeeds(data.initial_amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_id_available(ledger, generated_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "converted_initial_amount <= i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "account_was_appended(result, ledger)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "opening_entry_was_appended(result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "initialized_balance(result) == min(converted_initial_amount, 10000)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "all_supplied_fields_applied(result, data)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(data.has_balance_field => account_balance(result) == data.balance_field)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(data.has_id_field => account_id(result) == data.id_field)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "ledger_contains_account(ledger_after, result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "transfer": {
+          "requires": [
+            {
+              "clause": "account_exists(ledger, source_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_exists(ledger, house_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_balance(ledger, source_id) >= amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "amount >= i64::MIN + 25",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_balance(ledger, source_id) <= i64::MAX - 25",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_balance(ledger, house_id) <= i64::MAX - 25",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_balance(ledger, destination_id) <= i64::MAX - amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "account_exists(ledger_after, destination_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "transfer_updates_in_order(ledger, ledger_after, source_id, house_id, destination_id, amount, 25)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_balance(ledger_after, source_id) == account_balance_after_sequential_transfer(ledger, source_id, house_id, destination_id, amount, 25)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "debit_entry_appended(ledger_after, source_id, amount + 25)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "credit_entry_appended(ledger_after, destination_id, amount)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "house_fee_entry_appended(ledger_after, house_id, 25)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.source_id == source_id",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.destination_id == destination_id",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.amount == amount",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result.fee == 25",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "(!journal_configured || journal_line_appended_before_balance_updates(ledger, source_id, destination_id, amount, 25))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "sleep_duration_ms == 20",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "close_account": {
+          "requires": [
+            {
+              "clause": "account_exists(ledger, source_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_exists(ledger, destination_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_balance(ledger, source_id) + account_balance(ledger, destination_id) <= i64::MAX",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == account_balance(ledger, source_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_balance(ledger_after, source_id) == 0",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_is_closed(ledger_after, source_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "account_balance(ledger_after, destination_id) == balance_after_sequential_close(ledger, source_id, destination_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "closing_entry_appended(ledger_after, source_id, result)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "statement": {
+          "requires": [
+            {
+              "clause": "account_exists(ledger, account_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "result == account_entries(ledger, account_id)",
+              "source": "none",
+              "quote": null,
+              "line": null
+            },
+            {
+              "clause": "result_is_same_list_object(result, account_entries(ledger, account_id))",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        },
+        "_persist_journal": {
+          "requires": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ],
+          "ensures": [
+            {
+              "clause": "true",
+              "source": "none",
+              "quote": null,
+              "line": null
+            }
+          ]
+        }
+      },
+      "spec_extraction_gaps": [],
+      "spec_extraction_transformations": [],
+      "finding_summary": {
+        "schema": "mumei.audit-finding-summary/v1",
+        "total": 18,
+        "actionable": 14,
+        "non_actionable": 4,
+        "by_bucket": {
+          "informational": 4,
+          "spec_review": 14
+        },
+        "by_tier": {
+          "environment": 0,
+          "llm_hypothesis": 0,
+          "spec_quality": 14,
+          "spec_refinement_candidate": 0,
+          "unsupported_extraction": 4,
+          "verified_defect_evidence": 0
+        },
+        "not_established_files": 1,
+        "tier_policy": {
+          "schema": "mumei.audit-tier-policy/v1",
+          "default_fail_tiers": [
+            "verified_defect_evidence"
+          ],
+          "report_only_tiers": [
+            "llm_hypothesis",
+            "spec_quality",
+            "unsupported_extraction",
+            "environment",
+            "spec_refinement_candidate"
+          ],
+          "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+        }
+      },
+      "spec_extraction_llm": true,
+      "extraction_status": "full",
+      "proof_certificate": null,
+      "lean_bridge": null,
+      "report": "Audit passed with 14 spec diagnostics to review: specimens/python/py-03-ledger-api/ledger.py\nlanguage: python\nspec_extracted: True\nverification_status: unverifiable\nspec_health_issues: [\"contradiction: page: unknown_type: unknown type annotation 'List<Entry>' on param 'entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: closing_entry: unknown_type: unknown type annotation 'AccountId' on param 'account_id': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: create_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: close_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\", \"contradiction: statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])\"]\nverification_violations: []\ncounterexample_values: []\ncross_validation_gaps: ['spec precondition assumed, not enforced, by `can_cover`', 'spec precondition assumed, not enforced, by `page`', 'spec precondition assumed, not enforced, by `closing_entry`', 'spec precondition assumed, not enforced, by `Ledger.create_account`', 'spec precondition assumed, not enforced, by `Ledger.transfer`', 'spec precondition assumed, not enforced, by `Ledger.close_account`', 'spec ambiguity (missing_requirement): to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering to_dict; none was stated.', 'spec ambiguity (missing_requirement): to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering to_dict; none was stated.']\nfinding_counts: code=0, confirmed=0, spec=14, model_limitations=0, errors=0\nevidence_tiers: spec_quality=14 unsupported_extraction=4\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\nmigration_hints:\n  []\nhealed_files: []\nheal_errors: []\ntrusted_atoms:\n  []\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: conditional at Position 3341-3378, conditional at Position 3776-3810, get.requires+ensures, __init__.requires+ensures, _account.requires+ensures, _persist_journal.requires+ensures\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: info\n    action: underspecified provenance-density separation（docstring-backed subjectsを優先表示・抑制なし）: docstring 0件 / source-mention-only 8件 / unknown 2件\n    command: ",
+      "errors": [],
+      "skipped_rate_limited": false,
+      "specification_quality": null
+    }
+  ],
+  "summary": "Audit directory: specimens/python/py-03-ledger-api\n  app.py: 0 violations, 5 gaps\n  ledger.py: 0 violations, 8 gaps\nSummary: 2 files, 0 files with issues, 2 files with spec diagnostics\nfinding_counts: code=0, confirmed=0, spec=20, model_limitations=0, errors=0\nevidence_tiers: spec_quality=20 unsupported_extraction=7\nevidence_lanes: verified_defect_evidence=0 llm_hypothesis=0 boundary=presentational-only-not-a-false-alarm-zero-claim\ntriage: refuted=0, verified=0, unverifiable=2\nnext_steps:\n  - priority: high\n    action: validate-spec-to-code で制約の対応を確認\n    command: mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human\n  - priority: high\n    action: 欠落要件を追記してから再監査（推測で補完しない）\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: validate-spec で仕様の矛盾を修正\n    command: mumei-agent validate-spec --input <spec> --format human\n  - priority: medium\n    action: underspecified な意図を明文化（推測で補完しない）: 35件（19グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照\n    command: mumei-agent validate-spec --input <spec> --format human",
+  "total_files": 2,
+  "files_with_issues": 0,
+  "files_with_spec_diagnostics": 2,
+  "verification_status": "unverifiable",
+  "spec_health_issues": [
+    "app.py: contradiction: create_account: unknown_type: unknown type annotation 'AccountData' on param 'account_data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "ledger.py: contradiction: page: unknown_type: unknown type annotation 'List<Entry>' on param 'entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "ledger.py: contradiction: closing_entry: unknown_type: unknown type annotation 'AccountId' on param 'account_id': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "ledger.py: contradiction: create_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "ledger.py: contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "ledger.py: contradiction: close_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+    "ledger.py: contradiction: statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+  ],
+  "verification_violations": [],
+  "cross_validation_gaps": [
+    "app.py: spec precondition assumed, not enforced, by `Handler.create_account`",
+    "app.py: spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+    "app.py: spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+    "ledger.py: spec precondition assumed, not enforced, by `can_cover`",
+    "ledger.py: spec precondition assumed, not enforced, by `page`",
+    "ledger.py: spec precondition assumed, not enforced, by `closing_entry`",
+    "ledger.py: spec precondition assumed, not enforced, by `Ledger.create_account`",
+    "ledger.py: spec precondition assumed, not enforced, by `Ledger.transfer`",
+    "ledger.py: spec precondition assumed, not enforced, by `Ledger.close_account`",
+    "ledger.py: spec ambiguity (missing_requirement): to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering to_dict; none was stated.",
+    "ledger.py: spec ambiguity (missing_requirement): to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering to_dict; none was stated."
+  ],
+  "migration_hints": [],
+  "healed_files": [],
+  "heal_errors": [],
+  "trusted_atoms": [],
+  "summary_audits": [],
+  "summary_plans": [],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "validate-spec-to-code で制約の対応を確認",
+      "command": "mumei-agent validate-spec-to-code --spec <spec> --code <file> --format human"
+    },
+    {
+      "priority": "high",
+      "action": "欠落要件を追記してから再監査（推測で補完しない）",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "validate-spec で仕様の矛盾を修正",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    },
+    {
+      "priority": "medium",
+      "action": "underspecified な意図を明文化（推測で補完しない）: 35件（19グループ） / 2ファイル。完全な対象一覧は file_results[].next_steps を参照",
+      "command": "mumei-agent validate-spec --input <spec> --format human"
+    }
+  ],
+  "finding_counts": {
+    "code": 0,
+    "confirmed": 0,
+    "spec": 20,
+    "model_limitations": 0,
+    "errors": 0
+  },
+  "findings": [
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: create_account: unknown_type: unknown type annotation 'AccountData' on param 'account_data': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6e18b51a822893cac000fc016590ef8a234f027db136afed5118da845c6470f0"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `Handler.create_account`",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "31ecaf115bf31f12f739de3db90c8c93fe4557059d62ab7d8575eb3d99910cc4"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): do_GET.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "be812fa0fdafed440d3be91a601639e8e5df64573fc9c06f766389b594849944"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): do_GET.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering do_GET; none was stated.",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e549590ba114a84e94720c206f045709be5fd418b10b38e49508c4ef07525ae9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "ca38f29968373e2899fd2d21e7f8673caf1f80f434edad365c6a8f07bf9cdeb9"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): main.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering main; none was stated.",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "4ad084d9df714f05972b9abf78b1252750dff73a60eb126a9f0aa66d42de9542"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_eafp_exception_flow): try/except used as control flow — exception paths are outside the contract model",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": 50,
+      "triage_bucket": "informational",
+      "fingerprint": "a604947d4b60286269b12a1df182013207e913fba7c6606de28f6084bf432a89"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_negative_index_slicing): slice with negative bound — wraparound indexing is deliberately narrowed",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": 76,
+      "triage_bucket": "informational",
+      "fingerprint": "42dfcdaf3213813c0bb67c16103b935233d61906ce230bfa1345885782ef7a74"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (html_text_injection_sink): Python function `statement_html` interpolates unescaped dynamic data into HTML text; possible XSS if the data is caller-controlled — exact HTML-text interpolation shape observed; caller-controlled reachability not established; reclassified as handled-pattern coverage evidence rather than a defect finding",
+      "source_file": "specimens/python/py-03-ledger-api/app.py",
+      "line": 122,
+      "triage_bucket": "informational",
+      "fingerprint": "98ca9725af6508bbf15fc94dc2d899f36f9b4516e95ef8e2608cedb7e52e6620"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: page: unknown_type: unknown type annotation 'List<Entry>' on param 'entries': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "4fd394a0296649fbefc6496d734198810f5ac77d0db52a7d55e5a476946ba75b"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: closing_entry: unknown_type: unknown type annotation 'AccountId' on param 'account_id': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6f17ef275ec8c42aa7ed160ce8713f142f55f836e7a0eff4d9a471ade4ae25de"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: create_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "5a1a58bda23e25cc49f9921dcca9153e87949f6604fdb494c16bb10b8e452a94"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: transfer: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "326bff31ba63a06094f23bdd6a168f3c54243ac0401504cbdbe5e227c86c91a5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: close_account: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "231e6220f8d8cc67be6ad486cc1851d5c92eec9560e497dd50da33095f8cd0a3"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "high",
+      "verification_basis": "z3-spec-health",
+      "evidence_tier": "spec_quality",
+      "message": "contradiction: statement: unknown_type: unknown type annotation 'Ledger' on param 'ledger': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "f8e14ee3c386552b5d8adaa13edfd232ab04733395bc73d9b05fb929d3f957be"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `can_cover`",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "c45271e0f10f72204547dc19368064f4988f24d1036f1d13c99b066ea985dacf"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `page`",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "7a3fc0350c4455198d8deddd4998c99e04f42bf07a6ae872e0dddf9d60b25910"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `closing_entry`",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "35384f68d651e5f37132a9c5af5e4a336c6847bdedf40e94eab5e648b7cec7c7"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `Ledger.create_account`",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "196a32105d67105b058407d5b19fd9c4842ee43fcf6fe0b58f3e210e5371dd7d"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `Ledger.transfer`",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e8f092998840495d21bf2e17cf5a3b4894839f348189748c664796bb140757b5"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec precondition assumed, not enforced, by `Ledger.close_account`",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "6a71fb68966f78b65be0f8f4e371934265afc8761821fd3001167a60399cdc40"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): to_dict.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering to_dict; none was stated.",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "e5348fa8f18facca946c8e66583b4c9b19664183fbefd60c049c5e0cf2bbf2cd"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "spec",
+      "severity": "warning",
+      "confidence": "medium",
+      "verification_basis": "cross-validation",
+      "evidence_tier": "spec_quality",
+      "message": "spec ambiguity (missing_requirement): to_dict.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering to_dict; none was stated.",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": null,
+      "triage_bucket": "spec_review",
+      "fingerprint": "9a03f598a0a4c3b5585107bb5612394d49f580d2ab553dd413a3fa6fdebb9f44"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": 76,
+      "triage_bucket": "informational",
+      "fingerprint": "9fd9401cbc1d728d3e8cee7bab65b0768332964e48092a15b52049c0a5ca40b8"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": 85,
+      "triage_bucket": "informational",
+      "fingerprint": "a7b3032f997f7e0d7cdcb66e776ffd861a3f7cb53f6852d3c10c299052f70025"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": 89,
+      "triage_bucket": "informational",
+      "fingerprint": "3e58ecb3bcfeeaa9c17ca52cf0c8771e82c325028d6ea67f6ce9d14e2e4253ed"
+    },
+    {
+      "schema": "mumei.audit-findings/v1",
+      "category": "coverage",
+      "severity": "info",
+      "confidence": "high",
+      "verification_basis": "finite-static-observation",
+      "evidence_tier": "unsupported_extraction",
+      "message": "coverage limitation (python_mapping_dynamic_keys): subscript with a data-dependent key or index — key/index-dependent behavior is outside the model (statically indistinguishable mapping vs sequence access is honestly over-approximated)",
+      "source_file": "specimens/python/py-03-ledger-api/ledger.py",
+      "line": 101,
+      "triage_bucket": "informational",
+      "fingerprint": "394070b8a330f84a1241ec7a54b81a76fd67bd3820d609edf9967304c71b14b4"
+    }
+  ],
+  "triage": {
+    "schema": "mumei.audit-triage/v1",
+    "refuted": [],
+    "verified": [],
+    "unverifiable": {
+      "skipped_rate_limited": [],
+      "timeout": [],
+      "encoding_gap": [],
+      "no_function_declarations": [],
+      "other": [
+        "specimens/python/py-03-ledger-api/app.py",
+        "specimens/python/py-03-ledger-api/ledger.py"
+      ]
+    },
+    "counts": {
+      "refuted": 0,
+      "verified": 0,
+      "unverifiable": 2,
+      "unverifiable_by_cause": {
+        "skipped_rate_limited": 0,
+        "timeout": 0,
+        "encoding_gap": 0,
+        "no_function_declarations": 0,
+        "other": 2
+      }
+    }
+  },
+  "finding_summary": {
+    "schema": "mumei.audit-finding-summary/v1",
+    "total": 27,
+    "actionable": 20,
+    "non_actionable": 7,
+    "by_bucket": {
+      "informational": 7,
+      "spec_review": 20
+    },
+    "by_tier": {
+      "environment": 0,
+      "llm_hypothesis": 0,
+      "spec_quality": 20,
+      "spec_refinement_candidate": 0,
+      "unsupported_extraction": 7,
+      "verified_defect_evidence": 0
+    },
+    "not_established_files": 2,
+    "tier_policy": {
+      "schema": "mumei.audit-tier-policy/v1",
+      "default_fail_tiers": [
+        "verified_defect_evidence"
+      ],
+      "report_only_tiers": [
+        "llm_hypothesis",
+        "spec_quality",
+        "unsupported_extraction",
+        "environment",
+        "spec_refinement_candidate"
+      ],
+      "boundary": "an llm_hypothesis is never verified evidence without independent verifier-backed proof; spec diagnostics are not defects; absence of evidence is not_established, never zero coverage; this policy is a consumer default, not an approval or correctness verdict"
+    }
+  },
+  "llm_usage": {
+    "calls": 4,
+    "prompt_tokens": 12022,
+    "completion_tokens": 10676,
+    "total_tokens": 22698
+  },
+  "function_verification": {
+    "app.py": {
+      "main": "unverifiable",
+      "log_message": "unverifiable",
+      "_read_json": "unverifiable",
+      "_respond": "unverifiable",
+      "_respond_html": "unverifiable",
+      "_dispatch": "unverifiable",
+      "_route": "unverifiable",
+      "do_GET": "unverifiable",
+      "do_POST": "unverifiable",
+      "create_account": "unverifiable",
+      "show_account": "unverifiable",
+      "do_transfer": "unverifiable",
+      "do_close": "unverifiable",
+      "statement": "unverifiable",
+      "statement_html": "unverifiable"
+    },
+    "ledger.py": {
+      "can_cover": "unverifiable",
+      "page": "unverifiable",
+      "closing_entry": "unverifiable",
+      "__init__": "unverifiable",
+      "to_dict": "unverifiable",
+      "get": "unverifiable",
+      "_account": "unverifiable",
+      "create_account": "unverifiable",
+      "transfer": "unverifiable",
+      "close_account": "unverifiable",
+      "statement": "unverifiable",
+      "_persist_journal": "unverifiable"
+    }
+  },
+  "errors": [],
+  "skipped_rate_limited_files": [],
+  "extraction_summary": {
+    "schema": "mumei-agent.extraction-summary/v0",
+    "status": "full_success",
+    "total_files": 2,
+    "full_count": 2,
+    "partial_count": 0,
+    "failed_count": 0,
+    "full_files": [
+      "specimens/python/py-03-ledger-api/app.py",
+      "specimens/python/py-03-ledger-api/ledger.py"
+    ],
+    "partial_files": [],
+    "failed_files": [],
+    "boundary": "partial extraction reporting never relaxes the all-files audit contract and never converts extraction failure into code evidence"
+  }
+}

@@ -1,0 +1,702 @@
+{
+  "specimen": "ts-01-task-board",
+  "language": "typescript",
+  "audit_exit_code": 0,
+  "audit_markdown_exit_code": 0,
+  "verification_status": "unverifiable",
+  "files_audited": 2,
+  "files_with_issues": 1,
+  "counts": {
+    "total": 12,
+    "detected": 2,
+    "function_flagged": 10,
+    "missed": 0
+  },
+  "defects": [
+    {
+      "id": "TS01-D01",
+      "file": "board.ts",
+      "function": "canMove",
+      "category": "invalid-state-transition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `canMove`"
+      ]
+    },
+    {
+      "id": "TS01-D02",
+      "file": "board.ts",
+      "function": "applyPatch",
+      "category": "mass-assignment",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `applyPatch`"
+      ]
+    },
+    {
+      "id": "TS01-D03",
+      "file": "board.ts",
+      "function": "moveTask",
+      "category": "null-dereference",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "TypeScript function `moveTask` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches"
+      ]
+    },
+    {
+      "id": "TS01-D04",
+      "file": "board.ts",
+      "function": "completionPercent",
+      "category": "division-by-zero",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `completionPercent`"
+      ]
+    },
+    {
+      "id": "TS01-D05",
+      "file": "board.ts",
+      "function": "searchTasks",
+      "category": "redos",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `searchTasks`"
+      ]
+    },
+    {
+      "id": "TS01-D06",
+      "file": "board.ts",
+      "function": "columnOrder",
+      "category": "logic-error",
+      "class": "bug",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `columnOrder`"
+      ]
+    },
+    {
+      "id": "TS01-D07",
+      "file": "board.ts",
+      "function": "parsePriority",
+      "category": "missing-precondition",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "detected",
+      "findings": [
+        "spec precondition assumed, not enforced, by `parsePriority`"
+      ]
+    },
+    {
+      "id": "TS01-D08",
+      "file": "board.ts",
+      "function": "renderResults",
+      "category": "xss",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `renderResults`"
+      ]
+    },
+    {
+      "id": "TS01-D09",
+      "file": "server.ts",
+      "function": "readBody",
+      "category": "unbounded-resource",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.",
+        "spec ambiguity (missing_requirement): readBody.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readBody; none was stated."
+      ]
+    },
+    {
+      "id": "TS01-D10",
+      "file": "server.ts",
+      "function": "handleMove",
+      "category": "missing-authorization",
+      "class": "vulnerability",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "contradiction: handleMove: unknown_type: unknown type annotation 'TaskStatus' on param 'target_status': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "spec precondition assumed, not enforced, by `handleMove`"
+      ]
+    },
+    {
+      "id": "TS01-D11",
+      "file": "server.ts",
+      "function": "sendError",
+      "category": "information-exposure",
+      "class": "design",
+      "in_target_category": false,
+      "status": "function_flagged",
+      "findings": [
+        "spec ambiguity (missing_requirement): sendError.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendError; none was stated.",
+        "spec ambiguity (missing_requirement): sendError.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendError; none was stated."
+      ]
+    },
+    {
+      "id": "TS01-D12",
+      "file": "board.ts",
+      "function": "paginate",
+      "category": "off-by-one",
+      "class": "bug",
+      "in_target_category": true,
+      "status": "function_flagged",
+      "findings": [
+        "spec precondition assumed, not enforced, by `paginate`"
+      ]
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `newTask`"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `summarizeBoard`"
+    },
+    {
+      "file": "server.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: handleCreate: unknown_type: unknown type annotation 'TaskCollection' on param 'tasks_before': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleCreate`"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handlePatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handlePatch; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handlePatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handlePatch; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handleSearch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleSearch; none was stated."
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handleSearch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleSearch; none was stated."
+    }
+  ],
+  "findings": [
+    {
+      "file": "board.ts",
+      "kind": "verification_violations",
+      "text": "TypeScript function `moveTask` uses `task` (from `.find(...)`) without an `undefined`/`null` check — `find` returns `undefined` when no element matches",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `canMove`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `parsePriority`",
+      "status": "defect_evidence"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `newTask`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `applyPatch`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `moveTask`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `columnOrder`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `completionPercent`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `summarizeBoard`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `searchTasks`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `paginate`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "board.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `renderResults`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: handleCreate: unknown_type: unknown type annotation 'TaskCollection' on param 'tasks_before': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "spec_health_issues",
+      "text": "contradiction: handleMove: unknown_type: unknown type annotation 'TaskStatus' on param 'target_status': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleCreate`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec precondition assumed, not enforced, by `handleMove`",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readBody.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readBody; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readBody.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readBody; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): sendError.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendError; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): sendError.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendError; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handlePatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handlePatch; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handlePatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handlePatch; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handleSearch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleSearch; none was stated.",
+      "status": "unreviewed"
+    },
+    {
+      "file": "server.ts",
+      "kind": "cross_validation_gaps",
+      "text": "spec ambiguity (missing_requirement): handleSearch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleSearch; none was stated.",
+      "status": "unreviewed"
+    }
+  ],
+  "finding_counts": {
+    "total": 32,
+    "defect_evidence": 2,
+    "real": 0,
+    "false_positive": 0,
+    "unreviewed": 30
+  },
+  "reviews_used": [],
+  "source_hash": "6bb7847600bb5841c7963e094222d5adbc986c2824fd3e900cd373e7b64c8f02",
+  "provenance_version": 2,
+  "input_hash": "361fe5dfda7ae85238fd4659d0e636b665f8cfd1fa6494267206ff27c11d7ca4",
+  "defect_catalog_hash": "b74539f456c73f2cb761e1cb59397426a75426336aaad439c3a39d9506d56907",
+  "meta": {
+    "mumei_agent_commit": "b07b553c15a84074b5dd133d2906139b833e3b7f",
+    "mumei_commit": "fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3",
+    "mumei_version": "mumei 0.7.3",
+    "llm_configured": true,
+    "llm_opt_in": true,
+    "command": "mumei-agent audit --code-file <specimen-dir> --format json|markdown --fail-on never",
+    "generated_at": "2026-12-10T15:49:48Z",
+    "llm_model": "openai/gpt-6-luna",
+    "llm_endpoint": "openrouter.ai"
+  },
+  "fixed": {
+    "defects": 12,
+    "still_reported": [
+      "TS01-D07"
+    ],
+    "still_function_flagged": [
+      "TS01-D01",
+      "TS01-D02",
+      "TS01-D03",
+      "TS01-D04",
+      "TS01-D05",
+      "TS01-D06",
+      "TS01-D08",
+      "TS01-D09",
+      "TS01-D10",
+      "TS01-D11",
+      "TS01-D12"
+    ],
+    "false_alarms": 34,
+    "code_evidence_false_alarms": 0,
+    "non_code_kind_counts": {
+      "cross_validation_gaps": 32,
+      "spec_health_issues": 2
+    },
+    "findings": [
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `isStatus`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `canMove`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `parsePriority`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `newTask`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `applyPatch`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `moveTask`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `columnOrder`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `completionPercent`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `summarizeBoard`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `searchTasks`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `paginate`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `renderResults`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): escapeHtml.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering escapeHtml; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "board.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): escapeHtml.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering escapeHtml; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: readBody: unknown_type: unknown type annotation 'Bool' on param 'is_empty': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "spec_health_issues",
+        "text": "contradiction: handleCreate: unknown_type: unknown type annotation 'TaskList' on param 'tasks': the verifier has no encoding for this type (previously it silently verified as an integer); check the spelling — the string type is `Str` (constraints: [])",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `readBody`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec precondition assumed, not enforced, by `handleCreate`",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): readJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering readJson; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): readJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering readJson; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): sendJson.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendJson; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): sendJson.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendJson; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): sendError.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering sendError; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): sendError.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering sendError; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): currentUser.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering currentUser; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): currentUser.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering currentUser; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): withNext.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering withNext; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): withNext.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering withNext; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handlePatch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handlePatch; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handlePatch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handlePatch; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handleMove.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleMove; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handleMove.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleMove; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handleSearch.requires — no requirement text mentions this atom and the extracted requires clause is trivial. Add a requirement covering handleSearch; none was stated.",
+        "status": "unreviewed"
+      },
+      {
+        "file": "server.ts",
+        "kind": "cross_validation_gaps",
+        "text": "spec ambiguity (missing_requirement): handleSearch.ensures — no requirement text mentions this atom and the extracted ensures clause is trivial. Add a requirement covering handleSearch; none was stated.",
+        "status": "unreviewed"
+      }
+    ],
+    "finding_counts": {
+      "total": 34,
+      "defect_evidence": 0,
+      "real": 0,
+      "false_positive": 0,
+      "unreviewed": 34
+    },
+    "reviews_used": []
+  }
+}
