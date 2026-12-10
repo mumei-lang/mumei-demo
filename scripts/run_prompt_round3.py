@@ -50,7 +50,6 @@ EXPECTED_CASE_COUNT = 71
 ARM_PROMPTS = {"A": 2, "B": 3}
 EXPECTED_PROMPT_HASHES = {"A": "2c7a4b1d1b47d493", "B": "ae9f64c97089b8f0"}
 RESULT_RELATIVE_PATH = Path("proofs/results") / f"llm-contract-{bench.llm_only.model_slug(MODEL)}.json"
-MAX_JSON_BYTES = 16 * 1024 * 1024
 
 
 def _reject_json_constant(value: str):
@@ -66,12 +65,9 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
     return out
 
 
-def load_strict_json(path: Path, *, max_bytes: int = MAX_JSON_BYTES):
-    payload = path.read_bytes()
-    if len(payload) > max_bytes:
-        raise ValueError(f"JSON input exceeds {max_bytes} bytes")
+def load_strict_json(path: Path):
     return json.loads(
-        payload.decode("utf-8"),
+        path.read_bytes().decode("utf-8"),
         object_pairs_hook=_reject_duplicate_keys,
         parse_constant=_reject_json_constant,
     )

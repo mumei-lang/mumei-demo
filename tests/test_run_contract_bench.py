@@ -2404,7 +2404,7 @@ def test_round3_execute_never_attempts_a_round_more_than_twice(tmp_path, monkeyp
     assert len(manifest["rounds"][0]["attempts"]) == 2
 
 
-def test_round3_strict_json_rejects_duplicate_nonfinite_and_oversized_inputs(tmp_path):
+def test_round3_strict_json_rejects_duplicate_and_nonfinite_inputs(tmp_path):
     duplicate = tmp_path / "duplicate.json"
     duplicate.write_text('{"arm": "llm-contract", "arm": "llm-contract", "runs": [[]]}')
     assert round3.validate_artifact(duplicate, "A", []) == ["artifact is not parseable JSON (ValueError)"]
@@ -2412,11 +2412,6 @@ def test_round3_strict_json_rejects_duplicate_nonfinite_and_oversized_inputs(tmp
     nonfinite = tmp_path / "nonfinite.json"
     nonfinite.write_text('{"arm": "llm-contract", "cost": NaN, "runs": [[]]}')
     assert round3.validate_artifact(nonfinite, "A", []) == ["artifact is not parseable JSON (ValueError)"]
-
-    oversized = tmp_path / "oversized.json"
-    oversized.write_text("{  } ")
-    with pytest.raises(ValueError, match="exceeds 4 bytes"):
-        round3.load_strict_json(oversized, max_bytes=4)
 
 
 def test_round3_validate_artifact_fails_closed_for_nonobject_or_mistyped_ids(tmp_path):
