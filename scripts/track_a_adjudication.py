@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import statistics
 import subprocess
@@ -73,8 +74,16 @@ def write_json(path: Path, doc: Any) -> None:
 
 
 def write_private_json(path: Path, doc: Any) -> None:
-    write_json(path, doc)
-    path.chmod(0o600)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "wb") as handle:
+            fd = -1
+            handle.write(canonical_bytes(doc))
+    finally:
+        if fd >= 0:
+            os.close(fd)
 
 
 def load_json(path: Path) -> Any:

@@ -192,6 +192,15 @@ def test_generate_packets_blinds_machine_output_and_validates_coordinator(tmp_pa
     assert [row["packet_id"] for row in template["packets"]] == packet_ids
 
 
+def test_private_json_rewrite_restores_owner_only_permissions(tmp_path):
+    path = tmp_path / "private.json"
+    path.write_text("{}\n", encoding="utf-8")
+    path.chmod(0o644)
+    ta.write_private_json(path, {"private": True})
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert ta.load_json(path) == {"private": True}
+
+
 def test_manifest_packet_order_must_be_salted_packet_id_order(tmp_path):
     _output, manifest, _answer = _generate(tmp_path)
     manifest["packets"] = list(reversed(manifest["packets"]))
