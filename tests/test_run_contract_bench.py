@@ -24,6 +24,12 @@ round3 = importlib.util.module_from_spec(round3_spec)
 sys.modules["run_prompt_round3"] = round3
 round3_spec.loader.exec_module(round3)
 
+ROUND3_REPORT_SCRIPT = REPO_ROOT / "scripts" / "report_prompt_round3.py"
+round3_report_spec = importlib.util.spec_from_file_location("report_prompt_round3", ROUND3_REPORT_SCRIPT)
+round3_report = importlib.util.module_from_spec(round3_report_spec)
+sys.modules["report_prompt_round3"] = round3_report
+round3_report_spec.loader.exec_module(round3_report)
+
 SENTINEL_KEY = "sk-test-sentinel-not-a-real-key"
 APP = "def average(total, days):\n    return total // days\n\n\ndef other():\n    return 1\n"
 PATCH = """--- a/app.py
@@ -2531,3 +2537,294 @@ def test_round3_execute_uses_vendored_preflight_metadata_for_start_decision(tmp_
     assert calls == []
     manifest = json.loads((out / "manifest.json").read_text())
     assert manifest["not_started_reason"] == "provider preflight did not return HTTP 200"
+
+
+# --- prompt-round-3 analysis/report ------------------------------------------
+
+def _write_round3_measurement_evidence(root, *, rounds=10, arm_a_fa=2, arm_b_fa=0, positive_guarded_b=1):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "preflight").mkdir()
+    (root / "preflight" / "metadata.json").write_text(json.dumps({"status": 200, "ok": True, "compatibility_dropped": []}))
+    (root / "preflight" / "response-body.bin").write_bytes(b'{"id":"gen-preflight"}')
+    entries = []
+    for round_no in range(1, 11):
+        relbase = Path("rounds") / f"round{round_no:02d}" / "attempt1"
+        arm_results = {}
+        for arm, fa_count in (("A", arm_a_fa), ("B", arm_b_fa)):
+            artifact = root / relbase / f"arm{arm}" / "artifact.json"
+            _write_round3_artifact(artifact, arm, case_ids)
+            doc = json.loads(artifact.read_text())
+            for index, row in enumerate(doc["runs"][0]):
+                row["buggy"]["outcome"] = "proven" if index < fa_count else "refuted"
+                row["fixed"]["outcome"] = "proven"
+                row["domain_evidence"] = []
+            if arm == "B" and positive_guarded_b:
+                for row in doc["runs"][0][:positive_guarded_b]:
+                    row["domain_evidence"] = [{
+                        "kind": "guarded_ensures_exclusion",
+                        "consequence_is_positive_ok": True,
+                    }]
+            artifact.write_text(json.dumps(doc))
+            pin = round3.pin_file(artifact)
+            pin["path"] = str((relbase / f"arm{arm}" / "artifact.json").as_posix())
+            arm_results[arm] = {"artifact": pin, "operational_failure": False, "validation_problems": [],
+                                "returncode": 0, "error": None, "stdout": None, "stderr": None}
+        entries.append({"round": round_no, "status": "measured" if round_no <= rounds else "not_measured",
+                        "attempts": [{**arm_results, "operational_failure": False,
+                                      "arm_operational_failure": {"A": False, "B": False}}]})
+    manifest = {
+        "schema": round3.SCHEMA,
+        "started_at": "2026-12-10T00:00:00Z",
+        "completed_at": "2026-12-10T01:00:00Z",
+        "status": "completed",
+        "not_started_reason": None,
+        "model": round3.MODEL,
+        "endpoint_host": "openrouter.ai",
+        "temperature": round3.TEMPERATURE,
+        "llm_api_key_set": True,
+        "openai_api_key_set": True,
+        "configuration": _round3_source_config(case_ids),
+        "verifier": {"version": "mumei test", "path": "/bin/true", "binary_sha256": "2" * 64},
+        "expected_prompt_hashes": round3.EXPECTED_PROMPT_HASHES,
+        "preflight": {
+            "exit_code": 0,
+            "metadata": round3.pin_file(root / "preflight" / "metadata.json"),
+            "response_body": round3.pin_file(root / "preflight" / "response-body.bin"),
+            "ok": True,
+        },
+        "rounds": entries,
+        "metrics": None,
+    }
+    (root / "manifest.json").write_text(json.dumps(manifest))
+    return root
+
+
+def test_round3_analysis_bootstrap_reproduces_prior_pinned_intervals():
+    assert round3_report.bootstrap_interval([-1, 1, 3, 1, 0]) == pytest.approx([-0.4, 2.0])
+    assert round3_report.bootstrap_interval([1, 1, 1]) == [1, 1]
+
+
+def test_round3_analysis_counts_positive_guarded_cases_not_rows():
+    rows = [{
+        "id": "C01",
+        "domain_evidence": [
+            {"kind": "guarded_ensures_exclusion", "consequence_is_positive_ok": True},
+            {"kind": "guarded_ensures_exclusion", "consequence_is_positive_ok": True},
+        ],
+    }, {
+        "id": "C02",
+        "domain_evidence": [{"kind": "guarded_ensures_exclusion", "consequence_is_positive_ok": False}],
+    }]
+    assert round3_report.count_positive_guarded_cases(rows) == 1
+
+
+def test_round3_analysis_aggregates_antecedent_vacuity_outcomes():
+    report = {"cases": [{"rows": [
+        {"op": "antecedent-vacuity", "outcome": "survived"},
+        {"op": "antecedent-vacuity", "outcome": "killed"},
+        {"op": "antecedent-vacuity", "outcome": "invalid"},
+        {"op": "other", "outcome": "killed"},
+    ]}]}
+    assert round3_report.aggregate_antecedent_vacuity(report) == {"survived": 1, "killed": 1, "invalid": 1}
+
+
+def test_round3_analysis_recomputes_primary_metrics_and_digest_pins(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    output = tmp_path / "analysis"
+    assert round3_report.execute(evidence, output, mumei_bin="mumei", timeout=1, run_mutation=False) == 0
+    analysis = json.loads((output / "analysis.json").read_text())
+    assert analysis["status"] == "mutation_skipped_explicitly_incomplete"
+    assert analysis["primary"]["armA_mean_raw_false_acceptance"] == 2
+    assert analysis["primary"]["armB_mean_raw_false_acceptance"] == 0
+    assert analysis["primary"]["paired_differences"] == [2] * 10
+    assert analysis["primary"]["paired_difference_bootstrap95"] == [2, 2]
+    assert analysis["reading_rule"]["code"] == "exit_target_met_reduction_supported"
+    assert analysis["mutation_report"] == "skipped_explicitly_incomplete"
+    assert len(analysis["input_pins"]) == 23  # manifest, 2 preflight files, 20 round artifacts
+    markdown = (output / "2026-12-10-prompt-round3-results.md").read_text()
+    assert "## Digest pins" in markdown
+    assert "Mutation-report status: `skipped_explicitly_incomplete`" in markdown
+    first_pin = analysis["rounds"][0]["arms"]["A"]["artifact"]
+    assert first_pin["sha256"] in markdown
+    assert first_pin["analysis_copy_path"].startswith("measurement/rounds/")
+    copied = output / first_pin["analysis_copy_path"]
+    assert copied.read_bytes() == (evidence / first_pin["path"]).read_bytes()
+
+
+def test_round3_analysis_marks_incomplete_measurement_without_inferential_claim(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence", rounds=9)
+    output = tmp_path / "analysis"
+    assert round3_report.execute(evidence, output, mumei_bin="mumei", timeout=1, run_mutation=False) == 0
+    analysis = json.loads((output / "analysis.json").read_text())
+    assert analysis["status"] == "incomplete_measurement"
+    assert analysis["primary"]["paired_rounds"] == 9
+    assert analysis["reading_rule"]["code"] == "not_established_incomplete_measurement"
+
+
+def test_round3_analysis_rejects_tampered_vendored_artifact_bytes(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    artifact = evidence / "rounds" / "round01" / "attempt1" / "armA" / "artifact.json"
+    artifact.write_text(artifact.read_text() + " ")
+    with pytest.raises(ValueError, match="do not match the manifest pin"):
+        round3_report.execute(evidence, tmp_path / "analysis", mumei_bin="mumei", timeout=1, run_mutation=False)
+
+
+def test_round3_analysis_requires_preflight_byte_pins(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    manifest_path = evidence / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["preflight"]["response_body"] = None
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="pinned preflight"):
+        round3_report.execute(evidence, tmp_path / "analysis", mumei_bin="mumei", timeout=1, run_mutation=False)
+
+
+def test_round3_analysis_rejects_evidence_path_escape(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    manifest_path = evidence / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["rounds"][0]["attempts"][0]["A"]["artifact"]["path"] = "../outside.json"
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="escapes the evidence directory"):
+        round3_report.execute(evidence, tmp_path / "analysis", mumei_bin="mumei", timeout=1, run_mutation=False)
+
+
+def test_round3_analysis_reading_rule_precedence_and_backfire():
+    base = {"both_right_mean_regression": 0.0, "armB_mean_raw_false_acceptance": 2.0,
+            "paired_difference_bootstrap95": [0.1, 1.0], "guardrail_holds": True}
+    assert round3_report.reading_rule({**base, "both_right_mean_regression": 2.1}, True)["code"] == "mixed_outcome_guardrail_broken"
+    assert round3_report.reading_rule({**base, "paired_difference_bootstrap95": [-1.0, -0.1]}, True)["code"] == "intervention_backfired"
+    assert round3_report.reading_rule({**base, "armB_mean_raw_false_acceptance": 0.5}, True)["code"] == "exit_target_met_reduction_supported"
+    assert round3_report.reading_rule(base, True)["code"] == "reduction_supported_exit_target_not_met"
+    assert round3_report.reading_rule({**base, "paired_difference_bootstrap95": [-0.2, 0.4]}, True)["code"] == "no_additional_reduction_exit_target_not_met"
+
+
+def test_round3_analysis_rejects_mutation_verifier_digest_mismatch(tmp_path, monkeypatch):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    monkeypatch.setattr(round3_report, "require_measurement_source_commit", lambda _manifest: None)
+    verifier = tmp_path / "wrong-mumei"
+    verifier.write_bytes(b"wrong")
+    verifier.chmod(0o755)
+    with pytest.raises(ValueError, match="verifier bytes do not match"):
+        round3_report.execute(evidence, tmp_path / "analysis", mumei_bin=str(verifier), timeout=1, run_mutation=True)
+
+
+def test_round3_analysis_binds_and_pins_mutation_reports(tmp_path, monkeypatch):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    verifier = tmp_path / "mumei"
+    verifier.write_bytes(b"verifier-bytes")
+    verifier.chmod(0o755)
+    manifest_path = evidence / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["verifier"]["binary_sha256"] = round3.sha256_bytes(b"verifier-bytes")
+    manifest["verifier"]["z3"] = {"path": None, "sha256": None, "version": None}
+    manifest_path.write_text(json.dumps(manifest))
+    monkeypatch.setattr(round3_report, "require_measurement_source_commit", lambda _manifest: None)
+    monkeypatch.setattr(round3_report.round3, "z3_configuration", lambda _path: {"path": None, "sha256": None, "version": None})
+
+    def fake_mutation(artifact, output, mumei_bin, timeout):
+        assert mumei_bin == str(verifier)
+        report = {"schema": "mumei-demo.negative-domain-mutation-sensitivity/v0", "status": "measured",
+                  "benchmark_digest": round3.file_sha256(artifact),
+                  "limits": {"verify_timeout_seconds": timeout, "max_mutants_per_case": 24},
+                  "cases": [{"rows": [{"op": "antecedent-vacuity", "outcome": "killed"}]}]}
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(report))
+        return report, round3.pin_file(output), None
+
+    monkeypatch.setattr(round3_report, "run_mutation_report", fake_mutation)
+    output = tmp_path / "analysis"
+    assert round3_report.execute(evidence, output, mumei_bin=str(verifier), timeout=1, run_mutation=True) == 0
+    analysis = json.loads((output / "analysis.json").read_text())
+    assert analysis["status"] == "complete"
+    assert analysis["mutation_report"] == "performed"
+    assert analysis["mutation_verifier"]["binary_sha256"] == round3.sha256_bytes(b"verifier-bytes")
+    assert analysis["rounds"][0]["mutation"]["A"] == {"survived": 0, "killed": 1, "invalid": 0}
+    assert len(analysis["mutation_pins"]) == 20
+    assert (output / "mutation" / "round01-armA.json").is_file()
+
+
+def test_round3_analysis_rejects_inconsistent_measured_operational_failure(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    manifest_path = evidence / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["rounds"][0]["attempts"][0]["B"]["operational_failure"] = True
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="inconsistent with operational failure|clean conforming arm evidence"):
+        round3_report.execute(evidence, tmp_path / "analysis", mumei_bin="mumei", timeout=1, run_mutation=False)
+
+
+def test_round3_analysis_rejects_nonconforming_vendored_preflight_bytes(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    metadata = evidence / "preflight" / "metadata.json"
+    metadata.write_text(json.dumps({"status": 401, "ok": False, "compatibility_dropped": []}))
+    # Keep the manifest pin consistent so the test isolates semantic validation,
+    # not digest mismatch detection.
+    manifest_path = evidence / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["preflight"]["metadata"] = round3.pin_file(metadata)
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="temperature-0 HTTP 200"):
+        round3_report.execute(evidence, tmp_path / "analysis", mumei_bin="mumei", timeout=1, run_mutation=False)
+
+
+def test_round3_analysis_rejects_nonsequential_round_numbering(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    manifest_path = evidence / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["rounds"][0]["round"] = 99
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="1..10 sequence"):
+        round3_report.execute(evidence, tmp_path / "analysis", mumei_bin="mumei", timeout=1, run_mutation=False)
+
+
+def test_round3_analysis_uses_final_retry_attempt_and_pins_failed_attempt_bytes(tmp_path):
+    evidence = _write_round3_measurement_evidence(tmp_path / "evidence")
+    manifest_path = evidence / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    first = manifest["rounds"][0]["attempts"][0]
+    final = json.loads(json.dumps(first))
+    # Move the conforming final evidence to attempt2 while leaving the first
+    # attempt operational but byte-pinned.
+    for arm in ("A", "B"):
+        old = evidence / first[arm]["artifact"]["path"]
+        new = evidence / "rounds" / "round01" / "attempt2" / f"arm{arm}" / "artifact.json"
+        new.parent.mkdir(parents=True, exist_ok=True)
+        new.write_bytes(old.read_bytes())
+        pin = round3.pin_file(new)
+        pin["path"] = str(new.relative_to(evidence))
+        final[arm]["artifact"] = pin
+        first[arm]["operational_failure"] = True
+        first[arm]["validation_problems"] = ["synthetic operational failure"]
+        first[arm]["returncode"] = 1
+    manifest["rounds"][0]["attempts"] = [first, {**final, "operational_failure": False,
+                                                 "arm_operational_failure": {"A": False, "B": False}}]
+    manifest_path.write_text(json.dumps(manifest))
+    output = tmp_path / "analysis"
+    assert round3_report.execute(evidence, output, mumei_bin="mumei", timeout=1, run_mutation=False) == 0
+    analysis = json.loads((output / "analysis.json").read_text())
+    assert analysis["rounds"][0]["arms"]["A"]["artifact"]["path"].startswith("rounds/round01/attempt2/")
+    assert "round01-attempt1-armA-artifact" in analysis["input_pins"]
+    assert "round01-attempt2-armA-artifact" in analysis["input_pins"]
+
+
+def test_round3_analysis_source_commit_check_recomputes_corpus_pin(monkeypatch):
+    evidence_config = _round3_source_config(["C01"])
+    manifest = {"configuration": evidence_config}
+
+    def fake_git(*args):
+        if args[0] == "rev-parse":
+            return evidence_config["mumei_demo_commit"]
+        if args[0] == "status":
+            return ""
+        raise AssertionError(args)
+
+    monkeypatch.setattr(round3_report, "git_text", fake_git)
+    monkeypatch.setattr(round3_report.round3, "source_configuration", lambda: dict(evidence_config))
+    round3_report.require_measurement_source_commit(manifest)
+    mismatched = dict(evidence_config)
+    mismatched["corpus_sha256"] = "0" * 64
+    monkeypatch.setattr(round3_report.round3, "source_configuration", lambda: mismatched)
+    with pytest.raises(ValueError, match="corpus configuration"):
+        round3_report.require_measurement_source_commit(manifest)

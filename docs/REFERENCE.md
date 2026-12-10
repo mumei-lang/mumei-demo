@@ -133,6 +133,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/lane_c_round.py` | 16 | Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver. |
 | `scripts/capture_openrouter_preflight.py` | 4 | Capture a minimal OpenRouter preflight probe without recording credentials. The raw response body is evidence for pre-registered LLM measurements. Request headers are never written. Response headers are limited to non-credential routing/tracing fields, and the capture fails closed if the provider key is echoed in the response body. |
 | `scripts/run_prompt_round3.py` | 4 | Run the pre-registered prompt-round-3 contract measurement. The runner keeps the round-2 control prompt and round-3 intervention prompt in one harness commit, selected explicitly by `--contract-prompt-round`. It captures provider preflight evidence before generation, runs interleaved paired arms in separate git worktrees, vendors every round artifact bytes-first, and permits at most one whole-round retry after an operational failure. |
+| `scripts/report_prompt_round3.py` | 4 | Analyze and render the pre-registered prompt-round-3 measurement. The report recomputes statistics from vendored artifact bytes after checking their sha256/byte pins. It never trusts the convenience metrics copied into the measurement manifest. Offline antecedent-vacuity mutation reports are generated only after confirming that the current tracked checkout exactly matches the measurement commit and that the verifier/Z3 bytes match the measurement pins; those reports are mechanistic evidence only. |
 | `scripts/run_contract_bench.py` | 12 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
 | `scripts/recheck_lean_dual_checks.py` | 2 | Re-run committed contract-bench proof certificates through the current Lean dual checker. After updating the default results file, run `python3 scripts/run_contract_bench.py --render-only` to regenerate the Markdown summary. |
 | `scripts/run_machine_tv_bench.py` | 6 | Measure native-object acceptance on the paired source-contract benchmark ports. |
@@ -356,6 +357,17 @@ Run the pre-registered prompt-round-3 contract measurement. The runner keeps the
 | `--mumei-bin` | `<MUMEI_BIN>` | no | — | mumei binary (default: $MUMEI_BIN, then mumei on PATH) |
 | `--jobs` | `<JOBS>` | no | `4` | cases run in parallel inside each arm |
 | `--timeout` | `<TIMEOUT>` | no | `120` | per-verification and preflight timeout in seconds |
+
+### `scripts/report_prompt_round3.py`
+
+Analyze and render the pre-registered prompt-round-3 measurement. The report recomputes statistics from vendored artifact bytes after checking their sha256/byte pins. It never trusts the convenience metrics copied into the measurement manifest. Offline antecedent-vacuity mutation reports are generated only after confirming that the current tracked checkout exactly matches the measurement commit and that the verifier/Z3 bytes match the measurement pins; those reports are mechanistic evidence only.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--evidence-dir` | `<EVIDENCE_DIR>` | yes | — | round-3 measurement evidence directory |
+| `--output-dir` | `<OUTPUT_DIR>` | yes | — | empty write-once analysis output directory |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | mumei binary for offline mutation analysis (default: $MUMEI_BIN, then mumei on PATH) |
+| `--skip-mutation` | — | no | `false` | validate/render primary evidence only; explicitly incomplete for the final measurement report |
 
 ### `scripts/run_contract_bench.py`
 
