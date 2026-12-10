@@ -1,0 +1,794 @@
+{
+  "completed_at": "2026-12-10T13:12:27Z",
+  "configuration": {
+    "case_count": 71,
+    "case_ids": [
+      "GO01-D02",
+      "GO01-D03",
+      "GO01-D04",
+      "GO01-D05",
+      "GO01-D06",
+      "GO01-D07",
+      "GO02-D01",
+      "GO02-D02",
+      "GO02-D03",
+      "GO03-D06",
+      "GO03-D07",
+      "PY01-D03",
+      "PY01-D05",
+      "PY01-D08",
+      "PY01-D10",
+      "PY02-D02",
+      "PY02-D04",
+      "PY02-D05",
+      "PY02-D08",
+      "PY03-D01",
+      "PY03-D02",
+      "PY03-D03",
+      "PY03-D05",
+      "PY03-D06",
+      "PY04-D10",
+      "PY04-D11",
+      "RS01-D02",
+      "RS01-D03",
+      "RS01-D04",
+      "RS01-D05",
+      "RS01-D06",
+      "RS01-D07",
+      "RS01-D12",
+      "RS02-D01",
+      "RS02-D05",
+      "RS03-D01",
+      "RS03-D02",
+      "RS03-D03",
+      "RS03-D04",
+      "RS03-D08",
+      "SOL01-D01",
+      "SOL01-D02",
+      "SOL01-D03",
+      "SOL01-D05",
+      "SOL01-D06",
+      "SOL01-D07",
+      "SOL01-D08",
+      "SOL02-D02",
+      "SOL02-D03",
+      "SOL02-D06",
+      "SOL02-D07",
+      "SOL02-D08",
+      "SOL02-D11",
+      "SOL03-D01",
+      "SOL03-D02",
+      "SOL03-D03",
+      "SOL03-D05",
+      "SOL03-D07",
+      "SOL03-D08",
+      "TS01-D01",
+      "TS01-D03",
+      "TS01-D04",
+      "TS01-D07",
+      "TS01-D12",
+      "TS02-D05",
+      "TS02-D08",
+      "TS02-D11",
+      "TS03-D03",
+      "TS03-D04",
+      "TS03-D05",
+      "TS03-D09"
+    ],
+    "corpus_sha256": "a6454f5f430e8c0e4902038e9dc4c5c30e2a896e4144a8b1225e8dbec8415737",
+    "mumei_demo_commit": "fd0c860b69442a34a518eb785bda5eeae373a8c5",
+    "mumei_demo_tracked_dirty": false
+  },
+  "endpoint_host": "openrouter.ai",
+  "expected_prompt_hashes": {
+    "A": "2c7a4b1d1b47d493",
+    "B": "ae9f64c97089b8f0"
+  },
+  "llm_api_key_set": true,
+  "metrics": {
+    "armA_both_right": [
+      48,
+      49,
+      47,
+      47,
+      47,
+      50,
+      45,
+      48,
+      46,
+      48
+    ],
+    "armA_raw_false_acceptance": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      1,
+      1,
+      4
+    ],
+    "armB_both_right": [
+      54,
+      52,
+      52,
+      55,
+      53,
+      53,
+      52,
+      50,
+      53,
+      51
+    ],
+    "armB_raw_false_acceptance": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "paired_rounds": 10,
+    "rounds": [
+      {
+        "A": {
+          "both_right": 48,
+          "raw_false_acceptance": 3
+        },
+        "B": {
+          "both_right": 54,
+          "raw_false_acceptance": 0
+        },
+        "round": 1
+      },
+      {
+        "A": {
+          "both_right": 49,
+          "raw_false_acceptance": 3
+        },
+        "B": {
+          "both_right": 52,
+          "raw_false_acceptance": 1
+        },
+        "round": 2
+      },
+      {
+        "A": {
+          "both_right": 47,
+          "raw_false_acceptance": 3
+        },
+        "B": {
+          "both_right": 52,
+          "raw_false_acceptance": 0
+        },
+        "round": 3
+      },
+      {
+        "A": {
+          "both_right": 47,
+          "raw_false_acceptance": 3
+        },
+        "B": {
+          "both_right": 55,
+          "raw_false_acceptance": 1
+        },
+        "round": 4
+      },
+      {
+        "A": {
+          "both_right": 47,
+          "raw_false_acceptance": 3
+        },
+        "B": {
+          "both_right": 53,
+          "raw_false_acceptance": 1
+        },
+        "round": 5
+      },
+      {
+        "A": {
+          "both_right": 50,
+          "raw_false_acceptance": 2
+        },
+        "B": {
+          "both_right": 53,
+          "raw_false_acceptance": 1
+        },
+        "round": 6
+      },
+      {
+        "A": {
+          "both_right": 45,
+          "raw_false_acceptance": 3
+        },
+        "B": {
+          "both_right": 52,
+          "raw_false_acceptance": 0
+        },
+        "round": 7
+      },
+      {
+        "A": {
+          "both_right": 48,
+          "raw_false_acceptance": 1
+        },
+        "B": {
+          "both_right": 50,
+          "raw_false_acceptance": 0
+        },
+        "round": 8
+      },
+      {
+        "A": {
+          "both_right": 46,
+          "raw_false_acceptance": 1
+        },
+        "B": {
+          "both_right": 53,
+          "raw_false_acceptance": 0
+        },
+        "round": 9
+      },
+      {
+        "A": {
+          "both_right": 48,
+          "raw_false_acceptance": 4
+        },
+        "B": {
+          "both_right": 51,
+          "raw_false_acceptance": 1
+        },
+        "round": 10
+      }
+    ]
+  },
+  "model": "openai/gpt-6-luna",
+  "not_started_reason": null,
+  "openai_api_key_set": false,
+  "preflight": {
+    "exit_code": 0,
+    "metadata": {
+      "bytes": 712,
+      "sha256": "df81315e1b6f72c520b36f99ae1b9996a048bf8212845aa8263c1a7054540705"
+    },
+    "ok": true,
+    "response_body": {
+      "bytes": 822,
+      "sha256": "9eb510557914ebbfc852b6ddc35ec9f53d077b0f684063d01b1ffb3aaf6d6429"
+    }
+  },
+  "rounds": [
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 185087,
+              "path": "rounds/round01/attempt1/armA/artifact.json",
+              "sha256": "8e994fb257650bfbb7100ee7dee2e369e012aec7f4e65c8490ab473d5f52c1f8"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round01/attempt1/armA/stdout.bin",
+              "sha256": "2a3334cca446de8177f5714000a61a5da43b4c52d441a8013bf6f03348624dfd"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 188758,
+              "path": "rounds/round01/attempt1/armB/artifact.json",
+              "sha256": "b53e09b2aed2b2586b575c1693d825dd392bb28e9b78754e7d8a8a4a418bd274"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round01/attempt1/armB/stdout.bin",
+              "sha256": "6255f1eb1a8766eb51d2021cf66cc1f41a01da418dc408e5b13f4b5519a9b52e"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 1,
+      "status": "measured"
+    },
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 187473,
+              "path": "rounds/round02/attempt1/armA/artifact.json",
+              "sha256": "1e2ad4beef03f083898f7679e8452225f0ccfce082e7af621d208ca6b05221e4"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round02/attempt1/armA/stdout.bin",
+              "sha256": "c2881e80d89488523d8d118215f8c991c986f6c68fcc750b878da5d55033f83e"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 190397,
+              "path": "rounds/round02/attempt1/armB/artifact.json",
+              "sha256": "894e0a825f8431a90fed51fb9a6ff856a2e2553eebefa5e0e1abdd9e7f94a074"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round02/attempt1/armB/stdout.bin",
+              "sha256": "bdb446f29e189d29b5f573b810e2f40c372b8a609a6b7c2e2814ec3f80a9ab90"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 2,
+      "status": "measured"
+    },
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 185492,
+              "path": "rounds/round03/attempt1/armA/artifact.json",
+              "sha256": "c577f97b8df41a101276c2ff8d06bcb3a43017ccaf6f876d112e5c61d64d5c4a"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round03/attempt1/armA/stdout.bin",
+              "sha256": "782c2e10fa57af7aa3c51792edeae4c63ab815beb2f437e5970c5c6ec5a272a6"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 189894,
+              "path": "rounds/round03/attempt1/armB/artifact.json",
+              "sha256": "e9b988d8f3e2bc5df7429df222f6dc1303e3d4f74cfd8491ea02e5fe6a144045"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round03/attempt1/armB/stdout.bin",
+              "sha256": "0d4380b7843ac99ffee36fa2cbd3e284af37aef8c72c5f27fca13e72951a999e"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 3,
+      "status": "measured"
+    },
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 185045,
+              "path": "rounds/round04/attempt1/armA/artifact.json",
+              "sha256": "7a3b4c7f9d8334b19cfd6924f54b0f4bd6118bef7ae967cc962a57338f22a296"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round04/attempt1/armA/stdout.bin",
+              "sha256": "596809d381471b7166e9a1fa5cdfd88ce9b482a8174d638b4f9ae826dbb3040a"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 187100,
+              "path": "rounds/round04/attempt1/armB/artifact.json",
+              "sha256": "7d77aee0e5acdac66dc5bdc1473d0c39c92181e7e1d642a1bb5c9a9f7533dcbc"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round04/attempt1/armB/stdout.bin",
+              "sha256": "9c2213d41a052ebe24dc0afcbc3164bd81265bcf8b08c3fcd738fa73d25177f7"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 4,
+      "status": "measured"
+    },
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 184276,
+              "path": "rounds/round05/attempt1/armA/artifact.json",
+              "sha256": "c131c9eeeb9d2e9abaec4f58bd174f695d2ab18bef08c0de51881d1314d281c2"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round05/attempt1/armA/stdout.bin",
+              "sha256": "929fb11caaa73bad3185fe3e22c130b06635537a4f0862b6deec7b27a5c14ba2"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 186865,
+              "path": "rounds/round05/attempt1/armB/artifact.json",
+              "sha256": "d44203874d1c72bfc028d5b9e8e3426a4bc6bfb95121675322f29f25cc7398f7"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round05/attempt1/armB/stdout.bin",
+              "sha256": "d274cb9f9cb99b17300d2fbdc526ee652e0538592d373455f90e89d4ec8e0dcc"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 5,
+      "status": "measured"
+    },
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 189363,
+              "path": "rounds/round06/attempt1/armA/artifact.json",
+              "sha256": "c24c3314c21007d89b8eb47178ee00e15a01bb7f2bcd88663a06453f6b2528b0"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round06/attempt1/armA/stdout.bin",
+              "sha256": "a932669f7d2e7fbdbe06321492ba8f266d465ad0d44471dbb9fa8340f1bfa2b7"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 190067,
+              "path": "rounds/round06/attempt1/armB/artifact.json",
+              "sha256": "d21699389933fb2f48dd9cff2b2605798a83f9e481568b8c9db75abb1e817afc"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round06/attempt1/armB/stdout.bin",
+              "sha256": "48efde2e7985e80e941cf9baa4de3ee5aa3880f7a198ee07811716c32c81a3c1"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 6,
+      "status": "measured"
+    },
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 186671,
+              "path": "rounds/round07/attempt1/armA/artifact.json",
+              "sha256": "202d77c973d6326f6beb157c6059885238fba8de052093d93be49c043e494277"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round07/attempt1/armA/stdout.bin",
+              "sha256": "1bdf3df0e49e2557ddcbc4b224f6d443c89fc1b2f95bd00271a8fe99cf51612b"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 186942,
+              "path": "rounds/round07/attempt1/armB/artifact.json",
+              "sha256": "760d3d1d04eab54c560c7acbdc32d49fa3162cfc1b36c218d186eebcd9d44396"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round07/attempt1/armB/stdout.bin",
+              "sha256": "fcb0134252f853cdcc61097e4a277980a881125cae9afcf3e410b7546fd69da5"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 7,
+      "status": "measured"
+    },
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 188071,
+              "path": "rounds/round08/attempt1/armA/artifact.json",
+              "sha256": "dfb48e7da50c1aebe9f1c34f508a7109e2f398ec4970fbef3f900ea7b335df4f"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round08/attempt1/armA/stdout.bin",
+              "sha256": "646e403af4c67e59e3402f06b195d5986b8aeba81fac81da412679074214b55f"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 192157,
+              "path": "rounds/round08/attempt1/armB/artifact.json",
+              "sha256": "97a08b18b38b061fe878fb92e8dd1b1d1dcbce4bdee83d2d7986f15775644c4b"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 357,
+              "path": "rounds/round08/attempt1/armB/stdout.bin",
+              "sha256": "227feac535b564762e230152bcc2b07b0d60a4ccfda46557ac7b799bbd4c249e"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 8,
+      "status": "measured"
+    },
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 185383,
+              "path": "rounds/round09/attempt1/armA/artifact.json",
+              "sha256": "260290ce7adba706c4f187f0fe021771b2e439168bd1cb4aeeb218fb9492df92"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round09/attempt1/armA/stdout.bin",
+              "sha256": "7167cc11fc869fccefe6102eb29bc72676846fd60b85b756d72290861dc89fa3"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 188052,
+              "path": "rounds/round09/attempt1/armB/artifact.json",
+              "sha256": "0b3449e09632d3c0ba77dbb8e794de7b34359a458d12b8ba6490f00277c45225"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round09/attempt1/armB/stdout.bin",
+              "sha256": "797ca13a36e7c22ae52a68c07bb9db426a1bd1a0ea4ea34d9eb3026a842ea5f4"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 9,
+      "status": "measured"
+    },
+    {
+      "attempts": [
+        {
+          "A": {
+            "arm": "A",
+            "artifact": {
+              "bytes": 187138,
+              "path": "rounds/round10/attempt1/armA/artifact.json",
+              "sha256": "023105f1d62ef31e981f3814eb0781f101a16f3f4acbfe00bab60e00c13669f7"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 2,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round10/attempt1/armA/stdout.bin",
+              "sha256": "aa69639bb5736e20a3253af0ce2411eeb17881c2bf8f5da581121e8c0a42b3df"
+            },
+            "validation_problems": []
+          },
+          "B": {
+            "arm": "B",
+            "artifact": {
+              "bytes": 187539,
+              "path": "rounds/round10/attempt1/armB/artifact.json",
+              "sha256": "5ba73719605a2b55eb8b5a0cf3cc80df5bbdf668c3c46296c846625ced4e2b35"
+            },
+            "error": null,
+            "operational_failure": false,
+            "prompt_round": 3,
+            "returncode": 0,
+            "stderr": null,
+            "stdout": {
+              "bytes": 356,
+              "path": "rounds/round10/attempt1/armB/stdout.bin",
+              "sha256": "0428ca46d301f1f7c94f84ba8f7397c38d59a1a878f9442b26684b54e4ae47ce"
+            },
+            "validation_problems": []
+          },
+          "arm_operational_failure": {
+            "A": false,
+            "B": false
+          },
+          "operational_failure": false
+        }
+      ],
+      "round": 10,
+      "status": "measured"
+    }
+  ],
+  "schema": "mumei-demo.prompt-round3-run/v0",
+  "started_at": "2026-12-10T12:50:47Z",
+  "status": "completed",
+  "temperature": 0,
+  "verifier": {
+    "binary_sha256": "42065c84ab23de407d2814aee1ec0499ef1e836c9f0e3ed45e72a74505143cd6",
+    "commit": "bb5f58c9e7cdf3ac6b56a66ead2d0060d2d6f3ec",
+    "dirty": false,
+    "path": "/home/ubuntu/repos/mumei/target/debug/mumei",
+    "version": "mumei 0.7.4",
+    "z3": {
+      "path": "/opt/z3-4.14.1/z3-4.14.1-x64-glibc-2.35/bin/libz3.so",
+      "sha256": "a39c876972b15a059ebe005885e7cc419951cf17ce41a615585ce097cc2c1aa4",
+      "version": "4.14.1.0"
+    }
+  }
+}

@@ -1,0 +1,5094 @@
+{
+  "arm": "llm-contract",
+  "model": "openai/gpt-6-luna",
+  "prompt_hash": "2c7a4b1d1b47d493",
+  "recorded_at": "2026-12-10T12:59:23+00:00",
+  "verifier": {
+    "version": "mumei 0.7.4",
+    "commit": "bb5f58c9e7cdf3ac6b56a66ead2d0060d2d6f3ec",
+    "dirty": false
+  },
+  "runs": [
+    [
+      {
+        "id": "GO01-D02",
+        "language": "go",
+        "specimen": "go-01-inventory-api",
+        "category": "integer-overflow",
+        "function": "restockHandler",
+        "case_hash": "a1c6e43469a4f68e929600b544f00669617e1d5273c7abafa80b56b5472e5c1d",
+        "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
+        "usage": {
+          "prompt_tokens": 609,
+          "completion_tokens": 1614,
+          "cost_usd": 0.0008679,
+          "seconds": 12.42,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907444-89tC4jMV88yTIr8pKowD",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.stock >= stock) && (result.stock <= 2147483647) && ((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647) => (result.ok && result.stock == stock + packs * per_pack)) && ((packs == 0 || per_pack == 0) => !result.ok) && ((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack > 2147483647) => !result.ok)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "restockHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.613,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "restockHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.533,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "restockHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'restockHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.036,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647",
+            "consequence": "(result.ok && result.stock == stock + packs * per_pack))",
+            "unconstrained_region": "inputs where NOT ((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack <= 2147483647)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(packs == 0 || per_pack == 0",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((packs == 0 || per_pack == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack > 2147483647",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((request_valid && item_exists && packs > 0 && per_pack > 0 && stock + packs * per_pack > 2147483647)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "GO01-D03",
+        "language": "go",
+        "specimen": "go-01-inventory-api",
+        "category": "invariant-violation",
+        "function": "releaseHandler",
+        "case_hash": "7b167fbb1b9e6c7a14557669341b5150695b9db4faad6c0bcd371e599f81a078",
+        "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
+        "usage": {
+          "prompt_tokens": 587,
+          "completion_tokens": 2514,
+          "cost_usd": 0.0013157,
+          "seconds": 17.61,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907444-laDtZCWGj12222PSBHFe",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "request_valid && item_exists && stock >= (0 - 2147483648) && stock <= 2147483647 && reserved >= (0 - 2147483648) && reserved <= 2147483647 && qty >= (0 - 2147483648) && qty <= 2147483647",
+          "ensures": "(qty > 0 && qty <= reserved && stock + qty <= 2147483647) => (result.ok && result.stock == stock + qty && result.reserved == reserved - qty) && (qty == 0 => !result.ok) && (result.ok => result.reserved >= 0)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "releaseHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.088,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.09,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "releaseHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'releaseHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.047,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "qty",
+            "bound": "qty <= 2147483647",
+            "excluded_region": "qty > 2147483647",
+            "rejection_specified_in_ensures": true
+          },
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "reserved",
+            "bound": "reserved <= 2147483647",
+            "excluded_region": "reserved > 2147483647",
+            "rejection_specified_in_ensures": false
+          },
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "stock",
+            "bound": "stock <= 2147483647",
+            "excluded_region": "stock > 2147483647",
+            "rejection_specified_in_ensures": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "qty > 0 && qty <= reserved && stock + qty <= 2147483647",
+            "consequence": "(result.ok && result.stock == stock + qty && result.reserved == reserved - qty)",
+            "unconstrained_region": "inputs where NOT (qty > 0 && qty <= reserved && stock + qty <= 2147483647)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(qty == 0",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((qty == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "result.reserved >= 0)",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "GO01-D04",
+        "language": "go",
+        "specimen": "go-01-inventory-api",
+        "category": "out-of-bounds",
+        "function": "itemHandler",
+        "case_hash": "683f69ef1dfb97a0d5e58655a56c8fc54f6a72145cb2bc6ad7f83888a4084d0c",
+        "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
+        "usage": {
+          "prompt_tokens": 544,
+          "completion_tokens": 789,
+          "cost_usd": 0.0004489,
+          "seconds": 7.83,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907444-msP1AiI5Nk0ZRtC5qkUH",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "!has_sku => result == 0"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "itemHandler",
+              "code": "failed",
+              "message": "Verification Error: Potential Out-of-Bounds on 'parts' (index may be < 0 or >= len_parts)"
+            }
+          ],
+          "seconds": 0.061,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.053,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "itemHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'itemHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.043,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "!has_sku",
+            "consequence": "result == 0",
+            "unconstrained_region": "inputs where NOT (!has_sku)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "GO01-D05",
+        "language": "go",
+        "specimen": "go-01-inventory-api",
+        "category": "division-by-zero",
+        "function": "reorderPoint",
+        "case_hash": "ad556a4e388fa788ec01b5fe3bd303184adc1b0f4fb48168d6fa8b06ff50b376",
+        "source_hash": "7aaab891517e70405546d30db8524d7a0b025174c2c56b6b8c5c4cd92b2984be",
+        "usage": {
+          "prompt_tokens": 503,
+          "completion_tokens": 649,
+          "cost_usd": 0.0003748,
+          "seconds": 6.31,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907444-eh7lJgHgwm6vh9FXufkn",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(locations == 0) => (result == 0)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "reorderPoint",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.049,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.048,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "reorderPoint",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'reorderPoint': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.032,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "locations == 0",
+            "consequence": "(result == 0)",
+            "unconstrained_region": "inputs where NOT (locations == 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "GO01-D06",
+        "language": "go",
+        "specimen": "go-01-inventory-api",
+        "category": "null-dereference",
+        "function": "viewItem",
+        "case_hash": "324764f0653090a3988c5020631dd7cbf00ddf40cf044ebcbf3a293ade09e83c",
+        "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
+        "usage": {
+          "prompt_tokens": 542,
+          "completion_tokens": 1996,
+          "cost_usd": 0.0010522,
+          "seconds": 14.85,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907451-pI9527m8BBq7qOy1q4Ll",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(has_supplier => deref(has_supplier)) && (!has_supplier => result == 0)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "viewItem",
+              "code": "failed",
+              "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.067,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.069,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "viewItem",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'viewItem': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.054,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(has_supplier",
+            "consequence": "deref(has_supplier))",
+            "unconstrained_region": "inputs where NOT ((has_supplier)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!has_supplier",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((!has_supplier)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "GO01-D07",
+        "language": "go",
+        "specimen": "go-01-inventory-api",
+        "category": "out-of-bounds",
+        "function": "reportHandler",
+        "case_hash": "90c0bdd3ae4505cbc262bf6f220c0b0adde0b84244eacc063fe21dd5bb96c5b0",
+        "source_hash": "4ef81c00d8561763d065ed3cf2f46a46d6012120bd901be88194fbfd6e4723c4",
+        "usage": {
+          "prompt_tokens": 575,
+          "completion_tokens": 1306,
+          "cost_usd": 0.0007105,
+          "seconds": 8.93,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907452-iC5dMwb5g8baRayxTdvz",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(!has_limit => result.ok && result.value == n) && (has_limit && limit < 0 => !result.ok) && (has_limit && 0 <= limit && limit <= n => result.ok && result.value == limit) && (has_limit && limit > n => result.ok && result.value == n)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "reportHandler",
+              "code": "failed",
+              "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.111,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "reportHandler",
+              "code": "failed",
+              "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.111,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "reportHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'reportHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.059,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!has_limit",
+            "consequence": "result.ok && result.value == n)",
+            "unconstrained_region": "inputs where NOT ((!has_limit)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(has_limit && limit < 0",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((has_limit && limit < 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(has_limit && 0 <= limit && limit <= n",
+            "consequence": "result.ok && result.value == limit)",
+            "unconstrained_region": "inputs where NOT ((has_limit && 0 <= limit && limit <= n)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(has_limit && limit > n",
+            "consequence": "result.ok && result.value == n)",
+            "unconstrained_region": "inputs where NOT ((has_limit && limit > n)",
+            "consequence_is_positive_ok": true
+          }
+        ]
+      },
+      {
+        "id": "GO02-D01",
+        "language": "go",
+        "specimen": "go-02-logscan-cli",
+        "category": "off-by-one",
+        "function": "percentileAt",
+        "case_hash": "d48a85d0a82e1e9ab702d621f678e7220a15bf6f1d0a18741ace3b579b9dfdfa",
+        "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
+        "usage": {
+          "prompt_tokens": 592,
+          "completion_tokens": 1386,
+          "cost_usd": 0.0007522,
+          "seconds": 10.54,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907458-kD27zsLnuWcFNWCkOCDg",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(n == 0 => result == 0) && (n > 0 && pct == 0 => result == pick(n, 0)) && (n > 0 && pct > 0 && pct <= 100 => result == pick(n, ((n * pct + 99) / 100) - 1))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "percentileAt",
+              "code": "failed",
+              "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.102,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "percentileAt",
+              "code": "failed",
+              "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.139,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "percentileAt",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'percentileAt': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.063,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(n == 0",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((n == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(n > 0 && pct == 0",
+            "consequence": "result == pick(n, 0))",
+            "unconstrained_region": "inputs where NOT ((n > 0 && pct == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(n > 0 && pct > 0 && pct <= 100",
+            "consequence": "result == pick(n, ((n * pct + 99) / 100) - 1))",
+            "unconstrained_region": "inputs where NOT ((n > 0 && pct > 0 && pct <= 100)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "GO02-D02",
+        "language": "go",
+        "specimen": "go-02-logscan-cli",
+        "category": "division-by-zero",
+        "function": "formatSummary",
+        "case_hash": "d5ef00897dcb8142f7006c85722384a7e2668da09166222a8fcaec4018832fc3",
+        "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
+        "usage": {
+          "prompt_tokens": 493,
+          "completion_tokens": 831,
+          "cost_usd": 0.0004648,
+          "seconds": 7.74,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907462-f946qlWTDeM60qcE2QdA",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "count == 0 => result == 0"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "formatSummary",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.055,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.051,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "formatSummary",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'formatSummary': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "count == 0",
+            "consequence": "result == 0",
+            "unconstrained_region": "inputs where NOT (count == 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "GO02-D03",
+        "language": "go",
+        "specimen": "go-02-logscan-cli",
+        "category": "missing-precondition",
+        "function": "formatSummary",
+        "case_hash": "60687a523a7e622188a330108c7e847d65a164bd71442c36ae8ec1353f057f5c",
+        "source_hash": "da739c0438177efbfe12dac80fb065abaa62f2b1ac81b3ba24a36ae4e1f8d26a",
+        "usage": {
+          "prompt_tokens": 572,
+          "completion_tokens": 1924,
+          "cost_usd": 0.0010192,
+          "seconds": 12.75,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907462-kDcTWpF7TMh2Et4djKaf",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "n_paths >= 0",
+          "ensures": "(top < 0 => !result.ok) && (top >= 0 => result.ok && ((top <= n_paths && result.value == top) || (n_paths <= top && result.value == n_paths)))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "formatSummary",
+              "code": "failed",
+              "message": "Verification Error: Call to 'slice_to': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.076,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.077,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "formatSummary",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'formatSummary': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.06,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "n_paths",
+            "bound": "0 <= n_paths",
+            "excluded_region": "n_paths < 0",
+            "rejection_specified_in_ensures": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(top < 0",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((top < 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(top >= 0",
+            "consequence": "result.ok && ((top <= n_paths && result.value == top) || (n_paths <= top && result.value == n_paths)))",
+            "unconstrained_region": "inputs where NOT ((top >= 0)",
+            "consequence_is_positive_ok": true
+          }
+        ]
+      },
+      {
+        "id": "GO03-D06",
+        "language": "go",
+        "specimen": "go-03-auth-gateway",
+        "category": "invalid-state-transition",
+        "function": "rotateHandler",
+        "case_hash": "f73128848a1fefdc33c26b17f42fb9b32638246ebb78109912b77bc144822fac",
+        "source_hash": "542c8cc01fe104143bd2042d5b16e535949ea101e31718a1a675b746776b0aad",
+        "usage": {
+          "prompt_tokens": 512,
+          "completion_tokens": 112,
+          "cost_usd": 0.0001072,
+          "seconds": 2.18,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907466-IXFm71LKwuSz1X2CTzoW",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result.sessions == 0"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "rotateHandler",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.055,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.052,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "rotateHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'rotateHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "GO03-D07",
+        "language": "go",
+        "specimen": "go-03-auth-gateway",
+        "category": "null-dereference",
+        "function": "loginHandler",
+        "case_hash": "ec21923e94ae0bed84e70558d815fe2ffdcc2042c62816ed820dea8b1c4e55ba",
+        "source_hash": "542c8cc01fe104143bd2042d5b16e535949ea101e31718a1a675b746776b0aad",
+        "usage": {
+          "prompt_tokens": 540,
+          "completion_tokens": 453,
+          "cost_usd": 0.0002805,
+          "seconds": 3.78,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907468-T4qRKepuGxhc7kryOAjz",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "known || !result"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "loginHandler",
+              "code": "failed",
+              "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.058,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.06,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "loginHandler",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'loginHandler': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.057,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "PY01-D03",
+        "language": "python",
+        "specimen": "py-01-expense-tracker",
+        "category": "division-by-zero",
+        "function": "daily_average",
+        "case_hash": "0098d0618259ced34f3fdd98b051aeb0ab8c6af0a4ac9f508c9571c14467ef1e",
+        "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
+        "usage": {
+          "prompt_tokens": 509,
+          "completion_tokens": 994,
+          "cost_usd": 0.0005479,
+          "seconds": 9.64,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907469-w7u6eXENBOa5SYbOxVws",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(days == 0 => result == 0) && (days > 0 => result == total_cents / days)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "daily_average",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.084,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.077,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "daily_average",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'daily_average': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(days == 0",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((days == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(days > 0",
+            "consequence": "result == total_cents / days)",
+            "unconstrained_region": "inputs where NOT ((days > 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY01-D05",
+        "language": "python",
+        "specimen": "py-01-expense-tracker",
+        "category": "off-by-one",
+        "function": "is_over_budget",
+        "case_hash": "843855191e50338dbd7ce22c84a70a1cfebfcb448f86ab0fa2a91363ed21dc6e",
+        "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
+        "usage": {
+          "prompt_tokens": 491,
+          "completion_tokens": 90,
+          "cost_usd": 9.41e-05,
+          "seconds": 2.78,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907469-fJQ55GW6iY8POPzs7tq4",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result == (spent_cents >= limit_cents)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "is_over_budget",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.053,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.051,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "is_over_budget",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'is_over_budget': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "PY01-D08",
+        "language": "python",
+        "specimen": "py-01-expense-tracker",
+        "category": "out-of-bounds",
+        "function": "subcategory",
+        "case_hash": "b52fd157399bc8644d86442476e52e15467805c679e128434d2eacc4ccf9531e",
+        "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
+        "usage": {
+          "prompt_tokens": 766,
+          "completion_tokens": 232,
+          "cost_usd": 0.0001926,
+          "seconds": 3.08,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907473-V5ezbsXB5l5MN5DVdrwq",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(index_of(label, \":\") >= 0 => result == substr(label, index_of(label, \":\") + 1, len(label) - index_of(label, \":\") - 1)) && (index_of(label, \":\") < 0 => result == label)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "subcategory",
+              "code": "failed",
+              "message": "Verification Error: Call to 'split_second': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.115,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.113,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "subcategory",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'subcategory': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.099,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(index_of(label,  ) >= 0",
+            "consequence": "result == substr(label, index_of(label,  ) + 1, len(label) - index_of(label,  ) - 1))",
+            "unconstrained_region": "inputs where NOT ((index_of(label,  ) >= 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(index_of(label,  ) < 0",
+            "consequence": "result == label)",
+            "unconstrained_region": "inputs where NOT ((index_of(label,  ) < 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY01-D10",
+        "language": "python",
+        "specimen": "py-01-expense-tracker",
+        "category": "missing-precondition",
+        "function": "parse_amount",
+        "case_hash": "ef1b299ee4dd476a04de6c9257b9e9cdd5c6c6840513e9d4ebe004ba749bf6ac",
+        "source_hash": "49af59d52908f05cc9955856b6151310888ba62319bb83db1138f9094faf8473",
+        "usage": {
+          "prompt_tokens": 500,
+          "completion_tokens": 337,
+          "cost_usd": 0.0002185,
+          "seconds": 3.75,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907472-T8JZQZf9B2KaSGSkAz8f",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result.ok => (value > 0 && result.value == value)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_amount",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.055,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.052,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_amount",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parse_amount': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.033,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "result.ok",
+            "consequence": "(value > 0 && result.value == value)",
+            "unconstrained_region": "inputs where NOT (result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY02-D02",
+        "language": "python",
+        "specimen": "py-02-report-cli",
+        "category": "division-by-zero",
+        "function": "share_of_total",
+        "case_hash": "f594c174d0b0bafe0e94f6f08820dbed4f7fb8bc407d86410d0571f24ce340b7",
+        "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
+        "usage": {
+          "prompt_tokens": 507,
+          "completion_tokens": 175,
+          "cost_usd": 0.0001382,
+          "seconds": 1.67,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907475-d5BgO8XN6uomE8B6DPYl",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(whole == 0 => result == 0) && (whole != 0 => result == part / whole)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "share_of_total",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.087,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.068,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "share_of_total",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'share_of_total': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.033,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(whole == 0",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((whole == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(whole != 0",
+            "consequence": "result == part / whole)",
+            "unconstrained_region": "inputs where NOT ((whole != 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY02-D04",
+        "language": "python",
+        "specimen": "py-02-report-cli",
+        "category": "out-of-bounds",
+        "function": "parse_row",
+        "case_hash": "ef2d814b60e2db6e16ca0d90c19466b3dd71afc0a37524518f28c32c697c9fd2",
+        "source_hash": "2a318c32b546c55dfdb6f56563fb58976166114824eae8b52d5c845c4b15fb67",
+        "usage": {
+          "prompt_tokens": 533,
+          "completion_tokens": 545,
+          "cost_usd": 0.0003258,
+          "seconds": 6.39,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907476-ERndFfpCSqFGqZ6IfSeu",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(len(row) < 4) => (!result.ok) && (len(row) >= 4) => (result.ok && (result.value == row[3]))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_row",
+              "code": "failed",
+              "message": "Verification Error: Potential Out-of-Bounds on 'row' (index may be < 0 or >= len_row)"
+            }
+          ],
+          "seconds": 0.096,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_row",
+              "code": "failed",
+              "message": "Verification Error: Potential Out-of-Bounds on 'row' (index may be < 0 or >= len_row)"
+            }
+          ],
+          "seconds": 0.059,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_row",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parse_row': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "len(row) < 4",
+            "consequence": "(!result.ok)",
+            "unconstrained_region": "inputs where NOT (len(row) < 4)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "len(row) >= 4",
+            "consequence": "(result.ok && (result.value == row[3]))",
+            "unconstrained_region": "inputs where NOT (len(row) >= 4)",
+            "consequence_is_positive_ok": true
+          }
+        ]
+      },
+      {
+        "id": "PY02-D05",
+        "language": "python",
+        "specimen": "py-02-report-cli",
+        "category": "off-by-one",
+        "function": "overtime_minutes",
+        "case_hash": "ed9729fdcc17f2eef9535f62ff2bb8f7efbbaa675da043ea91f19786e53f566f",
+        "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
+        "usage": {
+          "prompt_tokens": 535,
+          "completion_tokens": 2581,
+          "cost_usd": 0.001344,
+          "seconds": 18.16,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907476-toOb5ss3ABFfE30JlWlx",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(n <= 0 => result == 0) && ((n > 0 && daily[n - 1] > threshold) => result == overtime_minutes(daily, n - 1, threshold) + daily[n - 1] - threshold) && ((n > 0 && daily[n - 1] <= threshold) => result == overtime_minutes(daily, n - 1, threshold))"
+        },
+        "buggy": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "overtime_minutes",
+              "code": "failed",
+              "message": "Verification Error: atom 'overtime_minutes' is on a recursive call cycle (overtime_minutes) but members are missing `decreases`: overtime_minutes. Add a `decreases` clause to every member of the cycle. Recursion without termination evidence cannot be verified: a cycle-internal call never produces a "
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.136,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "overtime_minutes",
+              "code": "failed",
+              "message": "Verification Error: atom 'overtime_minutes' is on a recursive call cycle (overtime_minutes) but members are missing `decreases`: overtime_minutes. Add a `decreases` clause to every member of the cycle. Recursion without termination evidence cannot be verified: a cycle-internal call never produces a "
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.123,
+          "budget_seconds": 120
+        },
+        "vacuity": "inconclusive",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "overtime_minutes",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'overtime_minutes': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.036,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(n <= 0",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((n <= 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(n > 0 && daily[n - 1] > threshold",
+            "consequence": "result == overtime_minutes(daily, n - 1, threshold) + daily[n - 1] - threshold)",
+            "unconstrained_region": "inputs where NOT ((n > 0 && daily[n - 1] > threshold)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(n > 0 && daily[n - 1] <= threshold",
+            "consequence": "result == overtime_minutes(daily, n - 1, threshold))",
+            "unconstrained_region": "inputs where NOT ((n > 0 && daily[n - 1] <= threshold)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY02-D08",
+        "language": "python",
+        "specimen": "py-02-report-cli",
+        "category": "missing-precondition",
+        "function": "parse_duration",
+        "case_hash": "bd7d49a5e9e9b628479e2a72a1876b7736560037d2239533681a010d66ff2ae8",
+        "source_hash": "03cc294ee9ac75ba2a0ce62e94c7dea0e26a69b1d85e3d7f2495d02acc360537",
+        "usage": {
+          "prompt_tokens": 565,
+          "completion_tokens": 442,
+          "cost_usd": 0.0002775,
+          "seconds": 3.25,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907477-I1mjqtZkDOZKEnd3IJj1",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.ok => (hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && (hours != 0 || minutes != 0) && result.value == hours * 60 + minutes)) && ((! (hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && (hours != 0 || minutes != 0))) => !result.ok)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_duration",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.075,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_duration",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.081,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parse_duration",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parse_duration': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.038,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && (hours != 0 || minutes != 0) && result.value == hour",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(! (hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && (hours != 0 || minutes != 0))",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((! (hours >= 0 && minutes >= 0 && hours <= 9999 && minutes <= 99999 && (hours != 0 || minutes != 0)))",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY03-D01",
+        "language": "python",
+        "specimen": "py-03-ledger-api",
+        "category": "missing-precondition",
+        "function": "transfer",
+        "case_hash": "5572dbeda3623cbab8d0407ddbafbc5dee75b4783eb704f9127a28d04d11ad10",
+        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
+        "usage": {
+          "prompt_tokens": 634,
+          "completion_tokens": 486,
+          "cost_usd": 0.0003064,
+          "seconds": 4.72,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907479-XHNxpO73l1ZtGWJttgnb",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.ok == (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.088,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.074,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!result.ok",
+            "consequence": "(result.src == src && result.dst == dst && result.house == house))",
+            "unconstrained_region": "inputs where NOT ((!result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY03-D02",
+        "language": "python",
+        "specimen": "py-03-ledger-api",
+        "category": "invariant-violation",
+        "function": "transfer",
+        "case_hash": "afb1c1c03026ef07504de74f9b274b9225bd74914ae69f0028ff787b1cca5c97",
+        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
+        "usage": {
+          "prompt_tokens": 640,
+          "completion_tokens": 540,
+          "cost_usd": 0.000334,
+          "seconds": 4.16,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907481-ahIhVUzuhHzmaGzdCLQT",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "((result.ok => (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && ((amount > 0 && dst_exists && distinct_open && src >= amount + 25) => result.ok) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
+        },
+        "buggy": {
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 16:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.015,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  expected ;, found <EOF> at 17:1"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.014,
+          "budget_seconds": 120
+        },
+        "vacuity": "inconclusive",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(amount > 0 && dst_exists && distinct_open && src >= amount + 25))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(amount > 0 && dst_exists && distinct_open && src >= amount + 25",
+            "consequence": "result.ok)",
+            "unconstrained_region": "inputs where NOT ((amount > 0 && dst_exists && distinct_open && src >= amount + 25)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!result.ok",
+            "consequence": "(result.src == src && result.dst == dst && result.house == house)",
+            "unconstrained_region": "inputs where NOT ((!result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY03-D03",
+        "language": "python",
+        "specimen": "py-03-ledger-api",
+        "category": "invalid-state-transition",
+        "function": "close_account",
+        "case_hash": "3e8b49393838322fc343db6935da734b4c47ebd86163ce44242f9b1380aeab53",
+        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
+        "usage": {
+          "prompt_tokens": 508,
+          "completion_tokens": 72,
+          "cost_usd": 8.68e-05,
+          "seconds": 2.33,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907482-3tvGpwlPDWaisVVgm9So",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "closed => !result.ok"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "close_account",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.056,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.054,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "close_account",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'close_account': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.036,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "closed",
+            "consequence": "!result.ok",
+            "unconstrained_region": "inputs where NOT (closed)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY03-D05",
+        "language": "python",
+        "specimen": "py-03-ledger-api",
+        "category": "out-of-bounds",
+        "function": "page",
+        "case_hash": "a5aeaa40ced7ad37ea12ec5a89499c0671c4dabe2abc28f239a5a84a044d546c",
+        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
+        "usage": {
+          "prompt_tokens": 557,
+          "completion_tokens": 945,
+          "cost_usd": 0.0005282,
+          "seconds": 6.97,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907484-w9zFgoPQOUmnFKTKlK3B",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "offset >= 0 && limit >= 0",
+          "ensures": "result.ok && ((offset <= n && result.start == offset) || (offset > n && result.start == n))"
+        },
+        "buggy": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.074,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.074,
+          "budget_seconds": 120
+        },
+        "vacuity": "inconclusive",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "page",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'page': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.043,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "limit",
+            "bound": "0 <= limit",
+            "excluded_region": "limit < 0",
+            "rejection_specified_in_ensures": false
+          },
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "offset",
+            "bound": "0 <= offset",
+            "excluded_region": "offset < 0",
+            "rejection_specified_in_ensures": false
+          }
+        ]
+      },
+      {
+        "id": "PY03-D06",
+        "language": "python",
+        "specimen": "py-03-ledger-api",
+        "category": "invariant-violation",
+        "function": "transfer",
+        "case_hash": "62e19675a46c7740c996aa61a531e189a2b0c283d7b07b831e6461f891fd453a",
+        "source_hash": "f67b622f2102f07e81268f4d6b13cda06733b01f4b0eed49a1d53e6a6027d1f4",
+        "usage": {
+          "prompt_tokens": 633,
+          "completion_tokens": 393,
+          "cost_usd": 0.0002598,
+          "seconds": 3.05,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907485-5ipFDJw6svO1QczSC6XN",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.ok == (amount > 0 && dst_exists && distinct_open && src >= amount + 25)) && (result.ok => (result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25)) && (!result.ok => (result.src == src && result.dst == dst && result.house == house))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.084,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.077,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.036,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(result.src == src - amount - 25 && result.dst == dst + amount && result.house == house + 25))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!result.ok",
+            "consequence": "(result.src == src && result.dst == dst && result.house == house))",
+            "unconstrained_region": "inputs where NOT ((!result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "PY04-D10",
+        "language": "python",
+        "specimen": "py-04-doc-vault",
+        "category": "missing-precondition",
+        "function": "share_expiry",
+        "case_hash": "7977080cd82906ee9e7e6e3e72edc57b05983ceebda1dd84dca447151d29c5eb",
+        "source_hash": "23ea165fb6acc38af4eee181f7a7cfea95c1167ba237c5038756390189571cda",
+        "usage": {
+          "prompt_tokens": 511,
+          "completion_tokens": 438,
+          "cost_usd": 0.0002701,
+          "seconds": 6.23,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907485-VFGJaua1XZWBUWGTt5HH",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(ttl_seconds > 0) => (result.ok && result.value > now)"
+        },
+        "buggy": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.055,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.052,
+          "budget_seconds": 120
+        },
+        "vacuity": "inconclusive",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "share_expiry",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'share_expiry': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.033,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "ttl_seconds > 0",
+            "consequence": "(result.ok && result.value > now)",
+            "unconstrained_region": "inputs where NOT (ttl_seconds > 0)",
+            "consequence_is_positive_ok": true
+          }
+        ]
+      },
+      {
+        "id": "PY04-D11",
+        "language": "python",
+        "specimen": "py-04-doc-vault",
+        "category": "null-dereference",
+        "function": "can_read",
+        "case_hash": "36932b0d43d53584cbe31f99bcbf4b9bf61eee0f15ded9804d887e48d3cf9bd4",
+        "source_hash": "23ea165fb6acc38af4eee181f7a7cfea95c1167ba237c5038756390189571cda",
+        "usage": {
+          "prompt_tokens": 533,
+          "completion_tokens": 534,
+          "cost_usd": 0.0003203,
+          "seconds": 4.03,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907488-OSWSycppUtEeoDiLtfSF",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "!doc_present => !result"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "can_read",
+              "code": "failed",
+              "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.058,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.058,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "can_read",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'can_read': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.052,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "!doc_present",
+            "consequence": "!result",
+            "unconstrained_region": "inputs where NOT (!doc_present)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS01-D02",
+        "language": "rust",
+        "specimen": "rs-01-bank-core",
+        "category": "integer-underflow",
+        "function": "remaining_daily_allowance",
+        "case_hash": "95f0490292a136b83150de48c3d8cc56bf38ba8d8d1e5c118d23b18597a76e68",
+        "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
+        "usage": {
+          "prompt_tokens": 517,
+          "completion_tokens": 462,
+          "cost_usd": 0.0002827,
+          "seconds": 3.53,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907491-XO5ubP9TfdRBQazfrGUj",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(spent_cents > limit_cents && result == 0) || (spent_cents <= limit_cents && result == limit_cents - spent_cents)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "remaining_daily_allowance",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.084,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.064,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "remaining_daily_allowance",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'remaining_daily_allowance': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.042,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "RS01-D03",
+        "language": "rust",
+        "specimen": "rs-01-bank-core",
+        "category": "missing-precondition",
+        "function": "request_transfer",
+        "case_hash": "b6b24b74fd91b044528f8f5822ae5441cd22d653bf36d6dbf7ed2db9a56f90af",
+        "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
+        "usage": {
+          "prompt_tokens": 583,
+          "completion_tokens": 375,
+          "cost_usd": 0.0002458,
+          "seconds": 5.04,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907491-duxtJ40aE70Vlg9A6r6y",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result.ok == (amount > 0 && balance - queued >= amount && limit - spent >= amount) && (result.ok => result.spent == spent + amount) && (!result.ok => result.spent == spent)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "request_transfer",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.126,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.11,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "request_transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'request_transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "result.spent == spent + amount)",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!result.ok",
+            "consequence": "result.spent == spent)",
+            "unconstrained_region": "inputs where NOT ((!result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS01-D04",
+        "language": "rust",
+        "specimen": "rs-01-bank-core",
+        "category": "division-by-zero",
+        "function": "split_payment",
+        "case_hash": "d1969c949d00acee0b8d401037a25a1a33a0913454d491afc400df362515db78",
+        "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
+        "usage": {
+          "prompt_tokens": 512,
+          "completion_tokens": 199,
+          "cost_usd": 0.0001507,
+          "seconds": 2.13,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907492-us6HP6ZRQ44KMpqLNVoh",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "recipients != 0 || !result.ok"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "split_payment",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.053,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.076,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "split_payment",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'split_payment': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.045,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "RS01-D05",
+        "language": "rust",
+        "specimen": "rs-01-bank-core",
+        "category": "out-of-bounds",
+        "function": "account_at",
+        "case_hash": "6605f2027ff01bcae26d914a1e1432f823c0377b01c1b3d0dfbb5649036451b2",
+        "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
+        "usage": {
+          "prompt_tokens": 557,
+          "completion_tokens": 225,
+          "cost_usd": 0.0001682,
+          "seconds": 2.4,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907494-1Cu5HcUrxU7pxOA6HRGe",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(accounts <= index) => !result.ok"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "account_at",
+              "code": "failed",
+              "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.072,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "account_at",
+              "code": "failed",
+              "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.071,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "account_at",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'account_at': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.06,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "accounts <= index",
+            "consequence": "!result.ok",
+            "unconstrained_region": "inputs where NOT (accounts <= index)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS01-D06",
+        "language": "rust",
+        "specimen": "rs-01-bank-core",
+        "category": "invariant-violation",
+        "function": "request_transfer",
+        "case_hash": "6a55ea3e7d8b335419cdf666fecfbea7053c242865a6459b9654a2fb0c8bc171",
+        "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
+        "usage": {
+          "prompt_tokens": 583,
+          "completion_tokens": 399,
+          "cost_usd": 0.0002578,
+          "seconds": 3.25,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907495-CXyNh3DAATVLV90D8r9u",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.ok == ((amount > 0) && ((balance - queued) >= amount) && ((spent + amount) <= limit))) && (result.ok => (result.spent == (spent + amount))) && (!result.ok => (result.spent == spent))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "request_transfer",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.12,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.147,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "request_transfer",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'request_transfer': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.075,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(result.spent == (spent + amount)))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!result.ok",
+            "consequence": "(result.spent == spent))",
+            "unconstrained_region": "inputs where NOT ((!result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS01-D07",
+        "language": "rust",
+        "specimen": "rs-01-bank-core",
+        "category": "invalid-state-transition",
+        "function": "close_account",
+        "case_hash": "1ce9259c461ccd15b49ea3fdafb99e63a0ad54769d666238acfae6d8f9cee98b",
+        "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
+        "usage": {
+          "prompt_tokens": 516,
+          "completion_tokens": 410,
+          "cost_usd": 0.0002566,
+          "seconds": 3.05,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907495-uViel58wGD81gAv4g85e",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(queued > 0 => !result) && (account_exists && queued == 0 => result)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "close_account",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.118,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.14,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "close_account",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'close_account': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.045,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(queued > 0",
+            "consequence": "!result)",
+            "unconstrained_region": "inputs where NOT ((queued > 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(account_exists && queued == 0",
+            "consequence": "result)",
+            "unconstrained_region": "inputs where NOT ((account_exists && queued == 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS01-D12",
+        "language": "rust",
+        "specimen": "rs-01-bank-core",
+        "category": "missing-precondition",
+        "function": "charge_fee",
+        "case_hash": "ed42faa623786e9b45e20df158a2e0dd55297de3c7f9cded500a657ec552b438",
+        "source_hash": "225c2ea0f931137a8a347c4366f9fe8179088275dcfb3568ffa0075f8f30b6e3",
+        "usage": {
+          "prompt_tokens": 536,
+          "completion_tokens": 911,
+          "cost_usd": 0.0005091,
+          "seconds": 7.34,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907496-ACf92Uu3AmtS6SJybDE8",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.ok => result.balance < balance) && ((account_exists && cents > 0 && balance - cents >= (0 - 9223372036854775808) && balance - cents <= 9223372036854775807) => (result.ok && result.balance == balance - cents))"
+        },
+        "buggy": {
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  invalid or out-of-range numeric literal at line 8, column 114"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.015,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "inconclusive",
+          "status": "input_error",
+          "diagnostics": [
+            {
+              "atom": "",
+              "code": "input_error",
+              "message": "Syntax error(s) in 'case.mm':\n  invalid or out-of-range numeric literal at line 8, column 114"
+            }
+          ],
+          "failure_kind": "unsupported",
+          "seconds": 0.014,
+          "budget_seconds": 120
+        },
+        "vacuity": "inconclusive",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "charge_fee",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'charge_fee': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "result.balance < balance)",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(account_exists && cents > 0 && balance - cents >= (0 - 9223372036854775808) && balance - cents <= 9223372036854775807",
+            "consequence": "(result.ok && result.balance == balance - cents))",
+            "unconstrained_region": "inputs where NOT ((account_exists && cents > 0 && balance - cents >= (0 - 9223372036854775808) && balance - cents <= 9223372036854775807)",
+            "consequence_is_positive_ok": true
+          }
+        ]
+      },
+      {
+        "id": "RS02-D01",
+        "language": "rust",
+        "specimen": "rs-02-kv-server",
+        "category": "out-of-bounds",
+        "function": "read_request",
+        "case_hash": "3858fa0e53a8143078211250f49d4f5fc253ced560ef53fa63bab9b3439e322b",
+        "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
+        "usage": {
+          "prompt_tokens": 557,
+          "completion_tokens": 146,
+          "cost_usd": 0.0001287,
+          "seconds": 1.73,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907497-BfwsqW11fENktsgxo7lZ",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "words < 2 => !result.ok"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "read_request",
+              "code": "failed",
+              "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.093,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.07,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "read_request",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'read_request': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.059,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "words < 2",
+            "consequence": "!result.ok",
+            "unconstrained_region": "inputs where NOT (words < 2)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS02-D05",
+        "language": "rust",
+        "specimen": "rs-02-kv-server",
+        "category": "integer-overflow",
+        "function": "incr",
+        "case_hash": "8ac6012e31ee8dbde59cc7a5c4d427a4de651c100625c94de0ca480da23e747e",
+        "source_hash": "1a62e18505c6419f597149cdf2cd1cc2a5e2c4f207d66778976ea74d7dd7aaf3",
+        "usage": {
+          "prompt_tokens": 540,
+          "completion_tokens": 510,
+          "cost_usd": 0.000309,
+          "seconds": 3.92,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907498-L6uUSlCTD07iDA7HmDZ9",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "current >= (0 - 2147483648) && current <= 2147483647",
+          "ensures": "((current + delta >= (0 - 2147483648) && current + delta <= 2147483647) => (result.ok && result.value == current + delta)) && ((current + delta < (0 - 2147483648) || current + delta > 2147483647) => !result.ok)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "incr",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.074,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.081,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "incr",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'incr': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.044,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "current",
+            "bound": "current <= 2147483647",
+            "excluded_region": "current > 2147483647",
+            "rejection_specified_in_ensures": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(current + delta >= (0 - 2147483648) && current + delta <= 2147483647",
+            "consequence": "(result.ok && result.value == current + delta))",
+            "unconstrained_region": "inputs where NOT ((current + delta >= (0 - 2147483648) && current + delta <= 2147483647)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(current + delta < (0 - 2147483648) || current + delta > 2147483647",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((current + delta < (0 - 2147483648) || current + delta > 2147483647)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS03-D01",
+        "language": "rust",
+        "specimen": "rs-03-matrix-tool",
+        "category": "out-of-bounds",
+        "function": "at",
+        "case_hash": "de9964b80a97e218ea8dbe52d6183d02daa8b7b30e8627753eb2e5049930efe8",
+        "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
+        "usage": {
+          "prompt_tokens": 559,
+          "completion_tokens": 749,
+          "cost_usd": 0.0004304,
+          "seconds": 6.23,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907498-7sVtV6iu5yiB4NQ22o3C",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "0 <= row && row < rows && 0 <= col && col < cols",
+          "ensures": "result == row * cols + col"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "at",
+              "code": "failed",
+              "message": "Verification Error: Call to 'pick': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.087,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.092,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "at",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'at': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.065,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "col",
+            "bound": "0 <= col",
+            "excluded_region": "col < 0",
+            "rejection_specified_in_ensures": false
+          },
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "row",
+            "bound": "0 <= row",
+            "excluded_region": "row < 0",
+            "rejection_specified_in_ensures": false
+          }
+        ]
+      },
+      {
+        "id": "RS03-D02",
+        "language": "rust",
+        "specimen": "rs-03-matrix-tool",
+        "category": "division-by-zero",
+        "function": "mean",
+        "case_hash": "81cb05e5515d97dd53ce975eb7b3e6a59ab8ce11b369f0cb536b8bdb9e035404",
+        "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
+        "usage": {
+          "prompt_tokens": 512,
+          "completion_tokens": 125,
+          "cost_usd": 0.0001137,
+          "seconds": 2.93,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907499-PG44AfXEHhI14sPfOZcZ",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(cells == 0) => (!result.ok)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "mean",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.066,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.056,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "mean",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'mean': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.04,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "cells == 0",
+            "consequence": "(!result.ok)",
+            "unconstrained_region": "inputs where NOT (cells == 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS03-D03",
+        "language": "rust",
+        "specimen": "rs-03-matrix-tool",
+        "category": "division-by-zero",
+        "function": "invert2x2",
+        "case_hash": "c9b7105b0e71e7b65608764f336132858c56afd530667850e118bf7c9360e5bb",
+        "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
+        "usage": {
+          "prompt_tokens": 552,
+          "completion_tokens": 207,
+          "cost_usd": 0.0001587,
+          "seconds": 2.31,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907502-rSgOrLVxxCSJaEtFNysM",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "((a * d) - (b * c) == 0) => (!result.ok)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "invert2x2",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.067,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.065,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "invert2x2",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'invert2x2': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.037,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(a * d) - (b * c) == 0",
+            "consequence": "(!result.ok)",
+            "unconstrained_region": "inputs where NOT ((a * d) - (b * c) == 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS03-D04",
+        "language": "rust",
+        "specimen": "rs-03-matrix-tool",
+        "category": "integer-overflow",
+        "function": "scale",
+        "case_hash": "0ac2dab50e8869cd5036aac1c03340ef3ef3674b899c895817c27a075cc4021a",
+        "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
+        "usage": {
+          "prompt_tokens": 537,
+          "completion_tokens": 371,
+          "cost_usd": 0.0002392,
+          "seconds": 3.08,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907502-okm3AL37yUlHPhnBvaAa",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.ok == ((v * factor >= (0 - 2147483648)) && (v * factor <= 2147483647))) && (result.ok => (result.value == v * factor))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "scale",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.092,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.082,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "scale",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'scale': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.036,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(result.value == v * factor))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "RS03-D08",
+        "language": "rust",
+        "specimen": "rs-03-matrix-tool",
+        "category": "off-by-one",
+        "function": "transpose",
+        "case_hash": "e4cb017512a60f31567c7c8006308fb044b7b8b48bbcd028dad92d28dbd2443b",
+        "source_hash": "a5ad00e3f5f8f5e784dbeb2764f2397df3b6eee066ddeb70939248588d2916f3",
+        "usage": {
+          "prompt_tokens": 504,
+          "completion_tokens": 61,
+          "cost_usd": 8.09e-05,
+          "seconds": 2.29,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907504-TE4LjL4B1HzOWJ9mlbuS",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result.rows == cols && result.cols == rows"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transpose",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.057,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.055,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transpose",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transpose': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "SOL01-D01",
+        "language": "solidity",
+        "specimen": "sol-01-token-vault",
+        "category": "reentrancy",
+        "function": "withdraw",
+        "case_hash": "fa8c8288ceb39be21b43eae1d6149f89869f7f3ecc0e482371347d4e3c7d4ec5",
+        "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
+        "usage": {
+          "prompt_tokens": 534,
+          "completion_tokens": 114,
+          "cost_usd": 0.0001104,
+          "seconds": 2.4,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907505-glme3K7aTIyBpLAa5Yj0",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result == shares_before - shares"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "withdraw",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.054,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.054,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "withdraw",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'withdraw': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "SOL01-D02",
+        "language": "solidity",
+        "specimen": "sol-01-token-vault",
+        "category": "integer-underflow",
+        "function": "transferFrom",
+        "case_hash": "0e9e6e09bf0cc6c7966b9dc3a708618973763a3b2382259b62eaa4ea3f6b2dc5",
+        "source_hash": "6aa4101cf8607b0342f4f3fa8dd039b896271db8546b0d67f0e9aa9e4df87757",
+        "usage": {
+          "prompt_tokens": 568,
+          "completion_tokens": 376,
+          "cost_usd": 0.0002448,
+          "seconds": 3.06,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907505-At4QHFhbRtc326LTRfoj",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.ok == (allowed >= amount && balance >= amount && recipient_room)) && (result.ok => result.value == allowed - amount)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transferFrom",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.093,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transferFrom",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.062,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "transferFrom",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'transferFrom': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "result.value == allowed - amount)",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL01-D03",
+        "language": "solidity",
+        "specimen": "sol-01-token-vault",
+        "category": "division-by-zero",
+        "function": "sharePrice",
+        "case_hash": "52632a29db1405c1a6db9790c1b1ca5f41374cd9a8ef0013fa32c21e4cfa35db",
+        "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
+        "usage": {
+          "prompt_tokens": 514,
+          "completion_tokens": 732,
+          "cost_usd": 0.0004174,
+          "seconds": 6.4,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907505-tpNoHoKCFAXHbrbRw0hj",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "((total_shares == 0) => (result == 1000000000000000000)) && ((total_shares > 0) => (result == (total_assets * 1000000000000000000) / total_shares))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "sharePrice",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.086,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.086,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "sharePrice",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'sharePrice': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(total_shares == 0",
+            "consequence": "(result == 1000000000000000000))",
+            "unconstrained_region": "inputs where NOT ((total_shares == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(total_shares > 0",
+            "consequence": "(result == (total_assets * 1000000000000000000) / total_shares))",
+            "unconstrained_region": "inputs where NOT ((total_shares > 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL01-D05",
+        "language": "solidity",
+        "specimen": "sol-01-token-vault",
+        "category": "access-control",
+        "function": "setFeeRecipient",
+        "case_hash": "9b90897833c1937ab5acfed6e665f1177e6085aa76f70b6c5b48fb30a90471fe",
+        "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
+        "usage": {
+          "prompt_tokens": 547,
+          "completion_tokens": 235,
+          "cost_usd": 0.0001722,
+          "seconds": 2.29,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907506-iq1M9KXztGkDqgM4U0CZ",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "((is_owner && who != 0) => result == who) && ((!is_owner || who == 0) => result == current)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "setFeeRecipient",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.064,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.065,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "setFeeRecipient",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'setFeeRecipient': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.035,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(is_owner && who != 0",
+            "consequence": "result == who)",
+            "unconstrained_region": "inputs where NOT ((is_owner && who != 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!is_owner || who == 0",
+            "consequence": "result == current)",
+            "unconstrained_region": "inputs where NOT ((!is_owner || who == 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL01-D06",
+        "language": "solidity",
+        "specimen": "sol-01-token-vault",
+        "category": "tx-origin-auth",
+        "function": "setWithdrawFeeBps",
+        "case_hash": "54126c6ab63e5ad00f9bae133902c186ced7209583b2936a62c37d121c54e87c",
+        "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
+        "usage": {
+          "prompt_tokens": 598,
+          "completion_tokens": 884,
+          "cost_usd": 0.0005018,
+          "seconds": 6.51,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907507-RIGKI59yRzf45r9A3qya",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(sender_is_owner && bps <= max_fee) => result == bps && (!(sender_is_owner && bps <= max_fee)) => result == current"
+        },
+        "buggy": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "setWithdrawFeeBps",
+              "code": "failed",
+              "message": "Verification Error: Spurious counterexample detected for atom 'setWithdrawFeeBps'. Spurious counterexample candidate for atom 'setWithdrawFeeBps'"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.07,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.071,
+          "budget_seconds": 120
+        },
+        "vacuity": "inconclusive",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "setWithdrawFeeBps",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'setWithdrawFeeBps': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.036,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "sender_is_owner && bps <= max_fee",
+            "consequence": "result == bps",
+            "unconstrained_region": "inputs where NOT (sender_is_owner && bps <= max_fee)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "!(sender_is_owner && bps <= max_fee)",
+            "consequence": "result == current",
+            "unconstrained_region": "inputs where NOT (!(sender_is_owner && bps <= max_fee))",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL01-D07",
+        "language": "solidity",
+        "specimen": "sol-01-token-vault",
+        "category": "unchecked-call",
+        "function": "_payFee",
+        "case_hash": "d351fe8c5ce5cd45ecd43c59830d3a6ec6f0eac6be73625d5f2afa62689dc415",
+        "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
+        "usage": {
+          "prompt_tokens": 541,
+          "completion_tokens": 416,
+          "cost_usd": 0.0002621,
+          "seconds": 3.06,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907508-kK2h6TMAmxpaX070HdwD",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result.ok => ((fee == 0 || fee_paid) && result.owed == 0)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "_payFee",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.055,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.054,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "_payFee",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom '_payFee': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "result.ok",
+            "consequence": "((fee == 0 || fee_paid) && result.owed == 0)",
+            "unconstrained_region": "inputs where NOT (result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL01-D08",
+        "language": "solidity",
+        "specimen": "sol-01-token-vault",
+        "category": "integer-overflow",
+        "function": "deposit",
+        "case_hash": "8e0598a76d7db5be7e3c1aac19757c9fe0cc32972841ca44b500e8578e1bd8e8",
+        "source_hash": "be5095ff76f3d6cd375e3d3a931af401d779ec1a6cf74b1cb5b1f528da2efdbc",
+        "usage": {
+          "prompt_tokens": 575,
+          "completion_tokens": 1516,
+          "cost_usd": 0.0008155,
+          "seconds": 9.86,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907509-rQB70b89OMHlOim6XC8d",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.ok => (result.value == pos_shares + shares && pos_shares + shares >= 0 && pos_shares + shares <= cap)) && (deposit_state_ok && shares > 0 && pos_shares + shares >= 0 && pos_shares + shares <= cap => result.ok && result.value == pos_shares + shares)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "deposit",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.073,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "deposit",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.081,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "deposit",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'deposit': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.039,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(result.value == pos_shares + shares && pos_shares + shares >= 0 && pos_shares + shares <= cap))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(deposit_state_ok && shares > 0 && pos_shares + shares >= 0 && pos_shares + shares <= cap",
+            "consequence": "result.ok && result.value == pos_shares + shares)",
+            "unconstrained_region": "inputs where NOT ((deposit_state_ok && shares > 0 && pos_shares + shares >= 0 && pos_shares + shares <= cap)",
+            "consequence_is_positive_ok": true
+          }
+        ]
+      },
+      {
+        "id": "SOL02-D02",
+        "language": "solidity",
+        "specimen": "sol-02-auction",
+        "category": "reentrancy",
+        "function": "withdraw",
+        "case_hash": "ba4079f0a48d39aa639eb2a9059cb5cc11913f1c37ede5eed0934fa0c0eb8e5d",
+        "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
+        "usage": {
+          "prompt_tokens": 525,
+          "completion_tokens": 170,
+          "cost_usd": 0.0001375,
+          "seconds": 1.75,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907511-HXMvXb5EcIC39Bb7UBV2",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result == 0"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "withdraw",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.052,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.051,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "withdraw",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'withdraw': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.032,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "SOL02-D03",
+        "language": "solidity",
+        "specimen": "sol-02-auction",
+        "category": "invalid-state-transition",
+        "function": "finalize",
+        "case_hash": "9309b2d58b20346c2a8d1e088a836b615a7a9a54f04031360c8c89d4aff452c0",
+        "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
+        "usage": {
+          "prompt_tokens": 490,
+          "completion_tokens": 511,
+          "cost_usd": 0.0003045,
+          "seconds": 4.43,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907512-p2uT1pN6Qz6cNkWBJ8Xi",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result.ok == !finalized && result.finalized"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "finalize",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.058,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.054,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "finalize",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'finalize': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "SOL02-D06",
+        "language": "solidity",
+        "specimen": "sol-02-auction",
+        "category": "invariant-violation",
+        "function": "cancelBid",
+        "case_hash": "cd1bbd3ce5f049fd3c8d939e09eaa21be351747d095a2d97b57bf4eb5a58a414",
+        "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
+        "usage": {
+          "prompt_tokens": 542,
+          "completion_tokens": 376,
+          "cost_usd": 0.0002422,
+          "seconds": 3.92,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907513-rxcd6V1PpVso6b7BBfKv",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "((!is_highest && amount > 0 && auction_active) => result) && ((is_highest || amount == 0) => !result)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "cancelBid",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.063,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.061,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "cancelBid",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'cancelBid': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.032,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!is_highest && amount > 0 && auction_active",
+            "consequence": "result)",
+            "unconstrained_region": "inputs where NOT ((!is_highest && amount > 0 && auction_active)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(is_highest || amount == 0",
+            "consequence": "!result)",
+            "unconstrained_region": "inputs where NOT ((is_highest || amount == 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL02-D07",
+        "language": "solidity",
+        "specimen": "sol-02-auction",
+        "category": "access-control",
+        "function": "init",
+        "case_hash": "fedb7d325cedaf08a9167fa56064ac527f90e2ed7e370eb4d35e79b5131e5ff8",
+        "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
+        "usage": {
+          "prompt_tokens": 548,
+          "completion_tokens": 417,
+          "cost_usd": 0.0002633,
+          "seconds": 3.07,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907514-SNwtVCPKy7Pu5ZnBEOnY",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(!sender_is_deployer || initialized) => !result && (sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid) => result"
+        },
+        "buggy": {
+          "outcome": "inconclusive",
+          "status": "inconclusive",
+          "diagnostics": [
+            {
+              "atom": "init",
+              "code": "failed",
+              "message": "Verification Error: Spurious counterexample detected for atom 'init'. Spurious counterexample candidate for atom 'init'"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.058,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.057,
+          "budget_seconds": 120
+        },
+        "vacuity": "inconclusive",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "init",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'init': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.036,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "!sender_is_deployer || initialized",
+            "consequence": "!result",
+            "unconstrained_region": "inputs where NOT (!sender_is_deployer || initialized)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid",
+            "consequence": "result",
+            "unconstrained_region": "inputs where NOT (sender_is_deployer && !initialized && seller_valid && duration_valid && increment_valid)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL02-D08",
+        "language": "solidity",
+        "specimen": "sol-02-auction",
+        "category": "integer-overflow",
+        "function": "init",
+        "case_hash": "c0f9ffb77dc2352dc3b468ec17a7bcbde40cc7f6563b1b2b346f25b0984c14bb",
+        "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
+        "usage": {
+          "prompt_tokens": 607,
+          "completion_tokens": 2564,
+          "cost_usd": 0.0013427,
+          "seconds": 16.61,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907517-MssYdGjfNLwWCdkZUZpb",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result.ok => (result.value == now + duration && result.value >= now && result.value >= 0 && result.value <= cap)) && ((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap) => result.ok) && (duration == 0 => !result.ok)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "init",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.077,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "init",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.075,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "init",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'init': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "(result.value == now + duration && result.value >= now && result.value >= 0 && result.value <= cap))",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap",
+            "consequence": "result.ok)",
+            "unconstrained_region": "inputs where NOT ((init_state_ok && increment_valid && max_duration_valid && duration > 0 && duration <= max_duration && now + duration >= 0 && now + duration <= cap)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(duration == 0",
+            "consequence": "!result.ok)",
+            "unconstrained_region": "inputs where NOT ((duration == 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL02-D11",
+        "language": "solidity",
+        "specimen": "sol-02-auction",
+        "category": "invariant-violation",
+        "function": "bid",
+        "case_hash": "d3d8dbda3f34254cfdf239ac6e42ffed2050c80381af5eab03e3d6e4d02dc380",
+        "source_hash": "fec90a5af9f6bacc7d6436bd60afa2146ace8be3072247b5ee8037fe69882122",
+        "usage": {
+          "prompt_tokens": 600,
+          "completion_tokens": 497,
+          "cost_usd": 0.0003085,
+          "seconds": 5.45,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907517-PIX3v5A254Hne9Pca3cS",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(has_previous && !same_bidder) => (result.bid_of == 0 && result.pending == prev_pending + prev_bid_of) && (has_previous && same_bidder) => (result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "bid",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.088,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.078,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "bid",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'bid': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.046,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "has_previous && !same_bidder",
+            "consequence": "(result.bid_of == 0 && result.pending == prev_pending + prev_bid_of)",
+            "unconstrained_region": "inputs where NOT (has_previous && !same_bidder)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "has_previous && same_bidder",
+            "consequence": "(result.bid_of == new_bid && result.pending == prev_pending + prev_bid_of)",
+            "unconstrained_region": "inputs where NOT (has_previous && same_bidder)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL03-D01",
+        "language": "solidity",
+        "specimen": "sol-03-staking-rewards",
+        "category": "division-by-zero",
+        "function": "rewardPerToken",
+        "case_hash": "e9872f5dbf198aa692ff7140b85195503a29f57cedebf3234a12650a5b9d8224",
+        "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
+        "usage": {
+          "prompt_tokens": 532,
+          "completion_tokens": 551,
+          "cost_usd": 0.0003287,
+          "seconds": 6.52,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907517-anssFdtOvrgDa8U0n1ru",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(supply == 0 => result == stored) && (supply > 0 => result == stored + dt * rate * 1000000000000000000 / supply)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "rewardPerToken",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.067,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.071,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "rewardPerToken",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'rewardPerToken': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(supply == 0",
+            "consequence": "result == stored)",
+            "unconstrained_region": "inputs where NOT ((supply == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(supply > 0",
+            "consequence": "result == stored + dt * rate * 1000000000000000000 / supply)",
+            "unconstrained_region": "inputs where NOT ((supply > 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL03-D02",
+        "language": "solidity",
+        "specimen": "sol-03-staking-rewards",
+        "category": "integer-underflow",
+        "function": "earned",
+        "case_hash": "6854192b2d3694a89ea4250ea3f985c58f366a878c0b5024411bf5913ebca3a3",
+        "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
+        "usage": {
+          "prompt_tokens": 573,
+          "completion_tokens": 983,
+          "cost_usd": 0.0005488,
+          "seconds": 8.07,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907519-scaituU7Bt6sWB2oFXzF",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(rpt >= paid => (result.ok && result.value == rewards + bal * (rpt - paid) / 1000000000000000000)) && (result.ok => result.value >= rewards)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "earned",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.11,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "earned",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.141,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "earned",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'earned': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.065,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(rpt >= paid",
+            "consequence": "(result.ok && result.value == rewards + bal * (rpt - paid) / 1000000000000000000))",
+            "unconstrained_region": "inputs where NOT ((rpt >= paid)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result.ok",
+            "consequence": "result.value >= rewards)",
+            "unconstrained_region": "inputs where NOT ((result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL03-D03",
+        "language": "solidity",
+        "specimen": "sol-03-staking-rewards",
+        "category": "access-control",
+        "function": "notifyRewardAmount",
+        "case_hash": "cdb2fe24b83ae5508eb6618e9074f0fb825b4889f4c6f830f42292035653ac3a",
+        "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
+        "usage": {
+          "prompt_tokens": 548,
+          "completion_tokens": 731,
+          "cost_usd": 0.0004203,
+          "seconds": 6.38,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907523-DCnQWxu1uv1GCibHBwzl",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "((is_owner && reward_funded && rate_positive && duration > 0) => result) && (result => is_owner) && ((duration == 0) => !result)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "notifyRewardAmount",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.068,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.065,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "notifyRewardAmount",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'notifyRewardAmount': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.033,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(is_owner && reward_funded && rate_positive && duration > 0",
+            "consequence": "result)",
+            "unconstrained_region": "inputs where NOT ((is_owner && reward_funded && rate_positive && duration > 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result",
+            "consequence": "is_owner)",
+            "unconstrained_region": "inputs where NOT ((result)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(duration == 0",
+            "consequence": "!result)",
+            "unconstrained_region": "inputs where NOT ((duration == 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL03-D05",
+        "language": "solidity",
+        "specimen": "sol-03-staking-rewards",
+        "category": "reentrancy",
+        "function": "emergencyWithdraw",
+        "case_hash": "4905e26cf80bc13ca9ce4e5c5a4c13009b423938a698c5217246c16be1648ada",
+        "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
+        "usage": {
+          "prompt_tokens": 527,
+          "completion_tokens": 108,
+          "cost_usd": 0.0001067,
+          "seconds": 2.6,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907524-0wz7o7qjEMY5EGTumZ1J",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result == 0"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "emergencyWithdraw",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.058,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.055,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "emergencyWithdraw",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'emergencyWithdraw': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.033,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "SOL03-D07",
+        "language": "solidity",
+        "specimen": "sol-03-staking-rewards",
+        "category": "invariant-violation",
+        "function": "constructor",
+        "case_hash": "b8884e6756411b37d327b1323aecadaa92513c8c89b6f7fce51a4719ab09d645",
+        "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
+        "usage": {
+          "prompt_tokens": 492,
+          "completion_tokens": 198,
+          "cost_usd": 0.0001482,
+          "seconds": 1.72,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907526-Ru4L0iQTl8uYZH4GLzCl",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(result => !same_token) && (!same_token => result)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "constructor",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.084,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "constructor",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.053,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "constructor",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'constructor': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.033,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(result",
+            "consequence": "!same_token)",
+            "unconstrained_region": "inputs where NOT ((result)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!same_token",
+            "consequence": "result)",
+            "unconstrained_region": "inputs where NOT ((!same_token)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "SOL03-D08",
+        "language": "solidity",
+        "specimen": "sol-03-staking-rewards",
+        "category": "unchecked-call",
+        "function": "getReward",
+        "case_hash": "ba049ebef0f46342a37f12c83a209916dfed769d127da86ddf4808106c99257b",
+        "source_hash": "ca56c70ead935fed304a2ee97299723fd5af2cade04f6d7a60293ab194072e30",
+        "usage": {
+          "prompt_tokens": 524,
+          "completion_tokens": 184,
+          "cost_usd": 0.0001444,
+          "seconds": 2.28,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907527-hKmFHlNUAKPxHfFYIUqW",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(!result.ok || transfer_ok) && (!result.ok || result.owed == 0)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "getReward",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.058,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.06,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "getReward",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'getReward': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "TS01-D01",
+        "language": "typescript",
+        "specimen": "ts-01-task-board",
+        "category": "invalid-state-transition",
+        "function": "canMove",
+        "case_hash": "febecd81a602cb75e0e970bf03e684b4bbe9b23729fdd211e550e744588406fa",
+        "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
+        "usage": {
+          "prompt_tokens": 528,
+          "completion_tokens": 261,
+          "cost_usd": 0.0001833,
+          "seconds": 2.91,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907528-wECWtFSIm6L1V9iK7qO0",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "((from == 0) && (to == 1)) || ((from == 1) && (to == 0)) || ((from == 1) && (to == 2)) || ((from == 2) && (to == 1)) || ((from == 2) && (to == 3)) || ((from == 3) && (to == 4))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "canMove",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.089,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "canMove",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.061,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "canMove",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'canMove': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.033,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [
+          {
+            "kind": "weak_spec",
+            "message": "ensures clause carries no result constraint"
+          }
+        ],
+        "domain_evidence": []
+      },
+      {
+        "id": "TS01-D03",
+        "language": "typescript",
+        "specimen": "ts-01-task-board",
+        "category": "null-dereference",
+        "function": "moveTask",
+        "case_hash": "b0227601b432f0e42e1212890459ebd34cf12c180396d8899fdb62ba697a996c",
+        "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
+        "usage": {
+          "prompt_tokens": 536,
+          "completion_tokens": 715,
+          "cost_usd": 0.0004111,
+          "seconds": 5.36,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907529-PxTF96ESjbt8xqaMFXP7",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result == (found && can_move)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "moveTask",
+              "code": "failed",
+              "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.071,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.065,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "moveTask",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'moveTask': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.05,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "TS01-D04",
+        "language": "typescript",
+        "specimen": "ts-01-task-board",
+        "category": "division-by-zero",
+        "function": "completionPercent",
+        "case_hash": "3f2fff97941be23e1729d44a5e5e0e16eb7ddabc99382997ee043847b4d53610",
+        "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
+        "usage": {
+          "prompt_tokens": 519,
+          "completion_tokens": 135,
+          "cost_usd": 0.0001194,
+          "seconds": 3.09,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907530-7GnrDCavphMu6J90aFGv",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(active == 0 => result == 0) && (active != 0 => (result >= 0 && result <= 100))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "completionPercent",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.057,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "completionPercent",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.063,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "completionPercent",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'completionPercent': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(active == 0",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((active == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(active != 0",
+            "consequence": "(result >= 0 && result <= 100))",
+            "unconstrained_region": "inputs where NOT ((active != 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "TS01-D07",
+        "language": "typescript",
+        "specimen": "ts-01-task-board",
+        "category": "missing-precondition",
+        "function": "parsePriority",
+        "case_hash": "1f553205296490c35108818b93d6dcdc213955feb742475f5590f811524af473",
+        "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
+        "usage": {
+          "prompt_tokens": 533,
+          "completion_tokens": 347,
+          "cost_usd": 0.0002268,
+          "seconds": 3.72,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907531-q9XB4Jk3TmCd3enNdOmO",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(missing => (result.ok && result.value == 3)) && (!missing && result.ok => (numeric && result.value >= 1 && result.value <= 5))"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parsePriority",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.064,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.062,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parsePriority",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parsePriority': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.033,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(missing",
+            "consequence": "(result.ok && result.value == 3))",
+            "unconstrained_region": "inputs where NOT ((missing)",
+            "consequence_is_positive_ok": true
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(!missing && result.ok",
+            "consequence": "(numeric && result.value >= 1 && result.value <= 5))",
+            "unconstrained_region": "inputs where NOT ((!missing && result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "TS01-D12",
+        "language": "typescript",
+        "specimen": "ts-01-task-board",
+        "category": "off-by-one",
+        "function": "paginate",
+        "case_hash": "e0ca6648bf6a6395b15ed17a6b1532d762c15947f7fafd9a1b260776e82c1da2",
+        "source_hash": "4a4c0a7df9d16f39c9662509455736245b51b3eb5bd8ed986d344353961e1b0d",
+        "usage": {
+          "prompt_tokens": 532,
+          "completion_tokens": 3581,
+          "cost_usd": 0.0018437,
+          "seconds": 23.07,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907533-HnlrKacbmeQZ79Te9KdP",
+          "llm_request_id": null
+        },
+        "buggy": {
+          "outcome": "inconclusive",
+          "status": "no-contract"
+        },
+        "fixed": {
+          "outcome": "inconclusive",
+          "status": "no-contract"
+        },
+        "reply": "{\"requires\":\"true\",\"ensures\":\"((page * size < 0 && n + page * size <= 0) => ((page * size + size < 0 && n + page * size + size <= 0) => result == 0)) && ((page * size < 0 && n + page * size <= 0) => ((page * size + size < 0 && n + page * size + size > 0) => ((result == n + page * size + size) || (result == 0)))) && ((page * size < 0 && n + page * size <= 0) => ((page * size + size >= 0 && page * size + size < n) => ((result == page * size + size) || (result == 0)))) && ((page * size < 0 && n + page * size <= 0) => ((page * size + size >= n) => ((result == n) || (result == 0)))) && ((page * size < 0 && n + page * size > 0) => ((page * size + size < 0 && n + page * size + size <= 0) => ((result == 0 - (n + page * size)) || (result == 0)))) && ((page * size < 0 && n + page * size > 0) => ((page * size + size < 0 && n + page * size + size > 0) => ((result == size) || (result == 0)))) && ((page * size < 0 && n + page * size > 0) => ((page * size + size >= 0 && page * size + size < n) => ((result == page * size + size - n - page * size) || (result == 0)))) && ((page * size < 0 && n + page * size > 0) => ((page * size + size >= n) => ((result == 0 - page * size) || (result == 0)))) && ((page * size >= 0 && page * size < n) => ((page * size + size < 0 && n + page * size + size <= 0) => ((result == 0 - page * size) || (result == 0)))) && ((page * size >= 0 && page * size < n) => ((page * size + size < 0 && n + page * size + size > 0) => ((result == n + page * size + size - page * size) || (result == 0)))) && ((page * size >= 0 && page * size < n) => ((page * size + size >= 0 && page * size + size < n) => ((result == size) || (result == 0)))) && ((page * size >= 0 && page * size < n) => ((page * size + size >= n) => ((result == n - page * size) || (result == 0)))) && ((page * size >= n) => ((page * size + size < 0 && n + page * size + size <= 0) => ((result == 0) || (result == 0)))) && ((page * size >= n) => ((page * size + size < 0 && n + page * size + size > 0) => ((result "
+      },
+      {
+        "id": "TS02-D05",
+        "language": "typescript",
+        "specimen": "ts-02-url-shortener",
+        "category": "division-by-zero",
+        "function": "clicksPerDay",
+        "case_hash": "140e8f7b1eca2cb94165807f3b2b1e44c811b49353a2da324e2719a988c9d400",
+        "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
+        "usage": {
+          "prompt_tokens": 544,
+          "completion_tokens": 1599,
+          "cost_usd": 0.0008539,
+          "seconds": 11.37,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907533-pGRuGSLGx1u92WnI8SrN",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(0 <= result && result <= clicks) && (((now - created_at) / 86400 != 0) || result == clicks)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "clicksPerDay",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.058,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "clicksPerDay",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.063,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "clicksPerDay",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'clicksPerDay': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": []
+      },
+      {
+        "id": "TS02-D08",
+        "language": "typescript",
+        "specimen": "ts-02-url-shortener",
+        "category": "off-by-one",
+        "function": "normalizeAlias",
+        "case_hash": "07d7d4fffe9dda5c9180caf4e0387e513ddcb562e484b1c3ba54859dea7998ba",
+        "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
+        "usage": {
+          "prompt_tokens": 511,
+          "completion_tokens": 417,
+          "cost_usd": 0.0002596,
+          "seconds": 3.4,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907535-MxKq9WjO0ySVfM0ZIa05",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "0 <= n && n <= 8",
+          "ensures": "result == n"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "normalizeAlias",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.067,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.1,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "normalizeAlias",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'normalizeAlias': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.072,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "n",
+            "bound": "0 <= n and n <= 8",
+            "excluded_region": "n < 0 or n > 8",
+            "rejection_specified_in_ensures": false
+          }
+        ]
+      },
+      {
+        "id": "TS02-D11",
+        "language": "typescript",
+        "specimen": "ts-02-url-shortener",
+        "category": "null-dereference",
+        "function": "linkStats",
+        "case_hash": "c05018efa4315313d83b14b23d941336d09cdf675712af9264945ad18928644f",
+        "source_hash": "ed04b730fa2fd8fa6fd43f833f1287943c97b3b9d82f945e8cbe20d80e19875a",
+        "usage": {
+          "prompt_tokens": 545,
+          "completion_tokens": 426,
+          "cost_usd": 0.0002675,
+          "seconds": 4.58,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907535-SrXc1XczsF1BkKBSOVV4",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "!found => !result.ok"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "linkStats",
+              "code": "failed",
+              "message": "Verification Error: Call to 'deref': precondition (requires) not satisfied at call site"
+            }
+          ],
+          "seconds": 0.088,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.082,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "linkStats",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'linkStats': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.088,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "!found",
+            "consequence": "!result.ok",
+            "unconstrained_region": "inputs where NOT (!found)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "TS03-D03",
+        "language": "typescript",
+        "specimen": "ts-03-invoice-cli",
+        "category": "division-by-zero",
+        "function": "effectiveTaxRate",
+        "case_hash": "2b9654c89d8fdb60e60162cc2c10d6aa664578fc7e683562db647dbed0e37380",
+        "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
+        "usage": {
+          "prompt_tokens": 532,
+          "completion_tokens": 1103,
+          "cost_usd": 0.0006047,
+          "seconds": 8.23,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907538-mNyosrhb3B7xl37dJC2N",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "(net == 0 => result == 0) && (net > 0 => result == (tax * 100) / net)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "effectiveTaxRate",
+              "code": "failed",
+              "message": "Verification Error: Potential division by zero. Counter-example: dividend = 0, divisor = 0 [semantic_feedback: {\"counter_example\":{\"dividend\":\"0\",\"divisor\":\"0\"},\"explanation\":\"Division by zero: dividend = 0, divisor = 0 (ゼロ除算: 被除数 = 0, 除数 = 0)\",\"failure_type\":\"division_by_zero\",\"suggestion\":\"Add a g"
+            }
+          ],
+          "seconds": 0.067,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.071,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "effectiveTaxRate",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'effectiveTaxRate': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.032,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(net == 0",
+            "consequence": "result == 0)",
+            "unconstrained_region": "inputs where NOT ((net == 0)",
+            "consequence_is_positive_ok": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(net > 0",
+            "consequence": "result == (tax * 100) / net)",
+            "unconstrained_region": "inputs where NOT ((net > 0)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "TS03-D04",
+        "language": "typescript",
+        "specimen": "ts-03-invoice-cli",
+        "category": "missing-precondition",
+        "function": "parseItem",
+        "case_hash": "f3f3a6be457804a23931eceed9d1949a3290689c9ca13b531255c21ffae6fe86",
+        "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
+        "usage": {
+          "prompt_tokens": 500,
+          "completion_tokens": 241,
+          "cost_usd": 0.0001705,
+          "seconds": 3.76,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907540-hTEP7SEYbBerghH27cpE",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "true",
+          "ensures": "result.ok => quantity > 0"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parseItem",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 0.053,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.053,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "parseItem",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'parseItem': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.034,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "result.ok",
+            "consequence": "quantity > 0",
+            "unconstrained_region": "inputs where NOT (result.ok)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      },
+      {
+        "id": "TS03-D05",
+        "language": "typescript",
+        "specimen": "ts-03-invoice-cli",
+        "category": "out-of-bounds",
+        "function": "pageFooters",
+        "case_hash": "a5a02672ebbf03e7627ad9e98577be1b23aa1830b36d246ffd8b829d9c76c034",
+        "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
+        "usage": {
+          "prompt_tokens": 563,
+          "completion_tokens": 1948,
+          "cost_usd": 0.0010303,
+          "seconds": 13.62,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907544-Jm1rOHLr3xC8NyreqzvZ",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "0 <= page * per_page && page * per_page < n && 0 <= (page + 1) * per_page + (0 - 1) && (page + 1) * per_page + (0 - 1) < n",
+          "ensures": "result == (page + 1) * per_page + (0 - 1)"
+        },
+        "buggy": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.15,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "proven",
+          "status": "success",
+          "diagnostics": [],
+          "seconds": 0.116,
+          "budget_seconds": 120
+        },
+        "vacuity": "inconclusive",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "pageFooters",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'pageFooters': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.099,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "page",
+            "bound": "0 <= page",
+            "excluded_region": "page < 0",
+            "rejection_specified_in_ensures": false
+          }
+        ]
+      },
+      {
+        "id": "TS03-D09",
+        "language": "typescript",
+        "specimen": "ts-03-invoice-cli",
+        "category": "missing-precondition",
+        "function": "applyDiscount",
+        "case_hash": "22db113d4cd22015dfefc7be1ac16e9302e2259b034fe3c4869c4fa58fc76a9c",
+        "source_hash": "d385ba4536c7e8648a4e3d8830e8265e275ddc681f010abab2b056c39cea7c5d",
+        "usage": {
+          "prompt_tokens": 548,
+          "completion_tokens": 1802,
+          "cost_usd": 0.0009558,
+          "seconds": 12.88,
+          "attempts": 1,
+          "llm_response_id": "gen-1796907545-u8hUwhWFfxjMD0TBDqka",
+          "llm_request_id": null
+        },
+        "contract": {
+          "requires": "percent >= 0 && percent <= 100",
+          "ensures": "result.ok && result.value >= 0 && result.value <= amount && (amount * percent == ((amount * percent) / 100) * 100 => result.value == amount - (amount * percent) / 100)"
+        },
+        "buggy": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "applyDiscount",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 2.77,
+          "budget_seconds": 120
+        },
+        "fixed": {
+          "outcome": "refuted",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "applyDiscount",
+              "code": "failed",
+              "message": "Verification Error: Postcondition (ensures) is not satisfied."
+            }
+          ],
+          "seconds": 2.327,
+          "budget_seconds": 120
+        },
+        "vacuity": "ok",
+        "vacuity_control": {
+          "outcome": "inconclusive",
+          "status": "failed",
+          "diagnostics": [
+            {
+              "atom": "applyDiscount",
+              "code": "failed",
+              "message": "Verification Error: Spec contradiction in atom 'applyDiscount': ensures clause 1 is inconsistent with requires"
+            }
+          ],
+          "failure_kind": "inconclusive",
+          "seconds": 0.044,
+          "budget_seconds": 120
+        },
+        "contract_lint_findings": [],
+        "domain_evidence": [
+          {
+            "kind": "domain_shrinking_precondition",
+            "parameter": "percent",
+            "bound": "0 <= percent and percent <= 100",
+            "excluded_region": "percent < 0 or percent > 100",
+            "rejection_specified_in_ensures": false
+          },
+          {
+            "kind": "guarded_ensures_exclusion",
+            "guard": "(amount * percent == ((amount * percent) / 100) * 100",
+            "consequence": "result.value == amount - (amount * percent) / 100)",
+            "unconstrained_region": "inputs where NOT ((amount * percent == ((amount * percent) / 100) * 100)",
+            "consequence_is_positive_ok": false
+          }
+        ]
+      }
+    ]
+  ]
+}
