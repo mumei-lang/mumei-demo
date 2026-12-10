@@ -10,7 +10,9 @@ quality.
 A capture directory contains:
 
 - `metadata.json` — the JSON object described here
-- `response-body.bin` — the exact response body bytes when capture is allowed
+- `response-body.bin` — the exact body bytes of the final HTTP response when
+  capture is allowed; intermediate compatibility-rejection response bodies are
+  not retained
 
 Both files are write-once for one capture directory. The script refuses to
 overwrite either file. `response-body.bin` is withheld when the provider key is
