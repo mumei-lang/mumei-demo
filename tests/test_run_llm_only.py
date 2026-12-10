@@ -403,6 +403,12 @@ def test_preflight_capture_writes_exact_response_body_and_ids(tmp_path):
     assert code == 0 and meta["ok"] is True and meta["status"] == 200
     assert (out / "response-body.bin").read_bytes() == payload
     written = json.loads((out / "metadata.json").read_text())
+    assert set(written) == {
+        "schema", "captured_at", "base_url_host", "model", "llm_api_key_set", "openai_api_key_set",
+        "status", "ok", "response_body_sha256", "response_body_bytes", "llm_response_id", "llm_request_id",
+        "response_headers", "attempts", "compatibility_dropped", "error",
+    }
+    assert written["schema"] == "mumei-demo.openrouter-preflight/v0"
     assert written["response_body_sha256"] == hashlib.sha256(payload).hexdigest()
     assert written["response_body_bytes"] == len(payload)
     assert written["llm_response_id"] == "gen-preflight-1"
@@ -478,6 +484,18 @@ def test_preflight_capture_withholds_body_when_key_is_echoed(tmp_path):
     assert not (out / "response-body.bin").exists()
     metadata = (out / "metadata.json").read_text()
     assert SENTINEL_KEY not in metadata and "withheld" in metadata
+
+
+def test_preflight_capture_transport_error_writes_metadata_without_body(tmp_path):
+    out = tmp_path / "preflight"
+    code, meta = preflight.capture(
+        out, base_url="https://openrouter.ai/api/v1", model="openai/gpt-6-luna", timeout=5,
+        environ={"LLM_API_KEY": SENTINEL_KEY}, opener=Opener(OSError("network down")),
+    )
+    assert code == 2 and meta["error"] == "OSError" and meta["attempts"] == 1
+    assert not (out / "response-body.bin").exists()
+    written = json.loads((out / "metadata.json").read_text())
+    assert written["response_body_sha256"] is None and written["response_body_bytes"] == 0
 
 
 def test_preflight_capture_without_key_and_existing_output_fail_closed(tmp_path):
