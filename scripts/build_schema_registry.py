@@ -100,6 +100,7 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.openrouter-preflight/v0": "docs/schemas/openrouter-preflight-v0.md",
     "mumei-demo.prompt-round3-run/v0": "docs/schemas/prompt-round3-run-v0.md",
     "mumei-demo.prompt-round3-analysis/v0": "docs/schemas/prompt-round3-analysis-v0.md",
+    "mumei-demo.prompt-round2-antecedent-vacuity-reconstruction-manifest/v0": "docs/schemas/prompt-round2-antecedent-vacuity-reconstruction-v0.md",
     "mumei-demo.track-a-oss-adjudication-manifest/v0": "docs/schemas/track-a-adjudication-family-v0.md",
     "mumei-demo.track-a-oss-blinded-packet/v0": "docs/schemas/track-a-adjudication-family-v0.md",
     "mumei-demo.track-a-oss-answer-key/v0": "docs/schemas/track-a-adjudication-family-v0.md",
@@ -146,6 +147,7 @@ ARTIFACT_RESIDENT_SCHEMAS = {
     "mumei-demo.easter3-evidence-pack/v0": ["scenarios/real_migration_easter3/evidence/pack.json"],
     "mumei-demo.payment-ledger-evidence-pack/v0": ["scenarios/real_migration_payment_ledger/evidence/pack.json"],
     "mumei-demo.iteration2-replay-sidecar/v0": ["evidence/iteration2/round3/replay_sidecar_manifest.json"],
+    "mumei-demo.prompt-round2-antecedent-vacuity-reconstruction-manifest/v0": ["docs/analysis/evidence/prompt-round2-antecedent-vacuity-reconstruction/reconstruction-manifest.json"],
 }
 
 
