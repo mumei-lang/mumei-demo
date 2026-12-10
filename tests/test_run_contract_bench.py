@@ -5,6 +5,7 @@ verification is replaced where a test needs it."""
 
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -2260,12 +2261,12 @@ def test_round3_artifact_metrics_use_raw_defect_acceptance_and_both_right(tmp_pa
     assert round3.artifact_metrics(path) == {"raw_false_acceptance": 2, "both_right": 1}
 
 
-def _fake_preflight(output_dir, *, base_url, model, timeout, status=200, ok=True, code=0):
+def _fake_preflight(output_dir, *, base_url, model, timeout, status=200, ok=True, code=0, compatibility_dropped=None):
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "metadata.json").write_text(json.dumps({"status": status, "ok": ok}))
+    (output_dir / "metadata.json").write_text(json.dumps({"status": status, "ok": ok, "compatibility_dropped": compatibility_dropped or []}))
     if status == 200:
         (output_dir / "response-body.bin").write_bytes(b'{"id":"gen-preflight"}')
-    return code, {"status": status, "ok": ok}
+    return code, {"status": status, "ok": ok, "compatibility_dropped": compatibility_dropped or []}
 
 
 def _round3_source_config(case_ids):
@@ -2281,7 +2282,7 @@ def _round3_source_config(case_ids):
 def test_round3_execute_stops_before_generation_on_non_200_preflight(tmp_path, monkeypatch):
     case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
     monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
-    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "test"})
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "mumei test", "path": "/bin/true"})
     monkeypatch.setattr(round3.preflight, "capture", lambda *a, **kw: _fake_preflight(*a, status=401, ok=False, code=1, **kw))
     calls = []
     monkeypatch.setattr(round3, "run_round", lambda *a, **kw: calls.append((a, kw)))
@@ -2298,7 +2299,7 @@ def test_round3_execute_stops_before_generation_on_non_200_preflight(tmp_path, m
 def test_round3_execute_vendors_interleaved_artifacts_and_metrics(tmp_path, monkeypatch):
     case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
     monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
-    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "test"})
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "mumei test", "path": "/bin/true"})
     monkeypatch.setattr(round3.preflight, "capture", _fake_preflight)
     monkeypatch.setattr(round3, "ROUND_COUNT", 1)
 
@@ -2328,7 +2329,7 @@ def test_round3_execute_vendors_interleaved_artifacts_and_metrics(tmp_path, monk
 def test_round3_execute_retries_a_whole_round_once_and_preserves_failed_attempt(tmp_path, monkeypatch):
     case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
     monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
-    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "test"})
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "mumei test", "path": "/bin/true"})
     monkeypatch.setattr(round3.preflight, "capture", _fake_preflight)
     monkeypatch.setattr(round3, "ROUND_COUNT", 1)
     attempts = []
@@ -2355,6 +2356,7 @@ def test_round3_execute_retries_a_whole_round_once_and_preserves_failed_attempt(
     entry = manifest["rounds"][0]
     assert entry["status"] == "measured" and len(entry["attempts"]) == 2
     assert entry["attempts"][0]["operational_failure"] is True
+    assert entry["attempts"][0]["arm_operational_failure"] == {"A": False, "B": True}
     assert (out / "rounds" / "round01" / "attempt1" / "armB" / "artifact.json").is_file()
     assert (out / "rounds" / "round01" / "attempt2" / "armB" / "artifact.json").is_file()
 
@@ -2372,7 +2374,7 @@ def test_round3_validate_artifact_missing_or_nonstring_ids_fail_closed_without_t
 def test_round3_execute_never_attempts_a_round_more_than_twice(tmp_path, monkeypatch):
     case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
     monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
-    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "test"})
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "mumei test", "path": "/bin/true"})
     monkeypatch.setattr(round3.preflight, "capture", _fake_preflight)
     monkeypatch.setattr(round3, "ROUND_COUNT", 1)
     attempts = []
@@ -2404,3 +2406,128 @@ def test_round3_validate_artifact_fails_closed_for_nonobject_or_mistyped_ids(tmp
     problems = round3.validate_artifact(path, "A", case_ids)
     assert any("llm_response_id is neither null nor a string" in problem for problem in problems)
     assert any("llm_request_id is neither null nor a string" in problem for problem in problems)
+
+
+def test_round3_validate_artifact_treats_missing_generation_usage_as_operational(tmp_path):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    path = _write_round3_artifact(tmp_path / "artifact.json", "A", case_ids, usage=False)
+    problems = round3.validate_artifact(path, "A", case_ids)
+    assert any("generation usage evidence is missing or malformed" in problem for problem in problems)
+    assert len([problem for problem in problems if "generation usage evidence" in problem]) == round3.EXPECTED_CASE_COUNT
+
+
+def test_round3_execute_stops_before_provider_preflight_without_executable_verifier(tmp_path, monkeypatch):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": None, "path": str(tmp_path / "missing")})
+    preflight_calls = []
+    monkeypatch.setattr(round3.preflight, "capture", lambda *a, **kw: preflight_calls.append((a, kw)))
+    out = tmp_path / "evidence"
+    assert round3.execute(out, mumei_bin=str(tmp_path / "missing"), jobs=1, timeout=5) == 2
+    assert preflight_calls == []
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["not_started_reason"] == "mumei verifier binary is missing or not executable"
+    assert manifest["preflight"] is None
+
+
+def test_round3_validate_artifact_treats_verifier_startup_failure_as_operational(tmp_path):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    path = _write_round3_artifact(tmp_path / "artifact.json", "A", case_ids)
+    doc = json.loads(path.read_text())
+    doc["runs"][0][0]["buggy"]["status"] = "verifier startup failed (FileNotFoundError)"
+    path.write_text(json.dumps(doc))
+    assert any("verifier startup failed for buggy" in problem for problem in round3.validate_artifact(path, "A", case_ids))
+
+
+def test_round3_execute_stops_before_provider_preflight_without_mumei_identity(tmp_path, monkeypatch):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "true (GNU coreutils)", "path": "/bin/true"})
+    preflight_calls = []
+    monkeypatch.setattr(round3.preflight, "capture", lambda *a, **kw: preflight_calls.append((a, kw)))
+    out = tmp_path / "evidence"
+    assert round3.execute(out, mumei_bin="/bin/true", jobs=1, timeout=5) == 2
+    assert preflight_calls == []
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["not_started_reason"] == "mumei verifier identity is unavailable"
+    assert manifest["preflight"] is None
+
+
+def test_round3_run_arm_vendors_exact_artifact_and_process_bytes(tmp_path, monkeypatch):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    worktree = tmp_path / "worktree"
+    produced = worktree / round3.RESULT_RELATIVE_PATH
+    _write_round3_artifact(produced, "A", case_ids)
+    exact = produced.read_bytes()
+    monkeypatch.setattr(
+        round3, "run_generated_bench",
+        lambda *a, **kw: subprocess.CompletedProcess(args=[], returncode=0, stdout=b"out\n", stderr=b"err\n"),
+    )
+    out = tmp_path / "evidence"
+    result = round3.run_arm(worktree, out, 1, 1, "A", "mumei", 1, 5, case_ids)
+    assert result["operational_failure"] is False and result["validation_problems"] == []
+    artifact = out / result["artifact"]["path"]
+    assert artifact.read_bytes() == exact
+    assert result["artifact"]["sha256"] == round3.sha256_bytes(exact)
+    assert (out / result["stdout"]["path"]).read_bytes() == b"out\n"
+    assert (out / result["stderr"]["path"]).read_bytes() == b"err\n"
+
+
+def test_round3_run_round_submits_arm_a_before_arm_b_and_cleans_worktrees(tmp_path, monkeypatch):
+    events = []
+
+    def fake_add(commit, path):
+        events.append(("add", path.name))
+        path.mkdir(parents=True)
+
+    def fake_remove(path):
+        events.append(("remove", path.name))
+
+    def fake_run_arm(worktree, output_dir, round_no, attempt, arm, mumei_bin, jobs, timeout, expected_case_ids):
+        events.append(("submit", arm))
+        return {"arm": arm, "operational_failure": False, "artifact": None, "validation_problems": [],
+                "returncode": 0, "error": None, "stdout": None, "stderr": None}
+
+    monkeypatch.setattr(round3, "add_worktree", fake_add)
+    monkeypatch.setattr(round3, "remove_worktree", fake_remove)
+    monkeypatch.setattr(round3, "run_arm", fake_run_arm)
+    result = round3.run_round("0" * 40, tmp_path, 1, 1, "mumei", 1, 5, [])
+    assert sorted(result) == ["A", "B"]
+    assert events[:4] == [("add", "armA"), ("add", "armB"), ("submit", "A"), ("submit", "B")]
+    assert ("remove", "armA") in events and ("remove", "armB") in events
+
+
+def test_round3_execute_stops_when_preflight_cannot_pin_temperature(tmp_path, monkeypatch):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "mumei test", "path": "/bin/true"})
+    monkeypatch.setattr(round3.preflight, "capture",
+                        lambda *a, **kw: _fake_preflight(*a, compatibility_dropped=["temperature"], **kw))
+    calls = []
+    monkeypatch.setattr(round3, "run_round", lambda *a, **kw: calls.append((a, kw)))
+    out = tmp_path / "evidence"
+    assert round3.execute(out, mumei_bin="mumei", jobs=1, timeout=5) == 2
+    assert calls == []
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["not_started_reason"] == "provider preflight could not honor pinned temperature 0"
+    assert manifest["rounds"] == []
+
+
+def test_round3_execute_uses_vendored_preflight_metadata_for_start_decision(tmp_path, monkeypatch):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "mumei test", "path": "/bin/true"})
+
+    def inconsistent_preflight(output_dir, *, base_url, model, timeout):
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (output_dir / "metadata.json").write_text(json.dumps({"status": 401, "ok": False, "compatibility_dropped": []}))
+        return 0, {"status": 200, "ok": True, "compatibility_dropped": []}
+
+    monkeypatch.setattr(round3.preflight, "capture", inconsistent_preflight)
+    calls = []
+    monkeypatch.setattr(round3, "run_round", lambda *a, **kw: calls.append((a, kw)))
+    out = tmp_path / "evidence"
+    assert round3.execute(out, mumei_bin="mumei", jobs=1, timeout=5) == 2
+    assert calls == []
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["not_started_reason"] == "provider preflight did not return HTTP 200"

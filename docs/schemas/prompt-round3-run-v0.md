@@ -44,20 +44,28 @@ retried artifact.
   intervention hash
 - `preflight` — exit code, metadata digest/length, optional response body
   digest/length, and boolean provider-probe success
-- `rounds` — ten round entries. Each attempt preserves return code, error type,
+- `rounds` — ten round entries in a started measurement, each with status
+  `measured` or `not_measured`. Each attempt preserves return code, error type,
   artifact digest/length/path, process-log digest/length/path values,
-  validation problems, and whether the whole round was an operational failure
+  validation problems, per-arm operational-failure bits, and whether the whole
+  round was an operational failure
 - `metrics` — raw per-round defect-acceptance and both_right counts computed
   from vendored artifact bytes; these are convenience copies, not replacements
   for consumer recomputation
 
 ## Operational boundary
 
-At most two attempts are recorded for a round: the initial attempt and the one
-permitted whole-round retry. Malformed model content, weak contracts,
-refutations, timeouts, and unfavorable complete rows are measurement outcomes.
-Missing/unparseable/nonconformant artifacts, nonzero runner exits, or missing
-case result objects are operational failures.
+The measurement does not start when the tracked source checkout is dirty, the
+corpus count differs from the pre-registration, the verifier binary is missing,
+not executable, or lacks a Mumei version identity, provider preflight does not
+return HTTP 200, or that preflight cannot honor pinned temperature 0. At most
+two attempts are recorded for a round: the initial attempt and the one
+permitted whole-round retry. Malformed model content, weak
+contracts, refutations, timeouts, and unfavorable complete rows are measurement
+outcomes.
+Missing/unparseable/nonconformant artifacts, nonzero runner exits, missing
+generation usage evidence, verifier startup failures, or missing case result
+objects are operational failures.
 
 ## Confidentiality boundary
 

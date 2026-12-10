@@ -188,13 +188,17 @@ def validate_artifact(path: Path, arm: str, expected_case_ids: list[str]) -> lis
         for variant in ("buggy", "fixed"):
             if not isinstance(row.get(variant), dict):
                 problems.append(f"{row.get('id')}: missing {variant} result object")
+            elif str(row[variant].get("status", "")).startswith("verifier startup failed"):
+                problems.append(f"{row.get('id')}: verifier startup failed for {variant}")
         usage = row.get("usage")
-        if isinstance(usage, dict):
-            for key in ("llm_response_id", "llm_request_id"):
-                if key not in usage:
-                    problems.append(f"{row.get('id')}: usage lacks explicit {key}")
-                elif usage[key] is not None and not isinstance(usage[key], str):
-                    problems.append(f"{row.get('id')}: usage {key} is neither null nor a string")
+        if not isinstance(usage, dict):
+            problems.append(f"{row.get('id')}: generation usage evidence is missing or malformed")
+            continue
+        for key in ("llm_response_id", "llm_request_id"):
+            if key not in usage:
+                problems.append(f"{row.get('id')}: usage lacks explicit {key}")
+            elif usage[key] is not None and not isinstance(usage[key], str):
+                problems.append(f"{row.get('id')}: usage {key} is neither null nor a string")
     return sorted(set(problems))
 
 
@@ -219,7 +223,6 @@ def run_generated_bench(worktree: Path, prompt_round: int, mumei_bin: str, jobs:
 
 def run_arm(worktree: Path, output_dir: Path, round_no: int, attempt: int, arm: str,
             mumei_bin: str, jobs: int, timeout: int, expected_case_ids: list[str]) -> dict:
-    label = f"round{round_no:02d}-attempt{attempt}-arm{arm}"
     evidence_dir = output_dir / "rounds" / f"round{round_no:02d}" / f"attempt{attempt}" / f"arm{arm}"
     result = {
         "arm": arm,
@@ -377,19 +380,49 @@ def execute(output_dir: Path, *, mumei_bin: str, jobs: int, timeout: int) -> int
         manifest["completed_at"] = utc_now()
         write_manifest(manifest_path, manifest)
         return 2
+    verifier_path = Path(verifier.get("path") or "")
+    if not verifier_path.is_file() or not os.access(verifier_path, os.X_OK):
+        manifest["status"] = "not_started"
+        manifest["not_started_reason"] = "mumei verifier binary is missing or not executable"
+        manifest["completed_at"] = utc_now()
+        write_manifest(manifest_path, manifest)
+        return 2
+    if not str(verifier.get("version") or "").startswith("mumei "):
+        manifest["status"] = "not_started"
+        manifest["not_started_reason"] = "mumei verifier identity is unavailable"
+        manifest["completed_at"] = utc_now()
+        write_manifest(manifest_path, manifest)
+        return 2
 
-    preflight_code, preflight_meta = preflight.capture(
+    preflight_code, _ = preflight.capture(
         output_dir / "preflight", base_url=BASE_URL, model=MODEL, timeout=timeout,
     )
-    preflight_evidence = {"exit_code": preflight_code, "metadata": pin_file(output_dir / "preflight" / "metadata.json")}
+    metadata_path = output_dir / "preflight" / "metadata.json"
+    preflight_evidence = {"exit_code": preflight_code, "metadata": pin_file(metadata_path)}
     body_path = output_dir / "preflight" / "response-body.bin"
     preflight_evidence["response_body"] = pin_file(body_path) if body_path.exists() else None
-    preflight_evidence["ok"] = preflight_meta.get("ok") is True
+    try:
+        recorded_meta = json.loads(metadata_path.read_text())
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        recorded_meta = None
+    preflight_evidence["ok"] = isinstance(recorded_meta, dict) and recorded_meta.get("ok") is True
     manifest["preflight"] = preflight_evidence
     write_manifest(manifest_path, manifest)
-    if preflight_code != 0 or preflight_meta.get("status") != 200:
+    if not isinstance(recorded_meta, dict):
+        manifest["status"] = "not_started"
+        manifest["not_started_reason"] = "provider preflight metadata is not parseable"
+        manifest["completed_at"] = utc_now()
+        write_manifest(manifest_path, manifest)
+        return 2
+    if preflight_code != 0 or recorded_meta.get("status") != 200:
         manifest["status"] = "not_started"
         manifest["not_started_reason"] = "provider preflight did not return HTTP 200"
+        manifest["completed_at"] = utc_now()
+        write_manifest(manifest_path, manifest)
+        return 2
+    if "temperature" in (recorded_meta.get("compatibility_dropped") or []):
+        manifest["status"] = "not_started"
+        manifest["not_started_reason"] = "provider preflight could not honor pinned temperature 0"
         manifest["completed_at"] = utc_now()
         write_manifest(manifest_path, manifest)
         return 2
@@ -401,8 +434,13 @@ def execute(output_dir: Path, *, mumei_bin: str, jobs: int, timeout: int) -> int
                 config["mumei_demo_commit"], output_dir, round_no, attempt,
                 mumei_bin, jobs, timeout, config["case_ids"],
             )
-            operational = any(arm_results[arm]["operational_failure"] for arm in ("A", "B"))
-            round_entry["attempts"].append({**arm_results, "operational_failure": operational})
+            arm_operational = {arm: bool(arm_results[arm]["operational_failure"]) for arm in ("A", "B")}
+            operational = any(arm_operational.values())
+            round_entry["attempts"].append({
+                **arm_results,
+                "operational_failure": operational,
+                "arm_operational_failure": arm_operational,
+            })
             if not operational:
                 round_entry["status"] = "measured"
                 break
