@@ -1286,7 +1286,7 @@ def test_plain_external_cohort_enforces_preregistered_size_and_category_floor() 
     missing_category = copy.deepcopy(cases)
     for item in missing_category:
         if item["category"] == "implementation_bug":
-            item["category"] = "missing_assumption"
+            item["category"] = "migration_decision_backlog"
     with pytest.raises(ValueError, match="missing required categories: implementation_bug"):
         parse_external_cohort(missing_category)
 
@@ -1648,17 +1648,3 @@ def test_non_rehearsal_packet_generation_fails_instead_of_degrading_invalid_z3_e
             rehearsal_only=False,
         )
     assert not (tmp_path / "out" / "packets_manifest.json").exists()
-
-
-def test_seed_and_external_cohort_reject_unknown_category_strings(tmp_path: Path) -> None:
-    seed = _cohort_seed_dict()
-    seed["cases"][0]["category"] = "missing-assumption"
-    seed_path = tmp_path / "seed.json"
-    seed_path.write_text(json.dumps(seed), encoding="utf-8")
-    with pytest.raises(ValueError, match="invalid category"):
-        t7.load_cohort_seed(seed_path)
-
-    cases = [dataclasses.asdict(c) for c in _z3_backed_external_cohort()]
-    cases[0]["category"] = "missing-assumption"
-    with pytest.raises(ValueError, match="invalid category"):
-        parse_external_cohort(cases)

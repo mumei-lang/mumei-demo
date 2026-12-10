@@ -31,8 +31,9 @@ Top level is a JSON object with exactly these keys:
 Each case object has these required non-empty string keys:
 
 - `case_key` — unique safe key matching `^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`
-- `category` — one of the pre-registered categories `missing_assumption`,
-  `weakening`, or `implementation_bug`
+- `category` — non-empty category label; production cohorts must include the
+  pre-registered categories `missing_assumption`, `weakening`, and
+  `implementation_bug`, and may add further adjudicated categories
 - `expected_verdict` — one of `approve_spec_change`, `reject_spec_change`,
   `fix_implementation`
 - `atom`

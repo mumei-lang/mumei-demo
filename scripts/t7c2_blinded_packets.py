@@ -820,10 +820,6 @@ def load_cohort_seed(path: Path) -> dict[str, Any]:
                 f"cohort seed case {case_key!r} has invalid expected_verdict "
                 f"{normalized['expected_verdict']!r}"
             )
-        if normalized["category"] not in REQUIRED_CATEGORIES:
-            raise ValueError(
-                f"cohort seed case {case_key!r} has invalid category {normalized['category']!r}"
-            )
         categories.add(normalized["category"])
         normalized_cases.append(normalized)
 
@@ -1139,8 +1135,6 @@ def parse_external_cohort(raw: Any) -> tuple[CohortCase, ...]:
         if not isinstance(raw_category, str) or not raw_category.strip():
             raise ValueError(f"cohort entry #{idx} must have a non-empty string category")
         category = raw_category.strip()
-        if category not in REQUIRED_CATEGORIES:
-            raise ValueError(f"cohort entry #{idx} has invalid category {category!r}")
         raw_expected_verdict = item.get("expected_verdict")
         if not isinstance(raw_expected_verdict, str) or raw_expected_verdict.strip() not in VALID_EXPECTED_VERDICTS:
             raise ValueError(
