@@ -23,6 +23,7 @@ CLI_SCRIPTS = (
     ("scripts/lane_c_round.py", "lane_c_round"),
     ("scripts/capture_openrouter_preflight.py", "capture_openrouter_preflight"),
     ("scripts/run_prompt_round3.py", "run_prompt_round3"),
+    ("scripts/report_prompt_round3.py", "report_prompt_round3"),
     ("scripts/run_contract_bench.py", "run_contract_bench"),
     ("scripts/recheck_lean_dual_checks.py", "recheck_lean_dual_checks"),
     ("scripts/run_machine_tv_bench.py", "run_machine_tv_bench"),
