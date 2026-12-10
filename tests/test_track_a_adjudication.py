@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -175,6 +176,8 @@ def test_generate_packets_blinds_machine_output_and_validates_coordinator(tmp_pa
     assert manifest["review_unit_count"] == 2
     assert manifest["machine_positive_row_count"] == 2
     assert ta.validate_cross_manifest_answer(manifest, answer) == []
+    assert stat.S_IMODE((output / "coordinator" / "manifest.json").stat().st_mode) == 0o600
+    assert stat.S_IMODE((output / "coordinator" / "answer-key.json").stat().st_mode) == 0o600
     packet_ids = [row["packet_id"] for row in manifest["packets"]]
     assert len(set(packet_ids)) == 2
     for packet_id in packet_ids:
@@ -187,6 +190,12 @@ def test_generate_packets_blinds_machine_output_and_validates_coordinator(tmp_pa
     template = ta.load_json(output / "reviewer" / "blinded-verdicts-template.json")
     assert template["completion_declaration"] is False
     assert [row["packet_id"] for row in template["packets"]] == packet_ids
+
+
+def test_manifest_packet_order_must_be_salted_packet_id_order(tmp_path):
+    _output, manifest, _answer = _generate(tmp_path)
+    manifest["packets"] = list(reversed(manifest["packets"]))
+    assert "manifest packets are not ordered by packet_id" in ta.validate_manifest(manifest)
 
 
 def test_generate_fails_closed_without_license_notice(tmp_path):
@@ -796,3 +805,84 @@ def test_second_independent_reviewer_is_counted_without_replacing_primary(tmp_pa
     assert score["inter_rater"]["independent_reviewer_count"] == 2
     assert score["inter_rater"]["machine_finding_label_comparisons"] == 1
     assert score["inter_rater"]["machine_finding_label_raw_agreement"] == 1.0
+
+
+def test_blinded_only_additional_reviewer_does_not_count_as_complete_adjudicator(tmp_path):
+    output, _manifest, _answer = _generate(tmp_path)
+    alice_blinded = _complete_blinded(output, reviewer="alice")
+    bob_blinded = _complete_blinded(output, reviewer="bob")
+    alice_adj = _complete_adjudication(_adjudication_template(output, alice_blinded, reviewer="alice"))
+    score_path = output / "score.json"
+    code = ta.main(
+        [
+            "score",
+            "--coordinator-dir",
+            str(output / "coordinator"),
+            "--primary-reviewer",
+            "alice",
+            "--blinded-verdicts",
+            str(alice_blinded),
+            "--blinded-verdicts",
+            str(bob_blinded),
+            "--adjudications",
+            str(alice_adj),
+            "--output",
+            str(score_path),
+        ]
+    )
+    assert code == 0
+    score = ta.load_json(score_path)
+    assert score["inter_rater"]["independent_reviewer_count"] == 1
+    assert score["inter_rater"]["machine_finding_label_comparisons"] == 0
+
+
+def test_non_string_notes_are_rejected(tmp_path):
+    output, _manifest, _answer = _generate(tmp_path)
+    blinded = _complete_blinded(output)
+    doc = ta.load_json(blinded)
+    doc["packets"][0]["notes"] = ["not", "a", "string"]
+    ta.write_json(blinded, doc)
+    template = output / "template.json"
+    code = ta.main(
+        [
+            "generate-adjudication-template",
+            "--coordinator-dir",
+            str(output / "coordinator"),
+            "--blinded-verdicts",
+            str(blinded),
+            "--output",
+            str(template),
+        ]
+    )
+    assert code == 2
+
+
+def test_non_string_optional_defect_metadata_is_rejected(tmp_path):
+    output, manifest, _answer = _generate(tmp_path)
+    packet_id = manifest["packets"][0]["packet_id"]
+    defects = {
+        packet_id: [
+            {
+                "defect_id": "d1",
+                "description": "bad optional metadata",
+                "function": 12,
+                "severity": {},
+                "in_scope": True,
+                "confidence": "certain",
+            }
+        ]
+    }
+    blinded = _complete_blinded(output, defects=defects)
+    template = output / "template.json"
+    code = ta.main(
+        [
+            "generate-adjudication-template",
+            "--coordinator-dir",
+            str(output / "coordinator"),
+            "--blinded-verdicts",
+            str(blinded),
+            "--output",
+            str(template),
+        ]
+    )
+    assert code == 2

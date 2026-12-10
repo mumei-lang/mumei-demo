@@ -25,7 +25,11 @@ Coordinator artifacts, answer keys, generated real-cohort packets, completed
 verdict sheets and score outputs are private measurement materials. They must
 not be committed to the public repository when they describe a real review
 cohort. Public execution reports may pin their SHA-256 digests and byte lengths
-without publishing reviewer-identifying or answer-revealing bytes.
+without publishing reviewer-identifying or answer-revealing bytes. Coordinator
+answer keys/manifests, unblinded adjudication templates, and score outputs are
+written with owner-only local file permissions; reviewer packets and the empty
+blinded template are the only files intended for reviewer distribution before
+unblinding.
 
 ## 2. Two-stage human review protocol
 
@@ -64,12 +68,16 @@ exactly these keys:
 - `packets`
 - `blinding`
 
-Every `*_sha256` field is lowercase 64-hex. `packets` is non-empty and ordered
-by packet id. Each packet entry has exactly `packet_id`, `repo`, `commit_sha`,
-`path`, `language`, `source_sha256`, `source_bytes`, and `packet_sha256`.
-`packet_sha256` pins the exact reviewer packet JSON bytes. `blinding` must declare
-that machine outputs and producer triage were removed from reviewer packets and
-that coordinator material is private.
+Every `*_sha256` field is lowercase 64-hex. `preregistration` is exactly the
+canonical pre-registration path and `proof_dir` is a non-empty string.
+`packets` is non-empty and ordered by packet id. Each packet entry has exactly
+`packet_id`, `repo`, `commit_sha`, `path`, `language`, `source_sha256`,
+`source_bytes`, and `packet_sha256`; `repo` is `owner/repo`, `commit_sha` is
+lowercase 40-hex, `path` is a relative POSIX-style path without `.`/`..`,
+`language` is a non-empty string, and `source_bytes` is a positive integer no
+larger than the generator limit. `packet_sha256` pins the exact reviewer packet
+JSON bytes. `blinding` has exactly three true declarations: machine outputs
+removed, producer triage removed, and coordinator material private.
 
 ## 4. Blinded packet layout
 
@@ -100,7 +108,9 @@ SHA-256 over `salt`, NUL, repo, NUL, commit SHA, NUL, and path. Salt is not a
 credential but is kept private so packet ordering and ids cannot be precomputed
 by reviewers.
 
-Each unit has exactly `packet_id`, `repo`, `commit_sha`, `path`, `language`,
+The answer key's corpus manifest and triage verdict digests must equal the
+coordinator manifest's corresponding digest pins. Each unit has exactly
+`packet_id`, `repo`, `commit_sha`, `path`, `language`,
 `source_sha256`, `source_bytes`, `packet_sha256`, and `machine_positive_rows`. A machine positive
 row has exactly `fingerprint`, non-empty `message`, `evidence_tier`, non-empty
 `verification_basis`, nullable non-empty-string `function_guess`, and nullable
@@ -119,10 +129,11 @@ automated/synthetic tokens (`ai`, `auto`, `bot`, `claude`, `devin`, `gpt`,
 humanity, it only blocks obvious fabrication labels.
 
 `packets` must exactly match manifest packet order. Each row contains exactly
-`packet_id`, positive numeric `review_duration_seconds`, `defect_reports`, and
-`notes`. A defect report contains required `defect_id`, non-empty `description`,
-boolean `in_scope`, and `confidence` (`certain` or `uncertain`), plus optional
-`function`, positive `line_start`/`line_end`, and `severity`. Defect ids are
+`packet_id`, positive finite numeric `review_duration_seconds`, `defect_reports`,
+and string `notes`. A defect report contains required `defect_id`, non-empty
+`description`, boolean `in_scope`, and `confidence` (`certain` or `uncertain`),
+plus optional non-empty-string `function`, positive `line_start`/`line_end`, and
+non-empty-string `severity`. Defect ids are
 unique within a packet row and line end may not precede line start.
 
 ## 7. Finding adjudication sheet layout
@@ -166,7 +177,9 @@ fail-closed defense-in-depth prevents measured status after validation.
 `review_duration_metrics` contains exactly `median_seconds`,
 `p90_seconds_nearest_rank`, and `total_seconds`. `inter_rater` contains exactly
 `independent_reviewer_count`, `machine_finding_label_comparisons`,
-`machine_finding_label_raw_agreement`, and `raw_agreement_scope`. `digest_pins`
+`machine_finding_label_raw_agreement`, and `raw_agreement_scope`. Here
+`independent_reviewer_count` counts reviewers with valid complete two-stage
+adjudication sheets, not blinded-only submissions. `digest_pins`
 contains the exact manifest and answer-key SHA-256 digests plus per-reviewer
 SHA-256 digests for blinded verdicts and finding adjudications.
 

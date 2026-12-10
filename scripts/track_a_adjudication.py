@@ -32,6 +32,8 @@ SCHEMA_SCORE = "mumei-demo.track-a-oss-adjudication-score/v0"
 
 PREREGISTRATION_DOC = "docs/analysis/2026-12-10-track-a-human-adjudication-preregistration.md"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+REPO_RE = re.compile(r"^[^\s/]+/[^\s/]+$")
 PRIVATE_SALT_RE = re.compile(r"^[0-9a-f]{32,}$")
 FORBIDDEN_REVIEWER_TOKENS = frozenset(
     {"ai", "auto", "bot", "claude", "devin", "gpt", "llm", "model", "synthetic"}
@@ -70,6 +72,11 @@ def write_json(path: Path, doc: Any) -> None:
     path.write_bytes(canonical_bytes(doc))
 
 
+def write_private_json(path: Path, doc: Any) -> None:
+    write_json(path, doc)
+    path.chmod(0o600)
+
+
 def load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -89,6 +96,25 @@ def expect_keys(obj: dict[str, Any], required: set[str], optional: set[str], lab
 
 def valid_sha(value: Any) -> bool:
     return isinstance(value, str) and SHA256_RE.fullmatch(value) is not None
+
+
+def valid_commit_sha(value: Any) -> bool:
+    return isinstance(value, str) and COMMIT_SHA_RE.fullmatch(value) is not None
+
+
+def valid_repo_name(value: Any) -> bool:
+    return isinstance(value, str) and REPO_RE.fullmatch(value) is not None
+
+
+def valid_nonempty_text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def valid_relative_path(value: Any) -> bool:
+    if not isinstance(value, str) or not value or value.startswith(("/", "\\")) or "\\" in value:
+        return False
+    parts = Path(value).parts
+    return bool(parts) and all(part not in {"", ".", ".."} for part in parts)
 
 
 def parse_repo_sources(values: list[str]) -> dict[str, Path]:
@@ -173,6 +199,10 @@ def validate_manifest(manifest: Any) -> list[str]:
     )
     if manifest.get("schema") != SCHEMA_MANIFEST:
         problems.append("manifest schema mismatch")
+    if manifest.get("preregistration") != PREREGISTRATION_DOC:
+        problems.append("manifest preregistration path mismatch")
+    if not valid_nonempty_text(manifest.get("proof_dir")):
+        problems.append("manifest proof_dir is not a non-empty string")
     for key in ("generator_script_sha256", "corpus_manifest_sha256", "triage_verdicts_sha256", "salt_sha256", "answer_key_sha256"):
         if not valid_sha(manifest.get(key)):
             problems.append(f"manifest {key} is not a sha256")
@@ -180,6 +210,9 @@ def validate_manifest(manifest: Any) -> list[str]:
     if not isinstance(packets, list) or not packets:
         problems.append("manifest packets must be a non-empty list")
     else:
+        packet_ids = [packet.get("packet_id") if isinstance(packet, dict) else None for packet in packets]
+        if all(isinstance(packet_id, str) for packet_id in packet_ids) and packet_ids != sorted(packet_ids):
+            problems.append("manifest packets are not ordered by packet_id")
         seen: set[str] = set()
         for index, packet in enumerate(packets):
             if not isinstance(packet, dict):
@@ -199,11 +232,23 @@ def validate_manifest(manifest: Any) -> list[str]:
                 problems.append(f"manifest duplicate packet_id {packet_id}")
             else:
                 seen.add(packet_id)
+            if not valid_repo_name(packet.get("repo")):
+                problems.append(f"manifest packet {index} has invalid repo")
+            if not valid_commit_sha(packet.get("commit_sha")):
+                problems.append(f"manifest packet {index} has invalid commit_sha")
+            if not valid_relative_path(packet.get("path")):
+                problems.append(f"manifest packet {index} has invalid path")
+            if not valid_nonempty_text(packet.get("language")):
+                problems.append(f"manifest packet {index} has invalid language")
             if not valid_sha(packet.get("source_sha256")):
                 problems.append(f"manifest packet {index} has invalid source_sha256")
             if not valid_sha(packet.get("packet_sha256")):
                 problems.append(f"manifest packet {index} has invalid packet_sha256")
-            if isinstance(packet.get("source_bytes"), bool) or not isinstance(packet.get("source_bytes"), int) or packet["source_bytes"] <= 0:
+            if (
+                isinstance(packet.get("source_bytes"), bool)
+                or not isinstance(packet.get("source_bytes"), int)
+                or not 0 < packet["source_bytes"] <= MAX_PACKET_SOURCE_BYTES
+            ):
                 problems.append(f"manifest packet {index} has invalid source_bytes")
     if isinstance(manifest.get("review_unit_count"), bool) or manifest.get("review_unit_count") != (
         len(packets) if isinstance(packets, list) else None
@@ -216,8 +261,22 @@ def validate_manifest(manifest: Any) -> list[str]:
     ):
         problems.append("manifest machine_positive_row_count invalid")
     blinding = manifest.get("blinding")
-    if not isinstance(blinding, dict) or blinding.get("machine_outputs_removed_from_reviewer_packets") is not True:
+    if not isinstance(blinding, dict):
         problems.append("manifest blinding declaration missing or false")
+    else:
+        expect_keys(
+            blinding,
+            {
+                "machine_outputs_removed_from_reviewer_packets",
+                "producer_triage_removed_from_reviewer_packets",
+                "coordinator_material_private",
+            },
+            set(),
+            "manifest blinding",
+            problems,
+        )
+        if any(blinding.get(key) is not True for key in blinding):
+            problems.append("manifest blinding declaration missing or false")
     return problems
 
 
@@ -234,6 +293,11 @@ def validate_answer_key(answer_key: Any) -> list[str]:
     )
     if answer_key.get("schema") != SCHEMA_ANSWER_KEY:
         problems.append("answer key schema mismatch")
+    if not valid_nonempty_text(answer_key.get("proof_dir")):
+        problems.append("answer key proof_dir is not a non-empty string")
+    for key in ("corpus_manifest_sha256", "triage_verdicts_sha256"):
+        if not valid_sha(answer_key.get(key)):
+            problems.append(f"answer key {key} is not a sha256")
     if not isinstance(answer_key.get("salt"), str) or not PRIVATE_SALT_RE.fullmatch(answer_key["salt"]):
         problems.append("answer key salt is not private lowercase hex of at least 32 chars")
     if sha256_bytes(str(answer_key.get("salt", "")).encode()) != answer_key.get("salt_sha256"):
@@ -298,6 +362,9 @@ def validate_cross_manifest_answer(
         problems.append("manifest answer_key_sha256 does not match answer key bytes")
     if answer_key["salt_sha256"] != manifest["salt_sha256"]:
         problems.append("answer key salt hash does not match manifest")
+    for key in ("corpus_manifest_sha256", "triage_verdicts_sha256"):
+        if answer_key[key] != manifest[key]:
+            problems.append(f"answer key {key} does not match manifest")
     key_by_id = {unit["packet_id"]: unit for unit in answer_key["units"]}
     if set(key_by_id) != {packet["packet_id"] for packet in manifest["packets"]}:
         problems.append("answer key packet ids do not exactly cover manifest packets")
@@ -530,7 +597,7 @@ def generate_packets(args: argparse.Namespace) -> int:
         "units": answer_units,
     }
     answer_path = out_dir / "coordinator" / "answer-key.json"
-    write_json(answer_path, answer_key)
+    write_private_json(answer_path, answer_key)
     manifest = {
         "schema": SCHEMA_MANIFEST,
         "generator_script_sha256": script_sha256(),
@@ -550,7 +617,7 @@ def generate_packets(args: argparse.Namespace) -> int:
         },
     }
     manifest_path = out_dir / "coordinator" / "manifest.json"
-    write_json(manifest_path, manifest)
+    write_private_json(manifest_path, manifest)
     verdict_template = {
         "schema": SCHEMA_BLINDED_VERDICTS,
         "reviewer_id": "",
@@ -630,6 +697,8 @@ def validate_blinded_sheet(sheet: Any, manifest: dict[str, Any], path_label: str
         duration = row.get("review_duration_seconds")
         if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration <= 0:
             problems.append(f"{path_label}: packet row {index} lacks positive review duration")
+        if not isinstance(row.get("notes"), str):
+            problems.append(f"{path_label}: packet row {index} notes must be a string")
         reports = row.get("defect_reports")
         if not isinstance(reports, list):
             problems.append(f"{path_label}: packet row {index} defect_reports is not a list")
@@ -660,6 +729,9 @@ def validate_blinded_sheet(sheet: Any, manifest: dict[str, Any], path_label: str
                 problems.append(f"{label}: in_scope must be boolean")
             if defect.get("confidence") not in VALID_DEFECT_CONFIDENCE:
                 problems.append(f"{label}: invalid confidence")
+            for text_key in ("function", "severity"):
+                if text_key in defect and not valid_nonempty_text(defect[text_key]):
+                    problems.append(f"{label}: {text_key} must be a non-empty string")
             for line_key in ("line_start", "line_end"):
                 if line_key in defect and (
                     isinstance(defect[line_key], bool) or not isinstance(defect[line_key], int) or defect[line_key] <= 0
@@ -748,7 +820,7 @@ def generate_adjudication_template(args: argparse.Namespace) -> int:
             "they are not producer judgments and do not establish correctness or defect absence."
         ),
     }
-    write_json(Path(args.output), template)
+    write_private_json(Path(args.output), template)
     print(json.dumps({"status": "generated", "reviewer_id": sheet["reviewer_id"]}, sort_keys=True))
     return 0
 
@@ -996,7 +1068,7 @@ def score(args: argparse.Namespace) -> int:
                         agreement_total += 1
                         agreement_same += int(right[fingerprint] == label)
     inter_rater = {
-        "independent_reviewer_count": len(blinded),
+        "independent_reviewer_count": len(adjudications),
         "machine_finding_label_comparisons": agreement_total,
         "machine_finding_label_raw_agreement": None if agreement_total == 0 else agreement_same / agreement_total,
         "raw_agreement_scope": "all unordered reviewer pairs over machine-finding adjudication labels only",
@@ -1033,7 +1105,7 @@ def score(args: argparse.Namespace) -> int:
         score_doc["status"] = "not-measurable"
         score_doc["not_measurable_reason"] = "adjudicated machine positive row count does not match manifest"
     out = Path(args.output)
-    write_json(out, score_doc)
+    write_private_json(out, score_doc)
     print(json.dumps({"status": score_doc["status"], "output": str(out)}, sort_keys=True))
     return 0 if score_doc["status"] == "measured" else 1
 
