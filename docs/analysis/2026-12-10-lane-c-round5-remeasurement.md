@@ -185,7 +185,12 @@ Version-label amendment (#830 merge), canonical patch digest:
 - `patch_digest_input = git diff --binary --full-index 0fa2b4e4d93bf1d8a5f984e69f305e23dd0a7ee6^1 0fa2b4e4d93bf1d8a5f984e69f305e23dd0a7ee6`
 - sha256 `0775f1062e3bd99b9aafdbcc2b2081a6d901bb694f486fce6818fac177c89c5d`, 1978 bytes, git blob `f3ff0523456c15a689d4d6f39b9f6c384c47205a`
 
-The evidence and report merge digest is added after merge, because a PR can't contain its own merge digest.
+Evidence and report (#831 merge), canonical patch digest, added after merge
+because a PR can't contain its own merge digest:
+
+- `patch_digest_input = git diff --binary --full-index f3669d3d97c9e96ce586f6568f349b5f3be6d63b^1 f3669d3d97c9e96ce586f6568f349b5f3be6d63b`
+- sha256 `ce266f1909659e85e4b1e5044e800aad0b7e7603705b90e9b7dcba68080c4948`,
+  4395917 bytes, git blob `bff4b4c70085a875a535f874ff848a2618e04fc5`
 
 Every file in the round, as listed in `MANIFEST.sha256` (paths relative to the evidence directory). This covers preflight/cache-policy evidence, every `coverage.json` and `audit.json` the numbers derive from, and every invocation log:
 
