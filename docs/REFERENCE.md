@@ -131,6 +131,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/run_llm_only.py` | 8 | Ask an LLM alone (no Mumei) to review the specimens, and score it like the baselines. |
 | `scripts/compare_arms.py` | 2 | Compare three ways of reviewing the specimen corpus side by side. |
 | `scripts/lane_c_round.py` | 16 | Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver. |
+| `scripts/capture_openrouter_preflight.py` | 4 | Capture a minimal OpenRouter preflight probe without recording credentials. The raw response body is evidence for pre-registered LLM measurements. Request headers are never written. Response headers are limited to non-credential routing/tracing fields, and the capture fails closed if the provider key is echoed in the response body. |
 | `scripts/run_contract_bench.py` | 11 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
 | `scripts/recheck_lean_dual_checks.py` | 2 | Re-run committed contract-bench proof certificates through the current Lean dual checker. After updating the default results file, run `python3 scripts/run_contract_bench.py --render-only` to regenerate the Markdown summary. |
 | `scripts/run_machine_tv_bench.py` | 6 | Measure native-object acceptance on the paired source-contract benchmark ports. |
@@ -332,6 +333,17 @@ Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver.
 | `--baseline-rev` | `<BASELINE_REV>` | no | — | summarize: git revision of the baseline artifacts |
 | `--round1-rev` | `<ROUND1_REV>` | no | — | summarize: git revision of the previous round |
 | `--round1-agent-prefix` | `<ROUND1_AGENT_PREFIX>` | no | — | summarize: mumei-agent commit prefix that marks a previous-round measurement |
+
+### `scripts/capture_openrouter_preflight.py`
+
+Capture a minimal OpenRouter preflight probe without recording credentials. The raw response body is evidence for pre-registered LLM measurements. Request headers are never written. Response headers are limited to non-credential routing/tracing fields, and the capture fails closed if the provider key is echoed in the response body.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--output-dir` | `<OUTPUT_DIR>` | yes | — | empty directory for metadata.json and response-body.bin |
+| `--base-url` | `<BASE_URL>` | no | `https://openrouter.ai/api/v1` | OpenAI-compatible API base URL |
+| `--model` | `<MODEL>` | no | `openai/gpt-6-luna` | model identifier to probe |
+| `--timeout` | `<TIMEOUT>` | no | `60` | HTTP timeout in seconds |
 
 ### `scripts/run_contract_bench.py`
 

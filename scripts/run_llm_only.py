@@ -161,6 +161,8 @@ class Provider:
             started = time.monotonic()
             try:
                 with self.opener(req, timeout=self.timeout) as resp:
+                    headers = getattr(resp, "headers", {}) or {}
+                    request_id = headers.get("x-request-id") if hasattr(headers, "get") else None
                     doc = json.loads(resp.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
                 last = f"HTTP {e.code}"
@@ -203,7 +205,9 @@ class Provider:
             usage = {"prompt_tokens": int(u.get("prompt_tokens") or 0),
                      "completion_tokens": int(u.get("completion_tokens") or 0),
                      "cost_usd": float(u["cost"]) if isinstance(u.get("cost"), (int, float)) else None,
-                     "seconds": round(seconds, 2), "attempts": attempt + 1}
+                     "seconds": round(seconds, 2), "attempts": attempt + 1,
+                     "llm_response_id": doc.get("id") if isinstance(doc.get("id"), str) else None,
+                     "llm_request_id": request_id if isinstance(request_id, str) else None}
             return text, usage
         raise RuntimeError(f"LLM request failed: {last}")
 
