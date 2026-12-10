@@ -51,6 +51,14 @@ audits never run unasked, at machinery level. `--with-llm` without a
 configured provider fails closed rather than recording a no-LLM run in the
 with-LLM lane.
 
+For pre-registered Lane C re-measurement rounds, `--llm-provenance` additionally
+writes separate mumei-agent provenance JSONL sidecars for the JSON and markdown
+audit invocations (`llm-provenance.jsonl` and `llm-provenance.markdown.jsonl`,
+also under `fixed/` when a fixed variant exists) and digest-binds them in
+`coverage.json`. These sidecars are operational provenance only: they never
+prove correctness, approval, adequacy, semantic equivalence, production
+acceptance, or whether an audit finding is true or false.
+
 ## Audit-lane specimens and measurement-corpus specimens stay separate
 
 Specimens that participate in the audit scoreboard (they carry `audit/`

@@ -25,6 +25,7 @@ import json
 import math
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -35,7 +36,17 @@ from typing import Callable
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from run_specimen_audits import _agent_setting, llm_settings  # noqa: E402
+from run_specimen_audits import (  # noqa: E402
+    LLM_PROVENANCE_BINDING_SCHEMA,
+    LLM_PROVENANCE_CAPTURE_SCHEMA,
+    LLM_PROVENANCE_EVIDENCE_BOUNDARY,
+    LLM_PROVENANCE_JSON_SIDECAR,
+    LLM_PROVENANCE_MARKDOWN_SIDECAR,
+    _agent_setting,
+    light_validate_llm_provenance_sidecar,
+    llm_settings,
+    load_llm_provenance_validator,
+)
 
 # Pre-registered protocol constants. Changing any of them after a round's
 # first invocation is a protocol change and requires a new round.
@@ -120,15 +131,129 @@ def load_attempts(path: Path) -> list[dict]:
 
 
 def runner_command(rel: str, mumei_bin: str, agent_repo: str, mumei_repo: str,
-                   audit_timeout: int, python: str = sys.executable) -> list[str]:
-    return [python, "scripts/run_specimen_audits.py", "--with-llm",
-            "--mumei-bin", mumei_bin, "--mumei-agent-repo", agent_repo,
-            "--mumei-repo", mumei_repo, "--timeout", str(audit_timeout), rel]
+                   audit_timeout: int, python: str = sys.executable,
+                   llm_provenance: bool = False) -> list[str]:
+    cmd = [python, "scripts/run_specimen_audits.py", "--with-llm",
+           "--mumei-bin", mumei_bin, "--mumei-agent-repo", agent_repo,
+           "--mumei-repo", mumei_repo, "--timeout", str(audit_timeout)]
+    if llm_provenance:
+        cmd.append("--llm-provenance")
+    cmd.append(rel)
+    return cmd
+
+
+def provenance_sidecar_specs(out_dir: Path) -> list[tuple[str, Path, str]]:
+    specs = [
+        ("audit.json", out_dir / LLM_PROVENANCE_JSON_SIDECAR, LLM_PROVENANCE_JSON_SIDECAR),
+        ("audit.md", out_dir / LLM_PROVENANCE_MARKDOWN_SIDECAR, LLM_PROVENANCE_MARKDOWN_SIDECAR),
+    ]
+    fixed = out_dir / "fixed"
+    if (fixed / "audit.json").is_file():
+        specs.extend([
+            ("fixed/audit.json", fixed / LLM_PROVENANCE_JSON_SIDECAR,
+             f"fixed/{LLM_PROVENANCE_JSON_SIDECAR}"),
+            ("fixed/audit.md", fixed / LLM_PROVENANCE_MARKDOWN_SIDECAR,
+             f"fixed/{LLM_PROVENANCE_MARKDOWN_SIDECAR}"),
+        ])
+    return specs
+
+
+def _object_without_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate object key {key!r}")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_json_constant(value: str) -> object:
+    raise ValueError(f"non-finite JSON constant {value!r}")
+
+
+def _strict_sidecar_json_loads(line: str) -> object:
+    return json.loads(line, object_pairs_hook=_object_without_duplicate_keys,
+                      parse_constant=_reject_nonfinite_json_constant)
+
+
+def light_validate_provenance_sidecar(path: Path) -> list[str]:
+    return light_validate_llm_provenance_sidecar(path)
+
+
+def llm_provenance_artifact_problems(out_dir: Path, agent_repo: Path | None = None) -> list[str]:
+    coverage_path = out_dir / "coverage.json"
+    try:
+        coverage = _strict_sidecar_json_loads(coverage_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError):
+        return ["coverage.json unavailable for provenance binding"]
+    binding = coverage.get("llm_provenance")
+    binding_keys = {"schema", "capture_schema", "evidence_boundary", "artifacts"}
+    if not isinstance(coverage, dict) or not isinstance(binding, dict) or set(binding) != binding_keys or binding.get("schema") != LLM_PROVENANCE_BINDING_SCHEMA:
+        return ["coverage.json lacks the exact v0 provenance binding"]
+    if binding.get("capture_schema") != LLM_PROVENANCE_CAPTURE_SCHEMA:
+        return ["provenance binding capture schema mismatch"]
+    if binding.get("evidence_boundary") != LLM_PROVENANCE_EVIDENCE_BOUNDARY:
+        return ["provenance binding evidence boundary mismatch"]
+    meta = coverage.get("meta")
+    if not isinstance(meta, dict) or meta.get("llm_provenance_capture") is not True:
+        return ["coverage meta does not pin llm_provenance_capture"]
+    artifacts = binding.get("artifacts")
+    if not isinstance(artifacts, list):
+        return ["provenance binding artifacts are not a list"]
+    by_output = {row.get("output"): row for row in artifacts if isinstance(row, dict)}
+    problems = []
+    specs = provenance_sidecar_specs(out_dir)
+    expected_outputs = {output for output, _, _ in specs}
+    if (set(by_output) != expected_outputs or len(by_output) != len(artifacts)
+            or len(artifacts) != len(expected_outputs)):
+        problems.append("coverage provenance artifact output set mismatch")
+    expected_paths = {path.resolve() for _, path, _ in specs}
+    for path in out_dir.rglob("llm-provenance*.jsonl"):
+        if path.resolve() not in expected_paths:
+            problems.append(f"unbound provenance sidecar {path.relative_to(out_dir).as_posix()}")
+    validator = load_llm_provenance_validator(agent_repo) if agent_repo is not None else None
+    artifact_keys = {"output", "path", "sha256", "bytes", "run_id", "event_count"}
+    for row in artifacts:
+        if not isinstance(row, dict) or set(row) != artifact_keys:
+            problems.append("coverage provenance artifact exact key set violation")
+            break
+    for output, path, relative in specs:
+        label = f"{output} provenance"
+        if not path.is_file():
+            problems.append(f"{label}: missing {relative}")
+            continue
+        sidecar_problems = light_validate_provenance_sidecar(path)
+        if sidecar_problems:
+            problems.append(f"{label}: {'; '.join(sidecar_problems[:2])}")
+            continue
+        if validator is not None:
+            authoritative = validator(path.read_bytes())
+            if authoritative:
+                problems.append(f"{label}: agent validator: {'; '.join(authoritative[:2])}")
+                continue
+        row = by_output.get(output)
+        if row is None:
+            problems.append(f"{label}: missing coverage digest binding")
+            continue
+        data = path.read_bytes()
+        rows = [_strict_sidecar_json_loads(line) for line in data.decode("utf-8").splitlines()]
+        expected = {
+            "path": relative,
+            "sha256": sha256_bytes(data),
+            "bytes": len(data),
+            "run_id": rows[0].get("run_id"),
+            "event_count": rows[-1].get("event_count"),
+        }
+        for key, value in expected.items():
+            if row.get(key) != value:
+                problems.append(f"{label}: coverage binding {key} mismatch")
+    return problems
 
 
 def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
                      max_attempts: int, invocation_timeout: int, replacements: dict[str, str],
-                     secrets: list[str], invoke: Invoke = default_invoke) -> dict:
+                     secrets: list[str], invoke: Invoke = default_invoke,
+                     agent_repo: Path | None = None) -> dict:
     """Attempt one specimen until its first complete success or the cap.
 
     Resumable: a recorded success is never re-run, recorded failures count
@@ -177,6 +302,11 @@ def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
         if success and (no_llm := audits_without_llm_calls(out_dir)):
             success = False
             signature = f"no LLM calls recorded in {', '.join(no_llm)}"
+        if success and "--llm-provenance" in cmd:
+            provenance_problems = llm_provenance_artifact_problems(out_dir, agent_repo)
+            if provenance_problems:
+                success = False
+                signature = f"invalid LLM provenance evidence: {'; '.join(provenance_problems[:3])}"
         row = {
             "specimen": rel,
             "attempt": n,
@@ -193,15 +323,16 @@ def measure_specimen(rel: str, round_dir: Path, worktree: Path, cmd: list[str],
             # Redact and scan in a staging directory, then rename: the
             # manifest only covers artifacts/<rel>, never an unscanned copy.
             dest, staging = artifact_dirs(round_dir, rel)
+            source_files = sorted(p for p in out_dir.rglob("*") if p.is_file())
+            raw_texts = [p.read_text(encoding="utf-8") for p in source_files]
+            texts = [redact_paths(text, replacements) for text in raw_texts]
+            if contains_secret(raw_texts, secrets) or contains_secret(texts, secrets):
+                raise SystemExit(f"{rel} attempt {n}: an audit artifact contained a provider key value; not vendored")
             for d in (dest, staging):
                 if d.exists():
                     shutil.rmtree(d)
             shutil.copytree(out_dir, staging)
             copied = sorted(p for p in staging.rglob("*") if p.is_file())
-            texts = [redact_paths(p.read_text(encoding="utf-8"), replacements) for p in copied]
-            if contains_secret(texts, secrets):
-                shutil.rmtree(staging)
-                raise SystemExit(f"{rel} attempt {n}: an audit artifact contained a provider key value; removed")
             for p, text in zip(copied, texts):
                 p.write_text(text, encoding="utf-8")
             staging.rename(dest)
@@ -256,6 +387,51 @@ def agent_supports_temperature(agent_repo: Path) -> bool:
     return ref.is_file() and '"LLM_TEMPERATURE"' in ref.read_text(encoding="utf-8")
 
 
+def agent_supports_llm_provenance(agent_repo: Path) -> bool:
+    """mumei-agent exposes --llm-provenance-output only after mumei-agent#1729."""
+    audit_py = agent_repo / "agent" / "audit.py"
+    validator = agent_repo / "agent" / "llm_provenance.py"
+    return (audit_py.is_file() and validator.is_file()
+            and '"--llm-provenance-output"' in audit_py.read_text(encoding="utf-8")
+            and "def validate_jsonl_bytes" in validator.read_text(encoding="utf-8"))
+
+
+def requested_llm_provenance(args: argparse.Namespace, run_path: Path) -> bool:
+    """Default new rounds to capture while preserving pre-capture round resumes."""
+    if args.llm_provenance is not None:
+        return args.llm_provenance
+    if run_path.is_file():
+        try:
+            previous = json.loads(run_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return True
+        protocol = previous.get("protocol") or {}
+        if "llm_provenance_capture" in protocol:
+            return bool(protocol["llm_provenance_capture"])
+        try:
+            return "--llm-provenance" in shlex.split(str(protocol.get("command", "")))
+        except ValueError:
+            return False
+    return True
+
+
+def record_llm_provenance_key(args: argparse.Namespace, run_path: Path, capture: bool) -> bool:
+    """Whether the round protocol explicitly records the capture decision.
+
+    Pre-capture rounds predate this key, so their inferred absence must remain
+    shape-compatible. New explicit and capture-enabled rounds record it.
+    """
+    if capture or args.llm_provenance is not None:
+        return True
+    if run_path.is_file():
+        try:
+            protocol = (json.loads(run_path.read_text(encoding="utf-8")).get("protocol") or {})
+        except json.JSONDecodeError:
+            return False
+        return "llm_provenance_capture" in protocol
+    return False
+
+
 def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
     round_dir = Path(args.round_dir).resolve()
     worktree = Path(args.worktree).resolve()
@@ -282,6 +458,10 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
     replacements = {str(worktree): "<worktree>", agent_repo: "<mumei-agent>", mumei_repo: "<mumei>",
                     mumei_bin: "<mumei-bin>", sys.executable: "<python>", str(Path.home()): "<home>"}
     run_path = round_dir / "run.json"
+    llm_provenance = requested_llm_provenance(args, run_path)
+    if llm_provenance and not agent_supports_llm_provenance(Path(agent_repo)):
+        raise SystemExit(f"{agent_repo}: mumei-agent lacks --llm-provenance-output support; "
+                         "refusing a provenance-capturing round")
     protocol = {
         "max_attempts": args.max_attempts,
         "jobs": args.jobs,
@@ -290,8 +470,11 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
         "specimens": specimens,
         "prior_not_measured": list(PRIOR_NOT_MEASURED),
         "command": redact_paths(" ".join(runner_command("<specimen>", mumei_bin, agent_repo,
-                                                        mumei_repo, args.timeout)), replacements),
+                                                        mumei_repo, args.timeout,
+                                                        llm_provenance=llm_provenance)), replacements),
     }
+    if record_llm_provenance_key(args, run_path, llm_provenance):
+        protocol["llm_provenance_capture"] = llm_provenance
     if args.llm_temperature is not None:
         protocol["llm_temperature"] = args.llm_temperature
     llm = llm_settings(Path(agent_repo))
@@ -328,9 +511,11 @@ def cmd_run(args: argparse.Namespace, invoke: Invoke = default_invoke) -> int:
     jobs = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for rel in specimens:
-            cmd = runner_command(rel, mumei_bin, agent_repo, mumei_repo, args.timeout)
+            cmd = runner_command(rel, mumei_bin, agent_repo, mumei_repo, args.timeout,
+                                 llm_provenance=llm_provenance)
             jobs.append(pool.submit(measure_specimen, rel, round_dir, worktree, cmd, args.max_attempts,
-                                    args.invocation_timeout, replacements, secrets, invoke))
+                                    args.invocation_timeout, replacements, secrets, invoke,
+                                    Path(agent_repo)))
         results = [j.result() for j in jobs]
     run_doc["ended_at"] = utc_now()
     run_path.write_text(json.dumps(run_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -558,6 +743,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--llm-temperature", type=float, default=None,
                         help="run: sampling temperature set as LLM_TEMPERATURE for every audit "
                              "(default: unset, provider default)")
+    parser.set_defaults(llm_provenance=None)
+    provenance = parser.add_mutually_exclusive_group()
+    provenance.add_argument("--llm-provenance", dest="llm_provenance", action="store_true",
+                            help="run: capture mumei-agent LLM provenance sidecars (default for new rounds)")
+    provenance.add_argument("--no-llm-provenance", dest="llm_provenance", action="store_false",
+                            help="run: explicitly omit provenance capture; recorded in the round protocol")
     parser.add_argument("--round-label", default="round2", help="summarize: key for this round's counts")
     parser.add_argument("--prior-round", action="append", default=[], metavar="LABEL=REV:ROUND_DIR",
                         help="summarize: also compare with an earlier round's evidence directory at REV")
