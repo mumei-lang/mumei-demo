@@ -37,31 +37,101 @@ To settle an open row, a human reviewer posts **only** the raw JSON object below
 
 ## 2. T7 C2 Blinded Human-Review Distribution Runbook
 
-1. **Coordinator generates blinded bundle from a private external cohort** (minimum 10 distinct cases covering `missing_assumption`, `weakening`, and `implementation_bug`, each carrying a Z3-backed strength report):
+### 2.1 Author a private cohort seed
 
-   ```bash
-   python3 scripts/t7c2_blinded_packets.py generate \
-     --cohort-file /private/path/t7c2_cohort.json \
-     --out-dir /private/path/t7c2_bundle \
-     --answer-key-out /private/path/t7c2_answer_key.json \
-     --salt v075-external-cohort-1
-   ```
+The coordinator (or a separate adjudicator who will **not** review the packets) authors a private seed file conforming to `mumei-demo.t7c2-cohort-seed/v0` (`docs/schemas/t7c2-cohort-family-v0.md`). Production cohorts require at least 10 distinct cases covering `missing_assumption`, `weakening`, and `implementation_bug`.
 
-2. **Distribute ONLY reviewer-safe files** to each independent human reviewer (minimum 2 reviewers, never synthetic/AI identifiers):
-   - Send: `packets/*.json` + a fresh copy of `verdict_sheet_template.json` (one per reviewer, renamed e.g. `verdicts_reviewer_a.json`, `verdicts_reviewer_b.json`).
-   - **Sequester (NEVER send to reviewers)**: `/private/path/t7c2_answer_key.json` and `/private/path/t7c2_cohort.json`.
-   - Allowed reviewer verdicts per packet: `approve_spec_change`, `reject_spec_change`, `fix_implementation`, `needs_more_context`.
+The seed contains human reference adjudications and before/after contracts only. It must **not** contain `strength_relation`, `auto_provisional_eligible`, or `z3_strength_report`; those are derived from the real sibling `mumei-agent` Z3 implementation. Required per-case keys are:
 
-3. **Coordinator scores completed human verdict sheets independently** (fail-closed on manifest/answer-key digest mismatch, synthetic reviewer IDs, or rehearsal cohorts):
+```text
+case_key, category, expected_verdict, atom, domain_context, source_snippet,
+before_contract, after_contract, failure_classification, counterexample_summary,
+reference_rationale
+```
 
-   ```bash
-   python3 scripts/t7c2_blinded_packets.py score \
-     --manifest /private/path/t7c2_bundle/packets_manifest.json \
-     --answer-key /private/path/t7c2_answer_key.json \
-     --verdicts /private/path/verdicts_reviewer_a.json \
-                /private/path/verdicts_reviewer_b.json \
-     --output /private/path/t7c2_score_report.json
-   ```
+Optional key: `strength_summary`. Keep `/private/path/t7c2_seed.json` outside any directory that will be distributed to reviewers, and store it owner-only (for example `chmod 600 /private/path/t7c2_seed.json` on POSIX). Generated answer-key and built-cohort files are written with owner-only permissions by the tool.
+
+### 2.2 Build Z3 evidence and generate the blinded bundle
+
+From the `mumei-demo` checkout, with a sibling `mumei-agent` checkout and its `.venv` prepared (`uv sync --extra test` in `../mumei-agent` if needed). The sibling checkout must have a pinnable HEAD and no tracked uncommitted modifications; otherwise the builder fails closed instead of misattributing evidence to HEAD:
+
+```bash
+python3 scripts/t7c2_blinded_packets.py generate-from-seed \
+  --seed-file /private/path/t7c2_seed.json \
+  --out-dir /private/path/t7c2_bundle \
+  --answer-key-out /private/path/t7c2_answer_key.json \
+  --cohort-out /private/path/t7c2_built_cohort.json \
+  --salt <private-random-hex-salt>
+```
+
+This one command:
+
+1. validates the seed fail-closed;
+2. runs real `mumei-agent compare_atom_specs` Z3 comparisons for every case;
+3. rejects `not_checkable`, malformed, or mechanically inconsistent evidence;
+4. writes the private Z3-backed cohort (`mumei-demo.t7c2-cohort/v0`);
+5. writes reviewer-blinded packets sorted by blinded packet ID;
+6. pins the exact built-cohort SHA-256 in `packets_manifest.json` as `cohort_file_sha256`.
+
+
+Use a freshly generated random lowercase hex salt of at least 32 characters for each real cohort (for example, record the output of `openssl rand -hex 16` in the coordinator's private notes and substitute it above). The salt is not a credential, but it must not be shared with reviewers because packet IDs are deterministic digests of `salt:case_key`; the answer key records the salt used for the generated bundle.
+
+If the sibling checkout is elsewhere or the venv interpreter is not auto-detected, add:
+
+```bash
+  --mumei-agent-repo /path/to/mumei-agent \
+  --mumei-agent-python /path/to/mumei-agent/.venv/bin/python
+```
+
+`MUMEI_AGENT_PYTHON` may also point at the venv interpreter. Use `--z3-timeout-ms` only when a cohort-specific solver budget is intentionally chosen; the default is 2000 ms per case.
+
+To build the private cohort without generating packets (for adjudicator inspection before distribution):
+
+```bash
+python3 scripts/t7c2_blinded_packets.py build-cohort \
+  --seed-file /private/path/t7c2_seed.json \
+  --output /private/path/t7c2_built_cohort.json
+```
+
+For an already-built private cohort, packet generation remains available as:
+
+```bash
+python3 scripts/t7c2_blinded_packets.py generate \
+  --cohort-file /private/path/t7c2_built_cohort.json \
+  --out-dir /private/path/t7c2_bundle \
+  --answer-key-out /private/path/t7c2_answer_key.json \
+  --salt <private-random-hex-salt>
+```
+
+### 2.3 Distribute ONLY reviewer-safe files
+
+Send each independent human reviewer (never synthetic/AI identifiers; at least one reviewer per packet, and use two or more when inter-rater agreement is desired):
+
+- `packets/*.json`
+- one fresh copy of `verdict_sheet_template.json`, renamed e.g. `verdicts_reviewer_a.json`, `verdicts_reviewer_b.json`
+
+**Sequester (NEVER send to reviewers)**:
+
+- `/private/path/t7c2_seed.json`
+- `/private/path/t7c2_built_cohort.json`
+- `/private/path/t7c2_answer_key.json`
+
+Allowed reviewer verdicts per packet: `approve_spec_change`, `reject_spec_change`, `fix_implementation`, `needs_more_context`. Each reviewer must explicitly set both `reviewer_is_independent_human` and `not_packet_author_attestation` to `true` in their returned sheet; the template ships both as `false` so attestations cannot be inherited by accident.
+
+### 2.4 Score completed human verdict sheets
+
+Score independently returned sheets fail-closed (manifest/answer-key digest mismatch, synthetic reviewer IDs, rehearsal cohorts, missing Z3 evidence, or under-sized coverage all stay `not-measurable`):
+
+```bash
+python3 scripts/t7c2_blinded_packets.py score \
+  --manifest /private/path/t7c2_bundle/packets_manifest.json \
+  --answer-key /private/path/t7c2_answer_key.json \
+  --verdicts /private/path/verdicts_reviewer_a.json \
+              /private/path/verdicts_reviewer_b.json \
+  --output /private/path/t7c2_score_report.json
+```
+
+The score report is measurement evidence only when it is derived from real independent human verdict sheets. Packet generation alone never changes T7 C2 from `not-measurable`.
 
 ## 3. Digest Pins
 

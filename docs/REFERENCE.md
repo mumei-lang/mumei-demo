@@ -215,7 +215,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/publish_execution_chain_head.py` | 1 | Witnessing-lite skeleton: publish an execution-chain head to consumer-controlled append-only storage. Phase B/C external anchoring is deferred — the measured marginal value over Phase-A-plus-pinning is exactly the wholesale-regeneration threat. This skeleton is the cheap intermediate: it appends the current chain head, with the publication timestamp and an optional lane label, to a jsonl ledger the consumer controls (a git-tracked file, a CI artifact, or anything append-only in practice). No upstream change is required. The ledger is consumer-controlled, so a producer rewriting history cannot erase past publications: any later presented head that is not a descendant of a published head is detectable by re-walking the presented chain — the full descendant check is the consumer checker's job; this script only publishes. Usage: publish_execution_chain_head.py <execution-log.jsonl> <ledger.jsonl> [--lane NAME] |
 | `scripts/check_execution_chain_continuity.py` | 2 | Continuity check for a continuously operating verification lane. Witnessing-lite in practice: the lane republishes its execution-chain head into a consumer-controlled ledger (a git-tracked jsonl file). This script verifies the chain itself, then checks continuity against the ledger: - the newest published head for the lane must appear in the presented chain (the presented chain is a descendant continuation), or equal the presented head exactly (no new verifications since publication); - anything else means the lane's history was rolled back or regenerated — exactly the wholesale-regeneration class a witnessless chain cannot catch on its own. Usage: check_execution_chain_continuity.py <execution-log.jsonl> <ledger.jsonl> [--lane NAME] [--json] Exit 0 when the chain is consistent and continuous, 1 otherwise. |
 | `scripts/sigsum_monitor.py` | 8 | Sigsum log monitor: scan for unexpected key usage (witnessing sigsum upgrade, S3). |
-| `scripts/t7c2_blinded_packets.py` | 0 | Generate blinded T7 C2 human-review packets and score independent human verdicts. |
+| `scripts/t7c2_blinded_packets.py` | 0 | Build Z3-backed T7 C2 cohorts, generate blinded human-review packets, and score independent human verdicts. |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
 
 ### `scripts/generate_report.py`
@@ -1252,11 +1252,11 @@ Sigsum log monitor: scan for unexpected key usage (witnessing sigsum upgrade, S3
 
 ### `scripts/t7c2_blinded_packets.py`
 
-Generate blinded T7 C2 human-review packets and score independent human verdicts.
+Build Z3-backed T7 C2 cohorts, generate blinded human-review packets, and score independent human verdicts.
 
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
-| `command` | `{generate, score}` | yes | — | — |
+| `command` | `{build-cohort, generate-from-seed, generate, score}` | yes | — | — |
 
 ### `dashboard/cli_report.py`
 

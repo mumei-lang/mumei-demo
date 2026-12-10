@@ -88,6 +88,8 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.replacement-implementation-recheck/v0": "docs/schemas/replacement-recheck-family.md",
     "mumei-demo.machine-tv-bench/v1": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.machine-tv-run-diff/v1": "docs/schemas/measurement-machinery-family.md",
+    "mumei-demo.t7c2-cohort-seed/v0": "docs/schemas/t7c2-cohort-family-v0.md",
+    "mumei-demo.t7c2-cohort/v0": "docs/schemas/t7c2-cohort-family-v0.md",
     "mumei-demo.native-boundary-replay/v1": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.lean-dual-check-recheck/v1": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.llm-contract-mutation-survival/v0": "docs/schemas/measurement-machinery-family.md",
@@ -171,8 +173,9 @@ def build_registry():
         }
         spec = KNOWN_LAYOUT_SPECS.get(schema_id)
         if spec is not None and entry["layout_spec"] is None:
-            spec_bytes = (ROOT / spec).read_bytes()
             entry["layout_spec"] = spec
+        if entry["layout_spec"] is not None:
+            spec_bytes = (ROOT / entry["layout_spec"]).read_bytes()
             entry["layout_spec_sha256"] = hashlib.sha256(spec_bytes).hexdigest()
         entries.append(entry)
     return {
