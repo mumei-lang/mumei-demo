@@ -2431,12 +2431,13 @@ def _write_fake_provenance_validator(agent_repo):
     )
 
 
-def _provenance_rows(run_id):
-    rows = [
-        {"schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_start", "run_id": run_id},
-        {"schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_end", "run_id": run_id,
-         "event_count": 0},
-    ]
+def _provenance_rows(run_id, event_count=0):
+    rows = [{"schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_start", "run_id": run_id}]
+    rows.extend({"schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "event", "run_id": run_id,
+                 "sequence": index, "status": "success"}
+                for index in range(1, event_count + 1))
+    rows.append({"schema": rsa.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_end", "run_id": run_id,
+                 "event_count": event_count})
     return "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows)
 
 
@@ -2463,9 +2464,14 @@ def test_audit_specimen_binds_distinct_llm_provenance_sidecars(tmp_path, monkeyp
         fixed = "return 2" in (target / "app.py").read_text()
         assert provenance_output is not None
         run_id = f"{'fixed' if fixed else 'base'}-{fmt}"
-        provenance_output.write_text(_provenance_rows(run_id))
+        provenance_output.write_text(_provenance_rows(run_id, event_count=1))
         seen.append((fmt, fixed, run_id))
-        return _fake_run_audit([])(agent_repo, mumei_bin, target, fmt, timeout, allow_llm)
+        rc, stdout, stderr = _fake_run_audit([])(agent_repo, mumei_bin, target, fmt, timeout, allow_llm)
+        if fmt == "json":
+            audit = json.loads(stdout)
+            audit["llm_usage"] = {"calls": 1, "prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+            stdout = json.dumps(audit)
+        return rc, stdout, stderr
 
     monkeypatch.setattr(rsa, "run_audit", fake)
     rsa.audit_specimen(d, tmp_path, "mumei", 5, LLM_META, llm_provenance=True)
@@ -2488,7 +2494,7 @@ def test_audit_specimen_binds_distinct_llm_provenance_sidecars(tmp_path, monkeyp
         data = (out / row["path"]).read_bytes()
         assert row["sha256"] == hashlib.sha256(data).hexdigest()
         assert row["bytes"] == len(data)
-        assert row["event_count"] == 0
+        assert row["event_count"] == 1
     assert "operational provenance only" in binding["evidence_boundary"]
     assert len(seen) == 4
 
