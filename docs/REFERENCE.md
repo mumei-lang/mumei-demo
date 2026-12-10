@@ -125,12 +125,12 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | Script | Option count | Description |
 |---|---:|---|
 | `scripts/generate_report.py` | 9 | Render a Mumei demo result. |
-| `scripts/run_specimen_audits.py` | 11 | Run `mumei-agent audit` over every specimen and score it against DEFECTS.json. |
+| `scripts/run_specimen_audits.py` | 12 | Run `mumei-agent audit` over every specimen and score it against DEFECTS.json. |
 | `scripts/extract_adjudication_worksheet.py` | 4 | Extract unreviewed and stale specimen-audit findings into a human-review worksheet. |
 | `scripts/run_baselines.py` | 13 | Run off-the-shelf static analyzers over the specimens and score them like the audit. |
 | `scripts/run_llm_only.py` | 8 | Ask an LLM alone (no Mumei) to review the specimens, and score it like the baselines. |
 | `scripts/compare_arms.py` | 2 | Compare three ways of reviewing the specimen corpus side by side. |
-| `scripts/lane_c_round.py` | 16 | Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver. |
+| `scripts/lane_c_round.py` | 18 | Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver. |
 | `scripts/capture_openrouter_preflight.py` | 4 | Capture a minimal OpenRouter preflight probe without recording credentials. The raw response body is evidence for pre-registered LLM measurements. Request headers are never written. Response headers are limited to non-credential routing/tracing fields, and the capture fails closed if the provider key is echoed in the response body. |
 | `scripts/run_prompt_round3.py` | 4 | Run the pre-registered prompt-round-3 contract measurement. The runner keeps the round-2 control prompt and round-3 intervention prompt in one harness commit, selected explicitly by `--contract-prompt-round`. It captures provider preflight evidence before generation, runs interleaved paired arms in separate git worktrees, vendors every round artifact bytes-first, and permits at most one whole-round retry after an operational failure. |
 | `scripts/report_prompt_round3.py` | 4 | Analyze and render the pre-registered prompt-round-3 measurement. The report recomputes statistics from vendored artifact bytes after checking their sha256/byte pins. It never trusts the convenience metrics copied into the measurement manifest. Offline antecedent-vacuity mutation reports are generated only after confirming that the current tracked checkout exactly matches the measurement commit and that the verifier/Z3 bytes match the measurement pins; those reports are mechanistic evidence only. |
@@ -256,6 +256,7 @@ Run `mumei-agent audit` over every specimen and score it against DEFECTS.json.
 | `--specimens-readme` | `<SPECIMENS_README>` | no | `specimens/README.md` | — |
 | `--top-readme` | `<TOP_README>` | no | `README.md` | — |
 | `--with-llm` | — | no | `false` | explicitly opt in to an LLM-backed audit run. Without this flag the audit subprocess never sees a provider key (LLM_API_KEY and OPENAI_API_KEY are blanked in the child environment), enforcing the corpus rule that LLM audits never run unasked |
+| `--llm-provenance` | — | no | `false` | with --with-llm, write mumei-agent LLM provenance JSONL sidecars for the JSON and markdown audit invocations and digest-bind them in coverage.json; operational provenance only, never correctness evidence |
 | `--render-only` | — | no | `false` | re-render scoreboard SVGs and README blocks from history.json without running any audits |
 | `--rescore` | — | no | `false` | re-score the committed audit/audit.json files with the current adjudications.json and record the result, without running any audits |
 
@@ -332,6 +333,8 @@ Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver.
 | `--timeout` | `<TIMEOUT>` | no | `900` | per-audit timeout passed to the runner |
 | `--invocation-timeout` | `<INVOCATION_TIMEOUT>` | no | `3900` | — |
 | `--llm-temperature` | `<LLM_TEMPERATURE>` | no | — | run: sampling temperature set as LLM_TEMPERATURE for every audit (default: unset, provider default) |
+| `--llm-provenance` | — | no | — | run: capture mumei-agent LLM provenance sidecars (default for new rounds) |
+| `--no-llm-provenance` | — | no | — | run: explicitly omit provenance capture; recorded in the round protocol |
 | `--round-label` | `<ROUND_LABEL>` | no | `round2` | summarize: key for this round's counts |
 | `--prior-round` | `<LABEL=REV:ROUND_DIR>` | no | `` | summarize: also compare with an earlier round's evidence directory at REV |
 | `--baseline-rev` | `<BASELINE_REV>` | no | — | summarize: git revision of the baseline artifacts |

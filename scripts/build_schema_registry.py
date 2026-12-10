@@ -98,6 +98,7 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.defect-directed-mutation-sensitivity/v0": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.negative-domain-mutation-sensitivity/v0": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.openrouter-preflight/v0": "docs/schemas/openrouter-preflight-v0.md",
+    "mumei-demo.lane-c-llm-provenance-binding/v0": "docs/schemas/lane-c-llm-provenance-binding-v0.md",
     "mumei-demo.prompt-round3-run/v0": "docs/schemas/prompt-round3-run-v0.md",
     "mumei-demo.prompt-round3-analysis/v0": "docs/schemas/prompt-round3-analysis-v0.md",
     "mumei-demo.prompt-round2-antecedent-vacuity-reconstruction-manifest/v0": "docs/schemas/prompt-round2-antecedent-vacuity-reconstruction-v0.md",

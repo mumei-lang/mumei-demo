@@ -34,6 +34,7 @@ import argparse
 import codecs
 import datetime as dt
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -229,8 +230,14 @@ def apply_fixed_patch(patch: Path, scratch: Path) -> None:
         raise SystemExit(f"{patch}: does not apply: {proc.stderr.strip()}")
 
 
+def audit_command_description(llm_provenance: bool = False) -> str:
+    if llm_provenance:
+        return AUDIT_COMMAND + " --llm-provenance-output <invocation-sidecar-jsonl>"
+    return AUDIT_COMMAND
+
+
 def run_audit(agent_repo: Path, mumei_bin: str, target: Path, fmt: str, timeout: int,
-              allow_llm: bool = False) -> tuple[int, str, str]:
+              allow_llm: bool = False, provenance_output: Path | None = None) -> tuple[int, str, str]:
     env = dict(os.environ, MUMEI_BIN=mumei_bin)
     if not allow_llm:
         # Machinery-level enforcement of the corpus rule "don't run LLM audits
@@ -243,8 +250,209 @@ def run_audit(agent_repo: Path, mumei_bin: str, target: Path, fmt: str, timeout:
         "uv", "run", "python", "-m", "agent", "audit",
         "--code-file", str(target), "--format", fmt, "--fail-on", "never",
     ]
+    if provenance_output is not None:
+        cmd.extend(["--llm-provenance-output", str(provenance_output)])
     proc = subprocess.run(cmd, cwd=agent_repo, env=env, capture_output=True, text=True, timeout=timeout)
     return proc.returncode, proc.stdout, proc.stderr
+
+
+LLM_PROVENANCE_BINDING_SCHEMA = "mumei-demo.lane-c-llm-provenance-binding/v0"
+LLM_PROVENANCE_CAPTURE_SCHEMA = "mumei-agent.llm-provenance/v1"
+LLM_PROVENANCE_EVIDENCE_BOUNDARY = "operational provenance only; not correctness, defect absence, finding truth or falsity, approval, adequacy, semantic-equivalence, or production-acceptance evidence"
+LLM_PROVENANCE_JSON_SIDECAR = "llm-provenance.jsonl"
+LLM_PROVENANCE_MARKDOWN_SIDECAR = "llm-provenance.markdown.jsonl"
+
+
+def load_llm_provenance_validator(agent_repo: Path):
+    """Load mumei-agent's sidecar validator without importing the audit package."""
+    path = agent_repo / "agent" / "llm_provenance.py"
+    spec = importlib.util.spec_from_file_location("mumei_agent_llm_provenance", path)
+    if spec is None or spec.loader is None or not path.is_file():
+        raise SystemExit(f"{agent_repo}: mumei-agent LLM provenance validator is unavailable")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    validate = getattr(module, "validate_jsonl_bytes", None)
+    if not callable(validate):
+        raise SystemExit(f"{path}: validate_jsonl_bytes is unavailable")
+    return validate
+
+
+def _object_without_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate object key {key!r}")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_json_constant(value: str) -> object:
+    raise ValueError(f"non-finite JSON constant {value!r}")
+
+
+def strict_json_loads(text: str) -> object:
+    return json.loads(text, object_pairs_hook=_object_without_duplicate_keys,
+                      parse_constant=_reject_nonfinite_json_constant)
+
+
+def light_validate_llm_provenance_sidecar(path: Path) -> list[str]:
+    """Structural cross-check; mumei-agent's validator remains authoritative."""
+    try:
+        rows = [strict_json_loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    except (OSError, UnicodeDecodeError, ValueError):
+        return ["malformed JSONL"]
+    if len(rows) < 2:
+        return ["missing run_start/run_end"]
+    if any(not isinstance(row, dict) for row in rows):
+        return ["non-object row"]
+    if rows[0].get("schema") != LLM_PROVENANCE_CAPTURE_SCHEMA or rows[0].get("record_type") != "run_start":
+        return ["invalid run_start"]
+    if rows[-1].get("schema") != LLM_PROVENANCE_CAPTURE_SCHEMA or rows[-1].get("record_type") != "run_end":
+        return ["invalid run_end"]
+    events = rows[1:-1]
+    problems = []
+    run_id = rows[0].get("run_id")
+    event_count = rows[-1].get("event_count")
+    if not isinstance(run_id, str) or not run_id:
+        problems.append("run_start run_id is not a non-empty string")
+    if type(event_count) is not int:
+        problems.append("run_end event_count is not an integer")
+    if rows[-1].get("run_id") != run_id or event_count != len(events):
+        problems.append("run boundary mismatch")
+    for index, event in enumerate(events, 1):
+        if event.get("schema") != LLM_PROVENANCE_CAPTURE_SCHEMA or event.get("record_type") != "event":
+            problems.append(f"event {index}: invalid row type")
+        elif event.get("run_id") != run_id or type(event.get("sequence")) is not int or event.get("sequence") != index:
+            problems.append(f"event {index}: run/sequence mismatch")
+    return problems
+
+
+def validate_llm_provenance_sidecar(path: Path, agent_repo: Path) -> None:
+    if not path.is_file():
+        raise SystemExit(f"{path}: LLM provenance sidecar was not written")
+    problems = load_llm_provenance_validator(agent_repo)(path.read_bytes())
+    if problems:
+        raise SystemExit(f"{path}: invalid LLM provenance sidecar: {'; '.join(problems[:3])}")
+
+
+def llm_provenance_sidecar_specs(out_dir: Path) -> list[tuple[str, Path, str]]:
+    specs = [
+        ("audit.json", out_dir / LLM_PROVENANCE_JSON_SIDECAR, LLM_PROVENANCE_JSON_SIDECAR),
+        ("audit.md", out_dir / LLM_PROVENANCE_MARKDOWN_SIDECAR, LLM_PROVENANCE_MARKDOWN_SIDECAR),
+    ]
+    fixed_dir = out_dir / "fixed"
+    if (fixed_dir / "audit.json").is_file():
+        specs.extend([
+            ("fixed/audit.json", fixed_dir / LLM_PROVENANCE_JSON_SIDECAR,
+             f"fixed/{LLM_PROVENANCE_JSON_SIDECAR}"),
+            ("fixed/audit.md", fixed_dir / LLM_PROVENANCE_MARKDOWN_SIDECAR,
+             f"fixed/{LLM_PROVENANCE_MARKDOWN_SIDECAR}"),
+        ])
+    return specs
+
+
+def _provenance_rows_or_none(path: Path) -> list[object] | None:
+    try:
+        return [strict_json_loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+
+
+def llm_provenance_call_consistency_problems(sidecar_path: Path, audit_json_path: Path) -> list[str]:
+    """Lower-bound consistency between a JSON audit report and its capture sidecar.
+
+    `llm_usage.calls` counts only responses carrying provider usage data, so exact
+    equality with capture events is not a valid completeness proof. When that
+    count is positive, however, a capture with fewer events or no successful event
+    is necessarily incomplete for the central audit path.
+    """
+    try:
+        audit = strict_json_loads(audit_json_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return ["corresponding audit report unavailable or malformed"]
+    if not isinstance(audit, dict):
+        return ["corresponding audit report is not an object"]
+    usage = audit.get("llm_usage")
+    if usage is None:
+        return []
+    calls = usage.get("calls") if isinstance(usage, dict) else None
+    if type(calls) is not int or calls < 0:
+        return ["corresponding audit report has invalid llm_usage.calls"]
+    if calls == 0:
+        return []
+    rows = _provenance_rows_or_none(sidecar_path)
+    if rows is None or len(rows) < 2 or any(not isinstance(row, dict) for row in rows):
+        return []
+    event_count = rows[-1].get("event_count")
+    if type(event_count) is not int or event_count < calls:
+        return [f"capture count below usage-reporting LLM calls ({event_count} < {calls})"]
+    events = rows[1:-1]
+    if not any(event.get("status") == "success" for event in events):
+        return ["no successful captured LLM event despite usage-reporting audit calls"]
+    return []
+
+
+def provenance_sidecar_entry(path: Path, output: str, relative: str) -> dict:
+    data = path.read_bytes()
+    rows = [strict_json_loads(line) for line in data.decode("utf-8").splitlines()]
+    return {
+        "output": output,
+        "path": relative,
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "bytes": len(data),
+        "run_id": rows[0]["run_id"],
+        "event_count": rows[-1]["event_count"],
+    }
+
+
+def collect_llm_provenance_binding(out_dir: Path) -> dict:
+    """Digest-bind every provenance sidecar belonging to one audit output root.
+
+    This is operational chain-of-custody metadata only. It never promotes LLM
+    hypotheses or provenance identifiers to correctness/approval evidence.
+    """
+    specs = llm_provenance_sidecar_specs(out_dir)
+    artifacts = []
+    missing = []
+    for output, path, relative in specs:
+        if not path.is_file():
+            missing.append(relative)
+            continue
+        shape_problems = light_validate_llm_provenance_sidecar(path)
+        if shape_problems:
+            raise SystemExit(f"{path}: structurally invalid LLM provenance sidecar: "
+                             f"{'; '.join(shape_problems[:3])}")
+        if output.endswith("audit.json"):
+            consistency = llm_provenance_call_consistency_problems(path, out_dir / output)
+            if consistency:
+                raise SystemExit(f"{path}: inconsistent LLM provenance capture: "
+                                 f"{'; '.join(consistency[:3])}")
+        artifacts.append(provenance_sidecar_entry(path, output, relative))
+    if missing:
+        raise SystemExit(f"{out_dir}: missing LLM provenance sidecar(s): {', '.join(missing)}")
+    return {
+        "schema": LLM_PROVENANCE_BINDING_SCHEMA,
+        "capture_schema": LLM_PROVENANCE_CAPTURE_SCHEMA,
+        "evidence_boundary": LLM_PROVENANCE_EVIDENCE_BOUNDARY,
+        "artifacts": artifacts,
+    }
+
+
+def clear_llm_provenance_sidecars(out_dir: Path) -> None:
+    for path in (
+        out_dir / LLM_PROVENANCE_JSON_SIDECAR,
+        out_dir / LLM_PROVENANCE_MARKDOWN_SIDECAR,
+        out_dir / "fixed" / LLM_PROVENANCE_JSON_SIDECAR,
+        out_dir / "fixed" / LLM_PROVENANCE_MARKDOWN_SIDECAR,
+    ):
+        if not path.exists() and not path.is_symlink():
+            continue
+        if not path.is_file():
+            raise SystemExit(f"{path}: refusing to treat non-file provenance sidecar path as generated output")
+        try:
+            path.unlink()
+        except OSError as exc:
+            raise SystemExit(f"{path}: unable to remove stale provenance sidecar: {exc}") from exc
 
 
 def collect_findings(file_result: dict) -> list[dict]:
@@ -786,7 +994,8 @@ def build_coverage(specimen_dir: Path, defects_doc: dict, audit: dict, rc_json: 
 
 
 def rescore_specimen(specimen_dir: Path, adjudications: list[dict] | None,
-                     finding_reviews: list[dict] | None, llm: bool = False) -> dict:
+                     finding_reviews: list[dict] | None, llm: bool = False,
+                     agent_repo: Path | None = None) -> dict:
     """Re-score the committed audit/audit.json with the current rulings,
     keeping the audit's exit codes and run metadata from coverage.json.
     Refuses when the specimen changed since the audit. Nothing is written."""
@@ -815,15 +1024,30 @@ def rescore_specimen(specimen_dir: Path, adjudications: list[dict] | None,
             raise SystemExit(f"{specimen_dir.name}: {FIXED_PATCH} has no "
                              f"{(out_dir / 'fixed' / 'audit.json').relative_to(specimen_dir)}; "
                              "run a full audit first")
-    return build_coverage(specimen_dir, defects_doc, audit,
-                          previous.get("audit_exit_code", 0),
-                          previous.get("audit_markdown_exit_code", 0),
-                          previous["meta"], adjudications, finding_reviews, current, fixed_audit)
+    coverage = build_coverage(specimen_dir, defects_doc, audit,
+                              previous.get("audit_exit_code", 0),
+                              previous.get("audit_markdown_exit_code", 0),
+                              previous["meta"], adjudications, finding_reviews, current, fixed_audit)
+    provenance_capture = bool(previous["meta"].get("llm_provenance_capture"))
+    has_provenance_binding = "llm_provenance" in previous
+    if provenance_capture != has_provenance_binding:
+        raise SystemExit(f"{specimen_dir.name}: LLM provenance capture metadata and coverage binding are inconsistent; "
+                         "run a full audit first")
+    if has_provenance_binding:
+        if agent_repo is not None:
+            for _, sidecar_path, _ in llm_provenance_sidecar_specs(out_dir):
+                validate_llm_provenance_sidecar(sidecar_path, agent_repo)
+        rebound = collect_llm_provenance_binding(out_dir)
+        if rebound != previous["llm_provenance"]:
+            raise SystemExit(f"{specimen_dir.name}: committed LLM provenance binding does not match the sidecar bytes; "
+                             "run a full audit first")
+        coverage["llm_provenance"] = previous["llm_provenance"]
+    return coverage
 
 
 def audit_specimen(specimen_dir: Path, agent_repo: Path, mumei_bin: str, timeout: int,
                    meta: dict, adjudications: list[dict] | None = None,
-                   finding_reviews: list[dict] | None = None) -> dict:
+                   finding_reviews: list[dict] | None = None, llm_provenance: bool = False) -> dict:
     label = str(specimen_dir.relative_to(REPO_ROOT))
     defects_doc = json.loads((specimen_dir / "DEFECTS.json").read_text(encoding="utf-8"))
     files = audit_files(specimen_dir)
@@ -832,24 +1056,28 @@ def audit_specimen(specimen_dir: Path, agent_repo: Path, mumei_bin: str, timeout
     patch = specimen_dir / FIXED_PATCH
     out_dir = audit_dir(specimen_dir, entry_llm(meta))
     allow_llm = entry_llm(meta)
+    clear_llm_provenance_sidecars(out_dir)
     audit = _audit_copy(specimen_dir, files, label, agent_repo, mumei_bin, timeout,
-                        out_dir, None, allow_llm)
+                        out_dir, None, allow_llm, llm_provenance)
     fixed_audit = None
     if patch.is_file():
         fixed_audit = _audit_copy(specimen_dir, files, label, agent_repo, mumei_bin, timeout,
-                                  out_dir / "fixed", patch, allow_llm)
+                                  out_dir / "fixed", patch, allow_llm, llm_provenance)
     coverage = build_coverage(specimen_dir, defects_doc, audit, 0, 0, meta, adjudications,
                               finding_reviews, specimen_hash(specimen_dir), fixed_audit)
+    if llm_provenance:
+        coverage["llm_provenance"] = collect_llm_provenance_binding(out_dir)
     write_coverage(specimen_dir, coverage)
     return coverage
 
 
 def _audit_copy(specimen_dir: Path, files: list[Path], label: str, agent_repo: Path,
                 mumei_bin: str, timeout: int, out_dir: Path, patch: Path | None,
-                allow_llm: bool = False) -> dict:
+                allow_llm: bool = False, llm_provenance: bool = False) -> dict:
     """Audit a scratch copy of the specimen (with `patch` applied, if given),
     write audit.json/audit.md to out_dir and return the audit with scratch
     paths rewritten to the specimen label."""
+    what = f"{label} (fixed)" if patch is not None else label
     with tempfile.TemporaryDirectory(prefix="specimen-audit-") as tmp:
         scratch = Path(tmp) / specimen_dir.name
         for f in files:
@@ -859,21 +1087,35 @@ def _audit_copy(specimen_dir: Path, files: list[Path], label: str, agent_repo: P
         if patch is not None:
             apply_fixed_patch(patch, scratch)
         scratch_str = str(scratch.resolve())
-        rc_json, out_json, err_json = run_audit(agent_repo, mumei_bin, scratch, "json", timeout, allow_llm)
-        rc_md, out_md, _ = run_audit(agent_repo, mumei_bin, scratch, "markdown", timeout, allow_llm)
-    what = f"{label} (fixed)" if patch is not None else label
-    try:
-        audit = json.loads(out_json)
-    except json.JSONDecodeError:
-        raise SystemExit(f"{what}: audit did not return JSON (exit {rc_json}):\n{err_json[-2000:]}")
-    failure = audit_failure(rc_json, rc_md, audit)
-    if failure:
-        raise SystemExit(f"{what}: {failure}")
-    audit = rewrite_paths(audit, scratch_str, label)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (out_dir / "audit.md").write_text(out_md.replace(scratch_str, label), encoding="utf-8")
-    return audit
+        json_provenance_tmp = Path(tmp) / LLM_PROVENANCE_JSON_SIDECAR
+        markdown_provenance_tmp = Path(tmp) / LLM_PROVENANCE_MARKDOWN_SIDECAR
+        provenance_kwargs = {}
+        if llm_provenance:
+            provenance_kwargs["provenance_output"] = json_provenance_tmp
+        rc_json, out_json, err_json = run_audit(
+            agent_repo, mumei_bin, scratch, "json", timeout, allow_llm, **provenance_kwargs)
+        if llm_provenance:
+            provenance_kwargs["provenance_output"] = markdown_provenance_tmp
+        rc_md, out_md, _ = run_audit(
+            agent_repo, mumei_bin, scratch, "markdown", timeout, allow_llm, **provenance_kwargs)
+        try:
+            audit = json.loads(out_json)
+        except json.JSONDecodeError:
+            raise SystemExit(f"{what}: audit did not return JSON (exit {rc_json}):\n{err_json[-2000:]}")
+        failure = audit_failure(rc_json, rc_md, audit)
+        if failure:
+            raise SystemExit(f"{what}: {failure}")
+        if llm_provenance:
+            validate_llm_provenance_sidecar(json_provenance_tmp, agent_repo)
+            validate_llm_provenance_sidecar(markdown_provenance_tmp, agent_repo)
+        audit = rewrite_paths(audit, scratch_str, label)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if llm_provenance:
+            shutil.move(str(json_provenance_tmp), out_dir / LLM_PROVENANCE_JSON_SIDECAR)
+            shutil.move(str(markdown_provenance_tmp), out_dir / LLM_PROVENANCE_MARKDOWN_SIDECAR)
+        (out_dir / "audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (out_dir / "audit.md").write_text(out_md.replace(scratch_str, label), encoding="utf-8")
+        return audit
 
 
 def pct(n: int, d: int) -> str:
@@ -1976,6 +2218,10 @@ def build_parser() -> argparse.ArgumentParser:
                              "the audit subprocess never sees a provider key (LLM_API_KEY and "
                              "OPENAI_API_KEY are blanked in the child environment), enforcing "
                              "the corpus rule that LLM audits never run unasked")
+    parser.add_argument("--llm-provenance", action="store_true",
+                        help="with --with-llm, write mumei-agent LLM provenance JSONL sidecars "
+                             "for the JSON and markdown audit invocations and digest-bind them "
+                             "in coverage.json; operational provenance only, never correctness evidence")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--render-only", action="store_true",
                       help="re-render scoreboard SVGs and README blocks from history.json "
@@ -2025,6 +2271,11 @@ def main(argv: list[str]) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
+    if args.llm_provenance and not args.with_llm:
+        parser.error("--llm-provenance requires --with-llm")
+    if args.llm_provenance and (args.render_only or args.rescore):
+        parser.error("--llm-provenance only applies to a new audit run")
+
     if args.render_only:
         render_scoreboard(Path(args.scoreboard_dir), Path(args.specimens_readme),
                           Path(args.top_readme))
@@ -2045,7 +2296,8 @@ def main(argv: list[str]) -> int:
             if llm and not all(have):
                 raise SystemExit("--rescore: with-LLM audit output exists for only some specimens; "
                                  "run a full with-LLM audit first")
-            coverages = [rescore_specimen(d, adjudications, finding_reviews, llm) for d in dirs]
+            coverages = [rescore_specimen(d, adjudications, finding_reviews, llm,
+                                          Path(args.mumei_agent_repo).resolve()) for d in dirs]
             metas = {json.dumps(cov["meta"], sort_keys=True) for cov in coverages}
             if len(metas) != 1:
                 raise SystemExit("--rescore: audit outputs come from different runs; "
@@ -2064,7 +2316,7 @@ def main(argv: list[str]) -> int:
             for stat, value in prior_run_stats(previous_runs, mode, run_meta.get("generated_at")).items():
                 if stat not in run_meta:
                     run_meta[stat] = value
-            run_meta["command"] = AUDIT_COMMAND
+            run_meta["command"] = audit_command_description(bool(run_meta.get("llm_provenance_capture")))
             finish_run(coverages, run_meta,
                        finding_reviews, args, staleness_coverages=all_rescored)
         return 0
@@ -2082,9 +2334,11 @@ def main(argv: list[str]) -> int:
         "mumei_version": version,
         "llm_configured": bool(args.with_llm) and llm_configured(agent_repo),
         "llm_opt_in": bool(args.with_llm),
-        "command": AUDIT_COMMAND,
+        "command": audit_command_description(bool(args.llm_provenance)),
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    if args.llm_provenance:
+        meta["llm_provenance_capture"] = True
     if args.with_llm and not llm_configured(agent_repo):
         raise SystemExit("--with-llm passed but no provider key is configured "
                          "(LLM_API_KEY/OPENAI_API_KEY empty in the environment and the agent "
@@ -2097,7 +2351,7 @@ def main(argv: list[str]) -> int:
     coverages = []
     for d in dirs:
         cov = audit_specimen(d, agent_repo, mumei_bin, args.timeout, meta, adjudications,
-                             finding_reviews)
+                             finding_reviews, llm_provenance=args.llm_provenance)
         _print_coverage(cov)
         coverages.append(cov)
     if not args.specimens:
