@@ -184,3 +184,17 @@ business/domain decision record only: never approval, correctness, production
 or business adequacy, or semantic-equivalence evidence. The decision never
 upgrades approval states; the traceability mirror's approval states remain
 uniformly `unreviewed`.
+
+## 2026-12-10 digest-pin remediation
+
+This addendum pins the raw application artifacts already referenced above. It
+does not change the historical date, decision, chain, or conclusions in this
+report.
+
+| Raw artifact | SHA-256 | Byte length |
+|---|---|---:|
+| `proofs/human-decision-application/payment-ledger-p1/application.json` | `d649e5981f9887a2cc1b7c327cc4a7bbc3424f3bc1dcc77273aba3b26254f7e8` | 5145 |
+| `proofs/human-decision-application/payment-ledger-p1/external-event.retrieval-recorded.json` | `131b3e56da608af4a88feed1a2b4c33dede8208bfc02b63f4019c61bc46127d7` | 1337 |
+| `proofs/human-decision-application/payment-ledger-p1/requirements.after.json` | `ae862974c5659c41bdcf107247cd2a68b178b7be7a2978e277862a3dfd447e8a` | 7714 |
+| `proofs/human-decision-application/payment-ledger-p1/decision-packet.consumed.json` | `5a6678358e52ad15f899def413617f6b982499543e29c90bad9ef0ff9b18db55` | 3520 |
+| `proofs/human-decision-application/payment-ledger-p1/decision-packet.consumed.md` | `dd2fb436d118be08b99e75b930a31833d2bb54899bdcdac87a752499857bcd1a` | 3049 |
