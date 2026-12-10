@@ -76,11 +76,12 @@ paragraph, the round is void before measurement starts.
   material absent. Measurement may start only on HTTP 200. The preflight
   artifact is vendored and sha256-pinned in the results document. A non-200
   preflight means the round does not start; it is not a measurement outcome.
-- Each generation artifact must record the provider response/request `id`
-  field when present in the provider response, or explicitly record its
-  absence. Raw provider secrets are never recorded. This is forward-looking
-  evidence-chain capture only; it does not claim recovery of historical
-  `llm_request_id` chains.
+- Each generation artifact must record the provider response body top-level
+  `id` as `llm_response_id` when present, and the response header
+  `x-request-id` as `llm_request_id` when present; absence of either field
+  is recorded explicitly. Raw provider secrets are never recorded. This is
+  forward-looking evidence-chain capture only; it does not claim recovery of
+  historical `llm_request_id` chains.
 - Every round artifact is vendored byte-for-byte immediately after generation
   and before later runs can overwrite regenerable paths. The results document
   pins sha256 and byte length for every artifact.
