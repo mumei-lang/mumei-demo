@@ -79,7 +79,11 @@ def test_report_pins_every_raw_file():
     for rel in sorted(EXPECTED_FILES):
         p = ROUND / rel
         assert f"| `{rel}` | {p.stat().st_size} | `{sha(p)}` |" in text, rel
-    assert "pending_post_merge" in text
+    assert "67697e2925ef3d05bcc1cdeed5c91b5c7b7d36c9" in text
+    assert "a00ea7d6041fe26183b1624a4e42b3eb88a9648b648e4537774002be29c7ac7e" in text
+    assert "53637 bytes" in text
+    assert "b634b038e656a80f7967b637e1969fce0b81516e" in text
+    assert "pending_post_merge" not in text
 
 
 def test_run_protocol_and_pins_match_preregistration():
