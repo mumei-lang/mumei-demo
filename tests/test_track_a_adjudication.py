@@ -379,6 +379,40 @@ def test_full_workflow_scores_completed_real_human_sheets(tmp_path):
     assert score["digest_pins"]["finding_adjudications"]["alice"] == ta.sha256_file(adjudication)
 
 
+def test_uncertain_positive_adjudications_are_excluded_from_decisive_rates(tmp_path):
+    output, _manifest, _answer = _generate(tmp_path, positive_rows=3)
+    blinded = _complete_blinded(output)
+    adjudication = _complete_adjudication(_adjudication_template(output, blinded), label="confirmed_defect")
+    doc = ta.load_json(adjudication)
+    labels = ["confirmed_defect", "not_a_defect", "uncertain"]
+    for packet in doc["packets"]:
+        for index, finding in enumerate(packet["machine_findings"]):
+            finding["adjudication"] = labels[index]
+    ta.write_json(adjudication, doc)
+    score_path = output / "score.json"
+    code = ta.main(
+        [
+            "score",
+            "--coordinator-dir",
+            str(output / "coordinator"),
+            "--primary-reviewer",
+            "alice",
+            "--blinded-verdicts",
+            str(blinded),
+            "--adjudications",
+            str(adjudication),
+            "--output",
+            str(score_path),
+        ]
+    )
+    assert code == 0
+    score = ta.load_json(score_path)
+    assert score["positive_adjudication_counts"] == {"confirmed_defect": 1, "not_a_defect": 1, "uncertain": 1}
+    assert score["decisive_positive_adjudications"] == 2
+    assert score["human_attested_false_positive_rate"] == 0.5
+    assert score["human_attested_positive_precision"] == 0.5
+
+
 def test_blinded_defect_visibility_scoring(tmp_path):
     output, manifest, _answer = _generate(tmp_path)
     packet_id = manifest["packets"][0]["packet_id"]
