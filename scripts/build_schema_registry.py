@@ -90,6 +90,8 @@ KNOWN_LAYOUT_SPECS = {
     "mumei-demo.machine-tv-run-diff/v1": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.t7c2-cohort-seed/v0": "docs/schemas/t7c2-cohort-family-v0.md",
     "mumei-demo.t7c2-cohort/v0": "docs/schemas/t7c2-cohort-family-v0.md",
+    "mumei-demo.reviewer-distribution-package-report/v0": "docs/schemas/reviewer-distribution-packaging-v0.md",
+    "mumei-demo.reviewer-distribution-private-inventory/v0": "docs/schemas/reviewer-distribution-packaging-v0.md",
     "mumei-demo.native-boundary-replay/v1": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.lean-dual-check-recheck/v1": "docs/schemas/measurement-machinery-family.md",
     "mumei-demo.llm-contract-mutation-survival/v0": "docs/schemas/measurement-machinery-family.md",
