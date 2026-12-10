@@ -38,7 +38,7 @@ as a bundle, not isolated causal proof of #1721 alone.
 | round driver | `scripts/lane_c_round.py` git blob `a706fa4b7d68084926188d0e5005e19b2889b075`, identical to round 4 |
 | specimen runner | `scripts/run_specimen_audits.py` git blob `ca2b9c8322fb0abd0d40b96aa8681e3b68f9b424`, identical to round 4 |
 | mumei-agent | after `git fetch origin` and before the first specimen invocation, resolve `origin/develop`, record its full commit, and check out that exact commit detached in a clean worktree (`git status --porcelain` empty) with no further fetch or branch update before the round; it must contain #1721 merge commit `cb686aa81ca5cf94748e4fb4b94317c26101b08b`; the report records the full commit and the post-round-4 `agent/` changes in that pin |
-| mumei | `fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3` (`mumei 0.3`) in a clean worktree, debug build, LLVM 17 — unchanged from round 4 to minimize verifier drift in the secondary extraction-status comparison |
+| mumei | `fb5b4652fe9f80d6159bcbdb1fe71e654f8c31b3` (`mumei 0.7.3`) in a clean worktree, debug build, LLVM 17 — unchanged from round 4 to minimize verifier drift in the secondary extraction-status comparison |
 | model | `openai/gpt-6-luna` via OpenRouter (`LLM_BASE_URL=https://openrouter.ai/api/v1`, `LLM_MODEL=openai/gpt-6-luna`) |
 | temperature | `0`, set by the driver as `LLM_TEMPERATURE=0` for every audit (`--llm-temperature 0`) and recorded in `run.json` (`protocol.llm_temperature`, `pins.llm_temperature`) |
 | key | `LLM_API_KEY` bound for the run only; `OPENAI_API_KEY` unset; only set/unset booleans may be recorded |
