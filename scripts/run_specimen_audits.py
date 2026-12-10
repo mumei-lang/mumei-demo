@@ -258,7 +258,7 @@ def run_audit(agent_repo: Path, mumei_bin: str, target: Path, fmt: str, timeout:
 
 LLM_PROVENANCE_BINDING_SCHEMA = "mumei-demo.lane-c-llm-provenance-binding/v0"
 LLM_PROVENANCE_CAPTURE_SCHEMA = "mumei-agent.llm-provenance/v1"
-LLM_PROVENANCE_EVIDENCE_BOUNDARY = "operational provenance only; not correctness, approval, adequacy, semantic-equivalence, or production-acceptance evidence"
+LLM_PROVENANCE_EVIDENCE_BOUNDARY = "operational provenance only; not correctness, defect absence, finding truth or falsity, approval, adequacy, semantic-equivalence, or production-acceptance evidence"
 LLM_PROVENANCE_JSON_SIDECAR = "llm-provenance.jsonl"
 LLM_PROVENANCE_MARKDOWN_SIDECAR = "llm-provenance.markdown.jsonl"
 
@@ -335,6 +335,63 @@ def validate_llm_provenance_sidecar(path: Path, agent_repo: Path) -> None:
         raise SystemExit(f"{path}: invalid LLM provenance sidecar: {'; '.join(problems[:3])}")
 
 
+def llm_provenance_sidecar_specs(out_dir: Path) -> list[tuple[str, Path, str]]:
+    specs = [
+        ("audit.json", out_dir / LLM_PROVENANCE_JSON_SIDECAR, LLM_PROVENANCE_JSON_SIDECAR),
+        ("audit.md", out_dir / LLM_PROVENANCE_MARKDOWN_SIDECAR, LLM_PROVENANCE_MARKDOWN_SIDECAR),
+    ]
+    fixed_dir = out_dir / "fixed"
+    if (fixed_dir / "audit.json").is_file():
+        specs.extend([
+            ("fixed/audit.json", fixed_dir / LLM_PROVENANCE_JSON_SIDECAR,
+             f"fixed/{LLM_PROVENANCE_JSON_SIDECAR}"),
+            ("fixed/audit.md", fixed_dir / LLM_PROVENANCE_MARKDOWN_SIDECAR,
+             f"fixed/{LLM_PROVENANCE_MARKDOWN_SIDECAR}"),
+        ])
+    return specs
+
+
+def _provenance_rows_or_none(path: Path) -> list[object] | None:
+    try:
+        return [strict_json_loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+
+
+def llm_provenance_call_consistency_problems(sidecar_path: Path, audit_json_path: Path) -> list[str]:
+    """Lower-bound consistency between a JSON audit report and its capture sidecar.
+
+    `llm_usage.calls` counts only responses carrying provider usage data, so exact
+    equality with capture events is not a valid completeness proof. When that
+    count is positive, however, a capture with fewer events or no successful event
+    is necessarily incomplete for the central audit path.
+    """
+    try:
+        audit = strict_json_loads(audit_json_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return ["corresponding audit report unavailable or malformed"]
+    if not isinstance(audit, dict):
+        return ["corresponding audit report is not an object"]
+    usage = audit.get("llm_usage")
+    if usage is None:
+        return []
+    calls = usage.get("calls") if isinstance(usage, dict) else None
+    if type(calls) is not int or calls < 0:
+        return ["corresponding audit report has invalid llm_usage.calls"]
+    if calls == 0:
+        return []
+    rows = _provenance_rows_or_none(sidecar_path)
+    if rows is None or len(rows) < 2 or any(not isinstance(row, dict) for row in rows):
+        return []
+    event_count = rows[-1].get("event_count")
+    if type(event_count) is not int or event_count < calls:
+        return [f"capture count below usage-reporting LLM calls ({event_count} < {calls})"]
+    events = rows[1:-1]
+    if not any(event.get("status") == "success" for event in events):
+        return ["no successful captured LLM event despite usage-reporting audit calls"]
+    return []
+
+
 def provenance_sidecar_entry(path: Path, output: str, relative: str) -> dict:
     data = path.read_bytes()
     rows = [strict_json_loads(line) for line in data.decode("utf-8").splitlines()]
@@ -354,18 +411,7 @@ def collect_llm_provenance_binding(out_dir: Path) -> dict:
     This is operational chain-of-custody metadata only. It never promotes LLM
     hypotheses or provenance identifiers to correctness/approval evidence.
     """
-    specs = [
-        ("audit.json", out_dir / LLM_PROVENANCE_JSON_SIDECAR, LLM_PROVENANCE_JSON_SIDECAR),
-        ("audit.md", out_dir / LLM_PROVENANCE_MARKDOWN_SIDECAR, LLM_PROVENANCE_MARKDOWN_SIDECAR),
-    ]
-    fixed_dir = out_dir / "fixed"
-    if (fixed_dir / "audit.json").is_file():
-        specs.extend([
-            ("fixed/audit.json", fixed_dir / LLM_PROVENANCE_JSON_SIDECAR,
-             f"fixed/{LLM_PROVENANCE_JSON_SIDECAR}"),
-            ("fixed/audit.md", fixed_dir / LLM_PROVENANCE_MARKDOWN_SIDECAR,
-             f"fixed/{LLM_PROVENANCE_MARKDOWN_SIDECAR}"),
-        ])
+    specs = llm_provenance_sidecar_specs(out_dir)
     artifacts = []
     missing = []
     for output, path, relative in specs:
@@ -376,6 +422,11 @@ def collect_llm_provenance_binding(out_dir: Path) -> dict:
         if shape_problems:
             raise SystemExit(f"{path}: structurally invalid LLM provenance sidecar: "
                              f"{'; '.join(shape_problems[:3])}")
+        if output.endswith("audit.json"):
+            consistency = llm_provenance_call_consistency_problems(path, out_dir / output)
+            if consistency:
+                raise SystemExit(f"{path}: inconsistent LLM provenance capture: "
+                                 f"{'; '.join(consistency[:3])}")
         artifacts.append(provenance_sidecar_entry(path, output, relative))
     if missing:
         raise SystemExit(f"{out_dir}: missing LLM provenance sidecar(s): {', '.join(missing)}")
@@ -943,7 +994,8 @@ def build_coverage(specimen_dir: Path, defects_doc: dict, audit: dict, rc_json: 
 
 
 def rescore_specimen(specimen_dir: Path, adjudications: list[dict] | None,
-                     finding_reviews: list[dict] | None, llm: bool = False) -> dict:
+                     finding_reviews: list[dict] | None, llm: bool = False,
+                     agent_repo: Path | None = None) -> dict:
     """Re-score the committed audit/audit.json with the current rulings,
     keeping the audit's exit codes and run metadata from coverage.json.
     Refuses when the specimen changed since the audit. Nothing is written."""
@@ -982,6 +1034,9 @@ def rescore_specimen(specimen_dir: Path, adjudications: list[dict] | None,
         raise SystemExit(f"{specimen_dir.name}: LLM provenance capture metadata and coverage binding are inconsistent; "
                          "run a full audit first")
     if has_provenance_binding:
+        if agent_repo is not None:
+            for _, sidecar_path, _ in llm_provenance_sidecar_specs(out_dir):
+                validate_llm_provenance_sidecar(sidecar_path, agent_repo)
         rebound = collect_llm_provenance_binding(out_dir)
         if rebound != previous["llm_provenance"]:
             raise SystemExit(f"{specimen_dir.name}: committed LLM provenance binding does not match the sidecar bytes; "
@@ -2241,7 +2296,8 @@ def main(argv: list[str]) -> int:
             if llm and not all(have):
                 raise SystemExit("--rescore: with-LLM audit output exists for only some specimens; "
                                  "run a full with-LLM audit first")
-            coverages = [rescore_specimen(d, adjudications, finding_reviews, llm) for d in dirs]
+            coverages = [rescore_specimen(d, adjudications, finding_reviews, llm,
+                                          Path(args.mumei_agent_repo).resolve()) for d in dirs]
             metas = {json.dumps(cov["meta"], sort_keys=True) for cov in coverages}
             if len(metas) != 1:
                 raise SystemExit("--rescore: audit outputs come from different runs; "

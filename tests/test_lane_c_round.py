@@ -9,6 +9,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -37,16 +38,18 @@ def audit(statuses=("full", "partial"), gaps=1, llm_calls=2):
             "llm_usage": {"calls": llm_calls} if llm_calls is not None else None}
 
 
-def provenance_sidecar(run_id="run-test"):
-    rows = [
-        {"schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_start", "run_id": run_id},
-        {"schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "event", "run_id": run_id, "sequence": 1},
-        {"schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_end", "run_id": run_id, "event_count": 1},
-    ]
+def provenance_sidecar(run_id="run-test", event_count=2):
+    rows = [{"schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_start", "run_id": run_id}]
+    rows.extend({"schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "event", "run_id": run_id,
+                 "sequence": index, "status": "success"}
+                for index in range(1, event_count + 1))
+    rows.append({"schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA, "record_type": "run_end",
+                 "run_id": run_id, "event_count": event_count})
     return "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows)
 
 
-def write_provenance_tree(out_dir):
+def write_provenance_tree(out_dir, sidecar_factory=None):
+    sidecar_factory = sidecar_factory or provenance_sidecar
     entries = []
     specs = [
         ("audit.json", out_dir / lcr.LLM_PROVENANCE_JSON_SIDECAR, lcr.LLM_PROVENANCE_JSON_SIDECAR, "run-audit-json"),
@@ -59,10 +62,11 @@ def write_provenance_tree(out_dir):
     ]
     for output, path, relative, run_id in specs:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(provenance_sidecar(run_id))
+        path.write_text(sidecar_factory(run_id))
         data = path.read_bytes()
         entries.append({"output": output, "path": relative, "sha256": lcr.sha256_bytes(data),
-                        "bytes": len(data), "run_id": run_id, "event_count": 1})
+                        "bytes": len(data), "run_id": run_id,
+                        "event_count": json.loads(data.decode().splitlines()[-1])["event_count"]})
     return {"schema": lcr.LLM_PROVENANCE_BINDING_SCHEMA,
             "capture_schema": lcr.LLM_PROVENANCE_CAPTURE_SCHEMA,
             "evidence_boundary": lcr.LLM_PROVENANCE_EVIDENCE_BOUNDARY,
@@ -956,6 +960,62 @@ def test_unbound_extra_provenance_sidecar_is_a_failed_attempt(tmp_path):
     assert "unbound provenance sidecar" in rows[0]["failure_signature"]
 
 
+class ZeroEventProvenanceInvoke(FakeInvoke):
+    def __call__(self, cmd, cwd, timeout):
+        rc, stdout, stderr = super().__call__(cmd, cwd, timeout)
+        if rc == 0 and self.calls == 1:
+            out_dir = Path(cwd) / cmd[-1] / "audit" / "with-llm"
+            sidecar = out_dir / lcr.LLM_PROVENANCE_JSON_SIDECAR
+            sidecar.write_text(provenance_sidecar("run-audit-json", event_count=0))
+            coverage_path = out_dir / "coverage.json"
+            cov = json.loads(coverage_path.read_text())
+            row = next(row for row in cov["llm_provenance"]["artifacts"] if row["output"] == "audit.json")
+            data = sidecar.read_bytes()
+            row["sha256"] = lcr.sha256_bytes(data)
+            row["bytes"] = len(data)
+            row["event_count"] = 0
+            coverage_path.write_text(json.dumps(cov))
+        return rc, stdout, stderr
+
+
+def test_zero_event_json_capture_is_not_accepted_as_measured(tmp_path):
+    res, rd, _ = run_one(tmp_path, ZeroEventProvenanceInvoke(["ok", "ok"]),
+                         cmd=["py", "--llm-provenance", REL])
+    assert res["status"] == "measured" and res["attempts"] == 2
+    rows = lcr.load_attempts(rd / "invocations" / REL / "attempts.jsonl")
+    assert rows[0]["outcome"] == "failed"
+    assert "capture count below usage-reporting LLM calls" in rows[0]["failure_signature"]
+    assert rows[1]["outcome"] == "success"
+
+
+class NoSuccessEventProvenanceInvoke(FakeInvoke):
+    def __call__(self, cmd, cwd, timeout):
+        rc, stdout, stderr = super().__call__(cmd, cwd, timeout)
+        if rc == 0 and self.calls == 1:
+            out_dir = Path(cwd) / cmd[-1] / "audit" / "with-llm"
+            sidecar = out_dir / lcr.LLM_PROVENANCE_JSON_SIDECAR
+            rows = [json.loads(line) for line in sidecar.read_text().splitlines()]
+            for row in rows[1:-1]:
+                row["status"] = "error"
+            sidecar.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows))
+            coverage_path = out_dir / "coverage.json"
+            cov = json.loads(coverage_path.read_text())
+            row = next(row for row in cov["llm_provenance"]["artifacts"] if row["output"] == "audit.json")
+            data = sidecar.read_bytes()
+            row["sha256"] = lcr.sha256_bytes(data)
+            row["bytes"] = len(data)
+            coverage_path.write_text(json.dumps(cov))
+        return rc, stdout, stderr
+
+
+def test_error_only_json_capture_is_not_accepted_as_measured(tmp_path):
+    res, rd, _ = run_one(tmp_path, NoSuccessEventProvenanceInvoke(["ok", "ok"]),
+                         cmd=["py", "--llm-provenance", REL])
+    rows = lcr.load_attempts(rd / "invocations" / REL / "attempts.jsonl")
+    assert res["status"] == "measured" and res["attempts"] == 2
+    assert "no successful captured LLM event" in rows[0]["failure_signature"]
+
+
 class SecretProvenanceInvoke(FakeInvoke):
     def __call__(self, cmd, cwd, timeout):
         rc, stdout, stderr = super().__call__(cmd, cwd, timeout)
@@ -998,3 +1058,31 @@ def test_lane_provenance_cross_check_uses_agent_validator(tmp_path):
     validator.write_text('def validate_jsonl_bytes(data):\n    return ["authoritative rejection"]\n')
     problems = lcr.llm_provenance_artifact_problems(out, agent_repo)
     assert any("authoritative rejection" in problem for problem in problems)
+
+
+def test_lane_provenance_accepts_real_mumei_agent_sidecars(tmp_path):
+    agent_repo = REPO_ROOT.parent / "mumei-agent"
+    module_path = agent_repo / "agent" / "llm_provenance.py"
+    if not module_path.is_file():
+        pytest.skip("sibling mumei-agent checkout unavailable")
+    module_spec = importlib.util.spec_from_file_location("real_mumei_agent_llm_provenance", module_path)
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+
+    def real_sidecar(run_id):
+        recorder = module.LLMProvenanceRecorder(run_id=run_id)
+        for _ in range(2):
+            recorder.record_openai_response(
+                SimpleNamespace(id="gen-test", _request_id="req-test"), model="model-test")
+        return "\n".join(recorder.jsonl_lines()) + "\n"
+
+    out = tmp_path / "out"
+    (out / "fixed").mkdir(parents=True)
+    (out / "audit.json").write_text(json.dumps(audit(llm_calls=2)))
+    (out / "fixed" / "audit.json").write_text(json.dumps(audit(("full",), llm_calls=2)))
+    cov = coverage()
+    cov["meta"]["llm_provenance_capture"] = True
+    cov["llm_provenance"] = write_provenance_tree(out, real_sidecar)
+    (out / "coverage.json").write_text(json.dumps(cov))
+
+    assert lcr.llm_provenance_artifact_problems(out, agent_repo) == []

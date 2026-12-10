@@ -2554,6 +2554,7 @@ def test_fresh_audit_without_provenance_removes_stale_sidecars(tmp_path, monkeyp
 
 def test_rescore_preserves_matching_llm_provenance_binding(tmp_path, monkeypatch):
     _, d = _rescore_tree(tmp_path, monkeypatch)
+    _write_fake_provenance_validator(tmp_path)
     out = d / "audit"
     (out / rsa.LLM_PROVENANCE_JSON_SIDECAR).write_text(_provenance_rows("run-json"))
     (out / rsa.LLM_PROVENANCE_MARKDOWN_SIDECAR).write_text(_provenance_rows("run-markdown"))
@@ -2562,12 +2563,13 @@ def test_rescore_preserves_matching_llm_provenance_binding(tmp_path, monkeypatch
     cov_path.write_text(json.dumps({**json.loads(cov_path.read_text()),
                                     "meta": {**RESCORE_META, "llm_provenance_capture": True},
                                     "llm_provenance": binding}))
-    cov = rsa.rescore_specimen(d, [], [])
+    cov = rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)
     assert cov["llm_provenance"] == binding
 
 
 def test_rescore_refuses_tampered_llm_provenance_binding(tmp_path, monkeypatch):
     _, d = _rescore_tree(tmp_path, monkeypatch)
+    _write_fake_provenance_validator(tmp_path)
     out = d / "audit"
     (out / rsa.LLM_PROVENANCE_JSON_SIDECAR).write_text(_provenance_rows("run-json"))
     (out / rsa.LLM_PROVENANCE_MARKDOWN_SIDECAR).write_text(_provenance_rows("run-markdown"))
@@ -2578,11 +2580,46 @@ def test_rescore_refuses_tampered_llm_provenance_binding(tmp_path, monkeypatch):
                                     "meta": {**RESCORE_META, "llm_provenance_capture": True},
                                     "llm_provenance": binding}))
     with pytest.raises(SystemExit, match="provenance binding does not match"):
-        rsa.rescore_specimen(d, [], [])
+        rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)
+
+
+def test_rescore_rejects_light_valid_but_authoritatively_invalid_sidecar(tmp_path, monkeypatch):
+    _, d = _rescore_tree(tmp_path, monkeypatch)
+    _write_fake_provenance_validator(tmp_path)
+    out = d / "audit"
+    (out / rsa.LLM_PROVENANCE_JSON_SIDECAR).write_text(_provenance_rows("run-invalid"))
+    (out / rsa.LLM_PROVENANCE_MARKDOWN_SIDECAR).write_text(_provenance_rows("run-markdown"))
+    binding = rsa.collect_llm_provenance_binding(out)
+    cov_path = out / "coverage.json"
+    cov_path.write_text(json.dumps({**json.loads(cov_path.read_text()),
+                                    "meta": {**RESCORE_META, "llm_provenance_capture": True},
+                                    "llm_provenance": binding}))
+    with pytest.raises(SystemExit, match="invalid LLM provenance sidecar"):
+        rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)
+
+
+def test_audit_specimen_rejects_capture_below_usage_reporting_calls(tmp_path, monkeypatch):
+    d = _git_specimen(tmp_path, monkeypatch, None)
+    _write_fake_provenance_validator(tmp_path)
+
+    def fake(agent_repo, mumei_bin, target, fmt, timeout, allow_llm=False, provenance_output=None):
+        assert provenance_output is not None
+        provenance_output.write_text(_provenance_rows(f"run-{fmt}"))
+        rc, stdout, stderr = _fake_run_audit([])(agent_repo, mumei_bin, target, fmt, timeout, allow_llm)
+        if fmt == "json":
+            audit = json.loads(stdout)
+            audit["llm_usage"] = {"calls": 1, "prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+            stdout = json.dumps(audit)
+        return rc, stdout, stderr
+
+    monkeypatch.setattr(rsa, "run_audit", fake)
+    with pytest.raises(SystemExit, match="capture count below usage-reporting LLM calls"):
+        rsa.audit_specimen(d, tmp_path, "mumei", 5, LLM_META, llm_provenance=True)
 
 
 def test_rescore_refuses_capture_meta_without_llm_provenance_binding(tmp_path, monkeypatch):
     _, d = _rescore_tree(tmp_path, monkeypatch,
                          meta={**RESCORE_META, "llm_provenance_capture": True})
+    _write_fake_provenance_validator(tmp_path)
     with pytest.raises(SystemExit, match="metadata and coverage binding are inconsistent"):
-        rsa.rescore_specimen(d, [], [])
+        rsa.rescore_specimen(d, [], [], agent_repo=tmp_path)

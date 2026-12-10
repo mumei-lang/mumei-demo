@@ -31,7 +31,7 @@ Exact top-level key set:
 
 - `schema` — exactly `mumei-demo.lane-c-llm-provenance-binding/v0`
 - `capture_schema` — exactly `mumei-agent.llm-provenance/v1`
-- `evidence_boundary` — exactly `operational provenance only; not correctness, approval, adequacy, semantic-equivalence, or production-acceptance evidence`
+- `evidence_boundary` — exactly `operational provenance only; not correctness, defect absence, finding truth or falsity, approval, adequacy, semantic-equivalence, or production-acceptance evidence`
 - `artifacts` — list of digest bindings, one per required sidecar
 
 Each `artifacts` row has exact key set:
@@ -47,14 +47,35 @@ The output set must exactly match the required sidecars for that output root:
 two rows when no fixed variant exists, four rows when it does. No extra output
 rows are permitted.
 
+## Capture sufficiency boundary
+
+For `audit.json` and `fixed/audit.json`, the corresponding audit report carries
+machine-readable `llm_usage.calls`. That field counts only responses for which
+the provider returned usage data, so it is not a complete logical-call count and
+exact equality with provenance events is not a valid completeness proof. It is
+still a fail-closed lower bound: when the count is positive, the matching JSON
+sidecar must have `event_count` at least that large and must contain at least one
+`status: success` event. A syntactically valid zero-event or error-only sidecar
+is therefore not accepted as provenance for a successful usage-reporting JSON
+audit.
+
+Markdown audit output has no corresponding machine-readable usage object in this
+schema version. Markdown sidecars are schema- and digest-validated, but this
+binding does not prove per-invocation capture completeness. Cache hits, direct or
+injected clients, callers outside the central factory, successful streaming
+accessors, and other limitations pinned by `mumei-agent.llm-provenance/v1` can
+legitimately reduce capture coverage. The binding is operational provenance, not
+proof that every provider interaction was captured.
+
 ## Rescore and output lifecycle
 
 A fresh audit run removes stale generated sidecar paths before invoking the
 runner, including when capture is off, so an old sidecar cannot be mistaken for
 part of a new no-capture run. `--rescore` never creates provenance evidence;
-when the committed coverage already carries `llm_provenance`, rescore preserves
-it only if recomputed digest/run-id/event-count binding bytes match exactly.
-Missing or tampered sidecars fail the rescore closed. Capture metadata and the binding must either both be present or both be
+when the committed coverage already carries `llm_provenance`, the CLI rescore
+re-runs mumei-agent's closed-world validator on each required sidecar and
+preserves the binding only if recomputed digest/run-id/event-count binding bytes
+match exactly. Missing, invalid or tampered sidecars fail the rescore closed. Capture metadata and the binding must either both be present or both be
 absent: when the binding exists, `coverage.json.meta.llm_provenance_capture`
 must be exactly `true`. Mixed shapes are contradictory evidence and fail
 closed.

@@ -44,6 +44,7 @@ from run_specimen_audits import (  # noqa: E402
     LLM_PROVENANCE_MARKDOWN_SIDECAR,
     _agent_setting,
     light_validate_llm_provenance_sidecar,
+    llm_provenance_call_consistency_problems,
     llm_settings,
     load_llm_provenance_validator,
 )
@@ -230,6 +231,11 @@ def llm_provenance_artifact_problems(out_dir: Path, agent_repo: Path | None = No
             authoritative = validator(path.read_bytes())
             if authoritative:
                 problems.append(f"{label}: agent validator: {'; '.join(authoritative[:2])}")
+                continue
+        if output.endswith("audit.json"):
+            consistency = llm_provenance_call_consistency_problems(path, out_dir / output)
+            if consistency:
+                problems.append(f"{label}: {'; '.join(consistency[:2])}")
                 continue
         row = by_output.get(output)
         if row is None:
