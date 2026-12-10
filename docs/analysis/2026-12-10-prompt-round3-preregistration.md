@@ -35,7 +35,7 @@ function, defect, or benchmark case in the prompt.
 - **Arm B — successful-result invariant separation**: arm A plus exactly
   this additional paragraph, with no other intentional prompt-text change:
 
-> Separate successful-result invariants from acceptance promises. If the written requirement states a property of a returned result without restricting that property to valid inputs, encode it for every successful result (normally `result.ok => ...`) and never place it behind an input-validity antecedent. Acceptance promises such as "every valid input is accepted" only imply `valid => result.ok`; they do not make output correctness conditional on `valid`. If invalid inputs are unspecified, leave rejection unspecified rather than inventing it, but never use that silence to excuse a successful result from the stated output properties.
+> Separate successful-result invariants from acceptance promises. If the written requirement states a property of a returned result without restricting that property to valid inputs, encode it for every successful result (normally `result.ok => ...`) and never place it behind an input-validity antecedent. Acceptance promises of the form "every input satisfying the stated condition is accepted" only require success on that condition; they do not make output correctness conditional on it. If invalid inputs are unspecified, leave rejection unspecified rather than inventing it, but never use that silence to excuse a successful result from the stated output properties.
 
 The exact merged prompt bytes are part of the implementation PR. Their
 content hash is recorded in the results document and in every artifact. If
@@ -47,9 +47,9 @@ paragraph, the round is void before measurement starts.
 - **N = 10 rounds per arm**, interleaved `A B A B ...`, arm A first within
   each round. N is fixed before measurement and is never extended after
   outcomes are visible. N = 10 is chosen because round 2's paired effect
-  size was below the resolution of N = 5; doubling the paired sample halves
-  the standard error under the same variance model, while remaining bounded
-  in cost and runtime.
+  size was below the resolution of N = 5; doubling the paired sample reduces
+  the standard error by about 29% under the same variance model, while
+  remaining bounded in cost and runtime.
 - Same 71-case corpus, user template, harness, verifier binary build
   configuration, model (`openai/gpt-6-luna` via OpenRouter), and temperature
   0 for both arms. Arms in the same round may run concurrently in separate
@@ -57,11 +57,20 @@ paragraph, the round is void before measurement starts.
   outcomes are visible.
 - The harness commit is identical for both arms except for the controlled
   prompt-text substitution needed to reconstruct arm A. Any other harness
-  difference voids the round before outcomes are interpreted.
+  difference voids the round before outcomes are interpreted. Before the
+  first round, record the exact mumei-demo commit, mumei commit/version,
+  verifier binary sha256, Z3 library path/version where available, model,
+  endpoint host, temperature, and whether a provider key was set. The key
+  value is never recorded.
 - Exactly one disclosed retry of an operationally failed round is permitted.
-  A second operational failure records the round as `not_measured`. Provider
-  errors, transport failures, and missing artifacts are operational failures;
-  a technically valid but unfavorable result is never an operational failure.
+  A second operational failure records the round as `not_measured`. An
+  operational failure means the runner exits without a complete parseable
+  artifact, the artifact is missing, or a provider/transport error prevents a
+  case result object from being produced. Malformed model content, weak
+  contracts, verifier refutations, timeouts, and other unfavorable but
+  complete results are measurement outcomes, never operational failures.
+  Retries are whole-round retries; partial round data are vendored as failed
+  operational evidence and are never mixed into the retried artifact.
 - Before the first generation call, capture a minimal OpenRouter preflight
   probe, including HTTP status and raw response bytes with authorization
   material absent. Measurement may start only on HTTP 200. The preflight
@@ -103,15 +112,17 @@ paragraph, the round is void before measurement starts.
 
 ## Reading rules (fixed)
 
-1. Primary comparative interval excludes 0 in the direction of reduction,
-   arm B mean raw false acceptance is ≤ 1.0/71, and the guardrail holds:
-   **exit target met for this configuration at this design**.
+1. Arm B mean raw false acceptance is ≤ 1.0/71 and the guardrail holds:
+   **exit target met for this configuration at this design**. The paired
+   interval is then reported separately: exclusion of 0 supports an
+   additional reduction over the control; inclusion of 0 means the
+   intervention effect is not established even though the configuration met
+   the numerical target.
 2. Primary comparative interval excludes 0 in the direction of reduction but
    arm B mean remains > 1.0/71, with guardrail held: reduction supported but
    **exit target not met**.
-3. Primary comparative interval includes 0: no additional reduction claim,
-   regardless of the numerical mean; report whether the exit target was met
-   only as descriptive, never as an established intervention effect.
+3. Primary comparative interval includes 0 and arm B mean remains > 1.0/71:
+   no additional reduction claim and **exit target not met**.
 4. Guardrail broken (mean both_right regression > 2): **mixed outcome** even
    if false acceptance falls; never a success claim.
 5. Primary interval excludes 0 in the direction of increase: intervention
