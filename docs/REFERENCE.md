@@ -132,7 +132,8 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/compare_arms.py` | 2 | Compare three ways of reviewing the specimen corpus side by side. |
 | `scripts/lane_c_round.py` | 16 | Pre-registered Lane C (LLM-mode specimen audit) re-measurement round driver. |
 | `scripts/capture_openrouter_preflight.py` | 4 | Capture a minimal OpenRouter preflight probe without recording credentials. The raw response body is evidence for pre-registered LLM measurements. Request headers are never written. Response headers are limited to non-credential routing/tracing fields, and the capture fails closed if the provider key is echoed in the response body. |
-| `scripts/run_contract_bench.py` | 11 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
+| `scripts/run_prompt_round3.py` | 4 | Run the pre-registered prompt-round-3 contract measurement. The runner keeps the round-2 control prompt and round-3 intervention prompt in one harness commit, selected explicitly by `--contract-prompt-round`. It captures provider preflight evidence before generation, runs interleaved paired arms in separate git worktrees, vendors every round artifact bytes-first, and permits at most one whole-round retry after an operational failure. |
+| `scripts/run_contract_bench.py` | 12 | Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract? |
 | `scripts/recheck_lean_dual_checks.py` | 2 | Re-run committed contract-bench proof certificates through the current Lean dual checker. After updating the default results file, run `python3 scripts/run_contract_bench.py --render-only` to regenerate the Markdown summary. |
 | `scripts/run_machine_tv_bench.py` | 6 | Measure native-object acceptance on the paired source-contract benchmark ports. |
 | `scripts/compare_machine_tv_runs.py` | 1 | Compare two machine-TV benchmark reports by case, variant, stage, and diagnostic. |
@@ -345,6 +346,17 @@ Capture a minimal OpenRouter preflight probe without recording credentials. The 
 | `--model` | `<MODEL>` | no | `openai/gpt-6-luna` | model identifier to probe |
 | `--timeout` | `<TIMEOUT>` | no | `60` | HTTP timeout in seconds |
 
+### `scripts/run_prompt_round3.py`
+
+Run the pre-registered prompt-round-3 contract measurement. The runner keeps the round-2 control prompt and round-3 intervention prompt in one harness commit, selected explicitly by `--contract-prompt-round`. It captures provider preflight evidence before generation, runs interleaved paired arms in separate git worktrees, vendors every round artifact bytes-first, and permits at most one whole-round retry after an operational failure.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--output-dir` | `<OUTPUT_DIR>` | yes | — | empty write-once evidence output directory |
+| `--mumei-bin` | `<MUMEI_BIN>` | no | — | mumei binary (default: $MUMEI_BIN, then mumei on PATH) |
+| `--jobs` | `<JOBS>` | no | `4` | cases run in parallel inside each arm |
+| `--timeout` | `<TIMEOUT>` | no | `120` | per-verification and preflight timeout in seconds |
+
 ### `scripts/run_contract_bench.py`
 
 Contract benchmark: can a defect be refuted and its fix be proven against one fixed contract?
@@ -354,6 +366,7 @@ Contract benchmark: can a defect be refuted and its fix be proven against one fi
 | `--arm` | `{mumei, llm, mumei-llm, llm-contract}` | no | — | arm to run (repeatable) |
 | `--only` | `<ONLY>` | no | — | limit to these defect ids |
 | `--runs` | `<RUNS>` | no | `1` | runs per LLM arm (seed = run number) |
+| `--contract-prompt-round` | `{2, 3}` | no | `2` | llm-contract prompt round to use (default: 2, the pinned production prompt) |
 | `--jobs` | `<JOBS>` | no | `4` | cases run in parallel |
 | `--timeout` | `<TIMEOUT>` | no | `120` | per-verification timeout in seconds |
 | `--mumei-bin` | `<MUMEI_BIN>` | no | — | mumei binary (default: $MUMEI_BIN, then mumei on PATH) |

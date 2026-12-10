@@ -17,6 +17,12 @@ cb = importlib.util.module_from_spec(spec)
 sys.modules["run_contract_bench"] = cb
 spec.loader.exec_module(cb)
 
+ROUND3_SCRIPT = REPO_ROOT / "scripts" / "run_prompt_round3.py"
+round3_spec = importlib.util.spec_from_file_location("run_prompt_round3", ROUND3_SCRIPT)
+round3 = importlib.util.module_from_spec(round3_spec)
+sys.modules["run_prompt_round3"] = round3
+round3_spec.loader.exec_module(round3)
+
 SENTINEL_KEY = "sk-test-sentinel-not-a-real-key"
 APP = "def average(total, days):\n    return total // days\n\n\ndef other():\n    return 1\n"
 PATCH = """--- a/app.py
@@ -1123,6 +1129,38 @@ def test_port_prompt_is_reverted_to_pre_v3_baseline():
     assert "conditionalized away" in cb.CONTRACT_SYSTEM
 
 
+def test_round3_prompt_addition_matches_preregistration_exactly():
+    prereg = (REPO_ROOT / "docs/analysis/2026-12-10-prompt-round3-preregistration.md").read_text()
+    addition = prereg.split("> Separate successful-result invariants", 1)[1].split("\n\n", 1)[0]
+    expected = ("> Separate successful-result invariants" + addition)[2:].strip() + " "
+    assert cb.CONTRACT_ROUND3_ADDITION == expected
+    assert cb.CONTRACT_SYSTEM_ROUND3.startswith(cb.CONTRACT_SYSTEM_ROUND2[:-len(cb.CONTRACT_REPLY_INSTRUCTION)])
+    assert cb.CONTRACT_SYSTEM_ROUND3.endswith(cb.CONTRACT_REPLY_INSTRUCTION)
+    assert "PY03-D05" not in expected and "PY04-D10" not in expected and "SOL03-D02" not in expected
+    old = cb.CONTRACT_SYSTEM
+    try:
+        cb.CONTRACT_SYSTEM = cb.CONTRACT_SYSTEM_ROUND3
+        assert cb.prompt_hash("llm-contract") == "ae9f64c97089b8f0"
+    finally:
+        cb.CONTRACT_SYSTEM = old
+    assert cb.prompt_hash("llm-contract") == "2c7a4b1d1b47d493"
+
+
+def test_contract_prompt_round3_cli_selects_round3_without_changing_round2_default(repo, monkeypatch):
+    run_reference(repo, monkeypatch)
+    provider = StubProvider(lambda m, s: BLIND_REPLY)
+    old = cb.CONTRACT_SYSTEM
+    try:
+        assert cb.main(["--arm", "llm-contract", "--contract-prompt-round", "3", "--jobs", "1", "--mumei-bin", "mumei"],
+                       provider=provider) == 0
+        doc = json.loads((repo / "proofs" / "results" / "llm-contract-stub__model-1.json").read_text())
+        assert doc["prompt_hash"] == "ae9f64c97089b8f0"
+        assert cb.CONTRACT_ROUND3_ADDITION in provider.prompts[0][0]["content"]
+    finally:
+        cb.CONTRACT_SYSTEM = old
+    assert cb.prompt_hash("llm-contract") == "2c7a4b1d1b47d493"
+
+
 def test_current_prompt_hash_is_valid_but_unknown_hash_is_stale():
     current_doc = {"arm": "mumei-llm", "model": "m", "prompt_hash": cb.prompt_hash("mumei-llm"), "runs": [[]]}
     unknown_doc = {"arm": "mumei-llm", "model": "m", "prompt_hash": "0" * 16, "runs": [[]]}
@@ -2151,3 +2189,218 @@ class TestDomainShrinkingEvidence:
         # the test to one measurement epoch
         assert len(seen | invisible) >= 2, "pinned artifact has too few false-acceptance rows for a meaningful control"
         assert invisible <= {"SOL03-D02"}, f"new lint-invisible rows appeared: {invisible}"
+
+
+# --- prompt-round-3 runner ----------------------------------------------------
+
+def _round3_artifact_rows(case_ids, *, buggy_outcome="refuted", fixed_outcome="proven", usage=True):
+    rows = []
+    for case_id in case_ids:
+        row = {
+            "id": case_id,
+            "buggy": {"outcome": buggy_outcome},
+            "fixed": {"outcome": fixed_outcome},
+        }
+        if usage:
+            row["usage"] = {"llm_response_id": None, "llm_request_id": None}
+        rows.append(row)
+    return rows
+
+
+def _write_round3_artifact(path, arm, case_ids, **row_kwargs):
+    doc = {
+        "arm": "llm-contract",
+        "model": round3.MODEL,
+        "prompt_hash": round3.EXPECTED_PROMPT_HASHES[arm],
+        "runs": [_round3_artifact_rows(case_ids, **row_kwargs)],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc))
+    return path
+
+
+def test_round3_validate_artifact_accepts_complete_pinned_artifact(tmp_path):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    path = _write_round3_artifact(tmp_path / "artifact.json", "A", case_ids)
+    assert round3.validate_artifact(path, "A", case_ids) == []
+
+
+def test_round3_validate_artifact_flags_hash_model_count_and_missing_id_fields(tmp_path):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    path = _write_round3_artifact(tmp_path / "artifact.json", "B", case_ids[:-1], usage=False)
+    doc = json.loads(path.read_text())
+    doc["model"] = "other/model"
+    doc["prompt_hash"] = round3.EXPECTED_PROMPT_HASHES["A"]
+    path.write_text(json.dumps(doc))
+    problems = round3.validate_artifact(path, "B", case_ids)
+    assert any("prompt hash" in problem for problem in problems)
+    assert any("model" in problem for problem in problems)
+    assert any("70 cases" in problem for problem in problems)
+    assert any("case-id set" in problem for problem in problems)
+
+
+def test_round3_validate_artifact_requires_explicit_provider_id_keys(tmp_path):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    path = _write_round3_artifact(tmp_path / "artifact.json", "A", case_ids)
+    doc = json.loads(path.read_text())
+    doc["runs"][0][0]["usage"] = {"llm_response_id": "gen-1"}
+    path.write_text(json.dumps(doc))
+    assert any("llm_request_id" in problem for problem in round3.validate_artifact(path, "A", case_ids))
+
+
+def test_round3_artifact_metrics_use_raw_defect_acceptance_and_both_right(tmp_path):
+    case_ids = ["C01", "C02", "C03"]
+    rows = [
+        {"id": "C01", "buggy": {"outcome": "proven"}, "fixed": {"outcome": "refuted"}},
+        {"id": "C02", "buggy": {"outcome": "proven"}, "fixed": {"outcome": "proven"}},
+        {"id": "C03", "buggy": {"outcome": "refuted"}, "fixed": {"outcome": "proven"}},
+    ]
+    path = tmp_path / "artifact.json"
+    path.write_text(json.dumps({"runs": [rows]}))
+    assert round3.artifact_metrics(path) == {"raw_false_acceptance": 2, "both_right": 1}
+
+
+def _fake_preflight(output_dir, *, base_url, model, timeout, status=200, ok=True, code=0):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "metadata.json").write_text(json.dumps({"status": status, "ok": ok}))
+    if status == 200:
+        (output_dir / "response-body.bin").write_bytes(b'{"id":"gen-preflight"}')
+    return code, {"status": status, "ok": ok}
+
+
+def _round3_source_config(case_ids):
+    return {
+        "mumei_demo_commit": "0" * 40,
+        "mumei_demo_tracked_dirty": False,
+        "case_count": round3.EXPECTED_CASE_COUNT,
+        "corpus_sha256": "1" * 64,
+        "case_ids": case_ids,
+    }
+
+
+def test_round3_execute_stops_before_generation_on_non_200_preflight(tmp_path, monkeypatch):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "test"})
+    monkeypatch.setattr(round3.preflight, "capture", lambda *a, **kw: _fake_preflight(*a, status=401, ok=False, code=1, **kw))
+    calls = []
+    monkeypatch.setattr(round3, "run_round", lambda *a, **kw: calls.append((a, kw)))
+
+    out = tmp_path / "evidence"
+    assert round3.execute(out, mumei_bin="mumei", jobs=1, timeout=5) == 2
+    assert calls == []
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["status"] == "not_started" and manifest["preflight"]["exit_code"] == 1
+    assert manifest["not_started_reason"] == "provider preflight did not return HTTP 200"
+    assert manifest["rounds"] == []
+
+
+def test_round3_execute_vendors_interleaved_artifacts_and_metrics(tmp_path, monkeypatch):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "test"})
+    monkeypatch.setattr(round3.preflight, "capture", _fake_preflight)
+    monkeypatch.setattr(round3, "ROUND_COUNT", 1)
+
+    def fake_run_round(commit, output_dir, round_no, attempt, mumei_bin, jobs, timeout, expected_case_ids):
+        results = {}
+        for arm in ("A", "B"):
+            artifact = output_dir / "rounds" / f"round{round_no:02d}" / f"attempt{attempt}" / f"arm{arm}" / "artifact.json"
+            _write_round3_artifact(artifact, arm, expected_case_ids)
+            pin = round3.pin_file(artifact)
+            pin["path"] = str(artifact.relative_to(output_dir))
+            results[arm] = {"artifact": pin, "operational_failure": False, "validation_problems": [],
+                            "returncode": 0, "error": None, "stdout": None, "stderr": None}
+        return results
+
+    monkeypatch.setattr(round3, "run_round", fake_run_round)
+    out = tmp_path / "evidence"
+    assert round3.execute(out, mumei_bin="mumei", jobs=1, timeout=5) == 0
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["status"] == "completed" and manifest["metrics"]["paired_rounds"] == 1
+    assert manifest["metrics"]["armA_raw_false_acceptance"] == [0]
+    assert manifest["metrics"]["armB_both_right"] == [round3.EXPECTED_CASE_COUNT]
+    round_dir = out / "rounds" / "round01" / "attempt1"
+    assert (round_dir / "armA" / "artifact.json").is_file() and (round_dir / "armB" / "artifact.json").is_file()
+    assert (out / "preflight" / "response-body.bin").read_bytes() == b'{"id":"gen-preflight"}'
+
+
+def test_round3_execute_retries_a_whole_round_once_and_preserves_failed_attempt(tmp_path, monkeypatch):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "test"})
+    monkeypatch.setattr(round3.preflight, "capture", _fake_preflight)
+    monkeypatch.setattr(round3, "ROUND_COUNT", 1)
+    attempts = []
+
+    def fake_run_round(commit, output_dir, round_no, attempt, mumei_bin, jobs, timeout, expected_case_ids):
+        attempts.append(attempt)
+        results = {}
+        for arm in ("A", "B"):
+            artifact = output_dir / "rounds" / f"round{round_no:02d}" / f"attempt{attempt}" / f"arm{arm}" / "artifact.json"
+            _write_round3_artifact(artifact, arm, expected_case_ids)
+            pin = round3.pin_file(artifact)
+            pin["path"] = str(artifact.relative_to(output_dir))
+            failed = attempt == 1 and arm == "B"
+            results[arm] = {"artifact": pin, "operational_failure": failed,
+                            "validation_problems": ["artifact missing"] if failed else [],
+                            "returncode": 1 if failed else 0, "error": None, "stdout": None, "stderr": None}
+        return results
+
+    monkeypatch.setattr(round3, "run_round", fake_run_round)
+    out = tmp_path / "evidence"
+    assert round3.execute(out, mumei_bin="mumei", jobs=1, timeout=5) == 0
+    assert attempts == [1, 2]
+    manifest = json.loads((out / "manifest.json").read_text())
+    entry = manifest["rounds"][0]
+    assert entry["status"] == "measured" and len(entry["attempts"]) == 2
+    assert entry["attempts"][0]["operational_failure"] is True
+    assert (out / "rounds" / "round01" / "attempt1" / "armB" / "artifact.json").is_file()
+    assert (out / "rounds" / "round01" / "attempt2" / "armB" / "artifact.json").is_file()
+
+
+def test_round3_validate_artifact_missing_or_nonstring_ids_fail_closed_without_type_error(tmp_path):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    path = _write_round3_artifact(tmp_path / "artifact.json", "A", case_ids)
+    doc = json.loads(path.read_text())
+    doc["runs"][0][0]["id"] = None
+    path.write_text(json.dumps(doc))
+    problems = round3.validate_artifact(path, "A", case_ids)
+    assert any("case-id set" in problem for problem in problems)
+
+
+def test_round3_execute_never_attempts_a_round_more_than_twice(tmp_path, monkeypatch):
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    monkeypatch.setattr(round3, "source_configuration", lambda: _round3_source_config(case_ids))
+    monkeypatch.setattr(round3, "verifier_configuration", lambda _bin: {"version": "test"})
+    monkeypatch.setattr(round3.preflight, "capture", _fake_preflight)
+    monkeypatch.setattr(round3, "ROUND_COUNT", 1)
+    attempts = []
+
+    def always_fail(commit, output_dir, round_no, attempt, mumei_bin, jobs, timeout, expected_case_ids):
+        attempts.append(attempt)
+        failure = {"artifact": None, "operational_failure": True, "validation_problems": ["artifact missing"],
+                   "returncode": 1, "error": None, "stdout": None, "stderr": None}
+        return {"A": dict(failure), "B": dict(failure)}
+
+    monkeypatch.setattr(round3, "run_round", always_fail)
+    out = tmp_path / "evidence"
+    assert round3.execute(out, mumei_bin="mumei", jobs=1, timeout=5) == 0
+    assert attempts == [1, 2]
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["rounds"][0]["status"] == "not_measured"
+    assert len(manifest["rounds"][0]["attempts"]) == 2
+
+
+def test_round3_validate_artifact_fails_closed_for_nonobject_or_mistyped_ids(tmp_path):
+    root = tmp_path / "root.json"
+    root.write_text("[]")
+    assert round3.validate_artifact(root, "A", []) == ["artifact root is not an object"]
+    case_ids = [f"C{i:02d}" for i in range(round3.EXPECTED_CASE_COUNT)]
+    path = _write_round3_artifact(tmp_path / "artifact.json", "A", case_ids)
+    doc = json.loads(path.read_text())
+    doc["runs"][0][0]["usage"] = {"llm_response_id": 1, "llm_request_id": False}
+    path.write_text(json.dumps(doc))
+    problems = round3.validate_artifact(path, "A", case_ids)
+    assert any("llm_response_id is neither null nor a string" in problem for problem in problems)
+    assert any("llm_request_id is neither null nor a string" in problem for problem in problems)
