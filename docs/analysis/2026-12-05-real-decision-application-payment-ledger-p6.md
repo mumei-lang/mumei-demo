@@ -40,3 +40,16 @@ The decision is a business/domain decision record only. The verifier's `success`
 finite verifier output, never correctness evidence. Retrieval-recorded provenance is
 producer-declared: offline validation verifies internal consistency and authorization
 policy, never the event's existence.
+
+## 2026-12-10 digest-pin remediation
+
+This addendum pins the raw application artifacts already referenced above. It
+does not change the historical date, decision, chain, or conclusions in this
+report. No `decision-packet.consumed` artifact exists for this defer row, so the
+table pins the raw artifacts present.
+
+| Raw artifact | SHA-256 | Byte length |
+|---|---|---:|
+| `proofs/human-decision-application/payment-ledger-p6/application.json` | `571385aaf8381433d4d9f3af26f8bb66864aad1744e7c2ffb7de042d91979e42` | 9314 |
+| `proofs/human-decision-application/payment-ledger-p6/external-event.retrieval-recorded.json` | `174f70b077947363534e6d9573ffceea1a7e7c391fe5842f389fbf35a9e7beea` | 1423 |
+| `proofs/human-decision-application/payment-ledger-p6/requirements.after.json` | `41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e` | 7744 |

@@ -85,3 +85,17 @@ or business adequacy, or semantic-equivalence evidence. The decision never
 upgrades approval states; the traceability mirror's approval states remain
 uniformly `unreviewed`. P6/P7/L6 remain open business decisions; nothing
 about them changes here.
+
+## 2026-12-10 digest-pin remediation
+
+This addendum pins the raw application artifacts already referenced above. It
+does not change the historical date, decision, chain, or conclusions in this
+report.
+
+| Raw artifact | SHA-256 | Byte length |
+|---|---|---:|
+| `proofs/human-decision-application/payment-ledger-l2/application.json` | `53a7e1e567017c384c8c6edae4338c54599d5f9d62f07f7f1097a8313add373e` | 3752 |
+| `proofs/human-decision-application/payment-ledger-l2/external-event.retrieval-recorded.json` | `4d5f43ae81920d3200d318be07fefa284e19df941ce01a35b8d0c40bd8b325a0` | 1370 |
+| `proofs/human-decision-application/payment-ledger-l2/requirements.after.json` | `41f559a429f5569dc38a5cc36bb3862d6e660211ddb97a1cacf41e62ff6a0e9e` | 7744 |
+| `proofs/human-decision-application/payment-ledger-l2/decision-packet.consumed.json` | `f7fe8a33e057ce35c0c33abd00a4a5f8bc0e9b745ad1da329bd4a458fd35bd72` | 3634 |
+| `proofs/human-decision-application/payment-ledger-l2/decision-packet.consumed.md` | `b7a1982c44aa73703fe47ae37cdf2446811a10c9e5f16faaf64f95c5d9735dce` | 3163 |

@@ -79,3 +79,17 @@ consumer#111 has vendored this real retrieval-recorded chain and validated its
 internal/digest consistency with consumer-derived packet binding. consumer#100
 stays OPEN — that re-check is internal consistency evidence only, not an
 end-to-end applied-lane re-check.
+
+## 2026-12-10 digest-pin remediation
+
+This addendum pins the raw application artifacts already referenced above. It
+does not change the historical date, decision, chain, or conclusions in this
+report.
+
+| Raw artifact | SHA-256 | Byte length |
+|---|---|---:|
+| `proofs/human-decision-application/easter3-r2/application.json` | `4cd0820938e922cf0d9c97fa2af95fcdde73fced0dac4220f5d6466a7de24110` | 2344 |
+| `proofs/human-decision-application/easter3-r2/external-event.retrieval-recorded.json` | `6531dfa34034f0f3da10afe8d9adaafd3ef0f71ffe94a9755d35c97282319d8b` | 1355 |
+| `proofs/human-decision-application/easter3-r2/requirements.after.json` | `0a39aa2dddbc982764f0474aa5f4bf37a1fdc53586d2df37407fd20132bb2e44` | 9574 |
+| `proofs/human-decision-application/easter3-r2/decision-packet.consumed.json` | `e1848e39ee97af34c14c449ec3f8b8e8ef04e0548d9810f60793a119a5a3c09c` | 3426 |
+| `proofs/human-decision-application/easter3-r2/decision-packet.consumed.md` | `80cb8c7170f26dcf36508aac343924df001d277c9848a2bfb5056432e77d99e5` | 2955 |

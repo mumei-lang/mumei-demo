@@ -70,3 +70,17 @@ finite verifier output, never correctness evidence. Retrieval-recorded provenanc
 producer-declared: offline validation verifies internal consistency and authorization
 policy, never the event's existence. The L6 accept validates the spec as-written —
 `spec_unchanged` is true; no spec edit occurred.
+
+## 2026-12-10 digest-pin remediation
+
+This addendum pins the raw application artifacts already referenced above. It
+does not change the historical date, decision, chain, or conclusions in this
+report.
+
+| Raw artifact | SHA-256 | Byte length |
+|---|---|---:|
+| `proofs/human-decision-application/payment-ledger-l6/application.json` | `9c245c745987bf4c5616e9b2ec47603faa04d35ec756d8cc8bf5dcd888b7d2e5` | 3761 |
+| `proofs/human-decision-application/payment-ledger-l6/external-event.retrieval-recorded.json` | `c48ebfbda0ae14edfc8dabee9b3e5ab05f6f734621df88c58f4c0a986263d82b` | 1405 |
+| `proofs/human-decision-application/payment-ledger-l6/requirements.after.json` | `fd9b145d7099558f40f929c5731c680b49b272138e1289481c059ff1198458c9` | 7810 |
+| `proofs/human-decision-application/payment-ledger-l6/decision-packet.consumed.json` | `71e3dce4a007038d7fd0d345be397a650e9c4f49e70a05d8e6edb332e1ba0773` | 3565 |
+| `proofs/human-decision-application/payment-ledger-l6/decision-packet.consumed.md` | `00f4b0ce3011aae395dbabfdebabfc991df4c8c7ea7448b7be67d0055e240ec7` | 3094 |

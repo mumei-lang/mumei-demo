@@ -62,3 +62,17 @@ nothing. Revalidation is finite verifier output, never correctness evidence.
 ## Correction — byte-exact frozen artifact (review iteration)
 
 The initial freeze embedded `frozen_copy_provenance` inside the frozen artifact and re-encoded the JSON, so the bytes diverged from the pre-decision traceability (`9b71c9b8…df9d6`) — fatal for digest-pinned chain evidence. Corrected per review: the frozen artifact is now a true byte-exact copy of the pre-decision blob, and the freeze provenance (source lineage, digest pin, honesty boundary) lives in a separate manifest `agent_traceability_after_epoch_refinement.provenance.json`. The chain-extension validator fail-closed checks sha256(frozen bytes) == pinned digest before any divergence analysis — encoding drift, added keys, or semantic-only equality cannot pass. Negative tests cover byte mismatch, absent manifest, and tampered pin.
+
+## 2026-12-10 digest-pin remediation
+
+This addendum pins the raw application artifacts already referenced above. It
+does not change the historical date, decision, chain, or conclusions in this
+report.
+
+| Raw artifact | SHA-256 | Byte length |
+|---|---|---:|
+| `proofs/human-decision-application/ymd2ord-r11/application.json` | `3bac9e74868272d42dcf330f81dcc88c8cf31835d626ccf9be1e401b98528591` | 6114 |
+| `proofs/human-decision-application/ymd2ord-r11/external-event.retrieval-recorded.json` | `d15fbe6104f74c819468a3fa34c0a97856f12a30cbc9dfdfa9c325438524075a` | 1543 |
+| `proofs/human-decision-application/ymd2ord-r11/requirements.after.json` | `929fc72bcb4b63e3968a89735554f34595c23a0d6368849cf6ee75d3db8bdfb6` | 9079 |
+| `proofs/human-decision-application/ymd2ord-r11/decision-packet.consumed.json` | `3f472099e326fe1638f5f530fce05c4ac21694c2f374c2efcf832a6d1b2c5efd` | 3566 |
+| `proofs/human-decision-application/ymd2ord-r11/decision-packet.consumed.md` | `28dc3632018e2091b86f7eaf496162325a4de262dc097f62f0fbf9558e35dd12` | 3095 |
