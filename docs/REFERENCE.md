@@ -220,6 +220,7 @@ Scenario names and counts reflect the Makefile lists; optional and large-scale s
 | `scripts/sigsum_monitor.py` | 8 | Sigsum log monitor: scan for unexpected key usage (witnessing sigsum upgrade, S3). |
 | `scripts/t7c2_blinded_packets.py` | 0 | Build Z3-backed T7 C2 cohorts, generate blinded human-review packets, and score independent human verdicts. |
 | `scripts/track_a_adjudication.py` | 0 | Track A real-OSS blinded human adjudication workflow. Generates private review packets for the pinned Track A corpus, creates empty human verdict/adjudication templates, and scores completed sheets. The script never fabricates human judgment and never treats producer triage as truth. Privacy boundary: generated coordinator artifacts, reviewer packets, verdict sheets and score outputs are measurement materials. Real cohort packets and answer keys must not be committed to the public repository. |
+| `scripts/package_blinded_reviewer_distribution.py` | 0 | Build deterministic reviewer-safe distribution archives for blinded review workflows. The packager is deliberately fail-closed: it validates workflow-specific packet, manifest, answer-key, and empty-template structure before writing a zip. Private coordinator bytes are never placed in the reviewer archive; an optional inventory records only their digests and byte lengths. |
 | `dashboard/cli_report.py` | 1 | Render a Mumei verification report. |
 
 ### `scripts/generate_report.py`
@@ -1303,6 +1304,14 @@ Track A real-OSS blinded human adjudication workflow. Generates private review p
 | Option | Value | Required | Default | Description |
 |---|---|---|---|---|
 | `command` | `{generate-packets, generate-adjudication-template, score}` | yes | — | — |
+
+### `scripts/package_blinded_reviewer_distribution.py`
+
+Build deterministic reviewer-safe distribution archives for blinded review workflows. The packager is deliberately fail-closed: it validates workflow-specific packet, manifest, answer-key, and empty-template structure before writing a zip. Private coordinator bytes are never placed in the reviewer archive; an optional inventory records only their digests and byte lengths.
+
+| Option | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `command` | `{package}` | yes | — | — |
 
 ### `dashboard/cli_report.py`
 

@@ -206,6 +206,13 @@ python3 scripts/track_a_adjudication.py generate-packets \
   --output-dir <private-output-dir> \
   --salt <fresh-private-lowercase-hex-at-least-32-chars>
 
+python3 scripts/package_blinded_reviewer_distribution.py package \
+  --workflow track-a \
+  --input-dir <private-output-dir> \
+  --output-zip <private-reviewer-distribution.zip> \
+  --report-out <private-reviewer-distribution-report.json> \
+  --private-inventory-out <private-coordinator-digest-inventory.json>
+
 python3 scripts/track_a_adjudication.py generate-adjudication-template \
   --coordinator-dir <private-output-dir>/coordinator \
   --blinded-verdicts <completed-blinded-sheet.json> \
@@ -218,6 +225,11 @@ python3 scripts/track_a_adjudication.py score \
   --adjudications <completed-adjudication-sheet.json> \
   --output <private-score.json>
 ```
+
+The packaging step rechecks the pinned producer-triage input as a private
+leakage oracle. Keep `<proof-dir>/triage_verdicts.json` available at the exact
+path recorded in the coordinator manifest until packaging has completed; it is
+still never distributed to reviewers.
 
 ## 11. Evidence boundary
 

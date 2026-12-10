@@ -103,11 +103,29 @@ python3 scripts/t7c2_blinded_packets.py generate \
   --salt <private-random-hex-salt>
 ```
 
-### 2.3 Distribute ONLY reviewer-safe files
+### 2.3 Package reviewer-safe distribution deterministically
+
+Do not zip `packets/*.json` by hand. Validate and package the generated bundle fail-closed, with the private answer key supplied explicitly when it is outside the bundle directory:
+
+```bash
+python3 scripts/package_blinded_reviewer_distribution.py package \
+  --workflow t7c2 \
+  --input-dir /private/path/t7c2_bundle \
+  --answer-key /private/path/t7c2_answer_key.json \
+  --output-zip /private/path/t7c2_reviewer_distribution.zip \
+  --report-out /private/path/t7c2_reviewer_distribution_report.json \
+  --private-inventory-out /private/path/t7c2_private_digest_inventory.json \
+  --private-artifact /private/path/t7c2_seed.json \
+  --private-artifact /private/path/t7c2_built_cohort.json
+```
+
+The zip contains only `packets/<packet-id>.json` and `verdict_sheet_template.json` with fixed metadata and canonical ordering. The report pins zip SHA-256, byte length, file count, and per-member digests. The inventory contains only excluded private-artifact digests/byte lengths, never private bytes. `--allow-rehearsal` exists only for synthetic fixture validation and must not be used for measurement distribution.
+
+### 2.4 Distribute ONLY reviewer-safe files
 
 Send each independent human reviewer (never synthetic/AI identifiers; at least one reviewer per packet, and use two or more when inter-rater agreement is desired):
 
-- `packets/*.json`
+- the validated reviewer distribution zip, whose digest is pinned in the package report
 - one fresh copy of `verdict_sheet_template.json`, renamed e.g. `verdicts_reviewer_a.json`, `verdicts_reviewer_b.json`
 
 **Sequester (NEVER send to reviewers)**:
@@ -118,7 +136,7 @@ Send each independent human reviewer (never synthetic/AI identifiers; at least o
 
 Allowed reviewer verdicts per packet: `approve_spec_change`, `reject_spec_change`, `fix_implementation`, `needs_more_context`. Each reviewer must explicitly set both `reviewer_is_independent_human` and `not_packet_author_attestation` to `true` in their returned sheet; the template ships both as `false` so attestations cannot be inherited by accident.
 
-### 2.4 Score completed human verdict sheets
+### 2.5 Score completed human verdict sheets
 
 Score independently returned sheets fail-closed (manifest/answer-key digest mismatch, synthetic reviewer IDs, rehearsal cohorts, missing Z3 evidence, or under-sized coverage all stay `not-measurable`):
 

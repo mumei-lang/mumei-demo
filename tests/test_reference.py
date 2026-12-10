@@ -392,6 +392,7 @@ def test_parser_option_strings_match_golden_lists() -> None:
         "scripts/generate_iteration2_freeze_plan.py": ["--iteration1-report", "--artifact-reference", "--candidate-manifest", "--candidate-manifest-document", "--generation-freeze-handoff", "--executor-identity", "--lane", "--output"],
         "scripts/t7c2_blinded_packets.py": [],
         "scripts/track_a_adjudication.py": [],
+        "scripts/package_blinded_reviewer_distribution.py": [],
     }
     for script_path, parser in capture_parsers():
         option_strings = [
