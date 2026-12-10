@@ -110,6 +110,7 @@ CLI_SCRIPTS = (
     ("scripts/sigsum_monitor.py", "sigsum_monitor"),
     ("scripts/t7c2_blinded_packets.py", "t7c2_blinded_packets"),
     ("scripts/track_a_adjudication.py", "track_a_adjudication"),
+    ("scripts/package_blinded_reviewer_distribution.py", "package_blinded_reviewer_distribution"),
     ("dashboard/cli_report.py", "cli_report"),
 )
 ENVIRONMENT_VARIABLES = (
